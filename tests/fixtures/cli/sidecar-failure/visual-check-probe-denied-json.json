@@ -1,0 +1,23 @@
+{
+  "args": [
+    "visual-check",
+    "locked/Locked.html",
+    "--json"
+  ],
+  "files": {
+    "locked/Locked.html": "upstream/examples/class-payments-rendered.html"
+  },
+  "setup": [
+    {
+      "denyCreate": "locked"
+    }
+  ],
+  "exit": 1,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"ok\": false,\n  \"command\": \"visual-check\",\n  \"evidenceKind\": \"automated-browser\",\n  \"status\": \"fail\",\n  \"visualReview\": \"pending\",\n  \"provenance\": \"unknown\",\n  \"artifact\": {\n    \"path\": \"<WORK>\\\\locked\\\\Locked.html\"\n  },\n  \"error\": \"Could not establish a stable sidecar namespace (sidecar-case-semantics-indeterminate).\",\n  \"diagnostics\": [\n    {\n      \"code\": \"delivery/provenance-unknown\",\n      \"severity\": \"error\",\n      \"message\": \"Could not establish a stable sidecar namespace (sidecar-case-semantics-indeterminate).\",\n      \"subject\": {\n        \"artifact\": \"<WORK>\\\\locked\\\\Locked.html\"\n      },\n      \"evidence\": {\n        \"namespaceReason\": {\n          \"code\": \"sidecar-case-semantics-indeterminate\",\n          \"operation\": \"sidecar-namespace-key\",\n          \"cause\": {\n            \"code\": \"future-name-probe-failed\",\n            \"method\": \"filesystem-probe\",\n            \"systemCode\": \"EPERM\"\n          }\n        },\n        \"systemCode\": \"ARCHIFY_SIDECAR_NAMESPACE_INDETERMINATE\"\n      },\n      \"supportedFixes\": [\n        \"restore access to probe the artifact directory, then rerun the checker\"\n      ]\n    },\n    {\n      \"code\": \"viewer/evidence-write\",\n      \"severity\": \"error\",\n      \"message\": \"Could not establish a stable sidecar namespace (sidecar-case-semantics-indeterminate).\",\n      \"subject\": {\n        \"artifact\": \"<WORK>\\\\locked\\\\Locked.html\"\n      },\n      \"evidence\": {\n        \"errors\": [\n          {\n            \"directory\": \"<WORK>\\\\locked\",\n            \"namespaceReason\": {\n              \"code\": \"sidecar-case-semantics-indeterminate\",\n              \"operation\": \"sidecar-namespace-key\",\n              \"cause\": {\n                \"code\": \"future-name-probe-failed\",\n                \"method\": \"filesystem-probe\",\n                \"systemCode\": \"EPERM\"\n              }\n            }\n          }\n        ]\n      },\n      \"supportedFixes\": [\n        \"restore write access to the evidence directory and rerun visual-check\"\n      ]\n    }\n  ],\n  \"sidecars\": {\n    \"files\": []\n  }\n}\n",
+  "stderr": "",
+  "entries": [
+    "locked",
+    "locked\\Locked.html"
+  ],
+  "preserved": {}
+}

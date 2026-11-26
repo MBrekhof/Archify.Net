@@ -1,0 +1,35 @@
+{
+  "args": [
+    "browser-check",
+    "lower.html",
+    "--require-provenance",
+    "--summary",
+    "--out-dir",
+    "afile"
+  ],
+  "files": {
+    "lower.html": "upstream/examples/class-payments-rendered.html"
+  },
+  "setup": [
+    {
+      "write": "afile",
+      "text": "preserve"
+    },
+    {
+      "write": "lower.visual-check.json",
+      "text": "previous evidence"
+    }
+  ],
+  "exit": 1,
+  "stdout": "{\"schemaVersion\":1,\"command\":\"browser-check\",\"ok\":false,\"status\":\"fail\",\"evidenceKind\":\"automated-browser\",\"visualReview\":\"not-requested\",\"artifact\":{\"path\":\"<WORK>\\\\lower.html\"},\"provenance\":\"unknown\",\"checks\":{},\"error\":\"Could not establish target sidecar semantics (sidecar-parent-not-directory).\",\"diagnostics\":[{\"code\":\"delivery/provenance-required\",\"severity\":\"error\",\"message\":\"Delivery provenance is required, but the artifact has no .delivery.json sidecar.\",\"subject\":{\"artifact\":\"<WORK>\\\\lower.html\",\"provenance\":\"<WORK>\\\\lower.delivery.json\"},\"evidence\":{\"required\":true,\"found\":false},\"supportedFixes\":[\"rerun deliver for the current specification, then retry with --require-provenance\"]},{\"code\":\"viewer/evidence-write\",\"severity\":\"error\",\"message\":\"Could not establish target sidecar semantics (sidecar-parent-not-directory).\",\"subject\":{\"artifact\":\"<WORK>\\\\lower.html\"},\"evidence\":{\"errors\":[{\"directory\":\"<WORK>\\\\afile\",\"namespaceReason\":{\"code\":\"sidecar-parent-not-directory\",\"operation\":\"sidecar-namespace-key\"}}]},\"supportedFixes\":[\"restore write access to the evidence directory and rerun visual-check\"]}],\"evidence\":{\"screenshots\":[]}}\n",
+  "stderr": "",
+  "entries": [
+    "afile",
+    "lower.html",
+    "lower.visual-check.json"
+  ],
+  "preserved": {
+    "afile": "preserve",
+    "lower.visual-check.json": "previous evidence"
+  }
+}

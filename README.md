@@ -49,7 +49,7 @@ The port is built library first (`Archify.Net.Core`), then a CLI, then an MCP se
 | PORT-008 | Pele charts in C#: pie, xychart, quadrantChart, sankey, radar, venn | Done |
 | PORT-009 | The explainer type: one-page answers from a Markdown draft, `patch`, the explainer browser gate, `archify_patch` and the re-derived skill | Done |
 
-The full suite (`dotnet test`) runs 7441 tests: 6387 in `Archify.Net.Core.Tests`, 1037 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (0 failed, 0 warnings; 76 of them are in the `Browser` category and need Chromium).
+The full suite (`dotnet test`) runs 7462 tests: 6387 in `Archify.Net.Core.Tests`, 1058 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (0 failed, 0 warnings; 76 of them are in the `Browser` category and need Chromium).
 Per-phase parity results and test counts are in [`docs/status.md`](docs/status.md).
 
 ## Quick start
@@ -331,6 +331,7 @@ upstream/                    verbatim copy of the upstream skill package files t
                              (schemas, locales, viewer, template, brand marks, references, examples)
 tools/capture-fixtures.mjs   dev-time fixture minting from upstream (Node)
 tools/capture-cli-fixtures.mjs  dev-time CLI fixture minting: runs upstream's bin/archify.mjs, records args, exit, stdout, stderr
+tools/capture-sidecar-failure-fixtures.mjs  the same for the sidecar-failure group, from upstream cd62d505 (UPSTREAM-002)
 tools/chart-seeds/           chart seed inputs and fuzz settings for the capture (see its README)
 tools/explainer-seeds/       explainer seed inputs for the capture (see its README)
 tools/pele-internals/        a bundle of Pele 1.3.0 internals the capture calls

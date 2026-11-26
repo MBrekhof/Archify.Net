@@ -1,0 +1,22 @@
+{
+  "args": [
+    "browser-check",
+    "locked/Locked.html"
+  ],
+  "files": {
+    "locked/Locked.html": "upstream/examples/class-payments-rendered.html"
+  },
+  "setup": [
+    {
+      "denyCreate": "locked"
+    }
+  ],
+  "exit": 1,
+  "stdout": "",
+  "stderr": "automated browser evidence failed: Could not establish a stable sidecar namespace (sidecar-case-semantics-indeterminate).\n[delivery/provenance-unknown] Could not establish a stable sidecar namespace (sidecar-case-semantics-indeterminate). Fix: restore access to probe the artifact directory, then rerun the checker.\n[viewer/evidence-write] Could not establish a stable sidecar namespace (sidecar-case-semantics-indeterminate). Fix: restore write access to the evidence directory and rerun visual-check.\nperceptual visual review not requested\n",
+  "entries": [
+    "locked",
+    "locked\\Locked.html"
+  ],
+  "preserved": {}
+}

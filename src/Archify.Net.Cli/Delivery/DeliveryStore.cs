@@ -407,7 +407,15 @@ internal sealed class DeliveryStore
             return new(false, "unknown", Failure: new Diagnostic("input/artifact-unreadable", Severity.Error, message, new JsonObject { ["artifact"] = artifactPath },
                 new JsonObject { ["reason"] = reason }, ["provide an existing readable .html artifact, then rerun the checker"], null));
         }
-        return Gate(artifactPath, stable, artifact, requireProvenance, expected?.Sidecar) with { Artifact = artifact };
+        try { return Gate(artifactPath, stable, artifact, requireProvenance, expected?.Sidecar) with { Artifact = artifact }; }
+        catch (SidecarNamespaceException error)
+        {
+            // Upstream cd62d505 (archify#1071, UPSTREAM-002), ahead of the v3.2.0 pin, which lets this escape as a stack trace: the
+            // sidecar names cannot be worked out (the case probe was refused), so nothing can be said about the provenance.
+            return new(false, "unknown", Failure: new Diagnostic("delivery/provenance-unknown", Severity.Error, error.Message, new JsonObject { ["artifact"] = artifactPath },
+                new JsonObject { ["namespaceReason"] = error.Reason.DeepClone(), ["systemCode"] = SystemCode(error) },
+                ["restore access to probe the artifact directory, then rerun the checker"], null));
+        }
     }
 
     // verifyDeliveryUnchanged (A:5426-5448): after the checker, a second inspection bound to the first one's bytes, which must agree

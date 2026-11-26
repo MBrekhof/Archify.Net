@@ -1,0 +1,35 @@
+{
+  "args": [
+    "visual-check",
+    "lower.html",
+    "--require-provenance",
+    "--json",
+    "--out-dir",
+    "afile"
+  ],
+  "files": {
+    "lower.html": "upstream/examples/class-payments-rendered.html"
+  },
+  "setup": [
+    {
+      "write": "afile",
+      "text": "preserve"
+    },
+    {
+      "write": "lower.visual-check.json",
+      "text": "previous evidence"
+    }
+  ],
+  "exit": 1,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"ok\": false,\n  \"command\": \"visual-check\",\n  \"evidenceKind\": \"automated-browser\",\n  \"status\": \"fail\",\n  \"visualReview\": \"pending\",\n  \"provenance\": \"unknown\",\n  \"artifact\": {\n    \"path\": \"<WORK>\\\\lower.html\"\n  },\n  \"error\": \"Could not establish target sidecar semantics (sidecar-parent-not-directory).\",\n  \"diagnostics\": [\n    {\n      \"code\": \"delivery/provenance-required\",\n      \"severity\": \"error\",\n      \"message\": \"Delivery provenance is required, but the artifact has no .delivery.json sidecar.\",\n      \"subject\": {\n        \"artifact\": \"<WORK>\\\\lower.html\",\n        \"provenance\": \"<WORK>\\\\lower.delivery.json\"\n      },\n      \"evidence\": {\n        \"required\": true,\n        \"found\": false\n      },\n      \"supportedFixes\": [\n        \"rerun deliver for the current specification, then retry with --require-provenance\"\n      ]\n    },\n    {\n      \"code\": \"viewer/evidence-write\",\n      \"severity\": \"error\",\n      \"message\": \"Could not establish target sidecar semantics (sidecar-parent-not-directory).\",\n      \"subject\": {\n        \"artifact\": \"<WORK>\\\\lower.html\"\n      },\n      \"evidence\": {\n        \"errors\": [\n          {\n            \"directory\": \"<WORK>\\\\afile\",\n            \"namespaceReason\": {\n              \"code\": \"sidecar-parent-not-directory\",\n              \"operation\": \"sidecar-namespace-key\"\n            }\n          }\n        ]\n      },\n      \"supportedFixes\": [\n        \"restore write access to the evidence directory and rerun visual-check\"\n      ]\n    }\n  ],\n  \"sidecars\": {\n    \"files\": []\n  }\n}\n",
+  "stderr": "",
+  "entries": [
+    "afile",
+    "lower.html",
+    "lower.visual-check.json"
+  ],
+  "preserved": {
+    "afile": "preserve",
+    "lower.visual-check.json": "previous evidence"
+  }
+}

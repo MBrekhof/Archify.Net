@@ -312,7 +312,24 @@ internal static class BrowserEvidence
     static BrowserEvidenceResult Persist(string artifactPath, JsonObject failure, string? outDir, string command, bool capture, PathSemantics semantics,
         Ownership? ownership, IReadOnlyList<(int Width, int Height)> captureViewports)
     {
-        var outputs = SidecarPaths(artifactPath, outDir, command, capture, semantics, captureViewports);
+        EvidenceOutputs outputs;
+        try { outputs = SidecarPaths(artifactPath, outDir, command, capture, semantics, captureViewports); }
+        catch (SidecarNamespaceException error)
+        {
+            // Upstream cd62d505 (archify#1071, UPSTREAM-002), ahead of the v3.2.0 pin, which lets this escape as a stack trace: with no
+            // evidence path to be had, the failure is returned unwritten and no other path is tried.
+            var failed = WriteFailure(artifactPath, error.Message,
+                new JsonObject { ["directory"] = Path.GetFullPath(outDir ?? PathSemantics.DirName(artifactPath)), ["namespaceReason"] = error.Reason.DeepClone() });
+            var unwritten = failure.DeepClone().AsObject();
+            unwritten["ok"] = false;
+            unwritten["status"] = "fail";
+            unwritten["error"] = failed.Error;
+            unwritten["sidecars"] = new JsonObject { ["files"] = new JsonArray() };
+            var carried = failure["diagnostics"]?.DeepClone() as JsonArray ?? [];
+            carried.Add(failed.Diagnostic.ToJson());
+            unwritten["diagnostics"] = carried;
+            return new(1, unwritten, false);
+        }
         var directory = ResolveSidecarDirectory(artifactPath, outputs, semantics);
         var artifact = Path.GetFullPath(artifactPath);
         var readable = DeliveryStore.RegularFile(artifact, "failure-artifact", null, out var artifactBytes, out _) is null;

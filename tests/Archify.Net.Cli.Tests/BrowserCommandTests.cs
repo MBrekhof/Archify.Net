@@ -127,6 +127,35 @@ public sealed partial class BrowserCommandTests
         Assert.False(browsers.Resolved);
     }
 
+    public static TheoryData<string> SidecarFailureFixtures() => [.. CliTestHost.FixtureNames("sidecar-failure")];
+
+    // UPSTREAM-002 (archify#1071): an indeterminate sidecar namespace is a failed receipt, where v3.2.0 prints a stack trace. The
+    // fixtures are Node's at upstream cd62d505 (tools/capture-sidecar-failure-fixtures.mjs): an upper-case artifact name in a
+    // directory where the case probe cannot be created (check, browser-check, visual-check), and an --out-dir that is a regular
+    // file. Nothing is written, earlier evidence keeps its bytes, and no browser is asked for.
+    [Theory, MemberData(nameof(SidecarFailureFixtures))]
+    public void An_indeterminate_sidecar_namespace_is_a_failed_receipt(string name)
+    {
+        var browsers = new NoChromium();
+        var fixture = JsonNode.Parse(CliTestHost.ReadLf(Path.Combine(CliTestHost.FixtureRoot, name + ".json")))!.AsObject();
+        var recorded = CliTestHost.Fixture(name);
+        string[] entries = [];
+        var preserved = new JsonObject();
+        var (exit, stdout, stderr) = CliTestHost.Run(recorded.Args, recorded.Files, CliServices.Default with { BrowserInspectors = browsers }, setup: recorded.Setup,
+            inspect: work =>
+            {
+                entries = [.. Directory.EnumerateFileSystemEntries(work, "*", SearchOption.AllDirectories).Select(e => Path.GetRelativePath(work, e)).Order(StringComparer.Ordinal)];
+                foreach (var (file, _) in fixture["preserved"]!.AsObject()) preserved[file] = CliTestHost.ReadLf(Path.Join(work, file));
+                foreach (var (file, source) in recorded.Files)
+                    Assert.Equal(File.ReadAllBytes(Path.Combine(CliTestHost.RepoRoot, source)), File.ReadAllBytes(Path.Join(work, file)));
+            });
+        Assert.Equal(recorded.Stdout, stdout);
+        Assert.Equal((recorded.Stderr, recorded.Exit), (stderr, exit));
+        Assert.Equal(Js.Stringify(fixture["entries"]), Js.Stringify(new JsonArray([.. entries.Select(e => (JsonNode?)e)])));
+        Assert.Equal(Js.Stringify(fixture["preserved"]), Js.Stringify(preserved));
+        Assert.False(browsers.Resolved);
+    }
+
     // Runs a fixture and compares everything it recorded; returns the fixture.
     static JsonObject AssertMatches(string name, CliServices services)
     {

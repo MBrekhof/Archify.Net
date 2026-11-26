@@ -1,0 +1,294 @@
+diff --git a/README.md b/README.md
+index 13c0910..2450c1e 100644
+--- a/README.md
++++ b/README.md
+@@ -49,7 +49,7 @@ The port is built library first (`Archify.Net.Core`), then a CLI, then an MCP se
+ | PORT-008 | Pele charts in C#: pie, xychart, quadrantChart, sankey, radar, venn | Done |
+ | PORT-009 | The explainer type: one-page answers from a Markdown draft, `patch`, the explainer browser gate, `archify_patch` and the re-derived skill | Done |
+ 
+-The full suite (`dotnet test`) runs 7441 tests: 6387 in `Archify.Net.Core.Tests`, 1037 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (0 failed, 0 warnings; 76 of them are in the `Browser` category and need Chromium).
++The full suite (`dotnet test`) runs 7461 tests: 6387 in `Archify.Net.Core.Tests`, 1057 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (0 failed, 0 warnings; 76 of them are in the `Browser` category and need Chromium).
+ Per-phase parity results and test counts are in [`docs/status.md`](docs/status.md).
+ 
+ ## Quick start
+@@ -331,6 +331,7 @@ upstream/                    verbatim copy of the upstream skill package files t
+                              (schemas, locales, viewer, template, brand marks, references, examples)
+ tools/capture-fixtures.mjs   dev-time fixture minting from upstream (Node)
+ tools/capture-cli-fixtures.mjs  dev-time CLI fixture minting: runs upstream's bin/archify.mjs, records args, exit, stdout, stderr
++tools/capture-sidecar-failure-fixtures.mjs  the same for the sidecar-failure group, from upstream cd62d505 (UPSTREAM-002)
+ tools/chart-seeds/           chart seed inputs and fuzz settings for the capture (see its README)
+ tools/explainer-seeds/       explainer seed inputs for the capture (see its README)
+ tools/pele-internals/        a bundle of Pele 1.3.0 internals the capture calls
+diff --git a/docs/deviations.md b/docs/deviations.md
+index 2cdaf51..db184e6 100644
+--- a/docs/deviations.md
++++ b/docs/deviations.md
+@@ -129,6 +129,14 @@ Diagnostics and messages:
+   for ENOENT, EISDIR and EACCES only). Tests compare them by code and subject.
+ - A realpath failure other than ENOENT/ENOTDIR (EACCES, a symlink loop) in `check` crashes upstream with a stack; the port reports
+   `inspection-failed` or reads through (unverified against Node).
++- *Indeterminate sidecar namespace (UPSTREAM-002, [archify#1071](https://github.com/tt-a1i/archify/issues/1071)):* naming a
++  sidecar needs to know whether the directory folds case, and for a name with upper-case letters that takes a probe file. In a
++  directory where no file can be created, upstream v3.2.0's `check`, `browser-check` and `visual-check` end in a stack trace
++  (`sidecar-case-semantics-indeterminate`), and so do `browser-check`/`visual-check --out-dir <a regular file>`
++  (`sidecar-parent-not-directory`). The port answers as upstream does since `cd62d505` (on `dev`, after v3.2.0): a failed
++  receipt, exit 1, nothing written. `check` reports `delivery/provenance-unknown`; the browser gates add `viewer/evidence-write`
++  with the directory and the namespace reason, and `sidecars.files` is empty. The 20 `sidecar-failure` fixtures are Node's at
++  `cd62d505` (`tools/capture-sidecar-failure-fixtures.mjs`), so this row becomes parity at the next re-pin (PORT-014).
+ - An input path such as `x.json.` (trailing dot or space) reports a trimmed `subject.input`.
+ - Off Windows, hard-link alias detection is lost and file identity falls back to resolved-path equality. Only the build is checked
+   off Windows.
+diff --git a/docs/status.md b/docs/status.md
+index b4e1ad1..a091e00 100644
+--- a/docs/status.md
++++ b/docs/status.md
+@@ -2,7 +2,7 @@
+ 
+ Summary table in [`README.md`](../README.md#status).
+ 
+-The full suite (`dotnet test`) runs 7441 tests: 6387 in `Archify.Net.Core.Tests`, 1037 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests`.
++The full suite (`dotnet test`) runs 7461 tests: 6387 in `Archify.Net.Core.Tests`, 1057 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests`.
+ 
+ ## Phase 1 — Foundation, validation gates, architecture renderer, artifact checker
+ 
+@@ -143,5 +143,5 @@ The full suite (`dotnet test`) runs 7441 tests: 6387 in `Archify.Net.Core.Tests`
+   three cases with the same codes and pixel values (`first-rental` and `finalize-delivery`: `explainer/browser-readability`;
+   `p99-tail-latency`: readability, `explainer/browser-diagram-fit` and `explainer/browser-diagram-text`), so it is not a port defect;
+   tracked as UPSTREAM-015 (unfiled).
+-- Test totals (`dotnet test`, Browser category included): Core 6387, Cli 1037, Mcp 17, 0 failed, 0 warnings. Without the
+-  Browser category: Core 6387, Cli 964, Mcp 14. (TRANS-001 added the four `showcase` parity rows; PERF-003 the 46 `perf3-*` and `WorkflowProbeTests` rows.)
++- Test totals (`dotnet test`, Browser category included): Core 6387, Cli 1057, Mcp 17, 0 failed, 0 warnings. Without the
++  Browser category: Core 6387, Cli 984, Mcp 14. (TRANS-001 added the four `showcase` parity rows; PERF-003 the 46 `perf3-*` and `WorkflowProbeTests` rows; UPSTREAM-002 the 20 `sidecar-failure` rows.)
+diff --git a/src/Archify.Net.Cli/Browser/BrowserEvidence.cs b/src/Archify.Net.Cli/Browser/BrowserEvidence.cs
+index 94b733f..75fd092 100644
+--- a/src/Archify.Net.Cli/Browser/BrowserEvidence.cs
++++ b/src/Archify.Net.Cli/Browser/BrowserEvidence.cs
+@@ -312,7 +312,24 @@ internal static class BrowserEvidence
+     static BrowserEvidenceResult Persist(string artifactPath, JsonObject failure, string? outDir, string command, bool capture, PathSemantics semantics,
+         Ownership? ownership, IReadOnlyList<(int Width, int Height)> captureViewports)
+     {
+-        var outputs = SidecarPaths(artifactPath, outDir, command, capture, semantics, captureViewports);
++        EvidenceOutputs outputs;
++        try { outputs = SidecarPaths(artifactPath, outDir, command, capture, semantics, captureViewports); }
++        catch (SidecarNamespaceException error)
++        {
++            // Upstream cd62d505 (archify#1071, UPSTREAM-002), ahead of the v3.2.0 pin, which lets this escape as a stack trace: with no
++            // evidence path to be had, the failure is returned unwritten and no other path is tried.
++            var failed = WriteFailure(artifactPath, error.Message,
++                new JsonObject { ["directory"] = Path.GetFullPath(outDir ?? Path.GetDirectoryName(artifactPath)!), ["namespaceReason"] = error.Reason.DeepClone() });
++            var unwritten = failure.DeepClone().AsObject();
++            unwritten["ok"] = false;
++            unwritten["status"] = "fail";
++            unwritten["error"] = failed.Error;
++            unwritten["sidecars"] = new JsonObject { ["files"] = new JsonArray() };
++            var carried = failure["diagnostics"]?.DeepClone() as JsonArray ?? [];
++            carried.Add(failed.Diagnostic.ToJson());
++            unwritten["diagnostics"] = carried;
++            return new(1, unwritten, false);
++        }
+         var directory = ResolveSidecarDirectory(artifactPath, outputs, semantics);
+         var artifact = Path.GetFullPath(artifactPath);
+         var readable = DeliveryStore.RegularFile(artifact, "failure-artifact", null, out var artifactBytes, out _) is null;
+diff --git a/src/Archify.Net.Cli/Delivery/DeliveryStore.cs b/src/Archify.Net.Cli/Delivery/DeliveryStore.cs
+index 12b97df..bc5cfea 100644
+--- a/src/Archify.Net.Cli/Delivery/DeliveryStore.cs
++++ b/src/Archify.Net.Cli/Delivery/DeliveryStore.cs
+@@ -407,7 +407,15 @@ internal sealed class DeliveryStore
+             return new(false, "unknown", Failure: new Diagnostic("input/artifact-unreadable", Severity.Error, message, new JsonObject { ["artifact"] = artifactPath },
+                 new JsonObject { ["reason"] = reason }, ["provide an existing readable .html artifact, then rerun the checker"], null));
+         }
+-        return Gate(artifactPath, stable, artifact, requireProvenance, expected?.Sidecar) with { Artifact = artifact };
++        try { return Gate(artifactPath, stable, artifact, requireProvenance, expected?.Sidecar) with { Artifact = artifact }; }
++        catch (SidecarNamespaceException error)
++        {
++            // Upstream cd62d505 (archify#1071, UPSTREAM-002), ahead of the v3.2.0 pin, which lets this escape as a stack trace: the
++            // sidecar names cannot be worked out (the case probe was refused), so nothing can be said about the provenance.
++            return new(false, "unknown", Failure: new Diagnostic("delivery/provenance-unknown", Severity.Error, error.Message, new JsonObject { ["artifact"] = artifactPath },
++                new JsonObject { ["namespaceReason"] = error.Reason.DeepClone(), ["systemCode"] = SystemCode(error) },
++                ["restore access to probe the artifact directory, then rerun the checker"], null));
++        }
+     }
+ 
+     // verifyDeliveryUnchanged (A:5426-5448): after the checker, a second inspection bound to the first one's bytes, which must agree
+diff --git a/tests/Archify.Net.Cli.Tests/BrowserCommandTests.cs b/tests/Archify.Net.Cli.Tests/BrowserCommandTests.cs
+index df34015..340b6da 100644
+--- a/tests/Archify.Net.Cli.Tests/BrowserCommandTests.cs
++++ b/tests/Archify.Net.Cli.Tests/BrowserCommandTests.cs
+@@ -127,6 +127,35 @@ public sealed partial class BrowserCommandTests
+         Assert.False(browsers.Resolved);
+     }
+ 
++    public static TheoryData<string> SidecarFailureFixtures() => [.. CliTestHost.FixtureNames("sidecar-failure")];
++
++    // UPSTREAM-002 (archify#1071): an indeterminate sidecar namespace is a failed receipt, where v3.2.0 prints a stack trace. The
++    // fixtures are Node's at upstream cd62d505 (tools/capture-sidecar-failure-fixtures.mjs): an upper-case artifact name in a
++    // directory where the case probe cannot be created (check, browser-check, visual-check), and an --out-dir that is a regular
++    // file. Nothing is written, earlier evidence keeps its bytes, and no browser is asked for.
++    [Theory, MemberData(nameof(SidecarFailureFixtures))]
++    public void An_indeterminate_sidecar_namespace_is_a_failed_receipt(string name)
++    {
++        var browsers = new NoChromium();
++        var fixture = JsonNode.Parse(CliTestHost.ReadLf(Path.Combine(CliTestHost.FixtureRoot, name + ".json")))!.AsObject();
++        var recorded = CliTestHost.Fixture(name);
++        string[] entries = [];
++        var preserved = new JsonObject();
++        var (exit, stdout, stderr) = CliTestHost.Run(recorded.Args, recorded.Files, CliServices.Default with { BrowserInspectors = browsers }, setup: recorded.Setup,
++            inspect: work =>
++            {
++                entries = [.. Directory.EnumerateFileSystemEntries(work, "*", SearchOption.AllDirectories).Select(e => Path.GetRelativePath(work, e)).Order(StringComparer.Ordinal)];
++                foreach (var (file, _) in fixture["preserved"]!.AsObject()) preserved[file] = CliTestHost.ReadLf(Path.Join(work, file));
++                foreach (var (file, source) in recorded.Files)
++                    Assert.Equal(File.ReadAllBytes(Path.Combine(CliTestHost.RepoRoot, source)), File.ReadAllBytes(Path.Join(work, file)));
++            });
++        Assert.Equal(recorded.Stdout, stdout);
++        Assert.Equal((recorded.Stderr, recorded.Exit), (stderr, exit));
++        Assert.Equal(Js.Stringify(fixture["entries"]), Js.Stringify(new JsonArray([.. entries.Select(e => (JsonNode?)e)])));
++        Assert.Equal(Js.Stringify(fixture["preserved"]), Js.Stringify(preserved));
++        Assert.False(browsers.Resolved);
++    }
++
+     // Runs a fixture and compares everything it recorded; returns the fixture.
+     static JsonObject AssertMatches(string name, CliServices services)
+     {
+diff --git a/tools/capture-cli-fixtures.mjs b/tools/capture-cli-fixtures.mjs
+index 65cf46d..49520cc 100644
+--- a/tools/capture-cli-fixtures.mjs
++++ b/tools/capture-cli-fixtures.mjs
+@@ -62,7 +62,10 @@ function tokenise(text, work) {
+ 
+ const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : undefined;
+ if (ONLY !== undefined && ONLY !== 'explainer') throw new Error('--only takes explainer');
+-fs.rmSync(repo(ONLY ? `${CLI_FIX}/explainer` : CLI_FIX), { recursive: true, force: true });
++// The sidecar-failure group comes from another upstream commit (tools/capture-sidecar-failure-fixtures.mjs) and stays.
++for (const group of ONLY ? ['explainer'] : fs.existsSync(repo(CLI_FIX)) ? fs.readdirSync(repo(CLI_FIX)).filter((g) => g !== 'sidecar-failure') : []) {
++  fs.rmSync(repo(`${CLI_FIX}/${group}`), { recursive: true, force: true });
++}
+ const minted = new Set();
+ // `setup` steps run in the workdir after seeding and before the recorded command; a C# test replays the same list. Each step is
+ // one of {run: args, exit} (a CLI run that must exit so), {copy: from, to}, {delete: p}, {append: p, text}, {write: p, text},
+diff --git a/tools/capture-sidecar-failure-fixtures.mjs b/tools/capture-sidecar-failure-fixtures.mjs
+new file mode 100644
+index 0000000..aa69876
+--- /dev/null
++++ b/tools/capture-sidecar-failure-fixtures.mjs
+@@ -0,0 +1,120 @@
++#!/usr/bin/env node
++// Dev-time only. Mints tests/fixtures/cli/sidecar-failure: upstream's receipts for an indeterminate sidecar namespace (UPSTREAM-002,
++// archify#1071), which v3.2.0 answers with a stack trace. They come from upstream `dev` commit cd62d505, not from the v3.2.0 pin
++// of tools/capture-cli-fixtures.mjs (which leaves this group alone); PORT-014's re-pin folds these rows into that tool.
++// Usage: node tools/capture-sidecar-failure-fixtures.mjs <skill root at cd62d505>
++//   e.g. git -C C:\projects\archify archive cd62d505 archify | tar -x -C <dir>, then pass <dir>\archify
++// The fixture shape is capture-cli-fixtures.mjs's {args, files, setup, exit, stdout, stderr}, plus `entries` (every workdir path
++// afterwards) and `preserved` (the text of each seeded non-HTML file afterwards).
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { spawnSync } from 'node:child_process';
++import { fileURLToPath } from 'node:url';
++
++const UP = process.argv[2];
++if (!UP || !fs.existsSync(path.join(UP, 'bin', 'archify.mjs'))) throw new Error('pass the skill root of upstream at cd62d505');
++const cli = path.join(UP, 'bin', 'archify.mjs');
++const ROOT = path.resolve(fileURLToPath(import.meta.url), '..', '..');
++const GROUP = path.join(ROOT, 'tests', 'fixtures', 'cli', 'sidecar-failure');
++const ARTIFACT = 'upstream/examples/class-payments-rendered.html';
++
++const tmpRoot = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'archify-sidecar-failure-')));
++process.on('exit', () => fs.rmSync(tmpRoot, { recursive: true, force: true }));
++const env = { ...process.env };
++for (const k of Object.keys(env)) if (k.startsWith('ARCHIFY_')) delete env[k];
++env.ARCHIFY_UPDATE_CHECK_DISABLED = '1';
++env.ARCHIFY_CHROME = path.join(tmpRoot, 'missing-chrome', 'chrome.exe');   // no failure here may reach a browser
++
++const expect = (cond, what) => { if (!cond) throw new Error(`fixture expectation failed: ${what}`); };
++const walk = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
++  const full = path.join(dir, e.name);
++  return [path.relative(base, full), ...(e.isDirectory() ? walk(full, base) : [])];
++});
++
++function mint(name, args, files, setup, inspect) {
++  const work = fs.mkdtempSync(path.join(tmpRoot, 'w-'));
++  for (const [dest, src] of Object.entries(files)) {
++    fs.mkdirSync(path.dirname(path.join(work, dest)), { recursive: true });
++    fs.copyFileSync(path.join(ROOT, src), path.join(work, dest));
++  }
++  const seeded = {};
++  for (const step of setup) {
++    if (step.write) fs.writeFileSync(path.join(work, step.write), seeded[step.write] = step.text);
++    else if (step.denyCreate) {
++      // Everyone may not create files or subdirectories here: the namespace probe cannot run.
++      const r = spawnSync('icacls', [path.join(work, step.denyCreate), '/deny', '*S-1-1-0:(WD,AD)'], { encoding: 'utf8' });
++      expect(r.status === 0, `denyCreate ${step.denyCreate}: ${r.stdout}${r.stderr}`);
++    } else throw new Error(`unknown setup step ${JSON.stringify(step)}`);
++  }
++  const r = spawnSync(process.execPath, [cli, ...args], { cwd: work, env, encoding: 'utf8' });
++  if (r.error) throw r.error;
++  const tokenise = (text) => {
++    const t = text.replaceAll(work.replaceAll('\\', '\\\\'), '<WORK>').replaceAll(work, '<WORK>');
++    expect(!t.includes(path.basename(tmpRoot)) && !t.includes(path.basename(UP) + path.sep + 'bin'), `${name}: untokenised path in\n${t}`);
++    return t;
++  };
++  const fixture = {
++    args, files, setup, exit: r.status, stdout: tokenise(r.stdout), stderr: tokenise(r.stderr), entries: walk(work).sort(),
++    preserved: Object.fromEntries(Object.keys(seeded).map((p) => [p, fs.readFileSync(path.join(work, p), 'utf8')])),
++  };
++  expect(fixture.exit === 1 && !/\n\s+at /u.test(r.stderr), `${name}: exit 1 without a stack trace, got ${r.status}\n${r.stderr}`);
++  for (const [p, text] of Object.entries(seeded)) expect(fixture.preserved[p] === text, `${name}: ${p} preserved`);
++  expect(Buffer.compare(...Object.entries(files).map(([dest, src]) => [path.join(work, dest), path.join(ROOT, src)])[0].map((f) => fs.readFileSync(f))) === 0,
++    `${name}: artifact bytes preserved`);
++  inspect(fixture, fixture.stdout.startsWith('{') ? JSON.parse(fixture.stdout) : null);
++  fs.writeFileSync(path.join(GROUP, `${name}.json`), `${JSON.stringify(fixture, null, 2)}\n`);
++  count += 1;
++}
++
++fs.rmSync(GROUP, { recursive: true, force: true });
++fs.mkdirSync(GROUP, { recursive: true });
++let count = 0;
++const codes = (receipt) => receipt.diagnostics.map((d) => d.code);
++
++// 1. An upper-case artifact name in a directory where the probe file cannot be created (T/sidecar-failure-cli.test.mjs:23, with a
++// real ACL where upstream's test stubs fs.openSync): unknown provenance, and for the browser gates no evidence path either.
++const locked = { 'locked/Locked.html': ARTIFACT };
++const deny = [{ denyCreate: 'locked' }];
++const indeterminate = (d) => d?.code === 'sidecar-case-semantics-indeterminate';
++for (const [suffix, extra] of [['', []], ['-required', ['--require-provenance']]]) {
++  mint(`check-probe-denied${suffix}`, ['check', 'locked/Locked.html', '--json', ...extra], locked, deny, (f, receipt) => {
++    expect(receipt.provenance === 'unknown' && codes(receipt).join() === 'delivery/provenance-unknown'
++      && indeterminate(receipt.diagnostics[0].evidence.namespaceReason), `check-probe-denied${suffix}: ${f.stdout}`);
++    expect(f.entries.join() === ['locked', path.join('locked', 'Locked.html')].join(), `check-probe-denied${suffix}: nothing written`);
++  });
++}
++for (const command of ['browser-check', 'visual-check']) {
++  for (const [suffix, format] of [['json', ['--json']], ['summary', ['--summary']], ['human', []]]) {
++    mint(`${command}-probe-denied-${suffix}`, [command, 'locked/Locked.html', ...format], locked, deny, (f, receipt) => {
++      expect(f.entries.length === 2, `${command}-probe-denied-${suffix}: nothing written`);
++      if (!receipt) return expect(f.stdout === '' && f.stderr.includes('delivery/provenance-unknown') && f.stderr.includes('viewer/evidence-write'), `${command} human: ${f.stderr}`);
++      expect(receipt.provenance === 'unknown' && codes(receipt).join() === 'delivery/provenance-unknown,viewer/evidence-write'
++        && indeterminate(receipt.diagnostics[1].evidence.errors[0].namespaceReason), `${command}-probe-denied-${suffix}: ${f.stdout}`);
++      if (suffix === 'json') expect(JSON.stringify(receipt.sidecars) === '{"files":[]}', `${command}-probe-denied-json: no sidecars`);
++      else expect(JSON.stringify(receipt.evidence) === '{"screenshots":[]}', `${command}-probe-denied-summary: no evidence`);
++    });
++  }
++}
++
++// 2. --out-dir names a regular file (T:40): viewer/evidence-write naming that file, through both failure entry paths (the
++// provenance refusal with --require-provenance, the engine's input failure without), earlier evidence left alone.
++const lower = { 'lower.html': ARTIFACT };
++const outFile = [{ write: 'afile', text: 'preserve' }, { write: 'lower.visual-check.json', text: 'previous evidence' }];
++for (const command of ['browser-check', 'visual-check']) {
++  for (const [strict, provenance] of [['', []], ['-required', ['--require-provenance']]]) {
++    for (const [suffix, format] of [['json', ['--json']], ['summary', ['--summary']], ['human', []]]) {
++      const name = `${command}-out-dir-file${strict}-${suffix}`;
++      mint(name, [command, 'lower.html', ...provenance, ...format, '--out-dir', 'afile'], lower, outFile, (f, receipt) => {
++        expect(f.entries.join() === 'afile,lower.html,lower.visual-check.json', `${name}: nothing written`);
++        if (!receipt) return expect(f.stdout === '' && f.stderr.includes('viewer/evidence-write'), `${name}: ${f.stderr}`);
++        const diagnostic = receipt.diagnostics.find((d) => d.code === 'viewer/evidence-write');
++        expect(diagnostic?.evidence.errors[0].namespaceReason.code === 'sidecar-parent-not-directory'
++          && receipt.visualReview === (command === 'browser-check' ? 'not-requested' : 'pending'), `${name}: ${f.stdout}`);
++        if (suffix === 'json') expect(JSON.stringify(receipt.sidecars) === '{"files":[]}', `${name}: no sidecars`);
++        else expect(JSON.stringify(receipt.evidence) === '{"screenshots":[]}', `${name}: no evidence`);
++      });
++    }
++  }
++}
++console.log(`minted ${count} sidecar-failure fixtures into ${GROUP}`);

@@ -129,6 +129,14 @@ Diagnostics and messages:
   for ENOENT, EISDIR and EACCES only). Tests compare them by code and subject.
 - A realpath failure other than ENOENT/ENOTDIR (EACCES, a symlink loop) in `check` crashes upstream with a stack; the port reports
   `inspection-failed` or reads through (unverified against Node).
+- *Indeterminate sidecar namespace (UPSTREAM-002, [archify#1071](https://github.com/tt-a1i/archify/issues/1071)):* naming a
+  sidecar needs to know whether the directory folds case, and for a name with upper-case letters that takes a probe file. In a
+  directory where no file can be created, upstream v3.2.0's `check`, `browser-check` and `visual-check` end in a stack trace
+  (`sidecar-case-semantics-indeterminate`), and so do `browser-check`/`visual-check --out-dir <a regular file>`
+  (`sidecar-parent-not-directory`). The port answers as upstream does since `cd62d505` (on `dev`, after v3.2.0): a failed
+  receipt, exit 1, nothing written. `check` reports `delivery/provenance-unknown`; the browser gates add `viewer/evidence-write`
+  with the directory and the namespace reason, and `sidecars.files` is empty. The 21 `sidecar-failure` fixtures are Node's at
+  `cd62d505` (`tools/capture-sidecar-failure-fixtures.mjs`), so this row becomes parity at the next re-pin (PORT-014).
 - An input path such as `x.json.` (trailing dot or space) reports a trimmed `subject.input`.
 - Off Windows, hard-link alias detection is lost and file identity falls back to resolved-path equality. Only the build is checked
   off Windows.

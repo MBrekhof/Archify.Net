@@ -1,0 +1,34 @@
+{
+  "args": [
+    "visual-check",
+    "lower.html",
+    "--json",
+    "--out-dir",
+    "afile"
+  ],
+  "files": {
+    "lower.html": "upstream/examples/class-payments-rendered.html"
+  },
+  "setup": [
+    {
+      "write": "afile",
+      "text": "preserve"
+    },
+    {
+      "write": "lower.visual-check.json",
+      "text": "previous evidence"
+    }
+  ],
+  "exit": 1,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"ok\": false,\n  \"command\": \"visual-check\",\n  \"evidenceKind\": \"automated-browser\",\n  \"status\": \"fail\",\n  \"visualReview\": \"pending\",\n  \"provenance\": \"unknown\",\n  \"artifact\": {\n    \"path\": \"<WORK>\\\\lower.html\"\n  },\n  \"error\": \"Could not establish target sidecar semantics (sidecar-parent-not-directory).\",\n  \"diagnostics\": [\n    {\n      \"code\": \"viewer/visual-check-input\",\n      \"severity\": \"error\",\n      \"message\": \"visual-check could not read a valid HTML input or prepare its evidence files.\",\n      \"subject\": {\n        \"artifact\": \"<WORK>\\\\lower.html\"\n      },\n      \"evidence\": {\n        \"reason\": \"Could not establish target sidecar semantics (sidecar-parent-not-directory).\",\n        \"systemCode\": \"ARCHIFY_SIDECAR_NAMESPACE_INDETERMINATE\"\n      },\n      \"supportedFixes\": [\n        \"provide an existing readable .html artifact and a writable directory for evidence files\"\n      ]\n    },\n    {\n      \"code\": \"viewer/evidence-write\",\n      \"severity\": \"error\",\n      \"message\": \"Could not establish target sidecar semantics (sidecar-parent-not-directory).\",\n      \"subject\": {\n        \"artifact\": \"<WORK>\\\\lower.html\"\n      },\n      \"evidence\": {\n        \"errors\": [\n          {\n            \"directory\": \"<WORK>\\\\afile\",\n            \"namespaceReason\": {\n              \"code\": \"sidecar-parent-not-directory\",\n              \"operation\": \"sidecar-namespace-key\"\n            }\n          }\n        ]\n      },\n      \"supportedFixes\": [\n        \"restore write access to the evidence directory and rerun visual-check\"\n      ]\n    }\n  ],\n  \"sidecars\": {\n    \"files\": []\n  }\n}\n",
+  "stderr": "",
+  "entries": [
+    "afile",
+    "lower.html",
+    "lower.visual-check.json"
+  ],
+  "preserved": {
+    "afile": "preserve",
+    "lower.visual-check.json": "previous evidence"
+  }
+}

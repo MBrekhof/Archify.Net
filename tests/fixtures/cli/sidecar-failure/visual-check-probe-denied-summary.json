@@ -1,0 +1,23 @@
+{
+  "args": [
+    "visual-check",
+    "locked/Locked.html",
+    "--summary"
+  ],
+  "files": {
+    "locked/Locked.html": "upstream/examples/class-payments-rendered.html"
+  },
+  "setup": [
+    {
+      "denyCreate": "locked"
+    }
+  ],
+  "exit": 1,
+  "stdout": "{\"schemaVersion\":1,\"command\":\"visual-check\",\"ok\":false,\"status\":\"fail\",\"evidenceKind\":\"automated-browser\",\"visualReview\":\"pending\",\"artifact\":{\"path\":\"<WORK>\\\\locked\\\\Locked.html\"},\"provenance\":\"unknown\",\"checks\":{},\"error\":\"Could not establish a stable sidecar namespace (sidecar-case-semantics-indeterminate).\",\"diagnostics\":[{\"code\":\"delivery/provenance-unknown\",\"severity\":\"error\",\"message\":\"Could not establish a stable sidecar namespace (sidecar-case-semantics-indeterminate).\",\"subject\":{\"artifact\":\"<WORK>\\\\locked\\\\Locked.html\"},\"evidence\":{\"namespaceReason\":{\"code\":\"sidecar-case-semantics-indeterminate\",\"operation\":\"sidecar-namespace-key\",\"cause\":{\"code\":\"future-name-probe-failed\",\"method\":\"filesystem-probe\",\"systemCode\":\"EPERM\"}},\"systemCode\":\"ARCHIFY_SIDECAR_NAMESPACE_INDETERMINATE\"},\"supportedFixes\":[\"restore access to probe the artifact directory, then rerun the checker\"]},{\"code\":\"viewer/evidence-write\",\"severity\":\"error\",\"message\":\"Could not establish a stable sidecar namespace (sidecar-case-semantics-indeterminate).\",\"subject\":{\"artifact\":\"<WORK>\\\\locked\\\\Locked.html\"},\"evidence\":{\"errors\":[{\"directory\":\"<WORK>\\\\locked\",\"namespaceReason\":{\"code\":\"sidecar-case-semantics-indeterminate\",\"operation\":\"sidecar-namespace-key\",\"cause\":{\"code\":\"future-name-probe-failed\",\"method\":\"filesystem-probe\",\"systemCode\":\"EPERM\"}}}]},\"supportedFixes\":[\"restore write access to the evidence directory and rerun visual-check\"]}],\"evidence\":{\"screenshots\":[]}}\n",
+  "stderr": "",
+  "entries": [
+    "locked",
+    "locked\\Locked.html"
+  ],
+  "preserved": {}
+}

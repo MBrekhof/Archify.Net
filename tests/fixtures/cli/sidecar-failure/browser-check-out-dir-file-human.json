@@ -1,0 +1,33 @@
+{
+  "args": [
+    "browser-check",
+    "lower.html",
+    "--out-dir",
+    "afile"
+  ],
+  "files": {
+    "lower.html": "upstream/examples/class-payments-rendered.html"
+  },
+  "setup": [
+    {
+      "write": "afile",
+      "text": "preserve"
+    },
+    {
+      "write": "lower.visual-check.json",
+      "text": "previous evidence"
+    }
+  ],
+  "exit": 1,
+  "stdout": "",
+  "stderr": "automated browser evidence failed: Could not establish target sidecar semantics (sidecar-parent-not-directory).\n[viewer/browser-check-input] browser-check could not read a valid HTML input or prepare its evidence files. Fix: provide an existing readable .html artifact and a writable directory for evidence files.\n[viewer/evidence-write] Could not establish target sidecar semantics (sidecar-parent-not-directory). Fix: restore write access to the evidence directory and rerun visual-check.\nperceptual visual review not requested\n",
+  "entries": [
+    "afile",
+    "lower.html",
+    "lower.visual-check.json"
+  ],
+  "preserved": {
+    "afile": "preserve",
+    "lower.visual-check.json": "previous evidence"
+  }
+}

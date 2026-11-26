@@ -62,7 +62,10 @@ function tokenise(text, work) {
 
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : undefined;
 if (ONLY !== undefined && ONLY !== 'explainer') throw new Error('--only takes explainer');
-fs.rmSync(repo(ONLY ? `${CLI_FIX}/explainer` : CLI_FIX), { recursive: true, force: true });
+// The sidecar-failure group comes from another upstream commit (tools/capture-sidecar-failure-fixtures.mjs) and stays.
+for (const group of ONLY ? ['explainer'] : fs.existsSync(repo(CLI_FIX)) ? fs.readdirSync(repo(CLI_FIX)).filter((g) => g !== 'sidecar-failure') : []) {
+  fs.rmSync(repo(`${CLI_FIX}/${group}`), { recursive: true, force: true });
+}
 const minted = new Set();
 // `setup` steps run in the workdir after seeding and before the recorded command; a C# test replays the same list. Each step is
 // one of {run: args, exit} (a CLI run that must exit so), {copy: from, to}, {delete: p}, {append: p, text}, {write: p, text},

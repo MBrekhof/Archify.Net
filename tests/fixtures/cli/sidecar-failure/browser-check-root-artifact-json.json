@@ -1,0 +1,14 @@
+{
+  "args": [
+    "browser-check",
+    "C:\\",
+    "--json"
+  ],
+  "files": {},
+  "setup": [],
+  "exit": 1,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"ok\": false,\n  \"command\": \"browser-check\",\n  \"evidenceKind\": \"automated-browser\",\n  \"status\": \"fail\",\n  \"visualReview\": \"not-requested\",\n  \"provenance\": \"unknown\",\n  \"artifact\": {\n    \"path\": \"C:\\\\\"\n  },\n  \"error\": \"Could not establish a stable sidecar namespace (invalid-sidecar-component).\",\n  \"diagnostics\": [\n    {\n      \"code\": \"input/artifact-unreadable\",\n      \"severity\": \"error\",\n      \"message\": \"Could not read the HTML artifact: The artifact is not a stable regular file (delivery-artifact-not-regular-file).\",\n      \"subject\": {\n        \"artifact\": \"C:\\\\\"\n      },\n      \"evidence\": {\n        \"reason\": \"The artifact is not a stable regular file (delivery-artifact-not-regular-file).\"\n      },\n      \"supportedFixes\": [\n        \"provide an existing readable .html artifact, then rerun the checker\"\n      ]\n    },\n    {\n      \"code\": \"viewer/evidence-write\",\n      \"severity\": \"error\",\n      \"message\": \"Could not establish a stable sidecar namespace (invalid-sidecar-component).\",\n      \"subject\": {\n        \"artifact\": \"C:\\\\\"\n      },\n      \"evidence\": {\n        \"errors\": [\n          {\n            \"directory\": \"C:\\\\\",\n            \"namespaceReason\": {\n              \"code\": \"invalid-sidecar-component\",\n              \"operation\": \"sidecar-namespace-key\"\n            }\n          }\n        ]\n      },\n      \"supportedFixes\": [\n        \"restore write access to the evidence directory and rerun visual-check\"\n      ]\n    }\n  ],\n  \"sidecars\": {\n    \"files\": []\n  }\n}\n",
+  "stderr": "",
+  "entries": [],
+  "preserved": {}
+}
