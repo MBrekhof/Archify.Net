@@ -2,7 +2,11 @@
 
 Updated 2026-10-25: PORT-008, PORT-009 (the explainer type), TRANS-001 (English showcase drafts), CARD-2529 (patched explainer receipt/sidecar input path), PORT-012 (`#2396`, all PORT-008 deferred test/tooling/code minors and parked items) and PORT-013 cherry-picks (P2, P13) are merged and pushed on `master` (`1028558`).
 
+Updated 2026-11-26: PERF-003 (`7fd83fe`, `d603770`) and UPSTREAM-002 (`349c5a7`) are done and on `master`; see their sections below.
+
 Martin's standing order for the arc: each branch Fable-reviewed (plan and branch), then merge and push. No deploy.
+External reviews run on Mistral Vibe since 2026-11-26 (Martin); the process and the wrapper are in `~/.claude/docs/external-review.md`,
+and each card's record is in `docs/reviews/` (`summary.md` has one row per card).
 
 ## What this repo is
 
@@ -94,10 +98,35 @@ viewer stays JavaScript and is embedded verbatim. Correctness bar: rendered HTML
 - Test totals: Core 6341, Cli 1037, Mcp 17, 0 failed.
 - PORT-012 (CARD-2396), CARD-2529 and PORT-013 cherry-picks (P2 `ExplainerShorthand.InferredId` lone-surrogate fallback, P13 `Diagnostics.FallbackDiagnostic` `PeleException => "PeleError"`): all completed and pushed (`1028558`).
 
+## State: PERF-003 (2026-11-09)
+
+- Fixed in `7fd83fe`, review follow-up `d603770`: `WorkflowCompilation.NextProbeOffset` skips port-probe steps that floating-point
+  rounding makes no-ops, so a huge node `width`/`height` no longer hangs. Output is byte-identical wherever upstream finishes.
+  Reported upstream as [archify#1072](https://github.com/tt-a1i/archify/issues/1072); listed in `docs/deviations.md`.
+- Still open: the same huge node with huge edge widths (PERF-004, parked).
+
+## State: UPSTREAM-002 (2026-11-26)
+
+- Fixed in `349c5a7`. `check`, `browser-check` and `visual-check` answer an indeterminate sidecar namespace with a failed receipt
+  (exit 1, nothing written) where upstream v3.2.0 and the port printed a stack trace. This is upstream's `cd62d505` behaviour
+  ([archify#1071](https://github.com/tt-a1i/archify/issues/1071), fixed on upstream `dev` after v3.2.0), ported as two catches:
+  `DeliveryStore.InspectProvenance` (`delivery/provenance-unknown`) and `BrowserEvidence.Persist` (`viewer/evidence-write`, empty
+  `sidecars.files`).
+- The 21 fixtures in `tests/fixtures/cli/sidecar-failure` are Node's output at `cd62d505`, not at the v3.2.0 pin. Mint them with
+  `node tools/capture-sidecar-failure-fixtures.mjs <skill root at cd62d505>` (extract it with
+  `git -C C:\projects\archify archive cd62d505 archify | tar -x -C <dir>`). `tools/capture-cli-fixtures.mjs` leaves that group
+  alone. The PORT-014 re-pin folds the rows into the main tool and turns the deviation into parity.
+- Test totals: non-browser CLI suite 985 passed, 0 failed. The documented full totals (7462: Core 6387, Cli 1058, Mcp 17) are the
+  earlier totals plus the 21 rows; the Browser category was not rerun for this card.
+- Review: Mistral Vibe, two implementation rounds (`docs/reviews/2026-11-26-UPSTREAM-002/`). The two contrived leftovers are parked,
+  unverified, on PORT-015 (CARD-3305).
+
 ## Next
 
-1. Queued (Martin, 2026-10-23, "fix, report as with the previous one"): UPSTREAM-002 (CARD-2182) and PERF-003 (CARD-2186), each fixed on its own branch as a known deviation with a test.
-2. PORT-013 (CARD-2523): the remaining parked contrived-input PORT-009 cases (P2 and P13 are already done).
+1. PORT-013 (CARD-2523): the remaining parked contrived-input PORT-009 cases (P2 and P13 are already done).
+2. DIST-001 (CARD-3304): a binaries-only hand-over package of the MCP server for use from Claude. It carries four open
+   questions for Martin (ship the skill, include the CLI, which Claude client, which runtimes).
+3. PORT-014 (CARD-3053): the re-pin to upstream 3.2.1, once it ships stable.
 
 ## State at end of phase 6
 
@@ -161,7 +190,7 @@ The wave's 21 items and their outcome: `.superpowers/sdd/2026-10-15-phase5-cli/f
 - Found wrong: an `--out-dir` that is a regular file is not upstream's `viewer/evidence-write`. Upstream throws an indeterminate
   target sidecar namespace (a crash on the command line, like final review m7); the port does the same, now pinned by a Node fixture.
 - Card candidates from the final review: m7 (an indeterminate sidecar namespace crashes `check`/`browser-check` in a read-only
-  directory, as upstream does).
+  directory, as upstream does). Became UPSTREAM-002, fixed 2026-11-26.
 
 ## State at end of phase 4
 
@@ -283,8 +312,8 @@ The open cards on the board (project 46) beyond the PORT-008/009/012 chain above
     - (b) a minimal loop guard (a deviation);
     - (c) a schema cap.
 
-    The recommendation is (a) + (b). Report and inputs: `.superpowers/sdd/2026-10-15-perf003/`. Decided since: fix in the
-    port and report upstream, queued after PORT-009 with UPSTREAM-002 (see "Next").
+    The recommendation is (a) + (b). Report and inputs: `.superpowers/sdd/2026-10-15-perf003/`. Done since: see
+    "State: PERF-003" above.
 - **Done after batch 2:** TEST-004 `6f09f8a` (plan `docs/superpowers/plans/2026-10-15-test004.md`).
 - **Ready to work:** the chain under "Next" above. The rest waits on Martin, or is parked.
 
