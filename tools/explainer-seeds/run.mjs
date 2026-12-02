@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { FIXES } from './fixes.mjs';
 
 const UP = 'C:/projects/archify/archify';
 const ROOT = path.resolve(fileURLToPath(import.meta.url), '..', '..', '..');
@@ -28,17 +29,6 @@ const replaceOnce = (text, from, to, what) => {
 };
 
 // --- the oracle: upstream's skill root, or a copy with the two decided fixes (plan Global Constraints, Fixed goldens) ---
-const FIXES = {
-  // Decision 3: a page without @meta locale is English.
-  'explainer/render.mjs': [["const locale = document.meta.locale || 'zh-CN';", "const locale = document.meta.locale || 'en';"]],
-  // Decision 2: a shorthand workflow's branch lanes are "Branch N" unless the page's locale starts with zh.
-  'explainer/diagrams.mjs': [
-    ["export function compileExplainerDiagram(diagramType, rows, { title, id, line = 1, quality = 'showcase' } = {}) {",
-      "export function compileExplainerDiagram(diagramType, rows, { title, id, line = 1, quality = 'showcase', locale } = {}) {"],
-    ['row ? `分支 ${row}` : spec.meta.title', "row ? (String(locale || 'en').startsWith('zh') ? `分支 ${row}` : `Branch ${row}`) : spec.meta.title"],
-  ],
-  'explainer/parse.mjs': [[',line:at+1,quality:document.meta.quality_profile});', ',line:at+1,quality:document.meta.quality_profile,locale:document.meta.locale});']],
-};
 let SKILL = UP;
 if (ORACLE === 'fixed') {
   SKILL = path.join(temp('axs-fixed-'), 'archify');

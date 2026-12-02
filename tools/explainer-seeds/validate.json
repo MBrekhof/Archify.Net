@@ -362,6 +362,43 @@
     ]
   },
   {
+    "name": "portable-output-component-bytes",
+    "call": "validateExplainer",
+    "args": [
+      {
+        "schema_version": 1,
+        "diagram_type": "explainer",
+        "meta": {
+          "id": "artifact",
+          "title": "Cache explanation",
+          "output": "中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中.html"
+        },
+        "answer": {
+          "summary": "Read the cache first."
+        },
+        "panels": [
+          {
+            "id": "reasoning",
+            "title": "Why does it work?",
+            "blocks": [
+              {
+                "id": "claim",
+                "type": "prose",
+                "text": "A cache stores a temporary copy."
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "evidence",
+            "title": "Stated facts"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "schema-output-type",
     "call": "validateExplainer",
     "args": [

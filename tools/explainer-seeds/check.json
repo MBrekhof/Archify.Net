@@ -662,6 +662,22 @@
     }
   },
   {
+    "name": "revision-child-html-number",
+    "call": "checkExplainerHtml",
+    "args": [],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#check-native}\n\nThe API sits under the platform.\n\n@meta locale=en\n\n## How? {#how}\n\n@tree id=layout\n| root | Platform |\n| api | API | root |\n"
+      },
+      "resign": [
+        {
+          "from": "\"diagrams\":{\"layout\":{",
+          "to": "\"diagrams\":{\"ghost\":{\"html\":1},\"layout\":{"
+        }
+      ]
+    }
+  },
+  {
     "name": "dependency-duplicate",
     "call": "checkExplainerHtml",
     "args": [],

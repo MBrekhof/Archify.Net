@@ -1,0 +1,27 @@
+{
+  "sources": {},
+  "assets": {
+    "a": {
+      "id": "a",
+      "alt": "A pixel",
+      "path": "pixel.png",
+      "mime": "image/png",
+      "sha256": "d4ac4193b8d85176e02615b67f9dd9077ecf8ce097e726e2be14e5f255534dff",
+      "bytes": 68,
+      "contentBase64": "iVBORw0KGgoAAAANycjE0gAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1EAAAAASUVORK5CYII=",
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANycjE0gAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1EAAAAASUVORK5CYII="
+    }
+  },
+  "charts": {},
+  "dependencies": [
+    {
+      "kind": "image",
+      "id": "a",
+      "path": "pixel.png",
+      "sha256": "d4ac4193b8d85176e02615b67f9dd9077ecf8ce097e726e2be14e5f255534dff",
+      "bytes": 68,
+      "contentBase64": "iVBORw0KGgoAAAANycjE0gAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1EAAAAASUVORK5CYII="
+    }
+  ],
+  "repository": null
+}

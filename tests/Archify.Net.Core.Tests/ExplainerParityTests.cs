@@ -14,7 +14,7 @@ public partial class ExplainerParityTests
     static readonly string[] Groups = ["parse", "shorthand", "inline", "diff", "writing", "validate", "prepare", "layout", "pages", "cases", "showcase", "check", "patch"];
     // Rows that differ from Node by a stated deviation (docs/deviations.md), each pinned by its own fact below.
     static readonly HashSet<(string Group, string Name)> KnownDeviations =
-        [("parse", "cr-only"), ("parse", "line-separator-heading"), ("writing", "rule-fold-long-s"),
+        [("parse", "cr-only"), ("parse", "line-separator-heading"), ("writing", "rule-fold-long-s"), ("prepare", "src-image-high-bit-header"),
          ("patch", "payload-missing"), ("patch", "payload-twice"), ("patch", "payload-invalid-json")];
 
     public static TheoryData<string, string> Targets()
@@ -582,6 +582,15 @@ public partial class ExplainerParityTests
 
     // --- Task 4 facts ---
     const string TinyPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1EAAAAASUVORK5CYII=";
+
+    // PORT-013 P5 (stated deviation): imageMime reads the header with toString('ascii'), which clears the high bit, so Node takes
+    // a PNG whose IHDR bytes carry it ([0xC9,0xC8,0xC4,0xD2]) as image/png. The port reads Latin-1 and refuses it as asset-format,
+    // exactly as it refuses a file that is no image at all.
+    [Fact] public void Image_header_with_high_bit_bytes_is_refused()
+    {
+        Assert.Contains("\"mime\": \"image/png\"", Fixtures.Lf(Fixtures.Golden("explainer/prepare/src-image-high-bit-header.json")));
+        Assert.Equal(Fixtures.Lf(Fixtures.Golden("explainer/prepare/src-image-not-image.json")), Actual("prepare", "src-image-high-bit-header"));
+    }
 
     // A bundle's digest covers everything but itself, a read returns an equal copy, and a rebind signs the new draft.
     [Fact] public void Prepared_digest_is_self_consistent()

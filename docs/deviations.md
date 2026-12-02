@@ -384,6 +384,11 @@ other CLI deviations, in the "Explainer documents" bullet of [CLI (phase 5)](#cl
   process, upstream would record them), the Viewer has no target id, and `PressAsync(" ")` is Playwright's `Space`.
 - *Writing rule `ſ`:* `/iu` folds U+017F to `s` in V8 but .NET's `IgnoreCase` does not. It affects the English phrase rules only.
   Pinned by the `writing/rule-fold-long-s` known-deviation row and `Writing_rules_do_not_fold_long_s`. No upstream issue.
+- *Image header with high-bit bytes (PORT-013 P5):* `imageMime` (sources.mjs:102-109) reads the header with `toString('ascii')`,
+  which clears the high bit, so Node accepts a corrupted header whose `IHDR`, `GIF8xa`, `RIFF` or `WEBP` bytes carry it (`[0xC9,0x48]`
+  reads as `"IH"`). The port reads Latin-1 and refuses it with `explainer/asset-format`, as it refuses any non-image. Pinned by the
+  `prepare/src-image-high-bit-header` known-deviation row and `Image_header_with_high_bit_bytes_is_refused`. Contrived; no
+  upstream issue.
 
 ### Fixed upstream defects
 
@@ -412,8 +417,8 @@ other CLI deviations, in the "Explainer documents" bullet of [CLI (phase 5)](#cl
 
 ### Known leftovers (PORT-013)
 
-Card PORT-013 (CARD-2523) collects the parked contrived-input cases of Tasks 2 to 8 and the test and tooling minors of
-PORT-009:
+Card PORT-013 (CARD-2523) collected the parked contrived-input cases of Tasks 2 to 8 and the test and tooling minors of
+PORT-009. It closed the minors; the contrived cases below stay parked on PORT-016 (CARD-3414):
 
 - Integer-like keys in a Markdown draft (`@facts 2=x 1=y`, `nodeSources` rows) keep insertion order where V8 lists integer keys
   first; `@diagram ... spec='null'` drops the `spec` key; JSON nested

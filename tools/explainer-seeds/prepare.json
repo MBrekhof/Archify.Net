@@ -2072,6 +2072,36 @@
     }
   },
   {
+    "name": "src-image-high-bit-header",
+    "call": "resolveExplainerSources",
+    "args": [
+      {
+        "sources": [],
+        "panels": [
+          {
+            "id": "images",
+            "blocks": [
+              {
+                "id": "a",
+                "type": "image",
+                "path": "pixel.png",
+                "alt": "A pixel"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "baseDir": "<DIR>"
+      }
+    ],
+    "files": {
+      "pixel.png": {
+        "base64": "iVBORw0KGgoAAAANycjE0gAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1EAAAAASUVORK5CYII="
+      }
+    }
+  },
+  {
     "name": "src-image-not-image",
     "call": "resolveExplainerSources",
     "args": [

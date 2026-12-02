@@ -16,6 +16,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { FIXES } from './explainer-seeds/fixes.mjs';
 
 const UP = 'C:/projects/archify/archify';
 const ROOT = path.resolve(fileURLToPath(import.meta.url), '..', '..');
@@ -1255,7 +1256,7 @@ console.log(`minted ${minted.size} CLI fixtures into ${CLI_FIX}, ${engineCount} 
 // --- explainer (PORT-009 Task 7): validate, deliver, render, check, patch and doctor on explainer documents ---
 // A fixture gains `entries` and `sidecars` (as deliver's), and `page` when the command writes one: the HTML tokenised, each
 // "htmlGzip" payload as gz-sha256:<hex of the inflated bytes> (Decision 1). The fixed oracle (Decisions 2 and 3, the edits of
-// tools/explainer-seeds/run.mjs) runs every page fixture again; `pageFixed` holds its page where it differs, which must be exactly
+// tools/explainer-seeds/fixes.mjs, shared with run.mjs) runs every page fixture again; `pageFixed` holds its page where it differs, which must be exactly
 // the drafts without a locale. Masks (Q8): v4 ids <uuid>; `archify-explainer-*` temp directories <TMP>; every `artifact` identity
 // <artifact> and `explainer.preparedSha256` <sha256> (the gzip stream and the absolute paths a bundle digest covers); the human
 // `sha256` prefix <artifact>; a receipt's `update` is dropped (Q5).
@@ -1303,14 +1304,6 @@ async function explainerGroup() {
   // The fixed oracle: a copy of the skill with the decided fixes written in.
   const SKILL_FIXED = path.join(tmpRoot, 'skill-fixed');
   fs.cpSync(SKILL, SKILL_FIXED, { recursive: true });
-  const FIXES = {
-    'explainer/render.mjs': [["const locale = document.meta.locale || 'zh-CN';", "const locale = document.meta.locale || 'en';"]],
-    'explainer/diagrams.mjs': [
-      ["export function compileExplainerDiagram(diagramType, rows, { title, id, line = 1, quality = 'showcase' } = {}) {",
-        "export function compileExplainerDiagram(diagramType, rows, { title, id, line = 1, quality = 'showcase', locale } = {}) {"],
-      ['row ? `分支 ${row}` : spec.meta.title', "row ? (String(locale || 'en').startsWith('zh') ? `分支 ${row}` : `Branch ${row}`) : spec.meta.title"]],
-    'explainer/parse.mjs': [[',line:at+1,quality:document.meta.quality_profile});', ',line:at+1,quality:document.meta.quality_profile,locale:document.meta.locale});']],
-  };
   for (const [file, edits] of Object.entries(FIXES)) {
     let text = fs.readFileSync(path.join(SKILL_FIXED, file), 'utf8');
     for (const [from, to] of edits) {
