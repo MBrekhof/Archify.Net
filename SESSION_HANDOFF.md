@@ -2,6 +2,8 @@
 
 Updated 2026-10-25: PORT-008, PORT-009 (the explainer type), TRANS-001 (English showcase drafts), CARD-2529 (patched explainer receipt/sidecar input path), PORT-012 (`#2396`, all PORT-008 deferred test/tooling/code minors and parked items) and PORT-013 cherry-picks (P2, P13) are merged and pushed on `master` (`1028558`).
 
+Updated 2026-12-02: PORT-013 (`39b13e6`) is done and on `master`; see its section below.
+
 Updated 2026-11-26: PERF-003 (`7fd83fe`, `d603770`) and UPSTREAM-002 (`349c5a7`) are done and on `master`; see their sections below.
 
 Martin's standing order for the arc: each branch Fable-reviewed (plan and branch), then merge and push. No deploy.
@@ -121,12 +123,23 @@ viewer stays JavaScript and is embedded verbatim. Correctness bar: rendered HTML
 - Review: Mistral Vibe, two implementation rounds (`docs/reviews/2026-11-26-UPSTREAM-002/`). The two contrived leftovers are parked,
   unverified, on PORT-015 (CARD-3305).
 
+## State: PORT-013 (2026-12-02)
+
+- Done in `39b13e6`: three new explainer seeds with Node goldens (`validate/portable-output-component-bytes`,
+  `check/revision-child-html-number`, `prepare/src-image-high-bit-header`, the last a stated deviation pinned by
+  `Image_header_with_high_bit_bytes_is_refused`) and `tools/explainer-seeds/fixes.mjs`, the fixed oracle's edits shared by
+  `run.mjs` and `capture-cli-fixtures.mjs`. Minting one group without the full capture: `node tools/explainer-seeds/run.mjs
+  --oracle node --out <dir> --only <group>`, compare with `tests/goldens/explainer`, copy the new files in.
+- The remaining contrived PORT-009 items are parked on PORT-016 (CARD-3414). Core tests 6390 passed.
+- ContextBoard side findings from this session (on ContextBoard's board): SYNC-022 (CARD-3415, Martin chose option a: new
+  projects default to board-only, so Archify.net stops showing File sync "never") and SYNC-023 (CARD-3416, the knowledge push
+  reports `failed=1` for Archify.net on every run, item unnamed).
+
 ## Next
 
-1. PORT-013 (CARD-2523): the remaining parked contrived-input PORT-009 cases (P2 and P13 are already done).
-2. DIST-001 (CARD-3304): a binaries-only hand-over package of the MCP server for use from Claude. It carries four open
+1. DIST-001 (CARD-3304): a binaries-only hand-over package of the MCP server for use from Claude. It carries four open
    questions for Martin (ship the skill, include the CLI, which Claude client, which runtimes).
-3. PORT-014 (CARD-3053): the re-pin to upstream 3.2.1, once it ships stable.
+2. PORT-014 (CARD-3053): the re-pin to upstream 3.2.1, once it ships stable.
 
 ## State at end of phase 6
 
