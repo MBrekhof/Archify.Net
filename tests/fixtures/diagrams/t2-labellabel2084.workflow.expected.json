@@ -58,13 +58,7 @@
         "set labelAt on edge \"one\" to [214, 104]",
         "set labelAt on edge \"one\" to [214, 56]",
         "set labelAt on edge \"one\" to [214, 32]",
-        "set labelAt on edge \"one\" to [262, 80]",
-        "set labelAt on edge \"one\" to [166, 80]",
-        "set labelAt on edge \"two\" to [214, 104]",
-        "set labelAt on edge \"two\" to [214, 56]",
-        "set labelAt on edge \"two\" to [214, 32]",
-        "set labelAt on edge \"two\" to [262, 80]",
-        "set labelAt on edge \"two\" to [166, 80]"
+        "remove labelAt from edge \"two\" so readable-v2 can replan the remaining authored label pins"
       ]
     }
   ]

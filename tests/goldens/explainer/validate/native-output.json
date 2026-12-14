@@ -16,7 +16,23 @@
         "keyword": "pattern",
         "pattern": "^[^/]+(?:/[^/]+)*$",
         "reason": "/meta/output must match pattern \"^[^/]+(?:/[^/]+)*$\"",
-        "example": "Use valid native sequence JSON."
+        "example": "Use valid native sequence JSON.",
+        "native": {
+          "code": "schema/pattern",
+          "severity": "error",
+          "message": "/meta/output must match pattern \"^[^/]+(?:/[^/]+)*$\"",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/meta/output"
+          },
+          "evidence": {
+            "keyword": "pattern",
+            "pattern": "^[^/]+(?:/[^/]+)*$"
+          },
+          "supportedFixes": [
+            "match the required pattern \"^[^/]+(?:/[^/]+)*$\""
+          ]
+        }
       },
       "supportedFixes": [
         "match the required pattern \"^[^/]+(?:/[^/]+)*$\""
@@ -37,7 +53,24 @@
         "keyword": "required",
         "missingProperty": "y",
         "reason": "/messages/0 (id/label: \"m1\") must have required property 'y'",
-        "example": "Use valid native sequence JSON."
+        "example": "Use valid native sequence JSON.",
+        "native": {
+          "code": "schema/required",
+          "severity": "error",
+          "message": "/messages/0 (id/label: \"m1\") must have required property 'y'",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/messages/0",
+            "identity": "m1"
+          },
+          "evidence": {
+            "keyword": "required",
+            "missingProperty": "y"
+          },
+          "supportedFixes": [
+            "add required property \"y\""
+          ]
+        }
       },
       "supportedFixes": [
         "add required property \"y\""
@@ -58,7 +91,24 @@
         "keyword": "additionalProperties",
         "additionalProperty": "type",
         "reason": "/messages/0 (id/label: \"m1\") must NOT have additional properties",
-        "example": "Use valid native sequence JSON."
+        "example": "Use valid native sequence JSON.",
+        "native": {
+          "code": "schema/additionalProperties",
+          "severity": "error",
+          "message": "/messages/0 (id/label: \"m1\") must NOT have additional properties",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/messages/0",
+            "identity": "m1"
+          },
+          "evidence": {
+            "keyword": "additionalProperties",
+            "additionalProperty": "type"
+          },
+          "supportedFixes": [
+            "remove unsupported property \"type\""
+          ]
+        }
       },
       "supportedFixes": [
         "remove unsupported property \"type\""

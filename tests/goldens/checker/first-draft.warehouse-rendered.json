@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "43ba36671b1371b9a41f5766d7baa4a6a541c93caffc663f911cab91ff57a341",
-    "bytes": 835345
+    "sha256": "bd8ff49011ce3e6454bcd8b6a34c76f43246cb8d2bbba4ae4952af05ba85c22e",
+    "bytes": 954971
   },
   "checks": [
     {
@@ -73,12 +73,12 @@
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
       "minProjectedNodeTextPx": 8.523421588594704,
-      "maxBends": 4,
+      "maxBends": 3,
       "routesOverSuggestedBends": 1,
-      "maxStretch": 1.238,
+      "maxStretch": 1.088,
       "routesOverSuggestedStretch": 0,
       "minSegmentPx": 16,
-      "minInteriorSegmentPx": 73,
+      "minInteriorSegmentPx": 260,
       "shortSegmentCount": 0,
       "shortEndpointSegmentCount": 0,
       "shortInteriorSegmentCount": 0,
@@ -102,8 +102,8 @@
             "collectionIndex": 1,
             "artifactIndex": 2
           },
-          "bends": 4,
-          "stretch": 1.238
+          "bends": 3,
+          "stretch": 1.088
         }
       ]
     },

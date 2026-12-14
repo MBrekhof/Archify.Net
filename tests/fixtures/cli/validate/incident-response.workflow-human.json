@@ -9,5 +9,5 @@
   },
   "exit": 0,
   "stdout": "ok workflow <WORK>\\incident-response.workflow.json (9 artifact checks; composition showcase: 0 errors, 1 warnings)\n",
-  "stderr": ""
+  "stderr": "archify: Workflow group \"command\" caption \"Incident command\" may be obscured by node cards: \"page\".\narchify: Workflow group \"exception_actions\" caption \"If impact persists\" may be obscured by node cards: \"escalate\".\n"
 }

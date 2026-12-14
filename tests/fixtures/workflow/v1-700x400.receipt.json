@@ -1,4 +1,6 @@
 {
+  "ok": true,
+  "diagram_type": "workflow",
   "contract": "fixed-v1",
   "viewBox": [
     700,

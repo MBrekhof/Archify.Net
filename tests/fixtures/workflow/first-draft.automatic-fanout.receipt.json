@@ -1,12 +1,14 @@
 {
+  "ok": true,
+  "diagram_type": "workflow",
   "contract": "readable-v2",
   "viewBox": [
-    772,
-    912
+    408,
+    868
   ],
   "requiredViewBox": [
-    772,
-    912
+    408,
+    868
   ],
   "columns": [
     94,
@@ -80,27 +82,11 @@
       "to": "messages",
       "points": [
         [
-          211,
+          248,
           272
         ],
         [
-          211,
-          288
-        ],
-        [
-          238.5,
-          288
-        ],
-        [
-          238.5,
-          708
-        ],
-        [
-          218,
-          708
-        ],
-        [
-          218,
+          248,
           724
         ]
       ]
@@ -118,7 +104,7 @@
     {
       "edge": "begin-messages",
       "label": "Transfer data",
-      "x": 238.5,
+      "x": 248,
       "y": 498,
       "width": 72.4,
       "height": 14

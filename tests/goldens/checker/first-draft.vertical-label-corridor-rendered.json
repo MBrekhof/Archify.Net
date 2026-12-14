@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "191b025290f40713280799e2bec6f99626cd8e8a3f449d8c2005139d912c052c",
-    "bytes": 815136
+    "sha256": "8430669c117e3e61e29b3467f0f430b4d205bf899051394cd7c5fdeaecf5feaf",
+    "bytes": 934058
   },
   "checks": [
     {
@@ -63,24 +63,24 @@
     },
     "metrics": {
       "properCrossings": 0,
-      "resolvedCrossovers": 2,
+      "resolvedCrossovers": 1,
       "ambiguousCorridors": 0,
       "arrowheadCollisions": 0,
       "containerBorderRuns": 0,
       "labelRouteClearanceIssues": 0,
       "labelCanvasOverflowIssues": 0,
-      "minLabelRouteClearance": 4,
+      "minLabelRouteClearance": 6,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
-      "minProjectedNodeTextPx": 6.027777777777779,
+      "minProjectedNodeTextPx": 6.095505617977528,
       "maxBends": 4,
-      "routesOverSuggestedBends": 3,
-      "maxStretch": 2.017,
-      "routesOverSuggestedStretch": 1,
-      "minSegmentPx": 24,
+      "routesOverSuggestedBends": 2,
+      "maxStretch": 1.186,
+      "routesOverSuggestedStretch": 0,
+      "minSegmentPx": 15,
       "minInteriorSegmentPx": 61,
-      "shortSegmentCount": 0,
-      "shortEndpointSegmentCount": 0,
+      "shortSegmentCount": 1,
+      "shortEndpointSegmentCount": 1,
       "shortInteriorSegmentCount": 0,
       "microSegmentCount": 0
     },
@@ -113,28 +113,6 @@
             315,
             385
           ]
-        },
-        {
-          "left": {
-            "id": "flow4",
-            "from": "input",
-            "to": "writer",
-            "label": "可选复制路径",
-            "collectionIndex": 3,
-            "artifactIndex": 4
-          },
-          "right": {
-            "id": "flow5",
-            "from": "artifact",
-            "to": "result",
-            "label": "路径与文件大小",
-            "collectionIndex": 4,
-            "artifactIndex": 5
-          },
-          "point": [
-            877,
-            555
-          ]
         }
       ],
       "detours": [
@@ -157,30 +135,6 @@
                 259,
                 470,
                 112,
-                58
-              ]
-            }
-          ]
-        },
-        {
-          "relationship": {
-            "id": "flow5",
-            "from": "artifact",
-            "to": "result",
-            "label": "路径与文件大小",
-            "collectionIndex": 4,
-            "artifactIndex": 5
-          },
-          "bends": 4,
-          "stretch": 2.017,
-          "directCorridorBlockers": [
-            {
-              "id": "writer",
-              "label": "按序处理结果",
-              "box": [
-                901,
-                470,
-                118,
                 58
               ]
             }
@@ -219,7 +173,7 @@
         "id": "input"
       },
       "minimumSourceTextPx": 7,
-      "minimumProjectedTextPx": 6.027777777777779,
+      "minimumProjectedTextPx": 6.095505617977528,
       "semanticTextCount": 22
     },
     "issues": []

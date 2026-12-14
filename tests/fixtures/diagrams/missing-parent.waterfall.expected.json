@@ -14,11 +14,11 @@
         "nodeId": "auth"
       },
       "evidence": {
-        "parent": "ghost"
+        "parent": "ghost",
+        "candidates": []
       },
       "supportedFixes": [
-        "Declare the parent span.",
-        "Remove parent to make this a root span."
+        "Check the trace and name its declared parent span."
       ]
     }
   ]

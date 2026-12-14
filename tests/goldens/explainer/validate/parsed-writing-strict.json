@@ -40,25 +40,25 @@
     {
       "code": "explainer/writing-plain-word",
       "severity": "error",
-      "message": "A longer word replaces a common one with the same meaning.",
+      "message": "A longer or roundabout phrase replaces a direct common form with the same meaning.",
       "subject": {
         "line": 3,
         "component": "answer"
       },
       "evidence": {
         "rule": "plain-word",
-        "reason": "A longer word replaces a common one with the same meaning.",
-        "example": "utilize → use; prior to → before; in order to → to; due to the fact that → because",
+        "reason": "A longer or roundabout phrase replaces a direct common form with the same meaning.",
+        "example": "在未命中的情况下 → 未命中时；被用于校验 → 用于校验；utilize → use; prior to → before; due to the fact that → because",
         "matched": "utilize"
       },
       "supportedFixes": [
-        "Use the shorter common word."
+        "Use the shorter direct word or clause."
       ]
     },
     {
       "code": "explainer/writing-plain-word",
       "severity": "error",
-      "message": "A longer word replaces a common one with the same meaning.",
+      "message": "A longer or roundabout phrase replaces a direct common form with the same meaning.",
       "subject": {
         "line": 7,
         "component": "prose",
@@ -66,12 +66,12 @@
       },
       "evidence": {
         "rule": "plain-word",
-        "reason": "A longer word replaces a common one with the same meaning.",
-        "example": "utilize → use; prior to → before; in order to → to; due to the fact that → because",
+        "reason": "A longer or roundabout phrase replaces a direct common form with the same meaning.",
+        "example": "在未命中的情况下 → 未命中时；被用于校验 → 用于校验；utilize → use; prior to → before; due to the fact that → because",
         "matched": "In order to"
       },
       "supportedFixes": [
-        "Use the shorter common word."
+        "Use the shorter direct word or clause."
       ]
     },
     {

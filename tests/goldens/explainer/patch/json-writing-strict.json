@@ -8,10 +8,10 @@
         "severity": "error",
         "message": "A light-verb construction can obscure the action.",
         "subject": {
-          "line": 13,
+          "line": 1,
           "component": "prose",
           "panelId": "first",
-          "input": "<DIR>\\author.json"
+          "input": "<DIR>/replacement.json"
         },
         "evidence": {
           "rule": "light-verb",
@@ -28,10 +28,10 @@
         "severity": "error",
         "message": "Adjacent wording may repeat the same meaning.",
         "subject": {
-          "line": 13,
+          "line": 1,
           "component": "prose",
           "panelId": "first",
-          "input": "<DIR>\\author.json"
+          "input": "<DIR>/replacement.json"
         },
         "evidence": {
           "rule": "redundancy",

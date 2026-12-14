@@ -9,5 +9,5 @@
   },
   "exit": 0,
   "stdout": "ok workflow <WORK>\\release-delivery.workflow.json (9 artifact checks; composition showcase: 0 errors, 1 warnings)\n",
-  "stderr": ""
+  "stderr": "archify: Workflow group \"blocking_checks\" caption \"Blocking checks\" may be obscured by node cards: \"build\".\n"
 }

@@ -19,7 +19,8 @@
         "canvasWidthPx": 1193,
         "maximumCanvasWidthPx": 1240,
         "requiredTextWidthPx": 101.64,
-        "availableTextWidthPx": 84
+        "availableTextWidthPx": 84,
+        "widthPx": 92
       },
       "supportedFixes": [
         "shorten node \"mid_autumn\" sublabel while preserving its role or protocol; move supplementary facts into a card"

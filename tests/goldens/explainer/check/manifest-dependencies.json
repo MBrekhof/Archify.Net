@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": true,
       "details": [
-        "11 unique DOM IDs"
+        "14 unique DOM IDs"
       ]
     },
     {
@@ -27,6 +27,25 @@
       "name": "explainer_native_diagrams",
       "ok": true,
       "details": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "explainer/manifest-dependencies",
+      "severity": "error",
+      "message": "The compact manifest disagrees with the canonical dependency identities.",
+      "subject": {
+        "input": "<html>",
+        "line": 1,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "The compact manifest disagrees with the canonical dependency identities.",
+        "example": "Generate dependency metadata from the canonical prepared bundle."
+      },
+      "supportedFixes": [
+        "Generate dependency metadata from the canonical prepared bundle."
+      ]
     }
   ],
   "composition": {
@@ -57,24 +76,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/manifest-dependencies",
-      "severity": "error",
-      "message": "The compact manifest disagrees with the canonical dependency identities.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "The compact manifest disagrees with the canonical dependency identities.",
-        "example": "Generate dependency metadata from the canonical prepared bundle."
-      },
-      "supportedFixes": [
-        "Generate dependency metadata from the canonical prepared bundle."
-      ]
-    }
-  ]
+  }
 }

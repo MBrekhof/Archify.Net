@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": false,
       "details": [
-        "13 unique DOM IDs"
+        "16 unique DOM IDs"
       ]
     },
     {
@@ -29,6 +29,25 @@
       "details": []
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/external-runtime",
+      "severity": "error",
+      "message": "The explainer runtime must be self-contained.",
+      "subject": {
+        "input": "<html>",
+        "line": 531,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "The explainer runtime must be self-contained.",
+        "example": "Embed the packaged reader script."
+      },
+      "supportedFixes": [
+        "Embed the packaged reader script."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -44,7 +63,7 @@
         "message": "The explainer runtime must be self-contained.",
         "subject": {
           "input": "<html>",
-          "line": 474,
+          "line": 531,
           "component": "document"
         },
         "evidence": {
@@ -57,24 +76,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/external-runtime",
-      "severity": "error",
-      "message": "The explainer runtime must be self-contained.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "The explainer runtime must be self-contained.",
-        "example": "Embed the packaged reader script."
-      },
-      "supportedFixes": [
-        "Embed the packaged reader script."
-      ]
-    }
-  ]
+  }
 }

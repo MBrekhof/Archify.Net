@@ -1,0 +1,13 @@
+{
+  "args": [
+    "validate",
+    "erd",
+    "checkout-ledger.erd.json"
+  ],
+  "files": {
+    "checkout-ledger.erd.json": "upstream/examples/checkout-ledger.erd.json"
+  },
+  "exit": 0,
+  "stdout": "ok erd <WORK>\\checkout-ledger.erd.json (9 artifact checks; composition showcase: 0 errors, 0 warnings)\n",
+  "stderr": ""
+}

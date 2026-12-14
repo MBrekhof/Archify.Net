@@ -1,0 +1,13 @@
+{
+  "args": [
+    "validate",
+    "dataflow",
+    "drilldown-api.dataflow.json"
+  ],
+  "files": {
+    "drilldown-api.dataflow.json": "upstream/examples/drilldown-api.dataflow.json"
+  },
+  "exit": 0,
+  "stdout": "ok dataflow <WORK>\\drilldown-api.dataflow.json (9 artifact checks; composition standard: 0 errors, 0 warnings)\n",
+  "stderr": ""
+}

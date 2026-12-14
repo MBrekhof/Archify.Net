@@ -707,6 +707,33 @@
     }
   },
   {
+    "name": "directory-source",
+    "type": "architecture",
+    "origin": "git@github.com:example/evidence-repo.git",
+    "root": "repo",
+    "diagram": {
+      "meta": {
+        "repository": {
+          "url": "https://github.com/example/evidence-repo",
+          "revision": "77eb757055fa2c17900278114600cfe23c3957d1"
+        }
+      },
+      "components": [
+        {
+          "id": "users",
+          "sources": [
+            {
+              "path": "src"
+            }
+          ]
+        },
+        {
+          "id": "auth"
+        }
+      ]
+    }
+  },
+  {
     "name": "line-required",
     "type": "architecture",
     "origin": "git@github.com:example/evidence-repo.git",

@@ -1410,22 +1410,7 @@
           "to": "api",
           "label": "verify JWT",
           "variant": "security",
-          "fromSide": "right",
-          "toSide": "top",
-          "via": [
-            [
-              620,
-              142
-            ],
-            [
-              620,
-              246
-            ],
-            [
-              735,
-              246
-            ]
-          ]
+          "fromSide": "right"
         },
         {
           "id": "cdn-to-lb",
@@ -1454,7 +1439,7 @@
           "label": "read-through",
           "fromSide": "top",
           "toSide": "bottom",
-          "labelDy": -68
+          "labelDy": -32
         },
         {
           "id": "api-sql",
@@ -1708,22 +1693,7 @@
           "to": "api",
           "label": "verify JWT",
           "variant": "security",
-          "fromSide": "right",
-          "toSide": "top",
-          "via": [
-            [
-              620,
-              142
-            ],
-            [
-              620,
-              246
-            ],
-            [
-              735,
-              246
-            ]
-          ]
+          "fromSide": "right"
         },
         {
           "id": "cdn-to-lb",
@@ -1752,7 +1722,7 @@
           "label": "read-through",
           "fromSide": "top",
           "toSide": "bottom",
-          "labelDy": -68
+          "labelDy": -32
         },
         {
           "id": "api-sql",
@@ -2332,22 +2302,7 @@
           "to": "api",
           "label": "verify JWT",
           "variant": "security",
-          "fromSide": "right",
-          "toSide": "top",
-          "via": [
-            [
-              620,
-              142
-            ],
-            [
-              620,
-              246
-            ],
-            [
-              735,
-              246
-            ]
-          ]
+          "fromSide": "right"
         },
         {
           "id": "cdn-to-lb",
@@ -2376,7 +2331,7 @@
           "label": "read-through",
           "fromSide": "top",
           "toSide": "bottom",
-          "labelDy": -68
+          "labelDy": -32
         },
         {
           "id": "api-sql",
@@ -2649,22 +2604,7 @@
           "to": "api",
           "label": "verify JWT",
           "variant": "security",
-          "fromSide": "right",
-          "toSide": "top",
-          "via": [
-            [
-              620,
-              142
-            ],
-            [
-              620,
-              246
-            ],
-            [
-              735,
-              246
-            ]
-          ]
+          "fromSide": "right"
         },
         {
           "id": "cdn-to-lb",
@@ -2693,7 +2633,7 @@
           "label": "read-through",
           "fromSide": "top",
           "toSide": "bottom",
-          "labelDy": -68
+          "labelDy": -32
         },
         {
           "id": "api-sql",
@@ -2962,22 +2902,7 @@
           "to": "api",
           "label": "verify JWT",
           "variant": "security",
-          "fromSide": "right",
-          "toSide": "top",
-          "via": [
-            [
-              620,
-              142
-            ],
-            [
-              620,
-              246
-            ],
-            [
-              735,
-              246
-            ]
-          ]
+          "fromSide": "right"
         },
         {
           "id": "cdn-to-lb",
@@ -3006,7 +2931,7 @@
           "label": "read-through",
           "fromSide": "top",
           "toSide": "bottom",
-          "labelDy": -68
+          "labelDy": -32
         },
         {
           "id": "api-sql",
@@ -3263,22 +3188,7 @@
           "to": "api",
           "label": "verify JWT",
           "variant": "security",
-          "fromSide": "right",
-          "toSide": "top",
-          "via": [
-            [
-              620,
-              142
-            ],
-            [
-              620,
-              246
-            ],
-            [
-              735,
-              246
-            ]
-          ]
+          "fromSide": "right"
         },
         {
           "id": "cdn-to-lb",
@@ -3307,7 +3217,7 @@
           "label": "read-through",
           "fromSide": "top",
           "toSide": "bottom",
-          "labelDy": -68
+          "labelDy": -32
         },
         {
           "id": "api-sql",
@@ -3555,22 +3465,7 @@
           "to": "api",
           "label": "verify JWT",
           "variant": "security",
-          "fromSide": "right",
-          "toSide": "top",
-          "via": [
-            [
-              620,
-              142
-            ],
-            [
-              620,
-              246
-            ],
-            [
-              735,
-              246
-            ]
-          ]
+          "fromSide": "right"
         },
         {
           "id": "cdn-to-lb",
@@ -3599,7 +3494,7 @@
           "label": "read-through",
           "fromSide": "top",
           "toSide": "bottom",
-          "labelDy": -68
+          "labelDy": -32
         },
         {
           "id": "api-sql",
@@ -3713,22 +3608,7 @@
           "to": "api",
           "label": "verify JWT",
           "variant": "security",
-          "fromSide": "right",
-          "toSide": "top",
-          "via": [
-            [
-              620,
-              142
-            ],
-            [
-              620,
-              246
-            ],
-            [
-              735,
-              246
-            ]
-          ]
+          "fromSide": "right"
         },
         {
           "id": "cdn-to-lb",
@@ -3757,7 +3637,7 @@
           "label": "read-through",
           "fromSide": "top",
           "toSide": "bottom",
-          "labelDy": -68
+          "labelDy": -32
         },
         {
           "id": "api-sql",
@@ -4010,22 +3890,7 @@
           "to": "api",
           "label": "verify JWT",
           "variant": "security",
-          "fromSide": "right",
-          "toSide": "top",
-          "via": [
-            [
-              620,
-              142
-            ],
-            [
-              620,
-              246
-            ],
-            [
-              735,
-              246
-            ]
-          ]
+          "fromSide": "right"
         },
         {
           "id": "cdn-to-lb",
@@ -4054,7 +3919,7 @@
           "label": "read-through",
           "fromSide": "top",
           "toSide": "bottom",
-          "labelDy": -68
+          "labelDy": -32
         },
         {
           "id": "api-sql",

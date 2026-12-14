@@ -1,0 +1,13 @@
+{
+  "args": [
+    "validate",
+    "architecture",
+    "drilldown-overview.architecture.json"
+  ],
+  "files": {
+    "drilldown-overview.architecture.json": "upstream/examples/drilldown-overview.architecture.json"
+  },
+  "exit": 0,
+  "stdout": "ok architecture <WORK>\\drilldown-overview.architecture.json (9 artifact checks; composition standard: 0 errors, 0 warnings)\n",
+  "stderr": ""
+}

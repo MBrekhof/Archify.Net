@@ -11,6 +11,6 @@
     "web-app.architecture.json": "upstream/examples/web-app.architecture.json"
   },
   "exit": 2,
-  "stdout": "",
-  "stderr": "--out-dir requires a directory path.\n"
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"ok\": false,\n  \"command\": \"finalize\",\n  \"stage\": \"arguments\",\n  \"error\": \"--out-dir requires a directory path.\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/missing-option-value\",\n      \"severity\": \"error\",\n      \"message\": \"--out-dir requires a directory path.\",\n      \"subject\": {\n        \"command\": \"finalize\",\n        \"option\": \"--out-dir\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"provide a directory path after --out-dir\"\n      ]\n    }\n  ]\n}\n",
+  "stderr": ""
 }

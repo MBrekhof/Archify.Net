@@ -29,6 +29,7 @@
       "details": []
     }
   ],
+  "diagnostics": [],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -39,6 +40,5 @@
     },
     "issues": [],
     "nativeDiagrams": []
-  },
-  "diagnostics": []
+  }
 }

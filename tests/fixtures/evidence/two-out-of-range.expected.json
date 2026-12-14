@@ -14,12 +14,14 @@
       },
       "evidence": {
         "sourcePath": "src/router.js",
+        "line": 1,
+        "endLine": 99,
         "requestedLine": 99,
         "lineCount": 3,
         "revision": "77eb757055fa2c17900278114600cfe23c3957d1"
       },
       "supportedFixes": [
-        "use a line range that exists at the pinned revision"
+        "set end_line to 3, the last line of src/router.js"
       ]
     },
     {
@@ -36,12 +38,14 @@
       },
       "evidence": {
         "sourcePath": "src/store.js",
+        "line": 1,
+        "endLine": 9,
         "requestedLine": 9,
         "lineCount": 1,
         "revision": "77eb757055fa2c17900278114600cfe23c3957d1"
       },
       "supportedFixes": [
-        "use a line range that exists at the pinned revision"
+        "set end_line to 1, the last line of src/store.js"
       ]
     }
   ]

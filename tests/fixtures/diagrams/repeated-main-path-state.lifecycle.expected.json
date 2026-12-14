@@ -12,9 +12,17 @@
         "diagramType": "lifecycle",
         "path": "/mainPath"
       },
-      "evidence": {},
+      "evidence": {
+        "distinctMainPath": [
+          "queued",
+          "planning",
+          "executing",
+          "reviewing",
+          "completed"
+        ]
+      },
       "supportedFixes": [
-        "list each main-path state once and keep the return as a transition"
+        "Check the source for the intended happy path. Each state needs one position, and returning to a state needs a transition."
       ]
     },
     {

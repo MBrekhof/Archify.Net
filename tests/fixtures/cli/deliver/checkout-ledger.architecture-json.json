@@ -1,0 +1,23 @@
+{
+  "args": [
+    "deliver",
+    "architecture",
+    "checkout-ledger.architecture.json",
+    "--json"
+  ],
+  "files": {
+    "checkout-ledger.architecture.json": "upstream/examples/checkout-ledger.architecture.json"
+  },
+  "exit": 0,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\checkout-ledger.architecture.json\",\n  \"output\": \"<WORK>\\\\examples\\\\checkout-ledger-architecture.html\",\n  \"specification\": {\n    \"sha256\": \"0ecd853d606774f938e61d29facd37dac3de72c67f37551acd4bd03be6c06a15\",\n    \"bytes\": 2216\n  },\n  \"artifact\": {\n    \"sha256\": \"6bf7afffd0ae470d9698cd264c321d46c3e923b1f854d1dcbe4f04c6b8f3982b\",\n    \"bytes\": 941352\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"showcase\",\n    \"compositionStatus\": \"pass\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
+  "stderr": "",
+  "entries": [
+    "checkout-ledger.architecture.json",
+    "examples",
+    "examples\\checkout-ledger-architecture.delivery.json",
+    "examples\\checkout-ledger-architecture.html"
+  ],
+  "sidecars": {
+    "examples\\checkout-ledger-architecture.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\checkout-ledger.architecture.json\",\n  \"output\": \"<WORK>\\\\examples\\\\checkout-ledger-architecture.html\",\n  \"specification\": {\n    \"sha256\": \"0ecd853d606774f938e61d29facd37dac3de72c67f37551acd4bd03be6c06a15\",\n    \"bytes\": 2216\n  },\n  \"artifact\": {\n    \"sha256\": \"6bf7afffd0ae470d9698cd264c321d46c3e923b1f854d1dcbe4f04c6b8f3982b\",\n    \"bytes\": 941352\n  }\n}\n"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "args": [
+    "validate",
+    "explainer",
+    "delivery.explainer.json",
+    "--json",
+    "--with-layout"
+  ],
+  "files": {
+    "delivery.explainer.json": "upstream/examples/delivery.explainer.json"
+  },
+  "exit": 2,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"ok\": false,\n  \"command\": \"validate\",\n  \"stage\": \"arguments\",\n  \"error\": \"--with-layout is supported for native diagram types; explainer has no layout report.\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/unsupported-option\",\n      \"severity\": \"error\",\n      \"message\": \"--with-layout is supported for native diagram types; explainer has no layout report.\",\n      \"subject\": {\n        \"command\": \"validate\",\n        \"option\": \"--with-layout\",\n        \"type\": \"explainer\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"remove --with-layout for explainer documents\"\n      ]\n    }\n  ]\n}\n",
+  "stderr": ""
+}

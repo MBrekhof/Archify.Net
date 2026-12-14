@@ -527,6 +527,24 @@
     ]
   },
   {
+    "text": "API",
+    "dictionary": false,
+    "words": [
+      "API"
+    ]
+  },
+  {
+    "text": "API Request Dataflow",
+    "dictionary": false,
+    "words": [
+      "API",
+      " ",
+      "Request",
+      " ",
+      "Dataflow"
+    ]
+  },
+  {
     "text": "API call",
     "dictionary": false,
     "words": [
@@ -683,6 +701,13 @@
       "and",
       " ",
       "status"
+    ]
+  },
+  {
+    "text": "App",
+    "dictionary": false,
+    "words": [
+      "App"
     ]
   },
   {
@@ -903,6 +928,15 @@
     ]
   },
   {
+    "text": "Back navigation",
+    "dictionary": false,
+    "words": [
+      "Back",
+      " ",
+      "navigation"
+    ]
+  },
+  {
     "text": "Below",
     "dictionary": false,
     "words": [
@@ -1016,6 +1050,13 @@
     ]
   },
   {
+    "text": "Cache",
+    "dictionary": false,
+    "words": [
+      "Cache"
+    ]
+  },
+  {
     "text": "Caller",
     "dictionary": false,
     "words": [
@@ -1079,6 +1120,38 @@
       "Checkout",
       " ",
       "API"
+    ]
+  },
+  {
+    "text": "Child diagram from the API node; use Back to return to the overview",
+    "dictionary": false,
+    "words": [
+      "Child",
+      " ",
+      "diagram",
+      " ",
+      "from",
+      " ",
+      "the",
+      " ",
+      "API",
+      " ",
+      "node",
+      ";",
+      " ",
+      "use",
+      " ",
+      "Back",
+      " ",
+      "to",
+      " ",
+      "return",
+      " ",
+      "to",
+      " ",
+      "the",
+      " ",
+      "overview"
     ]
   },
   {
@@ -1462,6 +1535,13 @@
     "dictionary": false,
     "words": [
       "E"
+    ]
+  },
+  {
+    "text": "Edge",
+    "dictionary": false,
+    "words": [
+      "Edge"
     ]
   },
   {
@@ -2707,6 +2787,29 @@
     ]
   },
   {
+    "text": "Or use the ?from= query carried on drilldown",
+    "dictionary": false,
+    "words": [
+      "Or",
+      " ",
+      "use",
+      " ",
+      "the",
+      " ",
+      "?",
+      "from",
+      "=",
+      " ",
+      "query",
+      " ",
+      "carried",
+      " ",
+      "on",
+      " ",
+      "drilldown"
+    ]
+  },
+  {
     "text": "Orchestrator PTY",
     "dictionary": false,
     "words": [
@@ -2839,6 +2942,13 @@
       "width",
       " ",
       "1000000000000000000"
+    ]
+  },
+  {
+    "text": "PG",
+    "dictionary": false,
+    "words": [
+      "PG"
     ]
   },
   {
@@ -3153,6 +3263,15 @@
     ]
   },
   {
+    "text": "Primary DB",
+    "dictionary": false,
+    "words": [
+      "Primary",
+      " ",
+      "DB"
+    ]
+  },
+  {
     "text": "Primary Data Path",
     "dictionary": false,
     "words": [
@@ -3439,6 +3558,13 @@
       "Recovery",
       " ",
       "path"
+    ]
+  },
+  {
+    "text": "Redis",
+    "dictionary": false,
+    "words": [
+      "Redis"
     ]
   },
   {
@@ -5395,6 +5521,13 @@
     ]
   },
   {
+    "text": "api",
+    "dictionary": false,
+    "words": [
+      "api"
+    ]
+  },
+  {
     "text": "api.example.com",
     "dictionary": false,
     "words": [
@@ -5933,6 +6066,13 @@
     "dictionary": false,
     "words": [
       "bytes"
+    ]
+  },
+  {
+    "text": "cache",
+    "dictionary": false,
+    "words": [
+      "cache"
     ]
   },
   {
@@ -6541,6 +6681,13 @@
     ]
   },
   {
+    "text": "db",
+    "dictionary": false,
+    "words": [
+      "db"
+    ]
+  },
+  {
     "text": "dead letter",
     "dictionary": false,
     "words": [
@@ -6798,6 +6945,15 @@
     "dictionary": false,
     "words": [
       "don't"
+    ]
+  },
+  {
+    "text": "drilldown-overview.html",
+    "dictionary": false,
+    "words": [
+      "drilldown",
+      "-",
+      "overview.html"
     ]
   },
   {
@@ -7162,6 +7318,19 @@
       "product",
       "-",
       "analytics.html"
+    ]
+  },
+  {
+    "text": "examples/drilldown-api-dataflow.html",
+    "dictionary": false,
+    "words": [
+      "examples",
+      "/",
+      "drilldown",
+      "-",
+      "api",
+      "-",
+      "dataflow.html"
     ]
   },
   {
@@ -7714,6 +7883,13 @@
     ]
   },
   {
+    "text": "forward",
+    "dictionary": false,
+    "words": [
+      "forward"
+    ]
+  },
+  {
     "text": "frontend",
     "dictionary": false,
     "words": [
@@ -7801,6 +7977,13 @@
     ]
   },
   {
+    "text": "handler",
+    "dictionary": false,
+    "words": [
+      "handler"
+    ]
+  },
+  {
     "text": "harness",
     "dictionary": false,
     "words": [
@@ -7858,6 +8041,13 @@
     "dictionary": false,
     "words": [
       "host"
+    ]
+  },
+  {
+    "text": "hot",
+    "dictionary": false,
+    "words": [
+      "hot"
     ]
   },
   {
@@ -8336,6 +8526,13 @@
     ]
   },
   {
+    "text": "lookup",
+    "dictionary": false,
+    "words": [
+      "lookup"
+    ]
+  },
+  {
     "text": "loop",
     "dictionary": false,
     "words": [
@@ -8424,6 +8621,21 @@
     ]
   },
   {
+    "text": "meta.parentHref → return to overview",
+    "dictionary": false,
+    "words": [
+      "meta.parentHref",
+      " ",
+      "→",
+      " ",
+      "return",
+      " ",
+      "to",
+      " ",
+      "overview"
+    ]
+  },
+  {
     "text": "metadata / storyboard / 索引",
     "dictionary": true,
     "words": [
@@ -8484,6 +8696,17 @@
       "minimal",
       "-",
       "fanin.html"
+    ]
+  },
+  {
+    "text": "miss → query",
+    "dictionary": false,
+    "words": [
+      "miss",
+      " ",
+      "→",
+      " ",
+      "query"
     ]
   },
   {

@@ -2,25 +2,6 @@
   "ok": false,
   "diagnostics": [
     {
-      "code": "explainer/unresolved-reference",
-      "severity": "error",
-      "message": "The referenced identity does not exist or has the wrong component type.",
-      "subject": {
-        "line": 1,
-        "column": 1,
-        "component": "prose",
-        "path": "/panels/0/blocks/0/text/diagram",
-        "panelId": "reasoning"
-      },
-      "evidence": {
-        "reason": "The referenced identity does not exist or has the wrong component type.",
-        "example": "Use the ID of a diagram block, such as request-path."
-      },
-      "supportedFixes": [
-        "Use a valid form, for example: Use the ID of a diagram block, such as request-path."
-      ]
-    },
-    {
       "code": "explainer/native-schema/required",
       "severity": "error",
       "message": "/meta must have required property 'output'",
@@ -35,7 +16,23 @@
         "keyword": "required",
         "missingProperty": "output",
         "reason": "/meta must have required property 'output'",
-        "example": "Use valid native sequence JSON."
+        "example": "Use valid native sequence JSON.",
+        "native": {
+          "code": "schema/required",
+          "severity": "error",
+          "message": "/meta must have required property 'output'",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/meta"
+          },
+          "evidence": {
+            "keyword": "required",
+            "missingProperty": "output"
+          },
+          "supportedFixes": [
+            "add required property \"output\""
+          ]
+        }
       },
       "supportedFixes": [
         "add required property \"output\""
@@ -56,7 +53,24 @@
         "keyword": "required",
         "missingProperty": "y",
         "reason": "/messages/0 (id/label: \"m1\") must have required property 'y'",
-        "example": "Use valid native sequence JSON."
+        "example": "Use valid native sequence JSON.",
+        "native": {
+          "code": "schema/required",
+          "severity": "error",
+          "message": "/messages/0 (id/label: \"m1\") must have required property 'y'",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/messages/0",
+            "identity": "m1"
+          },
+          "evidence": {
+            "keyword": "required",
+            "missingProperty": "y"
+          },
+          "supportedFixes": [
+            "add required property \"y\""
+          ]
+        }
       },
       "supportedFixes": [
         "add required property \"y\""
@@ -77,10 +91,46 @@
         "keyword": "additionalProperties",
         "additionalProperty": "type",
         "reason": "/messages/0 (id/label: \"m1\") must NOT have additional properties",
-        "example": "Use valid native sequence JSON."
+        "example": "Use valid native sequence JSON.",
+        "native": {
+          "code": "schema/additionalProperties",
+          "severity": "error",
+          "message": "/messages/0 (id/label: \"m1\") must NOT have additional properties",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/messages/0",
+            "identity": "m1"
+          },
+          "evidence": {
+            "keyword": "additionalProperties",
+            "additionalProperty": "type"
+          },
+          "supportedFixes": [
+            "remove unsupported property \"type\""
+          ]
+        }
       },
       "supportedFixes": [
         "remove unsupported property \"type\""
+      ]
+    },
+    {
+      "code": "explainer/unresolved-reference",
+      "severity": "error",
+      "message": "The referenced identity does not exist or has the wrong component type.",
+      "subject": {
+        "line": 1,
+        "column": 1,
+        "component": "prose",
+        "path": "/panels/0/blocks/0/text/diagram",
+        "panelId": "reasoning"
+      },
+      "evidence": {
+        "reason": "The referenced identity does not exist or has the wrong component type.",
+        "example": "Use the ID of a diagram block, such as request-path."
+      },
+      "supportedFixes": [
+        "Use a valid form, for example: Use the ID of a diagram block, such as request-path."
       ]
     },
     {

@@ -35,7 +35,23 @@
         "keyword": "required",
         "missingProperty": "components",
         "reason": "/ must have required property 'components'",
-        "example": "Use valid native architecture JSON."
+        "example": "Use valid native architecture JSON.",
+        "native": {
+          "code": "schema/required",
+          "severity": "error",
+          "message": "/ must have required property 'components'",
+          "subject": {
+            "diagramType": "architecture",
+            "path": "/"
+          },
+          "evidence": {
+            "keyword": "required",
+            "missingProperty": "components"
+          },
+          "supportedFixes": [
+            "add required property \"components\""
+          ]
+        }
       },
       "supportedFixes": [
         "add required property \"components\""
@@ -56,7 +72,23 @@
         "keyword": "additionalProperties",
         "additionalProperty": "participants",
         "reason": "/ must NOT have additional properties",
-        "example": "Use valid native architecture JSON."
+        "example": "Use valid native architecture JSON.",
+        "native": {
+          "code": "schema/additionalProperties",
+          "severity": "error",
+          "message": "/ must NOT have additional properties",
+          "subject": {
+            "diagramType": "architecture",
+            "path": "/"
+          },
+          "evidence": {
+            "keyword": "additionalProperties",
+            "additionalProperty": "participants"
+          },
+          "supportedFixes": [
+            "remove unsupported property \"participants\""
+          ]
+        }
       },
       "supportedFixes": [
         "remove unsupported property \"participants\""
@@ -77,7 +109,23 @@
         "keyword": "additionalProperties",
         "additionalProperty": "messages",
         "reason": "/ must NOT have additional properties",
-        "example": "Use valid native architecture JSON."
+        "example": "Use valid native architecture JSON.",
+        "native": {
+          "code": "schema/additionalProperties",
+          "severity": "error",
+          "message": "/ must NOT have additional properties",
+          "subject": {
+            "diagramType": "architecture",
+            "path": "/"
+          },
+          "evidence": {
+            "keyword": "additionalProperties",
+            "additionalProperty": "messages"
+          },
+          "supportedFixes": [
+            "remove unsupported property \"messages\""
+          ]
+        }
       },
       "supportedFixes": [
         "remove unsupported property \"messages\""
@@ -98,7 +146,21 @@
         "keyword": "const",
         "allowedValue": "architecture",
         "reason": "/diagram_type must be equal to constant",
-        "example": "Use valid native architecture JSON."
+        "example": "Use valid native architecture JSON.",
+        "native": {
+          "code": "schema/const",
+          "severity": "error",
+          "message": "/diagram_type must be equal to constant",
+          "subject": {
+            "diagramType": "architecture",
+            "path": "/diagram_type"
+          },
+          "evidence": {
+            "keyword": "const",
+            "allowedValue": "architecture"
+          },
+          "supportedFixes": []
+        }
       },
       "supportedFixes": []
     },
@@ -117,7 +179,23 @@
         "keyword": "required",
         "missingProperty": "output",
         "reason": "/meta must have required property 'output'",
-        "example": "Use valid native architecture JSON."
+        "example": "Use valid native architecture JSON.",
+        "native": {
+          "code": "schema/required",
+          "severity": "error",
+          "message": "/meta must have required property 'output'",
+          "subject": {
+            "diagramType": "architecture",
+            "path": "/meta"
+          },
+          "evidence": {
+            "keyword": "required",
+            "missingProperty": "output"
+          },
+          "supportedFixes": [
+            "add required property \"output\""
+          ]
+        }
       },
       "supportedFixes": [
         "add required property \"output\""

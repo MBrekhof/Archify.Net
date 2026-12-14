@@ -2,26 +2,38 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Class diagram validation failed:\n- Type ids must be unique; \"card_gateway\" is declared twice.\n- Relationship 2 id \"wallet_implements\" references unknown type \"wallet_gateway\".",
+  "error": "Class diagram validation failed:\n- Type ids must be unique; \"card_gateway\" is declared twice.\n- Relationship 2 id \"wallet_implements\" references unknown type \"wallet_gateway\" in from. Confirm the intended type before editing.",
   "diagnostics": [
     {
       "code": "layout/constraint",
       "severity": "error",
       "message": "Type ids must be unique; \"card_gateway\" is declared twice.",
       "subject": {
-        "diagramType": "class"
+        "diagramType": "class",
+        "path": "/types/4/id"
       },
-      "evidence": {},
+      "evidence": {
+        "duplicateId": "card_gateway",
+        "firstPath": "/types/3/id",
+        "duplicatePath": "/types/4/id"
+      },
       "supportedFixes": []
     },
     {
-      "code": "layout/constraint",
+      "code": "class/unknown-endpoint",
       "severity": "error",
-      "message": "Relationship 2 id \"wallet_implements\" references unknown type \"wallet_gateway\".",
+      "message": "Relationship 2 id \"wallet_implements\" references unknown type \"wallet_gateway\" in from. Confirm the intended type before editing.",
       "subject": {
-        "diagramType": "class"
+        "diagramType": "class",
+        "path": "/relationships/2/from",
+        "relationshipIndex": 2
       },
-      "evidence": {},
+      "evidence": {
+        "endpoint": "from",
+        "unknownTypeId": "wallet_gateway",
+        "candidates": [],
+        "verifiedTypeIds": []
+      },
       "supportedFixes": []
     }
   ]

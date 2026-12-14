@@ -29,6 +29,25 @@
       "details": []
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/dependency-hash",
+      "severity": "error",
+      "message": "Frozen dependency identity is corrupt: image:image.",
+      "subject": {
+        "input": "<html>",
+        "line": 1,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "Frozen dependency identity is corrupt: image:image.",
+        "example": "Regenerate the dependency bytes, byte count and SHA-256 from the source."
+      },
+      "supportedFixes": [
+        "Regenerate the dependency bytes, byte count and SHA-256 from the source."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -57,24 +76,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/dependency-hash",
-      "severity": "error",
-      "message": "Frozen dependency identity is corrupt: image:image.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "Frozen dependency identity is corrupt: image:image.",
-        "example": "Regenerate the dependency bytes, byte count and SHA-256 from the source."
-      },
-      "supportedFixes": [
-        "Regenerate the dependency bytes, byte count and SHA-256 from the source."
-      ]
-    }
-  ]
+  }
 }

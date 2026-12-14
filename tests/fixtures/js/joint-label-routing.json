@@ -8141,5 +8141,1565 @@
         }
       ]
     }
+  },
+  {
+    "name": "v335-no-rows#0",
+    "input": {
+      "labels": [
+        {
+          "relationIndex": 0,
+          "label": "configuration",
+          "x": 169.65,
+          "y": 136,
+          "width": 75.7,
+          "height": 16,
+          "lx": 207.5,
+          "ly": 147,
+          "relation": {
+            "id": "f0",
+            "from": "input",
+            "to": "prepare",
+            "pins": {}
+          }
+        },
+        {
+          "relationIndex": 1,
+          "label": "task input",
+          "x": 392,
+          "y": 136,
+          "width": 61,
+          "height": 16,
+          "lx": 422.5,
+          "ly": 147,
+          "relation": {
+            "id": "f1",
+            "from": "prepare",
+            "to": "task",
+            "pins": {}
+          }
+        },
+        {
+          "relationIndex": 2,
+          "label": "command",
+          "x": 506.85,
+          "y": 193,
+          "width": 46.3,
+          "height": 16,
+          "lx": 530,
+          "ly": 204,
+          "relation": {
+            "id": "f2",
+            "from": "task",
+            "to": "provider",
+            "pins": {}
+          }
+        },
+        {
+          "relationIndex": 3,
+          "label": "log bytes",
+          "x": 547.9000000000001,
+          "y": 221.5,
+          "width": 56.1,
+          "height": 16,
+          "lx": 575.95,
+          "ly": 232.5,
+          "relation": {
+            "id": "f3",
+            "from": "provider",
+            "to": "bytes",
+            "pins": {}
+          }
+        },
+        {
+          "relationIndex": 4,
+          "label": "decode",
+          "x": 724.3,
+          "y": 193,
+          "width": 41.4,
+          "height": 16,
+          "lx": 745,
+          "ly": 204,
+          "relation": {
+            "id": "f4",
+            "from": "bytes",
+            "to": "decoded",
+            "pins": {}
+          }
+        },
+        {
+          "relationIndex": 5,
+          "label": "timeout / cancellation",
+          "x": 563.6,
+          "y": 193,
+          "width": 119.8,
+          "height": 16,
+          "lx": 623.5,
+          "ly": 204,
+          "relation": {
+            "id": "f5",
+            "from": "task",
+            "to": "decoded",
+            "pins": {}
+          }
+        },
+        {
+          "relationIndex": 6,
+          "label": "answer",
+          "x": 843.3,
+          "y": 193,
+          "width": 41.4,
+          "height": 16,
+          "lx": 864,
+          "ly": 204,
+          "relation": {
+            "id": "f6",
+            "from": "decoded",
+            "to": "output",
+            "pins": {}
+          }
+        },
+        {
+          "relationIndex": 7,
+          "label": "save mode",
+          "x": 931.95,
+          "y": 193,
+          "width": 56.1,
+          "height": 16,
+          "lx": 960,
+          "ly": 204,
+          "relation": {
+            "id": "f7",
+            "from": "output",
+            "to": "archive",
+            "pins": {}
+          }
+        }
+      ],
+      "routes": [
+        {
+          "relationIndex": 0,
+          "relation": {
+            "id": "f0",
+            "from": "input",
+            "to": "prepare",
+            "pins": {}
+          },
+          "points": [
+            [
+              156,
+              157
+            ],
+            [
+              259,
+              157
+            ]
+          ]
+        },
+        {
+          "relationIndex": 1,
+          "relation": {
+            "id": "f1",
+            "from": "prepare",
+            "to": "task",
+            "pins": {}
+          },
+          "points": [
+            [
+              371,
+              157
+            ],
+            [
+              474,
+              157
+            ]
+          ]
+        },
+        {
+          "relationIndex": 2,
+          "relation": {
+            "id": "f2",
+            "from": "task",
+            "to": "provider",
+            "pins": {}
+          },
+          "points": [
+            [
+              530,
+              186
+            ],
+            [
+              530,
+              242
+            ]
+          ]
+        },
+        {
+          "relationIndex": 3,
+          "relation": {
+            "id": "f3",
+            "from": "provider",
+            "to": "bytes",
+            "pins": {}
+          },
+          "points": [
+            [
+              586,
+              271
+            ],
+            [
+              610,
+              271
+            ],
+            [
+              610,
+              186
+            ],
+            [
+              665,
+              186
+            ],
+            [
+              665,
+              157
+            ],
+            [
+              689,
+              157
+            ]
+          ]
+        },
+        {
+          "relationIndex": 4,
+          "relation": {
+            "id": "f4",
+            "from": "bytes",
+            "to": "decoded",
+            "pins": {}
+          },
+          "points": [
+            [
+              745,
+              186
+            ],
+            [
+              745,
+              242
+            ]
+          ]
+        },
+        {
+          "relationIndex": 5,
+          "relation": {
+            "id": "f5",
+            "from": "task",
+            "to": "decoded",
+            "pins": {}
+          },
+          "points": [
+            [
+              586,
+              157
+            ],
+            [
+              623.5,
+              157
+            ],
+            [
+              623.5,
+              271
+            ],
+            [
+              661,
+              271
+            ]
+          ]
+        },
+        {
+          "relationIndex": 6,
+          "relation": {
+            "id": "f6",
+            "from": "decoded",
+            "to": "output",
+            "pins": {}
+          },
+          "points": [
+            [
+              829,
+              271
+            ],
+            [
+              864,
+              271
+            ],
+            [
+              864,
+              157
+            ],
+            [
+              899,
+              157
+            ]
+          ]
+        },
+        {
+          "relationIndex": 7,
+          "relation": {
+            "id": "f7",
+            "from": "output",
+            "to": "archive",
+            "pins": {}
+          },
+          "points": [
+            [
+              960,
+              186
+            ],
+            [
+              960,
+              242
+            ]
+          ]
+        }
+      ],
+      "nodes": [
+        {
+          "id": "input",
+          "x": 44,
+          "y": 128,
+          "width": 112,
+          "height": 58
+        },
+        {
+          "id": "prepare",
+          "x": 259,
+          "y": 128,
+          "width": 112,
+          "height": 58
+        },
+        {
+          "id": "task",
+          "x": 474,
+          "y": 128,
+          "width": 112,
+          "height": 58
+        },
+        {
+          "id": "provider",
+          "x": 474,
+          "y": 242,
+          "width": 112,
+          "height": 58
+        },
+        {
+          "id": "bytes",
+          "x": 689,
+          "y": 128,
+          "width": 112,
+          "height": 58
+        },
+        {
+          "id": "decoded",
+          "x": 661,
+          "y": 242,
+          "width": 168,
+          "height": 58
+        },
+        {
+          "id": "output",
+          "x": 899,
+          "y": 128,
+          "width": 122,
+          "height": 58
+        },
+        {
+          "id": "archive",
+          "x": 904,
+          "y": 242,
+          "width": 112,
+          "height": 58
+        }
+      ],
+      "titles": [
+        {
+          "x": 16,
+          "y": 46,
+          "width": 168,
+          "height": 36
+        },
+        {
+          "x": 231,
+          "y": 46,
+          "width": 168,
+          "height": 36
+        },
+        {
+          "x": 446,
+          "y": 46,
+          "width": 168,
+          "height": 36
+        },
+        {
+          "x": 661,
+          "y": 46,
+          "width": 168,
+          "height": 36
+        },
+        {
+          "x": 876,
+          "y": 46,
+          "width": 168,
+          "height": 36
+        }
+      ],
+      "frames": [
+        {
+          "id": 0,
+          "label": "Input",
+          "kind": "stage",
+          "x": 16,
+          "y": 46,
+          "width": 168,
+          "height": 278,
+          "radius": 10
+        },
+        {
+          "id": 1,
+          "label": "Prepare",
+          "kind": "stage",
+          "x": 231,
+          "y": 46,
+          "width": 168,
+          "height": 278,
+          "radius": 10
+        },
+        {
+          "id": 2,
+          "label": "Execute",
+          "kind": "stage",
+          "x": 446,
+          "y": 46,
+          "width": 168,
+          "height": 278,
+          "radius": 10
+        },
+        {
+          "id": 3,
+          "label": "Decode",
+          "kind": "stage",
+          "x": 661,
+          "y": 46,
+          "width": 168,
+          "height": 278,
+          "radius": 10
+        },
+        {
+          "id": 4,
+          "label": "Output",
+          "kind": "stage",
+          "x": 876,
+          "y": 46,
+          "width": 168,
+          "height": 278,
+          "radius": 10
+        }
+      ],
+      "viewBox": [
+        1068,
+        398
+      ],
+      "placementBottom": 324,
+      "sides": {
+        "0": {
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        "1": {
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        "2": {
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        "3": {
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        "4": {
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        "5": {
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        "6": {
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        "7": {
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      }
+    },
+    "output": {
+      "labelsSame": false,
+      "routesSame": false,
+      "metrics": {
+        "searches": 0,
+        "maximumSearches": 32,
+        "changedLabels": 1,
+        "changedRoutes": 1
+      },
+      "labels": [
+        {
+          "same": true,
+          "relationIndex": 0,
+          "label": "configuration",
+          "x": 169.65,
+          "y": 136,
+          "width": 75.7,
+          "height": 16,
+          "lx": 207.5,
+          "ly": 147,
+          "relation": {
+            "id": "f0",
+            "from": "input",
+            "to": "prepare",
+            "pins": {}
+          }
+        },
+        {
+          "same": true,
+          "relationIndex": 1,
+          "label": "task input",
+          "x": 392,
+          "y": 136,
+          "width": 61,
+          "height": 16,
+          "lx": 422.5,
+          "ly": 147,
+          "relation": {
+            "id": "f1",
+            "from": "prepare",
+            "to": "task",
+            "pins": {}
+          }
+        },
+        {
+          "same": true,
+          "relationIndex": 2,
+          "label": "command",
+          "x": 506.85,
+          "y": 193,
+          "width": 46.3,
+          "height": 16,
+          "lx": 530,
+          "ly": 204,
+          "relation": {
+            "id": "f2",
+            "from": "task",
+            "to": "provider",
+            "pins": {}
+          }
+        },
+        {
+          "same": true,
+          "relationIndex": 3,
+          "label": "log bytes",
+          "x": 547.9000000000001,
+          "y": 221.5,
+          "width": 56.1,
+          "height": 16,
+          "lx": 575.95,
+          "ly": 232.5,
+          "relation": {
+            "id": "f3",
+            "from": "provider",
+            "to": "bytes",
+            "pins": {}
+          }
+        },
+        {
+          "same": true,
+          "relationIndex": 4,
+          "label": "decode",
+          "x": 724.3,
+          "y": 193,
+          "width": 41.4,
+          "height": 16,
+          "lx": 745,
+          "ly": 204,
+          "relation": {
+            "id": "f4",
+            "from": "bytes",
+            "to": "decoded",
+            "pins": {}
+          }
+        },
+        {
+          "same": false,
+          "relationIndex": 5,
+          "label": "timeout / cancellation",
+          "x": 563.6,
+          "y": 110,
+          "width": 119.8,
+          "height": 16,
+          "lx": 623.5,
+          "ly": 121,
+          "relation": {
+            "id": "f5",
+            "from": "task",
+            "to": "decoded",
+            "pins": {}
+          }
+        },
+        {
+          "same": true,
+          "relationIndex": 6,
+          "label": "answer",
+          "x": 843.3,
+          "y": 193,
+          "width": 41.4,
+          "height": 16,
+          "lx": 864,
+          "ly": 204,
+          "relation": {
+            "id": "f6",
+            "from": "decoded",
+            "to": "output",
+            "pins": {}
+          }
+        },
+        {
+          "same": true,
+          "relationIndex": 7,
+          "label": "save mode",
+          "x": 931.95,
+          "y": 193,
+          "width": 56.1,
+          "height": 16,
+          "lx": 960,
+          "ly": 204,
+          "relation": {
+            "id": "f7",
+            "from": "output",
+            "to": "archive",
+            "pins": {}
+          }
+        }
+      ],
+      "routes": [
+        {
+          "same": true,
+          "relationIndex": 0,
+          "points": [
+            [
+              156,
+              157
+            ],
+            [
+              259,
+              157
+            ]
+          ]
+        },
+        {
+          "same": true,
+          "relationIndex": 1,
+          "points": [
+            [
+              371,
+              157
+            ],
+            [
+              474,
+              157
+            ]
+          ]
+        },
+        {
+          "same": true,
+          "relationIndex": 2,
+          "points": [
+            [
+              530,
+              186
+            ],
+            [
+              530,
+              242
+            ]
+          ]
+        },
+        {
+          "same": true,
+          "relationIndex": 3,
+          "points": [
+            [
+              586,
+              271
+            ],
+            [
+              610,
+              271
+            ],
+            [
+              610,
+              186
+            ],
+            [
+              665,
+              186
+            ],
+            [
+              665,
+              157
+            ],
+            [
+              689,
+              157
+            ]
+          ]
+        },
+        {
+          "same": true,
+          "relationIndex": 4,
+          "points": [
+            [
+              745,
+              186
+            ],
+            [
+              745,
+              242
+            ]
+          ]
+        },
+        {
+          "same": false,
+          "relationIndex": 5,
+          "points": [
+            [
+              586,
+              157
+            ],
+            [
+              623.5,
+              157
+            ],
+            [
+              623.5,
+              271
+            ],
+            [
+              661,
+              271
+            ]
+          ]
+        },
+        {
+          "same": true,
+          "relationIndex": 6,
+          "points": [
+            [
+              829,
+              271
+            ],
+            [
+              864,
+              271
+            ],
+            [
+              864,
+              157
+            ],
+            [
+              899,
+              157
+            ]
+          ]
+        },
+        {
+          "same": true,
+          "relationIndex": 7,
+          "points": [
+            [
+              960,
+              186
+            ],
+            [
+              960,
+              242
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "v335-no-rows#1",
+    "input": {
+      "labels": [
+        {
+          "relationIndex": 0,
+          "label": "configuration",
+          "x": 169.65,
+          "y": 136,
+          "width": 75.7,
+          "height": 16,
+          "lx": 207.5,
+          "ly": 147,
+          "relation": {
+            "id": "f0",
+            "from": "input",
+            "to": "prepare",
+            "pins": {}
+          }
+        },
+        {
+          "relationIndex": 1,
+          "label": "task input",
+          "x": 392,
+          "y": 193,
+          "width": 61,
+          "height": 16,
+          "lx": 422.5,
+          "ly": 204,
+          "relation": {
+            "id": "f1",
+            "from": "prepare",
+            "to": "task",
+            "pins": {}
+          }
+        },
+        {
+          "relationIndex": 2,
+          "label": "command",
+          "x": 506.85,
+          "y": 193,
+          "width": 46.3,
+          "height": 16,
+          "lx": 530,
+          "ly": 204,
+          "relation": {
+            "id": "f2",
+            "from": "task",
+            "to": "provider",
+            "pins": {}
+          }
+        },
+        {
+          "relationIndex": 3,
+          "label": "log bytes",
+          "x": 609.45,
+          "y": 136,
+          "width": 56.1,
+          "height": 16,
+          "lx": 637.5,
+          "ly": 147,
+          "relation": {
+            "id": "f3",
+            "from": "provider",
+            "to": "bytes",
+            "pins": {}
+          }
+        },
+        {
+          "relationIndex": 4,
+          "label": "decode",
+          "x": 724.3,
+          "y": 193,
+          "width": 41.4,
+          "height": 16,
+          "lx": 745,
+          "ly": 204,
+          "relation": {
+            "id": "f4",
+            "from": "bytes",
+            "to": "decoded",
+            "pins": {}
+          }
+        },
+        {
+          "relationIndex": 5,
+          "label": "timeout / cancellation",
+          "x": 563.6,
+          "y": 222,
+          "width": 119.8,
+          "height": 16,
+          "lx": 623.5,
+          "ly": 233,
+          "relation": {
+            "id": "f5",
+            "from": "task",
+            "to": "decoded",
+            "pins": {}
+          }
+        },
+        {
+          "relationIndex": 6,
+          "label": "answer",
+          "x": 843.3,
+          "y": 193,
+          "width": 41.4,
+          "height": 16,
+          "lx": 864,
+          "ly": 204,
+          "relation": {
+            "id": "f6",
+            "from": "decoded",
+            "to": "output",
+            "pins": {}
+          }
+        },
+        {
+          "relationIndex": 7,
+          "label": "save mode",
+          "x": 931.95,
+          "y": 193,
+          "width": 56.1,
+          "height": 16,
+          "lx": 960,
+          "ly": 204,
+          "relation": {
+            "id": "f7",
+            "from": "output",
+            "to": "archive",
+            "pins": {}
+          }
+        }
+      ],
+      "routes": [
+        {
+          "relationIndex": 0,
+          "relation": {
+            "id": "f0",
+            "from": "input",
+            "to": "prepare",
+            "pins": {}
+          },
+          "points": [
+            [
+              156,
+              157
+            ],
+            [
+              259,
+              157
+            ]
+          ]
+        },
+        {
+          "relationIndex": 1,
+          "relation": {
+            "id": "f1",
+            "from": "prepare",
+            "to": "task",
+            "pins": {}
+          },
+          "points": [
+            [
+              371,
+              157
+            ],
+            [
+              422.5,
+              157
+            ],
+            [
+              422.5,
+              271
+            ],
+            [
+              474,
+              271
+            ]
+          ]
+        },
+        {
+          "relationIndex": 2,
+          "relation": {
+            "id": "f2",
+            "from": "task",
+            "to": "provider",
+            "pins": {}
+          },
+          "points": [
+            [
+              530,
+              242
+            ],
+            [
+              530,
+              186
+            ]
+          ]
+        },
+        {
+          "relationIndex": 3,
+          "relation": {
+            "id": "f3",
+            "from": "provider",
+            "to": "bytes",
+            "pins": {}
+          },
+          "points": [
+            [
+              586,
+              157
+            ],
+            [
+              689,
+              157
+            ]
+          ]
+        },
+        {
+          "relationIndex": 4,
+          "relation": {
+            "id": "f4",
+            "from": "bytes",
+            "to": "decoded",
+            "pins": {}
+          },
+          "points": [
+            [
+              745,
+              186
+            ],
+            [
+              745,
+              242
+            ]
+          ]
+        },
+        {
+          "relationIndex": 5,
+          "relation": {
+            "id": "f5",
+            "from": "task",
+            "to": "decoded",
+            "pins": {}
+          },
+          "points": [
+            [
+              586,
+              271
+            ],
+            [
+              661,
+              271
+            ]
+          ]
+        },
+        {
+          "relationIndex": 6,
+          "relation": {
+            "id": "f6",
+            "from": "decoded",
+            "to": "output",
+            "pins": {}
+          },
+          "points": [
+            [
+              829,
+              271
+            ],
+            [
+              864,
+              271
+            ],
+            [
+              864,
+              157
+            ],
+            [
+              899,
+              157
+            ]
+          ]
+        },
+        {
+          "relationIndex": 7,
+          "relation": {
+            "id": "f7",
+            "from": "output",
+            "to": "archive",
+            "pins": {}
+          },
+          "points": [
+            [
+              960,
+              186
+            ],
+            [
+              960,
+              242
+            ]
+          ]
+        }
+      ],
+      "nodes": [
+        {
+          "id": "input",
+          "x": 44,
+          "y": 128,
+          "width": 112,
+          "height": 58
+        },
+        {
+          "id": "prepare",
+          "x": 259,
+          "y": 128,
+          "width": 112,
+          "height": 58
+        },
+        {
+          "id": "task",
+          "x": 474,
+          "y": 242,
+          "width": 112,
+          "height": 58
+        },
+        {
+          "id": "provider",
+          "x": 474,
+          "y": 128,
+          "width": 112,
+          "height": 58
+        },
+        {
+          "id": "bytes",
+          "x": 689,
+          "y": 128,
+          "width": 112,
+          "height": 58
+        },
+        {
+          "id": "decoded",
+          "x": 661,
+          "y": 242,
+          "width": 168,
+          "height": 58
+        },
+        {
+          "id": "output",
+          "x": 899,
+          "y": 128,
+          "width": 122,
+          "height": 58
+        },
+        {
+          "id": "archive",
+          "x": 904,
+          "y": 242,
+          "width": 112,
+          "height": 58
+        }
+      ],
+      "titles": [
+        {
+          "x": 16,
+          "y": 46,
+          "width": 168,
+          "height": 36
+        },
+        {
+          "x": 231,
+          "y": 46,
+          "width": 168,
+          "height": 36
+        },
+        {
+          "x": 446,
+          "y": 46,
+          "width": 168,
+          "height": 36
+        },
+        {
+          "x": 661,
+          "y": 46,
+          "width": 168,
+          "height": 36
+        },
+        {
+          "x": 876,
+          "y": 46,
+          "width": 168,
+          "height": 36
+        }
+      ],
+      "frames": [
+        {
+          "id": 0,
+          "label": "Input",
+          "kind": "stage",
+          "x": 16,
+          "y": 46,
+          "width": 168,
+          "height": 278,
+          "radius": 10
+        },
+        {
+          "id": 1,
+          "label": "Prepare",
+          "kind": "stage",
+          "x": 231,
+          "y": 46,
+          "width": 168,
+          "height": 278,
+          "radius": 10
+        },
+        {
+          "id": 2,
+          "label": "Execute",
+          "kind": "stage",
+          "x": 446,
+          "y": 46,
+          "width": 168,
+          "height": 278,
+          "radius": 10
+        },
+        {
+          "id": 3,
+          "label": "Decode",
+          "kind": "stage",
+          "x": 661,
+          "y": 46,
+          "width": 168,
+          "height": 278,
+          "radius": 10
+        },
+        {
+          "id": 4,
+          "label": "Output",
+          "kind": "stage",
+          "x": 876,
+          "y": 46,
+          "width": 168,
+          "height": 278,
+          "radius": 10
+        }
+      ],
+      "viewBox": [
+        1068,
+        398
+      ],
+      "placementBottom": 324,
+      "sides": {
+        "0": {
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        "1": {
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        "2": {
+          "fromSide": "top",
+          "toSide": "bottom"
+        },
+        "3": {
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        "4": {
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        "5": {
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        "6": {
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        "7": {
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      }
+    },
+    "output": {
+      "labelsSame": true,
+      "routesSame": true,
+      "metrics": {
+        "searches": 0,
+        "maximumSearches": 32,
+        "changedLabels": 0,
+        "changedRoutes": 0
+      },
+      "labels": [
+        {
+          "same": true,
+          "relationIndex": 0,
+          "label": "configuration",
+          "x": 169.65,
+          "y": 136,
+          "width": 75.7,
+          "height": 16,
+          "lx": 207.5,
+          "ly": 147,
+          "relation": {
+            "id": "f0",
+            "from": "input",
+            "to": "prepare",
+            "pins": {}
+          }
+        },
+        {
+          "same": true,
+          "relationIndex": 1,
+          "label": "task input",
+          "x": 392,
+          "y": 193,
+          "width": 61,
+          "height": 16,
+          "lx": 422.5,
+          "ly": 204,
+          "relation": {
+            "id": "f1",
+            "from": "prepare",
+            "to": "task",
+            "pins": {}
+          }
+        },
+        {
+          "same": true,
+          "relationIndex": 2,
+          "label": "command",
+          "x": 506.85,
+          "y": 193,
+          "width": 46.3,
+          "height": 16,
+          "lx": 530,
+          "ly": 204,
+          "relation": {
+            "id": "f2",
+            "from": "task",
+            "to": "provider",
+            "pins": {}
+          }
+        },
+        {
+          "same": true,
+          "relationIndex": 3,
+          "label": "log bytes",
+          "x": 609.45,
+          "y": 136,
+          "width": 56.1,
+          "height": 16,
+          "lx": 637.5,
+          "ly": 147,
+          "relation": {
+            "id": "f3",
+            "from": "provider",
+            "to": "bytes",
+            "pins": {}
+          }
+        },
+        {
+          "same": true,
+          "relationIndex": 4,
+          "label": "decode",
+          "x": 724.3,
+          "y": 193,
+          "width": 41.4,
+          "height": 16,
+          "lx": 745,
+          "ly": 204,
+          "relation": {
+            "id": "f4",
+            "from": "bytes",
+            "to": "decoded",
+            "pins": {}
+          }
+        },
+        {
+          "same": true,
+          "relationIndex": 5,
+          "label": "timeout / cancellation",
+          "x": 563.6,
+          "y": 222,
+          "width": 119.8,
+          "height": 16,
+          "lx": 623.5,
+          "ly": 233,
+          "relation": {
+            "id": "f5",
+            "from": "task",
+            "to": "decoded",
+            "pins": {}
+          }
+        },
+        {
+          "same": true,
+          "relationIndex": 6,
+          "label": "answer",
+          "x": 843.3,
+          "y": 193,
+          "width": 41.4,
+          "height": 16,
+          "lx": 864,
+          "ly": 204,
+          "relation": {
+            "id": "f6",
+            "from": "decoded",
+            "to": "output",
+            "pins": {}
+          }
+        },
+        {
+          "same": true,
+          "relationIndex": 7,
+          "label": "save mode",
+          "x": 931.95,
+          "y": 193,
+          "width": 56.1,
+          "height": 16,
+          "lx": 960,
+          "ly": 204,
+          "relation": {
+            "id": "f7",
+            "from": "output",
+            "to": "archive",
+            "pins": {}
+          }
+        }
+      ],
+      "routes": [
+        {
+          "same": true,
+          "relationIndex": 0,
+          "points": [
+            [
+              156,
+              157
+            ],
+            [
+              259,
+              157
+            ]
+          ]
+        },
+        {
+          "same": true,
+          "relationIndex": 1,
+          "points": [
+            [
+              371,
+              157
+            ],
+            [
+              422.5,
+              157
+            ],
+            [
+              422.5,
+              271
+            ],
+            [
+              474,
+              271
+            ]
+          ]
+        },
+        {
+          "same": true,
+          "relationIndex": 2,
+          "points": [
+            [
+              530,
+              242
+            ],
+            [
+              530,
+              186
+            ]
+          ]
+        },
+        {
+          "same": true,
+          "relationIndex": 3,
+          "points": [
+            [
+              586,
+              157
+            ],
+            [
+              689,
+              157
+            ]
+          ]
+        },
+        {
+          "same": true,
+          "relationIndex": 4,
+          "points": [
+            [
+              745,
+              186
+            ],
+            [
+              745,
+              242
+            ]
+          ]
+        },
+        {
+          "same": true,
+          "relationIndex": 5,
+          "points": [
+            [
+              586,
+              271
+            ],
+            [
+              661,
+              271
+            ]
+          ]
+        },
+        {
+          "same": true,
+          "relationIndex": 6,
+          "points": [
+            [
+              829,
+              271
+            ],
+            [
+              864,
+              271
+            ],
+            [
+              864,
+              157
+            ],
+            [
+              899,
+              157
+            ]
+          ]
+        },
+        {
+          "same": true,
+          "relationIndex": 7,
+          "points": [
+            [
+              960,
+              186
+            ],
+            [
+              960,
+              242
+            ]
+          ]
+        }
+      ]
+    }
   }
 ]

@@ -36,9 +36,7 @@
         },
         "minimumCoordinate": 0
       },
-      "supportedFixes": [
-        "remove labelAt from edge \"write\" so readable-v2 can use verified automatic label placement"
-      ]
+      "supportedFixes": []
     },
     {
       "code": "workflow/absolute-geometry-sizing",

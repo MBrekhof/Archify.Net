@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": true,
       "details": [
-        "19 unique DOM IDs"
+        "22 unique DOM IDs"
       ]
     },
     {
@@ -29,6 +29,7 @@
       "details": []
     }
   ],
+  "diagnostics": [],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -39,6 +40,5 @@
     },
     "issues": [],
     "nativeDiagrams": []
-  },
-  "diagnostics": []
+  }
 }

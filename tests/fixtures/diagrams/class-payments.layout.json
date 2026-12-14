@@ -1,9 +1,12 @@
 {
+  "ok": true,
   "diagram_type": "class",
   "viewBox": [
     993,
     430
   ],
+  "routedOverlapProbes": 0,
+  "boxSeparationPairs": 0,
   "types": [
     {
       "id": "order_service",

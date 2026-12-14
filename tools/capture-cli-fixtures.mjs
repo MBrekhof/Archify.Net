@@ -63,8 +63,8 @@ function tokenise(text, work) {
 
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : undefined;
 if (ONLY !== undefined && ONLY !== 'explainer') throw new Error('--only takes explainer');
-// The sidecar-failure group comes from another upstream commit (tools/capture-sidecar-failure-fixtures.mjs) and stays.
-for (const group of ONLY ? ['explainer'] : fs.existsSync(repo(CLI_FIX)) ? fs.readdirSync(repo(CLI_FIX)).filter((g) => g !== 'sidecar-failure') : []) {
+// Every group is re-minted (sidecar-failure too, since the v3.3.5 re-pin).
+for (const group of ONLY ? ['explainer'] : fs.existsSync(repo(CLI_FIX)) ? fs.readdirSync(repo(CLI_FIX)) : []) {
   fs.rmSync(repo(`${CLI_FIX}/${group}`), { recursive: true, force: true });
 }
 const minted = new Set();
@@ -203,6 +203,7 @@ mint('help', 'not-a-command-help', ['not-a-command', '--help']);
 const wf = 'agent-tool-call.workflow.json';
 const seq = 'cache-miss-request.sequence.json';
 const arch = 'web-app.architecture.json';
+const expl = 'delivery.explainer.json';
 const exFiles = (...names) => Object.fromEntries(names.map((n) => [n, `${EX}/${n}`]));
 const receiptCases = [
   ['validate-usage-no-args', ['validate', '--json']],
@@ -214,7 +215,8 @@ const receiptCases = [
   ['validate-extra-positional', ['validate', 'workflow', wf, 'unexpected-output.html', '--json']],
   ['validate-unknown-type', ['validate', 'unknown', wf, '--json']],
   ['validate-repo-root-empty', ['validate', 'architecture', wf, '--repo-root=', '--json']],
-  ['validate-layout-json-unsupported', ['validate', 'sequence', seq, '--layout-json', '--json']],
+  // v3.3.5 has a layout report for all ten diagram types; only an explainer is refused (artifact-commands.mjs:311-320).
+  ['validate-layout-json-unsupported', ['validate', 'explainer', expl, '--layout-json', '--json']],
   ['deliver-unknown-option', ['deliver', '--json', 'workflow', wf, '--bogus']],
   ['deliver-usage-no-args', ['deliver', '--json']],
   ['deliver-repo-root-missing', ['deliver', 'workflow', wf, '--repo-root', '--json']],
@@ -226,7 +228,7 @@ const receiptCases = [
   ['inspect-unsupported-type', ['inspect', 'workflow', wf, '--json']],
 ];
 expect(receiptCases.length === 19, '19 receipt cases');
-const filesFor = (args) => exFiles(...[wf, seq, arch].filter((n) => args.includes(n)));
+const filesFor = (args) => exFiles(...[wf, seq, arch, expl].filter((n) => args.includes(n)));
 for (const [name, args] of receiptCases) {
   const { fixture } = mint('arguments', `${name}-json`, args, filesFor(args));
   expect(fixture.exit === 2 && fixture.stderr === '' && JSON.parse(fixture.stdout).stage === 'arguments', `${name}-json receipt`);
@@ -274,7 +276,7 @@ mint('arguments', 'guide-unknown-option', ['guide', '--bogus']);
 // --- validate: every example, json and human; standard-quality variants; failure receipts ---
 // The ten diagram types; the explainer example (a document, not a diagram) has its own group below.
 const EXAMPLES = fs.readdirSync(repo(EX)).filter((f) => f.endsWith('.json') && !f.endsWith('.explainer.json')).sort();
-expect(EXAMPLES.length === 25, `25 examples, found ${EXAMPLES.length}`);
+expect(EXAMPLES.length === 33, `33 examples, found ${EXAMPLES.length}`);   // v3.2.0's 25, checkout-ledger x3, drilldown x5
 const typeOf = (f) => f.split('.').at(-2);
 const stem = (f) => f.split('.').slice(0, -1).join('.');
 for (const f of EXAMPLES) {
@@ -303,8 +305,9 @@ for (const [name, type, file] of failureInputs) {
 mint('validate', 'missing-file-json', ['validate', 'workflow', 'missing.json', '--json']);
 mint('validate', 'missing-file-human', ['validate', 'workflow', 'missing.json']);
 
-// --- layout: validate --layout-json and inspect architecture ---
-for (const f of EXAMPLES.filter((x) => ['architecture', 'workflow'].includes(typeOf(x)))) {
+// --- layout: validate --layout-json (all ten types since v3.3.x) and inspect architecture; --with-layout (v3.3.x) adds the report
+// to a passing --json verdict ---
+for (const f of EXAMPLES) {
   mint('layout', stem(f), ['validate', typeOf(f), f, '--layout-json'], exFiles(f));
   if (typeOf(f) === 'architecture') mint('layout', `inspect-${stem(f)}`, ['inspect', 'architecture', f], exFiles(f));
 }
@@ -322,10 +325,23 @@ for (const [name, type, file, shape] of layoutFailures) {
   mint('layout', name, ['validate', type, file, '--layout-json'], { [file]: inputs[file] });
 }
 mint('layout', 'inspect-overflow-label', ['inspect', 'architecture', 'overflow-label.architecture.json'], { 'overflow-label.architecture.json': inputs['overflow-label.architecture.json'] });
+// validate --json --with-layout (artifact-commands.mjs:295-336 at v3.3.5): one passing verdict per type that carries the layout,
+// a failing verdict, and the three argument refusals (without --json, with --layout-json, on inspect).
+for (const f of [wf, seq, arch]) {
+  const { fixture } = mint('layout', `with-layout-${stem(f)}`, ['validate', typeOf(f), f, '--json', '--with-layout'], exFiles(f));
+  expect(fixture.exit === 0 && 'layout' in JSON.parse(fixture.stdout), `with-layout ${f} carries the layout`);
+}
+mint('layout', 'with-layout-failure', ['validate', 'workflow', 'ghost.workflow.json', '--json', '--with-layout'], { 'ghost.workflow.json': inputs['ghost.workflow.json'] });
+for (const [name, args] of [['with-layout-needs-json', ['validate', 'workflow', wf, '--with-layout']],
+  ['with-layout-and-layout-json', ['validate', 'workflow', wf, '--json', '--with-layout', '--layout-json']],
+  ['with-layout-explainer', ['validate', 'explainer', expl, '--json', '--with-layout']],
+  ['with-layout-inspect', ['inspect', 'architecture', arch, '--with-layout']]]) {
+  expect(mint('arguments', name, args, filesFor(args)).fixture.exit === 2, `${name} is an argument refusal`);
+}
 
-// --- check: the 15 checked-in goldens, plus a missing artifact ---
+// --- check: the 20 checked-in goldens (the TARGETS of scripts/render-examples.mjs, upstream/UPSTREAM.md), plus a missing artifact ---
 const GOLDENS = fs.readdirSync(repo(EX)).filter((f) => f.endsWith('.html')).sort();
-expect(GOLDENS.length === 15, `15 goldens, found ${GOLDENS.length}`);
+expect(GOLDENS.length === 20, `20 goldens, found ${GOLDENS.length}`);
 for (const g of GOLDENS) {
   const { fixture } = mint('check', g.replace(/\.html$/, ''), ['check', g], exFiles(g));
   expect(fixture.exit === 0, `check ${g} passes`);
@@ -404,7 +420,7 @@ mint('render', 'demo-directory', ['demo', 'my-demo'], {},
   (work) => expect(sameBytes(path.join(work, 'my-demo', 'archify-demo.html'), golden('web-app-rendered.html')), 'demo dir equals golden'));
 mint('render', 'examples', ['examples'], {}, (_, fixture) => {
   const lines = fixture.stdout.trimEnd().split('\n');
-  expect(fixture.exit === 0 && lines.length === 15, 'examples prints 15 paths');
+  expect(fixture.exit === 0 && lines.length === 20, 'examples prints 20 paths');
   for (const line of lines) {
     const name = path.basename(line);
     expect(sameBytes(path.join(SKILL, 'examples', name), golden(name)), `examples ${name} equals golden`);
@@ -1297,9 +1313,9 @@ async function explainerGroup() {
   craft('explainer/patch-replacement.json', panel('The selected panel has new content.'));
   craft('explainer/patch-writing.json', panel('We will perform an analysis of each and every request.'));
   craft('explainer/patch-front-matter.json', panel('A chart follows.', [{ id: 'ch', type: 'chart', text: '---\ntitle: [unclosed\n---\npie\n  "A" : 1' }]));
-  // The four v3.2.0 cases, as the upstream checkout holds them.
+  // The four cases the CLI fixtures use, as the pinned tag holds them.
   const CASES = ['first-rental', 'finalize-delivery', 'p99-tail-latency', 'tls-first-visit'];
-  for (const c of CASES) craft(`explainer/${c}.archify.md`, execFileSync('git', ['-C', path.dirname(UP), 'show', `v3.2.0:docs/cases/explainer/${c}.archify.md`]));
+  for (const c of CASES) craft(`explainer/${c}.archify.md`, execFileSync('git', ['-C', path.dirname(UP), 'show', `v3.3.5:docs/cases/explainer/${c}.archify.md`]));
 
   // The fixed oracle: a copy of the skill with the decided fixes written in.
   const SKILL_FIXED = path.join(tmpRoot, 'skill-fixed');
@@ -1546,4 +1562,79 @@ async function explainerGroup() {
     }
     for (const key of ['stdout', 'stderr']) delete x[key];
   }, undefined, chromeEnv);
+}
+
+// --- sidecar-failure (UPSTREAM-002, archify#1071): upstream's receipts for an indeterminate sidecar namespace. Up to v3.2.0 these
+// were stack traces and the group was minted from upstream `dev` commit cd62d505 by its own script; v3.3.5 contains that fix.
+// A fixture also records `entries` (every workdir path afterwards) and `preserved` (the text of each seeded file afterwards). ---
+if (!ONLY) {
+  const ARTIFACT = `${EX}/class-payments-rendered.html`;
+  const missingChrome = { ...env, ARCHIFY_CHROME: path.join(tmpRoot, 'missing-chrome', 'chrome.exe') };   // no failure here may reach a browser
+  const walk = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = path.join(dir, e.name);
+    return [path.relative(base, full), ...(e.isDirectory() ? walk(full, base) : [])];
+  });
+  const codes = (receipt) => receipt.diagnostics.map((d) => d.code);
+  const sidecar = (name, args, files, setup, check) => mint('sidecar-failure', name, args, files, (work, f) => {
+    f.entries = walk(work).sort();
+    f.preserved = Object.fromEntries(setup.filter((s) => s.write).map((s) => [s.write, fs.readFileSync(path.join(work, s.write), 'utf8')]));
+    expect(f.exit === 1 && !/\n\s+at /u.test(f.stderr), `${name}: exit 1 without a stack trace, got ${f.exit}\n${f.stderr}`);
+    for (const s of setup.filter((s) => s.write)) expect(f.preserved[s.write] === s.text, `${name}: ${s.write} preserved`);
+    for (const [dest, src] of Object.entries(files)) expect(sameBytes(path.join(work, dest), repo(src)), `${name}: ${dest} bytes preserved`);
+    check(f, f.stdout.startsWith('{') ? JSON.parse(f.stdout) : null);
+  }, setup, missingChrome);
+
+  // 1. An upper-case artifact name in a directory where the probe file cannot be created (T/sidecar-failure-cli.test.mjs:23, with a
+  // real ACL where upstream's test stubs fs.openSync): unknown provenance, and for the browser gates no evidence path either.
+  const locked = { 'locked/Locked.html': ARTIFACT };
+  const deny = [{ denyCreate: 'locked' }];
+  const indeterminate = (d) => d?.code === 'sidecar-case-semantics-indeterminate';
+  for (const [suffix, extra] of [['', []], ['-required', ['--require-provenance']]]) {
+    sidecar(`check-probe-denied${suffix}`, ['check', 'locked/Locked.html', '--json', ...extra], locked, deny, (f, receipt) => {
+      expect(receipt.provenance === 'unknown' && codes(receipt).join() === 'delivery/provenance-unknown'
+        && indeterminate(receipt.diagnostics[0].evidence.namespaceReason), `check-probe-denied${suffix}: ${f.stdout}`);
+      expect(f.entries.join() === ['locked', path.join('locked', 'Locked.html')].join(), `check-probe-denied${suffix}: nothing written`);
+    });
+  }
+  for (const command of ['browser-check', 'visual-check']) {
+    for (const [suffix, format] of [['json', ['--json']], ['summary', ['--summary']], ['human', []]]) {
+      sidecar(`${command}-probe-denied-${suffix}`, [command, 'locked/Locked.html', ...format], locked, deny, (f, receipt) => {
+        expect(f.entries.length === 2, `${command}-probe-denied-${suffix}: nothing written`);
+        if (!receipt) return expect(f.stdout === '' && f.stderr.includes('delivery/provenance-unknown') && f.stderr.includes('viewer/evidence-write'), `${command} human: ${f.stderr}`);
+        expect(receipt.provenance === 'unknown' && codes(receipt).join() === 'delivery/provenance-unknown,viewer/evidence-write'
+          && indeterminate(receipt.diagnostics[1].evidence.errors[0].namespaceReason), `${command}-probe-denied-${suffix}: ${f.stdout}`);
+        if (suffix === 'json') expect(JSON.stringify(receipt.sidecars) === '{"files":[]}', `${command}-probe-denied-json: no sidecars`);
+        else expect(JSON.stringify(receipt.evidence) === '{"screenshots":[]}', `${command}-probe-denied-summary: no evidence`);
+      });
+    }
+  }
+
+  // 2. --out-dir names a regular file (T:40): viewer/evidence-write naming that file, through both failure entry paths (the
+  // provenance refusal with --require-provenance, the engine's input failure without), earlier evidence left alone.
+  const lower = { 'lower.html': ARTIFACT };
+  const outFile = [{ write: 'afile', text: 'preserve' }, { write: 'lower.visual-check.json', text: 'previous evidence' }];
+  for (const command of ['browser-check', 'visual-check']) {
+    for (const [strict, provenance] of [['', []], ['-required', ['--require-provenance']]]) {
+      for (const [suffix, format] of [['json', ['--json']], ['summary', ['--summary']], ['human', []]]) {
+        const name = `${command}-out-dir-file${strict}-${suffix}`;
+        sidecar(name, [command, 'lower.html', ...provenance, ...format, '--out-dir', 'afile'], lower, outFile, (f, receipt) => {
+          expect(f.entries.join() === 'afile,lower.html,lower.visual-check.json', `${name}: nothing written`);
+          if (!receipt) return expect(f.stdout === '' && f.stderr.includes('viewer/evidence-write'), `${name}: ${f.stderr}`);
+          const diagnostic = receipt.diagnostics.find((d) => d.code === 'viewer/evidence-write');
+          expect(diagnostic?.evidence.errors[0].namespaceReason.code === 'sidecar-parent-not-directory'
+            && receipt.visualReview === (command === 'browser-check' ? 'not-requested' : 'pending'), `${name}: ${f.stdout}`);
+          if (suffix === 'json') expect(JSON.stringify(receipt.sidecars) === '{"files":[]}', `${name}: no sidecars`);
+          else expect(JSON.stringify(receipt.evidence) === '{"screenshots":[]}', `${name}: no evidence`);
+        });
+      }
+    }
+  }
+
+  // 3. The artifact argument is a drive root: it has no file name to key a sidecar on (invalid-sidecar-component), and its
+  // directory is the root itself (path.dirname). The provenance refusal is input/artifact-unreadable.
+  sidecar('browser-check-root-artifact-json', ['browser-check', 'C:\\', '--json'], {}, [], (f, receipt) => {
+    expect(codes(receipt).join() === 'input/artifact-unreadable,viewer/evidence-write' && f.entries.length === 0
+      && receipt.diagnostics[1].evidence.errors[0].directory === 'C:\\'
+      && receipt.diagnostics[1].evidence.errors[0].namespaceReason.code === 'invalid-sidecar-component', `browser-check-root-artifact-json: ${f.stdout}`);
+  });
 }

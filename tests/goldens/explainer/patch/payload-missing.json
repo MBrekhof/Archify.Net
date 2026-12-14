@@ -1,24 +1,23 @@
 {
   "thrown": {
     "name": "Error",
-    "message": "Embedded native diagram payload cannot be inflated.",
+    "message": "The artifact must contain one original draft and prepared resource payload.",
     "code": [
       {
         "code": "explainer/patch-payload",
         "severity": "error",
-        "message": "Embedded native diagram payload cannot be inflated.",
+        "message": "The artifact must contain one original draft and prepared resource payload.",
         "subject": {
           "input": "<DIR>/page.html",
-          "panelId": "first",
           "line": 1,
           "component": "panel"
         },
         "evidence": {
           "reason": "payload",
-          "example": "Rebuild the original artifact before patching."
+          "example": "Use an artifact produced by the formal explainer CLI."
         },
         "supportedFixes": [
-          "Rebuild the original artifact before patching."
+          "Use an artifact produced by the formal explainer CLI."
         ]
       }
     ]

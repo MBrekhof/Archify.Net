@@ -116,7 +116,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -367,7 +367,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "</script><script>injected</script>",
+          "title": "`</script><script>injected</script>`",
           "locale": "en"
         },
         "answer": {
@@ -614,7 +614,7 @@
             "diagram_type": "explainer",
             "meta": {
               "id": "test-explainer",
-              "title": "</script><script>injected</script>",
+              "title": "`</script><script>injected</script>`",
               "locale": "en"
             },
             "answer": {
@@ -867,7 +867,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -1038,7 +1038,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -1289,7 +1289,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -1540,7 +1540,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -1836,7 +1836,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -2088,7 +2088,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -2340,7 +2340,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -2601,7 +2601,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -2862,7 +2862,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -3114,7 +3114,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -3201,7 +3201,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "es"
         },
         "answer": {
@@ -3264,7 +3264,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "ko"
         },
         "answer": {
@@ -3327,7 +3327,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "zh-TW"
         },
         "answer": {
@@ -3390,7 +3390,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?"
+          "title": "How `<script>` works?"
         },
         "answer": {
           "summary": "Keep **the evidence** visible."
@@ -3458,7 +3458,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -3709,7 +3709,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -3854,7 +3854,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -4113,7 +4113,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -4378,7 +4378,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -4641,7 +4641,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -4975,7 +4975,7 @@
             "diagram_type": "explainer",
             "meta": {
               "id": "test-explainer",
-              "title": "How <script> works?",
+              "title": "How `<script>` works?",
               "locale": "en"
             },
             "answer": {
@@ -5167,7 +5167,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -5227,7 +5227,7 @@
             "diagram_type": "explainer",
             "meta": {
               "id": "test-explainer",
-              "title": "How <script> works?",
+              "title": "How `<script>` works?",
               "locale": "en"
             },
             "answer": {
@@ -5291,7 +5291,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -5352,7 +5352,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -5413,7 +5413,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -5474,7 +5474,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -5553,7 +5553,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -5614,7 +5614,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -5688,7 +5688,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -5862,7 +5862,7 @@
         "diagram_type": "explainer",
         "meta": {
           "id": "test-explainer",
-          "title": "How <script> works?",
+          "title": "How `<script>` works?",
           "locale": "en"
         },
         "answer": {
@@ -5993,6 +5993,93 @@
           },
           "dependencies": []
         }
+      }
+    ]
+  },
+  {
+    "name": "r-title-raw-html",
+    "call": "renderExplainer",
+    "args": [
+      {
+        "schema_version": 1,
+        "diagram_type": "explainer",
+        "meta": {
+          "id": "test-explainer",
+          "title": "How <script> works?",
+          "locale": "en"
+        },
+        "answer": {
+          "summary": "Keep **the evidence** visible."
+        },
+        "panels": [
+          {
+            "id": "panel-main",
+            "title": "What do we know?",
+            "blocks": [
+              {
+                "id": "overflow",
+                "type": "metric",
+                "label": "Requests",
+                "value": 12,
+                "limit": 10,
+                "unit": "requests",
+                "typical": true
+              },
+              {
+                "id": "capacity-only",
+                "type": "metric",
+                "label": "Capacity",
+                "limit": 10,
+                "unit": "requests"
+              },
+              {
+                "id": "float-overflow",
+                "type": "metric",
+                "label": "Budget",
+                "value": 0.30000000000000004,
+                "limit": 0.1
+              },
+              {
+                "id": "negative",
+                "type": "metric",
+                "label": "Drift",
+                "value": -2,
+                "limit": 5,
+                "unit": "ms"
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "code-source",
+            "title": "Real excerpt",
+            "path": "src/example.mjs",
+            "lines": [
+              2,
+              3
+            ]
+          },
+          {
+            "id": "external",
+            "title": "External",
+            "url": "https://example.org"
+          },
+          {
+            "id": "example",
+            "title": "Example"
+          },
+          {
+            "id": "inference",
+            "title": "Inference"
+          },
+          {
+            "id": "measurement",
+            "title": "Measured",
+            "text": "3 ms",
+            "method": "One local sample"
+          }
+        ]
       }
     ]
   }

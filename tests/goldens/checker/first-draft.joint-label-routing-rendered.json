@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "0bfb088d2cd38edac70228462bd9cc97e4c3e237efe296ea464a5d928c2caff4",
-    "bytes": 843974
+    "sha256": "ec4fe4afff200712293918d34146b13b64583cd4ba23a92697d5a6d044802f3f",
+    "bytes": 962237
   },
   "checks": [
     {
@@ -63,7 +63,7 @@
     },
     "metrics": {
       "properCrossings": 0,
-      "resolvedCrossovers": 17,
+      "resolvedCrossovers": 11,
       "ambiguousCorridors": 0,
       "arrowheadCollisions": 0,
       "containerBorderRuns": 0,
@@ -74,13 +74,13 @@
       "viewportHeightIssues": 0,
       "minProjectedNodeTextPx": 6.078431372549019,
       "maxBends": 6,
-      "routesOverSuggestedBends": 13,
-      "maxStretch": 6.595,
-      "routesOverSuggestedStretch": 4,
-      "minSegmentPx": 16,
+      "routesOverSuggestedBends": 10,
+      "maxStretch": 1.812,
+      "routesOverSuggestedStretch": 2,
+      "minSegmentPx": 13,
       "minInteriorSegmentPx": 16,
-      "shortSegmentCount": 0,
-      "shortEndpointSegmentCount": 0,
+      "shortSegmentCount": 1,
+      "shortEndpointSegmentCount": 1,
       "shortInteriorSegmentCount": 0,
       "microSegmentCount": 0
     },
@@ -92,28 +92,6 @@
     },
     "routeReview": {
       "crossings": [
-        {
-          "left": {
-            "id": "f9",
-            "from": "n05",
-            "to": "n07",
-            "label": "文文文 aaaaa",
-            "collectionIndex": 8,
-            "artifactIndex": 9
-          },
-          "right": {
-            "id": "f25",
-            "from": "n10",
-            "to": "n13",
-            "label": "aaaaaa 文文",
-            "collectionIndex": 24,
-            "artifactIndex": 25
-          },
-          "point": [
-            244,
-            394
-          ]
-        },
         {
           "left": {
             "id": "f13",
@@ -182,28 +160,6 @@
         },
         {
           "left": {
-            "id": "f14",
-            "from": "n09",
-            "to": "n01",
-            "label": "文文 aaa",
-            "collectionIndex": 13,
-            "artifactIndex": 14
-          },
-          "right": {
-            "id": "f25",
-            "from": "n10",
-            "to": "n13",
-            "label": "aaaaaa 文文",
-            "collectionIndex": 24,
-            "artifactIndex": 25
-          },
-          "point": [
-            665,
-            333
-          ]
-        },
-        {
-          "left": {
             "id": "f15",
             "from": "n01",
             "to": "n09",
@@ -244,50 +200,6 @@
           "point": [
             645.25,
             341
-          ]
-        },
-        {
-          "left": {
-            "id": "f15",
-            "from": "n01",
-            "to": "n09",
-            "label": "文文文文文文",
-            "collectionIndex": 14,
-            "artifactIndex": 15
-          },
-          "right": {
-            "id": "f25",
-            "from": "n10",
-            "to": "n13",
-            "label": "aaaaaa 文文",
-            "collectionIndex": 24,
-            "artifactIndex": 25
-          },
-          "point": [
-            442,
-            333
-          ]
-        },
-        {
-          "left": {
-            "id": "f16",
-            "from": "n09",
-            "to": "n12",
-            "label": "文文文文文",
-            "collectionIndex": 15,
-            "artifactIndex": 16
-          },
-          "right": {
-            "id": "f25",
-            "from": "n10",
-            "to": "n13",
-            "label": "aaaaaa 文文",
-            "collectionIndex": 24,
-            "artifactIndex": 25
-          },
-          "point": [
-            875,
-            486
           ]
         },
         {
@@ -358,24 +270,24 @@
         },
         {
           "left": {
-            "id": "f19",
-            "from": "n11",
-            "to": "n02",
-            "label": "aaaaa · NNN",
-            "collectionIndex": 18,
-            "artifactIndex": 19
+            "id": "f18",
+            "from": "n10",
+            "to": "n11",
+            "label": "aaaaaa 文文",
+            "collectionIndex": 17,
+            "artifactIndex": 18
           },
           "right": {
-            "id": "f25",
-            "from": "n10",
-            "to": "n13",
-            "label": "aaaaaa 文文",
-            "collectionIndex": 24,
-            "artifactIndex": 25
+            "id": "f28",
+            "from": "n08",
+            "to": "n14",
+            "label": "文文文文文文",
+            "collectionIndex": 27,
+            "artifactIndex": 28
           },
           "point": [
-            645.25,
-            333
+            637.25,
+            544
           ]
         },
         {
@@ -410,28 +322,6 @@
             "artifactIndex": 20
           },
           "right": {
-            "id": "f25",
-            "from": "n10",
-            "to": "n13",
-            "label": "aaaaaa 文文",
-            "collectionIndex": 24,
-            "artifactIndex": 25
-          },
-          "point": [
-            645.25,
-            333
-          ]
-        },
-        {
-          "left": {
-            "id": "f20",
-            "from": "n11",
-            "to": "n03",
-            "label": "N1 文文文",
-            "collectionIndex": 19,
-            "artifactIndex": 20
-          },
-          "right": {
             "id": "f28",
             "from": "n08",
             "to": "n14",
@@ -443,43 +333,9 @@
             637.25,
             469.5
           ]
-        },
-        {
-          "left": {
-            "id": "f21",
-            "from": "n11",
-            "to": "n12",
-            "label": "文文文 aaaaa",
-            "collectionIndex": 20,
-            "artifactIndex": 21
-          },
-          "right": {
-            "id": "f25",
-            "from": "n10",
-            "to": "n13",
-            "label": "aaaaaa 文文",
-            "collectionIndex": 24,
-            "artifactIndex": 25
-          },
-          "point": [
-            875,
-            515
-          ]
         }
       ],
       "detours": [
-        {
-          "relationship": {
-            "id": "f3",
-            "from": "n01",
-            "to": "n03",
-            "label": "N1 文文文",
-            "collectionIndex": 2,
-            "artifactIndex": 3
-          },
-          "bends": 4,
-          "stretch": 1.271
-        },
         {
           "relationship": {
             "id": "f6",
@@ -539,18 +395,6 @@
           },
           "bends": 4,
           "stretch": 1
-        },
-        {
-          "relationship": {
-            "id": "f18",
-            "from": "n10",
-            "to": "n11",
-            "label": "aaaaaa 文文",
-            "collectionIndex": 17,
-            "artifactIndex": 18
-          },
-          "bends": 6,
-          "stretch": 6.595
         },
         {
           "relationship": {
@@ -633,18 +477,6 @@
           },
           "bends": 6,
           "stretch": 1.412
-        },
-        {
-          "relationship": {
-            "id": "f25",
-            "from": "n10",
-            "to": "n13",
-            "label": "aaaaaa 文文",
-            "collectionIndex": 24,
-            "artifactIndex": 25
-          },
-          "bends": 6,
-          "stretch": 4.157
         },
         {
           "relationship": {

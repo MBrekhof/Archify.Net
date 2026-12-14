@@ -14,12 +14,11 @@
         "nodeId": "orders"
       },
       "evidence": {
-        "parent": "ghost"
+        "parent": "ghost",
+        "candidates": []
       },
       "supportedFixes": [
-        "Declare a node with id \"ghost\".",
-        "Point parent at an existing node.",
-        "Remove parent to make this the root."
+        "Check the source hierarchy and name its declared parent."
       ]
     }
   ]

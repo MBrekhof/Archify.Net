@@ -29,6 +29,25 @@
       "details": []
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/content-revision",
+      "severity": "error",
+      "message": "The content revision does not bind the draft and frozen resources.",
+      "subject": {
+        "input": "<html>",
+        "line": 1,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "The content revision does not bind the draft and frozen resources.",
+        "example": "Recompute the revision from the canonical draft, source locations, child diagrams and contained assets."
+      },
+      "supportedFixes": [
+        "Recompute the revision from the canonical draft, source locations, child diagrams and contained assets."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -57,24 +76,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/content-revision",
-      "severity": "error",
-      "message": "The content revision does not bind the draft and frozen resources.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "The content revision does not bind the draft and frozen resources.",
-        "example": "Recompute the revision from the canonical draft, source locations, child diagrams and contained assets."
-      },
-      "supportedFixes": [
-        "Recompute the revision from the canonical draft, source locations, child diagrams and contained assets."
-      ]
-    }
-  ]
+  }
 }

@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "11d072259c694831fd22f0ab598da92badff465df3bacd9032b79048da571eee",
-    "bytes": 842805
+    "sha256": "401923b165cbd068e7a78c8bb3184a44225482900ba870fd4ed10bce90a1c077",
+    "bytes": 962474
   },
   "checks": [
     {
@@ -75,7 +75,7 @@
       "minProjectedNodeTextPx": 8.480243161094224,
       "maxBends": 2,
       "routesOverSuggestedBends": 0,
-      "maxStretch": 1.13,
+      "maxStretch": 1.14,
       "routesOverSuggestedStretch": 0,
       "minSegmentPx": 16,
       "minInteriorSegmentPx": 190,

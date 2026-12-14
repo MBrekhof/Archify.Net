@@ -90,7 +90,8 @@
       "subject": {
         "component": "diagram",
         "line": 8,
-        "path": "/",
+        "path": "/panels/0/blocks/0",
+        "panelId": "q",
         "diagramType": "sequence",
         "diagram": "flow"
       },
@@ -122,7 +123,8 @@
         }
       },
       "supportedFixes": [
-        "choose one of the allowed values"
+        "Edit the diagram shorthand on line 8, then render again.",
+        "Use an explicit source= or spec= native diagram to control coordinates and layout."
       ]
     }
   ]

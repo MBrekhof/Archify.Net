@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Class diagram validation failed:\n- Relationship 2 id \"card_implements\" \"card_gateway\" inherits from \"payment_gateway\" across an interface boundary (class -> interface). A class implementing an interface is a realization.",
+  "error": "Class diagram validation failed:\n- Relationship 2 id \"card_implements\" \"card_gateway\" inherits from \"payment_gateway\" across an interface boundary (class -> interface). Use realization if the source type implements the interface.",
   "diagnostics": [
     {
       "code": "class/inheritance-kind",
       "severity": "error",
-      "message": "Relationship 2 id \"card_implements\" \"card_gateway\" inherits from \"payment_gateway\" across an interface boundary (class -> interface). A class implementing an interface is a realization.",
+      "message": "Relationship 2 id \"card_implements\" \"card_gateway\" inherits from \"payment_gateway\" across an interface boundary (class -> interface). Use realization if the source type implements the interface.",
       "subject": {
         "diagramType": "class",
         "path": "/relationships/2",
@@ -17,10 +17,22 @@
         "from": "card_gateway",
         "fromKind": "class",
         "to": "payment_gateway",
-        "toKind": "interface"
+        "toKind": "interface",
+        "verifiedRepair": {
+          "kind": "source-confirmed-supertype",
+          "scope": "complete-class-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/relationships/2/kind",
+              "value": "realization"
+            }
+          ]
+        }
       },
       "supportedFixes": [
-        "Use kind \"realization\" for a class implementing an interface."
+        "If the source confirms that this type implements the target interface, apply these edits together: set /relationships/2/kind to \"realization\".",
+        "set /relationships/2/kind to \"realization\""
       ]
     }
   ]

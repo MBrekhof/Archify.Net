@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Class diagram validation failed:\n- Type \"order\" title \"OrderAggregateRootEntity\" needs 282px but the type is 120px wide — remove or raise the authored width, or shorten the title.",
+  "error": "Class diagram validation failed:\n- Type \"order\" title \"OrderAggregateRootEntity\" needs 282px but the type is 120px wide. Preserve the title and adjust the width and surrounding layout together if needed.",
   "diagnostics": [
     {
       "code": "class/title-text-capacity",
       "severity": "error",
-      "message": "Type \"order\" title \"OrderAggregateRootEntity\" needs 282px but the type is 120px wide — remove or raise the authored width, or shorten the title.",
+      "message": "Type \"order\" title \"OrderAggregateRootEntity\" needs 282px but the type is 120px wide. Preserve the title and adjust the width and surrounding layout together if needed.",
       "subject": {
         "diagramType": "class",
         "path": "/types/2/width",
@@ -16,12 +16,22 @@
       "evidence": {
         "label": "OrderAggregateRootEntity",
         "width": 120,
-        "requiredWidth": 282
+        "requiredWidth": 282,
+        "verifiedRepair": {
+          "kind": "optional-type-width",
+          "scope": "complete-class-compile",
+          "changes": [
+            {
+              "op": "remove",
+              "path": "/types/2/width"
+            }
+          ]
+        }
       },
       "supportedFixes": [
-        "Remove the authored width so the type sizes itself.",
-        "Set width to at least 282.",
-        "Shorten the type title."
+        "If the authored type widths are flexible, apply these edits together: remove /types/2/width.",
+        "remove /types/2/width",
+        "set /types/2/width to 282"
       ]
     }
   ]

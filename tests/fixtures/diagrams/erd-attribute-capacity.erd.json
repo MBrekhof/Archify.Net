@@ -70,7 +70,8 @@
           "name": "created_at",
           "type": "timestamptz"
         }
-      ]
+      ],
+      "width": 200
     },
     {
       "id": "order",

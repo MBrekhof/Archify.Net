@@ -2,16 +2,23 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Class diagram validation failed:\n- Relationship 0 id \"uses_gateway\" references unknown type \"ghost\".",
+  "error": "Class diagram validation failed:\n- Relationship 0 id \"uses_gateway\" references unknown type \"ghost\" in to. Confirm the intended type before editing.",
   "diagnostics": [
     {
-      "code": "layout/constraint",
+      "code": "class/unknown-endpoint",
       "severity": "error",
-      "message": "Relationship 0 id \"uses_gateway\" references unknown type \"ghost\".",
+      "message": "Relationship 0 id \"uses_gateway\" references unknown type \"ghost\" in to. Confirm the intended type before editing.",
       "subject": {
-        "diagramType": "class"
+        "diagramType": "class",
+        "path": "/relationships/0/to",
+        "relationshipIndex": 0
       },
-      "evidence": {},
+      "evidence": {
+        "endpoint": "to",
+        "unknownTypeId": "ghost",
+        "candidates": [],
+        "verifiedTypeIds": []
+      },
       "supportedFixes": []
     }
   ]

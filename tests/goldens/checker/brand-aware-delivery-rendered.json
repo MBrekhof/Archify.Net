@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "c71c269d8ab8011fbab4a93b6427fe22059f2b0a1481dbd1c759ecb235c320ec",
-    "bytes": 836680
+    "sha256": "670397e468228d21f8ea4b161c91fadad9127b5f964ce2e8648efc18cde859f5",
+    "bytes": 956777
   },
   "checks": [
     {
@@ -72,7 +72,7 @@
       "minLabelRouteClearance": 13,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
-      "minProjectedNodeTextPx": 6.642857142857143,
+      "minProjectedNodeTextPx": 8.054464285714285,
       "maxBends": 2,
       "routesOverSuggestedBends": 0,
       "maxStretch": 1,
@@ -109,15 +109,70 @@
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "edge",
-        "id": "brief-to-claude",
-        "from": "request",
-        "to": "claude"
+        "kind": "node",
+        "id": "container"
       },
-      "minimumSourceTextPx": 8,
-      "minimumProjectedTextPx": 6.642857142857143,
+      "minimumSourceTextPx": 9.7,
+      "minimumProjectedTextPx": 8.054464285714285,
       "semanticTextCount": 24
     },
-    "issues": []
+    "issues": [
+      {
+        "severity": "info",
+        "code": "composition/label-arrowhead-mask",
+        "label": "brief",
+        "labelRelationship": {
+          "id": "brief-to-claude",
+          "from": "request",
+          "to": "claude",
+          "label": "brief",
+          "collectionIndex": 0,
+          "artifactIndex": 1
+        },
+        "otherRelationship": {
+          "id": "brief-to-claude",
+          "from": "request",
+          "to": "claude",
+          "label": "brief",
+          "collectionIndex": 0,
+          "artifactIndex": 1
+        },
+        "labelRect": {
+          "x": 181,
+          "y": 274,
+          "width": 34,
+          "height": 14
+        },
+        "detail": "Label \"brief\" covers an arrowhead of relationship id \"brief-to-claude\" (\"request\" -> \"claude\")."
+      },
+      {
+        "severity": "info",
+        "code": "composition/label-arrowhead-mask",
+        "label": "HTTPS",
+        "labelRelationship": {
+          "id": "edge-to-customer",
+          "from": "edge",
+          "to": "customer",
+          "label": "HTTPS",
+          "collectionIndex": 4,
+          "artifactIndex": 5
+        },
+        "otherRelationship": {
+          "id": "edge-to-customer",
+          "from": "edge",
+          "to": "customer",
+          "label": "HTTPS",
+          "collectionIndex": 4,
+          "artifactIndex": 5
+        },
+        "labelRect": {
+          "x": 909,
+          "y": 274,
+          "width": 34,
+          "height": 14
+        },
+        "detail": "Label \"HTTPS\" covers an arrowhead of relationship id \"edge-to-customer\" (\"edge\" -> \"customer\")."
+      }
+    ]
   }
 }

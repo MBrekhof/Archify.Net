@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": false,
       "details": [
-        "13 unique DOM IDs"
+        "16 unique DOM IDs"
       ]
     },
     {
@@ -27,6 +27,25 @@
       "name": "explainer_native_diagrams",
       "ok": true,
       "details": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "explainer/artifact-family",
+      "severity": "error",
+      "message": "The document is missing its explainer family marker.",
+      "subject": {
+        "input": "<html>",
+        "line": 1,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "The document is missing its explainer family marker.",
+        "example": "<html data-archify-artifact=\"explainer\">"
+      },
+      "supportedFixes": [
+        "<html data-archify-artifact=\"explainer\">"
+      ]
     }
   ],
   "composition": {
@@ -57,24 +76,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/artifact-family",
-      "severity": "error",
-      "message": "The document is missing its explainer family marker.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "The document is missing its explainer family marker.",
-        "example": "<html data-archify-artifact=\"explainer\">"
-      },
-      "supportedFixes": [
-        "<html data-archify-artifact=\"explainer\">"
-      ]
-    }
-  ]
+  }
 }

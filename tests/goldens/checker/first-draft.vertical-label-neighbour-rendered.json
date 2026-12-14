@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "09a85ec16a9a3e3a801126c0dacaac3ccbbcc38dd4e1bd2d80e960a128574879",
-    "bytes": 805762
+    "sha256": "457af8400ba61dca9a78227b795044c6f3a44f3c6956cee0f9885f0fceb047a1",
+    "bytes": 925406
   },
   "checks": [
     {
@@ -69,16 +69,16 @@
       "containerBorderRuns": 0,
       "labelRouteClearanceIssues": 0,
       "labelCanvasOverflowIssues": 0,
-      "minLabelRouteClearance": 4,
+      "minLabelRouteClearance": 23.8,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
       "minProjectedNodeTextPx": 6.095505617977528,
-      "maxBends": 4,
-      "routesOverSuggestedBends": 1,
-      "maxStretch": 1.872,
-      "routesOverSuggestedStretch": 1,
-      "minSegmentPx": 24,
-      "minInteriorSegmentPx": 78,
+      "maxBends": 2,
+      "routesOverSuggestedBends": 0,
+      "maxStretch": 1.14,
+      "routesOverSuggestedStretch": 0,
+      "minSegmentPx": 16,
+      "minInteriorSegmentPx": 228,
       "shortSegmentCount": 0,
       "shortEndpointSegmentCount": 0,
       "shortInteriorSegmentCount": 0,
@@ -92,32 +92,7 @@
     },
     "routeReview": {
       "crossings": [],
-      "detours": [
-        {
-          "relationship": {
-            "id": "f4",
-            "from": "content",
-            "to": "visual",
-            "label": "旁白列表",
-            "collectionIndex": 1,
-            "artifactIndex": 2
-          },
-          "bends": 4,
-          "stretch": 1.872,
-          "directCorridorBlockers": [
-            {
-              "id": "board",
-              "label": "构建分镜",
-              "box": [
-                258.5,
-                242,
-                113,
-                58
-              ]
-            }
-          ]
-        }
-      ]
+      "detours": []
     },
     "leadingSpace": {
       "measured": false,

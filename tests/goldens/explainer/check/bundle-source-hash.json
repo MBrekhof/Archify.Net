@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": true,
       "details": [
-        "13 unique DOM IDs"
+        "16 unique DOM IDs"
       ]
     },
     {
@@ -27,6 +27,25 @@
       "name": "explainer_native_diagrams",
       "ok": true,
       "details": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "explainer/bundle-source-hash",
+      "severity": "error",
+      "message": "The prepared source bytes do not match their identity.",
+      "subject": {
+        "input": "<html>",
+        "line": 1,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "The prepared source bytes do not match their identity.",
+        "example": "Freeze the exact original UTF-8 draft bytes."
+      },
+      "supportedFixes": [
+        "Freeze the exact original UTF-8 draft bytes."
+      ]
     }
   ],
   "composition": {
@@ -57,24 +76,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/bundle-source-hash",
-      "severity": "error",
-      "message": "The prepared source bytes do not match their identity.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "The prepared source bytes do not match their identity.",
-        "example": "Freeze the exact original UTF-8 draft bytes."
-      },
-      "supportedFixes": [
-        "Freeze the exact original UTF-8 draft bytes."
-      ]
-    }
-  ]
+  }
 }

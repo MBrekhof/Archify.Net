@@ -10,7 +10,7 @@
         "subject": {
           "component": "diagram",
           "line": 1,
-          "path": "/panels/0/blocks/0",
+          "path": "/panels/0/blocks/0/source",
           "panelId": "mechanism"
         },
         "evidence": {

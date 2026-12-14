@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Spine alignment",
+    "output": "out.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "sdk",
+      "type": "frontend",
+      "label": "Python SDK",
+      "sublabel": "Remote client"
+    },
+    {
+      "id": "cli",
+      "type": "frontend",
+      "label": "CLI Runner",
+      "sublabel": "Local dev"
+    },
+    {
+      "id": "api",
+      "type": "external",
+      "label": "API Gateway",
+      "sublabel": "Service"
+    },
+    {
+      "id": "runtime",
+      "type": "backend",
+      "label": "Execution Runtime",
+      "sublabel": "Plan · Dispatch · Commit"
+    },
+    {
+      "id": "cache",
+      "type": "database",
+      "label": "Checkpoint DB",
+      "sublabel": "SQLite"
+    },
+    {
+      "id": "tasks",
+      "type": "backend",
+      "label": "Task Runner",
+      "sublabel": "Retries"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Store",
+      "sublabel": "Key-value state"
+    }
+  ],
+  "connections": [
+    {
+      "from": "sdk",
+      "to": "api",
+      "label": "HTTP stream"
+    },
+    {
+      "from": "cli",
+      "to": "api",
+      "label": "Start server"
+    },
+    {
+      "from": "api",
+      "to": "runtime",
+      "label": "Load graph"
+    },
+    {
+      "from": "runtime",
+      "to": "cache",
+      "label": "Save checkpoint"
+    },
+    {
+      "from": "runtime",
+      "to": "tasks",
+      "label": "Dispatch",
+      "variant": "emphasis"
+    },
+    {
+      "from": "tasks",
+      "to": "store",
+      "label": "Read and write"
+    }
+  ]
+}

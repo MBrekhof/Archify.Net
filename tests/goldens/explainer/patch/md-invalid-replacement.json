@@ -8,15 +8,16 @@
         "severity": "error",
         "message": "/panels/0/blocks/0/label must NOT have fewer than 1 characters",
         "subject": {
-          "line": 9,
+          "line": 3,
           "column": 1,
           "component": "metric",
-          "path": "/panels/0/blocks/0/label",
-          "input": "<DIR>\\draft.archify.md"
+          "path": "/blocks/0/label",
+          "input": "<DIR>/replacement.md"
         },
         "evidence": {
           "reason": "/panels/0/blocks/0/label must NOT have fewer than 1 characters",
-          "example": "text=\"A direct explanation.\""
+          "example": "text=\"A direct explanation.\"",
+          "assembledPath": "/panels/0/blocks/0/label"
         },
         "supportedFixes": [
           "Use a valid form, for example: text=\"A direct explanation.\""

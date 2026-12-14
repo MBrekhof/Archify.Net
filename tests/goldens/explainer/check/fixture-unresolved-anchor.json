@@ -29,6 +29,25 @@
       "details": []
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/unresolved-reference",
+      "severity": "error",
+      "message": "Unresolved anchor: #missing.",
+      "subject": {
+        "input": "<html>",
+        "line": 2,
+        "component": "reference"
+      },
+      "evidence": {
+        "reason": "Unresolved anchor: #missing.",
+        "example": "Link to an existing panel, block or source ID."
+      },
+      "supportedFixes": [
+        "Link to an existing panel, block or source ID."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -57,24 +76,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/unresolved-reference",
-      "severity": "error",
-      "message": "Unresolved anchor: #missing.",
-      "subject": {
-        "input": "<html>",
-        "line": 2,
-        "component": "reference"
-      },
-      "evidence": {
-        "reason": "Unresolved anchor: #missing.",
-        "example": "Link to an existing panel, block or source ID."
-      },
-      "supportedFixes": [
-        "Link to an existing panel, block or source ID."
-      ]
-    }
-  ]
+  }
 }

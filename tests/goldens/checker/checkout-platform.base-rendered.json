@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "854ac12e7146311ac1016f5a78a646d174e17b2165ff9f133c716753505b71dd",
-    "bytes": 820684
+    "sha256": "9bd86a50f470599b97b48f5b287c7d3a9abc530ea6ed07538c8e14c803340566",
+    "bytes": 940646
   },
   "checks": [
     {
@@ -72,7 +72,7 @@
       "minLabelRouteClearance": 72.6,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
-      "minProjectedNodeTextPx": 7.5,
+      "minProjectedNodeTextPx": 8.205882352941176,
       "maxBends": 0,
       "routesOverSuggestedBends": 0,
       "maxStretch": 1,
@@ -107,10 +107,10 @@
     "desktopReadability": {
       "budgetBasis": "recognized-declared-wide",
       "readerContract": "declared-wide-v1",
-      "availableDiagramWidth": 956.25,
-      "actualBudgetPx": 956.25,
-      "actualReaderWidth": 986.25,
-      "desiredReaderWidth": 986.25,
+      "availableDiagramWidth": 930,
+      "actualBudgetPx": 930,
+      "actualReaderWidth": 960,
+      "desiredReaderWidth": 960,
       "viewportCap": 1376,
       "limit": "source-size",
       "requestedTargetPx": 7.5,
@@ -118,15 +118,70 @@
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "edge",
-        "id": "buyer-request",
-        "from": "buyers",
-        "to": "edge"
+        "kind": "boundary",
+        "id": null
       },
-      "minimumSourceTextPx": 8,
-      "minimumProjectedTextPx": 7.5,
+      "minimumSourceTextPx": 9,
+      "minimumProjectedTextPx": 8.205882352941176,
       "semanticTextCount": 23
     },
-    "issues": []
+    "issues": [
+      {
+        "severity": "info",
+        "code": "composition/label-arrowhead-mask",
+        "label": "HTTPS",
+        "labelRelationship": {
+          "id": "buyer-request",
+          "from": "buyers",
+          "to": "edge",
+          "label": "HTTPS",
+          "collectionIndex": 0,
+          "artifactIndex": 1
+        },
+        "otherRelationship": {
+          "id": "buyer-request",
+          "from": "buyers",
+          "to": "edge",
+          "label": "HTTPS",
+          "collectionIndex": 0,
+          "artifactIndex": 1
+        },
+        "labelRect": {
+          "x": 173,
+          "y": 260,
+          "width": 34,
+          "height": 14
+        },
+        "detail": "Label \"HTTPS\" covers an arrowhead of relationship id \"buyer-request\" (\"buyers\" -> \"edge\")."
+      },
+      {
+        "severity": "info",
+        "code": "composition/label-arrowhead-mask",
+        "label": "session",
+        "labelRelationship": {
+          "id": "session-read",
+          "from": "checkout",
+          "to": "cache",
+          "label": "session",
+          "collectionIndex": 2,
+          "artifactIndex": 3
+        },
+        "otherRelationship": {
+          "id": "session-read",
+          "from": "checkout",
+          "to": "cache",
+          "label": "session",
+          "collectionIndex": 2,
+          "artifactIndex": 3
+        },
+        "labelRect": {
+          "x": 473.2,
+          "y": 164,
+          "width": 43.6,
+          "height": 14
+        },
+        "detail": "Label \"session\" covers an arrowhead of relationship id \"session-read\" (\"checkout\" -> \"cache\")."
+      }
+    ]
   }
 }

@@ -9,9 +9,14 @@
       "severity": "error",
       "message": "Participant ids must be unique.",
       "subject": {
-        "diagramType": "sequence"
+        "diagramType": "sequence",
+        "path": "/participants/6/id"
       },
-      "evidence": {},
+      "evidence": {
+        "duplicateId": "db",
+        "firstPath": "/participants/5/id",
+        "duplicatePath": "/participants/6/id"
+      },
       "supportedFixes": []
     },
     {
@@ -29,28 +34,36 @@
         "endpoint": "target",
         "unknownNodeId": "trace",
         "availableNodeIds": [
+          "user",
           "web",
           "auth",
-          "user",
-          "redis",
-          "db"
+          "redis"
+        ],
+        "candidates": [
+          "web",
+          "auth",
+          "user"
         ]
       },
       "supportedFixes": [
-        "set /messages/9/to to verified node id \"web\"",
-        "set /messages/9/to to verified node id \"auth\"",
-        "set /messages/9/to to verified node id \"user\""
+        "Check the source for the intended target and validate the diagram after correcting the reference."
       ]
     },
     {
-      "code": "layout/constraint",
+      "code": "sequence/unknown-activation-participant",
       "severity": "error",
       "message": "Activation references unknown participant \"trace\".",
       "subject": {
-        "diagramType": "sequence"
+        "diagramType": "sequence",
+        "path": "/activations/5/participant"
       },
-      "evidence": {},
-      "supportedFixes": []
+      "evidence": {
+        "unknownParticipantId": "trace",
+        "candidates": []
+      },
+      "supportedFixes": [
+        "Check the source for the intended participant for this activation."
+      ]
     }
   ]
 }

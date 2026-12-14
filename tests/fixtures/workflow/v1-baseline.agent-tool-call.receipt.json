@@ -1,4 +1,6 @@
 {
+  "ok": true,
+  "diagram_type": "workflow",
   "contract": "fixed-v1",
   "viewBox": [
     720,
@@ -383,5 +385,99 @@
       "height": 14
     }
   ],
-  "diagnostics": []
+  "diagnostics": [
+    {
+      "code": "workflow/group-caption-obscured",
+      "severity": "warning",
+      "message": "Workflow group \"agent_loop\" caption \"Planning loop\" may be obscured by node cards: \"planner\".",
+      "subject": {
+        "diagramType": "workflow",
+        "path": "/groups/0",
+        "group": "agent_loop",
+        "label": "Planning loop"
+      },
+      "evidence": {
+        "caption": {
+          "x": 260,
+          "y": 218,
+          "width": 72.8,
+          "height": 14
+        },
+        "obscuringNodes": [
+          {
+            "id": "planner",
+            "path": "/nodes/3",
+            "overlapWidth": 72.80000000000001,
+            "overlapHeight": 14
+          }
+        ],
+        "coordinateUnit": "svg"
+      },
+      "supportedFixes": [
+        "If the group and its steps allow it, shift the group's fromCol/toCol or adjust lane or column placement so the caption clears the node cards."
+      ]
+    },
+    {
+      "code": "workflow/group-caption-obscured",
+      "severity": "warning",
+      "message": "Workflow group \"tool_work\" caption \"Tool work\" may be obscured by node cards: \"tool\".",
+      "subject": {
+        "diagramType": "workflow",
+        "path": "/groups/1",
+        "group": "tool_work",
+        "label": "Tool work"
+      },
+      "evidence": {
+        "caption": {
+          "x": 460,
+          "y": 590,
+          "width": 50.4,
+          "height": 14
+        },
+        "obscuringNodes": [
+          {
+            "id": "tool",
+            "path": "/nodes/8",
+            "overlapWidth": 50.39999999999998,
+            "overlapHeight": 14
+          }
+        ],
+        "coordinateUnit": "svg"
+      },
+      "supportedFixes": [
+        "If the group and its steps allow it, shift the group's fromCol/toCol or adjust lane or column placement so the caption clears the node cards."
+      ]
+    },
+    {
+      "code": "workflow/group-caption-obscured",
+      "severity": "warning",
+      "message": "Workflow group \"exception_path\" caption \"Human or policy stop\" may be obscured by node cards: \"blocked\".",
+      "subject": {
+        "diagramType": "workflow",
+        "path": "/groups/2",
+        "group": "exception_path",
+        "label": "Human or policy stop"
+      },
+      "evidence": {
+        "caption": {
+          "x": 390,
+          "y": 466,
+          "width": 112,
+          "height": 14
+        },
+        "obscuringNodes": [
+          {
+            "id": "blocked",
+            "path": "/nodes/6",
+            "overlapWidth": 48,
+            "overlapHeight": 14
+          }
+        ],
+        "coordinateUnit": "svg"
+      },
+      "supportedFixes": [
+        "If the group and its steps allow it, shift the group's fromCol/toCol or adjust lane or column placement so the caption clears the node cards."
+      ]
+    }
+  ]
 }

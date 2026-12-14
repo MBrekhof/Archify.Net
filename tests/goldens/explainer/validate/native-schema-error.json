@@ -17,7 +17,23 @@
         "keyword": "required",
         "missingProperty": "meta",
         "reason": "/ must have required property 'meta'",
-        "example": "Use valid native sequence JSON."
+        "example": "Use valid native sequence JSON.",
+        "native": {
+          "code": "schema/required",
+          "severity": "error",
+          "message": "/ must have required property 'meta'",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/"
+          },
+          "evidence": {
+            "keyword": "required",
+            "missingProperty": "meta"
+          },
+          "supportedFixes": [
+            "add required property \"meta\""
+          ]
+        }
       },
       "supportedFixes": [
         "add required property \"meta\""
@@ -39,7 +55,23 @@
         "keyword": "additionalProperties",
         "additionalProperty": "extra",
         "reason": "/ must NOT have additional properties",
-        "example": "Use valid native sequence JSON."
+        "example": "Use valid native sequence JSON.",
+        "native": {
+          "code": "schema/additionalProperties",
+          "severity": "error",
+          "message": "/ must NOT have additional properties",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/"
+          },
+          "evidence": {
+            "keyword": "additionalProperties",
+            "additionalProperty": "extra"
+          },
+          "supportedFixes": [
+            "remove unsupported property \"extra\""
+          ]
+        }
       },
       "supportedFixes": [
         "remove unsupported property \"extra\""
@@ -69,7 +101,32 @@
           "external"
         ],
         "reason": "/participants/0/type (id/label: \"api\") must be equal to one of the allowed values",
-        "example": "Use valid native sequence JSON."
+        "example": "Use valid native sequence JSON.",
+        "native": {
+          "code": "schema/enum",
+          "severity": "error",
+          "message": "/participants/0/type (id/label: \"api\") must be equal to one of the allowed values",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/participants/0/type",
+            "identity": "api"
+          },
+          "evidence": {
+            "keyword": "enum",
+            "allowedValues": [
+              "frontend",
+              "backend",
+              "database",
+              "cloud",
+              "security",
+              "messagebus",
+              "external"
+            ]
+          },
+          "supportedFixes": [
+            "choose one of the allowed values"
+          ]
+        }
       },
       "supportedFixes": [
         "choose one of the allowed values"
@@ -91,7 +148,24 @@
         "keyword": "required",
         "missingProperty": "y",
         "reason": "/messages/0 (id/label: \"m1\") must have required property 'y'",
-        "example": "Use valid native sequence JSON."
+        "example": "Use valid native sequence JSON.",
+        "native": {
+          "code": "schema/required",
+          "severity": "error",
+          "message": "/messages/0 (id/label: \"m1\") must have required property 'y'",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/messages/0",
+            "identity": "m1"
+          },
+          "evidence": {
+            "keyword": "required",
+            "missingProperty": "y"
+          },
+          "supportedFixes": [
+            "add required property \"y\""
+          ]
+        }
       },
       "supportedFixes": [
         "add required property \"y\""
@@ -113,7 +187,24 @@
         "keyword": "additionalProperties",
         "additionalProperty": "type",
         "reason": "/messages/0 (id/label: \"m1\") must NOT have additional properties",
-        "example": "Use valid native sequence JSON."
+        "example": "Use valid native sequence JSON.",
+        "native": {
+          "code": "schema/additionalProperties",
+          "severity": "error",
+          "message": "/messages/0 (id/label: \"m1\") must NOT have additional properties",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/messages/0",
+            "identity": "m1"
+          },
+          "evidence": {
+            "keyword": "additionalProperties",
+            "additionalProperty": "type"
+          },
+          "supportedFixes": [
+            "remove unsupported property \"type\""
+          ]
+        }
       },
       "supportedFixes": [
         "remove unsupported property \"type\""

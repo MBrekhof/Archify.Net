@@ -1,12 +1,14 @@
 {
+  "ok": true,
+  "diagram_type": "workflow",
   "contract": "readable-v2",
   "viewBox": [
-    772,
-    652
+    656,
+    564
   ],
   "requiredViewBox": [
-    772,
-    652
+    656,
+    564
   ],
   "columns": [
     94,

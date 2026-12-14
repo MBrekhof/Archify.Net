@@ -2,24 +2,40 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Entity-relationship layout validation failed:\n- Entity \"customer\" title does not fit the header at a readable size — widen the entity or shorten the title.",
+  "error": "Entity-relationship layout validation failed:\n- Entity \"customer\" title does not fit the header at a readable size — widen the entity to at least 270px or shorten the title.",
   "diagnostics": [
     {
       "code": "erd/header-text-capacity",
       "severity": "error",
-      "message": "Entity \"customer\" title does not fit the header at a readable size — widen the entity or shorten the title.",
+      "message": "Entity \"customer\" title does not fit the header at a readable size — widen the entity to at least 270px or shorten the title.",
       "subject": {
         "diagramType": "erd",
-        "entityId": "customer"
+        "entityId": "customer",
+        "path": "/entities/0/label"
       },
       "evidence": {
         "label": "CUSTOMER_ACCOUNT_DIRECTORY_RECORD_LONG",
         "availableWidth": 198,
-        "headerHeight": 30
+        "requiredEntityWidth": 270,
+        "combinedWidthFloor": 270,
+        "verifiedEntityWidth": 270,
+        "headerHeight": 30,
+        "verifiedRepair": {
+          "kind": "optional-entity-width",
+          "scope": "complete-erd-compile",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/entities/0/width",
+              "value": 270
+            }
+          ]
+        }
       },
       "supportedFixes": [
-        "Widen the entity.",
-        "Shorten the title."
+        "If the authored entity widths are flexible, apply these edits together: add 270 at /entities/0/width.",
+        "set /entities/0/width to 270",
+        "For a display-only title, consider shortening it."
       ]
     }
   ]

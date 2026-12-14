@@ -1,0 +1,23 @@
+{
+  "args": [
+    "deliver",
+    "architecture",
+    "drilldown-overview.architecture.json",
+    "--json"
+  ],
+  "files": {
+    "drilldown-overview.architecture.json": "upstream/examples/drilldown-overview.architecture.json"
+  },
+  "exit": 0,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\drilldown-overview.architecture.json\",\n  \"output\": \"<WORK>\\\\examples\\\\drilldown-overview.html\",\n  \"specification\": {\n    \"sha256\": \"28085024c4dff0c72ee7e71b4995ccf6ba6cf30b75a775d8f9bcb58e547ed413\",\n    \"bytes\": 1668\n  },\n  \"artifact\": {\n    \"sha256\": \"743f17565a2352bb54f0fa2efb879a889e0383049e6aa89e82ed4ffb8fe3ce8d\",\n    \"bytes\": 928897\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"standard\",\n    \"compositionStatus\": \"pass\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
+  "stderr": "",
+  "entries": [
+    "drilldown-overview.architecture.json",
+    "examples",
+    "examples\\drilldown-overview.delivery.json",
+    "examples\\drilldown-overview.html"
+  ],
+  "sidecars": {
+    "examples\\drilldown-overview.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\drilldown-overview.architecture.json\",\n  \"output\": \"<WORK>\\\\examples\\\\drilldown-overview.html\",\n  \"specification\": {\n    \"sha256\": \"28085024c4dff0c72ee7e71b4995ccf6ba6cf30b75a775d8f9bcb58e547ed413\",\n    \"bytes\": 1668\n  },\n  \"artifact\": {\n    \"sha256\": \"743f17565a2352bb54f0fa2efb879a889e0383049e6aa89e82ed4ffb8fe3ce8d\",\n    \"bytes\": 928897\n  }\n}\n"
+  }
+}

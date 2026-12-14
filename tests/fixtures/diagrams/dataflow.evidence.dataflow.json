@@ -169,20 +169,16 @@
       "classification": "device events",
       "variant": "default",
       "fromSide": "right",
-      "toSide": "left",
+      "toSide": "bottom",
       "via": [
         [
-          222,
+          315,
           385
-        ],
-        [
-          222,
-          271
         ]
       ],
       "labelAt": [
-        220,
-        342
+        236,
+        363
       ]
     },
     {
@@ -197,20 +193,12 @@
       "via": [
         [
           315,
-          112
-        ],
-        [
-          450,
-          112
-        ],
-        [
-          450,
           157
         ]
       ],
       "labelAt": [
-        382,
-        100
+        340,
+        134
       ]
     },
     {
@@ -247,7 +235,7 @@
       "route": "straight",
       "labelAt": [
         638,
-        144
+        134
       ]
     },
     {
@@ -310,7 +298,7 @@
       ],
       "labelAt": [
         876,
-        258
+        248
       ]
     },
     {
@@ -323,7 +311,7 @@
       "route": "straight",
       "labelAt": [
         852,
-        372
+        362
       ]
     },
     {
@@ -336,7 +324,7 @@
       "route": "straight",
       "labelAt": [
         852,
-        144
+        134
       ]
     }
   ],

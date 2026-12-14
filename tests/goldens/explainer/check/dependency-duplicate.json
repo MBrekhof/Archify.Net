@@ -29,6 +29,25 @@
       "details": []
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/dependency-duplicate",
+      "severity": "error",
+      "message": "Duplicate dependency: image:image.",
+      "subject": {
+        "input": "<html>",
+        "line": 1,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "Duplicate dependency: image:image.",
+        "example": "Freeze each resource once."
+      },
+      "supportedFixes": [
+        "Freeze each resource once."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -57,24 +76,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/dependency-duplicate",
-      "severity": "error",
-      "message": "Duplicate dependency: image:image.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "Duplicate dependency: image:image.",
-        "example": "Freeze each resource once."
-      },
-      "supportedFixes": [
-        "Freeze each resource once."
-      ]
-    }
-  ]
+  }
 }

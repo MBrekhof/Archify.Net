@@ -1,0 +1,14 @@
+{
+  "args": [
+    "validate",
+    "timeline",
+    "payment-incident.timeline.json",
+    "--layout-json"
+  ],
+  "files": {
+    "payment-incident.timeline.json": "upstream/examples/payment-incident.timeline.json"
+  },
+  "exit": 0,
+  "stdout": "{\n  \"ok\": true,\n  \"diagram_type\": \"timeline\",\n  \"viewBox\": [\n    1123,\n    485\n  ],\n  \"timezone\": \"Asia/Shanghai\",\n  \"scalePxPerMinute\": 39.4,\n  \"segments\": [\n    {\n      \"start\": 1790820000000,\n      \"end\": 1790821200000,\n      \"x0\": 221,\n      \"x1\": 1008.9999999999999\n    }\n  ],\n  \"breaks\": [],\n  \"ticks\": [\n    {\n      \"t\": 1790820000000,\n      \"x\": 221\n    },\n    {\n      \"t\": 1790820300000,\n      \"x\": 418\n    },\n    {\n      \"t\": 1790820600000,\n      \"x\": 615\n    },\n    {\n      \"t\": 1790820900000,\n      \"x\": 812\n    },\n    {\n      \"t\": 1790821200000,\n      \"x\": 1009\n    }\n  ],\n  \"lanes\": [\n    {\n      \"id\": \"release\",\n      \"y\": 112,\n      \"height\": 97,\n      \"lineY\": 136\n    },\n    {\n      \"id\": \"monitoring\",\n      \"y\": 219,\n      \"height\": 97,\n      \"lineY\": 243\n    },\n    {\n      \"id\": \"response\",\n      \"y\": 326,\n      \"height\": 97,\n      \"lineY\": 350\n    }\n  ],\n  \"events\": [\n    {\n      \"id\": \"deploy\",\n      \"t\": 1790820000000,\n      \"lane\": \"release\",\n      \"x\": 221,\n      \"left\": 165.5,\n      \"top\": 152,\n      \"width\": 111,\n      \"height\": 43,\n      \"row\": 0\n    },\n    {\n      \"id\": \"alert\",\n      \"t\": 1790820300000,\n      \"lane\": \"monitoring\",\n      \"x\": 418,\n      \"left\": 323,\n      \"top\": 259,\n      \"width\": 190,\n      \"height\": 43,\n      \"row\": 0\n    },\n    {\n      \"id\": \"rollback\",\n      \"t\": 1790820600000,\n      \"lane\": \"response\",\n      \"x\": 615,\n      \"left\": 547.5,\n      \"top\": 366,\n      \"width\": 135,\n      \"height\": 43,\n      \"row\": 0\n    },\n    {\n      \"id\": \"recovered\",\n      \"t\": 1790820900000,\n      \"lane\": \"monitoring\",\n      \"x\": 812,\n      \"left\": 733,\n      \"top\": 259,\n      \"width\": 158,\n      \"height\": 43,\n      \"row\": 0\n    },\n    {\n      \"id\": \"closed\",\n      \"t\": 1790821200000,\n      \"lane\": \"response\",\n      \"x\": 1009,\n      \"left\": 937.5,\n      \"top\": 366,\n      \"width\": 143,\n      \"height\": 43,\n      \"row\": 0\n    }\n  ]\n}\n",
+  "stderr": ""
+}

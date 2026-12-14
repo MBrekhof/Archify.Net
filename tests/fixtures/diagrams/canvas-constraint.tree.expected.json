@@ -2,107 +2,57 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Tree layout validation failed:\n- Node \"platform\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.\n- Node \"orders\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.\n- Node \"payments\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.\n- Node \"operations\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.\n- Node \"create_order\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.\n- Node \"cancel_order\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.\n- Node \"card_payment\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.\n- Node \"wallet_payment\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.\n- Node \"refunds\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.\n- Node \"reconciliation\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.",
+  "error": "Tree nodes \"platform\", \"orders\", \"payments\", \"operations\", \"create_order\", \"cancel_order\", \"card_payment\", \"wallet_payment\", \"refunds\", \"reconciliation\" lie outside the authored meta.viewBox 400x240.",
   "diagnostics": [
     {
-      "code": "layout/constraint",
+      "code": "tree/canvas-overflow",
       "severity": "error",
-      "message": "Node \"platform\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.",
+      "message": "Tree nodes \"platform\", \"orders\", \"payments\", \"operations\", \"create_order\", \"cancel_order\", \"card_payment\", \"wallet_payment\", \"refunds\", \"reconciliation\" lie outside the authored meta.viewBox 400x240.",
       "subject": {
-        "diagramType": "tree"
+        "diagramType": "tree",
+        "path": "/meta/viewBox"
       },
-      "evidence": {},
-      "supportedFixes": []
-    },
-    {
-      "code": "layout/constraint",
-      "severity": "error",
-      "message": "Node \"orders\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.",
-      "subject": {
-        "diagramType": "tree"
+      "evidence": {
+        "nodes": [
+          "platform",
+          "orders",
+          "payments",
+          "operations",
+          "create_order",
+          "cancel_order",
+          "card_payment",
+          "wallet_payment",
+          "refunds",
+          "reconciliation"
+        ],
+        "viewBox": [
+          400,
+          240
+        ],
+        "containingViewBox": [
+          1053,
+          380
+        ],
+        "verifiedRepair": {
+          "kind": "optional-viewbox-size",
+          "scope": "complete-tree-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/meta/viewBox",
+              "value": [
+                1053,
+                380
+              ]
+            }
+          ]
+        }
       },
-      "evidence": {},
-      "supportedFixes": []
-    },
-    {
-      "code": "layout/constraint",
-      "severity": "error",
-      "message": "Node \"payments\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.",
-      "subject": {
-        "diagramType": "tree"
-      },
-      "evidence": {},
-      "supportedFixes": []
-    },
-    {
-      "code": "layout/constraint",
-      "severity": "error",
-      "message": "Node \"operations\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.",
-      "subject": {
-        "diagramType": "tree"
-      },
-      "evidence": {},
-      "supportedFixes": []
-    },
-    {
-      "code": "layout/constraint",
-      "severity": "error",
-      "message": "Node \"create_order\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.",
-      "subject": {
-        "diagramType": "tree"
-      },
-      "evidence": {},
-      "supportedFixes": []
-    },
-    {
-      "code": "layout/constraint",
-      "severity": "error",
-      "message": "Node \"cancel_order\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.",
-      "subject": {
-        "diagramType": "tree"
-      },
-      "evidence": {},
-      "supportedFixes": []
-    },
-    {
-      "code": "layout/constraint",
-      "severity": "error",
-      "message": "Node \"card_payment\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.",
-      "subject": {
-        "diagramType": "tree"
-      },
-      "evidence": {},
-      "supportedFixes": []
-    },
-    {
-      "code": "layout/constraint",
-      "severity": "error",
-      "message": "Node \"wallet_payment\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.",
-      "subject": {
-        "diagramType": "tree"
-      },
-      "evidence": {},
-      "supportedFixes": []
-    },
-    {
-      "code": "layout/constraint",
-      "severity": "error",
-      "message": "Node \"refunds\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.",
-      "subject": {
-        "diagramType": "tree"
-      },
-      "evidence": {},
-      "supportedFixes": []
-    },
-    {
-      "code": "layout/constraint",
-      "severity": "error",
-      "message": "Node \"reconciliation\" lies outside the authored meta.viewBox 400x240 — remove meta.viewBox or enlarge it.",
-      "subject": {
-        "diagramType": "tree"
-      },
-      "evidence": {},
-      "supportedFixes": []
+      "supportedFixes": [
+        "If the canvas can grow, apply these edits together: set /meta/viewBox to [1053,380].",
+        "Set /meta/viewBox to [1053,380] if the canvas can grow. This keeps the authored layout and fits every node.",
+        "Remove /meta/viewBox to let the renderer fit the tree if the canvas dimensions may change."
+      ]
     }
   ]
 }

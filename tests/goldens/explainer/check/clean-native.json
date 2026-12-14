@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": true,
       "details": [
-        "19 unique DOM IDs"
+        "22 unique DOM IDs"
       ]
     },
     {
@@ -31,6 +31,7 @@
       ]
     }
   ],
+  "diagnostics": [],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -45,7 +46,7 @@
         "id": "layout",
         "receipt": {
           "ok": true,
-          "file": "<TMP>\\child.html",
+          "file": "<explainer:layout>",
           "artifact": "<artifact>",
           "checks": [
             {
@@ -149,7 +150,7 @@
               "availableDiagramWidth": 930,
               "actualBudgetPx": 930,
               "limit": "legacy",
-              "requestedTargetPx": 7.5,
+              "requestedTargetPx": 10,
               "requestedTargetMet": true,
               "hardFloorPx": 6,
               "hardFloorMet": true,
@@ -166,6 +167,5 @@
         }
       }
     ]
-  },
-  "diagnostics": []
+  }
 }

@@ -30,8 +30,14 @@
         "first: pass",
         "second: pass"
       ]
+    },
+    {
+      "name": "explainer_caption_targets",
+      "ok": true,
+      "details": []
     }
   ],
+  "diagnostics": [],
   "composition": {
     "schemaVersion": 1,
     "profile": "showcase",
@@ -46,7 +52,7 @@
         "id": "first",
         "receipt": {
           "ok": true,
-          "file": "<TMP>\\child.html",
+          "file": "<explainer:first>",
           "artifact": "<artifact>",
           "checks": [
             {
@@ -171,7 +177,7 @@
         "id": "second",
         "receipt": {
           "ok": true,
-          "file": "<TMP>\\child.html",
+          "file": "<explainer:second>",
           "artifact": "<artifact>",
           "checks": [
             {
@@ -293,6 +299,5 @@
         }
       }
     ]
-  },
-  "diagnostics": []
+  }
 }

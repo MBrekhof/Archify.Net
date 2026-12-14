@@ -1024,24 +1024,52 @@ for (const [name, input] of [['waterfall-checkout-request', path.join(EX, 'check
     } }
 }
 // --- phase 3 manifest: one row per workflow/dataflow input, with owning task and (workflow) the compiler branches it reaches ---
-// Coverage probe: workflow-compiler.mjs with a tag call inserted after each anchor, imported from a data: URL (relative imports made absolute).
-const wfCompilerPath = path.join(UP, 'renderers/workflow/workflow-compiler.mjs');
-const wfFileUrl = pathToFileURL(wfCompilerPath).href;
-let wfProbeSrc = fs.readFileSync(wfCompilerPath, 'utf8').replace(/\r\n/g, '\n')
-  .replace(/from '(\.[^']+)'/g, (_, rel) => `from '${new URL(rel, wfFileUrl).href}'`);
-for (const [tag, anchor] of [
-  ['controlled', 'function readableControlledRoute(edge, from, to) {\n'],
-  ['preset', 'function readablePresetVia(edge, from, to, start, end, fromSide, toSide) {\n'],
-  ['sizing', 'widthOverrides.set(node.id, width);\n'],
-  ['endpoint-repairs', 'function automaticEndpointRepairs(edge, selected, from, to, naturalFromSide, naturalToSide, narrowSlots = false) {\n'],
-  ['internal-detour', 'function readableInternalDetourPlans(edge, selected, from, to, naturalFromSide, naturalToSide) {\n'],
-  ['free-space', 'function readableFreeSpacePlans(edge, selected, from, to, naturalFromSide, naturalToSide) {\n'],
-]) {
-  const count = wfProbeSrc.split(anchor).length - 1;
-  if (count !== 1) throw new Error(`coverage probe anchor ${tag}: ${count} occurrences, expected 1`);
-  wfProbeSrc = wfProbeSrc.replace(anchor, () => `${anchor}globalThis.__wfcov?.add('${tag}');\n`);
+// A private instance of one renderer directory, with source edits. Since v3.3.x the compilers are split over sibling modules, so
+// an in-thread load hook gives every `./sibling.mjs` of a `?tag` module the same `?tag` (an earlier import cannot serve the
+// unedited module) and rewrites the files named in `edits` in memory; `../shared/*` stays the instance imp() uses. Each anchor
+// must occur exactly once, and every edited file must have been loaded.
+const { registerHooks } = await import('node:module');
+async function taggedImport(tag, rels, edits) {
+  const edited = new Set();
+  const hook = registerHooks({
+    resolve(specifier, context, nextResolve) {
+      const resolved = nextResolve(specifier, context);
+      return context.parentURL?.endsWith(`?${tag}`) && specifier.startsWith('./') ? { ...resolved, url: `${resolved.url}?${tag}` } : resolved;
+    },
+    load(url, context, nextLoad) {
+      const result = nextLoad(url, context);
+      const file = url.endsWith(`?${tag}`) ? path.posix.basename(url.slice(0, -tag.length - 1)) : null;
+      if (!file || !edits[file]) return result;
+      let src = String(result.source).replace(/\r\n/g, '\n');
+      for (const [anchor, replacement] of edits[file]) {
+        const count = src.split(anchor).length - 1;
+        if (count !== 1) throw new Error(`${tag}: anchor in ${file} has ${count} occurrences, expected 1: ${anchor}`);
+        src = src.replace(anchor, () => replacement);
+      }
+      edited.add(file);
+      return { ...result, source: src, shortCircuit: true };
+    },
+  });
+  try {
+    const modules = [];
+    for (const rel of rels) modules.push(await import(`${pathToFileURL(path.join(UP, rel)).href}?${tag}`));
+    for (const file of Object.keys(edits)) if (!edited.has(file)) throw new Error(`${tag}: ${file} was never loaded`);
+    return modules;
+  } finally { hook.deregister(); }
 }
-const wfProbe = await import(`data:text/javascript;base64,${Buffer.from(wfProbeSrc).toString('base64')}`);
+// Coverage probe: the workflow compiler with a tag call inserted after each anchor (workflow-routing.mjs's router closures since
+// the v3.3.x split; `sizing` is still in workflow-compiler.mjs).
+const covered = (tag, anchor) => [anchor, `${anchor}globalThis.__wfcov?.add('${tag}');\n`];
+const [wfProbe] = await taggedImport('wfcov', ['renderers/workflow/workflow-compiler.mjs'], {
+  'workflow-routing.mjs': [
+    covered('controlled', 'function readableControlledRoute(edge, from, to) {\n'),
+    covered('preset', 'function readablePresetVia(edge, from, to, start, end, fromSide, toSide) {\n'),
+    covered('endpoint-repairs', 'function automaticEndpointRepairs(edge, selected, from, to, naturalFromSide, naturalToSide, narrowSlots = false) {\n'),
+    covered('internal-detour', 'function readableInternalDetourPlans(edge, selected, from, to, naturalFromSide, naturalToSide) {\n'),
+    covered('free-space', 'function readableFreeSpacePlans(edge, selected, from, to, naturalFromSide, naturalToSide) {\n'),
+  ],
+  'workflow-compiler.mjs': [covered('sizing', 'widthOverrides.set(node.id, width);\n')],
+});
 const coverageOf = (workflow, qualityProfile) => {
   globalThis.__wfcov = new Set();
   wfProbe.compileWorkflow({ workflow: JSON.parse(JSON.stringify(workflow)), qualityProfile, sourceEvidence: null });
@@ -1257,7 +1285,8 @@ const erdFaults = [   // [name, targets, edit, env]
   ['erd-domain-off-canvas', [['erd/domain-not-drawn', 'off-canvas']], (d) => { d.layout.origin = [5, 44]; }],
   ['erd-domain-band-covers', [['erd/domain-not-drawn', 'band-covers-entity']], (d) => { d.layout.gapY = 16; }],
   ['erd-header-capacity', [['erd/header-text-capacity']], (d) => { d.entities[0].label = 'CUSTOMER_ACCOUNT_DIRECTORY_RECORD_LONG'; }],
-  ['erd-attribute-capacity', [['erd/attribute-text-capacity']], (d) => { d.entities[0].attributes[1].name = 'primary_verified_contact_email_address'; }],
+  // v3.3.5 sizes a table without an explicit width from its rows, so the capacity check needs an authored width.
+  ['erd-attribute-capacity', [['erd/attribute-text-capacity']], (d) => { d.entities[0].width = 200; d.entities[0].attributes[1].name = 'primary_verified_contact_email_address'; }],
   ['erd-marker-capacity', [['layout/marker-capacity']], (d) => {
     d.entities[0].attributes = [{ name: 'id', type: 'bigint', key: 'pk' }];
     for (let i = 0; i < 4; i++) d.relationships.push({ id: 'extra_' + i, from: 'order', to: 'customer', fromCardinality: 'many', toCardinality: 'one' });
@@ -1265,8 +1294,9 @@ const erdFaults = [   // [name, targets, edit, env]
   ['erd-duplicate-entity', [['layout/constraint']], (d) => { d.entities.push({ ...structuredClone(d.entities[0]), row: 2 }); }],
   ['erd-self-loop', [['layout/constraint']], (d) => { d.relationships.push({ from: 'customer', to: 'customer', fromCardinality: 'one', toCardinality: 'many' }); }],
   ['erd-legend-overflow', [['legend/vertical-overflow']], (d) => { d.meta.viewBox = [980, 480]; }],
-  // customer is an endpoint of the one labelled relationship (`placed by`): NaN geometry reaches labelPoint -> JS TypeError (P2).
-  ['erd-unplaced-labelled', [['internal/unclassified']], (d) => { delete d.entities[0].row; delete d.entities[0].col; }],
+  // customer is an endpoint of the one labelled relationship (`placed by`). Up to v3.2.0 NaN geometry reached labelPoint and threw a JS
+  // TypeError (internal/unclassified); v3.3.5 reports the same classified problems as the unlabelled case below.
+  ['erd-unplaced-labelled', [['layout/constraint'], ['erd/domain-not-drawn', 'no-grid'], ['erd/domain-not-drawn', 'off-canvas']], (d) => { delete d.entities[0].row; delete d.entities[0].col; }],
   // Same without labels: no crash, NaN comparisons give the grid problem plus no-grid / off-canvas domains (pinned in full).
   ['erd-unplaced-unlabelled', [['layout/constraint'], ['erd/domain-not-drawn', 'no-grid'], ['erd/domain-not-drawn', 'off-canvas']],
     (d) => { delete d.entities[0].row; delete d.entities[0].col; for (const r of d.relationships) delete r.label; }],
@@ -1513,7 +1543,9 @@ const evidenceScenarios = [
     evArch(GH, [{ path: 'src/router.js', line: 1, end_line: 99 }], [{ path: 'src/store.js', line: 1, end_line: 9 }]),
     ['repository-evidence/line-out-of-range', 'repository-evidence/line-out-of-range']],
   ['path-invalid', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src\\router.js' }]), ['repository-evidence/path-invalid']],
-  ['directory-path', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src', line: 1 }]), ['repository-evidence/file-missing']],
+  // v3.3.5 accepts a directory as a source; only a line on it is refused (repository-evidence.mjs:376-382; file-missing up to v3.2.0).
+  ['directory-path', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src', line: 1 }]), ['repository-evidence/directory-line']],
+  ['directory-source', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src' }]), 'payload'],
   ['line-required', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src/router.js', end_line: 2 }]), ['repository-evidence/line-required']],
   ['line-range-invalid', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src/router.js', line: 3, end_line: 1 }]),
     ['repository-evidence/line-range-invalid']],
@@ -1646,10 +1678,11 @@ for (const [tag, anchor, before] of [['compact-block', '  if (source) {\n', fals
 }
 const tfProbeChild = String.raw`
 import { registerHooks } from 'node:module';
+import { fileURLToPath } from 'node:url';
 const [tfUrl, dataUrl, renderer, input, output] = process.argv.slice(1);
 registerHooks({ resolve(specifier, context, next) { const r = next(specifier, context); return r.url === tfUrl ? { url: dataUrl, shortCircuit: true } : r; } });
 globalThis.__tfcov = {};
-process.argv = [process.argv[0], renderer, input, output];
+process.argv = [process.argv[0], fileURLToPath(renderer), input, output];   // v3.3.5 renderers run only as the entry (sameEntry on argv[1])
 await import(renderer);
 process.stdout.write('\nTFCOV ' + JSON.stringify(globalThis.__tfcov) + '\n');`;
 const tfProbeOut = path.join(evidenceTemp(), 'probe.html');
@@ -1765,23 +1798,13 @@ write('fixtures/js/label-capacity.json', {
       output: result.map((rect, i) => ({ same: rect === scene.labels[i], ...labelJson(rect) })) };
   }),
 });
-// --- dataflow joint-label-routing.mjs: repairLabelRoutes input and output, recorded inside the real compile. An in-thread load hook
-// rewrites dataflow-compiler.mjs in memory (a `?joint-capture` instance, so an earlier import cannot serve the unhooked module) to route
-// the call through globalThis.__jlr. Relations serialise as {id, from, to, pins}; sideFor becomes a relationIndex -> sides table.
+// --- dataflow joint-label-routing.mjs: repairLabelRoutes input and output, recorded inside the real compile. taggedImport rewrites
+// the call site (dataflow-labels.mjs since the v3.3.x split) in a `?joint-capture` instance of the compiler to route the call
+// through globalThis.__jlr. Relations serialise as {id, from, to, pins}; sideFor becomes a relationIndex -> sides table.
 // `same` flags record identity (R9): the compiler adopts a proposal only when `labels !== resolvedLabelRects`. ---
-const { registerHooks } = await import('node:module');
-const JLR_ANCHOR = 'const proposal = repairLabelRoutes({';
-const jlrHook = registerHooks({
-  load(url, context, nextLoad) {
-    const result = nextLoad(url, context);
-    if (!url.endsWith('/renderers/dataflow/dataflow-compiler.mjs?joint-capture')) return result;
-    const src = String(result.source);
-    if (src.split(JLR_ANCHOR).length !== 2) throw new Error(`anchor not unique: ${JLR_ANCHOR}`);
-    return { ...result, source: src.replace(JLR_ANCHOR, () => 'const proposal = globalThis.__jlr(repairLabelRoutes, {'), shortCircuit: true };
-  },
+const [{ compileDataflow: compileDataflowJoint }] = await taggedImport('joint-capture', ['renderers/dataflow/dataflow-compiler.mjs'], {
+  'dataflow-labels.mjs': [['const proposal = repairLabelRoutes({', 'const proposal = globalThis.__jlr(repairLabelRoutes, {']],
 });
-const { compileDataflow: compileDataflowJoint } = await import(pathToFileURL(path.join(UP, 'renderers/dataflow/dataflow-compiler.mjs')).href + '?joint-capture');
-jlrHook.deregister();
 // PIN_KEYS (manifest block above) is joint-label-routing.mjs:16-18's `pinned` key set plus `via` and `route`.
 const relationJson = (flow) => ({ id: flow.id, from: flow.from, to: flow.to,
   pins: Object.fromEntries(PIN_KEYS.filter((k) => flow[k] !== undefined).map((k) => [k, flow[k]])) });
@@ -1818,19 +1841,19 @@ for (const name of ['first-draft.joint-label-routing#0', 'first-draft.rejected-g
   if (jointRows.find((r) => r.name === name)?.output.labelsSame !== false) throw new Error(`repairLabelRoutes: ${name} no longer changes a label`);
 }
 write('fixtures/js/joint-label-routing.json', jointRows);
-// --- workflow model (Task 6): workflow-compiler.mjs's module-level clusters A-D through a shimmed copy (relative imports made absolute,
-// so the shim shares every shared/MG module instance with imp(); the private functions exported) written to os.tmpdir(); MG and PR
+// --- workflow model (Task 6): the module-level clusters A-D, since the v3.3.x split in workflow-layout.mjs and
+// workflow-validation.mjs, through a `?wm` instance (taggedImport) that also exports layout's two private functions; MG and PR
 // imported directly. canonicalReadableWorkflow runs before createReadableLayout on every row: it fills the automaticNodeWidths WeakMap.
+// v3.2.0's workflowNodeTextProblems is now the `problems` of measureWorkflowNodeText.
 // Rows: every manifest workflow input (deduplicated by file), three fault inputs (unknown lane → NaN geometry, semantic codes) and
 // crafted edits of holiday-planning / incident-response, embedded as `document` (no new input files). ---
-const WM_EXPORTS = ['createReadableLayout', 'canonicalReadableWorkflow', 'semanticContractDiagnostics', 'automaticNodeWidth', 'authoredNodeWidth',
-  'stableValueKey', 'compareWorkflowEdges', 'resolveWorkflowLegendFootprint', 'createWorkflowLaneGeometry', 'measureWorkflowNodes',
-  'workflowNodeTextProblems', 'createWorkflowStepIndexes', 'createLegacyLayout', 'hasAbsoluteWorkflowPins', 'hasVerticalStack', 'usesIndependentLaneMeasurement'];
-const wmShimPath = path.join(os.tmpdir(), 'archify-net-workflow-model-shim.mjs');
-fs.writeFileSync(wmShimPath, fs.readFileSync(wfCompilerPath, 'utf8').replace(/\r\n/g, '\n')
-  .replace(/from '(\.\.\/shared\/[^']+|\.\/workflow-[^']+)'/g, (_, rel) => `from '${new URL(rel, wfFileUrl).href}'`)
-  + `\nexport { ${WM_EXPORTS.join(', ')} };\n`);
-const wm = await import(pathToFileURL(wmShimPath).href);
+const [wmLayout, wmValidation] = await taggedImport('wm', ['renderers/workflow/workflow-layout.mjs', 'renderers/workflow/workflow-validation.mjs'], {
+  'workflow-layout.mjs': [
+    ['\nfunction usesIndependentLaneMeasurement(workflow) {\n', '\nexport function usesIndependentLaneMeasurement(workflow) {\n'],
+    ['\nfunction authoredNodeWidth(node) {\n', '\nexport function authoredNodeWidth(node) {\n'],
+  ],
+});
+const wm = { ...wmLayout, semanticContractDiagnostics: wmValidation.semanticContractDiagnostics };
 const mg = await imp('renderers/workflow/workflow-migration-geometry.mjs');
 const { proposeWorkflowPlacement } = await imp('renderers/workflow/workflow-placement-repair.mjs');
 const { registerLocale } = await imp('renderers/shared/i18n.mjs');
@@ -1890,17 +1913,18 @@ const layoutJson = (layout) => ({ ...layout, ...(layout.channelLabelEdgeKeys ? {
 function measuredJson(doc) {
   registerLocale(doc.meta?.locale, doc.meta?.translations);   // as the loader does before any renderer runs
   const layout = doc.schema_version === 2 ? wm.createReadableLayout(doc, {}) : wm.createLegacyLayout();
-  const legend = wm.resolveWorkflowLegendFootprint(doc, layout);
+  const legend = wm.resolveWorkflowLegendFootprint(doc, layout, wm.workflowChangeReview(doc));   // workflow-compiler.mjs:331-337
   const lanes = wm.createWorkflowLaneGeometry(doc, layout, legend.legendExtraHeight, legend.minimumCanvasWidth);
   const { nodes, nodeTextFit } = wm.measureWorkflowNodes(doc, layout, lanes);
   return {
-    legend: { entries: legend.workflowLegendEntries.map((e) => [e.kind, e.label]), present: [...legend.presentLegendKinds],
-      packingWidth: legend.legendPackingWidth, rows: legend.packedLegendFootprint.rowCount, extraHeight: legend.legendExtraHeight,
+    // v3.3.5 no longer returns presentLegendKinds or packedLegendFootprint; the fixture lost `present` and `rows`.
+    legend: { entries: legend.workflowLegendEntries.map((e) => [e.kind, e.label]),
+      packingWidth: legend.legendPackingWidth, extraHeight: legend.legendExtraHeight,
       minimumCanvasWidth: legend.minimumCanvasWidth },
     autoHeight: lanes.autoHeight, initialViewBox: lanes.initialViewBox, laneTops: doc.lanes.map((l) => lanes.laneTop(l.id)),
     laneHeights: doc.lanes.map((_, i) => lanes.laneHeight(i)), lastLaneBottom: lanes.lastLaneBottom(), legendY: lanes.legendY(),
     nodes: [...nodes.values()].map((n) => ({ id: n.id, x: n.x, y: n.y, width: n.width, height: n.height, cx: n.cx, cy: n.cy,
-      context: lanes.nodeContext(n), problems: wm.workflowNodeTextProblems(n, nodeTextFit) })),
+      context: lanes.nodeContext(n), problems: wm.measureWorkflowNodeText(n, nodeTextFit).problems })),
   };
 }
 const wmModel = wmRows.map((row) => {
@@ -2397,6 +2421,174 @@ write('fixtures/js/pele-tokens.json', {
   fit: { titleRoom: P.titleRoom({ padding: 8 }), capWidth: P.capWidth({}, 480, 200, 30), fitWidth: P.fitWidth({}, 480, 200, (plot, narrow) => ({ svg: `${plot}|${narrow}`, width: plot, height: 1, links: [] })).svg },
 });
 
+// --- v3.3.5 (PORT-014): inputs for behaviour the older groups never looked at. Each row is one edit of an upstream example (or a
+// document from upstream's tests), rendered by Node, with an assertion that the page shows the branch it is there for. The rows
+// go into fixtures/diagrams/v335-manifest.json: {name, type, input, golden, card} with repo-relative paths; `card` is the chain
+// card of the PORT-014 plan that turns the row green. The five drilldown examples and the three checkout-ledger examples
+// (drilldowns, href, parentHref; PR change marks) are rows too. ---
+{
+  const SHAPES = {   // type: [example, node-like collection, relationship-like collection]
+    architecture: ['web-app.architecture.json', 'components', 'connections'],
+    workflow: ['agent-tool-call.workflow.json', 'nodes', 'edges'],
+    sequence: ['cache-miss-request.sequence.json', 'participants', 'messages'],
+    dataflow: ['product-analytics.dataflow.json', 'nodes', 'flows'],
+    lifecycle: ['agent-run.lifecycle.json', 'states', 'transitions'],
+    erd: ['orders.erd.json', 'entities', 'relationships'],
+    tree: ['payment-platform.tree.json', 'nodes', null],
+    class: ['payments.class.json', 'types', 'relationships'],
+    timeline: ['payment-incident.timeline.json', 'events', 'lanes'],
+    waterfall: ['checkout-request.waterfall.json', 'spans', null],
+  };
+  const rows = [];
+  const svgOf = (html) => html.slice(html.indexOf('<svg viewBox='), html.indexOf('</svg>', html.indexOf('<svg viewBox=')));
+  const has = (re) => (html) => re.test(svgOf(html));
+  const script = (id) => (html) => html.includes(`<script id="${id}" type="application/json">{`);
+  const add = (type, name, card, doc, reaches, what) => {
+    const input = `tests/fixtures/diagrams/v335-${name}.${type}.json`, golden = `tests/goldens/v335-${name}.${type}-rendered.html`;
+    write(`fixtures/diagrams/v335-${name}.${type}.json`, doc);
+    render(type, path.join(ROOT, input), path.join(ROOT, golden));
+    const html = fs.readFileSync(path.join(ROOT, golden), 'utf8');
+    if (!reaches(html)) throw new Error(`v335-${name}.${type}: ${what}`);
+    writeCheckerReport(path.join(ROOT, golden));
+    rows.push({ name: `v335-${name}.${type}`, type, input, golden, card });
+  };
+  for (const [type, [file, nodes, rels]] of Object.entries(SHAPES)) {
+    const change = ex(file);
+    ['added', 'modified', 'removed'].forEach((status, i) => { if (change[nodes][i]) change[nodes][i].change = status; });
+    if (rels && change[rels][0]) change[rels][0].change = 'added';
+    add(type, 'change', 'C8', change, has(/ data-change="(?:added|modified|removed)"/), 'no change mark drawn');
+    const emphasis = ex(file);
+    emphasis[nodes][0].emphasis = true;
+    if (rels) emphasis[rels][0].emphasis = true;
+    add(type, 'emphasis', 'C8', emphasis, has(/ data-emphasis=/), 'no emphasis drawn');
+    if (['architecture', 'workflow', 'sequence', 'dataflow', 'lifecycle'].includes(type)) {
+      const explained = ex(file);
+      explained[nodes][0].explanation = 'Why this element exists, in a sentence with <angle> & ampersand.';
+      add(type, 'explanation', 'C8', explained, script('archify-explanations-data'), 'no EXPLANATIONS_DATA block');
+    }
+    if (['sequence', 'dataflow'].includes(type)) {
+      const payload = ex(file);
+      payload[rels][0].payload = { summary: 'Order <draft> & totals', contentType: 'application/json' };
+      add(type, 'payload', 'C8', payload, script('archify-payloads-data'), 'no PAYLOADS_DATA block');
+    }
+    if (['tree', 'timeline', 'waterfall', 'lifecycle'].includes(type)) {
+      const pages = ['all', 'hidden'].map((mode) => {
+        // tree, timeline and waterfall draw a legend only for change marks (changeLegendEntries), so the mode needs them.
+        const legend = type === 'lifecycle' ? ex(file) : structuredClone(change);
+        legend.meta.legend = { ...(legend.meta.legend ?? {}), mode };
+        let page;
+        add(type, `legend-${mode}`, 'C3', legend, (html) => { page = html; return true; }, '');
+        return page;
+      });
+      if (svgOf(pages[0]) === svgOf(pages[1])) throw new Error(`v335-legend.${type}: meta.legend.mode changes nothing`);
+    }
+  }
+  for (const locale of ['ru', 'th']) {
+    const doc = ex('orders.erd.json');
+    doc.meta.locale = locale;
+    add('erd', `locale-${locale}`, 'C5', doc, (html) => html.includes(`<html lang="${locale}"`), 'the page is not in that locale');
+  }
+  { const doc = ex('web-app.architecture.json'); doc.meta.feedback_links = false;
+    add('architecture', 'no-feedback', 'C4', doc, (html) => !html.includes('<footer class="page-feedback'), 'the feedback footer is still there'); }
+  { const doc = ex('agent-run.lifecycle.json'); doc.meta.legend = { entries: { final: { label: 'Finished' } } };
+    add('lifecycle', 'legend-final', 'C3', doc, (html) => svgOf(html).includes('Finished'), 'the final legend entry is not drawn'); }
+  // layout.mode "auto": T/architecture-aesthetic-composition.test.mjs:21-42 (a vertical spine) at both qualities, and an example
+  // with its coordinates taken out.
+  const spine = (quality) => ({
+    schema_version: 1, diagram_type: 'architecture', meta: { title: 'Spine alignment', output: 'out.html', quality_profile: quality },
+    layout: { mode: 'auto' },
+    components: [
+      { id: 'sdk', type: 'frontend', label: 'Python SDK', sublabel: 'Remote client' },
+      { id: 'cli', type: 'frontend', label: 'CLI Runner', sublabel: 'Local dev' },
+      { id: 'api', type: 'external', label: 'API Gateway', sublabel: 'Service' },
+      { id: 'runtime', type: 'backend', label: 'Execution Runtime', sublabel: 'Plan · Dispatch · Commit' },
+      { id: 'cache', type: 'database', label: 'Checkpoint DB', sublabel: 'SQLite' },
+      { id: 'tasks', type: 'backend', label: 'Task Runner', sublabel: 'Retries' },
+      { id: 'store', type: 'database', label: 'Store', sublabel: 'Key-value state' },
+    ],
+    connections: [
+      { from: 'sdk', to: 'api', label: 'HTTP stream' },
+      { from: 'cli', to: 'api', label: 'Start server' },
+      { from: 'api', to: 'runtime', label: 'Load graph' },
+      { from: 'runtime', to: 'cache', label: 'Save checkpoint' },
+      { from: 'runtime', to: 'tasks', label: 'Dispatch', variant: 'emphasis' },
+      { from: 'tasks', to: 'store', label: 'Read and write' },
+    ],
+  });
+  const drawn = has(/ data-node-id="/);
+  add('architecture', 'auto-spine-showcase', 'C13', spine('showcase'), drawn, 'nothing drawn');
+  add('architecture', 'auto-spine-standard', 'C13', spine('standard'), drawn, 'nothing drawn');
+  for (const [name, file, type, card] of [
+    ['drilldown-overview', 'drilldown-overview.html', 'architecture', 'C8'], ['drilldown-platform', 'drilldown-platform.html', 'architecture', 'C8'],
+    ['drilldown-integrations', 'drilldown-integrations.html', 'architecture', 'C8'], ['drilldown-api', 'drilldown-api-dataflow.html', 'dataflow', 'C8'],
+    ['drilldown-api', 'drilldown-api-sequence.html', 'sequence', 'C8']]) {
+    rows.push({ name: `${name}.${type}`, type, input: `upstream/examples/${name}.${type}.json`, golden: `upstream/examples/${file}`, card });
+  }
+  for (const type of ['architecture', 'erd', 'sequence']) {
+    const golden = `tests/goldens/checkout-ledger.${type}-rendered.html`;
+    render(type, path.join(EX, `checkout-ledger.${type}.json`), path.join(ROOT, golden));
+    if (!has(/ data-change="/)(fs.readFileSync(path.join(ROOT, golden), 'utf8'))) throw new Error(`checkout-ledger.${type}: no change mark drawn`);
+    writeCheckerReport(path.join(ROOT, golden));
+    rows.push({ name: `checkout-ledger.${type}`, type, input: `upstream/examples/checkout-ledger.${type}.json`, golden, card: 'C8' });
+  }
+  // T/architecture-aesthetic-composition.test.mjs:53-83: lateral pendant subtrees beside the spine.
+  add('architecture', 'auto-lateral', 'C13', {
+    schema_version: 1, diagram_type: 'architecture', meta: { title: 'Lateral subtree', output: 'out.html', quality_profile: 'showcase' },
+    layout: { mode: 'auto' },
+    components: [
+      { id: 'cfg', type: 'external', label: 'Config CLI', sublabel: 'Admin API' },
+      { id: 'core', type: 'backend', label: 'Core Runtime', sublabel: 'Lifecycle' },
+      { id: 'http', type: 'backend', label: 'HTTP App', sublabel: 'Routing chain' },
+      { id: 'proxy', type: 'backend', label: 'Reverse Proxy', sublabel: 'Upstream pool' },
+      { id: 'up', type: 'external', label: 'Upstream', sublabel: 'Origin' },
+      { id: 'files', type: 'backend', label: 'File Server', sublabel: 'Static files' },
+      { id: 'disk', type: 'database', label: 'Local Disk', sublabel: 'OS filesystem' },
+      { id: 'tls', type: 'security', label: 'TLS Manager', sublabel: 'Handshake & certs' },
+      { id: 'acme', type: 'external', label: 'ACME CA', sublabel: 'Certificate issuer' },
+      { id: 'pki', type: 'security', label: 'Internal PKI', sublabel: 'Local CA' },
+      { id: 'vault', type: 'database', label: 'Cert Storage', sublabel: 'Keys & PEM' },
+    ],
+    connections: [
+      { from: 'cfg', to: 'core', label: 'Load JSON' },
+      { from: 'core', to: 'http', label: 'Start HTTP' },
+      { from: 'http', to: 'proxy', label: 'Route proxy', variant: 'emphasis' },
+      { from: 'proxy', to: 'up', label: 'Forward', variant: 'emphasis' },
+      { from: 'http', to: 'files', label: 'Serve files' },
+      { from: 'files', to: 'disk', label: 'Read file' },
+      { from: 'http', to: 'tls', label: 'Manage TLS domains', variant: 'security' },
+      { from: 'tls', to: 'acme', label: 'Request ACME', variant: 'security' },
+      { from: 'tls', to: 'pki', label: 'Sign internal', variant: 'security' },
+      { from: 'tls', to: 'vault', label: 'Store certs' },
+    ],
+  }, drawn, 'nothing drawn');
+  // T/dataflow-automatic-layout.test.mjs:44-66 pipeline(), with every `row` taken out: the automatic row assignment.
+  add('dataflow', 'no-rows', 'C7', {
+    schema_version: 1, diagram_type: 'dataflow', meta: { title: 'Request processing', output: 'diagram.html', quality_profile: 'showcase' },
+    stages: ['Input', 'Prepare', 'Execute', 'Decode', 'Output'].map((label) => ({ label })),
+    nodes: [
+      { id: 'input', type: 'frontend', label: 'Configuration', stage: 0 },
+      { id: 'prepare', type: 'backend', label: 'Invocation', stage: 1 },
+      { id: 'task', type: 'backend', label: 'Task', stage: 2 },
+      { id: 'provider', type: 'external', label: 'Provider', stage: 2 },
+      { id: 'bytes', type: 'external', label: 'Log bytes', stage: 3 },
+      { id: 'decoded', type: 'backend', label: 'Answer and status', stage: 3, sublabel: 'success / failed / timeout / cancelled' },
+      { id: 'output', type: 'backend', label: 'Ordered results', stage: 4, sublabel: 'complete / partial / failed' },
+      { id: 'archive', type: 'database', label: 'Archive', stage: 4 },
+    ],
+    flows: [
+      ['input', 'prepare', 'configuration'], ['prepare', 'task', 'task input'], ['task', 'provider', 'command'], ['provider', 'bytes', 'log bytes'],
+      ['bytes', 'decoded', 'decode'], ['task', 'decoded', 'timeout / cancellation'], ['decoded', 'output', 'answer'], ['output', 'archive', 'save mode'],
+    ].map(([from, to, label], index) => ({ id: `f${index}`, from, to, label })),
+  }, drawn, 'nothing drawn');
+  write('fixtures/diagrams/v335-manifest.json', rows);
+  // The DIAGNOSIS blocks stay only for an architecture with meta.repository: the evidence goldens above are that pair.
+  for (const [type, kept] of [['architecture', true], ['workflow', false]]) {
+    if (fs.readFileSync(out(`goldens/${type}.evidence-rendered.html`), 'utf8').includes('id="code-analysis-dialog"') !== kept) throw new Error(`${type}.evidence: DIAGNOSIS blocks ${kept ? 'missing' : 'kept'}`);
+  }
+  // The notices block every page carries (Decision 3): its length and digest, so the port's embedded copy is checked against Node's.
+  const { softwareNoticesHtml } = await imp('renderers/shared/software-notices.mjs');
+  write('fixtures/js/software-notices.json', { length: Buffer.byteLength(softwareNoticesHtml), sha256: crypto.createHash('sha256').update(softwareNoticesHtml).digest('hex') });
+}
 // --- PORT-009 explainer: Unicode property tables, then tools/explainer-seeds/<group>.json -> tests/goldens/explainer/<group>/<name>.<json|html>
 // (layout: tools/explainer-seeds/README.md) ---
 // The regex classes the explainer modules use, as inclusive [first, last] code point ranges over 0..0x10FFFF, read from V8.

@@ -16,7 +16,23 @@
         "keyword": "required",
         "missingProperty": "schema_version",
         "reason": "/ must have required property 'schema_version'",
-        "example": "Use valid native sequence JSON."
+        "example": "Use valid native sequence JSON.",
+        "native": {
+          "code": "schema/required",
+          "severity": "error",
+          "message": "/ must have required property 'schema_version'",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/"
+          },
+          "evidence": {
+            "keyword": "required",
+            "missingProperty": "schema_version"
+          },
+          "supportedFixes": [
+            "add required property \"schema_version\""
+          ]
+        }
       },
       "supportedFixes": [
         "add required property \"schema_version\""
@@ -37,7 +53,23 @@
         "keyword": "required",
         "missingProperty": "meta",
         "reason": "/ must have required property 'meta'",
-        "example": "Use valid native sequence JSON."
+        "example": "Use valid native sequence JSON.",
+        "native": {
+          "code": "schema/required",
+          "severity": "error",
+          "message": "/ must have required property 'meta'",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/"
+          },
+          "evidence": {
+            "keyword": "required",
+            "missingProperty": "meta"
+          },
+          "supportedFixes": [
+            "add required property \"meta\""
+          ]
+        }
       },
       "supportedFixes": [
         "add required property \"meta\""
@@ -58,7 +90,23 @@
         "keyword": "required",
         "missingProperty": "participants",
         "reason": "/ must have required property 'participants'",
-        "example": "Use valid native sequence JSON."
+        "example": "Use valid native sequence JSON.",
+        "native": {
+          "code": "schema/required",
+          "severity": "error",
+          "message": "/ must have required property 'participants'",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/"
+          },
+          "evidence": {
+            "keyword": "required",
+            "missingProperty": "participants"
+          },
+          "supportedFixes": [
+            "add required property \"participants\""
+          ]
+        }
       },
       "supportedFixes": [
         "add required property \"participants\""
@@ -79,7 +127,23 @@
         "keyword": "required",
         "missingProperty": "messages",
         "reason": "/ must have required property 'messages'",
-        "example": "Use valid native sequence JSON."
+        "example": "Use valid native sequence JSON.",
+        "native": {
+          "code": "schema/required",
+          "severity": "error",
+          "message": "/ must have required property 'messages'",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/"
+          },
+          "evidence": {
+            "keyword": "required",
+            "missingProperty": "messages"
+          },
+          "supportedFixes": [
+            "add required property \"messages\""
+          ]
+        }
       },
       "supportedFixes": [
         "add required property \"messages\""

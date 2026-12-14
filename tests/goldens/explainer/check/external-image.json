@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": false,
       "details": [
-        "13 unique DOM IDs"
+        "16 unique DOM IDs"
       ]
     },
     {
@@ -29,120 +29,52 @@
       "details": []
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/external-image",
+      "severity": "error",
+      "message": "Images must use embedded image data or a same-document fragment.",
+      "subject": {
+        "input": "<html>",
+        "line": 531,
+        "component": "image"
+      },
+      "evidence": {
+        "reason": "Images must use embedded image data or a same-document fragment.",
+        "example": "Use a prepared local image or a reference to an image in this document."
+      },
+      "supportedFixes": [
+        "Use a prepared local image or a reference to an image in this document."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
     "status": "fail",
     "summary": {
-      "errors": 3,
+      "errors": 1,
       "warnings": 0
     },
     "issues": [
       {
         "code": "explainer/external-image",
         "severity": "error",
-        "message": "Images must contain their frozen local bytes.",
+        "message": "Images must use embedded image data or a same-document fragment.",
         "subject": {
           "input": "<html>",
-          "line": 474,
+          "line": 531,
           "component": "image"
         },
         "evidence": {
-          "reason": "Images must contain their frozen local bytes.",
-          "example": "Use a prepared local image with a data:image URL."
+          "reason": "Images must use embedded image data or a same-document fragment.",
+          "example": "Use a prepared local image or a reference to an image in this document."
         },
         "supportedFixes": [
-          "Use a prepared local image with a data:image URL."
-        ]
-      },
-      {
-        "code": "explainer/external-image",
-        "severity": "error",
-        "message": "Images must contain their frozen local bytes.",
-        "subject": {
-          "input": "<html>",
-          "line": 474,
-          "component": "image"
-        },
-        "evidence": {
-          "reason": "Images must contain their frozen local bytes.",
-          "example": "Use a prepared local image with a data:image URL."
-        },
-        "supportedFixes": [
-          "Use a prepared local image with a data:image URL."
-        ]
-      },
-      {
-        "code": "explainer/external-image",
-        "severity": "error",
-        "message": "Images must contain their frozen local bytes.",
-        "subject": {
-          "input": "<html>",
-          "line": 474,
-          "component": "image"
-        },
-        "evidence": {
-          "reason": "Images must contain their frozen local bytes.",
-          "example": "Use a prepared local image with a data:image URL."
-        },
-        "supportedFixes": [
-          "Use a prepared local image with a data:image URL."
+          "Use a prepared local image or a reference to an image in this document."
         ]
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/external-image",
-      "severity": "error",
-      "message": "Images must contain their frozen local bytes.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "image"
-      },
-      "evidence": {
-        "reason": "Images must contain their frozen local bytes.",
-        "example": "Use a prepared local image with a data:image URL."
-      },
-      "supportedFixes": [
-        "Use a prepared local image with a data:image URL."
-      ]
-    },
-    {
-      "code": "explainer/external-image",
-      "severity": "error",
-      "message": "Images must contain their frozen local bytes.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "image"
-      },
-      "evidence": {
-        "reason": "Images must contain their frozen local bytes.",
-        "example": "Use a prepared local image with a data:image URL."
-      },
-      "supportedFixes": [
-        "Use a prepared local image with a data:image URL."
-      ]
-    },
-    {
-      "code": "explainer/external-image",
-      "severity": "error",
-      "message": "Images must contain their frozen local bytes.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "image"
-      },
-      "evidence": {
-        "reason": "Images must contain their frozen local bytes.",
-        "example": "Use a prepared local image with a data:image URL."
-      },
-      "supportedFixes": [
-        "Use a prepared local image with a data:image URL."
-      ]
-    }
-  ]
+  }
 }

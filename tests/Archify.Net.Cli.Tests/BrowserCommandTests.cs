@@ -129,8 +129,8 @@ public sealed partial class BrowserCommandTests
 
     public static TheoryData<string> SidecarFailureFixtures() => [.. CliTestHost.FixtureNames("sidecar-failure")];
 
-    // UPSTREAM-002 (archify#1071): an indeterminate sidecar namespace is a failed receipt, where v3.2.0 prints a stack trace. The
-    // fixtures are Node's at upstream cd62d505 (tools/capture-sidecar-failure-fixtures.mjs): an upper-case artifact name in a
+    // UPSTREAM-002 (archify#1071): an indeterminate sidecar namespace is a failed receipt, where v3.2.0 printed a stack trace. The
+    // fixtures are Node's (tools/capture-cli-fixtures.mjs, parity since the v3.3.5 re-pin): an upper-case artifact name in a
     // directory where the case probe cannot be created (check, browser-check, visual-check), and an --out-dir that is a regular
     // file. Nothing is written, earlier evidence keeps its bytes, and no browser is asked for.
     [Theory, MemberData(nameof(SidecarFailureFixtures))]

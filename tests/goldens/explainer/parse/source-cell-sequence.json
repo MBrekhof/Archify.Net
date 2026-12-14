@@ -1,67 +1,5 @@
 {
-  "document": {
-    "schema_version": 1,
-    "diagram_type": "explainer",
-    "meta": {
-      "title": "T",
-      "id": "explainer-e632b7095b0b"
-    },
-    "answer": {
-      "summary": "A."
-    },
-    "panels": [
-      {
-        "id": "q",
-        "title": "Q",
-        "blocks": [
-          {
-            "type": "diagram",
-            "id": "flow",
-            "diagramType": "sequence",
-            "nodeSources": {
-              "a": "s"
-            },
-            "spec": {
-              "schema_version": 1,
-              "diagram_type": "sequence",
-              "meta": {
-                "title": "Q",
-                "output": "flow.html",
-                "quality_profile": "showcase"
-              },
-              "participants": [
-                {
-                  "id": "a",
-                  "label": "A",
-                  "type": "backend"
-                },
-                {
-                  "id": "b",
-                  "label": "B",
-                  "type": "external"
-                }
-              ],
-              "messages": [
-                {
-                  "id": "a-to-b-1",
-                  "from": "a",
-                  "to": "b",
-                  "label": "hi",
-                  "y": 160
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ],
-    "sources": [
-      {
-        "id": "s",
-        "title": "S"
-      }
-    ]
-  },
+  "document": null,
   "sourceMap": {
     "/meta": {
       "line": 1,
@@ -166,151 +104,76 @@
       "end": 121
     },
     "/panels/0/blocks/0/nodeSources/a": {
-      "line": 9,
+      "line": 10,
       "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/schema_version": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/diagram_type": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/meta": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/meta/title": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/meta/output": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/meta/quality_profile": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/participants": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/participants/0": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/participants/0/id": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/participants/0/label": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/participants/0/type": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/participants/1": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/participants/1/id": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/participants/1/label": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/participants/1/type": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/messages": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/messages/0": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/messages/0/id": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/messages/0/from": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/messages/0/to": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/messages/0/label": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
-    },
-    "/panels/0/blocks/0/spec/messages/0/y": {
-      "line": 9,
-      "column": 1,
-      "start": 41,
-      "end": 121
+      "start": 59,
+      "end": 96
     }
   },
   "format": "markdown",
   "sourceText": "# T\n\nA.\n\n@source s title=\"S\"\n\n## Q {#q}\n\n@sequence id=flow\n| actor a | A | backend | source:s |\n| a | B | hi | source:s |",
-  "diagnostics": []
+  "diagnostics": [
+    {
+      "code": "explainer/parse-diagram",
+      "severity": "error",
+      "message": "A content reference belongs to a node, actor or entity row.",
+      "subject": {
+        "line": 11,
+        "column": 1,
+        "component": "diagram",
+        "path": "/"
+      },
+      "evidence": {
+        "reason": "A content reference belongs to a node, actor or entity row.",
+        "example": "| api | API | backend | block:api-notes |"
+      },
+      "supportedFixes": [
+        "Use the documented syntax, for example: | api | API | backend | block:api-notes |"
+      ]
+    },
+    {
+      "code": "explainer/diagram-schema",
+      "severity": "error",
+      "message": "/messages/0/variant (id/label: \"a-to-b-1\") must be equal to one of the allowed values",
+      "subject": {
+        "component": "diagram",
+        "line": 11,
+        "path": "/panels/0/blocks/0",
+        "panelId": "q",
+        "diagramType": "sequence",
+        "diagram": "flow"
+      },
+      "evidence": {
+        "reason": "diagram-schema",
+        "example": "Use a valid native sequence JSON specification.",
+        "native": {
+          "code": "schema/enum",
+          "severity": "error",
+          "message": "/messages/0/variant (id/label: \"a-to-b-1\") must be equal to one of the allowed values",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/messages/0/variant",
+            "identity": "a-to-b-1"
+          },
+          "evidence": {
+            "keyword": "enum",
+            "allowedValues": [
+              "default",
+              "emphasis",
+              "security",
+              "dashed",
+              "return"
+            ]
+          },
+          "supportedFixes": [
+            "choose one of the allowed values"
+          ]
+        }
+      },
+      "supportedFixes": [
+        "Edit the diagram shorthand on line 11, then render again.",
+        "Use an explicit source= or spec= native diagram to control coordinates and layout."
+      ]
+    }
+  ]
 }

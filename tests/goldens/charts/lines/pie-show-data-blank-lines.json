@@ -1,5 +1,5 @@
 {
-  "error": "Lexical error on line 3. Unrecognized text.",
-  "line": 3,
+  "error": "Lexical error on line 5. Unrecognized text.",
+  "line": 5,
   "example": "pie title Share\n  \"A\" : 60\n  \"B\" : 40"
 }

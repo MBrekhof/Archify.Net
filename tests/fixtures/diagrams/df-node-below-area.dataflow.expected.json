@@ -10,7 +10,8 @@
       "message": "Node \"model\" exceeds the readable diagram area — keep y within [104, 388] so that y + height does not pass 446. Raising meta.viewBox[1] to 1016 would fit the node, but the page then reaches at least ~1392px in the 1440x900 viewport, so the raise cannot stand on its own — compact the node instead.",
       "subject": {
         "diagramType": "dataflow",
-        "node": "model"
+        "node": "model",
+        "path": "/nodes/9/yOffset"
       },
       "evidence": {
         "y": 884,

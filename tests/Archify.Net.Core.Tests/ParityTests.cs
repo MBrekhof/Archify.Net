@@ -367,6 +367,18 @@ public class ParityTests
         Assert.Equal(Fixtures.Bytes(golden), new System.Text.UTF8Encoding(false).GetBytes(result.Html));   // BOM/encoding guard
     }
 
+    // PORT-014: the v3.3.5 rows tools/capture-fixtures.mjs mints (change marks, emphasis, explanations, payloads, legend modes,
+    // ru/th, layout.mode auto, drilldowns). The manifest names each row's input and golden, and the chain card that turns it green.
+    public static IEnumerable<object[]> V335Targets() =>
+        JsonNode.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/v335-manifest.json")))!.AsArray().Select(row => new object[]
+        {
+            (string)row!["type"]!, Path.Combine(Fixtures.RepoRoot, (string)row["input"]!), Path.Combine(Fixtures.RepoRoot, (string)row["golden"]!),
+        });
+
+    [Theory, MemberData(nameof(V335Targets))]
+    public void V335_render_is_byte_identical_to_upstream(string type, string input, string golden) =>
+        Render_is_byte_identical_to_upstream(type, input, golden);
+
     // Phase 4, task 6: each type's T/repository-evidence-types.test.mjs example with meta.repository and sources on its first node,
     // rendered by Node with ARCHIFY_REPO_ROOT on the fixture repo (tools/capture-fixtures.mjs). The payload holds no paths, so the
     // temp root never reaches the HTML. The last three rows pin badge geometry the per-type rows leave unchanged;

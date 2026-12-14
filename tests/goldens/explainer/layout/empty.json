@@ -4,6 +4,7 @@
       "id": "answer",
       "span": 12,
       "min": 4,
+      "explicit": false,
       "weight": 11,
       "answer": true
     }

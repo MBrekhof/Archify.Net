@@ -331,7 +331,6 @@ upstream/                    verbatim copy of the upstream skill package files t
                              (schemas, locales, viewer, template, brand marks, references, examples)
 tools/capture-fixtures.mjs   dev-time fixture minting from upstream (Node)
 tools/capture-cli-fixtures.mjs  dev-time CLI fixture minting: runs upstream's bin/archify.mjs, records args, exit, stdout, stderr
-tools/capture-sidecar-failure-fixtures.mjs  the same for the sidecar-failure group, from upstream cd62d505 (UPSTREAM-002)
 tools/chart-seeds/           chart seed inputs and fuzz settings for the capture (see its README)
 tools/explainer-seeds/       explainer seed inputs for the capture (see its README)
 tools/pele-internals/        a bundle of Pele 1.3.0 internals the capture calls

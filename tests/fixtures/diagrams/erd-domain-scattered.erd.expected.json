@@ -11,7 +11,8 @@
       "subject": {
         "diagramType": "erd",
         "entityId": "order",
-        "domain": "checkout"
+        "domain": "checkout",
+        "path": "/entities/1/tag"
       },
       "evidence": {
         "domain": "checkout",

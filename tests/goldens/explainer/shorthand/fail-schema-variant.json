@@ -44,7 +44,8 @@
           }
         },
         "supportedFixes": [
-          "choose one of the allowed values"
+          "Edit the diagram shorthand on line 1, then render again.",
+          "Use an explicit source= or spec= native diagram to control coordinates and layout."
         ]
       }
     ]

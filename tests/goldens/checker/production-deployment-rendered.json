@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "47b0156b80aeb0d96b62ad0d646a4704730cd12da10a2dbc97f8df4db27d860b",
-    "bytes": 833237
+    "sha256": "b51d98f940c9e1f9d478c77fac404a43c3d5bed11d83a4f3fba9207ecaf0c1a7",
+    "bytes": 953383
   },
   "checks": [
     {
@@ -107,10 +107,10 @@
     "desktopReadability": {
       "budgetBasis": "recognized-declared-wide",
       "readerContract": "declared-wide-v1",
-      "availableDiagramWidth": 1290,
-      "actualBudgetPx": 1290,
-      "actualReaderWidth": 1320,
-      "desiredReaderWidth": 1320,
+      "availableDiagramWidth": 1162.4998690497969,
+      "actualBudgetPx": 1162.4998690497969,
+      "actualReaderWidth": 1192.4998690497969,
+      "desiredReaderWidth": 1192.4998690497969,
       "viewportCap": 1376,
       "limit": "source-size",
       "requestedTargetPx": 7.5,
@@ -118,12 +118,10 @@
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "edge",
-        "id": null,
-        "from": "clients",
-        "to": "edge"
+        "kind": "boundary",
+        "id": null
       },
-      "minimumSourceTextPx": 8,
+      "minimumSourceTextPx": 8.877420354838709,
       "minimumProjectedTextPx": 7.5,
       "semanticTextCount": 38
     },

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Dev-time only. The PORT-009 explainer seed runner (layout: README.md beside this file). tools/capture-fixtures.mjs runs it
-// twice: `--oracle node` is upstream archify 3.2.0 as is, `--oracle fixed` is a copy of it with Decisions 2 and 3 written in.
+// twice: `--oracle node` is upstream archify 3.3.5 as is, `--oracle fixed` is a copy of it with Decision 3 written in (fixes.mjs).
 // Usage: node tools/explainer-seeds/run.mjs --oracle node|fixed --out <dir>
 import fs from 'node:fs';
 import os from 'node:os';
@@ -12,6 +12,7 @@ import { gunzipSync } from 'node:zlib';
 import { FIXES } from './fixes.mjs';
 
 const UP = 'C:/projects/archify/archify';
+const TAG = 'v3.3.5';   // the pin: every `git show` below reads this tag (execFileSync throws when git fails)
 const ROOT = path.resolve(fileURLToPath(import.meta.url), '..', '..', '..');
 const SEEDS = path.join(ROOT, 'tools', 'explainer-seeds');
 const flag = (name) => { const i = process.argv.indexOf(name); return i > 1 ? process.argv[i + 1] : undefined; };
@@ -139,14 +140,14 @@ async function resign(html, edits, what) {
   return html.slice(0, start) + payloadJson(packPageBundle(bundle)) + html.slice(end);
 }
 // `fixture`: test/explainer-check.test.mjs fixture() as written, a hand-built page with {children, dependencies, asset}, plus
-// `quality` (the bundle's quality instead of the test's choice). A child is {example} (a file of v3.2.0's archify/examples) or
+// `quality` (the bundle's quality instead of the test's choice). A child is {example} (a file of the tag's root examples/) or
 // {text}, with optional `sha256` and `bytes` that replace the computed identity in the bundle and the manifest.
 async function checkFixture({ children = {}, dependencies = [], asset, quality } = {}) {
   const { computeExplainerRevision } = await import(pathToFileURL(path.join(SKILL, 'explainer', 'revision.mjs')).href);
   const json = (value) => JSON.stringify(value).replace(/[<>&]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
   const kids = Object.fromEntries(Object.entries(children).map(([id, child]) => {
     const html = typeof child.text === 'string' ? child.text
-      : execFileSync('git', ['-C', 'C:/projects/archify', 'show', `v3.2.0:archify/examples/${child.example}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+      : execFileSync('git', ['-C', 'C:/projects/archify', 'show', `${TAG}:examples/${child.example}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     return [id, { html, sha256: child.sha256 ?? sha256(html), bytes: child.bytes ?? Buffer.byteLength(html) }];
   }));
   const document = { schema_version: 1, diagram_type: 'explainer', meta: { id: 'case', title: 'Case' }, answer: { summary: 'Answer' }, panels: [{ id: 'question', title: 'Why?', blocks: [{ id: 'explanation', type: 'prose', text: 'Explanation' }, ...Object.keys(kids).map((id) => ({ id, type: 'diagram' }))] }], sources: [] };
@@ -166,7 +167,7 @@ function deliver(seed, dir) {
   const file = seed.draft.file ?? `${seed.name}.archify.md`;
   const [pinned, where] = seed.showcase
     ? [fs.readFileSync(path.join(ROOT, 'showcase', 'explainer', `${seed.name}.archify.md`), 'utf8'), `showcase/explainer/${seed.name}.archify.md`]
-    : [execFileSync('git', ['-C', 'C:/projects/archify', 'show', `v3.2.0:docs/cases/explainer/${seed.name}.archify.md`], { encoding: 'utf8' }), `v3.2.0:docs/cases/explainer/${seed.name}.archify.md`];
+    : [execFileSync('git', ['-C', 'C:/projects/archify', 'show', `${TAG}:docs/cases/explainer/${seed.name}.archify.md`], { encoding: 'utf8' }), `${TAG}:docs/cases/explainer/${seed.name}.archify.md`];
   if (seed.draft.text !== pinned) throw new Error(`${seed.name}: the draft differs from ${where}`);
   fs.writeFileSync(path.join(dir, file), seed.draft.text);
   execFileSync(process.execPath, [path.join(SKILL, 'bin', 'archify.mjs'), 'deliver', 'explainer', file, `${seed.name}.html`, '--quality', 'standard'], { cwd: dir, stdio: 'pipe' });

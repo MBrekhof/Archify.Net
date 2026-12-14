@@ -1,0 +1,16 @@
+{
+  "args": [
+    "validate",
+    "workflow",
+    "agent-tool-call.workflow.json",
+    "--json",
+    "--with-layout",
+    "--layout-json"
+  ],
+  "files": {
+    "agent-tool-call.workflow.json": "upstream/examples/agent-tool-call.workflow.json"
+  },
+  "exit": 2,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"ok\": false,\n  \"command\": \"validate\",\n  \"stage\": \"arguments\",\n  \"error\": \"--with-layout adds the layout to the --json verdict; it cannot be combined with --layout-json.\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/unsupported-option\",\n      \"severity\": \"error\",\n      \"message\": \"--with-layout adds the layout to the --json verdict; it cannot be combined with --layout-json.\",\n      \"subject\": {\n        \"command\": \"validate\",\n        \"option\": \"--with-layout\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"use --json --with-layout for the verdict and layout together\",\n        \"use --layout-json alone for the layout only\"\n      ]\n    }\n  ]\n}\n",
+  "stderr": ""
+}

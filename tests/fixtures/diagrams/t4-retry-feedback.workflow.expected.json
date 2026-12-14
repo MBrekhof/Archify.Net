@@ -36,9 +36,76 @@
           278
         ],
         "segmentIndex": 1,
-        "otherSegmentIndex": 1
+        "otherSegmentIndex": 1,
+        "verifiedRepair": {
+          "scope": "complete-workflow-compile",
+          "kind": "optional-node-placement",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/nodes/0/col",
+              "value": 0
+            },
+            {
+              "op": "replace",
+              "path": "/nodes/1/col",
+              "value": 1
+            },
+            {
+              "op": "replace",
+              "path": "/nodes/1/yOffset",
+              "value": -46
+            },
+            {
+              "op": "replace",
+              "path": "/nodes/2/col",
+              "value": 2
+            },
+            {
+              "op": "replace",
+              "path": "/nodes/3/col",
+              "value": 3
+            },
+            {
+              "op": "replace",
+              "path": "/nodes/4/col",
+              "value": 0
+            },
+            {
+              "op": "replace",
+              "path": "/nodes/4/yOffset",
+              "value": -46
+            },
+            {
+              "op": "replace",
+              "path": "/nodes/5/col",
+              "value": 1
+            },
+            {
+              "op": "replace",
+              "path": "/nodes/5/yOffset",
+              "value": 46
+            },
+            {
+              "op": "replace",
+              "path": "/nodes/6/col",
+              "value": 1
+            },
+            {
+              "op": "replace",
+              "path": "/nodes/7/col",
+              "value": 0
+            },
+            {
+              "op": "replace",
+              "path": "/nodes/7/yOffset",
+              "value": 46
+            }
+          ]
+        }
       },
       "supportedFixes": [
+        "if node columns and row offsets are flexible, apply the complete optional-node-placement changes in evidence.verifiedRepair together; this workflow then passes compilation with every node, relationship, lane, condition and mainPath preserved (browser verification and visual review still required)",
         "adjust route/via, bias, or channel coordinates so unrelated edges do not visually merge"
       ]
     }

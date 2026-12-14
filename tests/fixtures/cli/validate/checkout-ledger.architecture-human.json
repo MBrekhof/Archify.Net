@@ -1,0 +1,13 @@
+{
+  "args": [
+    "validate",
+    "architecture",
+    "checkout-ledger.architecture.json"
+  ],
+  "files": {
+    "checkout-ledger.architecture.json": "upstream/examples/checkout-ledger.architecture.json"
+  },
+  "exit": 0,
+  "stdout": "ok architecture <WORK>\\checkout-ledger.architecture.json (9 artifact checks; composition showcase: 0 errors, 0 warnings)\n",
+  "stderr": ""
+}

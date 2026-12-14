@@ -29,8 +29,14 @@
       "details": [
         "diagram: pass"
       ]
+    },
+    {
+      "name": "explainer_caption_targets",
+      "ok": true,
+      "details": []
     }
   ],
+  "diagnostics": [],
   "composition": {
     "schemaVersion": 1,
     "profile": "showcase",
@@ -45,7 +51,7 @@
         "id": "diagram",
         "receipt": {
           "ok": true,
-          "file": "<TMP>\\child.html",
+          "file": "<explainer:diagram>",
           "artifact": "<artifact>",
           "checks": [
             {
@@ -167,6 +173,5 @@
         }
       }
     ]
-  },
-  "diagnostics": []
+  }
 }

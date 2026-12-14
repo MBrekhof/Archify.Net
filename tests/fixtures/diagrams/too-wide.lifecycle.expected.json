@@ -15,6 +15,7 @@
       "evidence": {
         "viewBoxWidth": 2146,
         "budgetPx": 1395,
+        "spineFloorPx": 2146,
         "mainPathStates": 5,
         "lowerRowStates": 5,
         "wideStepLabels": [
