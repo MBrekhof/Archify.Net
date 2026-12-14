@@ -22,5 +22,8 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Archify.Net.Core.Tests" />
+    <!-- the parity seam TemplateWriter.FeedbackLinksWhenAbsent -->
+    <InternalsVisibleTo Include="Archify.Net.Cli.Tests" />
+    <InternalsVisibleTo Include="Archify.Net.Mcp.Tests" />
   </ItemGroup>
 </Project>

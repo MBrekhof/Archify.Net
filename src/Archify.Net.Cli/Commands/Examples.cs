@@ -2,7 +2,7 @@ namespace Archify.Net.Cli.Commands;
 
 static class ExamplesCommand
 {
-    // render-examples.mjs TARGETS (:12-28): type, embedded example, output name.
+    // render-examples.mjs TARGETS (:12-33 at v3.3.5): type, embedded example, output name.
     static readonly (DiagramType Type, string Input, string Output)[] Targets =
     [
         (DiagramType.Workflow, "agent-tool-call.workflow.json", "workflow-agent-tool-call-rendered.html"),
@@ -20,6 +20,11 @@ static class ExamplesCommand
         (DiagramType.Timeline, "archify-dev-activity.timeline.json", "timeline-archify-dev-activity-rendered.html"),
         (DiagramType.Waterfall, "checkout-request.waterfall.json", "waterfall-checkout-request-rendered.html"),
         (DiagramType.Waterfall, "example-rebuild.waterfall.json", "waterfall-example-rebuild-rendered.html"),
+        (DiagramType.Architecture, "drilldown-overview.architecture.json", "drilldown-overview.html"),
+        (DiagramType.Architecture, "drilldown-platform.architecture.json", "drilldown-platform.html"),
+        (DiagramType.Architecture, "drilldown-integrations.architecture.json", "drilldown-integrations.html"),
+        (DiagramType.Dataflow, "drilldown-api.dataflow.json", "drilldown-api-dataflow.html"),
+        (DiagramType.Sequence, "drilldown-api.sequence.json", "drilldown-api-sequence.html"),
     ];
 
     // commandExamples (A:5865-5871). Q3: the outputs go to <cwd>/examples/, not into the installed tool. Upstream's script stops

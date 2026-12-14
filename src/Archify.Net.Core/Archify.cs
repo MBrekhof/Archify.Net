@@ -76,7 +76,9 @@ public static class ArchifyNet
             var meta = root["meta"]!.AsObject();
             var cardsHtml = Utils.RenderCards(cards);
             var html = TemplateWriter.Apply(Template.Value, meta.Str("title")!, meta.Str("subtitle"), svg, cardsHtml,
-                meta.Str("locale"), string.IsNullOrEmpty(meta.Str("visual_preset")) ? "classic" : meta.Str("visual_preset")!, ctx.SourceEvidence, ctx.Locale);
+                meta.Str("locale"), string.IsNullOrEmpty(meta.Str("visual_preset")) ? "classic" : meta.Str("visual_preset")!, ctx.SourceEvidence, ctx.Locale,
+                diagramButton: type == DiagramType.Architecture && meta["repository"].Truthy(),   // cli.mjs:245
+                feedbackLinks: TemplateWriter.FeedbackLinks(meta["feedback_links"]));
             return new RenderResult(html, svg, cardsHtml, ctx.Diagnostics.Recorded, layout, null, []);
         }, (error, diagnostics, thrown) => new RenderResult("", "", "", diagnostics, null, error, thrown));
 

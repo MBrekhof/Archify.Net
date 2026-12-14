@@ -8,7 +8,7 @@ namespace Archify.Net.Cli.Commands;
 static class FinalizeCommand
 {
     // --browser-check (A:5897 at v3.2.0) only matters for explainer, whose browser gate it requests; a diagram type always runs it.
-    static readonly string[] KnownOptions = ["--json", "--browser-check"];
+    static readonly string[] KnownOptions = ["--json", "--browser-check", "--no-update-notice"];   // the last has no effect (Q5)
 
     // commandFinalize (A:5772-5863): runFinalize with the CLI's delivery paths and provenance inspection, the compact summary on one
     // line with --json, else four lines and the warnings. A run that cannot start answers with a "could not start" receipt, exit 1.

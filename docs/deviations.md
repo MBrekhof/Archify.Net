@@ -444,3 +444,20 @@ PORT-009. It closed the minors; the contrived cases below stay parked on PORT-01
   `Located` on a diagnostic whose `subject` is not an object; non-object entries in a browser receipt.
 - Documentation spelling: upstream's `explainer-authoring.md` writes `node archify/bin/archify.mjs` where the other references
   write `node bin/archify.mjs`; the port substitutes both with `archify`.
+
+## Re-pin to v3.3.5 (PORT-014)
+
+In flight on the integration branch `repin-335`; rows are added card by card.
+
+### Stated deviations
+
+- *Feedback footer off by default (Martin, 2026-12-14, decision 8):* upstream keeps the page footer with its feedback
+  menu (an issue link and the maintainer's e-mail address) unless the input says `meta.feedback_links: false`
+  (`renderers/shared/cli.mjs:246`). The port reads an absent `meta.feedback_links` as `false`, so a page carries the footer
+  only when its input sets `true`; with `true` the block equals upstream's byte for byte. The default is one field,
+  `TemplateWriter.FeedbackLinksWhenAbsent`; the test assemblies switch it on (`UpstreamDefaults`) so that every golden stays
+  Node's unmodified output. Pinned by `FeedbackLinksDefaultTests`. The explainer's `@meta feedback_links` follows with the
+  explainer card of the chain (C12). No upstream issue.
+- *`--no-update-notice` has no effect:* `deliver` and `finalize` accept the option; the port never polls `archify.si`
+  (decision 4), so there is no notice to leave out.
+- *`validate --with-layout` is accepted and ignored* until the layout-report card of the chain (C9) ports it.

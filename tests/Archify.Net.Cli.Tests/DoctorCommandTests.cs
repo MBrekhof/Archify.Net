@@ -30,16 +30,16 @@ public class DoctorCommandTests
         Assert.Equal((0, Lines(_ => "ok") + "\nArchify is ready.\n", ""), CliTestHost.Run(["doctor"], services: Ready));
     }
 
-    // The default resource lookup finds every resource doctor asks for: template, 7 locale files (manifest + 6), recipes, 2 viewer-gate
-    // scripts, 11 schemas, 26 examples, and the explainer's 2 reader assets and 2 gate scripts.
+    // The default resource lookup finds every resource doctor asks for: template, 9 locale files (manifest + 8), recipes, 2 viewer-gate
+    // scripts, 11 schemas, 34 examples, and the explainer's 2 reader assets and 3 gate scripts.
     [Fact]
     public void Every_checked_resource_is_embedded()
     {
         var asked = new List<string>();
         var services = Ready with { HasResource = name => { asked.Add(name); return CliServices.Default.HasResource(name); } };
         Assert.Equal((0, Lines(_ => "ok") + "\nArchify is ready.\n", ""), CliTestHost.Run(["doctor"], services: services));
-        Assert.Equal(52, asked.Distinct().Count());
-        Assert.Equal(26, asked.Count(n => n.StartsWith("examples/", StringComparison.Ordinal)));
+        Assert.Equal(63, asked.Distinct().Count());
+        Assert.Equal(34, asked.Count(n => n.StartsWith("examples/", StringComparison.Ordinal)));
         Assert.Equal(11, asked.Count(n => n.StartsWith("schemas/", StringComparison.Ordinal)));
         Assert.Contains("viewer-gate/settle.js", asked);
         Assert.Contains("viewer-gate/metrics.js", asked);

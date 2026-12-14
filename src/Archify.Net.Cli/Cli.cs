@@ -5,14 +5,15 @@ namespace Archify.Net.Cli;
 
 public static class Cli
 {
-    // COMMAND_USAGE (A:2192-2210 at v3.2.0), Q3: without compare, preview, migrate and brands; install-browser after doctor.
+    // COMMAND_USAGE (bin/cli/runtime.mjs:15-57 at v3.3.5), Q3: without start, code-analysis, story, compare, preview, export-svg (until
+    // card C11), pr, migrate and brands; install-browser after doctor.
     static readonly (string Command, string Form)[] CommandUsage =
     [
         ("render", "<type> <input.json> [output.html] [--quality standard|showcase] [--repo-root path]"),
-        ("deliver", "<type> <input.json> [output.html] [--json] [--open] [--quality standard|showcase] [--repo-root path]"),
+        ("deliver", "<type> <input.json> [output.html] [--json] [--open] [--no-update-notice] [--quality standard|showcase] [--repo-root path]"),
         ("patch", "explainer <artifact.html> <panel-id> <replacement-file> <output.html> [--json] [--quality standard|showcase] [--repo-root path]"),
-        ("finalize", "<type> <input.json> <output.html> [--json] [--browser-check] [--receipt path] [--out-dir <dir>] [--quality standard|showcase] [--repo-root path] [--candidate-sha256 hex]"),
-        ("validate", "<type> <input.json> [--json] [--layout-json] [--quality standard|showcase] [--repo-root path]"),
+        ("finalize", "<type> <input.json> <output.html> [--json] [--browser-check] [--no-update-notice] [--receipt path] [--out-dir <dir>] [--quality standard|showcase] [--repo-root path] [--candidate-sha256 hex]"),
+        ("validate", "<type> <input.json> [--json [--with-layout]] [--layout-json] [--quality standard|showcase] [--repo-root path]"),
         ("inspect", "<type> <input.json>"),
         ("check", "<output.html> [--json] [--require-provenance]"),
         ("browser-check", "<output.html> [--json|--summary] [--require-provenance] [--out-dir <dir>]"),

@@ -17,10 +17,11 @@ public class TemplateWriterTests
         var diagram = DiagramLoader.Parse(Fixtures.Lf(Fixtures.Upstream($"examples/{input}")));
         var meta = diagram["meta"]!.AsObject();
         var catalog = new LocaleCatalog(); if (meta.Str("locale") is not null) catalog.Register(meta.Str("locale"), meta.Obj("translations"));
-        var template = Resources.Text("assets/template.html");
+        var template = Shared.SoftwareNotices.InTemplate(Resources.Text("assets/template.html"), Shared.SoftwareNotices.Html);
         var cards = Utils.RenderCards(diagram.Arr("cards"));
         string Apply(string svg, string cardsHtml) => TemplateWriter.Apply(template, meta.Str("title")!, meta.Str("subtitle"),
-            svg, cardsHtml, meta.Str("locale"), meta.Str("visual_preset") ?? "classic", null, catalog);
+            svg, cardsHtml, meta.Str("locale"), meta.Str("visual_preset") ?? "classic", null, catalog,
+            diagramButton: input.EndsWith(".architecture.json", StringComparison.Ordinal) && meta["repository"].Truthy());
 
         var skeleton = Apply(SvgSentinel, CardsSentinel);
         var i = skeleton.IndexOf(SvgSentinel, StringComparison.Ordinal); var j = skeleton.IndexOf(CardsSentinel, StringComparison.Ordinal);

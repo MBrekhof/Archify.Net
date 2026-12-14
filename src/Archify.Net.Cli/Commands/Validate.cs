@@ -17,6 +17,8 @@ static partial class ValidateCommand
         var (afterQuality, quality) = Args.Quality(args);
         var (afterRepoRoot, repoRoot) = Args.RepoRoot(afterQuality, io.Cwd);
         var (options, writingMode) = Args.ExtractExplainerWritingArgs(afterRepoRoot);
+        // ponytail: --with-layout (validate only, artifact-commands.mjs:295 at v3.3.5) is accepted and ignored until card C9 ports it.
+        if (command == "validate") options = [.. options.Where(arg => arg != "--with-layout")];
         if (options.FirstOrDefault(arg => arg.StartsWith("--", StringComparison.Ordinal) && !KnownOptions.Contains(arg)) is { } unknown)
             throw new CliArgumentException($"Unknown {command} option \"{unknown}\".", "cli/unknown-option", new JsonObject { ["option"] = unknown },
                 supportedFixes: ["remove the unknown option and retry"]);

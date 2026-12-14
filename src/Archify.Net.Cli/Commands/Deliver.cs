@@ -8,7 +8,7 @@ namespace Archify.Net.Cli.Commands;
 
 static partial class DeliverCommand
 {
-    static readonly string[] KnownOptions = ["--json", "--open"];
+    static readonly string[] KnownOptions = ["--json", "--open", "--no-update-notice"];   // the last has no effect: the port never polls (Q5)
 
     // commandDeliver (A:4400-5302 at v3.2.0) after the cut (Q5): stages input, prepare, render, check, receipt, commit, release. A
     // failure once the output is known goes through recordDeliveryFailure; one before it, or a lock failure, is reported as is.

@@ -140,19 +140,26 @@ public static class CliTestHost
 // Q3: upstream's usage() -> the port's, in raw text and in JSON-escaped text (cli/usage receipts). Applied to every fixture.
 public static class UsageEdit
 {
-    static readonly string[] Out = ["compare", "preview", "migrate", "brands"];
+    // The unported commands and how many usage lines each has at v3.3.5 (bin/cli/runtime.mjs COMMAND_USAGE). export-svg leaves
+    // this list with card C11.
+    static readonly (string Command, int Lines)[] Out =
+    [
+        ("start", 1), ("code-analysis", 10), ("story", 7), ("compare", 1), ("preview", 1), ("export-svg", 1), ("pr", 4), ("migrate", 1), ("brands", 2),
+    ];
 
     // usage() as Node printed it: the help fixture minus console.log's "\n".
     public static readonly string Upstream = CliTestHost.Fixture("help/help").Stdout[..^1];
     public static readonly string Edited = Edit(Upstream);
 
-    // The four unported commands' lines go (brands has two); install-browser follows doctor.
+    // The unported commands' lines go, each command checked on its own; install-browser follows doctor.
     static string Edit(string usage)
     {
         var lines = usage.Split('\n').ToList();
-        var removed = lines.RemoveAll(l => Out.Any(c => l.StartsWith($"  archify {c} ", StringComparison.Ordinal)));
+        foreach (var (command, count) in Out)
+            if (lines.RemoveAll(l => l.StartsWith($"  archify {command} ", StringComparison.Ordinal)) != count)
+                throw new InvalidOperationException($"help/help no longer has upstream's usage() lines for {command}.");
         var doctor = lines.IndexOf("  archify doctor");
-        if (removed != 5 || doctor < 0) throw new InvalidOperationException("help/help no longer has upstream's usage() shape.");
+        if (doctor < 0) throw new InvalidOperationException("help/help no longer has upstream's usage() shape.");
         lines.Insert(doctor + 1, "  archify install-browser");
         return string.Join("\n", lines);
     }
