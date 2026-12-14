@@ -9,7 +9,12 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- Microsoft.Playwright ships .ps1 helpers (playwright.ps1, reinstall_msedge_*) that pack flags as NU5111; the tool never runs them (install-browser is in-process) -->
     <NoWarn>$(NoWarn);NU5111</NoWarn>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Apache-2.0 section 4: the licence and the NOTICE travel with every distribution. -->
+    <None Include="..\..\LICENSE;..\..\NOTICE;..\..\LICENSE-MIT;..\..\THIRD_PARTY_NOTICES.md" Pack="true" PackagePath="" Visible="false" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Playwright" Version="1.63.0" />
   </ItemGroup>

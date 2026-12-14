@@ -31,6 +31,10 @@ internal static class Renderers
 // (`Archify.Render` binds to the root namespace, CS0234).
 public static class ArchifyNet
 {
+    // cli.mjs loadDiagram (v3.3.5 :91): the template with the software-notices script before its first `</head>`.
+    static readonly Lazy<string> Template = new(() =>
+        Shared.SoftwareNotices.InTemplate(Resources.Text("assets/template.html"), Shared.SoftwareNotices.Html));
+
     /// <summary>Runs the load gates and the typed renderer; problems come back as diagnostics, never as exceptions.</summary>
     /// <remarks>
     /// Known deviations from upstream (full list in docs/deviations.md):
@@ -71,7 +75,7 @@ public static class ArchifyNet
             var (svg, cards, layout) = Renderers.For(type).Render(ctx);
             var meta = root["meta"]!.AsObject();
             var cardsHtml = Utils.RenderCards(cards);
-            var html = TemplateWriter.Apply(Resources.Text("assets/template.html"), meta.Str("title")!, meta.Str("subtitle"), svg, cardsHtml,
+            var html = TemplateWriter.Apply(Template.Value, meta.Str("title")!, meta.Str("subtitle"), svg, cardsHtml,
                 meta.Str("locale"), string.IsNullOrEmpty(meta.Str("visual_preset")) ? "classic" : meta.Str("visual_preset")!, ctx.SourceEvidence, ctx.Locale);
             return new RenderResult(html, svg, cardsHtml, ctx.Diagnostics.Recorded, layout, null, []);
         }, (error, diagnostics, thrown) => new RenderResult("", "", "", diagnostics, null, error, thrown));

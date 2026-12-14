@@ -376,7 +376,15 @@ See [`docs/deviations.md`](docs/deviations.md) for the list of library, renderer
 
 ## Credits and license
 
-Archify is by tt-a1i, building on work by Cocoon AI, and is MIT-licensed. The files under `upstream/` are copied from it
-unchanged, and its license is kept at `upstream/LICENSE`. Archify.Net is MIT-licensed as well; see `LICENSE`, which
-carries the upstream copyright notices alongside the port's. The chart port is derived from Pele (MIT, © 2026 kepano);
-its notice and the V8/fdlibm notice are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Archify is by tt-a1i, building on work by Cocoon AI. It is Apache-2.0-licensed since v3.3.x (MIT before that). The files
+under `upstream/` are copied from it unchanged, with its `LICENSE`, `NOTICE`, `LICENSE-MIT` and
+`THIRD_PARTY_NOTICES.md`.
+
+Archify.Net is a modified C# translation of Archify and is Apache-2.0-licensed as well: see [`LICENSE`](LICENSE) and
+[`NOTICE`](NOTICE), which carries Archify's notice alongside the port's. Versions that follow Archify v3.2.0 or earlier
+were published under MIT; that notice is kept in [`LICENSE-MIT`](LICENSE-MIT). The chart port is derived from Pele
+(MIT, © 2026 kepano); its notice, the V8/fdlibm notice and Archify's own third-party notices are in
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+Every rendered page carries Archify's four licence and notice files in a `<script id="archify-software-notices">` block,
+as upstream's pages do: a page embeds Archify's viewer.

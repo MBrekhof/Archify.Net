@@ -14,6 +14,11 @@
     <EmbeddedResource Include="..\..\upstream\recipes\scenarios.json" LogicalName="recipes/scenarios.json" />
     <EmbeddedResource Include="..\..\upstream\explainer\reader.js" LogicalName="explainer/reader.js" />
     <EmbeddedResource Include="..\..\upstream\explainer\reader.css" LogicalName="explainer/reader.css" />
+    <!-- The four files of the software-notices block (renderers/shared/software-notices.mjs), Archify's own. -->
+    <EmbeddedResource Include="..\..\upstream\NOTICE" LogicalName="notices/NOTICE" />
+    <EmbeddedResource Include="..\..\upstream\LICENSE" LogicalName="notices/LICENSE" />
+    <EmbeddedResource Include="..\..\upstream\LICENSE-MIT" LogicalName="notices/LICENSE-MIT" />
+    <EmbeddedResource Include="..\..\upstream\THIRD_PARTY_NOTICES.md" LogicalName="notices/THIRD_PARTY_NOTICES.md" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Archify.Net.Core.Tests" />
