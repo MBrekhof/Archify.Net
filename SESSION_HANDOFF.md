@@ -6,6 +6,28 @@ Updated 2026-12-02: PORT-013 (`39b13e6`) is done and on `master`; see its sectio
 
 Updated 2026-11-26: PERF-003 (`7fd83fe`, `d603770`) and UPSTREAM-002 (`349c5a7`) are done and on `master`; see their sections below.
 
+Updated 2026-12-14: **PORT-014 is in flight on the integration branch `repin-335`** (the re-pin to upstream v3.3.5); see
+"State: PORT-014" directly below. `master` stays on v3.2.0 parity until that branch is green.
+
+## State: PORT-014 (2026-12-14, in flight)
+
+- The re-pin to archify v3.3.5 (commit `9045d283`) is a chain of fifteen cards, C1 to C15, on `repin-335`. Plan with the
+  chain and the tasks of C1 (this card): `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`. Martin's nine
+  decisions are in the plan and on the card. Surveys: `.superpowers/sdd/2026-12-14-port014/survey-*.md` (git-ignored).
+  Plan review (Mistral Vibe, 2 BLOCKING, 8 SHOULD-FIX, all taken): `docs/reviews/2026-12-14-PORT-014/`.
+- `C:\projects\archify` is checked out detached at `v3.3.5`. The branch is red by design: `tests/` still holds v3.2.0's
+  fixtures and goldens.
+- Done on `repin-335`: Task 1 `90970d5` (`upstream/` re-copied; `tools/capture-gate-scripts.mjs` derives the gate page
+  scripts) and Task 2 `2788fdf` (Apache-2.0 `LICENSE`, `NOTICE`, `LICENSE-MIT`, `THIRD_PARTY_NOTICES.md`, packed into the
+  tools and `skill/archify`; the software-notices block in diagram and explainer pages, byte-identical to upstream's).
+- **Open with Martin:** the block holds Archify's four files, not the port's, which gives full byte parity and needs no
+  test seam. Decision 3 said "the port emits its own notices block"; he has to confirm or reverse this.
+- Next: Task 3 (template blocks FEEDBACK and DIAGNOSIS, `EXPLANATIONS_DATA` / `PAYLOADS_DATA`, the feedback-footer
+  default off, `ru` and `th`, usage text, `Examples.cs` 15 → 20 targets), Task 4 (repair the capture tooling, new capture
+  groups, re-mint twice), Task 5 (the red list; mint cards C2 to C15 from it; the implementation review).
+- The PORT-014 card body still names `a59f876cf` as the v3.3.5 commit; that is the tag object. Correct it at the next
+  card update.
+
 Martin's standing order for the arc: each branch Fable-reviewed (plan and branch), then merge and push. No deploy.
 External reviews run on Mistral Vibe since 2026-11-26 (Martin); the process and the wrapper are in `~/.claude/docs/external-review.md`,
 and each card's record is in `docs/reviews/` (`summary.md` has one row per card).
