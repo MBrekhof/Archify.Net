@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Dev-time only. Mints the expected outputs of upstream's `archify` CLI (bin/archify.mjs) for the C# CLI suite.
-// Usage: node tools/capture-cli-fixtures.mjs   (from repo root; needs C:\projects\archify at tag v3.2.0, commit 208acba8)
+// Usage: node tools/capture-cli-fixtures.mjs   (from repo root; needs C:\projects\archify at tag v3.3.5, commit 9045d283)
 // `--only explainer` is a development shortcut the capture never uses: it re-mints the explainer group alone and reads every
 // earlier fixture back from disk.
 //

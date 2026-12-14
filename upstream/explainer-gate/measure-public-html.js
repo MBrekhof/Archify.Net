@@ -3,7 +3,41 @@ async function measurePublicHtml(nativeClipping=true) {
   const owner=e=>e.closest('[data-block-type],.panel')?.id || e.id || e.tagName.toLowerCase();
   const domPath=e=>{const parts=[];for(let p=e;p;p=p.parentElement){const tag=p.localName,peers=p.parentElement?Array.from(p.parentElement.children).filter(c=>c.localName===tag):[p];parts.unshift(`${tag}:nth-of-type(${peers.indexOf(p)+1})`);}return parts.join(' > ');};
   const identity=e=>({stableComponent:domPath(e),text:(e.textContent||'').trim().slice(0,160),label:e.getAttribute('aria-label')||e.getAttribute('title')||'',href:e.getAttribute('href')||null});
-  const ancestors=e=>{const result=[];for(let p=e.parentElement;p;p=p.parentElement)result.push(p);return result;};
+  const clipsOverflow = value => ['auto', 'scroll', 'hidden', 'clip'].includes(value);
+  const clipsWithoutScroll = value => value === 'hidden' || value === 'clip';
+  const canScroll = value => value === 'auto' || value === 'scroll';
+  const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+  const clipAncestors = element => {
+    let { left, right, top, bottom } = element.getBoundingClientRect();
+    const clips = [];
+    for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+      const { overflowX, overflowY, clipPath, clip, contain } = getComputedStyle(parent);
+      const clipX = clipsOverflow(overflowX), clipY = clipsOverflow(overflowY);
+      const paintContainment = /(?:paint|strict|content)/.test(contain);
+      const otherClip = clipPath !== 'none' || clip !== 'auto';
+      if (!clipX && !clipY && !paintContainment && !otherClip) continue;
+      const bounds = parent.getBoundingClientRect();
+      const cropX = left < bounds.left - 1 || right > bounds.right + 1;
+      const cropY = top < bounds.top - 1 || bottom > bounds.bottom + 1;
+      clips.push({
+        ...identity(parent), overflowX, overflowY,
+        scrollableX: canScroll(overflowX) && parent.scrollWidth > parent.clientWidth + 1,
+        scrollableY: canScroll(overflowY) && parent.scrollHeight > parent.clientHeight + 1,
+        nonScrollableClip: (cropX && clipsWithoutScroll(overflowX)) || (cropY && clipsWithoutScroll(overflowY))
+          || otherClip || (paintContainment && (cropX || cropY)),
+      });
+      // Outer ancestors can crop only the part that reaches them through this clip.
+      if (clipX || paintContainment) {
+        left = clamp(left, bounds.left, bounds.right);
+        right = clamp(right, bounds.left, bounds.right);
+      }
+      if (clipY || paintContainment) {
+        top = clamp(top, bounds.top, bounds.bottom);
+        bottom = clamp(bottom, bounds.top, bounds.bottom);
+      }
+    }
+    return clips;
+  };
   const regions=Array.from(document.querySelectorAll('body *')).filter(visible);
   // Chrome computes the actual containing-block/clip chain. Expanding only the
   // observer root exposes off-viewport boxes while retaining every local clip,
@@ -18,7 +52,7 @@ async function measurePublicHtml(nativeClipping=true) {
   }):new Map();
   const overflows=(nativeClipping?regions:[]).filter(e=>{const r=intersections.get(e).intersectionRect;return r.width>0&&r.height>0&&(r.left<-1||r.right>innerWidth+1);}).slice(0,20).map(e=>{const entry=intersections.get(e),r=entry.intersectionRect;return {...identity(e),component:owner(e),tag:e.tagName,left:r.left,right:r.right,bounds:{left:entry.boundingClientRect.left,right:entry.boundingClientRect.right}};});
   const localClipping=(nativeClipping?regions:[]).filter(e=>{const entry=intersections.get(e),r=entry.boundingClientRect,i=entry.intersectionRect;const style=getComputedStyle(e),ownCrop=(['hidden','clip'].includes(style.overflowX)&&e.scrollWidth>e.clientWidth+1)||(['hidden','clip'].includes(style.overflowY)&&e.scrollHeight>e.clientHeight+1);return (ownCrop||i.width<r.width-1||i.height<r.height-1)&&(Array.from(e.childNodes).some(n=>n.nodeType===3&&n.textContent.trim())||e.matches('a[href],button,input,select,textarea,[role=button],[role=link]'));}).map(e=>{
-    const clips=ancestors(e).filter(p=>{const s=getComputedStyle(p);return ['auto','scroll','hidden','clip'].includes(s.overflowX)||['auto','scroll','hidden','clip'].includes(s.overflowY)||s.clipPath!=='none'||s.clip!=='auto'||/(?:paint|strict|content)/.test(s.contain);}).map(p=>{const s=getComputedStyle(p),b=p.getBoundingClientRect(),t=e.getBoundingClientRect(),cropX=t.left<b.left-1||t.right>b.right+1,cropY=t.top<b.top-1||t.bottom>b.bottom+1;return {...identity(p),overflowX:s.overflowX,overflowY:s.overflowY,scrollableX:['auto','scroll'].includes(s.overflowX)&&p.scrollWidth>p.clientWidth+1,scrollableY:['auto','scroll'].includes(s.overflowY)&&p.scrollHeight>p.clientHeight+1,nonScrollableClip:(cropX&&['hidden','clip'].includes(s.overflowX))||(cropY&&['hidden','clip'].includes(s.overflowY))||s.clipPath!=='none'||s.clip!=='auto'||((cropX||cropY)&&/(?:paint|strict|content)/.test(s.contain))};});
+    const clips=clipAncestors(e);
     const entry=intersections.get(e),r=entry.boundingClientRect,i=entry.intersectionRect,scrollable=clips.some(c=>c.scrollableX||c.scrollableY),ownStyle=getComputedStyle(e),ownCrop=(['hidden','clip'].includes(ownStyle.overflowX)&&e.scrollWidth>e.clientWidth+1)||(['hidden','clip'].includes(ownStyle.overflowY)&&e.scrollHeight>e.clientHeight+1),nonScrollable=ownCrop||clips.some(c=>c.nonScrollableClip);
     return {...identity(e),component:owner(e),tag:e.tagName,access:scrollable?(nonScrollable?'mixed-scroll-and-clipping':'manual-scroll'):'clipped-no-manual-scroll',ownContentClipped:ownCrop,actionable:e.matches('a[href],button,input,select,textarea,[role=button],[role=link]'),keyboardReachability:'not-measured-by-clipping',bounds:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},painted:{left:i.left,right:i.right,top:i.top,bottom:i.bottom,width:i.width,height:i.height},clipAncestors:clips};
   });

@@ -1,4 +1,5 @@
 (function () {
+      for (var archifyUpdateNotice; (archifyUpdateNotice = document.querySelector('[data-archify-update-notice],[data-archify-update-notice-style]'));) archifyUpdateNotice.remove();
       document.documentElement.setAttribute('data-motion', 'still');
       var panel = document.querySelector('.diagram-container');
       if (panel) panel.setAttribute('data-detail-level', 'read');

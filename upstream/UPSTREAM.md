@@ -1,19 +1,41 @@
 # Upstream snapshot
-Source: https://github.com/tt-a1i/archify — tag v3.2.0, commit 208acba8d412335185b2056fedf54b3405df43fb (release 3.2.0), local
-checkout C:\projects\archify, copied 2026-10-22 (previously commit c21c31ff, release 3.1.0, copied 2026-10-13).
-Contents are verbatim data: schemas/, examples/, locales/, brand-marks/, references/, assets/template.html, viewer/, LICENSE (MIT),
-generated-brand-marks.json (the array literal from renderers/shared/generated-brand-marks.mjs),
-recipes/scenarios.json (`JSON.stringify(SCENARIO_RECIPES, null, 2)` from recipes/scenarios.mjs, minted by
-tools/capture-cli-fixtures.mjs),
-viewer-gate/settle.js and viewer-gate/metrics.js (the values of the two template literals that bin/visual-check.mjs passes to
-`evaluate`: at v3.2.0 settle = line 1677 col 42 through line 1707 col 8, metrics = line 1709 col 58 through line 1873 col 8
-(at c21c31ff: 1603-1633 and 1635-1799), 1-based and inclusive, from `(function () {` to `})()`; no escapes or substitutions
-inside, no trailing newline; unchanged from c21c31ff to v3.2.0).
-PORT-009 (explainer, copied 2026-10-24 from v3.2.0): schemas/explainer.schema.json, examples/delivery.explainer.json,
-references/explainer-authoring.md, explainer/reader.js and explainer/reader.css (archify/explainer/), and
-explainer-gate/measure-native-previews.js and explainer-gate/measure-public-html.js (the two page functions of
-explainer/browser-check.mjs that `expression(fn)` passes to `evaluate`: measureNativePreviews = lines 13-25,
-measurePublicHtml = lines 30-65, 1-based and inclusive, from `function`/`async function` to the closing `}`; no trailing
-newline).
-Never edit by hand. To update: re-copy per the phase-1 plan Task 1 Step 2 (and the PORT-007 plan Task 1), re-run the parity
-suite, port deltas.
+Source: https://github.com/tt-a1i/archify — tag v3.3.5, commit 9045d28304f325409b5170198633bb653fc203b9 (release 3.3.5), local
+checkout C:\projects\archify, copied 2026-12-14 (previously tag v3.2.0, commit 208acba8, copied 2026-10-22; before that commit
+c21c31ff, release 3.1.0, copied 2026-10-13).
+
+Contents are verbatim data, from the skill package root `archify/` unless a path says otherwise:
+- schemas/, examples/ (`*.json`), locales/, brand-marks/, references/, assets/template.html;
+- viewer/ (the checkout's root `viewer/`);
+- LICENSE (Apache-2.0 since v3.3.x), NOTICE, LICENSE-MIT, THIRD_PARTY_NOTICES.md (the four files of the software-notices
+  block, `renderers/shared/software-notices.mjs`);
+- explainer/reader.js and explainer/reader.css (`archify/explainer/`).
+
+The rendered goldens `examples/*.html` are no longer in the skill package. They are the checkout's root `examples/` files
+named by the 20 TARGETS of `archify/scripts/render-examples.mjs`: the 15 of v3.2.0 plus drilldown-overview.html,
+drilldown-platform.html, drilldown-integrations.html, drilldown-api-dataflow.html and drilldown-api-sequence.html.
+
+Derived files (never copied, never edited by hand):
+- generated-brand-marks.json: the array literal from renderers/shared/generated-brand-marks.mjs (107 marks; unchanged
+  from v3.2.0);
+- recipes/scenarios.json: `JSON.stringify(SCENARIO_RECIPES, null, 2)` from recipes/scenarios.mjs, minted by
+  tools/capture-cli-fixtures.mjs;
+- viewer-gate/settle.js, viewer-gate/metrics.js, explainer-gate/measure-native-previews.js,
+  explainer-gate/showcase-reading-contract.js and explainer-gate/measure-public-html.js: written by
+  `node tools/capture-gate-scripts.mjs`. The two viewer-gate files are the template literals that
+  bin/visual-check-browser.mjs passes to `evaluate`, evaluated with upstream's own REMOVE_UPDATE_NOTICE_SCRIPT,
+  visibleInDiagram and inspectNativePrimaryLabels. The three explainer-gate files are the source text of the page
+  functions of explainer/browser-check.mjs (what `fn.toString()` gives). No trailing newline. Up to v3.2.0 these were cut
+  by line range; that no longer works because the literals interpolate.
+
+Not copied (out of the port's scope, each with its card):
+- modules/code-analysis/** (PORT-017);
+- story/**, schemas/story-choreography.schema.json, references/story-authoring.md (PORT-018);
+- pr/**, schemas/pr-pack.schema.json, references/pr-review.md, examples/checkout-ledger.pr-pack.json (PORT-019).
+
+Changes against the v3.2.0 copy: examples/locales/ru.json moved to locales/ru.json; locales/th.json is new;
+viewer/viewer.css was replaced by viewer/css/ and viewer/fonts.css; eight example inputs are new (checkout-ledger
+architecture, erd and sequence; five drilldown inputs).
+
+Never edit by hand. To update: check out the new tag in C:\projects\archify, re-copy the lists above, run
+`node tools/capture-gate-scripts.mjs`, re-run the capture scripts and the parity suite, port the deltas (the PORT-014 plan,
+`docs/superpowers/plans/2026-12-14-port014-upstream-335.md`, Task 1).
