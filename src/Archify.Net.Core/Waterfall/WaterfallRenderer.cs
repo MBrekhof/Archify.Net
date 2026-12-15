@@ -24,6 +24,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
         public const double Indent = 18;
         public const double NameFont = 12.5;
         public const double DurationFont = 11;
+        public const double LegendFont = 11;
         public const double ColumnGap = 28;
         public const double MinTickPx = 80;
     }
@@ -31,6 +32,9 @@ public sealed class WaterfallRenderer : IDiagramRenderer
     const double ADVANCE = NodeTextFit.WidthFactor;
     const double NAME_DOT = 14;
     const double LABEL_GAP = 7;
+    const double READER_MIN_TEXT = 7.5;
+    // ponytail: changeReview.active ? 20 : 0 (render-waterfall.mjs:232); change marks arrive with PORT-026.
+    const double DiffGutter = 0;
     static readonly double[] NICE = [1, 2, 2.5, 5];
     static readonly string[] SERVICE_TONES = ["frontend", "backend", "database", "cloud", "messagebus"];
     static readonly string[] SOLID_TONES = ["frontend", "backend", "database", "cloud", "messagebus", "security", "external"];
@@ -75,6 +79,12 @@ public sealed class WaterfallRenderer : IDiagramRenderer
 
     sealed record Tick(double T, double X);
 
+    // measureCanvas's result (:278-287).
+    sealed record Canvas(double AxisWidth, double Width, double Height, bool CanvasFinite, bool LegendFits);
+
+    // measureHeader's result (:520-535).
+    sealed record Header(string Evidence, double EvidenceW, string Tone, string WallText, string Range, double WallX, double MinimumHeaderRight, double HeaderRight);
+
     // `{ text, x, left, right }` (v3.2.0 :240-245) plus the `visible` flag set at :262-267.
     sealed class AxisLabel
     {
@@ -90,6 +100,8 @@ public sealed class WaterfallRenderer : IDiagramRenderer
         readonly JsonObject meta;
         readonly string? locale;
         readonly string unit, unitLabel;
+        // `process.env.ARCHIFY_QUALITY_PROFILE || wf.meta?.quality_profile` (:774): RenderOptions.Quality replaces the environment variable.
+        readonly string? qualityProfile;
         readonly double axisWidth;
         readonly List<string> problems = [];
         readonly List<Diagnostic> details = [];
@@ -102,7 +114,10 @@ public sealed class WaterfallRenderer : IDiagramRenderer
         readonly double timeResolution;
         readonly List<AxisLabel> axisLabels;
         readonly List<LegendEntry> legendEntries;
-        readonly double contentBottom, width, height;
+        readonly double contentBottom, minimumCanvasOverhead, width, height;
+        readonly Header header;
+        readonly string operationCaption;
+        readonly double operationCaptionOffset = 10;
 
         static string N(double v) => Js.Num(v);
 
@@ -115,12 +130,12 @@ public sealed class WaterfallRenderer : IDiagramRenderer
             unit = meta.Str("unit") is { Length: > 0 } u ? u : "ms";
             // The schema spells microseconds `us` for ASCII input; the canvas uses µs.
             unitLabel = unit == "us" ? "µs" : unit;
-            axisWidth = wf.Obj("layout").Num("width") ?? 760;
+            qualityProfile = ctx.Options.Quality?.Name() ?? meta.Str("quality_profile");
 
             var raw = Geometry.AsArray(wf["spans"]).Select(node => (JsonObject)node!).ToList();
             ValidateTiming(raw);
 
-            // ---- Timing model (:107-129) ----
+            // ---- Timing model (:164-186) ----
             // ponytail: Math.min/max seeds; the schema's minItems makes the empty-list ±Infinity case unreachable.
             t0 = double.PositiveInfinity;
             foreach (var span in raw) t0 = Math.Min(t0, span.Num("start")!.Value);
@@ -158,17 +173,56 @@ public sealed class WaterfallRenderer : IDiagramRenderer
             }
             Visit(spans.Where(span => span.Parent is null).ToList(), 0);
 
-            // ---- Tones (:146-157) ----
+            // ---- Tones (:203-214) ----
             var serviceSet = new JsSet<string>();
             foreach (var row in rows) if (row.Service is { Length: > 0 } service) serviceSet.Add(service);
             services = [.. serviceSet];
             foreach (var row in rows) serviceOf.Set(row.Id, row.Service ?? (row.Parent is not null ? serviceOf.Get(row.Parent) : null));
 
-            // ---- Geometry (:159-208) ----
+            // ---- Geometry (:216-244) ----
+            // ponytail: guideEdges / changeReviewFor (:219-231) arrive with PORT-026; the inactive review is DiffGutter = 0.
             labelW = Math.Ceiling(Js.MaxOf(rows.Select(NameWidth).Prepend(140)));
+            foreach (var row in rows)
+            {
+                var duration = FormatDuration(row.Duration);
+                row.Label = row.Open
+                    ? ctx.Locale.Translate(locale, "waterfall.incomplete", new Dictionary<string, string> { ["duration"] = duration })   // lookup only
+                    : duration;
+                row.LabelWidth = Utils.TextUnits(row.Label) * Layout.DurationFont * ADVANCE + 4;
+            }
             axisX0 = Layout.Margin + labelW + Layout.ColumnGap;
+
+            // ---- Legend (:246-262) ----
+            var presentStatuses = new JsSet<string>();
+            foreach (var row in rows) presentStatuses.Add(row.Status);
+            // Past five services the palette repeats. Services that share a colour share one entry.
+            var byTone = new JsMap<string, List<string>>();
+            foreach (var service in services)
+            {
+                var tone = ServiceTone(service);
+                byTone.Set(tone, [.. byTone.Get(tone) ?? [], service]);
+            }
+            var serviceLegendEntries = byTone.Values
+                .Select(owners => new LegendEntry($"service:{owners[0]}", string.Join(" · ", owners), Interactive: false)).ToList();
+            var legendConfig = meta.Obj("legend");
+            legendEntries =
+            [
+                .. legendConfig.Str("mode") != "hidden" && services.Count > 1 ? serviceLegendEntries : [],
+                .. Legend.ResolveLegend(legendConfig,
+                    LEGEND_STATUSES.Select(kind => new LegendEntry(kind, ctx.Locale.Translate(locale, $"legend.waterfall.{kind}"), Interactive: false)).ToList(),
+                    presentStatuses),
+                // ponytail: changeLegendEntries(changeReview, ...) (:261) arrives with PORT-026; no entries without change marks.
+            ];
+
+            rowsTop = Layout.Top + Layout.AxisH;
+            contentBottom = rowsTop + rows.Count * Layout.RowH + 8;
+            minimumCanvasOverhead = axisX0 + 24 + Layout.Margin;
+
+            var placement = ChooseWaterfallPlacement();
+            axisWidth = placement.AxisWidth;
+            (width, height) = (placement.Width, placement.Height);
             axisX1 = axisX0 + axisWidth;
-            scale = wall > 0 ? axisWidth / wall : 0;
+            scale = ScaleFor(axisWidth);
             if (!double.IsFinite(scale))
             {
                 Fail("waterfall/invalid-timing", "The recorded range cannot form a finite axis scale.",
@@ -176,7 +230,6 @@ public sealed class WaterfallRenderer : IDiagramRenderer
                     ["Rescale the recorded timing and unit to a representable range."]);
                 throw ctx.Diagnostics.ThrowDiagnosticProblems("Waterfall validation failed", problems, details: details);
             }
-            rowsTop = Layout.Top + Layout.AxisH;
 
             var tickStep = TickStep();
             var firstTick = Math.Ceiling(t0 / tickStep) * tickStep;
@@ -190,8 +243,11 @@ public sealed class WaterfallRenderer : IDiagramRenderer
             }
 
             // Absolute times need enough precision for the axis and the shortest recorded span, rather than the duration
-            // formatter's fixed significant-digit floor (v3.2.0 :197). With no positive duration this is tickStep.
+            // formatter's fixed significant-digit floor (:353). With no positive duration this is tickStep.
             timeResolution = Js.MinOf(spans.Where(row => row.Duration > 0).Select(row => row.Duration), tickStep);
+
+            header = MeasureHeader();
+            if (qualityProfile == "showcase" && Math.Ceiling(header.MinimumHeaderRight) > width) throw HeaderOverflow();
 
             var parentIds = new JsSet<string>();
             foreach (var row in rows) if (row.Parent is not null) parentIds.Add(row.Parent);
@@ -202,39 +258,13 @@ public sealed class WaterfallRenderer : IDiagramRenderer
                 row.X0 = XOf(row.Start);
                 row.X1 = XOf(row.End);
                 row.Width = Math.Max(2, row.X1 - row.X0);
-                row.Label = row.Open
-                    ? ctx.Locale.Translate(locale, "waterfall.incomplete", new Dictionary<string, string> { ["duration"] = FormatDuration(row.Duration) })   // lookup only
-                    : FormatDuration(row.Duration);
-                row.LabelWidth = Utils.TextUnits(row.Label) * Layout.DurationFont * ADVANCE + 4;
                 // Every duration reads at the same place, just after its bar.
                 row.Placement = "after";
                 row.Tone = ToneOf(row);
                 row.ParentBar = parentIds.Has(row.Id);
             }
 
-            // ---- Legend & canvas (:210-231) ----
-            var presentStatuses = new JsSet<string>();
-            foreach (var row in rows) presentStatuses.Add(row.Status);
-            // Past five services the palette repeats. Services that share a colour share one entry.
-            var byTone = new JsMap<string, List<string>>();
-            foreach (var service in services)
-            {
-                var tone = ServiceTone(service);
-                byTone.Set(tone, [.. byTone.Get(tone) ?? [], service]);
-            }
-            var serviceLegendEntries = byTone.Values
-                .Select(owners => new LegendEntry($"service:{owners[0]}", string.Join(" · ", owners), Interactive: false)).ToList();
-            legendEntries =
-            [
-                .. services.Count > 1 ? serviceLegendEntries : [],
-                .. Legend.ResolveLegend(null,
-                    LEGEND_STATUSES.Select(kind => new LegendEntry(kind, ctx.Locale.Translate(locale, $"legend.waterfall.{kind}"), Interactive: false)).ToList(),
-                    presentStatuses),
-            ];
-            contentBottom = rowsTop + rows.Count * Layout.RowH + 8;
-            var labelRoom = Math.Ceiling(Js.MaxOf(rows.Select(row => row.X1 + LABEL_GAP + row.LabelWidth)) - axisX1);
-            width = Math.Ceiling(axisX1 + Math.Max(24, labelRoom) + Layout.Margin);
-            // ---- Axis labels (v3.2.0 :240-267) ----
+            // ---- Axis labels (:421-448) ----
             axisLabels = ticks.Select(tick =>
             {
                 var text = $"{TimeNumber(tick.T, timeResolution)} {unitLabel}";
@@ -268,10 +298,212 @@ public sealed class WaterfallRenderer : IDiagramRenderer
                 label.Visible = true;
                 previousLabelRight = label.Right;
             }
-            var footprint = Legend.LegendFootprint(legendEntries, width - Layout.Margin * 2, 11);
-            height = Math.Ceiling(contentBottom + Layout.Margin + (legendEntries.Count > 0 ? 34 + footprint.ExtraHeight : 0));
+
+            // ---- Operation caption (:492-518) ----
+            operationCaption = ctx.Locale.Translate(locale, "waterfall.operation");
+            var firstVisible = axisLabels.FirstOrDefault(label => label.Visible);
+            if (qualityProfile == "showcase" && firstVisible is not null)
+            {
+                var operationRight = Layout.Margin + RenderedWaterfallSvgWidth(operationCaption, 10, 0.06);
+                var conservativeOperationRight = Layout.Margin + ConservativeWaterfallCaptionWidth(operationCaption, 10, 0.06);
+                var firstTickLeft = firstVisible.X - RenderedWaterfallSvgWidth(firstVisible.Text, 10.5) / 2;
+                var captionCrowdsTick = Math.Ceiling(operationRight) > Math.Floor(firstTickLeft - 4);
+                // ponytail: `&& !changeReview.active` (:500) arrives with PORT-026; the review is inactive without change marks.
+                if (captionCrowdsTick && wf.Obj("layout").Num("width") is null
+                    && Math.Ceiling(conservativeOperationRight) <= width - Layout.Margin)
+                {
+                    // Use the spare row above the tick labels without changing the time axis.
+                    operationCaptionOffset = 28;
+                }
+                else if (captionCrowdsTick)
+                {
+                    const string key = "waterfall.operation";
+                    var translations = meta.Obj("translations");
+                    var (unknownKeys, placeholderMismatches) = LocaleCatalog.ValidateTranslations(translations);
+                    var customCaption = !string.IsNullOrEmpty(locale) && translations.Str(key) is { Length: > 0 }
+                        && !unknownKeys.Contains(key) && !placeholderMismatches.Any(mismatch => mismatch.Key == key);
+                    Fail("waterfall/operation-caption-overlap", "The waterfall operation heading crowds the first visible axis tick.",
+                        new JsonObject { ["path"] = customCaption ? $"/meta/translations/{key}" : "/meta" },
+                        new JsonObject { ["operationRightPx"] = Math.Ceiling(operationRight), ["firstTickLeftPx"] = Math.Floor(firstTickLeft), ["axisStartX"] = axisX0 },
+                        customCaption ? ["Shorten /meta/translations/waterfall.operation while preserving its meaning so it clears the first axis tick."]
+                            : ["Widen the span name column or shorten the operation heading so it clears the first axis tick."]);
+                    throw ctx.Diagnostics.ThrowDiagnosticProblems("Waterfall validation failed", problems,
+                        subject: new JsonObject { ["diagramType"] = "waterfall" }, details: details);
+                }
+            }
         }
 
+        // ---- Canvas (:243-318) --------------------------------------------------------------------
+        double ScaleFor(double axisW) => wall > 0 ? axisW / wall : 0;
+        double TimeX(double t, double s) => Js.Round((axisX0 + (t - t0) * s) * 100) / 100;
+
+        double CanvasWidthAt(double axisW)
+        {
+            var s = ScaleFor(axisW);
+            // Widths past the finite scale limit bound the search from above.
+            if (!double.IsFinite(s)) return double.PositiveInfinity;
+            var labelRight = Js.MaxOf(rows.Select(row => TimeX(row.End, s) + LABEL_GAP + row.LabelWidth));
+            var axisEnd = axisX0 + axisW;
+            var labelRoom = Math.Ceiling(labelRight - axisEnd);
+            return Math.Ceiling(axisEnd + Math.Max(24, labelRoom) + Layout.Margin);
+        }
+
+        Canvas MeasureCanvas(double axisW)
+        {
+            var canvasW = CanvasWidthAt(axisW);
+            var legendWidth = canvasW - Layout.Margin * 2;
+            var footprint = Legend.LegendFootprint(legendEntries, legendWidth, Layout.LegendFont);
+            var legendHeight = legendEntries.Count > 0 ? 34 + footprint.ExtraHeight : 0;
+            var canvasH = Math.Ceiling(contentBottom + Layout.Margin + legendHeight);
+            return new(axisW, canvasW, canvasH, double.IsFinite(canvasW) && double.IsFinite(canvasH), footprint.MinWidth <= legendWidth);
+        }
+
+        // ponytail: the `entries` parameter (:289) only differs from legendEntries inside widthRepair, which is PORT-032.
+        Canvas ChooseWaterfallPlacement()
+        {
+            const double defaultWidth = 760;
+            var authoredWidth = wf.Obj("layout").Num("width");
+            var initial = MeasureCanvas(authoredWidth ?? defaultWidth);
+            if (authoredWidth is not null) return initial;
+            if (initial.CanvasFinite && (!initial.LegendFits
+                || DesktopReadability.MeetsDesktopReadabilityFloor(initial.Width, initial.Height, Layout.NameFont, READER_MIN_TEXT))) return initial;
+
+            // As the axis grows, the canvas gets wider and the legend can only get shorter. Try the widest axis under each
+            // Reader's text limit.
+            var maxLegacyCanvasW = Math.Floor(DesktopReadability.DESKTOP_READER_DIAGRAM_WIDTH * Layout.NameFont / DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX);
+            foreach (var limit in new[] { DesktopReadability.MaxWideReaderCanvasWidth(Layout.NameFont), maxLegacyCanvasW })
+            {
+                double low = 420;
+                var high = Math.Min(defaultWidth - 1, limit - minimumCanvasOverhead);
+                double? found = null;
+                while (low <= high)
+                {
+                    var mid = Math.Floor((low + high) / 2);
+                    if (CanvasWidthAt(mid) <= limit)
+                    {
+                        found = mid;
+                        low = mid + 1;
+                    }
+                    else
+                    {
+                        high = mid - 1;
+                    }
+                }
+                if (found is null) continue;
+                var candidate = MeasureCanvas(found.Value);
+                if (candidate.CanvasFinite && candidate.LegendFits
+                    && DesktopReadability.MeetsDesktopReadabilityFloor(candidate.Width, candidate.Height, Layout.NameFont, READER_MIN_TEXT)) return candidate;
+            }
+            return initial;
+        }
+
+        // The Showcase gate of :363-407. ponytail: the verified /layout/width repair (:395-405, referenceProbe) is PORT-032.
+        Exception HeaderOverflow()
+        {
+            var headerRightPx = Math.Ceiling(header.HeaderRight);
+            var requiredWidth = headerRightPx + Layout.Margin;
+            var low = Math.Max(360, Math.Ceiling(axisWidth + requiredWidth - width));
+            var high = Math.Max(low, Math.Ceiling(requiredWidth - minimumCanvasOverhead));
+            // At the upper bound even the minimum post-axis gutter contains the header.
+            while (low < high)
+            {
+                var mid = low + Math.Floor((high - low) / 2);
+                if (CanvasWidthAt(mid) < requiredWidth) low = mid + 1;
+                else high = mid;
+            }
+            var candidateAxisWidth = low;
+            var canWidenReadably = double.IsFinite(candidateAxisWidth) && candidateAxisWidth == Math.Floor(candidateAxisWidth) && Math.Abs(candidateAxisWidth) <= 9007199254740991
+                && CanvasWidthAt(candidateAxisWidth) <= DesktopReadability.MaxWideReaderCanvasWidth(Layout.NameFont);
+            var translations = meta.Obj("translations");
+            var (unknownKeys, placeholderMismatches) = LocaleCatalog.ValidateTranslations(translations);
+            var candidates = new[] { "waterfall.wall", $"waterfall.evidence.{meta.Str("evidence")}" }
+                .Where(candidate => translations.Str(candidate) is { Length: > 0 } && !unknownKeys.Contains(candidate)
+                    && !placeholderMismatches.Any(mismatch => mismatch.Key == candidate)).ToList();
+            Js.Sort(candidates, (a, b) => translations.Str(b)!.Length - translations.Str(a)!.Length);
+            var key = candidates.FirstOrDefault();
+            var path = key is not null ? $"/meta/translations/{key}" : wf.Obj("layout")?.ContainsKey("width") == true ? "/layout/width" : "/meta";
+            var message = $"The waterfall header reaches at least x={N(Math.Ceiling(header.MinimumHeaderRight))} beyond the {N(width)}px canvas.";
+            var diag = new Diagnostic("waterfall/header-overflow", Severity.Error, message,
+                new JsonObject { ["diagramType"] = "waterfall", ["path"] = path },
+                new JsonObject
+                {
+                    ["minimumRenderedRightPx"] = Math.Ceiling(header.MinimumHeaderRight), ["headerRightPx"] = headerRightPx, ["canvasWidthPx"] = width,
+                    ["requiredCanvasWidthPx"] = requiredWidth, ["candidateAxisWidthPx"] = candidateAxisWidth,
+                },
+                key is not null ? [$"Shorten {path} while preserving its meaning."]
+                    : canWidenReadably ? ["Widen /layout/width so the full header fits within the canvas while keeping span text readable."] : [],
+                null);
+            return ctx.Diagnostics.ThrowDiagnosticProblems("Waterfall validation failed", [message],
+                subject: new JsonObject { ["diagramType"] = "waterfall" }, details: [diag]);
+        }
+
+        // ---- Caption widths (:449-490) ------------------------------------------------------------
+        static string Collapse(string? text) => Js.Trim(System.Text.RegularExpressions.Regex.Replace(text ?? "", "[ \t\r\n]+", " "));
+        static bool PrintableAscii(string text) => text.All(c => c is >= ' ' and <= '~');   // /^[\x20-\x7e]*$/u
+        // A lone surrogate is its own `ch` upstream and matches no property class: -1 here.
+        static int CodePoint(string ch) => ch.Length == 1 && char.IsSurrogate(ch[0]) ? -1 : char.ConvertToUtf32(ch, 0);
+        static bool ZeroWidth(int cp) => cp is (>= 0x200B and <= 0x200F) or 0x2060 or (>= 0xFE00 and <= 0xFE0F) or 0xFEFF;
+        static System.Globalization.UnicodeCategory? Category(int cp) => cp < 0 ? null : Rune.GetUnicodeCategory(new Rune(cp));
+
+        // The three emoji shapes that draw as one glyph (:455-457): a ZWJ sequence holding a pictograph, a pictograph with a
+        // skin-tone modifier, a flag.
+        static bool SingleEmojiGlyph(string segment, List<string> chars)
+        {
+            var cps = chars.Select(CodePoint).ToList();
+            return (segment.Contains('‍') && cps.Any(Js.IsPictographic))
+                || (cps.Count >= 2 && Js.IsPictographic(cps[0]) && Js.IsEmojiModifier(cps[1]))
+                || (cps.Count == 2 && Js.IsRegionalIndicator(cps[0]) && Js.IsRegionalIndicator(cps[1]));
+        }
+
+        static double RenderedWaterfallSvgWidth(string? text, double fontSize, double letterSpacingEm = 0)
+        {
+            var collapsed = Collapse(text);
+            if (PrintableAscii(collapsed)) return collapsed.Length * (0.6 + letterSpacingEm) * fontSize;
+            double em = 0;
+            foreach (var segment in Js.Graphemes(collapsed))
+            {
+                var chars = Js.CodePoints(segment);
+                if (SingleEmojiGlyph(segment, chars))
+                {
+                    em += 1 + letterSpacingEm;
+                    continue;
+                }
+                foreach (var ch in chars)
+                {
+                    var cp = CodePoint(ch);
+                    if (ZeroWidth(cp) || (cp >= 0 && Js.IsMark(cp))) continue;
+                    em += (Utils.TextUnits(ch) == 2 ? 1 : 0.6) + letterSpacingEm;
+                }
+            }
+            return em * fontSize;
+        }
+
+        static double ConservativeWaterfallCaptionWidth(string? text, double fontSize, double letterSpacingEm = 0)
+        {
+            var collapsed = Collapse(text);
+            if (PrintableAscii(collapsed)) return collapsed.Length * (0.6 + letterSpacingEm) * fontSize;
+            double em = 0;
+            foreach (var segment in Js.Graphemes(collapsed))
+            {
+                var chars = Js.CodePoints(segment);
+                if (SingleEmojiGlyph(segment, chars))
+                {
+                    em += 1.05 + letterSpacingEm;
+                    continue;
+                }
+                foreach (var ch in chars)
+                {
+                    var cp = CodePoint(ch);
+                    var category = Category(cp);
+                    if (ZeroWidth(cp) || category is System.Globalization.UnicodeCategory.NonSpacingMark or System.Globalization.UnicodeCategory.EnclosingMark) continue;
+                    if (category is System.Globalization.UnicodeCategory.SpacingCombiningMark) em += 0.55 + letterSpacingEm;
+                    else if (Utils.TextUnits(ch) == 2) em += 1.04 + letterSpacingEm;
+                    else if (cp is >= 0x20 and <= 0x7e) em += 0.6 + letterSpacingEm;
+                    else em += 0.65 + letterSpacingEm;
+                }
+            }
+            return em * fontSize;
+        }
 
         static double ByStart(Row a, Row b) => a.Start - b.Start is var d && d != 0 && !double.IsNaN(d) ? d : a.Index - b.Index;
 
@@ -293,13 +525,17 @@ public sealed class WaterfallRenderer : IDiagramRenderer
 
         void ValidateTiming(List<JsonObject> raw)
         {
+            var spanIndex = new Dictionary<JsonObject, int>(ReferenceEqualityComparer.Instance);   // lookup only
+            for (var index = 0; index < raw.Count; index++) spanIndex[raw[index]] = index;
             var byId = new JsMap<string, JsonObject>();
+            var duplicateIds = new HashSet<string>(StringComparer.Ordinal);   // lookup only
             for (var index = 0; index < raw.Count; index++)
             {
                 var span = raw[index];
                 var id = span.Str("id")!;
                 if (byId.Has(id))
                 {
+                    duplicateIds.Add(id);
                     Fail("waterfall/duplicate-id", $"Span id \"{id}\" is declared twice.", new JsonObject { ["path"] = $"/spans/{Js.Num(index)}/id" },
                         new JsonObject { ["id"] = id }, ["Give every span a unique id."]);
                 }
@@ -309,12 +545,21 @@ public sealed class WaterfallRenderer : IDiagramRenderer
                 var duration = span.Num("duration");
                 var hasEnd = end is { } e && double.IsFinite(e);
                 var hasDuration = duration is { } d && double.IsFinite(d);
-                void Timing(string message, string[] fixes) => Fail("waterfall/invalid-timing", $"Span \"{id}\" {message}",
-                    new JsonObject { ["path"] = $"/spans/{Js.Num(index)}", ["nodeId"] = id },
+                void Timing(string message, string[] fixes, string suffix = "") => Fail("waterfall/invalid-timing", $"Span \"{id}\" {message}",
+                    new JsonObject { ["path"] = $"/spans/{Js.Num(index)}{suffix}", ["nodeId"] = id },
                     new JsonObject { ["start"] = start, ["end"] = end, ["duration"] = duration, ["status"] = span.Str("status") ?? "ok" }, fixes);
-                if (hasDuration && !double.IsFinite(start + duration!.Value))
+                if (hasDuration)
                 {
-                    Timing("has a derived end outside the finite numeric range.", ["Rescale the recorded timing and unit to a representable range."]);
+                    var derivedEnd = start + duration!.Value;
+                    if (!double.IsFinite(derivedEnd))
+                    {
+                        Timing("has a derived end outside the finite numeric range.", ["Rescale the recorded timing and unit to a representable range."]);
+                    }
+                    else if (duration.Value > 0 && derivedEnd == start)
+                    {
+                        Timing("has a positive duration that rounds to zero at its recorded start.",
+                            ["Express span start timestamps relative to a common trace origin so the positive duration remains representable."], "/duration");
+                    }
                 }
                 if (hasEnd && end < start) Timing($"ends ({Js.Num(end!.Value)}) before it starts ({Js.Num(start)}).", ["Correct start or end from the recorded timing."]);
                 if (hasEnd && hasDuration && Math.Abs(end!.Value - start - duration!.Value) > 1e-9)
@@ -327,43 +572,54 @@ public sealed class WaterfallRenderer : IDiagramRenderer
                         ["Add the recorded end or duration.", "Set status to \"incomplete\" if the trace has no end for it."]);
                 }
             }
+            // parentCandidates(byId, duplicateIds, referenceSceneSize(wf)) (:104): byId holds the last declaration of each id.
+            var parentById = new JsMap<string, string?>();
+            foreach (var (declaredId, declared) in byId.Entries) parentById.Set(declaredId, declared.Str("parent"));
+            var findParentCandidates = ReferenceCandidates.ForParents(parentById, duplicateIds, ReferenceCandidates.ReferenceSceneSize(wf));
             for (var index = 0; index < raw.Count; index++)
             {
                 var span = raw[index];
                 if (span.Str("parent") is { } parent && !byId.Has(parent))
                 {
+                    var candidates = findParentCandidates(span.Str("id"), parent);
                     Fail("waterfall/missing-parent", $"Span \"{span.Str("id")}\" names parent \"{parent}\", which is not declared.",
-                        new JsonObject { ["path"] = $"/spans/{Js.Num(index)}/parent", ["nodeId"] = span.Str("id") }, new JsonObject { ["parent"] = parent },
-                        ["Declare the parent span.", "Remove parent to make this a root span."]);
+                        new JsonObject { ["path"] = $"/spans/{Js.Num(index)}/parent", ["nodeId"] = span.Str("id") },
+                        new JsonObject { ["parent"] = parent, ["candidates"] = new JsonArray([.. candidates.Select(candidate => (JsonNode?)candidate)]) },
+                        ["Check the trace and name its declared parent span."]);
                 }
             }
-            var reported = new JsSet<string>();
-            for (var index = 0; index < raw.Count; index++)
+            var reported = new HashSet<JsonObject>(ReferenceEqualityComparer.Instance);   // lookup only
+            var settled = new HashSet<JsonObject>(ReferenceEqualityComparer.Instance);    // lookup only
+            foreach (var span in raw)
             {
-                var span = raw[index];
-                var chain = new List<string>();
+                var chain = new List<JsonObject>();
+                var chainIndex = new Dictionary<JsonObject, int>(ReferenceEqualityComparer.Instance);   // lookup only
                 JsonObject? current = span;
-                while (current is not null && current.Str("parent") is { } parentId && !chain.Contains(current.Str("id")!))
+                while (current is not null && current.Str("parent") is { } parentId && !settled.Contains(current) && !chainIndex.ContainsKey(current)
+                    && !duplicateIds.Contains(current.Str("id")!) && !duplicateIds.Contains(parentId))
                 {
-                    chain.Add(current.Str("id")!);
+                    chainIndex[current] = chain.Count;
+                    chain.Add(current);
                     current = byId.Get(parentId);
                 }
-                if (current is not null && chain.Contains(current.Str("id")!))
-                {
-                    var cycle = chain.Skip(chain.IndexOf(current.Str("id")!)).ToList();
-                    var sorted = cycle.ToList();
-                    Js.SortDefault(sorted);
-                    var key = string.Join("|", sorted);
-                    if (reported.Has(key)) continue;
-                    reported.Add(key);
-                    Fail("waterfall/cycle", $"Parent links form a cycle: {string.Join(" -> ", cycle.Append(cycle[0]).Select(id => $"\"{id}\""))}.",
-                        new JsonObject { ["path"] = $"/spans/{Js.Num(index)}/parent", ["nodeId"] = span.Str("id") },
-                        new JsonObject { ["cycle"] = new JsonArray([.. cycle.Select(id => (JsonNode?)id)]) },
-                        ["Point one span in the cycle at a parent outside it."]);
-                }
+                foreach (var entry in chain) settled.Add(entry);
+                if (current is null || !chainIndex.TryGetValue(current, out var cycleStart)) continue;
+                var declarations = chain.Skip(cycleStart).ToList();
+                if (!reported.Add(declarations[0])) continue;
+                var cycle = declarations.Select(entry => entry.Str("id")!).ToList();
+                var parentPaths = declarations.Select(entry => $"/spans/{Js.Num(spanIndex[entry])}/parent").ToList();
+                Fail("waterfall/cycle", $"Parent links form a cycle: {string.Join(" -> ", cycle.Append(cycle[0]).Select(member => $"\"{member}\""))}.",
+                    new JsonObject { ["path"] = parentPaths[0], ["nodeId"] = cycle[0] },
+                    new JsonObject
+                    {
+                        ["cycle"] = new JsonArray([.. cycle.Select(member => (JsonNode?)member)]),
+                        ["parentPaths"] = new JsonArray([.. parentPaths.Select(path => (JsonNode?)path)]),
+                    },
+                    ["Point one span in the cycle at a parent outside it."]);
             }
             if (problems.Count > 0)
             {
+                // ponytail: addReferenceBundles / addVerifiedSceneRepair (:140-160, verifiedParentId) arrive with PORT-032.
                 throw ctx.Diagnostics.ThrowDiagnosticProblems("Waterfall validation failed", problems, "waterfall/input",
                     new JsonObject { ["diagramType"] = "waterfall" }, details);
             }
@@ -387,9 +643,9 @@ public sealed class WaterfallRenderer : IDiagramRenderer
 
         // ---- Geometry (:159-193) ----------------------------------------------------------------
         // Name column: tree indent, then a service dot, then the name.
-        static double NameWidth(Row row) => row.Depth * Layout.Indent + NAME_DOT + Utils.TextUnits(row.Name) * Layout.NameFont * ADVANCE * 1.04;
+        static double NameWidth(Row row) => DiffGutter + row.Depth * Layout.Indent + NAME_DOT + Utils.TextUnits(row.Name) * Layout.NameFont * ADVANCE * 1.04;
 
-        double XOf(double t) => Js.Round((axisX0 + (t - t0) * scale) * 100) / 100;
+        double XOf(double t) => TimeX(t, scale);
 
         double TickStep()
         {
@@ -404,7 +660,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
         }
 
         // Tree guides in the name column state the parent/child structure; the bars themselves only ever state time.
-        static double DotX(Row row) => Layout.Margin + row.Depth * Layout.Indent + 4;
+        static double DotX(Row row) => Layout.Margin + DiffGutter + row.Depth * Layout.Indent + 4;
 
         public JsonObject BuildLayoutReport() => new()
         {
@@ -424,7 +680,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
         };
 
         // ---- Rendering (:233-346) ------------------------------------------------------------------
-        string RenderHeader()
+        Header MeasureHeader()
         {
             var evidenceKey = meta.Str("evidence");
             var evidence = ctx.Locale.Translate(locale, $"waterfall.evidence.{evidenceKey}");
@@ -433,6 +689,19 @@ public sealed class WaterfallRenderer : IDiagramRenderer
             var wallText = ctx.Locale.Translate(locale, "waterfall.wall", new Dictionary<string, string> { ["duration"] = FormatDuration(wall) });   // lookup only
             var range = $"{TimeNumber(t0, timeResolution)} → {TimeNumber(t1, timeResolution)} {unitLabel}";
             var wallX = Layout.Margin + evidenceW + 14;
+            var minimumHeaderRight = wallX
+                + TextFit.MinimumRenderedTextWidth(wallText, 13, tabularDigits: true)
+                + 10 + TextFit.MinimumRenderedTextWidth(range, 13, tabularDigits: true);
+            var headerRight = Math.Max(
+                minimumHeaderRight,
+                wallX + TextFit.ConservativeHeaderTextWidth(wallText, 13, bold: true) + 10 + TextFit.ConservativeHeaderTextWidth(range, 13));
+            return new(evidence, evidenceW, tone, wallText, range, wallX, minimumHeaderRight, headerRight);
+        }
+
+        string RenderHeader()
+        {
+            var evidenceKey = meta.Str("evidence");
+            var (evidence, evidenceW, tone, wallText, range, wallX, _, _) = header;
             return $"        <g data-waterfall-evidence=\"{Utils.Esc(evidenceKey)}\">\n"
                 + $"          <rect x=\"{N(Layout.Margin)}\" y=\"14\" width=\"{N(evidenceW)}\" height=\"22\" rx=\"11\" class=\"c-{tone}\" stroke-width=\"1\"/>\n"
                 + $"          <circle cx=\"{N(Layout.Margin + 11)}\" cy=\"25\" r=\"3\" class=\"t-{tone}\"/>\n"
@@ -446,7 +715,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
             var lineY = rowsTop - 6;
             var lines = new List<string>
             {
-                $"        <text x=\"{N(Layout.Margin)}\" y=\"{N(lineY - 10)}\" class=\"t-muted wf-caps\" font-size=\"10\" font-weight=\"700\">{Utils.Esc(ctx.Locale.Translate(locale, "waterfall.operation"))}</text>",
+                $"        <text x=\"{N(Layout.Margin)}\" y=\"{N(lineY - operationCaptionOffset)}\" class=\"t-muted wf-caps\" font-size=\"10\" font-weight=\"700\">{Utils.Esc(operationCaption)}</text>",
                 $"        <line x1=\"{N(axisX0)}\" y1=\"{N(lineY)}\" x2=\"{N(axisX1)}\" y2=\"{N(lineY)}\" class=\"wf-axis\" stroke-width=\"1\"/>",
             };
             lines.AddRange(ticks.Select((tick, index) =>
@@ -538,6 +807,8 @@ public sealed class WaterfallRenderer : IDiagramRenderer
             sb.Append(string.Join("\n", SOLID_TONES.Select(tone =>
                 $"          svg[data-waterfall-ui] .wf-solid.c-{tone} {{ fill: var(--{tone}-stroke); }}\n"
                 + $"          svg[data-waterfall-ui] .wf-open-edge.t-{tone} {{ stroke: var(--{tone}-stroke); }}"))).Append('\n');
+            // ponytail: the change CSS block (:714-723) arrives with PORT-026; the emphasis line is always on.
+            sb.Append("          svg[data-waterfall-ui] [data-node-id][data-emphasis] > :is(.wf-solid, .wf-span, .wf-open) { stroke-width: 2.4; }\n");
             sb.Append("        </style>\n");
             sb.Append('\n');
             sb.Append("        <!-- Background Grid -->\n");
@@ -556,8 +827,8 @@ public sealed class WaterfallRenderer : IDiagramRenderer
             sb.Append('\n');
             sb.Append("        <!-- Legend -->\n");
             sb.Append(legendEntries.Count > 0
-                ? Legend.RenderLegend(ctx, legendEntries, new LegendLayout(Layout.Margin, height - 16, width - Layout.Margin * 2, FontSize: 11,
-                    MinTitleY: contentBottom + 8, DiagramType: "waterfall"), LegendSwatch, locale)
+                ? Legend.RenderLegend(ctx, legendEntries, new LegendLayout(Layout.Margin, height - 16, width - Layout.Margin * 2, FontSize: Layout.LegendFont,
+                    MinTitleY: contentBottom + 8, DiagramType: "waterfall"), LegendSwatch, locale)   // ponytail: widthRepair (:610-688) arrives with PORT-032
                 : "").Append('\n');
             sb.Append("      </svg>");
             return sb.ToString();
