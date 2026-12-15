@@ -368,10 +368,11 @@ public class SharedLayerTests
             PinnedLabelScene<string> Scene(JsonNode? scene)
             {
                 var map = new JsMap<string, CrossingPath>();
-                foreach (var pathName in scene!["names"]!.AsArray()) map.Set((string)pathName!, paths[(string)pathName!]);
+                foreach (var pathName in scene!["names"]!.AsArray()) map.Set(string.Intern((string)pathName!), paths[(string)pathName!]);
                 return new(RectOf(scene["rect"]), (double)scene["distance"]!, map);
             }
-            var owner = (string)row!["owner"]!;
+            // The port compares routes by reference (`route === owner` on route objects); interned names are one object per name.
+            var owner = string.Intern((string)row!["owner"]!);
             Assert.True((bool)row["competitor"]! == RouteCrossings.HasNewPinnedLabelCompetitor(owner, Scene(row["before"]), Scene(row["after"])), row.ToJsonString());
             double[][] strokes = [[0.5, 20], [12, 40], [0.5, 3]];
             Assert.Equal(row["fits"]!.AsArray().Select(f => (bool)f!), strokes.Select(s => RouteCrossings.PinnedLabelFitsNewRoute(owner, Scene(row["after"]), s[0], s[1])));
@@ -590,8 +591,18 @@ public class SharedLayerTests
             "narrow" => rect => rect.Width <= 70,
             "all" => _ => true,
             "none" => _ => false,
+            "frameBand" => rect => rect.X < 160 && rect.X + rect.Width > 140,
+            "shaft" => rect => rect.RelationIndex % 3 == 0 && rect.Y < 200,
+            "leftThird" => rect => rect.X < 200,
             var other => throw new InvalidOperationException(other),
         };
+        // alFrame's four borders, as the capture's clearanceBorders: 'frame' builds them.
+        var (fx0, fy0, fw, fh) = (150.0, 100.0, 300.0, 200.0);
+        Segment[] frameBorders =
+        [
+            new(new(fx0, fy0), new(fx0 + fw, fy0)), new(new(fx0 + fw, fy0), new(fx0 + fw, fy0 + fh)),
+            new(new(fx0 + fw, fy0 + fh), new(fx0, fy0 + fh)), new(new(fx0, fy0 + fh), new(fx0, fy0)),
+        ];
         var variants = fx["variants"]!.AsArray();
         var rowIndex = 0;
         foreach (var row in fx["rows"]!.AsArray())
@@ -609,10 +620,26 @@ public class SharedLayerTests
             for (var v = 0; v < variants.Count; v++)
             {
                 var o = variants[v]!;
+                // alData: an arrowheadTriangle of stroke s at every route's end, an s-by-s zone centred on both ends, the frame.
+                var arrowheads = (double?)o["arrowheads"] is { } stroke
+                    ? routes.Select(r => new LabelArrowhead(r.RelationIndex, Arrowhead.ArrowheadTriangle(r.Points[^1], r.Points[^2], stroke, Arrowhead.StandardArrowhead))).ToList()
+                    : null;
+                JsMap<int, IReadOnlyList<Rect>>? protectedEndpoints = null;
+                if ((double?)o["protectedEndpoints"] is { } size)
+                {
+                    protectedEndpoints = new();
+                    foreach (var r in routes)
+                        protectedEndpoints.Set(r.RelationIndex, [.. new[] { r.Points[0], r.Points[^1] }.Select(p => new Rect(p.X - size / 2, p.Y - size / 2, size, size))]);
+                }
                 log = 0;
                 var placed = AutomaticLabels.PlaceAutomaticLabels(labels, routes, components, titles, viewBox, (double?)o["placementBottom"],
                     (bool?)o["fallbackRing"] ?? true, (bool?)o["keepFallbackNearRoute"] ?? false, (bool?)o["gridSweep"] ?? false,
-                    (double?)o["maxOwnRouteDistance"] ?? double.PositiveInfinity, Logged("canMove", o["canMove"]), Logged("allowsPlacement", o["allowsPlacement"]), Logged("requiresPlacement", o["requiresPlacement"]));
+                    (double?)o["maxOwnRouteDistance"] ?? double.PositiveInfinity, Logged("canMove", o["canMove"]), Logged("allowsPlacement", o["allowsPlacement"]), Logged("requiresPlacement", o["requiresPlacement"]),
+                    protectedEndpoints, (bool?)o["onlyProtectedEndpoints"] ?? false, arrowheads,
+                    (string?)o["clearanceBorders"] == "frame" ? frameBorders : null, (double?)o["ownershipMargin"] ?? 0,
+                    (bool?)o["repairOwnership"] ?? false, (bool?)o["searchBand"] ?? false,
+                    Logged("coversRouteStroke", o["coversRouteStroke"]), Logged("coversOwnShaft", o["coversOwnShaft"]), Logged("coversFrame", o["coversFrame"]),
+                    (bool?)o["preferShaftAttachment"] ?? false);
                 Assert.True((int)row["calls"]![v]! == log, $"row {rowIndex} variant {o.ToJsonString()}: callback calls differ");
                 var got = new JsonArray([.. placed.Select((rect, index) => (JsonNode)new JsonObject
                     { ["same"] = ReferenceEquals(rect, labels[index]), ["x"] = rect.X, ["y"] = rect.Y, ["lx"] = rect.Lx, ["ly"] = rect.Ly })]);

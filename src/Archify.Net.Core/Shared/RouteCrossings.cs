@@ -263,14 +263,16 @@ public static class RouteCrossings
         return nearest;
     }
 
-    public static bool HasNewPinnedLabelCompetitor<TRoute>(TRoute owner, PinnedLabelScene<TRoute> before, PinnedLabelScene<TRoute> after) where TRoute : notnull
+    // `route === owner`: the architecture router keys the paths by route object, so the C# test is the reference, never a
+    // record's value equality.
+    public static bool HasNewPinnedLabelCompetitor<TRoute>(TRoute owner, PinnedLabelScene<TRoute> before, PinnedLabelScene<TRoute> after) where TRoute : class
     {
         const double tolerance = 0.0001;
         var beforeLimit = before.Distance + tolerance;
         var afterLimit = after.Distance + tolerance;
         foreach (var (route, path) in after.Paths.Entries)
         {
-            if (Equals(route, owner)) continue;
+            if (ReferenceEquals(route, owner)) continue;
             var nextGap = DrawnPathRectClearance(path, after.Rect, afterLimit);
             if (nextGap > afterLimit) continue;
             var previous = before.Paths.Get(route);
@@ -281,13 +283,13 @@ public static class RouteCrossings
         return false;
     }
 
-    public static bool PinnedLabelFitsNewRoute<TRoute>(TRoute owner, PinnedLabelScene<TRoute> scene, double halfStroke, double maxDistance) where TRoute : notnull
+    public static bool PinnedLabelFitsNewRoute<TRoute>(TRoute owner, PinnedLabelScene<TRoute> scene, double halfStroke, double maxDistance) where TRoute : class
     {
         if (scene.Distance < halfStroke || scene.Distance > maxDistance) return false;
         var limit = scene.Distance + 0.0001;
         foreach (var (route, path) in scene.Paths.Entries)
         {
-            if (!Equals(route, owner) && DrawnPathRectClearance(path, scene.Rect, limit) <= limit) return false;
+            if (!ReferenceEquals(route, owner) && DrawnPathRectClearance(path, scene.Rect, limit) <= limit) return false;
         }
         return true;
     }
