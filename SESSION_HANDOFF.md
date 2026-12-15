@@ -7,10 +7,10 @@ Updated 2026-12-02: PORT-013 (`39b13e6`) is done and on `master`; see its sectio
 Updated 2026-11-26: PERF-003 (`7fd83fe`, `d603770`) and UPSTREAM-002 (`349c5a7`) are done and on `master`; see their sections below.
 
 Updated 2026-12-15: **PORT-014 (C1 of the re-pin to upstream v3.3.5) is done on the integration branch `repin-335`**, and
-PORT-020 (C2, the shared layer) followed the same day; the chain continues with PORT-021 to PORT-033. See "State: the
+PORT-020 (C2, the shared layer) and PORT-021 (C3, six renderers) followed the same day; the chain continues with PORT-021 to PORT-033. See "State: the
 re-pin to v3.3.5" directly below. `master` stays on v3.2.0 parity until that branch is green.
 
-## State: the re-pin to v3.3.5 (PORT-014 and PORT-020 done 2026-12-15; chain PORT-021 to PORT-033 open)
+## State: the re-pin to v3.3.5 (PORT-014, PORT-020 and PORT-021 done 2026-12-15; chain PORT-022 to PORT-033 open)
 
 - The re-pin to archify v3.3.5 (commit `9045d283`) is a chain of fifteen cards, C1 to C15, on the integration branch
   `repin-335`. Plan with the chain: `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`; its last section maps
@@ -46,10 +46,23 @@ re-pin to v3.3.5" directly below. `master` stays on v3.2.0 parity until that bra
   `ParityTests.Invalid_diagram_diagnostics_match_upstream_receipt` (0 to 1), green at C14. `red-raw.md` was written
   before `ccdb20e`, so it lacks four Cli rows that commit added (`arguments/validate-with-layout-*` 3, C9;
   `finalize/no-update-notice-json`, C4).
-- **Next card:** C3 (PORT-021), C4 (PORT-022), C6 and C7 are independent now; C10 = PORT-028 (the HTML5 parser spike,
-  which ends in decision D4 for Martin) can run beside them.
+- **C3 (PORT-021, six renderers) is done on `repin-335`** (2026-12-15): `f729d84` (plan and plan review), `4317b5d`
+  (reference candidates, emoji classes, `validateTranslations`), `8badd9f` (90 C3 fixture rows), per type `0f719e0`
+  waterfall, `206d0e4` timeline, `c20ac3a` sequence, `ed4dcb9` class, `f0e64fd` tree, `0260048` lifecycle, then
+  `168bb29` (shared `ArchifyNet.RenderDiagramHtml`), `62066c3`, `c9b12ba`, `bda6187` (review fixes). Plan with its
+  outcome: `docs/superpowers/plans/2026-12-15-port021-six-renderers-335.md`. Reviews `docs/reviews/2026-12-15-PORT-021/`
+  (plan 1/6/1; implementation Mistral Vibe 0/1/3, Fable 0/2/0). The six type tasks ran in parallel worktrees under
+  `.claude/worktrees/agent-*` (still on disk, their commits cherry-picked).
+- **Red after C3 (Category!=Browser unless noted): Core 527 of 6,691, Cli 172 of 1,060, Cli browser 43 of 89, Mcp 3 of
+  14.** Two C3 rows stay red as stated deviations waiting on Martin: `v335-showcase-offset-seconds` (TZ-001) and
+  `v335-han-note` (WB-001, CARD-3587). What C3 left for C5, C11 and C14 is written on PORT-023, PORT-029, PORT-032.
+- **Comparing failure lists:** theory names carry truncated path arguments, so compare per (method, first argument)
+  with counts, never as sets of names; and a list from another worktree differs in its paths.
+- **Next card:** C4 (PORT-022), C6 (PORT-024) and C7 (PORT-025) are independent now; C10 = PORT-028 (the HTML5 parser
+  spike, which ends in decision D4 for Martin) can run beside them.
 - **Open with Martin:** (1) the notices block holds Archify's four files byte for byte, where decision 3 said "the port
-  emits its own notices block": confirm or reverse. (2) D4 after the C10 spike.
+  emits its own notices block": confirm or reverse. (2) D4 after the C10 spike. (3) TZ-001 and WB-001 (the two red C3
+  rows).
 
 Martin's standing order for the arc: each branch Fable-reviewed (plan and branch), then merge and push. No deploy.
 External reviews run on Mistral Vibe since 2026-11-26 (Martin); the process and the wrapper are in `~/.claude/docs/external-review.md`,

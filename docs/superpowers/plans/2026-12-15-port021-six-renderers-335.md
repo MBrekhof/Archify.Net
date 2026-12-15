@@ -140,6 +140,17 @@ Merge the six branches, run the full capture once more (it must change nothing),
 PORT-020 numbers (Core 618, Cli 258, Mcp 3): expected about 77 Core and 40 Cli rows fewer, none more except rows this
 plan names. Then the implementation review (Mistral Vibe) and the final review (Fable subagent).
 
+**Outcome of Tasks 2 to 8 (2026-12-15):** one commit per type, cherry-picked onto `repin-335`: waterfall `0f719e0`,
+timeline `206d0e4`, sequence `c20ac3a`, class `ed4dcb9`, tree `f0e64fd`, lifecycle `0260048`; then `168bb29` (one
+`ArchifyNet.RenderDiagramHtml` for `Render` and the lifecycle rechecks, which had carried a private copy; the DST test's
+header assertion moved to v3.3.5). Against `d4463e8` (failures listed per test, none newly failing): Core 708 → 527, Cli
+without browser 189 → 172, Cli browser 69 → 43, Mcp 3 → 3. Every C3 row is green except two stated deviations:
+`v335-showcase-offset-seconds` (Africa/Monrovia history, TZ-001) and `v335-han-note` (Han word breaks, WB-001). The
+second full capture changed nothing beyond the T1 rows. Reviews `docs/reviews/2026-12-15-PORT-021/`: Mistral Vibe 0/1/3,
+Fable 0/2/0, all three SHOULD-FIX taken (`62066c3` sequence failure order, `c9b12ba` 12 waterfall caption-width rows,
+`bda6187` V8's `10 **` in the waterfall tick step). What C3 leaves for later cards is written on PORT-023, PORT-029 and
+PORT-032.
+
 ## C# traps (from the surveys; each type task reads its survey section first)
 
 - `Array.prototype.sort` is stable; `List.Sort` is not: `Js.Sort` or `OrderBy`. Comparators with ties: lifecycle
