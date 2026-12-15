@@ -529,10 +529,28 @@ public class SharedLayerTests
         Assert.True(clear >= 12 && blocked >= 12, $"clear {clear}, blocked {blocked}");
     }
 
+    [Fact] public void SortShort_matches_v8_under_a_comparator_that_is_no_order()
+    {
+        foreach (var row in Fx("v8-short-sort")["rows"]!.AsArray())
+        {
+            var table = row!["table"]!.AsArray().Select(cells => cells!.AsArray().Select(c => c!.GetValueKind() == System.Text.Json.JsonValueKind.String ? double.NaN : (double)c).ToArray()).ToArray();
+            var order = Enumerable.Range(0, table.Length).ToArray();
+            RouteCrossings.SortShort(order, (a, b) => table[a][b]);
+            Assert.True(Js.Stringify(row["sorted"]) == Js.Stringify(new JsonArray([.. order.Select(i => (JsonNode)i)])), row.ToJsonString());
+        }
+    }
+
     [Fact] public void Automatic_label_placement_matches_node()
     {
         var fx = Fx("automatic-labels");
         Assert.Equal((double)fx["fallbackDistance"]!, AutomaticLabels.FallbackLabelRouteDistance(new Rect(0, 0, 0, 16)));
+        var log = 0; // the same running hash of callback calls as alNote in the capture
+        void Note(double value) { var r = Js.Round(value * 8); log = double.IsNaN(r) ? 0 : unchecked((int)(unchecked(log * 31) + (long)r)); }
+        Func<LabelRect, bool>? Logged(string key, JsonNode? name)
+        {
+            var predicate = Predicate(name);
+            return predicate is null ? null : rect => { Note(key.Length); Note(rect.X); Note(rect.Y); Note(rect.Width); Note(rect.Height); return predicate(rect); };
+        }
         static Func<LabelRect, bool>? Predicate(JsonNode? name) => (string?)name switch
         {
             null => null,
@@ -561,9 +579,11 @@ public class SharedLayerTests
             for (var v = 0; v < variants.Count; v++)
             {
                 var o = variants[v]!;
+                log = 0;
                 var placed = AutomaticLabels.PlaceAutomaticLabels(labels, routes, components, titles, viewBox, (double?)o["placementBottom"],
                     (bool?)o["fallbackRing"] ?? true, (bool?)o["keepFallbackNearRoute"] ?? false, (bool?)o["gridSweep"] ?? false,
-                    (double?)o["maxOwnRouteDistance"] ?? double.PositiveInfinity, Predicate(o["canMove"]), Predicate(o["allowsPlacement"]), Predicate(o["requiresPlacement"]));
+                    (double?)o["maxOwnRouteDistance"] ?? double.PositiveInfinity, Logged("canMove", o["canMove"]), Logged("allowsPlacement", o["allowsPlacement"]), Logged("requiresPlacement", o["requiresPlacement"]));
+                Assert.True((int)row["calls"]![v]! == log, $"row {rowIndex} variant {o.ToJsonString()}: callback calls differ");
                 var got = new JsonArray([.. placed.Select((rect, index) => (JsonNode)new JsonObject
                     { ["same"] = ReferenceEquals(rect, labels[index]), ["x"] = rect.X, ["y"] = rect.Y, ["lx"] = rect.Lx, ["ly"] = rect.Ly })]);
                 Assert.True(Js.Stringify(row["results"]![v]) == Js.Stringify(got), $"row {rowIndex} variant {o.ToJsonString()}\n{Js.Stringify(row["results"]![v])}\n{Js.Stringify(got)}");

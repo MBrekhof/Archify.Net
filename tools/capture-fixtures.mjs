@@ -576,8 +576,14 @@ const alPredicates = {
 const alVariants = [{}, { gridSweep: true }, { keepFallbackNearRoute: true }, { fallbackRing: false }, { maxOwnRouteDistance: 12 }, { placementBottom: 260 },
   { canMove: 'odd' }, { canMove: 'none' }, { allowsPlacement: 'lowHalf' }, { allowsPlacement: 'none' }, { requiresPlacement: 'all' }, { requiresPlacement: 'even', allowsPlacement: 'lowHalf' },
   { requiresPlacement: 'narrow', gridSweep: true, canMove: 'even' }, { requiresPlacement: 'all', keepFallbackNearRoute: true, maxOwnRouteDistance: 40 }];
-const alOptions = (variant) => Object.fromEntries(Object.entries(variant).map(([key, value]) => [key, typeof value === 'string' ? alPredicates[value] : value]));
+// Every callback call goes into one running hash (which callback, then the rect it got), so the fixture pins the order of
+// the calls and the rect each one receives, not only the placement that results.
+let alLog = 0;
+const alNote = (id, rect) => { for (const value of [id, rect.x, rect.y, rect.width, rect.height]) alLog = (Math.imul(alLog, 31) + Math.round(value * 8)) | 0; };
+const alOptions = (variant) => Object.fromEntries(Object.entries(variant).map(([key, value]) =>
+  [key, typeof value === 'string' ? (rect) => { alNote(key.length, rect); return alPredicates[value](rect); } : value]));
 const alRow = (scene) => ({
+  calls: alVariants.map((variant) => { alLog = 0; al.placeAutomaticLabels({ ...scene, ...alOptions(variant) }); return alLog; }),
   scene,
   results: alVariants.map((variant) => al.placeAutomaticLabels({ ...scene, ...alOptions(variant) })
     .map((rect, index) => ({ same: rect === scene.labels[index], x: rect.x, y: rect.y, lx: rect.lx ?? null, ly: rect.ly ?? null }))),
@@ -589,6 +595,17 @@ const alDiffers = alVariants.map((_, v) => alRows.filter((row) => JSON.stringify
 if (alMoved[0] < 20 || alMoved[7] !== 0 || alDiffers.slice(1).some((count) => count < 4)) throw new Error(`automatic-labels: thin coverage, moved ${alMoved}, differs ${alDiffers}`);
 if (!alRows.slice(48).some((row) => row.results[0].some((rect) => !rect.same))) throw new Error('automatic-labels: no label without lx/ly moved');
 write('fixtures/js/automatic-labels.json', { variants: alVariants, fallbackDistance: al.fallbackLabelRouteDistance({ height: 16 }), rows: alRows });
+// V8's sort under a comparator that is no order: the tangent sort of route-crossings.mjs depends on the exact comparisons.
+const sortValues = [-1, -1, 0, 1, 1, NaN];
+const insertionSorted = (table) => table.reduce((sorted, _, item) => { let at = sorted.length; while (at > 0 && table[item][sorted[at - 1]] < 0) at -= 1; sorted.splice(at, 0, item); return sorted; }, []);
+const sortRows = Array.from({ length: 400 }, (_, row) => {
+  const size = [2, 3, 4, 4, 4, 5, 7, 10, 22, 31][row % 10];
+  const table = Array.from({ length: size }, () => Array.from({ length: size }, () => sortValues[Math.floor(alRandom() * (row % 4 ? 5 : 6))]));
+  const sorted = table.map((_, index) => index).sort((a, b) => table[a][b]);
+  return { table: table.map((cells) => cells.map(fin)), sorted, plain: JSON.stringify(insertionSorted(table)) === JSON.stringify(sorted) };
+});
+if (sortRows.filter((row) => !row.plain).length < 150) throw new Error('v8-short-sort: too few rows where the sort algorithm decides');
+write('fixtures/js/v8-short-sort.json', { rows: sortRows.map(({ table, sorted }) => ({ table, sorted })) });
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);

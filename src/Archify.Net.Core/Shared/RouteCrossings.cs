@@ -367,16 +367,17 @@ public static class RouteCrossings
     // V8's Array.prototype.sort for fewer than 32 elements (array-sort.tq: CountAndMakeRun, then BinaryInsertionSort). The
     // tangent comparator below is not transitive, so the result depends on this exact sequence of comparisons.
     // ponytail: short arrays only (the four rays); a longer array needs the port's Js.Sort or a full TimSort.
-    static void SortShort<T>(T[] array, Func<T, T, double> compare)
+    internal static void SortShort<T>(T[] array, Func<T, T, double> order)
     {
         if (array.Length < 2) return;
+        double compare(T a, T b) { var result = order(a, b); return double.IsNaN(result) ? 0 : result; } // V8 reads NaN as 0
         var runLength = 2;
         var isDescending = compare(array[1], array[0]) < 0;
         var previous = array[1];
         for (var index = 2; index < array.Length; index++)
         {
-            var order = compare(array[index], previous);
-            if (isDescending ? order >= 0 : order < 0) break;
+            var step = compare(array[index], previous);
+            if (isDescending ? step >= 0 : step < 0) break;
             previous = array[index];
             runLength++;
         }
