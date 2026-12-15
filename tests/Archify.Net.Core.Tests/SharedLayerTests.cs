@@ -529,6 +529,36 @@ public class SharedLayerTests
         Assert.True(clear >= 12 && blocked >= 12, $"clear {clear}, blocked {blocked}");
     }
 
+    [Fact] public void Reference_candidates_match_node()
+    {
+        var fx = Fx("reference-candidates");
+        foreach (var row in fx["edits"]!.AsArray())
+            Assert.True((bool)row![2]! == ReferenceCandidates.OneEditAway((string)row[0]!, (string)row[1]!), row.ToJsonString());
+        foreach (var row in fx["sizes"]!.AsArray())
+            Assert.True((int)row![1]! == ReferenceCandidates.ReferenceSceneSize(row[0]!.AsObject()), row.ToJsonString());
+        static string Names(IEnumerable<string> ids) => string.Join("|", ids);
+        foreach (var row in fx["candidates"]!.AsArray())
+        {
+            var find = ReferenceCandidates.For([.. row![0]!.AsArray().Select(id => (string)id!)], (int)row[1]!);
+            foreach (var ask in row[2]!.AsArray())
+                Assert.True(Names(ask![1]!.AsArray().Select(id => (string)id!)) == Names(find((string?)ask[0])), $"{row[1]} {ask.ToJsonString()}");
+        }
+        foreach (var scene in fx["parents"]!.AsArray())
+        {
+            var parents = new JsMap<string, string?>();
+            foreach (var node in scene!["nodes"]!.AsArray()) parents.Set((string)node!["id"]!, (string?)node["parent"]);
+            var find = ReferenceCandidates.ForParents(parents, scene["duplicates"]!.AsArray().Select(id => (string)id!).ToHashSet(), (int)scene["size"]!);
+            foreach (var result in scene["results"]!.AsArray())
+                Assert.True(Names(result![1]!.AsArray().Select(id => (string)id!)) == Names(find((string?)result[0]!["id"], (string?)result[0]!["parent"])), $"{scene["size"]} {result.ToJsonString()}");
+        }
+        foreach (var row in fx["translations"]!.AsArray())
+        {
+            var (unknownKeys, mismatches) = LocaleCatalog.ValidateTranslations(row![0] as JsonObject);
+            Assert.True(Names(row[1]!.AsArray().Select(k => (string)k!)) == Names(unknownKeys), row.ToJsonString());
+            Assert.True(Names(row[2]!.AsArray().Select(k => (string)k!)) == Names(mismatches.Select(m => m.Key)), row.ToJsonString());
+        }
+    }
+
     [Fact] public void SortShort_matches_v8_under_a_comparator_that_is_no_order()
     {
         foreach (var row in Fx("v8-short-sort")["rows"]!.AsArray())

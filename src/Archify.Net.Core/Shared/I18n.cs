@@ -122,6 +122,13 @@ public sealed class LocaleCatalog
         return new(supplied, usable, unknownKeys, placeholderMismatches);
     }
 
+    // validateTranslations, the two lists its renderer callers read (render-timeline.mjs:756, render-waterfall.mjs:380).
+    public static (IReadOnlyList<string> UnknownKeys, IReadOnlyList<PlaceholderMismatch> PlaceholderMismatches) ValidateTranslations(JsonObject? translations)
+    {
+        var classified = Classify(translations);
+        return (classified.UnknownKeys, classified.PlaceholderMismatches);
+    }
+
     public static string? BundledLocaleFor(string? locale) => locale is null ? null : Manifest.GetValueOrDefault(locale.ToLowerInvariant())?.Locale;
 
     static bool IsEnglishTag(string locale)

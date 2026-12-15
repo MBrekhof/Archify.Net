@@ -606,6 +606,30 @@ const sortRows = Array.from({ length: 400 }, (_, row) => {
 });
 if (sortRows.filter((row) => !row.plain).length < 150) throw new Error('v8-short-sort: too few rows where the sort algorithm decides');
 write('fixtures/js/v8-short-sort.json', { rows: sortRows.map(({ table, sorted }) => ({ table, sorted })) });
+// reference-repair.mjs: the pure candidate search behind missing-parent / unknown-lane evidence, and validateTranslations (PORT-021).
+const rr = await imp('renderers/shared/reference-repair.mjs');
+const editWords = ['', 'a', 'b', 'ab', 'ba', 'abc', 'acb', 'abd', 'abcd', 'bacd', 'abdc', 'axcd', 'bcd', 'abcde', 'api', 'apis', 'aip', 'pai', 'cache', 'cahce', 'cach', 'caches', 'Cache', 'x\u{1F680}', 'x\u{1F681}', '\u{1F680}x', 'aa', 'aaa', 'aba', 'baa'];
+const many = (count) => Array.from({ length: count }, (_, index) => `n${index}`);
+const sizeDocs = [{}, { nodes: [1, 2], cards: [1, 2, 3], meta: { a: 1 }, title: 'x' }, { nodes: many(150), edges: many(51), boundaries: [{ wraps: [1, 2, 3] }] },
+  { nodes: many(10), boundaries: [{ wraps: [1, 2] }, {}, { wraps: [3] }, { wraps: 'no' }] }, { a: [1], boundaries: [{ wraps: many(200) }] }, { nodes: many(200) }, { cards: many(300), boundaries: null }];
+const candidateIds = [['api', 'cache', 'queue', 'apis', 'cahce'], ['only'], [], many(201)];
+const candidateAsks = ['api', 'cach', 'queu', 'x', 'onl', 'n1', 'n10', '', null];
+const parentScene = { nodes: [{ id: 'root' }, { id: 'ab', parent: 'root' }, { id: 'abc', parent: 'ab' }, { id: 'abd', parent: 'abc' }, { id: 'loop1', parent: 'loop2' }, { id: 'loop2', parent: 'loop1' },
+  { id: 'orphan', parent: 'gone' }, { id: 'orphans', parent: 'orphan' }], duplicates: ['abd'] };
+const parentChildren = [{ id: 'x', parent: 'abx' }, { id: 'abc', parent: 'abz' }, { id: 'ab', parent: 'abcc' }, { id: 'y', parent: 'loop3' }, { id: 'z', parent: 'orphanz' }, { id: 'w' }, { id: 'v', parent: 'rot' }, { id: 'u', parent: 'ab' }];
+const parentRows = [[parentScene, 8], [parentScene, 201], [{ nodes: [{ id: 'solo' }], duplicates: [] }, 1], [{ nodes: [{ id: 'solo' }], duplicates: ['solo'] }, 1]].map(([scene, size]) => {
+  const find = rr.parentCandidates(new Map(scene.nodes.map((node) => [node.id, node])), new Set(scene.duplicates), size);
+  return { nodes: scene.nodes, duplicates: scene.duplicates, size, results: parentChildren.map((child) => [child, find(child)]) };
+});
+const i18nShared = await imp('renderers/shared/i18n.mjs');
+const translationSets = [null, {}, { 'timeline.axis': 'Tijd', 'no.such.key': 'x', 'timeline.compressed': '' }, { 'legend.waterfall.error': 'Fout {extra}', 'waterfall.operation': 'Bewerking' }];
+write('fixtures/js/reference-candidates.json', {
+  edits: editWords.flatMap((left) => editWords.map((right) => [left, right, rr.oneEditAway(left, right)])).filter(([left, right, near]) => near || left <= right),
+  sizes: sizeDocs.map((doc) => [doc, rr.referenceSceneSize(doc)]),
+  candidates: candidateIds.flatMap((ids) => [3, 201].map((size) => { const find = rr.referenceCandidates(new Set(ids), size); return [ids, size, candidateAsks.map((ask) => [ask, find(ask ?? undefined)])]; })),
+  parents: parentRows,
+  translations: translationSets.map((set) => { const { unknownKeys, placeholderMismatches } = i18nShared.validateTranslations(set ?? undefined); return [set, unknownKeys, placeholderMismatches.map(({ key }) => key)]; }),
+});
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);
@@ -3150,6 +3174,7 @@ const unicodeRanges = (re) => {
 write('fixtures/js/unicode-props.json', {
   space: unicodeRanges(/^\s$/u), latin: unicodeRanges(/^\p{Script=Latin}$/u), letter: unicodeRanges(/^\p{L}$/u), number: unicodeRanges(/^\p{N}$/u),
   han: unicodeRanges(/^\p{Script=Han}$/u),
+  pictographic: unicodeRanges(/^\p{Extended_Pictographic}$/u), regionalIndicator: unicodeRanges(/^\p{Regional_Indicator}$/u), emojiModifier: unicodeRanges(/^\p{Emoji_Modifier}$/u),
 });
 // The seed runner, as children with the scrubbed environment: Node's oracle writes the goldens, the corrected oracle (Decisions 2 and 3)
 // writes a scratch tree, and each of its files that differs lands beside the Node golden as <name>.fixed.<ext>.
