@@ -356,6 +356,22 @@ public class ParityTests
         Assert.Contains(r.Diagnostics, x => x.Code == "sequence/unknown-endpoint" && x.Path == "/messages/0/to");
     }
 
+    // PORT-021 review round 3 (S1): two faults at once. Order from `node archify.mjs validate sequence` at v3.3.5 on this input:
+    // the participant problem before the geometry problems, because upstream records inside an isolated recording.
+    [Fact] public void Sequence_failure_lists_diagnostics_in_upstream_order()
+    {
+        var d = DiagramLoader.Parse("""
+            {"schema_version":1,"diagram_type":"sequence","meta":{"title":"T","subtitle":"S","output":"order.html","quality_profile":"showcase","viewBox":[920,520]},
+             "participants":[{"id":"a","label":"A participant with a very long label indeed","type":"frontend"},{"id":"b","label":"B","type":"backend"},{"id":"c","label":"C","type":"database"}],
+             "segments":[{"label":"phase","from":200,"to":300}],
+             "messages":[{"from":"a","to":"c","label":"on border","y":200},{"from":"a","to":"b","label":"ok","y":260}]}
+            """);
+        var r = ArchifyNet.Render(DiagramType.Sequence, d);
+        Assert.Equal("", r.Html);
+        Assert.Equal(["sequence/participant-label-overflow", "composition/container-border-run", "sequence/segment-message-border-run"],
+            r.Diagnostics.Where(x => x.Severity == Severity.Error).Select(x => x.Code).Distinct());
+    }
+
     [Theory, MemberData(nameof(Targets))]
     public void Render_is_byte_identical_to_upstream(string type, string input, string golden)
     {
