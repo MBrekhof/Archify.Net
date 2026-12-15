@@ -496,6 +496,39 @@ public class SharedLayerTests
         Assert.True(valid >= 60 && invalid >= 60 && empty >= 20 && clipped >= 8, $"valid {valid}, invalid {invalid}, empty {empty}, clipped {clipped}");
     }
 
+    [Fact] public void Route_ink_clearance_matches_node()
+    {
+        var fx = Fx("route-proposal-clearance");
+        foreach (var row in fx["strokeWidths"]!.AsArray())
+        {
+            Assert.True((double)row![1]! == RouteProposalClearance.PaintedRouteStrokeWidth(row[0]!.AsObject(), 1.25), row.ToJsonString());
+            Assert.True((double)row[2]! == RouteProposalClearance.PaintedRouteStrokeWidth(row[0]!.AsObject(), 1.25, true), row.ToJsonString());
+        }
+        var (clear, blocked) = (0, 0);
+        foreach (var scene in fx["scenes"]!.AsArray())
+        {
+            var name = (string)scene!["name"]!;
+            var segments = Commands(scene["segments"])!;
+            var (stroke, markerStroke) = ((double)scene["stroke"]!, (double?)scene["markerStroke"]);
+            var nodes = scene["nodes"]!.AsArray().Select(BoxOf).ToList();
+            var frames = scene["frames"]!.AsArray().Select(f => (string?)f!["shape"] == "line"
+                ? new Frame(0, 0, 0, 0, Shape: "line", Start: P(f["start"]), End: P(f["end"]))
+                : new Frame((double)f["x"]!, (double)f["y"]!, (double)f["width"]!, (double)f["height"]!, (double?)f["radius"] ?? 0)).ToList();
+            var labels = scene["labels"]!.AsArray().Select(l => new RouteInkLabel(
+                new Rect((double)l!["rect"]!["x"]!, (double)l["rect"]!["y"]!, (double)l["rect"]!["width"]!, (double)l["rect"]!["height"]!),
+                (bool?)l["belongsToRoute"] ?? false, (bool?)l["mayInterrupt"] ?? false)).ToList();
+            double[]? viewBox = scene["viewBox"]?.AsArray().Select(v => (double)v!).ToArray();
+            var requireMarkerStub = (bool?)scene["requireMarkerStub"] ?? true;
+            var (from, to) = ((string?)scene["from"], (string?)scene["to"]);
+            var ink = RouteProposalClearance.PrepareRouteInk(segments, stroke, markerStroke);
+            Assert.True(Js.Stringify(scene["marker"]) == Js.Stringify(MarkerJson(ink.Marker)), name);
+            Assert.True((bool)scene["raw"]! == RouteProposalClearance.RouteInkStaysClear(segments, stroke, markerStroke, from, to, nodes, frames, labels, viewBox, requireMarkerStub), $"{name} raw");
+            Assert.True((bool)scene["prepared"]! == RouteProposalClearance.RouteInkStaysClear(ink, from, to, nodes, frames, labels, viewBox, requireMarkerStub), $"{name} prepared");
+            if ((bool)scene["raw"]!) clear++; else blocked++;
+        }
+        Assert.True(clear >= 12 && blocked >= 12, $"clear {clear}, blocked {blocked}");
+    }
+
     [Fact] public void ThrowDiagnosticProblems_lets_the_caller_enrich_before_the_throw()
     {   // diagnostics.mjs:126: enrichDiagnostics?.(diagnostics) sees the built list; what it leaves is thrown and recorded.
         var sink = new DiagnosticSink();

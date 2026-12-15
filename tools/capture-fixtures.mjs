@@ -473,6 +473,63 @@ write('fixtures/js/arrowhead.json', {
   maskPairs: [...ah.labelArrowheadMaskPairs(maskLabels, maskArrowheads)],
   markers: markerDocs.map((svg) => [svg, [...ah.arrowheadMarkerDefinitions(svg)], [...ah.fixedArrowheadScales(svg)]]),
 });
+// route-proposal-clearance.mjs. Each scene overrides the base; every scene runs with raw segments and with a prepared ink.
+const rp = await imp('renderers/shared/route-proposal-clearance.mjs');
+const A = { id: 'a', x: 40, y: 30, width: 60, height: 40 };
+const B = { id: 'b', x: 300, y: 130, width: 60, height: 40 };
+const baseScene = { points: [[100, 50], [200, 50], [200, 150], [300, 150]], radius: 8, stroke: 1.5, from: 'a', to: 'b', nodes: [A, B], frames: [], labels: [] };
+const inkScenes = Object.entries({
+  base: {},
+  'short-stub': { points: [[287, 150], [300, 150]], nodes: [B] },
+  'short-stub-allowed': { points: [[287, 150], [300, 150]], nodes: [B], requireMarkerStub: false },
+  'stub-exact': { points: [[286.5, 150], [300, 150]], nodes: [B] },
+  'wide-marker': { markerStroke: 12 }, 'wide-marker-no-stub-rule': { markerStroke: 12, requireMarkerStub: false },
+  'node-across': { nodes: [A, B, { id: 'c', x: 180, y: 80, width: 40, height: 40 }] },
+  'node-near': { nodes: [A, B, { id: 'c', x: 203.4, y: 80, width: 40, height: 40 }] },
+  'node-just-clear': { nodes: [A, B, { id: 'c', x: 203.5, y: 80, width: 40, height: 40 }] },
+  'node-near-arc': { nodes: [A, B, { id: 'c', x: 201, y: 20, width: 30, height: 28 }] },
+  'node-under-marker': { nodes: [A, B, { id: 'c', x: 288, y: 153, width: 8, height: 30 }] },
+  'source-overlaps-second-segment': { nodes: [{ ...A, width: 110 }, B] },
+  'target-overlaps-middle': { nodes: [A, { ...B, x: 190, y: 100, width: 170, height: 70 }] },
+  loop: { points: [[100, 50], [140, 50], [140, 0], [70, 0], [70, 30]], from: 'a', to: 'a', nodes: [A] },
+  'loop-through-card': { points: [[100, 50], [140, 50], [140, 60], [70, 60], [70, 30]], from: 'a', to: 'a', nodes: [A] },
+  'no-endpoints': { from: undefined, to: undefined },
+  'viewbox-ok': { viewBox: [400, 200] }, 'viewbox-narrow': { viewBox: [301, 200] }, 'viewbox-marker-fits': { viewBox: [301.5, 200] }, 'viewbox-short': { viewBox: [400, 150.5] },
+  'viewbox-origin': { points: [[0.5, 50], [200, 50], [200, 150], [300, 150]], nodes: [B], viewBox: [400, 200] },
+  'frame-crossed-cleanly': { frames: [{ x: 150, y: 20, width: 200, height: 100, radius: 10 }] },
+  'frame-square-crossed': { frames: [{ x: 150, y: 20, width: 200, height: 100 }] },
+  'frame-border-along-route': { frames: [{ x: 120, y: 50, width: 60, height: 60 }] },
+  'frame-border-close-parallel': { frames: [{ x: 120, y: 51.2, width: 60, height: 60 }] },
+  'frame-corner-hit': { frames: [{ x: 196, y: 100, width: 100, height: 40, radius: 12 }] },
+  'frame-corner-at-crossing': { frames: [{ x: 150, y: 60, width: 60, height: 60, radius: 14 }] },
+  'frame-under-marker': { frames: [{ x: 295, y: 100, width: 100, height: 100 }] },
+  'frame-crossed-at-arc': { frames: [{ x: 120, y: 20, width: 76, height: 100 }] },
+  'frame-line': { frames: [{ shape: 'line', start: [150, 100], end: [250, 100] }] },
+  'frame-line-along': { frames: [{ shape: 'line', start: [200, 60], end: [200, 140] }] },
+  'frame-degenerate': { frames: [{ x: 0, y: 0, width: 0, height: 10 }, { x: 10, y: 10, width: 500, height: 300, radius: 999 }] },
+  'own-label-interrupts': { labels: [{ rect: { x: 180, y: 90, width: 40, height: 14 }, belongsToRoute: true, mayInterrupt: true }] },
+  'own-label-overlaps': { labels: [{ rect: { x: 180, y: 90, width: 40, height: 14 }, belongsToRoute: true }] },
+  'own-label-touching': { labels: [{ rect: { x: 200.75, y: 90, width: 40, height: 14 }, belongsToRoute: true }] },
+  'other-label-near': { labels: [{ rect: { x: 204.7, y: 90, width: 40, height: 14 } }] },
+  'other-label-clear': { labels: [{ rect: { x: 204.75, y: 90, width: 40, height: 14 } }] },
+  'label-over-marker': { labels: [{ rect: { x: 284, y: 144, width: 12, height: 12 }, belongsToRoute: true, mayInterrupt: true }] },
+  'label-beside-marker': { labels: [{ rect: { x: 284, y: 156, width: 12, height: 12 }, belongsToRoute: true, mayInterrupt: true }] },
+  'ends-in-curve': { segments: [{ start: [100, 50], end: [200, 50] }, { start: [200, 50], control: [260, 50], end: [260, 110] }], nodes: [A] },
+  'straight-quadratic': { segments: [{ start: [100, 50], control: [150, 50], end: [200, 50] }, { start: [200, 50], end: [260, 50] }], nodes: [A] },
+  empty: { segments: [] },
+  'zero-stroke': { stroke: 0 }, 'thick-stroke': { stroke: 9, nodes: [A, B, { id: 'c', x: 208, y: 80, width: 40, height: 40 }] },
+}).map(([name, override]) => ({ name, ...baseScene, ...override }));
+const sceneSegments = (scene) => scene.segments ?? g.roundedPathSegments(scene.points, scene.radius);
+write('fixtures/js/route-proposal-clearance.json', {
+  strokeWidths: [{}, { emphasis: true }, { emphasis: 'true' }, { change: 'added' }, { change: 'modified', emphasis: false }, { change: 'removed' }, { change: 'removed', emphasis: true }, { change: 'unchanged' }, { emphasis: true, change: 'added' }]
+    .map((edge) => [edge, rp.paintedRouteStrokeWidth(edge, 1.25), rp.paintedRouteStrokeWidth(edge, 1.25, { removedOverridesEmphasis: true })]),
+  scenes: inkScenes.map((scene) => {
+    const segments = sceneSegments(scene);
+    const { points, radius, segments: _own, ...args } = scene;
+    const ink = rp.prepareRouteInk(segments, scene.stroke, scene.markerStroke);
+    return { ...scene, segments, marker: markerOut(ink.marker), raw: rp.routeInkStaysClear({ ...args, segments }), prepared: rp.routeInkStaysClear({ ...args, ink }) };
+  }),
+});
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);
