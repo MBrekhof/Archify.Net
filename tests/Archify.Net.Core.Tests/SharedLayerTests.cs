@@ -97,6 +97,35 @@ public class SharedLayerTests
             SchemaValidator.Validate(DiagramType.Architecture, DiagramLoader.Normalize(row[0]!.DeepClone().AsObject()), new DiagnosticSink()))));
     }
 
+    [Fact] public void Svg_semantics_drilldowns_match_node()
+    {
+        var fx = Fx("svg-semantics");
+        foreach (var row in fx["isSiblingHtmlHref"]!.AsArray())
+            Assert.True((bool)row![1]! == SvgAttrs.IsSiblingHtmlHref(row[0]), Js.Stringify(row[0]));
+        foreach (var row in fx["normalizeDrilldowns"]!.AsArray())
+            Assert.Equal(Js.Stringify(row![1]), Js.Stringify(SvgAttrs.NormalizeDrilldowns(row[0])));
+        foreach (var row in fx["resolveNodeDrilldowns"]!.AsArray())
+        {
+            var node = row![0]!.AsObject();
+            Assert.Equal(Js.Stringify(row[1]), Js.Stringify(SvgAttrs.ResolveNodeDrilldowns(node["drilldowns"], node["href"], node["label"])));
+        }
+        foreach (var row in fx["wrapSingleChildAnchor"]!.AsArray())
+            Assert.Equal((string)row![1]!, SvgAttrs.WrapSingleChildAnchor("<g>node</g>", row[0] as JsonArray));
+        foreach (var row in fx["renderDrilldownMark"]!.AsArray())
+        {   // a missing or null member is NaN here, as Number.isFinite(undefined) is false there
+            double At(string key) => row![0] is JsonObject box && box[key] is JsonValue v ? v.GetValue<double>() : double.NaN;
+            Assert.Equal((string)row![1]!, SvgAttrs.RenderDrilldownMark(At("x"), At("y"), At("width"), At("height")));
+        }
+        foreach (var row in fx["focusNodeAttrs"]!.AsArray())
+        {
+            var ctx = new RenderContext(DiagramType.Workflow, new JsonObject { ["meta"] = new JsonObject() }, new RenderOptions());
+            Assert.Equal((string)row![1]!, SvgAttrs.FocusNodeAttrs("n1", "Node & one", row[0]!.AsObject(), null, ctx));
+        }
+        foreach (var row in fx["svgRootAttrs"]!.AsArray())
+            Assert.Equal((string)row![1]!, SvgAttrs.SvgRootAttrs(
+                new RenderContext(DiagramType.Workflow, new JsonObject { ["meta"] = row[0]!.DeepClone() }, new RenderOptions())));
+    }
+
     [Fact] public void ThrowDiagnosticProblems_lets_the_caller_enrich_before_the_throw()
     {   // diagnostics.mjs:126: enrichDiagnostics?.(diagnostics) sees the built list; what it leaves is thrown and recorded.
         var sink = new DiagnosticSink();

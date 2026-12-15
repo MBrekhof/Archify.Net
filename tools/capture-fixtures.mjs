@@ -171,6 +171,27 @@ write('fixtures/js/load-gates.json', {
     .map(([diagram, override]) => [diagram, override, gate(() => ep.validateShowcaseSourceText('workflow', diagram, override))]),
   falseSchema: [falseSchema, gate(() => validateSchema('architecture', falseSchema))],
 });
+const sem = await imp('renderers/shared/svg-semantics.mjs');
+const hrefs = ['child.html', ' child.html ', 'a.html?x=1&y=2#frag', 'a.html#', 'a.html?', '../a.html', 'dir/a.html', 'https://x/a.html', '//x/a.html', '.a.html', '_a.html', 'a.htm',
+  'a.HTML', 'a.html\n', 'a.html?q=é', 'a b.html', '', 'x'.repeat(507) + '.html', 'x'.repeat(508) + '.html', 'a.html?a=b?c#d#e', 'A-b_c.9.html', 7, null];
+const drillRaw = [null, [], 'x', [{ href: 'a.html', label: 'A' }], [{ href: ' a.html ', label: ' A ', diagram_type: ' workflow ' }, { href: 'b.html', label: 'B', diagram_type: ' ' }],
+  [{ href: '../a.html', label: 'A' }, null, 'text', { href: 'b.html' }, { label: 'C' }, { href: 'c.html', label: '' }, { href: 'd.html', label: 'D', extra: 1 }],
+  [{ href: 'a.html', label: 7, diagram_type: 3 }, { href: 'a.html', label: 'again' }]];
+const drillNodes = [{}, { href: 'a.html' }, { href: 'a.html', label: 'Named' }, { href: 'Child.HTML' }, { href: 'deep.html?x=1#y', label: '  ' }, { href: '../a.html', label: 'x' },
+  { href: 'a.html', drilldowns: [{ href: 'b.html', label: 'B' }] }, { href: 'a.html', drilldowns: [{ href: '../b.html', label: 'B' }] }, { href: ' a.b.html ', label: null }];
+const marks = [{ x: 10, y: 20, width: 100, height: 40 }, { x: 0.5, y: -3.25, width: 33.3, height: 11 }, { x: 1, y: 2, width: 3 }, null, { x: 1, y: 2, width: NaN, height: 4 }];
+const focusMeta = [{}, { href: 'a.html' }, { drilldowns: [{ href: 'a.html', label: 'A & "B"' }, { href: 'b.html', label: '<C>', diagram_type: 'erd' }], kind: 'service' },
+  { href: 'a.html', sublabel: 'sub', brand: 'Brand' }, { href: 'bad/a.html' }];
+const rootMeta = [{}, { parentHref: 'parent.html' }, { parentHref: ' parent.html?from=x#y ' }, { parentHref: '../parent.html' }, { parentHref: '' }, { parentHref: 'p.html', engineering_profile: 'deployment-ownership', quality_profile: 'showcase' }];
+write('fixtures/js/svg-semantics.json', {
+  isSiblingHtmlHref: hrefs.map((h) => [h, sem.isSiblingHtmlHref(h)]),
+  normalizeDrilldowns: drillRaw.map((r) => [r, sem.normalizeDrilldowns(r)]),
+  resolveNodeDrilldowns: drillNodes.map((n) => [n, sem.resolveNodeDrilldowns(n)]),
+  wrapSingleChildAnchor: [[], [{ href: 'a.html?x=1&y=2', label: 'A "q" <b>' }], [{ href: 'a.html', label: 'A' }, { href: 'b.html', label: 'B' }], null].map((t) => [t, sem.wrapSingleChildAnchor('<g>node</g>', t)]),
+  renderDrilldownMark: marks.map((b) => [b, sem.renderDrilldownMark(b)]),
+  focusNodeAttrs: focusMeta.map((m) => [m, sem.focusNodeAttrs('n1', 'Node & one', m, undefined)]),
+  svgRootAttrs: rootMeta.map((m) => [m, sem.svgRootAttrs(m, undefined, '')]),
+});
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);
