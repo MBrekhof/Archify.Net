@@ -22,7 +22,7 @@ internal static class RepositoryEvidence
     static readonly Regex FilesystemPath = new(@"^(?:[\\/]|~|\.{1,2}(?:[\\/]|\z)|[A-Za-z]:[\\/])", Es);
     static readonly Regex GitlabWebPath = new(@"^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)+\z", Es);
     static readonly Regex WebPath = new(@"^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\z", Es);
-    static readonly Regex TreeBlob = new(@"^\d+ blob [a-f0-9]+\z", Es);
+    static readonly Regex TreeObject = new(@"^\d+ (?:blob|tree) [a-f0-9]+\z", Es);
     static readonly Regex LabelPrefix = new(@"^(?:https?:\/\/|ssh:\/\/git@|git@)", Es);
 
     sealed record Blob(bool Missing, string? Type, double Size, string? Content);
@@ -107,7 +107,12 @@ internal static class RepositoryEvidence
 
     static string VerifiedSourcePath(DiagnosticSink sink, JsonNode? value, string where)
     {
-        var sourcePath = value.Truthy() ? Js.PrimitiveString(value) : "";   // String(value || '')
+        var authoredPath = value.Truthy() ? Js.PrimitiveString(value) : "";   // String(value || '')
+        if (authoredPath is "." or "./") return ".";
+        // Match code-analysis directory anchors while keeping internal dot/parent
+        // segments forbidden. These are syntax aliases, not filesystem traversal.
+        var sourcePath = authoredPath.StartsWith("./", StringComparison.Ordinal) ? authoredPath[2..] : authoredPath;
+        if (sourcePath.EndsWith('/')) sourcePath = sourcePath[..^1];
         // path-contract-allow: git-path -- Git tree entries use repository-relative POSIX syntax.
         if (sourcePath.Length == 0 || sourcePath.StartsWith('/') || sourcePath.Contains('\\') || sourcePath.Any(c => c is < ' ' or '\u007f'))
             throw EvidenceFailure(sink, "repository-evidence/path-invalid", $"{where} must be a repo-relative POSIX path.",
@@ -120,6 +125,8 @@ internal static class RepositoryEvidence
                 ["remove empty, dot, parent, or .git path segments"]);
         return string.Join('/', segments);
     }
+
+    static string SourceObject(string revision, string sourcePath) => $"{revision}:{(sourcePath == "." ? "" : sourcePath)}";
 
     // split(/\r\n|\n|\r/).length, minus one when the content ends with a break.
     static int SourceLineCount(string content)
@@ -218,10 +225,34 @@ internal static class RepositoryEvidence
         }
 
         var revision = repository.Str("revision")!.ToLowerInvariant();   // FULL_SHA_RE passed: ASCII hex
-        if (RunGit(git, sink, realRoot, "cat-file", "-e", $"{revision}^{{commit}}").Status != 0)
+        var commit = RunGit(git, sink, realRoot, "cat-file", "-t", revision);
+        if (commit.Status != 0)
             throw EvidenceFailure(sink, "repository-evidence/revision-unavailable", $"Evidence revision {revision} is not available in the local repository.",
                 new JsonObject { ["repoRoot"] = realRoot }, new JsonObject { ["revision"] = revision },
                 ["fetch the pinned commit or pin an available full commit SHA"]);
+        // Removed nodes describe code that no longer exists at `revision`; their
+        // citations are checked against the declared merge-base instead.
+        string? baseRevision = null;
+        if (repository.ContainsKey("base_revision"))   // !== undefined
+        {
+            if (!FullSha.IsMatch(repository["base_revision"].Truthy() ? Js.PrimitiveString(repository["base_revision"]) : ""))
+                throw EvidenceFailure(sink, "repository-evidence/base-revision-invalid", "/meta/repository/base_revision must be a full 40-character commit SHA.",
+                    new JsonObject { ["path"] = "/meta/repository/base_revision" }, new JsonObject { ["baseRevision"] = repository["base_revision"]?.DeepClone() },
+                    ["pin the merge-base as one full 40-character commit SHA"]);
+            baseRevision = repository.Str("base_revision")!.ToLowerInvariant();
+            if (RunGit(git, sink, realRoot, "cat-file", "-e", $"{baseRevision}^{{commit}}").Status != 0)
+                throw EvidenceFailure(sink, "repository-evidence/base-revision-unavailable",
+                    $"Evidence base revision {baseRevision} is not available in the local repository.",
+                    new JsonObject { ["repoRoot"] = realRoot }, new JsonObject { ["baseRevision"] = baseRevision },
+                    ["fetch the merge-base commit or pin an available full commit SHA"]);
+        }
+        string NodeRevision(JsonNode? node) => node?["change"] is JsonValue change && change.TryGetValue<string>(out var state) && state == "removed"
+            && baseRevision is not null ? baseRevision : revision;
+
+        if (Js.Trim(commit.Text) != "commit")
+            throw EvidenceFailure(sink, "repository-evidence/revision-not-commit", $"Evidence revision {revision} must identify a commit object.",
+                new JsonObject { ["repoRoot"] = realRoot }, new JsonObject { ["revision"] = revision, ["objectType"] = Js.Trim(commit.Text) },
+                ["pin the full peeled commit SHA instead of a tag, tree or blob object ID"]);
 
         // The batch is an optimization only: every path, line-range, file and line
         // check still runs in source order in the verification loop below, so a
@@ -236,7 +267,7 @@ internal static class RepositoryEvidence
                 string sourcePath;
                 try { sourcePath = sink.WithRecordingSuppressed(() => VerifiedSourcePath(sink, sources[sourceIndex]?["path"], $"{at}/path")); }
                 catch (ArchifyDiagnosticException) { continue; }
-                var obj = $"{revision}:{sourcePath}";
+                var obj = SourceObject(NodeRevision(authoredNodes[nodeIndex]), sourcePath);
                 citedObjects.Set(obj, citedObjects.Get(obj) || sources[sourceIndex]?["line"].Truthy() == true);
             }
         }
@@ -260,6 +291,7 @@ internal static class RepositoryEvidence
                 return subject;
             }
             var verified = new JsonArray();
+            var nodeRevision = NodeRevision(node);
             for (var sourceIndex = 0; sourceIndex < sources.Count; sourceIndex++)
             {
                 var authored = sources[sourceIndex];
@@ -281,28 +313,33 @@ internal static class RepositoryEvidence
                         throw EvidenceFailure(sink, "repository-evidence/line-range-invalid", $"{at}/end_line must be greater than or equal to line.", Subject(at),
                             new JsonObject { ["line"] = source["line"]!.DeepClone(), ["endLine"] = source["endLine"]!.DeepClone() },
                             ["use an end_line greater than or equal to line"]);
-                    var obj = $"{revision}:{sourcePath}";
+                    var obj = SourceObject(nodeRevision, sourcePath);
                     var prefetched = prefetchedBlobs?.GetValueOrDefault(obj);
-                    var objectIsBlob = prefetched is not null
-                        ? !prefetched.Missing && prefetched.Type == "blob"
-                        : RunGit(git, sink, realRoot, "cat-file", "-t", obj) is var objectType && objectType.Status == 0 && Js.Trim(objectType.Text) == "blob";
-                    if (!objectIsBlob)
+                    var objectType = prefetched is not null
+                        ? prefetched.Missing ? null : prefetched.Type
+                        : RunGit(git, sink, realRoot, "cat-file", "-t", obj) is { Status: 0 } typed ? Js.Trim(typed.Text) : null;
+                    if (objectType == "tree" && line is not null)
+                        throw EvidenceFailure(sink, "repository-evidence/directory-line", $"{where} identifies a directory; only files have source lines.", Subject(at),
+                            new JsonObject { ["sourcePath"] = sourcePath, ["revision"] = nodeRevision },
+                            ["remove line and end_line for a directory reference, or cite a file inside the directory"]);
+                    if (objectType is not ("blob" or "tree"))
                     {
                         // A promisor blob can exist in the pinned tree without being stored
                         // locally. Do not tell the caller to change a correct source path.
-                        var tree = RunGit(git, sink, realRoot, "ls-tree", "-z", revision, "--", sourcePath);
-                        var knownBlob = tree.Status == 0 && tree.Text.Split('\0').Any(entry =>
+                        var tree = RunGit(git, sink, realRoot, "ls-tree", "-z", nodeRevision, "--", sourcePath);
+                        var knownObject = tree.Status == 0 && tree.Text.Split('\0').Any(entry =>
                         {
                             var separator = entry.IndexOf('\t');
-                            return entry[(separator + 1)..] == sourcePath && TreeBlob.IsMatch(separator < 0 ? entry[..^1] : entry[..separator]);
+                            return entry[(separator + 1)..] == sourcePath && TreeObject.IsMatch(separator < 0 ? entry[..^1] : entry[..separator]);
                         });
-                        if (knownBlob)
+                        if (knownObject)
                             throw EvidenceFailure(sink, "repository-evidence/object-unavailable",
-                                $"{where} exists at revision {revision}, but its content is unavailable in the local repository.", Subject(where),
-                                new JsonObject { ["sourcePath"] = sourcePath, ["revision"] = revision },
+                                $"{where} exists at revision {nodeRevision}, but its content is unavailable in the local repository.", Subject(where),
+                                new JsonObject { ["sourcePath"] = sourcePath, ["revision"] = nodeRevision },
                                 ["explicitly fetch the pinned source objects into the local checkout, then retry verification"]);
-                        throw EvidenceFailure(sink, "repository-evidence/file-missing", $"{where} does not identify a file at revision {revision}.", Subject(where),
-                            new JsonObject { ["sourcePath"] = sourcePath, ["revision"] = revision }, ["use a file path that exists at the pinned revision"]);
+                        throw EvidenceFailure(sink, "repository-evidence/file-missing", $"{where} does not identify a file or directory at revision {nodeRevision}.",
+                            Subject(where), new JsonObject { ["sourcePath"] = sourcePath, ["revision"] = nodeRevision },
+                            ["use a file or directory path that exists at the pinned revision"]);
                     }
                     if (line is not null)
                     {
@@ -311,21 +348,34 @@ internal static class RepositoryEvidence
                         {
                             var shown = RunGit(git, sink, realRoot, "show", obj);
                             if (shown.Status != 0)
-                                throw EvidenceFailure(sink, "repository-evidence/file-unreadable", $"{where} could not be read at revision {revision}.", Subject(where),
-                                    new JsonObject { ["sourcePath"] = sourcePath, ["revision"] = revision }, ["verify the pinned blob is readable in the local checkout"]);
+                                throw EvidenceFailure(sink, "repository-evidence/file-unreadable", $"{where} could not be read at revision {nodeRevision}.", Subject(where),
+                                    new JsonObject { ["sourcePath"] = sourcePath, ["revision"] = nodeRevision }, ["verify the pinned blob is readable in the local checkout"]);
                             content = shown.Text;
                         }
                         var lineCount = SourceLineCount(content);
                         var requestedLine = endLine ?? line.Value;   // source.endLine || source.line
                         if (requestedLine > lineCount)
+                        {
+                            var evidence = new JsonObject { ["sourcePath"] = sourcePath, ["line"] = source["line"]!.DeepClone() };
+                            if (endLine is not null) evidence["endLine"] = source["endLine"]!.DeepClone();
+                            evidence["requestedLine"] = (source["endLine"] ?? source["line"])!.DeepClone();
+                            evidence["lineCount"] = lineCount;
+                            evidence["revision"] = nodeRevision;
                             throw EvidenceFailure(sink, "repository-evidence/line-out-of-range",
-                                $"{at} requests line {Js.Num(requestedLine)}, but {sourcePath} has {Js.Num(lineCount)} lines at revision {revision}.", Subject(at),
-                                new JsonObject { ["sourcePath"] = sourcePath, ["requestedLine"] = (source["endLine"] ?? source["line"])!.DeepClone(),
-                                    ["lineCount"] = lineCount, ["revision"] = revision },
-                                ["use a line range that exists at the pinned revision"]);
+                                $"{at} requests line {Js.Num(requestedLine)}, but {sourcePath} has {Js.Num(lineCount)} lines at revision {nodeRevision}.", Subject(at),
+                                evidence,
+                                [endLine is not null && line <= lineCount
+                                    ? $"set end_line to {Js.Num(lineCount)}, the last line of {sourcePath}"
+                                    : $"reread {sourcePath} ({Js.Num(lineCount)} lines) and cite the lines that show the fact"]);
+                        }
                     }
+                    // A directory proves only the pinned tree path exists. Do not expand
+                    // its descendants or imply that every file under it was inspected.
+                    if (objectType == "tree") source["kind"] = "directory";
+                    if (nodeRevision != revision) source["revision"] = nodeRevision;
                     if (linkMode == "web")
-                        source["href"] = RepositoryLocation.SourceHref(location.Provider, location.Url, revision, sourcePath, (int?)line, (int?)endLine);
+                        source["href"] = RepositoryLocation.SourceHref(location.Provider, location.Url, nodeRevision, sourcePath, (int?)line, (int?)endLine,
+                            objectType == "tree");
                     verified.Add(source);
                     referenceCount += 1;
                 }
@@ -351,8 +401,9 @@ internal static class RepositoryEvidence
         var repositoryPayload = new JsonObject
         {
             ["url"] = location.Url, ["revision"] = revision, ["shortRevision"] = revision[..7],
-            ["label"] = location.Provider == "github" ? location.Path : LabelPrefix.Replace(location.Url, "", 1),
         };
+        if (baseRevision is not null) { repositoryPayload["baseRevision"] = baseRevision; repositoryPayload["shortBaseRevision"] = baseRevision[..7]; }
+        repositoryPayload["label"] = location.Provider == "github" ? location.Path : LabelPrefix.Replace(location.Url, "", 1);
         if (linkMode == "web") repositoryPayload["href"] = RepositoryLocation.TreeHref(location.Provider, location.Url, revision);
         else repositoryPayload["linkMode"] = linkMode;
         return new JsonObject

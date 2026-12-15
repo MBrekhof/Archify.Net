@@ -26,3 +26,12 @@ data 55
 export const 路由 = 'router';
 export default 路由;
 
+commit refs/heads/base
+author Archify Fixture <fixture@example.invalid> 1767139200 +0000
+committer Archify Fixture <fixture@example.invalid> 1767139200 +0000
+data 12
+base fixture
+M 100644 inline src/legacy.js
+data 28
+export const legacy = true;
+

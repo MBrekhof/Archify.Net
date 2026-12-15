@@ -734,6 +734,273 @@
     }
   },
   {
+    "name": "directory-root",
+    "type": "architecture",
+    "origin": "git@github.com:example/evidence-repo.git",
+    "root": "repo",
+    "diagram": {
+      "meta": {
+        "repository": {
+          "url": "https://github.com/example/evidence-repo",
+          "revision": "77eb757055fa2c17900278114600cfe23c3957d1"
+        }
+      },
+      "components": [
+        {
+          "id": "users",
+          "sources": [
+            {
+              "path": "."
+            },
+            {
+              "path": "./"
+            }
+          ]
+        },
+        {
+          "id": "auth"
+        }
+      ]
+    }
+  },
+  {
+    "name": "directory-alias",
+    "type": "architecture",
+    "origin": "git@github.com:example/evidence-repo.git",
+    "root": "repo",
+    "diagram": {
+      "meta": {
+        "repository": {
+          "url": "https://github.com/example/evidence-repo",
+          "revision": "77eb757055fa2c17900278114600cfe23c3957d1"
+        }
+      },
+      "components": [
+        {
+          "id": "users",
+          "sources": [
+            {
+              "path": "./src/"
+            },
+            {
+              "path": "./docs/readme.md",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "id": "auth"
+        }
+      ]
+    }
+  },
+  {
+    "name": "directory-alias-escape",
+    "type": "architecture",
+    "origin": "git@github.com:example/evidence-repo.git",
+    "root": "repo",
+    "diagram": {
+      "meta": {
+        "repository": {
+          "url": "https://github.com/example/evidence-repo",
+          "revision": "77eb757055fa2c17900278114600cfe23c3957d1"
+        }
+      },
+      "components": [
+        {
+          "id": "users",
+          "sources": [
+            {
+              "path": ".//"
+            },
+            {
+              "path": "src/./router.js"
+            }
+          ]
+        },
+        {
+          "id": "auth"
+        }
+      ]
+    }
+  },
+  {
+    "name": "revision-not-commit",
+    "type": "architecture",
+    "origin": "git@github.com:example/evidence-repo.git",
+    "root": "repo",
+    "diagram": {
+      "meta": {
+        "repository": {
+          "url": "https://github.com/example/evidence-repo",
+          "revision": "91bf2de4ad1e381173df42ef3f1909cf540bb7b8"
+        }
+      },
+      "components": [
+        {
+          "id": "users",
+          "sources": [
+            {
+              "path": "src/router.js",
+              "line": 1,
+              "end_line": 3,
+              "label": "Request router"
+            },
+            {
+              "path": "src/store.js",
+              "line": 1
+            }
+          ]
+        },
+        {
+          "id": "auth"
+        }
+      ]
+    }
+  },
+  {
+    "name": "base-revision-removed",
+    "type": "architecture",
+    "origin": "git@github.com:example/evidence-repo.git",
+    "root": "repo",
+    "diagram": {
+      "meta": {
+        "repository": {
+          "url": "https://github.com/example/evidence-repo",
+          "revision": "77eb757055fa2c17900278114600cfe23c3957d1",
+          "base_revision": "C5D45C811C63B01D683D5CE709C6121FB1754993"
+        }
+      },
+      "components": [
+        {
+          "id": "users",
+          "change": "removed",
+          "sources": [
+            {
+              "path": "src/legacy.js",
+              "line": 1
+            },
+            {
+              "path": "src"
+            }
+          ]
+        },
+        {
+          "id": "auth",
+          "sources": [
+            {
+              "path": "src/router.js",
+              "line": 1,
+              "end_line": 3,
+              "label": "Request router"
+            },
+            {
+              "path": "src/store.js",
+              "line": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "base-revision-not-removed",
+    "type": "architecture",
+    "origin": "git@github.com:example/evidence-repo.git",
+    "root": "repo",
+    "diagram": {
+      "meta": {
+        "repository": {
+          "url": "https://github.com/example/evidence-repo",
+          "revision": "77eb757055fa2c17900278114600cfe23c3957d1",
+          "base_revision": "c5d45c811c63b01d683d5ce709c6121fb1754993"
+        }
+      },
+      "components": [
+        {
+          "id": "users",
+          "change": "modified",
+          "sources": [
+            {
+              "path": "src/legacy.js",
+              "line": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "base-revision-invalid",
+    "type": "architecture",
+    "origin": "git@github.com:example/evidence-repo.git",
+    "root": "repo",
+    "diagram": {
+      "meta": {
+        "repository": {
+          "url": "https://github.com/example/evidence-repo",
+          "revision": "77eb757055fa2c17900278114600cfe23c3957d1",
+          "base_revision": "c5d45c8"
+        }
+      },
+      "components": [
+        {
+          "id": "users",
+          "sources": [
+            {
+              "path": "src/router.js",
+              "line": 1,
+              "end_line": 3,
+              "label": "Request router"
+            },
+            {
+              "path": "src/store.js",
+              "line": 1
+            }
+          ]
+        },
+        {
+          "id": "auth"
+        }
+      ]
+    }
+  },
+  {
+    "name": "base-revision-unavailable",
+    "type": "architecture",
+    "origin": "git@github.com:example/evidence-repo.git",
+    "root": "repo",
+    "diagram": {
+      "meta": {
+        "repository": {
+          "url": "https://github.com/example/evidence-repo",
+          "revision": "77eb757055fa2c17900278114600cfe23c3957d1",
+          "base_revision": "0000000000000000000000000000000000000000"
+        }
+      },
+      "components": [
+        {
+          "id": "users",
+          "sources": [
+            {
+              "path": "src/router.js",
+              "line": 1,
+              "end_line": 3,
+              "label": "Request router"
+            },
+            {
+              "path": "src/store.js",
+              "line": 1
+            }
+          ]
+        },
+        {
+          "id": "auth"
+        }
+      ]
+    }
+  },
+  {
     "name": "line-required",
     "type": "architecture",
     "origin": "git@github.com:example/evidence-repo.git",

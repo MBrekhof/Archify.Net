@@ -1,0 +1,19 @@
+{
+  "diagnostics": [
+    {
+      "code": "repository-evidence/base-revision-unavailable",
+      "severity": "error",
+      "message": "Evidence base revision 0000000000000000000000000000000000000000 is not available in the local repository.",
+      "subject": {
+        "surface": "repository-evidence",
+        "repoRoot": "<ROOT>"
+      },
+      "evidence": {
+        "baseRevision": "0000000000000000000000000000000000000000"
+      },
+      "supportedFixes": [
+        "fetch the merge-base commit or pin an available full commit SHA"
+      ]
+    }
+  ]
+}

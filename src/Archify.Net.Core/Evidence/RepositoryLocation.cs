@@ -79,13 +79,16 @@ internal static class RepositoryLocation
     }
 
     // `line`/`endLine` are tested for JS truthiness (:59, :61, :65), so 0 counts as absent.
-    public static string SourceHref(string? provider, string url, string revision, string path, int? line, int? endLine)
+    public static string SourceHref(string? provider, string url, string revision, string path, int? line, int? endLine, bool directory = false)
     {
         var encodedPath = string.Join('/', path.Split('/').Select(Js.EncodeUriComponent));
+        if (directory) return TreeHref(provider, url, revision) + (path == "." ? "" : $"/{encodedPath}");
         var end = endLine is { } e && e != 0 && e != line ? $"-{(provider == "github" ? "L" : "")}{e}" : "";
         var fragment = line is { } l && l != 0 ? $"#L{l}{end}" : "";
-        if (provider != "gitlab") return $"{url}/blob/{revision}/{encodedPath}{fragment}";
-        var plain = line is not (null or 0) && Markdown.IsMatch(path) ? "?plain=1" : "";
+        // GitHub and GitLab render Markdown blobs, where line anchors select nothing; the
+        // plain view keeps the cited lines highlighted.
+        var plain = provider is "github" or "gitlab" && line is not (null or 0) && Markdown.IsMatch(path) ? "?plain=1" : "";
+        if (provider != "gitlab") return $"{url}/blob/{revision}/{encodedPath}{plain}{fragment}";
         return $"{url}/-/blob/{revision}/{encodedPath}{plain}{fragment}";
     }
 

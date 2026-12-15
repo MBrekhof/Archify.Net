@@ -1488,6 +1488,14 @@ write('fixtures/js/repository-location.json', {
     ['github', 'https://github.com/example/evidence-repo', { path: 'src/中文 # router.js', line: 1, endLine: 2 }],
     ['gitee', 'https://gitee.com/example/evidence-repo', { path: 'src/中文 # router.js', line: 1, endLine: 2 }],
     ['gitee', 'https://gitee.com/example/evidence-repo', { path: 'src/router.js', line: 1, endLine: 3 }],
+    // v3.3.5: GitHub gets the plain Markdown view too; gitee does not. A directory source links the tree (repository-location.mjs:59).
+    ['github', 'https://github.com/example/evidence-repo', { path: 'docs/guide.md', line: 1, endLine: 3 }],
+    ['github', 'https://github.com/example/evidence-repo', { path: 'docs/guide.md' }],
+    ['gitee', 'https://gitee.com/example/evidence-repo', { path: 'docs/guide.md', line: 1 }],
+    ['github', 'https://github.com/example/evidence-repo', { path: 'src/a b', kind: 'directory' }],
+    ['github', 'https://github.com/example/evidence-repo', { path: '.', kind: 'directory' }],
+    ['gitlab', 'https://gitlab.com/example/platform/evidence-repo', { path: 'docs', kind: 'directory', line: 3 }],
+    ['gitee', 'https://gitee.com/example/evidence-repo', { path: '.', kind: 'directory' }],
     ['gitee', 'https://gitee.com/example/evidence-repo', { path: "src/(x)!'*~.js" }],
     ['gitlab', 'https://gitlab.com/example/platform/evidence-repo', { path: 'src/router.js', line: 1, endLine: 3 }],
     ['gitlab', 'https://gitlab.com/example/platform/evidence-repo', { path: 'docs/guide.md', line: 1, endLine: 3 }],
@@ -1508,6 +1516,8 @@ write('fixtures/js/repository-location.json', {
 // are replaced by <ROOT> in every parsed string value, in both the OS-separator and forward-slash (git) spellings; the C# test does
 // the same. scenarios.json carries each input; the outcome is `<name>.payload.json` or `<name>.expected.json` ({ diagnostics }).
 const EVIDENCE_HEAD = '77eb757055fa2c17900278114600cfe23c3957d1';   // EvidenceRepo.PinnedHead
+const EVIDENCE_TREE = '91bf2de4ad1e381173df42ef3f1909cf540bb7b8';   // HEAD's tree
+const EVIDENCE_BASE = 'c5d45c811c63b01d683d5ce709c6121fb1754993';   // branch `base`: an unrelated root that holds src/legacy.js
 const gitEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.toUpperCase().startsWith('GIT_')));
 Object.assign(gitEnv, { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null' });
 const evidenceTemps = [];
@@ -1566,6 +1576,22 @@ const evidenceScenarios = [
   // v3.3.5 accepts a directory as a source; only a line on it is refused (repository-evidence.mjs:376-382; file-missing up to v3.2.0).
   ['directory-path', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src', line: 1 }]), ['repository-evidence/directory-line']],
   ['directory-source', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src' }]), 'payload'],
+  // The repository root, the `./` and trailing-slash aliases (:101-105), and GitHub's plain view for a cited Markdown line.
+  ['directory-root', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: '.' }, { path: './' }]), 'payload'],
+  ['directory-alias', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: './src/' }, { path: './docs/readme.md', line: 2 }]), 'payload'],
+  ['directory-alias-escape', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: './/' }, { path: 'src/./router.js' }]),
+    ['repository-evidence/path-invalid', 'repository-evidence/path-escape']],
+  // A tree object ID is available but is not a commit (:305-311).
+  ['revision-not-commit', 'architecture', GH_ORIGIN, 'repo', evArch({ ...GH, revision: EVIDENCE_TREE }, ROUTER_STORE), ['repository-evidence/revision-not-commit']],
+  // meta.repository.base_revision (:282-303): a removed node is verified against the merge-base, here the fixture's `base` branch.
+  ['base-revision-removed', 'architecture', GH_ORIGIN, 'repo', { meta: { repository: { ...GH, base_revision: EVIDENCE_BASE.toUpperCase() } }, components: [
+    { id: webAppIds[0], change: 'removed', sources: [{ path: 'src/legacy.js', line: 1 }, { path: 'src' }] },
+    { id: webAppIds[1], sources: ROUTER_STORE }] }, 'payload'],
+  ['base-revision-not-removed', 'architecture', GH_ORIGIN, 'repo', { meta: { repository: { ...GH, base_revision: EVIDENCE_BASE } }, components: [
+    { id: webAppIds[0], change: 'modified', sources: [{ path: 'src/legacy.js', line: 1 }] }] }, ['repository-evidence/file-missing']],
+  ['base-revision-invalid', 'architecture', GH_ORIGIN, 'repo', evArch({ ...GH, base_revision: 'c5d45c8' }, ROUTER_STORE), ['repository-evidence/base-revision-invalid']],
+  ['base-revision-unavailable', 'architecture', GH_ORIGIN, 'repo', evArch({ ...GH, base_revision: '0'.repeat(40) }, ROUTER_STORE),
+    ['repository-evidence/base-revision-unavailable']],
   ['line-required', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src/router.js', end_line: 2 }]), ['repository-evidence/line-required']],
   ['line-range-invalid', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src/router.js', line: 3, end_line: 1 }]),
     ['repository-evidence/line-range-invalid']],

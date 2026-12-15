@@ -1,0 +1,19 @@
+{
+  "diagnostics": [
+    {
+      "code": "repository-evidence/base-revision-invalid",
+      "severity": "error",
+      "message": "/meta/repository/base_revision must be a full 40-character commit SHA.",
+      "subject": {
+        "surface": "repository-evidence",
+        "path": "/meta/repository/base_revision"
+      },
+      "evidence": {
+        "baseRevision": "c5d45c8"
+      },
+      "supportedFixes": [
+        "pin the merge-base as one full 40-character commit SHA"
+      ]
+    }
+  ]
+}
