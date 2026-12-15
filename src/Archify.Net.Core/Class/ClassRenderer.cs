@@ -116,6 +116,9 @@ public sealed class ClassRenderer : IDiagramRenderer
     sealed record WrappedRow(JsonObject Member, string Text, List<Line> Lines);
     sealed record WrappedCompartment(string Kind, List<WrappedRow> Rows);
     sealed record Route(JsonObject Relation, List<Pt> Points);
+    sealed record RouteOverride(RoutedPath Routed, Sides Sides);
+    // ponytail: the marker boxes leave out `typeId`, read only by classRelationshipSceneFits (C14, PORT-032).
+    sealed record LabelPlacement(List<LabelRect> Labels, List<Box> Markers);
 
     sealed class Scene
     {
@@ -137,8 +140,11 @@ public sealed class ClassRenderer : IDiagramRenderer
         readonly JsMap<JsonObject, List<Pt>> busPaths = new();
         readonly JsMap<JsonObject, List<JsonObject>> busGroups = new();
         bool separateFallbackRoutes;
-        Router320 router = null!;
-        readonly JsMap<JsonObject, Pt> resolvedLabelPoints = new();
+        Router router = null!;
+        // A shortened bypass or a split corridor the plan installed over the router's route.
+        readonly JsMap<JsonObject, RouteOverride> routeOverrides = new();
+        LabelPlacement labelPlacement = null!;
+        readonly JsMap<JsonObject, LabelRect> finalLabelRects = new();
         static readonly JsonObject NoSource = new();
 
         static string N(double v) => Js.Num(v);
@@ -308,44 +314,16 @@ public sealed class ClassRenderer : IDiagramRenderer
                 }
             }
 
-            // The default point picks the roomiest segment but knows nothing about other
-            // routes, markers, or types near it. A colliding unpinned label goes through the
-            // shared bounded placer, with every end marker reserved.
-            {
-                var labels = routable.Where(relationship => relationship["label"].Truthy()).Select(relationship =>
-                {
-                    var (lx, ly) = DefaultRelationshipLabelPoint(relationship);
-                    return LabelRectAt(relationship, relationships.IndexOf(relationship), lx, ly);
-                }).ToList();
-                if (labels.Count > 0)
-                {
-                    var markers = routable.SelectMany(relationship =>
-                    {
-                        var points = PathFor(relationship).Points;
-                        return new[]
-                        {
-                            MarkerBox(points[0], ConnectionEndpointSide(relationship, "source")),
-                            MarkerBox(points[^1], ConnectionEndpointSide(relationship, "target")),
-                        };
-                    }).ToList();
-                    var footprint = legendEntries.Count > 0
-                        ? Layout.LegendH + Legend.LegendFootprint(legendEntries, Math.Max(1, viewBox[0] - Layout.Margin * 2)).ExtraHeight
-                        : 0;
-                    var placed = AutomaticLabels.PlaceAutomaticLabels(
-                        labels: labels,
-                        routes: routable.Select(relationship => new LabelRoute(relationships.IndexOf(relationship), PathFor(relationship).Points)).ToList(),
-                        components: [.. types.Values, .. markers],
-                        titles: [],
-                        viewBox: viewBox,
-                        placementBottom: viewBox[1] - footprint,
-                        keepFallbackNearRoute: true);
-                    for (var index = 0; index < placed.Count; index++)
-                    {
-                        var rect = placed[index];
-                        if (!ReferenceEquals(rect, labels[index])) resolvedLabelPoints.Set(rect.Relation, new Pt(rect.Lx!.Value, rect.Ly!.Value));
-                    }
-                }
-            }
+            // planClassRelationships (:721) on the scene's types and canvas.
+            // ponytail: it runs once, on the scene; the probes that re-plan on other boxes or canvases
+            // (moveClearsRelationships, canRemoveViewBox) are C14 (PORT-032).
+            labelPlacement = PlaceRelationshipLabels(PathFor, ConnectionEndpointSide);
+            router.SimplifyFinishedRoutes(viewBox, [], (conn, routed, sides, _, _) =>
+                routed.Points.Count < PathFor(conn).Points.Count && AcceptsClassRoute(conn, routed, sides), null, (conn, points) =>
+                points.Count > 4 && !busPaths.Has(conn)
+                && new[] { "fromSide", "toSide", "labelAt", "labelDx", "labelDy", "labelSegment" }.All(key => !conn.ContainsKey(key)));
+            ImproveClassCorridors();
+            foreach (var rect in labelPlacement.Labels) finalLabelRects.Set(rect.Relation, rect);
         }
 
         // A JS array element in arithmetic: anything but a number reads as NaN (undefined, or a non-number).
@@ -564,7 +542,7 @@ public sealed class ClassRenderer : IDiagramRenderer
             && (!relationship["route"].Truthy() || relationship.Str("route") == "auto")
             && !relationship["fromSide"].Truthy() && !relationship["toSide"].Truthy() && !relationship["labelAt"].Truthy();
 
-        Router320 OrdinaryRouter() => Routing320.CreateRouter(types, routable.Where(relationship => !busPaths.Has(relationship)).ToList(), new RouterOptions320(
+        Router OrdinaryRouter() => Routing.CreateRouter(types, routable.Where(relationship => !busPaths.Has(relationship)).ToList(), new RouterOptions(
             SideFor: SideFor,
             MaxPortSpacing: PORT_SPACING,
             DistinctAutomaticPorts: separateFallbackRoutes,
@@ -595,6 +573,7 @@ public sealed class ClassRenderer : IDiagramRenderer
 
         RoutedPath PathFor(JsonObject relationship)
         {
+            if (routeOverrides.Get(relationship) is { } routeOverride) return routeOverride.Routed;
             var points = busPaths.Get(relationship);
             return points is not null ? new RoutedPath(Geometry.RoundedPath(points, 8), points) : router.PathFor(relationship);
         }
@@ -603,14 +582,184 @@ public sealed class ClassRenderer : IDiagramRenderer
         // bottom; every other relationship keeps the router's resolved sides.
         string ConnectionEndpointSide(JsonObject relationship, string endpoint)
         {
+            if (routeOverrides.Get(relationship) is { } routeOverride) return routeOverride.Sides.Of(endpoint == "source" ? "fromSide" : "toSide");
             if (busPaths.Has(relationship)) return endpoint == "source" ? "top" : "bottom";
             return router.ConnectionEndpointSide(relationship, endpoint);
         }
 
         Sides InferredSides(JsonObject relationship)
         {
+            if (routeOverrides.Get(relationship) is { } routeOverride) return routeOverride.Sides;
             if (busPaths.Has(relationship)) return new Sides("top", "bottom");
             return router.InferredSides(relationship);
+        }
+
+        static bool RouteFitsCanvas(List<Pt> points, double[] canvas)
+        {
+            const double halfStroke = 0.75;
+            return points.All(point => point.X >= halfStroke && point.X <= canvas[0] - halfStroke
+                && point.Y >= halfStroke && point.Y <= canvas[1] - halfStroke);
+        }
+
+        static IEnumerable<Segment> Segments(List<Pt> points) => points.Skip(1).Select((end, index) => new Segment(points[index], end));
+        static double Coord(Pt point, int axis) => axis == 0 ? point.X : point.Y;
+        static Pt Shifted(Pt point, int axis, double value) => axis == 0 ? point with { X = value } : point with { Y = value };
+
+        // acceptsClassRoute (:724): a simplified or re-cornered route is kept only when the whole scene stays clean with it.
+        bool AcceptsClassRoute(JsonObject relationship, RoutedPath candidate, Sides sides)
+        {
+            RoutedPath Routes(JsonObject other) => ReferenceEquals(other, relationship) ? candidate : PathFor(other);
+            string Endpoints(JsonObject other, string end) => ReferenceEquals(other, relationship)
+                ? sides.Of(end == "source" ? "fromSide" : "toSide") : ConnectionEndpointSide(other, end);
+            const double halfStroke = 0.75;
+            if (!RouteFitsCanvas(candidate.Points, viewBox)) return false;
+            var foreignTypes = types.Values.Where(type => type.Id != relationship.Str("from") && type.Id != relationship.Str("to")).ToList();
+            if (Segments(candidate.Points).Any(segment => foreignTypes.Any(type => Geometry.SegmentIntersectsRect(segment, type, 10)))) return false;
+            var moved = new Route(relationship, candidate.Points);
+            static CrossingPath Drawn(List<Pt> points) => RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(points, 8));
+            var path = Drawn(candidate.Points);
+            var markerBoxes = EndpointMarkerBoxes(relationship, Routes, Endpoints);
+            if (markerBoxes.Any(box => foreignTypes.Any(type => Geometry.RectsOverlap(box, type)))) return false;
+            foreach (var relation in routable)
+            {
+                if (ReferenceEquals(relation, relationship)) continue;
+                var points = PathFor(relation).Points;
+                if (BusRouteConflict(moved, new Route(relation, points))) return false;
+                var peer = Drawn(points);
+                if (RouteCrossings.VisibleCrossings(path, peer, 1).Count > 0
+                    || markerBoxes.Any(box => RouteCrossings.DrawnPathViolatesClearance(peer, box, halfStroke))) return false;
+                if (EndpointMarkerBoxes(relation, PathFor, ConnectionEndpointSide).Any(box => RouteCrossings.DrawnPathViolatesClearance(path, box, halfStroke)
+                    || markerBoxes.Any(marker => Geometry.RectsOverlap(marker, box)))) return false;
+            }
+            var placement = PlaceRelationshipLabels(Routes, Endpoints);
+            var labels = placement.Labels;
+            if (labels.Where((rect, index) => !ReferenceEquals(rect.Relation, relationship)
+                && (rect.Lx != labelPlacement.Labels[index].Lx || rect.Ly != labelPlacement.Labels[index].Ly)).Any()) return false;
+            List<Rect> obstacles = [.. types.Values.Select(type => (Rect)type), .. placement.Markers.Select(marker => (Rect)marker)];
+            var ownLabel = labels.FirstOrDefault(rect => ReferenceEquals(rect.Relation, relationship));
+            if ((ownLabel is not null && (RouteCrossings.DrawnPathViolatesClearance(path, ownLabel, halfStroke)
+                    || labels.Any(rect => !ReferenceEquals(rect, ownLabel) && Geometry.RectsOverlap(rect, ownLabel))))
+                || labels.Any(rect => obstacles.Any(box => Geometry.RectsOverlap(rect, box)))
+                || Geometry.CollectLabelCanvasOverflow(labels, viewBox).Count > 0
+                || Geometry.CollectLabelRouteClearance(labels,
+                    routable.Select(relation => new RoutedRelation(Routes(relation).Points, relation, relationships.IndexOf(relation))), 4).Count > 0) return false;
+            var legendObstacles = Legend.RelationshipLegendObstacles(routable,
+                pointsFor: (relation, _) => Routes(relation).Points,
+                labelRectFor: (relation, _) => labels.FirstOrDefault(rect => ReferenceEquals(rect.Relation, relation)) is { } rect ? (Rect?)rect : null);
+            if (legendEntries.Count > 0
+                && Legend.MeasureLegend(ctx.Diagnostics, legendEntries, LegendLayoutFor(viewBox[0], viewBox[1], legendObstacles, "hide")) is null) return false;
+            labelPlacement = placement;
+            return true;
+        }
+
+        // improveClassCorridors (:779): shorten an automatic obstacle bypass or separate two independent corridor
+        // lines without moving a type or putting either relationship on an authored port.
+        void ImproveClassCorridors()
+        {
+            static double Length(List<Pt> points)
+            {
+                double sum = 0;
+                for (var index = 1; index < points.Count; index++)
+                    sum = sum + Math.Abs(points[index].X - points[index - 1].X) + Math.Abs(points[index].Y - points[index - 1].Y);
+                return sum;
+            }
+            static double Sign(double value) => value > 0 ? 1 : value < 0 ? -1 : value;
+            static bool AutoSide(JsonObject conn, string key) => !conn[key].Truthy() || conn.Str(key) == "auto";
+            var eligible = routable.Where(conn => !busPaths.Has(conn)
+                && (!conn["route"].Truthy() || conn.Str("route") == "auto") && !conn["via"].Truthy()
+                && !conn.ContainsKey("channelX") && !conn.ContainsKey("channelY")
+                && AutoSide(conn, "fromSide") && AutoSide(conn, "toSide") && !Geometry.HasAuthoredLabelPlacement(conn)).ToList();
+            foreach (var conn in eligible)
+            {
+                var before = PathFor(conn).Points;
+                if (before.Count < 4) continue;
+                var currentSides = new Sides(ConnectionEndpointSide(conn, "source"), ConnectionEndpointSide(conn, "target"));
+                var candidates = new List<(List<Pt> Points, Sides Sides)>();
+                var from = TypeOf(conn.Str("from"))!;
+                var to = TypeOf(conn.Str("to"))!;
+                // A same-side bypass would change a stacked generalization's endpoint faces.
+                var verticalGeneralization = IsGeneralization(conn.Str("kind")) && currentSides.FromSide is "top" or "bottom";
+                if (before.Count > 4 && !verticalGeneralization)
+                {
+                    foreach (var (side, axis, sign) in new[] { ("top", 1, -1), ("bottom", 1, 1), ("left", 0, -1), ("right", 0, 1) })
+                    {
+                        var start = Geometry.Anchor(from, side);
+                        var end = Geometry.Anchor(to, side);
+                        var corridor = (sign < 0 ? Math.Min(Coord(start, axis), Coord(end, axis)) : Math.Max(Coord(start, axis), Coord(end, axis))) + sign * MARKER_REACH;
+                        var near = 1 - axis;
+                        Pt Contact(Pt point, Box type, Pt peer)
+                        {
+                            var size = near == 1 ? type.Height : type.Width;
+                            return Shifted(point, near, Coord(point, near) + Sign(Coord(peer, near) - Coord(point, near)) * Math.Max(0, size / 2 - MARKER_HEIGHT));
+                        }
+                        foreach (var (first, last) in new[] { (start, end), (Contact(start, from, end), Contact(end, to, start)) })
+                            candidates.Add(([first, Shifted(first, axis, corridor), Shifted(last, axis, corridor), last], new Sides(side, side)));
+                    }
+                }
+                if (before.Count == 4 && routable.Any(peer => !ReferenceEquals(peer, conn) && !busPaths.Has(peer)
+                    && Geometry.CollectAmbiguousCorridors([new RoutedRelation(before, conn), new RoutedRelation(PathFor(peer).Points, peer)],
+                        includeSharedEndpoints: (_, _) => true).Count > 0))
+                {
+                    var axis = before[1].Y == before[2].Y ? 1 : 0;
+                    foreach (var offset in new[] { -MARKER_HEIGHT, MARKER_HEIGHT })
+                    {
+                        var lane = Coord(before[1], axis) + offset;
+                        candidates.Add(([before[0], Shifted(before[1], axis, lane), Shifted(before[2], axis, lane), before[3]], currentSides));
+                    }
+                }
+                Js.Sort(candidates, (a, b) => Length(a.Points) - Length(b.Points));
+                foreach (var (raw, sides) in candidates)
+                {
+                    var points = Geometry.NormalizeRoutePoints(raw);
+                    if ((before.Count > 4 && Length(points) > Length(before) + 0.0001)
+                        || !Geometry.RouteHonorsEndpointSides(points, sides.FromSide, sides.ToSide)
+                        || Geometry.CollectRouteRhythmIssues([new RoutedRelation(points)]).Count > 0
+                        || Segments(points).Select((segment, index) => (segment, index)).Any(entry => new[] { from, to }.Select((type, endpoint) => (type, endpoint))
+                            .Any(pair => entry.index != (pair.endpoint == 0 ? 0 : points.Count - 2) && Geometry.SegmentIntersectsRect(entry.segment, pair.type)))) continue;
+                    var routed = new RoutedPath(Geometry.RoundedPath(points, 8), points);
+                    if (!AcceptsClassRoute(conn, routed, sides)) continue;
+                    routeOverrides.Set(conn, new RouteOverride(routed, sides));
+                    break;
+                }
+            }
+        }
+
+        // placeRelationshipLabels (:693): the default point picks the roomiest segment but knows nothing about other
+        // routes, markers, or types near it. A colliding unpinned label goes through the shared bounded placer, with
+        // the rendered markers reserved, so it moves beside its own route instead of failing the gate.
+        LabelPlacement PlaceRelationshipLabels(Func<JsonObject, RoutedPath> routeFor, Func<JsonObject, string, string> sideFor)
+        {
+            var labels = routable.Where(relationship => relationship["label"].Truthy()).Select(relationship =>
+            {
+                var (lx, ly) = DefaultRelationshipLabelPoint(relationship, routeFor);
+                return LabelRectAt(relationship, relationships.IndexOf(relationship), lx, ly);
+            }).ToList();
+            var markers = routable.SelectMany(relationship => EndpointMarkerBoxes(relationship, routeFor, sideFor)).ToList();
+            if (labels.Count == 0) return new(labels, markers);
+            var footprint = legendEntries.Count > 0
+                ? Layout.LegendH + Legend.LegendFootprint(legendEntries, Math.Max(1, viewBox[0] - Layout.Margin * 2)).ExtraHeight
+                : 0;
+            var placed = AutomaticLabels.PlaceAutomaticLabels(
+                labels: labels,
+                routes: routable.Select(relationship => new LabelRoute(relationships.IndexOf(relationship), routeFor(relationship).Points)).ToList(),
+                components: [.. types.Values, .. markers],
+                titles: [],
+                viewBox: viewBox,
+                placementBottom: viewBox[1] - footprint,
+                keepFallbackNearRoute: true);
+            return new(placed, markers);
+        }
+
+        // endpointMarkerBoxes (:679): a box only at an end that draws a marker.
+        static List<Box> EndpointMarkerBoxes(JsonObject relationship, Func<JsonObject, RoutedPath> routeFor, Func<JsonObject, string, string> sideFor)
+        {
+            var points = routeFor(relationship).Points;
+            if (points.Count < 2) return [];
+            var notation = NotationOf(relationship.Str("kind"));
+            var boxes = new List<Box>();
+            if (notation?.Start is not null) boxes.Add(MarkerBox(points[0], sideFor(relationship, "source")));
+            if (notation?.End is not null) boxes.Add(MarkerBox(points[^1], sideFor(relationship, "target")));
+            return boxes;
         }
 
         static double RelationshipLabelWidth(JsonObject relationship) =>
@@ -618,13 +767,10 @@ public sealed class ClassRenderer : IDiagramRenderer
 
         // A label sits on the segment with the most room unless the author picks one:
         // above a horizontal run, beside a vertical one.
-        Pt RelationshipLabelPoint(JsonObject relationship) =>
-            resolvedLabelPoints.Has(relationship) ? resolvedLabelPoints.Get(relationship) : DefaultRelationshipLabelPoint(relationship);
-
-        Pt DefaultRelationshipLabelPoint(JsonObject relationship)
+        static Pt DefaultRelationshipLabelPoint(JsonObject relationship, Func<JsonObject, RoutedPath> routes)
         {
             if (relationship["labelAt"].Truthy() && relationship["labelAt"] is JsonArray at) return new Pt(Elem(at, 0), Elem(at, 1));
-            var points = PathFor(relationship).Points;
+            var points = routes(relationship).Points;
             var width = RelationshipLabelWidth(relationship);
             bool Vertical(int index) => Math.Abs(points[index].X - points[index + 1].X) < Math.Abs(points[index].Y - points[index + 1].Y);
             double Room(int index)
@@ -647,13 +793,6 @@ public sealed class ClassRenderer : IDiagramRenderer
             var dy = relationship.Num("labelDy") ?? 0;
             if (Vertical(index)) return new Pt(a.X + width / 2 + 6 + dx, (a.Y + b.Y) / 2 + 4 + dy);
             return new Pt((a.X + b.X) / 2 + dx, a.Y - 6 + dy);
-        }
-
-        Rect RelationshipLabelBox(JsonObject relationship)
-        {
-            var (lx, ly) = RelationshipLabelPoint(relationship);
-            var width = RelationshipLabelWidth(relationship);
-            return new Rect(lx - width / 2, ly - 10, width, 14);
         }
 
         // `{ relation, relationIndex, label, ...relationshipLabelBox(relationship), lx, ly }`.
@@ -1014,20 +1153,16 @@ public sealed class ClassRenderer : IDiagramRenderer
             problems.AddRange(Geometry.CleanRouteRhythmProblems(sink, routable, endpointIds, PointsFor, "class", "relationships",
                 gateProfile, routeHint: "widen layout.gapX/gapY so every turn has room to read"));
 
-            var labels = new List<LabelRect>();
-            for (var relationIndex = 0; relationIndex < relationships.Count; relationIndex++)
-            {
-                var relationship = relationships[relationIndex];
-                if (!relationship["label"].Truthy() || !RenderableRelationship(relationship)) continue;
-                var (lx, ly) = RelationshipLabelPoint(relationship);
-                labels.Add(LabelRectAt(relationship, relationIndex, lx, ly));
-            }
+            var labels = labelPlacement.Labels;
+            List<Box> labelObstacles = [.. types.Values, .. labelPlacement.Markers];
             foreach (var rect in labels)
             {
                 foreach (var type in types.Values)
                 {
                     if (!Geometry.RectsOverlap(rect, type, -2)) continue;
-                    problems.Add($"Label \"{S(rect.Label)}\" overlaps type \"{type.Id}\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n{Geometry.SuggestLabelObstacleFix(rect, rect.Lx!.Value, rect.Ly!.Value, type, "type")}");
+                    // ponytail: upstream's `finiteTypeGeometry ?` guard always holds here: an unplaced type fails at load.
+                    var hint = Geometry.MeasureLabelObstacleFix(rect, rect.Lx!.Value, rect.Ly!.Value, type, "type", viewBox, labelObstacles, strictObstacles: true).Message;
+                    problems.Add($"Label \"{S(rect.Label)}\" overlaps type \"{type.Id}\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n{hint}");
                 }
             }
             problems.AddRange(Geometry.CleanLabelRouteClearanceProblems(sink, routable, labels, endpointIds, PointsFor, "class", "relationships", gateProfile));
@@ -1258,9 +1393,8 @@ public sealed class ClassRenderer : IDiagramRenderer
 
         string RenderRelationshipLabel(JsonObject relationship, int index)
         {
-            if (!relationship["label"].Truthy()) return "";
-            var (lx, ly) = RelationshipLabelPoint(relationship);
-            var box = RelationshipLabelBox(relationship);
+            if (finalLabelRects.Get(relationship) is not { } box) return "";
+            var (lx, ly) = (box.Lx!.Value, box.Ly!.Value);
             return $"        <g data-detail=\"context\" {SvgAttrs.FocusEdgeAttrs(S(relationship.Str("from")), S(relationship.Str("to")), relationship.Str("label"), N(index), relationship.Str("id"))} data-class-relationship=\"{S(relationship.Str("kind"))}\">\n"
                 + $"          <rect x=\"{N(box.X)}\" y=\"{N(box.Y)}\" width=\"{N(box.Width)}\" height=\"{N(box.Height)}\" rx=\"{N(box.Height / 2)}\" class=\"c-mask cl-label-box\"/>\n"
                 + $"          <text x=\"{N(lx)}\" y=\"{N(ly)}\" class=\"t-muted\" font-size=\"{N(RELATIONSHIP_LABEL_FONT)}\" text-anchor=\"middle\">{Utils.Esc(relationship.Str("label"))}</text>\n"
@@ -1282,11 +1416,11 @@ public sealed class ClassRenderer : IDiagramRenderer
         {
             var obstacles = Legend.RelationshipLegendObstacles(routable,
                 pointsFor: (relationship, _) => PathFor(relationship).Points,
-                labelRectFor: (relationship, _) => relationship["label"].Truthy() ? (Rect?)RelationshipLabelBox(relationship) : null);
+                labelRectFor: (relationship, _) => finalLabelRects.Get(relationship) is { } rect ? (Rect?)rect : null);
             // ponytail: onFixedLegendFailure (addFixedLegendRepair) arrives with PORT-032
             var layout = LegendLayoutFor(viewBox[0], viewBox[1], obstacles) with
             {
-                FixedMinimumTextPx = meta["viewBox"].Truthy() ? MinimumClassSourceTextPx(routable.Count(relationship => relationship["label"].Truthy())) : null,
+                FixedMinimumTextPx = meta["viewBox"].Truthy() ? MinimumClassSourceTextPx(labelPlacement.Labels.Count) : null,
             };
             return Legend.RenderLegend(ctx, legendEntries, layout, LegendSwatch, locale);
         }
