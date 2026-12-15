@@ -1,0 +1,2318 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-1\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-1\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-1\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-2\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-2\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-2\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-3\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-3\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-3\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-4\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-5\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-6\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-7\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-8\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-9\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-10\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-10\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-10\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-11\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-11\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-11\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-12\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-12\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-12\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-13\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-13\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-13\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-14\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-14\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-14\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-15\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-15\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-15\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-16\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-16\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-16\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-17\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-17\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-17\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-18\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-18\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-18\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-19\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-19\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-19\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-20\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-20\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-20\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-21\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-21\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-21\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-22\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-22\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-22\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-0\" overlaps entity \"entity-23\".\n  \"entity-0\" [40, 40, 240, 56]; \"entity-23\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-23\" pos to [288, 40] (right of \"entity-0\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-2\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-2\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-2\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-3\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-3\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-3\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-4\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-5\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-6\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-7\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-8\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-9\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-10\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-10\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-10\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-11\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-11\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-11\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-12\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-12\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-12\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-13\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-13\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-13\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-14\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-14\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-14\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-15\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-15\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-15\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-16\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-16\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-16\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-17\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-17\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-17\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-18\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-18\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-18\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-19\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-19\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-19\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-20\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-20\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-20\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-21\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-21\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-21\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-22\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-22\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-22\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-1\" overlaps entity \"entity-23\".\n  \"entity-1\" [40, 40, 240, 56]; \"entity-23\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-23\" pos to [288, 40] (right of \"entity-1\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-2\" overlaps entity \"entity-3\".\n  \"entity-2\" [40, 40, 240, 56]; \"entity-3\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-3\" pos to [288, 40] (right of \"entity-2\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-2\" overlaps entity \"entity-4\".\n  \"entity-2\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-2\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-2\" overlaps entity \"entity-5\".\n  \"entity-2\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-2\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-2\" overlaps entity \"entity-6\".\n  \"entity-2\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-2\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-2\" overlaps entity \"entity-7\".\n  \"entity-2\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-2\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-2\" overlaps entity \"entity-8\".\n  \"entity-2\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-2\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-2\" overlaps entity \"entity-9\".\n  \"entity-2\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-2\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-2\" overlaps entity \"entity-20\".\n  \"entity-2\" [40, 40, 240, 56]; \"entity-20\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-20\" pos to [288, 40] (right of \"entity-2\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-2\" overlaps entity \"entity-21\".\n  \"entity-2\" [40, 40, 240, 56]; \"entity-21\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-21\" pos to [288, 40] (right of \"entity-2\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-2\" overlaps entity \"entity-22\".\n  \"entity-2\" [40, 40, 240, 56]; \"entity-22\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-22\" pos to [288, 40] (right of \"entity-2\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-2\" overlaps entity \"entity-23\".\n  \"entity-2\" [40, 40, 240, 56]; \"entity-23\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-23\" pos to [288, 40] (right of \"entity-2\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-3\" overlaps entity \"entity-4\".\n  \"entity-3\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-3\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-3\" overlaps entity \"entity-5\".\n  \"entity-3\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-3\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-3\" overlaps entity \"entity-6\".\n  \"entity-3\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-3\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-3\" overlaps entity \"entity-7\".\n  \"entity-3\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-3\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-3\" overlaps entity \"entity-8\".\n  \"entity-3\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-3\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-3\" overlaps entity \"entity-9\".\n  \"entity-3\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-3\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-4\" overlaps entity \"entity-5\".\n  \"entity-4\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-4\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-4\" overlaps entity \"entity-6\".\n  \"entity-4\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-4\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-4\" overlaps entity \"entity-7\".\n  \"entity-4\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-4\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-4\" overlaps entity \"entity-8\".\n  \"entity-4\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-4\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-4\" overlaps entity \"entity-9\".\n  \"entity-4\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-4\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-5\" overlaps entity \"entity-6\".\n  \"entity-5\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-5\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-5\" overlaps entity \"entity-7\".\n  \"entity-5\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-5\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-5\" overlaps entity \"entity-8\".\n  \"entity-5\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-5\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-5\" overlaps entity \"entity-9\".\n  \"entity-5\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-5\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-6\" overlaps entity \"entity-7\".\n  \"entity-6\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-6\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-6\" overlaps entity \"entity-8\".\n  \"entity-6\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-6\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-6\" overlaps entity \"entity-9\".\n  \"entity-6\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-6\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-7\" overlaps entity \"entity-8\".\n  \"entity-7\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-7\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-7\" overlaps entity \"entity-9\".\n  \"entity-7\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-7\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-8\" overlaps entity \"entity-9\".\n  \"entity-8\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-8\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-2\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-2\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-2\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-3\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-3\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-3\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-4\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-5\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-6\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-7\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-8\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-9\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-11\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-11\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-11\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-12\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-12\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-12\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-13\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-13\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-13\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-14\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-14\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-14\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-15\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-15\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-15\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-16\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-16\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-16\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-17\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-17\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-17\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-18\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-18\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-18\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-19\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-19\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-19\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-20\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-20\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-20\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-21\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-21\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-21\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-22\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-22\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-22\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-10\" overlaps entity \"entity-23\".\n  \"entity-10\" [40, 40, 240, 56]; \"entity-23\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-23\" pos to [288, 40] (right of \"entity-10\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-2\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-2\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-2\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-3\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-3\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-3\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-4\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-5\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-6\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-7\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-8\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-9\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-12\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-12\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-12\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-13\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-13\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-13\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-14\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-14\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-14\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-15\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-15\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-15\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-16\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-16\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-16\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-17\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-17\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-17\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-18\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-18\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-18\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-19\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-19\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-19\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-20\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-20\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-20\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-21\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-21\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-21\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-22\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-22\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-22\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-11\" overlaps entity \"entity-23\".\n  \"entity-11\" [40, 40, 240, 56]; \"entity-23\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-23\" pos to [288, 40] (right of \"entity-11\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-2\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-2\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-2\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-3\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-3\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-3\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-4\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-5\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-6\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-7\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-8\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-9\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-13\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-13\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-13\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-14\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-14\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-14\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-15\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-15\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-15\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-16\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-16\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-16\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-17\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-17\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-17\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-18\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-18\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-18\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-19\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-19\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-19\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-20\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-20\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-20\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-21\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-21\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-21\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-22\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-22\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-22\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-12\" overlaps entity \"entity-23\".\n  \"entity-12\" [40, 40, 240, 56]; \"entity-23\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-23\" pos to [288, 40] (right of \"entity-12\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-2\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-2\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-2\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-3\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-3\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-3\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-4\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-5\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-6\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-7\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-8\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-9\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-14\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-14\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-14\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-15\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-15\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-15\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-16\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-16\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-16\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-17\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-17\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-17\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-18\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-18\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-18\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-19\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-19\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-19\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-20\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-20\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-20\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-21\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-21\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-21\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-22\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-22\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-22\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-13\" overlaps entity \"entity-23\".\n  \"entity-13\" [40, 40, 240, 56]; \"entity-23\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-23\" pos to [288, 40] (right of \"entity-13\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-2\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-2\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-2\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-3\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-3\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-3\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-4\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-5\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-6\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-7\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-8\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-9\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-15\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-15\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-15\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-16\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-16\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-16\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-17\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-17\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-17\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-18\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-18\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-18\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-19\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-19\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-19\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-20\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-20\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-20\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-21\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-21\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-21\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-22\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-22\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-22\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-14\" overlaps entity \"entity-23\".\n  \"entity-14\" [40, 40, 240, 56]; \"entity-23\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-23\" pos to [288, 40] (right of \"entity-14\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-2\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-2\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-2\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-3\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-3\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-3\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-4\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-5\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-6\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-7\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-8\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-9\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-16\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-16\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-16\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-17\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-17\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-17\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-18\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-18\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-18\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-19\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-19\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-19\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-20\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-20\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-20\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-21\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-21\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-21\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-22\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-22\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-22\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-15\" overlaps entity \"entity-23\".\n  \"entity-15\" [40, 40, 240, 56]; \"entity-23\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-23\" pos to [288, 40] (right of \"entity-15\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-16\" overlaps entity \"entity-2\".\n  \"entity-16\" [40, 40, 240, 56]; \"entity-2\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-2\" pos to [288, 40] (right of \"entity-16\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-16\" overlaps entity \"entity-3\".\n  \"entity-16\" [40, 40, 240, 56]; \"entity-3\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-3\" pos to [288, 40] (right of \"entity-16\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-16\" overlaps entity \"entity-4\".\n  \"entity-16\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-16\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-16\" overlaps entity \"entity-5\".\n  \"entity-16\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-16\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-16\" overlaps entity \"entity-6\".\n  \"entity-16\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-16\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-16\" overlaps entity \"entity-7\".\n  \"entity-16\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-16\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-16\" overlaps entity \"entity-8\".\n  \"entity-16\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-16\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-16\" overlaps entity \"entity-9\".\n  \"entity-16\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-16\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-16\" overlaps entity \"entity-17\".\n  \"entity-16\" [40, 40, 240, 56]; \"entity-17\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-17\" pos to [288, 40] (right of \"entity-16\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-16\" overlaps entity \"entity-18\".\n  \"entity-16\" [40, 40, 240, 56]; \"entity-18\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-18\" pos to [288, 40] (right of \"entity-16\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-16\" overlaps entity \"entity-19\".\n  \"entity-16\" [40, 40, 240, 56]; \"entity-19\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-19\" pos to [288, 40] (right of \"entity-16\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-16\" overlaps entity \"entity-20\".\n  \"entity-16\" [40, 40, 240, 56]; \"entity-20\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-20\" pos to [288, 40] (right of \"entity-16\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-16\" overlaps entity \"entity-21\".\n  \"entity-16\" [40, 40, 240, 56]; \"entity-21\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-21\" pos to [288, 40] (right of \"entity-16\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-16\" overlaps entity \"entity-22\".\n  \"entity-16\" [40, 40, 240, 56]; \"entity-22\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-22\" pos to [288, 40] (right of \"entity-16\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-16\" overlaps entity \"entity-23\".\n  \"entity-16\" [40, 40, 240, 56]; \"entity-23\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-23\" pos to [288, 40] (right of \"entity-16\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-17\" overlaps entity \"entity-2\".\n  \"entity-17\" [40, 40, 240, 56]; \"entity-2\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-2\" pos to [288, 40] (right of \"entity-17\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-17\" overlaps entity \"entity-3\".\n  \"entity-17\" [40, 40, 240, 56]; \"entity-3\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-3\" pos to [288, 40] (right of \"entity-17\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-17\" overlaps entity \"entity-4\".\n  \"entity-17\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-17\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-17\" overlaps entity \"entity-5\".\n  \"entity-17\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-17\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-17\" overlaps entity \"entity-6\".\n  \"entity-17\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-17\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-17\" overlaps entity \"entity-7\".\n  \"entity-17\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-17\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-17\" overlaps entity \"entity-8\".\n  \"entity-17\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-17\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-17\" overlaps entity \"entity-9\".\n  \"entity-17\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-17\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-17\" overlaps entity \"entity-18\".\n  \"entity-17\" [40, 40, 240, 56]; \"entity-18\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-18\" pos to [288, 40] (right of \"entity-17\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-17\" overlaps entity \"entity-19\".\n  \"entity-17\" [40, 40, 240, 56]; \"entity-19\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-19\" pos to [288, 40] (right of \"entity-17\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-17\" overlaps entity \"entity-20\".\n  \"entity-17\" [40, 40, 240, 56]; \"entity-20\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-20\" pos to [288, 40] (right of \"entity-17\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-17\" overlaps entity \"entity-21\".\n  \"entity-17\" [40, 40, 240, 56]; \"entity-21\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-21\" pos to [288, 40] (right of \"entity-17\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-17\" overlaps entity \"entity-22\".\n  \"entity-17\" [40, 40, 240, 56]; \"entity-22\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-22\" pos to [288, 40] (right of \"entity-17\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-17\" overlaps entity \"entity-23\".\n  \"entity-17\" [40, 40, 240, 56]; \"entity-23\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-23\" pos to [288, 40] (right of \"entity-17\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-18\" overlaps entity \"entity-2\".\n  \"entity-18\" [40, 40, 240, 56]; \"entity-2\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-2\" pos to [288, 40] (right of \"entity-18\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-18\" overlaps entity \"entity-3\".\n  \"entity-18\" [40, 40, 240, 56]; \"entity-3\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-3\" pos to [288, 40] (right of \"entity-18\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-18\" overlaps entity \"entity-4\".\n  \"entity-18\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-18\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-18\" overlaps entity \"entity-5\".\n  \"entity-18\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-18\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-18\" overlaps entity \"entity-6\".\n  \"entity-18\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-18\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-18\" overlaps entity \"entity-7\".\n  \"entity-18\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-18\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-18\" overlaps entity \"entity-8\".\n  \"entity-18\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-18\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-18\" overlaps entity \"entity-9\".\n  \"entity-18\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-18\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-18\" overlaps entity \"entity-19\".\n  \"entity-18\" [40, 40, 240, 56]; \"entity-19\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-19\" pos to [288, 40] (right of \"entity-18\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-18\" overlaps entity \"entity-20\".\n  \"entity-18\" [40, 40, 240, 56]; \"entity-20\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-20\" pos to [288, 40] (right of \"entity-18\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-18\" overlaps entity \"entity-21\".\n  \"entity-18\" [40, 40, 240, 56]; \"entity-21\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-21\" pos to [288, 40] (right of \"entity-18\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-18\" overlaps entity \"entity-22\".\n  \"entity-18\" [40, 40, 240, 56]; \"entity-22\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-22\" pos to [288, 40] (right of \"entity-18\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-18\" overlaps entity \"entity-23\".\n  \"entity-18\" [40, 40, 240, 56]; \"entity-23\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-23\" pos to [288, 40] (right of \"entity-18\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-19\" overlaps entity \"entity-2\".\n  \"entity-19\" [40, 40, 240, 56]; \"entity-2\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-2\" pos to [288, 40] (right of \"entity-19\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-19\" overlaps entity \"entity-3\".\n  \"entity-19\" [40, 40, 240, 56]; \"entity-3\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-3\" pos to [288, 40] (right of \"entity-19\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-19\" overlaps entity \"entity-4\".\n  \"entity-19\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-19\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-19\" overlaps entity \"entity-5\".\n  \"entity-19\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-19\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-19\" overlaps entity \"entity-6\".\n  \"entity-19\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-19\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-19\" overlaps entity \"entity-7\".\n  \"entity-19\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-19\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-19\" overlaps entity \"entity-8\".\n  \"entity-19\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-19\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-19\" overlaps entity \"entity-9\".\n  \"entity-19\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-19\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-19\" overlaps entity \"entity-20\".\n  \"entity-19\" [40, 40, 240, 56]; \"entity-20\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-20\" pos to [288, 40] (right of \"entity-19\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-19\" overlaps entity \"entity-21\".\n  \"entity-19\" [40, 40, 240, 56]; \"entity-21\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-21\" pos to [288, 40] (right of \"entity-19\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-19\" overlaps entity \"entity-22\".\n  \"entity-19\" [40, 40, 240, 56]; \"entity-22\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-22\" pos to [288, 40] (right of \"entity-19\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-19\" overlaps entity \"entity-23\".\n  \"entity-19\" [40, 40, 240, 56]; \"entity-23\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-23\" pos to [288, 40] (right of \"entity-19\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-20\" overlaps entity \"entity-3\".\n  \"entity-20\" [40, 40, 240, 56]; \"entity-3\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-3\" pos to [288, 40] (right of \"entity-20\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-20\" overlaps entity \"entity-4\".\n  \"entity-20\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-20\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-20\" overlaps entity \"entity-5\".\n  \"entity-20\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-20\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-20\" overlaps entity \"entity-6\".\n  \"entity-20\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-20\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-20\" overlaps entity \"entity-7\".\n  \"entity-20\" [40, 40, 240, 56]; \"entity-7\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-7\" pos to [288, 40] (right of \"entity-20\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-20\" overlaps entity \"entity-8\".\n  \"entity-20\" [40, 40, 240, 56]; \"entity-8\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-8\" pos to [288, 40] (right of \"entity-20\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-20\" overlaps entity \"entity-9\".\n  \"entity-20\" [40, 40, 240, 56]; \"entity-9\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-9\" pos to [288, 40] (right of \"entity-20\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-20\" overlaps entity \"entity-21\".\n  \"entity-20\" [40, 40, 240, 56]; \"entity-21\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-21\" pos to [288, 40] (right of \"entity-20\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-20\" overlaps entity \"entity-22\".\n  \"entity-20\" [40, 40, 240, 56]; \"entity-22\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-22\" pos to [288, 40] (right of \"entity-20\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-20\" overlaps entity \"entity-23\".\n  \"entity-20\" [40, 40, 240, 56]; \"entity-23\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-23\" pos to [288, 40] (right of \"entity-20\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-21\" overlaps entity \"entity-3\".\n  \"entity-21\" [40, 40, 240, 56]; \"entity-3\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-3\" pos to [288, 40] (right of \"entity-21\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-21\" overlaps entity \"entity-4\".\n  \"entity-21\" [40, 40, 240, 56]; \"entity-4\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-4\" pos to [288, 40] (right of \"entity-21\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-21\" overlaps entity \"entity-5\".\n  \"entity-21\" [40, 40, 240, 56]; \"entity-5\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-5\" pos to [288, 40] (right of \"entity-21\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"entity-21\" overlaps entity \"entity-6\".\n  \"entity-21\" [40, 40, 240, 56]; \"entity-6\" [40, 40, 240, 56]\n  Suggested fix: move \"entity-6\" pos to [288, 40] (right of \"entity-21\") or [40, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "erd/entity-overlap-summary",
+    "severity": "error",
+    "message": "20 additional entity overlap pairs omitted. Separate the affected entities and validate again.",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {
+      "totalOverlaps": 276,
+      "omittedOverlapPairs": 20
+    }
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Label \"uses\" overlaps type \"c\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [105, 170, 34, 14]\n  type \"c\" rect: [32, 158, 180, 34]\n  Suggested fix: set labelAt [122, 206] (below)",
+    "subject": {
+      "diagramType": "class"
+    },
+    "evidence": {}
+  }
+]

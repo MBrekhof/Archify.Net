@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "References",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "entities": [
+    {
+      "id": "customer",
+      "label": "customer",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "label": "order",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int",
+          "key": "pk"
+        },
+        {
+          "name": "customer_id",
+          "type": "int",
+          "key": "fk",
+          "references": "custmer.id"
+        },
+        {
+          "name": "owner_id",
+          "type": "int",
+          "key": "fk",
+          "references": "customer.idd"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "order",
+      "to": "custmer",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "from": "order",
+      "to": "customer",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    }
+  ]
+}

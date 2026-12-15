@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Collapsed",
+    "quality_profile": "showcase"
+  },
+  "entities": [
+    {
+      "id": "account",
+      "label": "Account",
+      "pos": [
+        40,
+        120
+      ],
+      "width": 100,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "invoice",
+      "label": "Invoice",
+      "pos": [
+        140,
+        120
+      ],
+      "width": 100,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "account",
+      "to": "invoice",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ]
+}

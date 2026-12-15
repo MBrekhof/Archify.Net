@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Generated",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "entities": [
+    {
+      "id": "t0",
+      "label": "T0",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "f0",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "t1",
+      "label": "T1",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "f0",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "label": "T2",
+      "row": 0,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "f0",
+          "type": "timestamp"
+        },
+        {
+          "name": "f1",
+          "type": "timestamp"
+        },
+        {
+          "name": "f2",
+          "type": "uuid"
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "label": "T3",
+      "row": 0,
+      "col": 4,
+      "attributes": [
+        {
+          "name": "f0",
+          "type": "timestamp",
+          "key": "pk"
+        },
+        {
+          "name": "field_with_a_longer_name_1",
+          "type": "timestamp"
+        },
+        {
+          "name": "field_with_a_longer_name_2",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r0",
+      "from": "t1",
+      "to": "t3",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "label": "billed to"
+    }
+  ]
+}

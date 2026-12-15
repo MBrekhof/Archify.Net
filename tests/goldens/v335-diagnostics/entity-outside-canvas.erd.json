@@ -1,0 +1,35 @@
+[
+  {
+    "code": "erd/entity-outside-canvas",
+    "severity": "error",
+    "message": "Entity \"b\" is clipped by the fixed canvas.",
+    "subject": {
+      "diagramType": "erd",
+      "entityId": "b",
+      "path": "/entities/1/pos"
+    },
+    "evidence": {
+      "bounds": {
+        "x": 260,
+        "y": 40,
+        "width": 240,
+        "height": 56
+      },
+      "overflow": {
+        "left": 0,
+        "top": 0,
+        "right": 180,
+        "bottom": 0
+      }
+    }
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"a\" overlaps entity \"b\".\n  \"a\" [24, 40, 240, 56]; \"b\" [260, 40, 240, 56]\n  Suggested fix: move \"b\" pos to [272, 40] (right of \"a\") or [260, 104] (below)",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {}
+  }
+]

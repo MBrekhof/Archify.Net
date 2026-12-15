@@ -765,6 +765,124 @@ console.log(`architecture-router: ${arRows.length} inputs, ${arRows.reduce((sum,
   + ['acceptSimplification', 'simplifyFinishedRoutes', 'repair'].map((kind) => `${kind} ${arCount(kind, true)}/${arCount(kind, false)}`).join(', '));
 if (arRows.length < 15) throw new Error(`architecture-router: thin coverage, ${arRows.length} inputs`);
 write('fixtures/js/architecture-router.json', { rows: arRows });
+// PORT-023 (C5): the router as the class and ERD renderers drive it. `?c5router` copies of render-erd.mjs (whose compileErd is
+// exported) and render-class.mjs hand each createRouter call to a hook. Per router it records the boxes, the connections it
+// was given, the scalar options, the answers of the pure callbacks (sideFor, portOrderFor, preferredCandidates) as a table
+// keyed by their arguments (preferredCandidates by conn, start, end and sides; the readability sweep's calls included), and
+// a log in call order of every top-level call with its result, every write to the returned `ports` map (erd-routing.mjs:239),
+// and every answer of the simplifyFinishedRoutes callbacks (accept, shouldConsider). ClassErdRouterTests builds the router
+// from the record, answers the table callbacks by lookup (a miss fails the row) and replays the log. Compiled with
+// discoverFixes: false, as the port renders (plan decision 2).
+const c5Wrap = (kind) => `(globalThis.__c5Router ? (...routerArgs) => globalThis.__c5Router(createRouter, '${kind}', ...routerArgs) : createRouter)(`;
+const [{ compileErd: compileErdLogged }] = await taggedImport('c5router', ['renderers/erd/render-erd.mjs'], {
+  'render-erd.mjs': [['function compileErd(', 'export function compileErd(']],
+  'erd-routing.mjs': [['= createRouter(entities, relationships, {', `= ${c5Wrap('erd')}entities, relationships, {`]],
+});
+const [{ compileClass: compileClassLogged }] = await taggedImport('c5router', ['renderers/class/render-class.mjs'], {
+  'render-class.mjs': [['function compileClass(', 'export function compileClass('],
+    ['return createRouter(boxes, relations, {', `return ${c5Wrap('class')}boxes, relations, {`]],
+});
+const { loadDiagram: loadDiagramPlain } = await imp('renderers/shared/cli.mjs');
+const c5RouterRows = (inputs) => {
+  const rows = [];
+  for (const input of inputs) {
+    const type = input.endsWith('.erd.json') ? 'erd' : 'class';
+    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-c5router-'));
+    const exit = process.exit, log = console.error;
+    let loaded = null;
+    process.exit = (code) => { throw Object.assign(new Error('loader exit'), { loaderExit: code }); };
+    console.error = () => {};
+    try {
+      loaded = loadDiagramPlain({ rendererDir: path.join(UP, `renderers/${type}`), diagramType: type, defaultExample: 'x.json', installProcessBoundary: false,
+        argv: [process.execPath, `render-${type}.mjs`, path.isAbsolute(input) ? input : path.join(ROOT, input), path.join(outDir, 'out.html')] });
+    } catch (error) { if (error.loaderExit === undefined && !error.archifyDiagnostics?.length) throw error; }
+    finally { process.exit = exit; console.error = log; fs.rmSync(outDir, { recursive: true }); }
+    if (!loaded) continue;
+    const routers = [];
+    globalThis.__c5Router = (raw, kind, components, connections, options) => {
+      const conns = [...connections];
+      const out = (value) => JSON.parse(JSON.stringify(value === undefined ? null : value, (key, v) => {
+        if (v && typeof v === 'object' && conns.includes(v)) return { conn: conns.indexOf(v) };
+        if (v instanceof Map) return { map: [...v] };
+        if (v instanceof Set) return { set: [...v] };
+        if (typeof v === 'number' && !Number.isFinite(v)) return { number: String(v) };
+        return typeof v === 'function' ? null : v;
+      }));
+      const record = {
+        kind,
+        components: [...components.values()].map(({ id, x, y, width, height, cx, cy }) => ({ id, x, y, width, height, cx, cy })),
+        connections: conns.map((conn) => JSON.parse(JSON.stringify(conn))),
+        options: Object.fromEntries(Object.entries(options).filter(([, v]) => typeof v !== 'function')),
+        callbacks: Object.keys(options).filter((key) => typeof options[key] === 'function').sort(),
+        table: [], log: [],
+      };
+      const seen = new Map();
+      const keyed = (name, key, value) => {
+        const entry = { kind: name, key: out(key), value: out(value) };
+        const id = JSON.stringify([entry.kind, entry.key]);
+        if (seen.has(id)) {
+          if (JSON.stringify(seen.get(id).value) !== JSON.stringify(entry.value)) throw new Error(`c5 router ${input}: ${id} answered twice differently`);
+        } else { seen.set(id, entry); record.table.push(entry); }
+        return value;
+      };
+      const wrapped = { ...options };
+      if (options.sideFor) wrapped.sideFor = (conn, endpoint) => keyed('sideFor', [conn, endpoint], options.sideFor(conn, endpoint));
+      if (options.portOrderFor) wrapped.portOrderFor = (conn, endpoint, side) => keyed('portOrderFor', [conn, endpoint, side], options.portOrderFor(conn, endpoint, side));
+      if (options.preferredCandidates) wrapped.preferredCandidates = (context) => keyed('preferredCandidates',
+        [context.conn, context.start, context.end, context.fromSide, context.toSide], options.preferredCandidates(context));
+      const router = raw(components, connections, wrapped);
+      const answered = (name, args, answer) => { record.log.push({ answer: name, args: arHash(out(args)), value: answer }); return answer; };
+      const setPort = router.ports.set.bind(router.ports);
+      router.ports.set = (conn, value) => { record.log.push({ setPort: conns.indexOf(conn), value: out(value) }); return setPort(conn, value); };
+      for (const [name, fn] of Object.entries(router)) {
+        if (typeof fn !== 'function') continue;
+        router[name] = (...args) => {
+          const entry = { call: name, args: out(args.map((arg) => typeof arg === 'function' ? 'function' : arg)) };
+          record.log.push(entry);
+          const callbacks = args.map((arg, index) => typeof arg !== 'function' ? arg
+            : name === 'simplifyFinishedRoutes' && index === 4 ? (candidate) => answered('shouldConsider', [candidate.conn, candidate.points], arg(candidate))
+            : (conn, routed, sides, ...rest) => answered(name, [conn, routed?.points, sides, ...rest], arg(conn, routed, sides, ...rest)));
+          const result = fn(...callbacks);
+          entry.result = name === 'pathFor' ? out(result?.points ?? null) : out(result ?? null);
+          return result;
+        };
+      }
+      record.sweep = () => {
+        for (const conn of conns) {
+          if (!components.has(conn.from) || !components.has(conn.to)) continue;
+          router.pathFor(conn);
+          router.connectionEndpointSide(conn, 'source');
+          router.connectionEndpointSide(conn, 'target');
+        }
+      };
+      routers.push(record);
+      return router;
+    };
+    const { diagram, template, sourceEvidence } = loaded;
+    try {
+      if (type === 'erd') { const compiled = compileErdLogged(diagram, { template, sourceEvidence, discoverFixes: false }); compiled.validate(); compiled.renderSvg(); }
+      else { const compiled = compileClassLogged(diagram, { template, sourceEvidence, discoverFixes: false }); compiled.validateClassDiagram(); compiled.renderSvg(); }
+    } catch (error) { if (!error.archifyDiagnostics?.length) throw error; }
+    finally { delete globalThis.__c5Router; }
+    for (const router of routers) { router.log.push({ sweep: true }); router.sweep(); delete router.sweep; }
+    if (routers.length) rows.push({ input, routers });
+  }
+  return rows;
+};
+const c5SeedFile = path.join(ROOT, 'tools/v335-seeds/C5.json');
+const c5Seeds = fs.existsSync(c5SeedFile) ? JSON.parse(fs.readFileSync(c5SeedFile, 'utf8')) : [];
+const c5SeedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-c5-seeds-'));
+for (const seed of c5Seeds) fs.writeFileSync(path.join(c5SeedDir, `v335-${seed.name}.${seed.type}.json`), JSON.stringify(seed.doc));
+const c5Inputs = [...['upstream/examples', 'tests/fixtures/diagrams', 'tests/fixtures/cli/inputs']
+  .flatMap((dir) => fs.readdirSync(path.join(ROOT, dir)).filter((name) => /\.(erd|class)\.json$/.test(name)).map((name) => `${dir}/${name}`))
+  .filter((input) => !/v335-/.test(input)).sort(),
+...c5Seeds.map((seed) => path.join(c5SeedDir, `v335-${seed.name}.${seed.type}.json`))];
+const c5Rows = c5RouterRows(c5Inputs);
+fs.rmSync(c5SeedDir, { recursive: true });
+for (const row of c5Rows) if (path.isAbsolute(row.input)) row.input = `tests/fixtures/diagrams/${path.basename(row.input)}`;
+console.log(`class-erd-router: ${c5Rows.length} inputs, ${c5Rows.reduce((sum, row) => sum + row.routers.length, 0)} routers`);
+if (c5Rows.length < 40) throw new Error(`class-erd-router: thin coverage, ${c5Rows.length} inputs`);
+write('fixtures/js/class-erd-router.json', { rows: c5Rows });
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);
@@ -3334,6 +3452,38 @@ write('fixtures/js/pele-tokens.json', {
     const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
     write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
     diagnosticRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, diagnostics: golden, card: 'C4' });
+  }
+  // PORT-023 (C5): tools/v335-seeds/C5.json, ERD and class inputs picked by V8 coverage of erd/*.mjs and the class routing
+  // functions (or taken from upstream's tests). A rendering seed joins the SVG rows; a seed with `fails: true` is compiled in
+  // process with discoverFixes: false inside a capturing recording, as the C4 seeds are.
+  for (const seed of c5Seeds) {
+    const input = `tests/fixtures/diagrams/v335-${seed.name}.${seed.type}.json`;
+    write(`fixtures/diagrams/v335-${seed.name}.${seed.type}.json`, seed.doc);
+    if (!seed.fails) {
+      const svg = `tests/goldens/v335-svg/${seed.name}.${seed.type}.svg`;
+      const page = path.join(seedDir, 'page.html');
+      render(seed.type, path.join(ROOT, input), page);
+      const drawn = svgOf(fs.readFileSync(page, 'utf8'));
+      if (!drawn.startsWith('<svg viewBox=') || (seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`v335-${seed.name}.${seed.type}: branch not reached (${seed.source})`);
+      fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
+      svgRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, svg, card: 'C5' });
+      continue;
+    }
+    const { diagram, template, sourceEvidence } = loadDiagramPlain({ rendererDir: path.join(UP, `renderers/${seed.type}`), diagramType: seed.type,
+      defaultExample: 'x.json', installProcessBoundary: false, argv: [process.execPath, `render-${seed.type}.mjs`, path.join(ROOT, input), path.join(seedDir, 'page.html')] });
+    let diagnostics = null;
+    try {
+      diag.withIsolatedDiagnosticRecording(() => (seed.type === 'erd'
+        ? compileErdLogged(diagram, { template, sourceEvidence, discoverFixes: false }).validate()
+        : compileClassLogged(diagram, { template, sourceEvidence, discoverFixes: false }).validateClassDiagram()), { capture: true });
+    } catch (error) {
+      if (!error.archifyDiagnostics?.length) throw error;
+      diagnostics = error.archifyDiagnostics.map(({ supportedFixes, ...diagnostic }) => diagnostic);
+    }
+    if (!diagnostics || (seed.reach && !diagnostics.some(({ code }) => new RegExp(seed.reach).test(code)))) throw new Error(`v335-${seed.name}.${seed.type}: expected failure not reached (${seed.source})`);
+    const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
+    write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
+    diagnosticRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, diagnostics: golden, card: 'C5' });
   }
   write('fixtures/diagrams/v335-diagnostics-manifest.json', diagnosticRows);
   fs.rmSync(seedDir, { recursive: true });

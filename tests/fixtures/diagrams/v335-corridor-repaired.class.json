@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Generated",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "types": [
+    {
+      "id": "t0",
+      "label": "Type0",
+      "kind": "class",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "t1",
+      "label": "Type1",
+      "kind": "class",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "a0",
+          "type": "string",
+          "visibility": "private"
+        }
+      ],
+      "methods": [
+        {
+          "name": "run",
+          "parameters": "",
+          "returns": "void",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "label": "Type2",
+      "kind": "class",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "a0",
+          "type": "string",
+          "visibility": "private"
+        },
+        {
+          "name": "a1",
+          "type": "string",
+          "visibility": "private"
+        }
+      ],
+      "methods": [
+        {
+          "name": "run",
+          "parameters": "",
+          "returns": "void",
+          "visibility": "public"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r1",
+      "from": "t0",
+      "to": "t2",
+      "kind": "inheritance"
+    }
+  ]
+}

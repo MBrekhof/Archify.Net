@@ -1,0 +1,42 @@
+[
+  {
+    "code": "erd/header-text-capacity",
+    "severity": "error",
+    "message": "Entity \"subscription\" title does not fit the header at a readable size. Widen the entity to at least 156px and revalidate the layout, or shorten a display-only title.",
+    "subject": {
+      "diagramType": "erd",
+      "entityId": "subscription",
+      "path": "/entities/0/label"
+    },
+    "evidence": {
+      "label": "Transaction history",
+      "availableWidth": 38,
+      "requiredEntityWidth": 156,
+      "combinedWidthFloor": 156,
+      "headerHeight": 30
+    }
+  },
+  {
+    "code": "erd/attribute-text-capacity",
+    "severity": "error",
+    "message": "Entity \"subscription\" attribute 0 \"id\" needs 41px of text but only 26px is available — For this attribute row's text capacity, entities[0].width needs at least 95px. Preserve the attribute name, type and key roles and revalidate the layout.",
+    "subject": {
+      "diagramType": "erd",
+      "entityId": "subscription",
+      "attributeIndex": 0,
+      "attributeName": "id",
+      "path": "/entities/0/attributes/0"
+    },
+    "evidence": {
+      "entityWidth": 80,
+      "requiredEntityWidth": 95,
+      "combinedWidthFloor": 156,
+      "availableTextWidth": 26,
+      "requiredTextWidth": 40.099999999999994,
+      "paddingWidth": 24,
+      "keyColumnWidth": 30,
+      "nameFontSize": 11,
+      "typeFontSize": 10.5
+    }
+  }
+]

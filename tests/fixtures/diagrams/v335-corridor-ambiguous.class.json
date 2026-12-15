@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Generated",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "types": [
+    {
+      "id": "t0",
+      "label": "Type0",
+      "kind": "interface",
+      "row": 0,
+      "col": 2.5
+    },
+    {
+      "id": "t1",
+      "label": "Type1",
+      "kind": "class",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "a0",
+          "type": "string",
+          "visibility": "private"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "label": "Type2",
+      "kind": "class",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "a0",
+          "type": "string",
+          "visibility": "private"
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "label": "Type3",
+      "kind": "class",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "a0",
+          "type": "string",
+          "visibility": "private"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r0",
+      "from": "t1",
+      "to": "t3",
+      "kind": "dependency"
+    },
+    {
+      "id": "r1",
+      "from": "t0",
+      "to": "t3",
+      "kind": "dependency",
+      "label": "creates"
+    },
+    {
+      "id": "r2",
+      "from": "t0",
+      "to": "t3",
+      "kind": "composition",
+      "label": "pays through"
+    }
+  ]
+}

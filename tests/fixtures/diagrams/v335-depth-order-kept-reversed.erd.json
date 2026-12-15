@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Shared table face",
+    "locale": "en",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "entities": [
+    {
+      "id": "hub",
+      "label": "hub",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "created",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "id": "near",
+      "label": "near",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "created",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "id": "far",
+      "label": "far",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "created",
+          "type": "date"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "z_near",
+      "from": "near",
+      "to": "hub",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "identifying": true,
+      "label": "near link"
+    },
+    {
+      "id": "a_far",
+      "from": "hub",
+      "to": "far",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": false,
+      "label": "far link"
+    }
+  ]
+}

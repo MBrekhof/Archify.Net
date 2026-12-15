@@ -1,0 +1,19 @@
+[
+  {
+    "code": "layout/marker-capacity",
+    "severity": "error",
+    "message": "Type \"t0\" shares its right side with 2 relationship ends 2px apart, under the 16px a relationship marker needs, so the markers overlap. Spread the relationships across sides or place the related types so they arrive from different directions.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/t0"
+    },
+    "evidence": {
+      "type": "t0",
+      "side": "right",
+      "relationshipEnds": 2,
+      "spacingPx": 2,
+      "markerHeightPx": 16,
+      "sideExtentPx": 34
+    }
+  }
+]

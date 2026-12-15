@@ -215,5 +215,54 @@
     "input": "tests/fixtures/diagrams/v335-validation-arrowhead-collision.architecture.json",
     "diagnostics": "tests/goldens/v335-diagnostics/validation-arrowhead-collision.architecture.json",
     "card": "C4"
+  },
+  {
+    "name": "v335-collapsed-route.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-collapsed-route.erd.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/collapsed-route.erd.json",
+    "card": "C5"
+  },
+  {
+    "name": "v335-entity-overlap-summary.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-entity-overlap-summary.erd.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/entity-overlap-summary.erd.json",
+    "card": "C5"
+  },
+  {
+    "name": "v335-entity-outside-canvas.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-entity-outside-canvas.erd.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/entity-outside-canvas.erd.json",
+    "card": "C5"
+  },
+  {
+    "name": "v335-reference-candidates.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-reference-candidates.erd.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/reference-candidates.erd.json",
+    "card": "C5"
+  },
+  {
+    "name": "v335-header-text-capacity.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-header-text-capacity.erd.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/header-text-capacity.erd.json",
+    "card": "C5"
+  },
+  {
+    "name": "v335-simplify-accepted.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-simplify-accepted.class.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/simplify-accepted.class.json",
+    "card": "C5"
+  },
+  {
+    "name": "v335-label-over-type.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-label-over-type.class.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/label-over-type.class.json",
+    "card": "C5"
   }
 ]

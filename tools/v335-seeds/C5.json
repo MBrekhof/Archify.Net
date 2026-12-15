@@ -1,0 +1,1897 @@
+[
+ {
+  "type": "erd",
+  "name": "outer-rail-kept",
+  "source": "generated (seed search: V8 coverage of erd-routing.mjs:730 selectRelationshipPlan keeps the outer rail)",
+  "reach": "data-er-ends=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Generated",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "entities": [
+    {
+     "id": "t0",
+     "label": "T0",
+     "row": 0,
+     "col": 0,
+     "tag": "core",
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "int"
+      },
+      {
+       "name": "f1",
+       "type": "text"
+      },
+      {
+       "name": "f2",
+       "type": "timestamp"
+      },
+      {
+       "name": "f3",
+       "type": "int"
+      },
+      {
+       "name": "f4",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "id": "t1",
+     "label": "T1 long table title",
+     "row": 0,
+     "col": 1,
+     "tag": "core",
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "timestamp",
+       "key": "pk"
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "label": "T2",
+     "row": 0,
+     "col": 2,
+     "tag": "billing",
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "text"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "id": "r0",
+     "from": "t2",
+     "to": "t0",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "outer-rail-rejected",
+  "source": "generated (seed search: V8 coverage of erd-routing.mjs:712 the outer-rail candidate fails its gates)",
+  "reach": "data-er-ends=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Generated",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "entities": [
+    {
+     "id": "t0",
+     "label": "T0",
+     "row": 0,
+     "col": 1,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "id": "t1",
+     "label": "T1",
+     "row": 0,
+     "col": 2,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "label": "T2",
+     "row": 0,
+     "col": 3,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "timestamp"
+      },
+      {
+       "name": "f1",
+       "type": "timestamp"
+      },
+      {
+       "name": "f2",
+       "type": "uuid"
+      }
+     ]
+    },
+    {
+     "id": "t3",
+     "label": "T3",
+     "row": 0,
+     "col": 4,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "timestamp",
+       "key": "pk"
+      },
+      {
+       "name": "field_with_a_longer_name_1",
+       "type": "timestamp"
+      },
+      {
+       "name": "field_with_a_longer_name_2",
+       "type": "text"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "id": "r0",
+     "from": "t1",
+     "to": "t3",
+     "fromCardinality": "one",
+     "toCardinality": "one",
+     "label": "billed to"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "depth-order-rejected",
+  "source": "generated (seed search: V8 coverage of erd-routing.mjs:946 selectDepthOrder keeps the baseline)",
+  "reach": "data-er-ends=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Generated",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "entities": [
+    {
+     "id": "t0",
+     "label": "T0",
+     "row": 0,
+     "col": 1,
+     "attributes": [
+      {
+       "name": "field_with_a_longer_name_0",
+       "type": "timestamp"
+      }
+     ]
+    },
+    {
+     "id": "t1",
+     "label": "T1",
+     "row": 1,
+     "col": 0,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "timestamp"
+      },
+      {
+       "name": "field_with_a_longer_name_1",
+       "type": "uuid"
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "label": "T2",
+     "row": 1,
+     "col": 1,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "text"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "id": "r1",
+     "from": "t1",
+     "to": "t0",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    },
+    {
+     "id": "r2",
+     "from": "t2",
+     "to": "t1",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "label": "billed to"
+    },
+    {
+     "id": "r3",
+     "from": "t1",
+     "to": "t2",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "label": "billed to",
+     "width": 4
+    },
+    {
+     "id": "r4",
+     "from": "t0",
+     "to": "t1",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "depth-order-kept",
+  "source": "erd-first-draft-layout.test.mjs:115-150 (selectDepthOrder keeps the candidate, erd-routing.mjs:947)",
+  "reach": "data-er-ends=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Shared table face",
+    "locale": "en",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "entities": [
+    {
+     "id": "hub",
+     "label": "hub",
+     "row": 1,
+     "col": 0,
+     "attributes": [
+      {
+       "name": "id",
+       "type": "bigint",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      },
+      {
+       "name": "created",
+       "type": "date"
+      }
+     ]
+    },
+    {
+     "id": "near",
+     "label": "near",
+     "row": 0,
+     "col": 1,
+     "attributes": [
+      {
+       "name": "id",
+       "type": "bigint",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      },
+      {
+       "name": "created",
+       "type": "date"
+      }
+     ]
+    },
+    {
+     "id": "far",
+     "label": "far",
+     "row": 0,
+     "col": 2,
+     "attributes": [
+      {
+       "name": "id",
+       "type": "bigint",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      },
+      {
+       "name": "created",
+       "type": "date"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "id": "a_far",
+     "from": "hub",
+     "to": "far",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "identifying": false,
+     "label": "far link"
+    },
+    {
+     "id": "z_near",
+     "from": "near",
+     "to": "hub",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "identifying": true,
+     "label": "near link"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "depth-order-kept-reversed",
+  "source": "erd-first-draft-layout.test.mjs:133 (relationships reversed)",
+  "reach": "data-er-ends=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Shared table face",
+    "locale": "en",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "entities": [
+    {
+     "id": "hub",
+     "label": "hub",
+     "row": 1,
+     "col": 0,
+     "attributes": [
+      {
+       "name": "id",
+       "type": "bigint",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      },
+      {
+       "name": "created",
+       "type": "date"
+      }
+     ]
+    },
+    {
+     "id": "near",
+     "label": "near",
+     "row": 0,
+     "col": 1,
+     "attributes": [
+      {
+       "name": "id",
+       "type": "bigint",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      },
+      {
+       "name": "created",
+       "type": "date"
+      }
+     ]
+    },
+    {
+     "id": "far",
+     "label": "far",
+     "row": 0,
+     "col": 2,
+     "attributes": [
+      {
+       "name": "id",
+       "type": "bigint",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      },
+      {
+       "name": "created",
+       "type": "date"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "id": "z_near",
+     "from": "near",
+     "to": "hub",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "identifying": true,
+     "label": "near link"
+    },
+    {
+     "id": "a_far",
+     "from": "hub",
+     "to": "far",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "identifying": false,
+     "label": "far link"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "shorten-approach",
+  "source": "generated (seed search: V8 coverage of erd-routing.mjs:831 shortenCrossingApproach accepts a candidate)",
+  "reach": "data-er-ends=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Generated",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid",
+    "gapX": 40,
+    "gapY": 40
+   },
+   "entities": [
+    {
+     "id": "t0",
+     "label": "T0",
+     "row": 0,
+     "col": 0,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "timestamp"
+      }
+     ]
+    },
+    {
+     "id": "t1",
+     "label": "T1 long table title",
+     "row": 0,
+     "col": 1,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "text"
+      },
+      {
+       "name": "f1",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "label": "T2",
+     "row": 0,
+     "col": 2,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "timestamp"
+      },
+      {
+       "name": "f1",
+       "type": "uuid"
+      },
+      {
+       "name": "f2",
+       "type": "text"
+      },
+      {
+       "name": "f3",
+       "type": "text"
+      },
+      {
+       "name": "f4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "t3",
+     "label": "T3",
+     "row": 0,
+     "col": 3,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "int"
+      },
+      {
+       "name": "f1",
+       "type": "uuid"
+      },
+      {
+       "name": "f2",
+       "type": "timestamp"
+      }
+     ]
+    },
+    {
+     "id": "t4",
+     "label": "T4",
+     "row": 0,
+     "col": 4,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "f1",
+       "type": "timestamp"
+      },
+      {
+       "name": "f2",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "id": "t5",
+     "label": "T5",
+     "row": 1,
+     "col": 0,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "text",
+       "key": "pk"
+      },
+      {
+       "name": "field_with_a_longer_name_1",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "t6",
+     "label": "T6",
+     "row": 1,
+     "col": 1,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "text",
+       "key": "pk"
+      },
+      {
+       "name": "f1",
+       "type": "uuid"
+      }
+     ]
+    },
+    {
+     "id": "t7",
+     "label": "T7",
+     "row": 1,
+     "col": 4,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "text",
+       "key": "pk"
+      },
+      {
+       "name": "f1",
+       "type": "int"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "id": "r0",
+     "from": "t3",
+     "to": "t4",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "label": "references parent"
+    },
+    {
+     "id": "r2",
+     "from": "t5",
+     "to": "t4",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    },
+    {
+     "id": "r3",
+     "from": "t6",
+     "to": "t2",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "label": "billed to"
+    },
+    {
+     "id": "r4",
+     "from": "t7",
+     "to": "t4",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "label": "owns",
+     "width": 4
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "domain-grown-canvas",
+  "source": "hand-built (erd-layout.mjs:625-627, showcase auto canvas grown for a domain caption)",
+  "reach": "data-er-ends=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Domain",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "entities": [
+    {
+     "id": "a",
+     "label": "A",
+     "row": 0,
+     "col": 0,
+     "tag": "ledger",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "label": "B",
+     "row": 0,
+     "col": 1,
+     "tag": "a much longer domain caption for billing",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "c",
+     "label": "C",
+     "row": 1,
+     "col": 1,
+     "tag": "a much longer domain caption for billing",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "a",
+     "to": "b",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    },
+    {
+     "from": "b",
+     "to": "c",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "width-fit",
+  "source": "generated (seed search: V8 coverage of erd-layout.mjs:177 an unpinned grid table widened to its widest row)",
+  "reach": "data-er-row=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Generated",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "entities": [
+    {
+     "id": "t0",
+     "label": "T0",
+     "row": 0,
+     "col": 0,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "timestamp"
+      }
+     ]
+    },
+    {
+     "id": "t1",
+     "label": "T1",
+     "row": 0,
+     "col": 1,
+     "attributes": [
+      {
+       "name": "f0",
+       "type": "int"
+      }
+     ]
+    }
+   ],
+   "relationships": []
+  }
+ },
+ {
+  "type": "erd",
+  "name": "collapsed-route",
+  "source": "erd-rendering.test.mjs:1587 (a collapsed route, buildRelationshipPlan returns at erd-routing.mjs:952)",
+  "reach": "layout/constraint",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Collapsed",
+    "quality_profile": "showcase"
+   },
+   "entities": [
+    {
+     "id": "account",
+     "label": "Account",
+     "pos": [
+      40,
+      120
+     ],
+     "width": 100,
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "invoice",
+     "label": "Invoice",
+     "pos": [
+      140,
+      120
+     ],
+     "width": 100,
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "account",
+     "to": "invoice",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "fromSide": "right",
+     "toSide": "left"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "entity-overlap-summary",
+  "source": "erd-rendering.test.mjs:51-60 (24 entities on one spot)",
+  "reach": "erd/entity-overlap-summary",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Overlaps",
+    "quality_profile": "standard"
+   },
+   "entities": [
+    {
+     "id": "entity-0",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-1",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-2",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-3",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-4",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-5",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-6",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-7",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-8",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-9",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-10",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-11",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-12",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-13",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-14",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-15",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-16",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-17",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-18",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-19",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-20",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-21",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-22",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "entity-23",
+     "label": "Entity",
+     "pos": [
+      40,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    }
+   ],
+   "relationships": []
+  }
+ },
+ {
+  "type": "erd",
+  "name": "entity-outside-canvas",
+  "source": "hand-built (erd-validation.mjs:333-350, a fixed canvas clips an entity)",
+  "reach": "erd/entity-outside-canvas",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Clipped",
+    "quality_profile": "standard",
+    "viewBox": [
+     320,
+     240
+    ]
+   },
+   "entities": [
+    {
+     "id": "a",
+     "label": "A",
+     "pos": [
+      24,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "label": "B",
+     "pos": [
+      260,
+      40
+     ],
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "a",
+     "to": "b",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "reference-candidates",
+  "source": "hand-built (erd-validation.mjs:587-590 and :622, candidates in evidence at discoverFixes false)",
+  "reach": "layout/constraint",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "References",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "entities": [
+    {
+     "id": "customer",
+     "label": "customer",
+     "row": 0,
+     "col": 0,
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int",
+       "key": "pk"
+      }
+     ]
+    },
+    {
+     "id": "order",
+     "label": "order",
+     "row": 0,
+     "col": 1,
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int",
+       "key": "pk"
+      },
+      {
+       "name": "customer_id",
+       "type": "int",
+       "key": "fk",
+       "references": "custmer.id"
+      },
+      {
+       "name": "owner_id",
+       "type": "int",
+       "key": "fk",
+       "references": "customer.idd"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "order",
+     "to": "custmer",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    },
+    {
+     "from": "order",
+     "to": "customer",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "header-text-capacity",
+  "source": "erd-rendering.test.mjs:1570-1584 (a title too wide for its header)",
+  "reach": "erd/header-text-capacity",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Header",
+    "quality_profile": "showcase"
+   },
+   "entities": [
+    {
+     "id": "subscription",
+     "label": "Transaction history",
+     "pos": [
+      40,
+      120
+     ],
+     "width": 80,
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "account",
+     "label": "Account",
+     "pos": [
+      196.5,
+      120
+     ],
+     "width": 100,
+     "attributes": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "subscription",
+     "to": "account",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "fromSide": "top",
+     "toSide": "top"
+    }
+   ]
+  }
+ },
+ {
+  "type": "class",
+  "name": "bus-rejected",
+  "source": "generated (seed search: V8 coverage of render-class.mjs:587 a bus group falls back to separate routes)",
+  "reach": "data-class-relationship=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Generated",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "types": [
+    {
+     "id": "t0",
+     "label": "Type0",
+     "kind": "abstract",
+     "row": 2,
+     "col": 0
+    },
+    {
+     "id": "t1",
+     "label": "Type1",
+     "kind": "abstract",
+     "row": 3,
+     "col": 0,
+     "methods": [
+      {
+       "name": "run",
+       "parameters": "",
+       "returns": "void",
+       "visibility": "public"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "id": "r0",
+     "from": "t1",
+     "to": "t0",
+     "kind": "inheritance"
+    },
+    {
+     "id": "r2",
+     "from": "t0",
+     "to": "t1",
+     "kind": "aggregation"
+    },
+    {
+     "id": "r3",
+     "from": "t1",
+     "to": "t0",
+     "kind": "inheritance",
+     "label": "pays through"
+    }
+   ]
+  }
+ },
+ {
+  "type": "class",
+  "name": "corridor-repaired",
+  "source": "generated (seed search: V8 coverage of render-class.mjs:834 improveClassCorridors installs a corridor)",
+  "reach": "data-class-relationship=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Generated",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "types": [
+    {
+     "id": "t0",
+     "label": "Type0",
+     "kind": "class",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "t1",
+     "label": "Type1",
+     "kind": "class",
+     "row": 0,
+     "col": 1,
+     "attributes": [
+      {
+       "name": "a0",
+       "type": "string",
+       "visibility": "private"
+      }
+     ],
+     "methods": [
+      {
+       "name": "run",
+       "parameters": "",
+       "returns": "void",
+       "visibility": "public"
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "label": "Type2",
+     "kind": "class",
+     "row": 0,
+     "col": 2,
+     "attributes": [
+      {
+       "name": "a0",
+       "type": "string",
+       "visibility": "private"
+      },
+      {
+       "name": "a1",
+       "type": "string",
+       "visibility": "private"
+      }
+     ],
+     "methods": [
+      {
+       "name": "run",
+       "parameters": "",
+       "returns": "void",
+       "visibility": "public"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "id": "r1",
+     "from": "t0",
+     "to": "t2",
+     "kind": "inheritance"
+    }
+   ]
+  }
+ },
+ {
+  "type": "class",
+  "name": "corridor-ambiguous",
+  "source": "generated (seed search: V8 coverage of render-class.mjs:820 improveClassCorridors separates an ambiguous corridor)",
+  "reach": "data-class-relationship=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Generated",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "types": [
+    {
+     "id": "t0",
+     "label": "Type0",
+     "kind": "interface",
+     "row": 0,
+     "col": 2.5
+    },
+    {
+     "id": "t1",
+     "label": "Type1",
+     "kind": "class",
+     "row": 1,
+     "col": 0,
+     "attributes": [
+      {
+       "name": "a0",
+       "type": "string",
+       "visibility": "private"
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "label": "Type2",
+     "kind": "class",
+     "row": 1,
+     "col": 1,
+     "attributes": [
+      {
+       "name": "a0",
+       "type": "string",
+       "visibility": "private"
+      }
+     ]
+    },
+    {
+     "id": "t3",
+     "label": "Type3",
+     "kind": "class",
+     "row": 1,
+     "col": 2,
+     "attributes": [
+      {
+       "name": "a0",
+       "type": "string",
+       "visibility": "private"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "id": "r0",
+     "from": "t1",
+     "to": "t3",
+     "kind": "dependency"
+    },
+    {
+     "id": "r1",
+     "from": "t0",
+     "to": "t3",
+     "kind": "dependency",
+     "label": "creates"
+    },
+    {
+     "id": "r2",
+     "from": "t0",
+     "to": "t3",
+     "kind": "composition",
+     "label": "pays through"
+    }
+   ]
+  }
+ },
+ {
+  "type": "class",
+  "name": "simplify-considered",
+  "source": "generated (seed search: V8 coverage of render-class.mjs:773 simplifyFinishedRoutes asks acceptsClassRoute)",
+  "reach": "data-class-relationship=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Generated",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "types": [
+    {
+     "id": "t0",
+     "label": "Type0",
+     "kind": "abstract",
+     "row": 0,
+     "col": 0,
+     "methods": [
+      {
+       "name": "run",
+       "parameters": "",
+       "returns": "void",
+       "visibility": "public"
+      }
+     ]
+    },
+    {
+     "id": "t1",
+     "label": "Type1",
+     "kind": "class",
+     "row": 1,
+     "col": 0,
+     "methods": [
+      {
+       "name": "run",
+       "parameters": "",
+       "returns": "void",
+       "visibility": "public"
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "label": "Type2",
+     "kind": "abstract",
+     "row": 1,
+     "col": 2,
+     "attributes": [
+      {
+       "name": "a0",
+       "type": "string",
+       "visibility": "private"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "id": "r0",
+     "from": "t2",
+     "to": "t0",
+     "kind": "dependency",
+     "label": "creates"
+    },
+    {
+     "id": "r1",
+     "from": "t1",
+     "to": "t2",
+     "kind": "inheritance",
+     "label": "uses"
+    },
+    {
+     "id": "r2",
+     "from": "t1",
+     "to": "t0",
+     "kind": "dependency",
+     "label": "creates"
+    },
+    {
+     "id": "r3",
+     "from": "t2",
+     "to": "t1",
+     "kind": "aggregation"
+    },
+    {
+     "id": "r4",
+     "from": "t2",
+     "to": "t0",
+     "kind": "inheritance"
+    }
+   ]
+  }
+ },
+ {
+  "type": "class",
+  "name": "simplify-accepted",
+  "source": "generated (seed search: V8 coverage of render-class.mjs:767 via :773, a simplified route accepted (no passing input found))",
+  "reach": "layout/marker-capacity",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Generated",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "types": [
+    {
+     "id": "t0",
+     "label": "Type0",
+     "kind": "class",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "t1",
+     "label": "Type1",
+     "kind": "class",
+     "row": 0,
+     "col": 2,
+     "attributes": [
+      {
+       "name": "a0",
+       "type": "string",
+       "visibility": "private"
+      },
+      {
+       "name": "a1",
+       "type": "string",
+       "visibility": "private"
+      },
+      {
+       "name": "a2",
+       "type": "string",
+       "visibility": "private"
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "label": "Type2",
+     "kind": "interface",
+     "row": 1,
+     "col": 2
+    }
+   ],
+   "relationships": [
+    {
+     "id": "r0",
+     "from": "t0",
+     "to": "t2",
+     "kind": "realization"
+    },
+    {
+     "id": "r1",
+     "from": "t0",
+     "to": "t1",
+     "kind": "association"
+    },
+    {
+     "id": "r3",
+     "from": "t1",
+     "to": "t0",
+     "kind": "composition",
+     "label": "uses"
+    },
+    {
+     "id": "r5",
+     "from": "t1",
+     "to": "t2",
+     "kind": "realization"
+    }
+   ]
+  }
+ },
+ {
+  "type": "class",
+  "name": "label-over-type",
+  "source": "hand-built (render-class.mjs:1484-1493, the label-overlaps-type hint with markers and strictObstacles)",
+  "reach": "layout/constraint",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Label",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "types": [
+    {
+     "id": "a",
+     "label": "A",
+     "kind": "class",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "b",
+     "label": "B",
+     "kind": "class",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "c",
+     "label": "C",
+     "kind": "class",
+     "row": 1,
+     "col": 0
+    }
+   ],
+   "relationships": [
+    {
+     "id": "uses",
+     "from": "a",
+     "to": "b",
+     "kind": "dependency",
+     "label": "uses",
+     "labelAt": [
+      122,
+      180
+     ]
+    },
+    {
+     "id": "owns",
+     "from": "a",
+     "to": "c",
+     "kind": "association"
+    }
+   ]
+  }
+ }
+]

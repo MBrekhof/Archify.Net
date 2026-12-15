@@ -824,5 +824,89 @@
     "input": "tests/fixtures/diagrams/v335-router-outside-channel-y.architecture.json",
     "svg": "tests/goldens/v335-svg/router-outside-channel-y.architecture.svg",
     "card": "C4"
+  },
+  {
+    "name": "v335-outer-rail-kept.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-outer-rail-kept.erd.json",
+    "svg": "tests/goldens/v335-svg/outer-rail-kept.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-outer-rail-rejected.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-outer-rail-rejected.erd.json",
+    "svg": "tests/goldens/v335-svg/outer-rail-rejected.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-depth-order-rejected.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-depth-order-rejected.erd.json",
+    "svg": "tests/goldens/v335-svg/depth-order-rejected.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-depth-order-kept.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-depth-order-kept.erd.json",
+    "svg": "tests/goldens/v335-svg/depth-order-kept.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-depth-order-kept-reversed.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-depth-order-kept-reversed.erd.json",
+    "svg": "tests/goldens/v335-svg/depth-order-kept-reversed.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-shorten-approach.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-shorten-approach.erd.json",
+    "svg": "tests/goldens/v335-svg/shorten-approach.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-domain-grown-canvas.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-domain-grown-canvas.erd.json",
+    "svg": "tests/goldens/v335-svg/domain-grown-canvas.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-width-fit.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-width-fit.erd.json",
+    "svg": "tests/goldens/v335-svg/width-fit.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-bus-rejected.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-bus-rejected.class.json",
+    "svg": "tests/goldens/v335-svg/bus-rejected.class.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-corridor-repaired.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-corridor-repaired.class.json",
+    "svg": "tests/goldens/v335-svg/corridor-repaired.class.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-corridor-ambiguous.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-corridor-ambiguous.class.json",
+    "svg": "tests/goldens/v335-svg/corridor-ambiguous.class.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-simplify-considered.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-simplify-considered.class.json",
+    "svg": "tests/goldens/v335-svg/simplify-considered.class.svg",
+    "card": "C5"
   }
 ]

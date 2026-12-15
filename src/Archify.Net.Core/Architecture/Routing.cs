@@ -32,11 +32,14 @@ public sealed record Sides(string FromSide, string ToSide, int? DeviationCount =
     public void Deconstruct(out string fromSide, out string toSide) => (fromSide, toSide) = (FromSide, ToSide);
 }
 
-// createRouter's options that the architecture router sets (createArchitectureRouter, routing.mjs:70-100), with their
-// defaults. Left out until their card: repairAutomaticPorts, readablePorts, spreadLanes, frameClearance, separateRuns,
-// sideFor, portOrderFor, compactFanOutChannels, moveLoopsFromSpine (C13, PORT-031); interiorSegmentPx, microSegmentPx,
-// maxPortSpacing, minimumPortSpacing, preferredCandidates, compositionFloors, crossingFreeGridFirst, componentGapPx,
-// minimumTerminalSegmentPx (C5, PORT-023).
+// `preferredCandidates({ conn, from, to, start, end, fromSide, toSide })`: route interiors a caller owns (an erd trunk or
+// lane), tried before the shared families.
+public sealed record PreferredCandidateContext(JsonObject Conn, Box? From, Box? To, Pt Start, Pt End, string FromSide, string ToSide);
+public delegate IReadOnlyList<List<Pt>>? PreferredCandidates(PreferredCandidateContext context);
+
+// createRouter's options that the architecture, class and erd routers set (routing.mjs:160-180), with their defaults.
+// Left out until their card: repairAutomaticPorts, readablePorts, spreadLanes, frameClearance, separateRuns,
+// compactFanOutChannels, moveLoopsFromSpine (C13, PORT-031). interiorSegmentPx / microSegmentPx: no caller sets them.
 public sealed record RouterOptions(
     IReadOnlyList<Frame>? Frames = null,
     LabelRectResolver? LabelRectFor = null,
@@ -44,7 +47,16 @@ public sealed record RouterOptions(
     bool CountSharedEndpointCrossings = false,
     bool PreferReadableRoutes = false,
     double ReadabilityBottomMargin = 0,
-    AcceptSimplification? AcceptSimplification = null);
+    AcceptSimplification? AcceptSimplification = null,
+    Func<JsonObject, string, string?>? SideFor = null,
+    Func<JsonObject, string, string, double?>? PortOrderFor = null,
+    double? MaxPortSpacing = null,
+    double MinimumPortSpacing = 0,
+    PreferredCandidates? PreferredCandidates = null,
+    bool CompositionFloors = true,
+    bool CrossingFreeGridFirst = false,
+    double ComponentGapPx = 0,
+    double MinimumTerminalSegmentPx = 0);
 
 public static class Routing
 {
@@ -84,7 +96,14 @@ public sealed partial class Router
     readonly bool preferReadableRoutes;
     readonly double readabilityBottomMargin;
     readonly AcceptSimplification? acceptSimplification;
-    // ponytail: interiorSegmentPx / microSegmentPx are C5 (PORT-023) options; architecture keeps the defaults.
+    readonly Func<JsonObject, string, string?>? sideFor;
+    readonly double minimumPortSpacing;
+    readonly PreferredCandidates? preferredCandidates;
+    readonly bool compositionFloors;
+    readonly bool crossingFreeGridFirst;
+    readonly double minimumTerminalSegmentPx;
+    readonly double[] gridComponentGaps;
+    // ponytail: interiorSegmentPx / microSegmentPx are createRouter options no caller sets; they keep the defaults.
     const double interiorSegmentPx = 16;
     const double microSegmentPx = 8;
     readonly List<BorderSegment> frameBorders;
@@ -134,6 +153,13 @@ public sealed partial class Router
         preferReadableRoutes = options.PreferReadableRoutes;
         readabilityBottomMargin = options.ReadabilityBottomMargin;
         acceptSimplification = options.AcceptSimplification;
+        sideFor = options.SideFor;
+        minimumPortSpacing = options.MinimumPortSpacing;
+        preferredCandidates = options.PreferredCandidates;
+        compositionFloors = options.CompositionFloors;
+        crossingFreeGridFirst = options.CrossingFreeGridFirst;
+        minimumTerminalSegmentPx = options.MinimumTerminalSegmentPx;
+        gridComponentGaps = options.ComponentGapPx > 0 ? [options.ComponentGapPx, 0] : [0];
         frameBorders = frames.SelectMany(frame => Geometry.FrameBorderSegments(frame)).ToList();
 
         // A node's neighbours laid out as one row below (or above) it read as a
@@ -159,13 +185,17 @@ public sealed partial class Router
             }
         }
 
-        // ponytail: orderFor (portOrderFor) is C13 and maxSpacing (maxPortSpacing) C5: both at their defaults.
-        automaticPorts = Geometry.AutomaticPortSpread(connections, components, 16, 14, InferredSide,
+        automaticPorts = Geometry.AutomaticPortSpread(connections, components, 16, options.MaxPortSpacing ?? 14, InferredSide,
             // Preserve the established initial placement for ordinary markers; only
             // widen groups whose arrowheads cannot fit the legacy 14px slots.
             // ponytail: `readablePorts || compactFanOutChannels ||` (C13) precede the marker test.
-            distinctAutomaticPorts ? (left, right) => MarkerSpacing(left, right) > 14 ? PortSpacing(left, right) : 14 : null);
+            distinctAutomaticPorts ? (left, right) => MarkerSpacing(left, right) > 14 ? PortSpacing(left, right) : 14 : null,
+            options.PortOrderFor);
     }
+
+    // The router's port spread, which a caller may overwrite before the first pathFor (erd reserves its ports,
+    // erd-routing.mjs:239-241): routing.mjs:1461 returns the map itself as `ports`.
+    public JsMap<JsonObject, SpreadPorts> Ports => automaticPorts;
 
     // ---- small helpers ---------------------------------------------------------------------------------------------
     Box? Component(string? id) => id is null ? null : components.Get(id);
@@ -202,19 +232,36 @@ public sealed partial class Router
     // Automatic routes are held to the same composition floors the showcase
     // gate enforces afterwards. Accepting a route here that the gate rejects
     // only hands the author a hand-routing repair the planner could have made.
-    // ponytail: `minimumTerminalSegmentPx > 0` and `!compositionFloors` (C5) never hold here; `frameClearance` (C13) is 0.
+    // ponytail: `frameClearance` (C13) is 0.
     bool RouteMeetsCompositionFloors(List<Pt> points)
     {
-        if (Geometry.CollectRouteRhythmIssues([new RoutedRelation(points)], interiorSegmentPx, microSegmentPx).Count > 0) return false;
+        if (minimumTerminalSegmentPx > 0 && points.Count > 2)
+        {
+            static double Span(Pt a, Pt b) => Math.Abs(b.X - a.X) + Math.Abs(b.Y - a.Y);
+            if (Span(points[0], points[1]) < minimumTerminalSegmentPx || Span(points[^2], points[^1]) < minimumTerminalSegmentPx) return false;
+        }
+        if (compositionFloors && Geometry.CollectRouteRhythmIssues([new RoutedRelation(points)], interiorSegmentPx, microSegmentPx).Count > 0) return false;
         return frames.Count == 0 || Geometry.CollectBorderRuns([new RoutedRelation(points)], frames).Count == 0;
     }
 
     // ---- Connection routing ------------------------------------------------------
-    // ponytail: componentGapPx (C5) is 0, so gridComponentGaps is [0], gridComponentObstacles is the components and
-    // spacedRouteIsClean always holds.
     const double gridObstacleLimit = 80;
     const double gridNodeLimit = 4_096;
     const double gridBendPenaltyPx = 48;
+    // The spaced search is a readability preference, so its route must also be
+    // clean as drawn: full rhythm floors (even for a type that turns them off)
+    // and terminal segments long enough for a rounded corner and an end marker.
+    static bool SpacedRouteIsClean(List<Pt> points, double gap)
+    {
+        if (gap == 0) return true;
+        static double Terminal(Pt a, Pt b) => Math.Abs(b.X - a.X) + Math.Abs(b.Y - a.Y);
+        return Terminal(points[0], points[1]) >= 16 && Terminal(points[^2], points[^1]) >= 16
+            && Geometry.CollectRouteRhythmIssues([new RoutedRelation(points)], interiorSegmentPx, microSegmentPx).Count == 0;
+    }
+    IEnumerable<Rect> GridComponentObstacles(JsonObject conn, double gap) => components.Values.Select(component =>
+        gap == 0 || component.Id == conn.Str("from") || component.Id == conn.Str("to")
+            ? (Rect)component
+            : new Rect(component.X - gap, component.Y - gap, component.Width + gap * 2, component.Height + gap * 2));
 
     // ponytail: the `obstacles` parameter (a nearby subset) is only passed by simplifyResidualRoutes (C13).
     bool RouteClearsComponents(JsonObject conn, List<Pt> points, double clearance = 2, List<ReservedLabel>? labels = null)
@@ -409,7 +456,23 @@ public sealed partial class Router
             }
             default:
             {
-                // ponytail: `if (preferredCandidates)` — caller-owned corridors tried first — is C5 (PORT-023).
+                // A caller may own the corridor for relationships that would otherwise
+                // share one channel. Preferred candidates are tried before the shared
+                // families, so a declared trunk or lane wins over the generic midpoint;
+                // a candidate that violates the endpoint contract or an obstacle is
+                // skipped and the historical order below still applies.
+                if (preferredCandidates is not null)
+                {
+                    foreach (var candidate in preferredCandidates(new(conn, from, to, start, end, fromSide, toSide)) ?? [])
+                    {
+                        var points = Join(start, candidate, end);
+                        if (Geometry.RouteHonorsEndpointSides(points, fromSide, toSide)
+                            && RouteClearsEndpointComponents(points, from, to)
+                            && RouteClearsComponents(conn, points)
+                            && RouteMeetsCompositionFloors(points)
+                            && !RouteConflictsWithResolved(conn, points, resolvedRoutes)) return candidate;
+                    }
+                }
 
                 // Direct line unless the anchors are clearly orthogonal-friendly.
                 var deltaX = Math.Abs(start.X - end.X);
@@ -544,23 +607,53 @@ public sealed partial class Router
                 List<Pt> Fallback() => sideSafe.Count > 0 ? sideSafe[0] : sideAware.Count > 0 ? sideAware[0] : horizontalFirst;
                 if (!allowGridSearch) return Fallback();
                 if (gridSearchCount >= maximumGridSearchCount) return Fallback();
-                // ponytail: the strict `crossingFreeGridFirst` search is C5 (PORT-023).
+                // First-draft architecture graphs are not always planar at their
+                // authored node positions. The renderer gives automatic crossings a
+                // visible halo, so the grid owns opaque-node avoidance and rejects
+                // ambiguous shared corridors without forcing the model to hand-route
+                // a sprawling perimeter detour. Cheap candidates above still prefer a
+                // genuinely crossing-free path whenever one is available.
+                if (crossingFreeGridFirst)
+                {
+                    var unrelatedSegments = resolvedRoutes.Where(entry => !RelationshipsShareEndpoint(conn, entry.Conn))
+                        .SelectMany(entry => entry.Points.Skip(1).Select((segEnd, index) => new Segment(entry.Points[index], segEnd))).ToList();
+                    foreach (var gap in unrelatedSegments.Count > 0 ? gridComponentGaps : [])
+                    {
+                        gridSearchCount += 1;
+                        var strict = RouteQuality.ShortestOrthogonalGridRoute(start, end, [start, end],
+                            [.. GridComponentObstacles(conn, gap), .. ReservedLabelObstacles(2)], fromSide, toSide,
+                            new GridRouteOptions(Clearance: 2, MaximumObstacleCount: gridObstacleLimit, EndpointStubPx: endpointStubPx,
+                                MaximumGridNodes: gridNodeLimit, AvoidedSegments: unrelatedSegments, AllowAvoidedCrossings: false,
+                                MinimumAvoidedOverlapPx: 8, RouteSeparationPx: 8, MinimumSegmentPx: interiorSegmentPx,
+                                BorderSegments: frameBorders, BendPenaltyPx: gridBendPenaltyPx));
+                        if (strict is not null
+                            && RouteClearsEndpointComponents(strict.Points, from, to)
+                            && RouteClearsComponents(conn, strict.Points)
+                            && !RouteConflictsWithResolved(conn, strict.Points, resolvedRoutes)
+                            && !RouteOverlapsResolved(conn, strict.Points, resolvedRoutes)
+                            && RouteMeetsCompositionFloors(strict.Points)
+                            && SpacedRouteIsClean(strict.Points, gap)) return Interior(strict.Points);
+                    }
+                }
                 var avoidedSegments = resolvedRoutes
                     .Where(entry => distinctAutomaticPorts && RelationshipsShareEndpoint(conn, entry.Conn)
                         && !HasAuthoredRouteGeometry(entry.Conn) && !PinnedLabel(entry.Conn) && !PinnedLabel(conn))
                     .SelectMany(entry => entry.Points.Skip(1).Select((segEnd, index) => new Segment(entry.Points[index], segEnd))).ToList();
-                gridSearchCount += 1;
-                var searched = RouteQuality.ShortestOrthogonalGridRoute(start, end, [start, end],
-                    [.. components.Values.Select(component => (Rect)component), .. ReservedLabelObstacles(2)], fromSide, toSide,
-                    new GridRouteOptions(Clearance: 2, MaximumObstacleCount: gridObstacleLimit, EndpointStubPx: endpointStubPx,
-                        MaximumGridNodes: gridNodeLimit, AvoidedSegments: avoidedSegments, AllowAvoidedCrossings: true,
-                        MinimumAvoidedOverlapPx: 8, RouteSeparationPx: 8, MinimumSegmentPx: interiorSegmentPx,
-                        BorderSegments: frameBorders, BendPenaltyPx: gridBendPenaltyPx));
-                if (searched is not null
-                    && RouteClearsEndpointComponents(searched.Points, from, to)
-                    && RouteClearsComponents(conn, searched.Points)
-                    && !RouteOverlapsResolved(conn, searched.Points, resolvedRoutes)
-                    && RouteMeetsCompositionFloors(searched.Points)) return Interior(searched.Points);
+                foreach (var gap in gridComponentGaps)
+                {
+                    gridSearchCount += 1;
+                    var searched = RouteQuality.ShortestOrthogonalGridRoute(start, end, [start, end],
+                        [.. GridComponentObstacles(conn, gap), .. ReservedLabelObstacles(2)], fromSide, toSide,
+                        new GridRouteOptions(Clearance: 2, MaximumObstacleCount: gridObstacleLimit, EndpointStubPx: endpointStubPx,
+                            MaximumGridNodes: gridNodeLimit, AvoidedSegments: avoidedSegments, AllowAvoidedCrossings: true,
+                            MinimumAvoidedOverlapPx: 8, RouteSeparationPx: 8, MinimumSegmentPx: interiorSegmentPx,
+                            BorderSegments: frameBorders, BendPenaltyPx: gridBendPenaltyPx));
+                    if (searched is not null
+                        && RouteClearsEndpointComponents(searched.Points, from, to)
+                        && RouteClearsComponents(conn, searched.Points)
+                        && !RouteOverlapsResolved(conn, searched.Points, resolvedRoutes)
+                        && RouteMeetsCompositionFloors(searched.Points) && SpacedRouteIsClean(searched.Points, gap)) return Interior(searched.Points);
+                }
 
                 // Both bounded doglegs are blocked. Keep the best endpoint-safe route
                 // when one exists so the universal Clean Flow gate reports the actual
@@ -606,10 +699,10 @@ public sealed partial class Router
     }
 
     static double MarkerSpacing(JsonObject left, JsonObject right) => 3.5 * (RouteStrokeWidth(left) + RouteStrokeWidth(right));
-    // ponytail: `minimumPortSpacing ||` (C5) and `readablePorts ? READABLE_PORT_GAP :` (C13) fall through to 14.
-    static double PortSpacing(JsonObject left, JsonObject right) => Math.Max(14, MarkerSpacing(left, right) + 3.5);
-    // ponytail: reserveAutomaticPorts is `distinctAutomaticPorts || minimumPortSpacing > 0`; minimumPortSpacing is C5.
-    bool ReserveAutomaticPorts => distinctAutomaticPorts;
+    // ponytail: `readablePorts ? READABLE_PORT_GAP :` (C13) falls through to 14.
+    double PortSpacing(JsonObject left, JsonObject right) => minimumPortSpacing is not 0 and not double.NaN
+        ? minimumPortSpacing : Math.Max(14, MarkerSpacing(left, right) + 3.5);
+    bool ReserveAutomaticPorts => distinctAutomaticPorts || minimumPortSpacing > 0;
 
     // ponytail: freeLoopSide and matchesRowFanOut serve only repairAutomaticPorts / moveLoopsFromSpine /
     // compactFanOutChannels (C13).
@@ -622,8 +715,9 @@ public sealed partial class Router
     }
     // A caller may own the endpoint side of a relationship; whatever it leaves
     // unresolved keeps architecture's row fan-out inference.
-    // ponytail: `sideFor?.(conn, endpoint) || (moveLoopsFromSpine && freeLoopSide(conn)) ||` is C13.
-    string? InferredSide(JsonObject conn, string endpoint) => FanOutSide(conn, endpoint);
+    // ponytail: `(moveLoopsFromSpine && freeLoopSide(conn)) ||` is C13.
+    string? InferredSide(JsonObject conn, string endpoint) =>
+        sideFor?.Invoke(conn, endpoint) is { Length: > 0 } side ? side : FanOutSide(conn, endpoint);
 
     Sides InferredConnectionSides(JsonObject conn)
     {
@@ -655,14 +749,15 @@ public sealed partial class Router
         return ConnectionSides(conn).Of(field);
     }
 
-    // ponytail: `includePinned` is only set for loops (C13), so `!includePinned && !minimumPortSpacing` always holds.
+    // ponytail: `includePinned` is only set for loops (C13), so `!includePinned` always holds.
     List<OccupiedLane> OccupiedPortLanes(JsonObject conn, Box rect, string side)
     {
         var axis = side is "left" or "right" ? 1 : 0;
         var occupied = new List<OccupiedLane>();
         foreach (var (other, field, sideField) in incidentEndpoints.Get(rect.Id) ?? [])
         {
-            if (ReferenceEquals(other, conn) || HasAuthoredRouteGeometry(other) || PinnedLabel(other)) continue;
+            if (ReferenceEquals(other, conn)
+                || ((minimumPortSpacing is 0 or double.NaN) && (HasAuthoredRouteGeometry(other) || PinnedLabel(other)))) continue;
             var routed = pathCache.Get(other);
             var sides = selectedSides.Get(other) ?? InferredConnectionSides(other);
             if (sides.Of(sideField) != side) continue;

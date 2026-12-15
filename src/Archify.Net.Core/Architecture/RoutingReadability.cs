@@ -7,8 +7,7 @@ namespace Archify.Net;
 //
 // ponytail: the repairAutomaticPorts passes are C13 (PORT-031): straightenParallelCorridors (:911), the endpoint
 // turn of improveComplexRoutes (:296), and uncrossEndpointPorts / simplifyResidualRoutes / separateNearbyLanes /
-// separateParallelRuns (:1027), the only callers of acceptSimplification. typeOwned needs preferredCandidates (C5,
-// PORT-023), so it is always empty and its tests are dropped.
+// separateParallelRuns (:1027), the only callers of acceptSimplification.
 public sealed partial class Router
 {
     // Improve against the complete set of routes, not only earlier edges.
@@ -48,7 +47,28 @@ public sealed partial class Router
         LabelRect? LabelRectFor(JsonObject conn, List<Pt> points, IEnumerable<List<Pt>> routes, IEnumerable<LabelRect> labels) =>
             labelRectFor?.Invoke(conn, points, routes.ToList(), labels.ToList());
         bool OverlapsComponent(LabelRect rect) => components.Values.Any(component => Geometry.RectsOverlap(rect, component, -2));
-        bool Untouchable(JsonObject conn) => HasAuthoredRouteGeometry(conn) || Geometry.HasAuthoredLabelPlacement(conn);
+        // A type-owned corridor (an erd bundled trunk or dedicated lane) is the
+        // route its renderer draws around; the generic sweep must not trade it
+        // for a shorter lane and leave the bus without its branch.
+        bool FollowsPreferredCorridor(RouteEntry entry)
+        {
+            if (preferredCandidates is null) return false;
+            var sides = selectedSides.Get(entry.Conn);
+            if (sides is null) return false;
+            var interior = Interior(entry.Points);
+            return (preferredCandidates(new(entry.Conn, Component(entry.Conn.Str("from")), Component(entry.Conn.Str("to")),
+                entry.Points[0], entry.Points[^1], sides.FromSide, sides.ToSide)) ?? []).Any(candidate => SameJson(candidate, interior));
+        }
+        // JSON.stringify equality of two point lists: a non-finite number prints as null, -0 as 0.
+        static bool SameJson(List<Pt> left, List<Pt> right)
+        {
+            static bool Same(double a, double b) => a == b || (!double.IsFinite(a) && !double.IsFinite(b));
+            return left.Count == right.Count && left.Zip(right).All(pair => Same(pair.First.X, pair.Second.X) && Same(pair.First.Y, pair.Second.Y));
+        }
+        var typeOwned = new JsSet<JsonObject>();
+        foreach (var entry in resolvedRoutes) if (FollowsPreferredCorridor(entry)) typeOwned.Add(entry.Conn);
+        // Every typeOwned test in the ported passes sits beside the authored-geometry pair (:57, :61, :259, :278, :349, :920, :965).
+        bool Untouchable(JsonObject conn) => typeOwned.Has(conn) || HasAuthoredRouteGeometry(conn) || Geometry.HasAuthoredLabelPlacement(conn);
         Func<JsonObject, Sides?> SidesWith(JsonObject conn, Sides sides) => relation => ReferenceEquals(relation, conn) ? sides : selectedSides.Get(relation);
 
         void ImproveReciprocalPairs()
