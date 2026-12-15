@@ -60,8 +60,8 @@ re-pin to v3.3.5" directly below. `master` stays on v3.2.0 parity until that bra
   with counts, never as sets of names; and a list from another worktree differs in its paths.
 - **Next card:** C4 (PORT-022), C6 (PORT-024) and C7 (PORT-025) are independent now; C10 = PORT-028 (the HTML5 parser
   spike, which ends in decision D4 for Martin) can run beside them.
-- **Open with Martin:** (1) the notices block holds Archify's four files byte for byte, where decision 3 said "the port
-  emits its own notices block": confirm or reverse. (2) D4 after the C10 spike. (3) TZ-001 (decides the Monrovia
+- **Open with Martin:** (1) settled 2026-12-15: follow decision 3, the port emits its own notices
+  block (PORT-034, CARD-3588, Todo; today it still embeds Archify's four files). (2) D4 after the C10 spike. (3) TZ-001 (decides the Monrovia
   C3 row too).
 
 Martin's standing order for the arc: each branch Fable-reviewed (plan and branch), then merge and push. No deploy.
