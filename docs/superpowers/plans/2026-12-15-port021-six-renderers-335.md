@@ -103,8 +103,8 @@ by `ParityTests.V335_render_is_byte_identical_to_upstream`). At least these, eac
 The task ends with one full `node tools/capture-fixtures.mjs`, `git status` showing only new files and the manifest, and
 a list of which rows are red in the port (expected: all of them; the exceptions are settled before Task 2).
 
-**Outcome of Task 1 (2026-12-15):** 90 rows in `tools/v335-seeds/C3.json` (tree 14, timeline 20, waterfall 11, class 2,
-sequence 28, lifecycle 15), each rendered by Node with its reach regex, listed in
+**Outcome of Task 1 (2026-12-15):** 90 rows in `tools/v335-seeds/C3.json` (tree 12, timeline 19, waterfall 12, class 2,
+sequence 30, lifecycle 15), each rendered by Node with its reach regex, listed in
 `tests/fixtures/diagrams/v335-svg-manifest.json`. Only the diagram's `<svg>` element is kept per row
 (`tests/goldens/v335-svg/`, 2 MB in all; 90 full pages would be 85 MB) and compared by
 `ParityTests.V335_svg_is_byte_identical_to_upstream`. All 90 are red before the ports. Differences from the table:
