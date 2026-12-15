@@ -332,10 +332,10 @@ for (const f of [wf, seq, arch]) {
   expect(fixture.exit === 0 && 'layout' in JSON.parse(fixture.stdout), `with-layout ${f} carries the layout`);
 }
 mint('layout', 'with-layout-failure', ['validate', 'workflow', 'ghost.workflow.json', '--json', '--with-layout'], { 'ghost.workflow.json': inputs['ghost.workflow.json'] });
-for (const [name, args] of [['with-layout-needs-json', ['validate', 'workflow', wf, '--with-layout']],
-  ['with-layout-and-layout-json', ['validate', 'workflow', wf, '--json', '--with-layout', '--layout-json']],
-  ['with-layout-explainer', ['validate', 'explainer', expl, '--json', '--with-layout']],
-  ['with-layout-inspect', ['inspect', 'architecture', arch, '--with-layout']]]) {
+for (const [name, args] of [['validate-with-layout-needs-json', ['validate', 'workflow', wf, '--with-layout']],
+  ['validate-with-layout-and-layout-json', ['validate', 'workflow', wf, '--json', '--with-layout', '--layout-json']],
+  ['validate-with-layout-explainer', ['validate', 'explainer', expl, '--json', '--with-layout']],
+  ['inspect-with-layout', ['inspect', 'architecture', arch, '--with-layout']]]) {
   expect(mint('arguments', name, args, filesFor(args)).fixture.exit === 2, `${name} is an argument refusal`);
 }
 
@@ -495,6 +495,8 @@ for (const f of EXAMPLES) {
   expect(fixture.entries.some((e) => e.endsWith('.delivery.json')) && !fixture.entries.some((e) => /pending|lock/u.test(e)), `deliver ${f} leaves only provenance`);
 }
 deliverFixture('web-app-human', ['deliver', 'architecture', arch, 'out.html'], exFiles(arch));
+// v3.3.5 --no-update-notice: accepted by deliver and finalize; the capture disables the update check anyway.
+deliverFixture('no-update-notice-json', ['deliver', 'architecture', arch, 'out.html', '--no-update-notice', '--json'], exFiles(arch));
 // Locale warnings print as `archify: …` and stay in the receipt's `diagnostics`.
 expect(deliverFixture('locale-warning-json', ['deliver', 'architecture', 'locale-warning.architecture.json', 'out.html', '--json'],
   { 'locale-warning.architecture.json': inputs['locale-warning.architecture.json'] }).stderr.startsWith('archify: '), 'deliver locale warning');
@@ -1202,6 +1204,7 @@ const finalizeCases = [
   ['skipped-custom-receipt-json', ['finalize', 'architecture', arch, 'out.html', '--receipt', 'reports/final.json', '--json'], exFiles(arch), 2],
   // v3.2.0 --browser-check (A:5897): accepted, and a diagram type runs the browser gate with or without it.
   ['browser-check-skipped-json', ['finalize', 'architecture', arch, 'out.html', '--browser-check', '--json'], exFiles(arch), 2],
+  ['no-update-notice-json', ['finalize', 'architecture', arch, 'out.html', '--no-update-notice', '--json'], exFiles(arch), 2],
   // T/finalize-paths.test.mjs:25-40: a 78-character CJK name; every delivery and evidence name is bounded.
   ['long-output-json', ['finalize', 'architecture', arch, `${'审'.repeat(78)}.html`, '--quality', 'showcase', '--json'], exFiles(arch), 2],
   // A deliver failure at stage input is a failed validate gate (finalize.mjs:923-934) with nextAction.

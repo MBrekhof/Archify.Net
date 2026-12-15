@@ -165,14 +165,14 @@
     "type": "tree",
     "input": "tests/fixtures/diagrams/v335-legend-all.tree.json",
     "golden": "tests/goldens/v335-legend-all.tree-rendered.html",
-    "card": "C3"
+    "card": "C8"
   },
   {
     "name": "v335-legend-hidden.tree",
     "type": "tree",
     "input": "tests/fixtures/diagrams/v335-legend-hidden.tree.json",
     "golden": "tests/goldens/v335-legend-hidden.tree-rendered.html",
-    "card": "C3"
+    "card": "C8"
   },
   {
     "name": "v335-change.class",
@@ -207,14 +207,14 @@
     "type": "timeline",
     "input": "tests/fixtures/diagrams/v335-legend-all.timeline.json",
     "golden": "tests/goldens/v335-legend-all.timeline-rendered.html",
-    "card": "C3"
+    "card": "C8"
   },
   {
     "name": "v335-legend-hidden.timeline",
     "type": "timeline",
     "input": "tests/fixtures/diagrams/v335-legend-hidden.timeline.json",
     "golden": "tests/goldens/v335-legend-hidden.timeline-rendered.html",
-    "card": "C3"
+    "card": "C8"
   },
   {
     "name": "v335-change.waterfall",
@@ -235,14 +235,14 @@
     "type": "waterfall",
     "input": "tests/fixtures/diagrams/v335-legend-all.waterfall.json",
     "golden": "tests/goldens/v335-legend-all.waterfall-rendered.html",
-    "card": "C3"
+    "card": "C8"
   },
   {
     "name": "v335-legend-hidden.waterfall",
     "type": "waterfall",
     "input": "tests/fixtures/diagrams/v335-legend-hidden.waterfall.json",
     "golden": "tests/goldens/v335-legend-hidden.waterfall-rendered.html",
-    "card": "C3"
+    "card": "C8"
   },
   {
     "name": "v335-locale-ru.erd",

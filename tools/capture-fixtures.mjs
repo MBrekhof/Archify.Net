@@ -767,6 +767,18 @@ try {
     { env: { ...cleanEnv, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' }, stdio: ['ignore', 'pipe', 'pipe'] });
   throw new Error('remote brand unexpectedly rendered — the fixture URL must not resolve');
 } catch (e) { if (!e.stderr) throw e; write('fixtures/diagrams/remote-brand.expected.json', JSON.parse(String(e.stderr))); }
+// Architecture failure receipt: the hand-authored web-app.invalid input (16 injected layout faults), until the v3.3.5 re-pin
+// rendered by hand. Upstream must fail in validateArchitecture, not at the schema gate.
+try {
+  execFileSync(process.execPath, [path.join(UP, 'renderers/architecture/render-architecture.mjs'), out('fixtures/diagrams/web-app.invalid.architecture.json'), path.join(os.tmpdir(), 'archify-web-app-invalid.html')],
+    { env: { ...cleanEnv, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  throw new Error('web-app.invalid unexpectedly rendered');
+} catch (e) {
+  if (!e.stderr) throw e;
+  const receipt = JSON.parse(String(e.stderr));
+  if (!String(receipt.error).startsWith('Architecture layout validation failed')) throw new Error(`web-app.invalid fails elsewhere: ${receipt.error}`);
+  write('fixtures/diagrams/web-app.invalid.expected.json', receipt);
+}
 // Sequence failure receipts: the sequence goldens are all clean, so these faults (one per validateSequence branch the
 // Task 5 review probed) pin the diagnostic codes, subjects, evidence and fixes. Each input is the upstream cache-miss
 // example with one edit; upstream must FAIL (exit 1, JSON receipt on stderr) or the row is skipped and reported.
@@ -2485,7 +2497,7 @@ write('fixtures/js/pele-tokens.json', {
         const legend = type === 'lifecycle' ? ex(file) : structuredClone(change);
         legend.meta.legend = { ...(legend.meta.legend ?? {}), mode };
         let page;
-        add(type, `legend-${mode}`, 'C3', legend, (html) => { page = html; return true; }, '');
+        add(type, `legend-${mode}`, type === 'lifecycle' ? 'C3' : 'C8', legend, (html) => { page = html; return true; }, '');
         return page;
       });
       if (svgOf(pages[0]) === svgOf(pages[1])) throw new Error(`v335-legend.${type}: meta.legend.mode changes nothing`);
