@@ -420,6 +420,82 @@ public class SharedLayerTests
         }
     }
 
+    static JsonNode? MarkerJson(ArrowheadMarker? marker) => marker is null ? null : new JsonObject
+    {
+        ["points"] = Points(marker.Points),
+        ["bounds"] = new JsonObject { ["x"] = Fin(marker.Bounds.X), ["y"] = Fin(marker.Bounds.Y), ["width"] = Fin(marker.Bounds.Width), ["height"] = Fin(marker.Bounds.Height) },
+    };
+    static List<PathCommand>? Commands(JsonNode? commands) => commands?.AsArray().Select(c => new PathCommand(P(c!["start"]), P(c["end"]),
+        c["control"] is { } control ? P(control) : null, (int?)c["sourceSegment"], (int?)c["nextSourceSegment"])).ToList();
+    static ArrowheadMarker? MarkerOf(JsonNode? json) => json is null ? null : new([.. json["points"]!.AsArray().Select(P)], new Rect(
+        (double)json["bounds"]!["x"]!, (double)json["bounds"]!["y"]!, (double)json["bounds"]!["width"]!, (double)json["bounds"]!["height"]!));
+
+    [Fact] public void Arrowhead_geometry_matches_node()
+    {
+        var fx = Fx("arrowhead");
+        foreach (var row in fx["approach"]!.AsArray())
+        {
+            var commands = Commands(row![0]);
+            var approach = Arrowhead.MarkerApproach(commands);
+            var got = approach is { } a ? new JsonObject { ["start"] = new JsonArray(a.Start.X, a.Start.Y), ["end"] = new JsonArray(a.End.X, a.End.Y) } : null;
+            Assert.True(Js.Stringify(row[1]) == Js.Stringify(got), Js.Stringify(row[0]));
+            Assert.True(Js.Stringify(row[2]) == Js.Stringify(MarkerJson(Arrowhead.ArrowheadForPath(commands, 1.5))), Js.Stringify(row[0]));
+        }
+        var definitions = fx["triangleDefinitions"]!.AsArray().Select(d => d switch
+        {
+            null => null,
+            JsonValue => Arrowhead.StandardArrowhead,
+            _ when d["empty"] is not null => new ArrowheadDefinition(double.NaN, double.NaN, double.NaN, double.NaN, null, null, Empty: true),
+            _ => new ArrowheadDefinition((double)d["scaleX"]!, d["scaleY"] is JsonValue sy && sy.TryGetValue<string>(out _) ? double.PositiveInfinity : (double)d["scaleY"]!,
+                (double)d["refX"]!, (double)d["refY"]!, (string)d["markerUnits"]!, (double?)d["angle"], d["points"]?.AsArray().Select(P).ToList()),
+        }).ToList();
+        foreach (var row in fx["triangles"]!.AsArray())
+        {
+            var got = Arrowhead.ArrowheadTriangle(row![1] is { } tip ? P(tip) : null, row[2] is { } before ? P(before) : null, (double)row[3]!, definitions[(int)row[0]!]);
+            Assert.True(Js.Stringify(row[4]) == Js.Stringify(MarkerJson(got)), $"{row.ToJsonString()}\n{Js.Stringify(MarkerJson(got))}");
+        }
+        var markers = fx["coverMarkers"]!.AsArray().Select(MarkerOf).ToList();
+        var labels = new List<LabelRect>();
+        foreach (var row in fx["covers"]!.AsArray())
+        {
+            var r = row![0]!;
+            var rect = new Rect((double)r["x"]!, (double)r["y"]!, (double)r["width"]!, (double)r["height"]!);
+            Assert.True(Js.Stringify(row[1]) == Js.Stringify(new JsonArray([.. markers.Select(m => (JsonNode)Arrowhead.MaskCoversArrowhead(rect, m))])), row.ToJsonString());
+            labels.Add(new LabelRect { Relation = new JsonObject(), RelationIndex = labels.Count == 3 ? null : labels.Count, X = rect.X, Y = rect.Y, Width = rect.Width, Height = rect.Height });
+        }
+        Assert.Equal(fx["maskPairs"]!.AsArray().Select(p => (string)p!),
+            Arrowhead.LabelArrowheadMaskPairs(labels, [.. markers.Select((m, index) => (m, 10 + index))]));
+    }
+
+    [Fact] public void Arrowhead_marker_definitions_match_node()
+    {
+        var (valid, invalid, empty, clipped) = (0, 0, 0, 0);
+        foreach (var row in Fx("arrowhead")["markers"]!.AsArray())
+        {
+            var svg = (string)row![0]!;
+            var got = new JsonArray();
+            foreach (var (id, marker) in Arrowhead.ArrowheadMarkerDefinitions(svg).Entries)
+            {
+                JsonNode? json = null;
+                if (marker is { Empty: true }) { json = new JsonObject { ["empty"] = true }; empty++; }
+                else if (marker is not null)
+                {   // { ...geometry, refX, refY, markerUnits, angle }
+                    var o = new JsonObject { ["scaleX"] = marker.ScaleX, ["scaleY"] = marker.ScaleY };
+                    if (marker.Points is { } points) { o["points"] = Points(points); clipped++; }
+                    (o["refX"], o["refY"], o["markerUnits"], o["angle"]) = (marker.RefX, marker.RefY, marker.MarkerUnits, marker.Angle);
+                    json = o;
+                    valid++;
+                }
+                else invalid++;
+                got.Add(new JsonArray(id, json));
+            }
+            Assert.True(Js.Stringify(row[1]) == Js.Stringify(got), $"{svg}\n{Js.Stringify(row[1])}\n{Js.Stringify(got)}");
+            var scales = new JsonArray([.. Arrowhead.FixedArrowheadScales(svg).Entries.Select(e => (JsonNode)new JsonArray(e.Key, e.Value))]);
+            Assert.True(Js.Stringify(row[2]) == Js.Stringify(scales), svg);
+        }
+        Assert.True(valid >= 60 && invalid >= 60 && empty >= 20 && clipped >= 8, $"valid {valid}, invalid {invalid}, empty {empty}, clipped {clipped}");
+    }
+
     [Fact] public void ThrowDiagnosticProblems_lets_the_caller_enrich_before_the_throw()
     {   // diagnostics.mjs:126: enrichDiagnostics?.(diagnostics) sees the built list; what it leaves is thrown and recorded.
         var sink = new DiagnosticSink();

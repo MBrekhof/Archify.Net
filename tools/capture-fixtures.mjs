@@ -397,6 +397,82 @@ write('fixtures/js/svg-tags.json', {
   lengths: lengths.map((value) => [value, fin(st.parseSvgLength(value)), fin(st.parseSvgLength(value, 200))]),
   viewports: tagFragments.map((fragment) => [fragment, [...st.svgTagsWithViewports(fragment)].map(([token, viewport, parent]) => [token.index, token[0], viewport.map(fin), contextChain(parent)])]),
 });
+// arrowhead.mjs, whole: geometry of the drawn marker and the marker parser on a battery of SVG documents.
+const ah = await imp('renderers/shared/arrowhead.mjs');
+const POLY = '<polygon points="0 7, 10 3.5, 0 0"/>';
+const STD = 'id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"';
+const VB = 'id="arrowhead" viewBox="0 0 10 7" markerUnits="userSpaceOnUse" refX="9" refY="3.5" orient="auto"';
+const doc = (markerAttrs, body = POLY, { root = 'viewBox="0 0 800 600"', defs = '', close = '</marker>' } = {}) =>
+  `<svg ${root}><defs${defs}><marker ${markerAttrs}>${body}${close}</defs></svg>`;
+const styled = (style) => doc(STD, `<polygon points="0 7, 10 3.5, 0 0" style="${style}"/>`);
+const filled = (attrs) => doc(STD, `<polygon points="0 7, 10 3.5, 0 0" ${attrs}/>`);
+const markerDocs = [
+  doc(STD), doc(`${VB} markerWidth="20" markerHeight="14"`), doc(`${VB} markerWidth="20" markerHeight="14.001"`), doc('id="arrowhead" markerWidth="5" markerHeight="7" refX="9" refY="3.5" orient="auto"'),
+  doc('id="arrowhead" markerWidth="10" markerHeight="3" orient="auto"'), doc('id="arrowhead" markerWidth="0.5" markerHeight="0.5"'), doc('id="arrowhead" markerWidth="0" markerHeight="7"'), doc('id="arrowhead"'),
+  doc('id="arrowhead" markerWidth="5" markerHeight="3" overflow="visible"'), doc('id="arrowhead" markerWidth="5" markerHeight="3" style="overflow: VISIBLE"'),
+  ...['none', 'xMinYMin slice', 'xMaxYMid slice', 'xMidYMax slice', 'defer xMidYMid meet', 'defer', 'xMidYMid bogus', 'xmidymid', '', 'xMidYMid meet extra', 'xMidYMid', ' xMinYMax\n slice ', '&#110;one']
+    .flatMap((par) => [`${VB} markerWidth="20" markerHeight="7" preserveAspectRatio="${par}"`, `${VB} markerWidth="10" markerHeight="21" preserveAspectRatio="${par}"`].map((attrs) => doc(attrs))),
+  doc(`${VB} markerWidth="20" markerHeight="7" preserveAspectRatio="xMaxYMid slice" overflow="visible"`), doc(`${VB} markerWidth="1" markerHeight="70" preserveAspectRatio="xMidYMin slice"`),
+  ...['auto', 'auto-start-reverse', '90', '1.5rad', '100GRAD', '.25turn', '45 deg', 'north', '&#97;uto', ' 30deg ', '1e1', '-90Deg', 'NaN', ''].map((orient) => doc(`id="arrowhead" markerWidth="10" markerHeight="7" orient="${orient}"`)),
+  doc('id="arrowhead" markerWidth="10" markerHeight="7"'),
+  ...[['left', 'top'], ['center', 'center'], ['right', 'bottom'], ['50%', '50%'], ['9px', '0.1in'], ['x', '1'], ['1', 'Top'], [' right ', '&#98;ottom'], ['1e400', '1']].flatMap(([x, y]) =>
+    [doc(`id="arrowhead" markerWidth="10" markerHeight="7" refX="${x}" refY="${y}"`), doc(`id="arrowhead" viewBox="0 0 10 7" markerWidth="10" markerHeight="7" refX="${x}" refY="${y}"`)]),
+  ...['userSpaceOnUse', 'strokewidth', '&#117;serSpaceOnUse', 'strokeWidth', ''].map((units) => doc(`id="arrowhead" markerWidth="10" markerHeight="7" markerUnits="${units}"`)),
+  ...['0 0 10 7', '0,0,10,7', ' 0 0 1e1 7.0 ', '0 0 10 8', '0 0 10', 'none', ''].map((viewBox) => doc(`id="arrowhead" viewBox="${viewBox}" markerWidth="10" markerHeight="7"`)),
+  ...['arrowhead-change-added', 'arrowhead_x', 'Arrowhead', 'arrowhead-', 'arrowhead-a-b_c', 'undefined', 'arrowhead\n'].map((id) => doc(`id="${id}" markerWidth="10" markerHeight="7"`)),
+  `<svg viewBox="0 0 8 6"><marker markerWidth="10" markerHeight="7">${POLY}</marker><marker ID="arrowhead" id="other" markerWidth="10" markerHeight="7">${POLY}</marker><marker id="arrowhead" markerWidth="20" markerHeight="14" viewBox="0 0 10 7">${POLY}</marker><MARKER id="arrowhead-b" markerWidth="10" markerHeight="7"/><marker id="arrowhead-c" markerWidth="10" markerHeight="7">${POLY}</marker></svg>`,
+  ...['<polygon points="0 7 10 3.5 0 0 0 7"/>', '<polygon points="10 3.5, 0 0, 0 7"/>', '<polygon points="0 7, 10 3.5, 0 1"/>', '<polygon points="0 7 10 3.5 0 0 1 7"/>', '<polygon points="0 7 10 3.5"/>', '<polygon/>',
+    '<polygon points="0 7, 10 3.5, 0 0"></polygon>', '<polygon points="0 7, 10 3.5, 0 0"><![CDATA[  ]]></polygon>', '<polygon points="0 7, 10 3.5, 0 0"><![CDATA[ x ]]></polygon>',
+    '<polygon points="0 7, 10 3.5, 0 0"><title>t</title></polygon>', '<polygon points="0 7, 10 3.5, 0 0"> text </polygon>', `text${POLY}`, `<!-- note -->${POLY}<!-- after -->`, `<![CDATA[ outside ]]>${POLY}`,
+    `<title>An <b>arrow</b></title>${POLY}`, `<desc><desc><g>nested</g></desc></desc>${POLY}`, `<metadata/>${POLY}`, `<title>open${POLY}`, `<Title>x</TITLE>${POLY}<DESC/>`,
+    `<g fill="red"><g>${POLY}</g></g>`, `<g>${POLY}`, `<g/>${POLY}`, `<g>${POLY}</g></g>`, `${POLY}${POLY}`, `${POLY}<path d="M0 0"/>`, '<path d="M0 0L10 3.5L0 7z"/>', '', `<G>${POLY.toUpperCase()}</G>`,
+    `<g><title>x</title>${POLY}<desc/></g>`, `</g>${POLY}`].map((body) => doc(STD, body)),
+  doc(STD, POLY, { close: '' }), doc(STD, POLY, { close: '</MARKER >' }), doc(STD, POLY, { close: '</defs>' }),
+  ...['fill="none"', 'fill="none" stroke="red"', 'stroke="red" stroke-width="0"', 'stroke="red" stroke-opacity="0"', 'stroke="red" stroke-width="bogus"', 'stroke="red" fill="none" stroke-opacity="0%"', 'opacity="0"', 'opacity="0.0%"',
+    'opacity="1e-3"', 'fill-opacity="0"', 'fill-opacity="0px"', 'fill="transparent"', 'fill="currentcolor" color="transparent"', 'fill="CurrentColor" color="red"', 'fill="var(--x)"', 'fill="var( --a-b_c , red )"',
+    'fill="var(--x, url(#a))"', 'fill="var(--x,)"', 'fill="rgb(1 2 3 / 0)"', 'fill="rgba(1,2,3,.5)"', 'fill="rgb(1 2 3 / none)"', 'fill="rgb(none 2 3)"', 'fill="hsl(120deg 50% 50%)"', 'fill="hsl(120, 50, 50)"',
+    'fill="hsl(120, 50%, 50%, 0)"', 'fill="rgb(1,2%,3)"', 'fill="rgb(1%,2%,3%)"', 'fill="rgb(1,2,3,4,5)"', 'fill="rgb(1 2)"', 'fill="rgb(1 2 3 / 4 / 5)"', 'fill="hsla(1turn 2 3 / 1e-9)"', 'fill="rgb(1 2 3 / -1%)"',
+    'fill="#0000"', 'fill="#12345678"', 'fill="#1230"', 'fill="#12345600"', 'fill="#abc"', 'fill="#ABC"', 'fill="#abcd1"', 'fill="rebeccapurple"', 'fill="rebeccapurple2"', 'fill="  RED  "', 'fill="&#114;ed"', 'fill=""',
+    'fill="initial"', 'fill="inherit"', 'fill="unset" stroke="initial"', 'fill="revert"', 'visibility="hidden"', 'visibility="collapse"', 'visibility="bogus"', 'visibility=""', 'display="none"', 'display="inherit"',
+    'transform="rotate(3)"', 'clip-path="url(#c)"', 'mask-image="x"', '-webkit-mask="x"', 'offset-path="x"', 'hidden', 'all="unset"', 'marker-end="url(#x)"', 'stroke-dasharray="1 2"', 'data-transform="x"', 'color="currentcolor" fill="currentcolor"',
+  ].map(filled),
+  ...['fill: transparent', 'fill:red;fill:none', 'FILL: RED !IMPORTANT; fill: none', 'fill: none ! important; fill: red', 'fill: none !important; fill: red !important', 'transform: rotate(3deg)', '--x: {a;b}; fill: none',
+    '--transform: 1; fill: red', 'fill: red /* x */; stroke /**/ : none', 'fill: red /* unterminated', 'fill: rgb(1,2,3', 'fill: red)', 'fill: url(a;b); ', ';;; fill : none ;;', 'f\\69ll: none', 'fill: n\\6f ne',
+    'fill: n\\6f\tne', 'fill: \\6eone', 'fill: no\\ne', 'fill\\: none', 'fill: &quot;red&quot;', '&#102;ill:none', 'fill&#58;none', 'fill: none&#59; stroke: red', 'fill: red; &QUOT;', 'fill:', 'fill', ': red', '-fill: none',
+    '-webkit-transform: none', 'fill: "a;b"; stroke: none', "fill: 'a", 'fill: a\\', 'fill: red; all: unset', 'fill: revert-layer', 'fill: RED; Stroke: None', 'ﬁll: none', 'fİll: none', 'visibility: HIDDEN',
+    'display: none', 'opacity: 0 !important; opacity: 1', 'stroke: red; stroke-width: 0px', 'stroke: red; stroke-width: -1', 'stroke: red; stroke-width: 0%', 'fill: red\n;\n\tstroke:\n none ', 'fill: [a;b]; fill: none',
+    'fill: (a}; fill: none', '\\66 ill: none', 'fill: none; \\--x: 1', '🎯: 1; fill: none', 'fill: none; é: 1'].map(styled),
+  doc(STD, POLY, { root: 'viewBox="0 0 800 600" fill="none"' }), doc(STD, POLY, { root: 'viewBox="0 0 800 600" style="fill: none; transform: scale(2)"' }), doc(STD, POLY, { root: 'viewBox="0 0 800 600" style="all: unset"' }),
+  doc(STD, POLY, { defs: ' display="none"' }), doc(STD, POLY, { defs: ' style="display: none"' }), doc(STD, POLY, { root: 'viewBox="0 0 800 600" display="none"' }), doc(STD, POLY, { defs: ' opacity="0"' }),
+  doc(STD, POLY, { defs: ' visibility="hidden"' }), doc(STD, POLY, { defs: ' hidden transform="scale(2)"' }), doc(`${STD} display="none"`), doc(`${STD} opacity="0"`), doc(`${STD} hidden`), doc(`${STD} fill="none"`),
+  doc(`${STD} visibility="hidden"`, '<polygon points="0 7, 10 3.5, 0 0" visibility="visible"/>'), doc(`${STD} fill="none"`, `<g fill="inherit"><g fill="red" display="none">${POLY}</g></g>`),
+  doc(`${STD} display="none"`, `<g display="inherit">${POLY}</g>`), doc(`${STD} opacity="0"`, `<g opacity="1">${POLY}</g>`), doc(`${STD} color="transparent"`, `<g fill="currentcolor">${POLY}</g>`),
+  `<svg width="400" height="200"><svg width="50%" height="50%"><marker id="arrowhead" markerWidth="10%" markerHeight="10%" refX="50%" refY="50%">${POLY}</marker></svg><marker id="arrowhead-b" markerWidth="5%" markerHeight="5%" refX="1%">${POLY}</marker></svg>`,
+  `<marker id="arrowhead" markerWidth="10" markerHeight="7">${POLY}</marker>`, `<marker id="arrowhead" markerWidth="10%" markerHeight="7">${POLY}</marker>`,
+  `<div><svg><g><marker id="arrowhead" markerWidth="10" markerHeight="7" refX="50%">${POLY}</marker></g></svg></div>`, '',
+];
+const pathCases = [g.roundedPathSegments([[0, 0], [100, 0], [100, 100]], 8), g.roundedPathSegments([[0, 0], [100, 0]], 8), [{ start: [0, 0], end: [10, 0] }, { start: [10, 0], end: [10, 0] }],
+  [{ start: [0, 0], control: [10, 10], end: [10, 10] }], [{ start: [5, 5], control: [5, 5], end: [5, 5] }], [{ start: [0, 0], control: [20, 0], end: [20, 20] }, { start: [20, 20], control: [20, 20], end: [20, 20] }], [], null];
+const tri = { points: [[0, 0], [4, 0], [0, 3]], refX: 0, refY: 0, scaleX: 2, scaleY: 2, markerUnits: 'userSpaceOnUse', angle: null };
+const triangleDefs = [undefined, null, { empty: true }, { ...tri, points: undefined, refX: 9, refY: 3.5 }, tri, { ...tri, angle: Math.PI / 3 }, { ...tri, markerUnits: 'strokeWidth', angle: 0 }, { ...tri, scaleX: 0 },
+  { ...tri, scaleY: Infinity }, { ...tri, points: [] }];
+const triangleEnds = [[[100, 50], [0, 50], 1.5], [[10, 10], [0, 0], 2], [[5, 5], [5, 5], 1], [[0, 0], [3, -4], 0], [null, [0, 0], 1], [[1, 1], null, 1], [[0.1, 0.2], [-7.3, 9.9], 1.25]];
+const markerOut = (marker) => (marker ? { points: marker.points, bounds: Object.fromEntries(Object.entries(marker.bounds).map(([key, value]) => [key, fin(value)])) } : null);
+const coverMarkers = [ah.arrowheadTriangle([100, 50], [0, 50], 1.5), ah.arrowheadTriangle([10, 10], [0, 0], 2), ah.arrowheadTriangle([50, 50], [50, 0], 1, { ...tri, angle: null }), null];
+const coverRects = [{ x: 85, y: 44, width: 20, height: 12 }, { x: 101, y: 44, width: 20, height: 12 }, { x: 90, y: 54, width: 10, height: 5 }, { x: 0, y: 0, width: 9, height: 9 }, { x: 9, y: 0, width: 2, height: 2 },
+  { x: 40, y: 40, width: 20, height: 20 }, { x: 55, y: 40, width: 4, height: 4 }, { x: 96, y: 45, width: 0, height: 0 }, { x: 99.9, y: 49.9, width: 0.2, height: 0.2 }];
+const maskLabels = coverRects.map((rect, relationIndex) => ({ ...rect, relationIndex: relationIndex === 3 ? undefined : relationIndex }));
+const maskArrowheads = coverMarkers.map((marker, index) => ({ marker, relationIndex: 10 + index }));
+write('fixtures/js/arrowhead.json', {
+  approach: pathCases.map((commands) => [commands, ah.markerApproach(commands), markerOut(ah.arrowheadForPath(commands, 1.5))]),
+  triangles: triangleDefs.flatMap((definition, definitionIndex) => triangleEnds.map(([tip, before, stroke]) =>
+    [definitionIndex, tip, before, stroke, markerOut(definition === undefined ? ah.arrowheadTriangle(tip, before, stroke) : ah.arrowheadTriangle(tip, before, stroke, definition))])),
+  triangleDefinitions: triangleDefs.map((definition) => (definition === undefined ? 'standard' : definition && { ...definition, scaleY: fin(definition.scaleY) })),
+  covers: coverRects.map((rect) => [rect, coverMarkers.map((marker) => ah.maskCoversArrowhead(rect, marker))]),
+  coverMarkers: coverMarkers.map(markerOut),
+  maskPairs: [...ah.labelArrowheadMaskPairs(maskLabels, maskArrowheads)],
+  markers: markerDocs.map((svg) => [svg, [...ah.arrowheadMarkerDefinitions(svg)], [...ah.fixedArrowheadScales(svg)]]),
+});
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);
