@@ -3323,7 +3323,9 @@ write('fixtures/js/pele-tokens.json', {
     const { diagram } = await loadArchitecture({ rendererDir: path.join(UP, 'renderers/architecture'), diagramType: 'architecture', defaultExample: 'web-app.architecture.json',
       argv: [process.execPath, 'render-architecture.mjs', path.join(ROOT, input), path.join(seedDir, 'page.html')] });
     let diagnostics = null;
-    try { compileArchitectureC4(diagram, { discoverFixes: false }).validateArchitecture(); } catch (error) {
+    // Inside a capturing recording, as upstream's validateWithRepairs runs it: outside one, the shared gates' recorded
+    // diagnostics are dropped and throwDiagnosticProblems falls back to layout/constraint.
+    try { diag.withIsolatedDiagnosticRecording(() => compileArchitectureC4(diagram, { discoverFixes: false }).validateArchitecture(), { capture: true }); } catch (error) {
       if (!error.archifyDiagnostics?.length) throw error;
       diagnostics = error.archifyDiagnostics.map(({ supportedFixes, ...diagnostic }) => diagnostic);
     }

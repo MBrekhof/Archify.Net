@@ -1,21 +1,63 @@
 [
   {
-    "code": "layout/constraint",
+    "code": "clean-flow/endpoint-side-direction",
     "severity": "error",
     "message": "[clean-flow/endpoint-side-direction] architecture connections[7] id \"retry\" \"worker\" -> \"worker\" first segment 0 [588, 408] -> [574, 408] does not honor inferred fromSide \"top\" — it must run vertical upward; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.",
     "subject": {
-      "diagramType": "architecture"
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 7,
+      "id": "retry",
+      "from": "worker",
+      "to": "worker"
     },
-    "evidence": {}
+    "evidence": {
+      "endpoint": "source",
+      "authoredField": "fromSide",
+      "sideOrigin": "inferred",
+      "side": "top",
+      "segmentIndex": 0,
+      "from": [
+        588,
+        408
+      ],
+      "to": [
+        574,
+        408
+      ],
+      "expectedAxis": "vertical",
+      "expectedDirection": "upward"
+    }
   },
   {
-    "code": "layout/constraint",
+    "code": "clean-flow/endpoint-side-direction",
     "severity": "error",
     "message": "[clean-flow/endpoint-side-direction] architecture connections[7] id \"retry\" \"worker\" -> \"worker\" final segment 2 [574, 476] -> [560, 476] does not honor inferred toSide \"bottom\" — it must run vertical upward from below; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.",
     "subject": {
-      "diagramType": "architecture"
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 7,
+      "id": "retry",
+      "from": "worker",
+      "to": "worker"
     },
-    "evidence": {}
+    "evidence": {
+      "endpoint": "target",
+      "authoredField": "toSide",
+      "sideOrigin": "inferred",
+      "side": "bottom",
+      "segmentIndex": 2,
+      "from": [
+        574,
+        476
+      ],
+      "to": [
+        560,
+        476
+      ],
+      "expectedAxis": "vertical",
+      "expectedDirection": "upward from below"
+    }
   },
   {
     "code": "architecture/connection-label-overlap",
@@ -53,12 +95,55 @@
     }
   },
   {
-    "code": "layout/constraint",
+    "code": "composition/label-route-clearance",
     "severity": "error",
     "message": "[composition/label-route-clearance] showcase architecture label \"caught error → retry attempt 2\" on connections[7] id \"retry\" \"worker\" -> \"worker\" label \"caught error → retry attempt 2\" is 0px from connections[4] id \"authorize\" \"worker\" -> \"auth\" label \"authorize tenant\" segment 0 [650, 428] -> [800, 428] (label rect [497, 422, 154, 14]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
     "subject": {
-      "diagramType": "architecture"
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 7,
+      "id": "retry",
+      "from": "worker",
+      "to": "worker"
     },
-    "evidence": {}
+    "evidence": {
+      "label": "caught error → retry attempt 2",
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 4,
+        "id": "authorize",
+        "from": "worker",
+        "to": "auth"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "id": "retry",
+          "from": "worker",
+          "to": "worker",
+          "label": "caught error → retry attempt 2",
+          "variant": "dashed"
+        },
+        "relationIndex": 7,
+        "label": "caught error → retry attempt 2",
+        "x": 497,
+        "y": 422,
+        "width": 154,
+        "height": 14,
+        "lx": 574,
+        "ly": 432
+      },
+      "from": [
+        650,
+        428
+      ],
+      "to": [
+        800,
+        428
+      ]
+    }
   }
 ]

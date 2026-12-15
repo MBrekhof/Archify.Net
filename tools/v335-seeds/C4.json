@@ -2021,7 +2021,7 @@
     "type": "architecture",
     "name": "repair-evidence-cb2931",
     "source": "architecture-repair-evidence.test.mjs:35-82",
-    "reach": "layout/constraint",
+    "reach": "composition/label-route-clearance",
     "fails": true,
     "doc": {
       "schema_version": 1,
