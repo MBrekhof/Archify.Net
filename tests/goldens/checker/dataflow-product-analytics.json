@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "3ad4b3badbcd6440d1ca06ed87070e7e1ebe851840bcd8651cccd4536ac3f99e",
-    "bytes": 823434
+    "sha256": "188d9e7498b14ca781d28a0fc91a61d64b9b6f7284baf223106f5b866bd328ae",
+    "bytes": 943050
   },
   "checks": [
     {
@@ -73,12 +73,12 @@
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
       "minProjectedNodeTextPx": 6.027777777777779,
-      "maxBends": 3,
-      "routesOverSuggestedBends": 1,
-      "maxStretch": 1.369,
-      "routesOverSuggestedStretch": 1,
-      "minSegmentPx": 24,
-      "minInteriorSegmentPx": 45,
+      "maxBends": 2,
+      "routesOverSuggestedBends": 0,
+      "maxStretch": 1,
+      "routesOverSuggestedStretch": 0,
+      "minSegmentPx": 49,
+      "minInteriorSegmentPx": 114,
       "shortSegmentCount": 0,
       "shortEndpointSegmentCount": 0,
       "shortInteriorSegmentCount": 0,
@@ -92,20 +92,7 @@
     },
     "routeReview": {
       "crossings": [],
-      "detours": [
-        {
-          "relationship": {
-            "id": "consent-enrichment",
-            "from": "edge",
-            "to": "consent",
-            "label": "identity + consent",
-            "collectionIndex": 2,
-            "artifactIndex": 3
-          },
-          "bends": 3,
-          "stretch": 1.369
-        }
-      ]
+      "detours": []
     },
     "leadingSpace": {
       "measured": false,

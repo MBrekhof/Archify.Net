@@ -4,7 +4,7 @@ namespace Archify.Net.Shared;
 
 // renderers/shared/software-notices.mjs (v3.3.5): the licence and notice texts that every rendered page carries as
 // `<script type="application/json" id="archify-software-notices">`, one JSON string.
-internal static class SoftwareNotices
+public static class SoftwareNotices
 {
     // Upstream's order.
     internal static readonly string[] Files = ["NOTICE", "LICENSE", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"];
@@ -20,7 +20,8 @@ internal static class SoftwareNotices
 
     static readonly Lazy<string> Embedded = new(() => Script(Text(name => Resources.Text($"notices/{name}"))));
 
-    internal static string Html => Embedded.Value;
+    // Public for the CLI: the contact sheet carries the block too (bin/visual-check-observation.mjs:124).
+    public static string Html => Embedded.Value;
 
     // cli.mjs loadDiagram: `template.replace('</head>', `${softwareNoticesHtml}\n</head>`)`, the first `</head>` only.
     // The notice files hold no `$`, so JS's replacement patterns never apply (SoftwareNoticesTests pins that).

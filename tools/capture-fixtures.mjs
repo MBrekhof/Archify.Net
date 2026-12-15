@@ -711,6 +711,10 @@ const optionGoldens = [   // [type, input, golden, quality]
 ];
 for (const [type, input, golden, quality] of optionGoldens) renderEnv(type, input, out(`goldens/${golden}`), { ARCHIFY_QUALITY_PROFILE: quality });
 for (const [type, input, golden] of targets) render(type, input, out(`goldens/${golden}`));
+// Two hand-authored inputs whose pages live beside them (ParityTests Grid_layout…, No_profile_fixture_is_advisory); until the
+// v3.3.5 re-pin they were rendered by hand.
+render('architecture', out('fixtures/diagrams/grid-layout.architecture.json'), out('fixtures/diagrams/grid-layout-rendered.html'));
+renderEnv('architecture', out('fixtures/diagrams/web-app.no-profile.architecture.json'), out('fixtures/diagrams/web-app.no-profile.showcase-rendered.html'), { ARCHIFY_QUALITY_PROFILE: 'showcase' });
 // TEST-003 outcomes (survey-test3 §1): a later upstream change must not silently empty these rows.
 {
   const html = (n) => fs.readFileSync(out(`goldens/${n}-rendered.html`), 'utf8');
@@ -738,7 +742,11 @@ for (const [type, input, golden] of targets) render(type, input, out(`goldens/${
 // The standard-profile crossing golden renders, but its report fails `orthogonal_arrows`: the authored `via` routes leave and
 // enter their ports on diagonal segments. `relationship_crossings` passes.
 const checkerFails = new Set(['orders.crossing-standard-rendered']);
-const upstreamGoldens = fs.readdirSync(EX).filter((f) => f.endsWith('.html')).map((f) => path.join(EX, f));
+// v3.3.5 ships no rendered pages in archify/examples: the 20 pages are the port's copy in upstream/examples (UPSTREAM.md), each
+// equal to Node's render of its JSON (scripts/render-examples.mjs).
+const COPIED_EX = path.join(ROOT, 'upstream', 'examples');
+const upstreamGoldens = fs.readdirSync(COPIED_EX).filter((f) => f.endsWith('.html')).map((f) => path.join(COPIED_EX, f));
+if (upstreamGoldens.length !== 20) throw new Error();
 function writeCheckerReport(html) {
   const expectFail = checkerFails.has(path.basename(html, '.html'));
   let stdout;

@@ -167,7 +167,7 @@ internal static class BrowserReceipt
             <!doctype html>
             <html lang="en">
             <head>
-            <meta charset="utf-8">
+            <meta charset="utf-8">{{{Archify.Net.Shared.SoftwareNotices.Html}}}
             <meta name="viewport" content="width=device-width,initial-scale=1">
             <title>Archify automated browser evidence · {{{name}}}</title>
             <style>
