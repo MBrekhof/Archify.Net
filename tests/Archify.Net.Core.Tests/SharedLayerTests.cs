@@ -378,6 +378,48 @@ public class SharedLayerTests
         }
     }
 
+    [Fact] public void SvgTags_match_node()
+    {
+        var fx = Fx("svg-tags");
+        foreach (var row in fx["tokens"]!.AsArray())
+        {
+            var got = new JsonArray([.. SvgTags.SvgTagToken.Matches((string)row![0]!).Select(m => (JsonNode)new JsonArray(m.Index, m.Value,
+                m.Groups[1].Success ? m.Groups[1].Value : null, m.Groups[2].Success ? m.Groups[2].Value : null))]);
+            Assert.True(Js.Stringify(row[1]) == Js.Stringify(got), (string)row[0]!);
+        }
+        foreach (var row in fx["selfClosing"]!.AsArray())
+            Assert.True((bool)row![1]! == SvgTags.IsSelfClosingTag((string)row[0]!), (string)row[0]!);
+        foreach (var row in fx["attrs"]!.AsArray())
+        {
+            var tag = (string)row![0]!;
+            Assert.True(Js.Stringify(row[1]) == Js.Stringify(new JsonArray([.. SvgTags.HtmlSvgAttrEntries(tag).Select(e => (JsonNode)new JsonArray(e.Key, e.Value, e.Name))])), tag);
+            Assert.True(Js.Stringify(row[2]) == Js.Stringify(new JsonArray([.. SvgTags.ParseHtmlSvgAttrs(tag).OrderBy(p => p.Key, StringComparer.Ordinal)
+                .Select(p => (JsonNode)new JsonArray(p.Key, p.Value))])), tag);
+        }
+        foreach (var row in fx["numericReferences"]!.AsArray())
+            Assert.Equal((string)row![1]!, SvgTags.DecodeNumericReferences((string)row[0]!));
+        Assert.Null(SvgTags.ParseSvgNumberList(null));
+        foreach (var row in fx["numberLists"]!.AsArray())
+            Assert.True(Js.Stringify(row![1]) == Js.Stringify(SvgTags.ParseSvgNumberList((string)row[0]!) is { } list ? new JsonArray([.. list.Select(v => (JsonNode)v)]) : null),
+                Js.Stringify(row[0]));
+        foreach (var row in fx["lengths"]!.AsArray())
+        {
+            Assert.True(Js.Stringify(row![1]) == Js.Stringify(Fin(SvgTags.ParseSvgLength((string?)row[0]))), Js.Stringify(row[0]));
+            Assert.True(Js.Stringify(row[2]) == Js.Stringify(Fin(SvgTags.ParseSvgLength((string?)row[0], 200))), Js.Stringify(row[0]));
+        }
+        foreach (var row in fx["viewports"]!.AsArray())
+        {
+            static JsonArray Viewport(double[] viewport) => [.. viewport.Select(Fin)];
+            var got = new JsonArray([.. SvgTags.SvgTagsWithViewports((string)row![0]!).Select(entry =>
+            {
+                var chain = new JsonArray();
+                for (var context = entry.Parent; context is not null; context = context.Parent) chain.Add(new JsonArray(context.Name, context.Tag, Viewport(context.Viewport)));
+                return (JsonNode)new JsonArray(entry.Token.Index, entry.Token.Value, Viewport(entry.Viewport), chain);
+            })]);
+            Assert.True(Js.Stringify(row[1]) == Js.Stringify(got), $"{row[0]}\n{Js.Stringify(row[1])}\n{Js.Stringify(got)}");
+        }
+    }
+
     [Fact] public void ThrowDiagnosticProblems_lets_the_caller_enrich_before_the_throw()
     {   // diagnostics.mjs:126: enrichDiagnostics?.(diagnostics) sees the built list; what it leaves is thrown and recorded.
         var sink = new DiagnosticSink();

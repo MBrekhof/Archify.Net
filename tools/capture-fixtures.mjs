@@ -361,6 +361,42 @@ write('fixtures/js/route-crossings.json', {
     competitor: rc.hasNewPinnedLabelCompetitor(owner, { ...before, paths: scenePaths(before.names) }, { ...after, paths: scenePaths(after.names) }),
     fits: [[0.5, 20], [12, 40], [0.5, 3]].map(([halfStroke, maxDistance]) => rc.pinnedLabelFitsNewRoute(owner, { ...after, paths: scenePaths(after.names) }, halfStroke, maxDistance)) }))),
 });
+// svg-tags.mjs: the subset arrowhead.mjs imports.
+const st = await imp('renderers/shared/svg-tags.mjs');
+const tagFragments = [
+  '<svg viewBox="0 0 100 50"><g><path d="M0 0"/></g></svg>',
+  '<svg width="200" height="100px"><svg width="50%" height="25%"><rect/></svg><circle r=1></svg>',
+  '<!-- <svg> not a tag --><svg><![CDATA[ <rect> ]]><text data-note=it\'s>x</text></svg>',
+  '<svg viewBox="0,0 , 10 20" width=5><svg viewBox="0 0 0 5"><a/></svg><svg viewBox="1 2 3"><b/></svg></svg><c/>',
+  '<div><svg WIDTH="1in" Height="2cm"><G><LINE x1=NaN/></G></svg></div>',
+  '<svg><g data-note = "a/>b"><path/></g></g></svg><svg/><rect>',
+  '<svg width="10em" height="-5"><svg><x/></svg></svg>',
+  '<svg viewBox="0 0 &#49;0 20"><p></svg>',
+  '<!-- unterminated <svg><g>',
+  '<svg><![CDATA[ unterminated <g>',
+  '<svg a="1" a="2" B=3 b=4 novalue data-x=\'q"q\' =odd><1bad><g-x:y.z/></svg >',
+  '< svg><svg\n viewBox="0 0 30 40"\n><svg width=50% height="50%"><r/></svg></svg>',
+  '<svg viewBox="0 0 10 10" viewBox="0 0 99 99"><svg VIEWBOX="0 0 7 8"><q/></svg><svg height=3 width><w/></svg></svg>',
+  '<svg><g><svg width="40"><h></g><i/></svg><j/></svg><k/>',
+  '',
+];
+const selfClosingTags = ['<svg/>', '<svg />', '<svg / >', '<line x1=NaN/>', "<g data-note=it's/>", '<g data-note = "a/>b">', '<g a="x"/>', "<g a='/'>", '<g a=/>', '<g a= />', '<g a/>', '<g a />',
+  '<g/a>', '<g a=b c/>', '<g a="b"c/>', '<g', '<g a="unterminated/>', '<g =/>', '<g a=b/ >', '<g\ta\n=\f"v"\r/>', '<g a = b />', '<g a =/>', '<g a="1" / >', '<g a b = c/>', '<g ==/>', ''];
+const attrTags = ['<svg a="1" a="2" B=3 b=4 novalue data-x=\'q"q\' =odd>', '<G ViewBox="0 0 1 1" VIEWBOX=x viewbox>', 'a=1 B="2" c', '<a __proto__=1 constructor="c" 1=2>', '<x a = "s p" b\n=\n\'t\' c=u/>',
+  '</g a=1>', '<g>', '<g É=1 é=2 K=3>', '<svg/a=1/b=2>'];
+const numericRefs = ['&#65;', '&#x41;', '&#X41', '&#0;', '&#xD800;', '&#x110000;', '&#99999999999999999999;', 'N&#97;N', '&#;', '&#x;', '&amp;#65;', '&#128512;', 'a&#65b&#66;;', '&#x10FFFF;', '&#xDFFF;&#xE000;', ''];
+const numberLists = ['', ' ', '1 2 3 4', '1,2,3,4', ' 1 , 2,3\t4\n', '1,,2', ',1', '1,', '1\f2', '1e3 -.5 +2. .5e-2', '1e999', '0x10', 'Infinity', '1 2 &#51;', '1\u00a02', '1e', '--1', '1.2.3', '1E2', '5'];
+const lengths = [null, '', '10', '10px', ' 5.5IN ', '2cm', '3mm', '4q', '6pt', '2pc', '50%', '1em', '10 px', '-3', '1e2px', '.5', '5.', 'px', '10PX', '1e400', '&#49;0', '10%%', '10p%', '\u00a010\u2003', '+7Q', '1e-2%'];
+const contextChain = (context) => { const chain = []; for (let c = context; c; c = c.parent) chain.push([c.name, c.tag, c.viewport.map(fin)]); return chain; };
+write('fixtures/js/svg-tags.json', {
+  tokens: tagFragments.map((fragment) => [fragment, [...fragment.matchAll(st.SVG_TAG_TOKEN)].map((m) => [m.index, m[0], m[1] ?? null, m[2] ?? null])]),
+  selfClosing: selfClosingTags.map((tag) => [tag, st.isSelfClosingTag(tag)]),
+  attrs: attrTags.map((tag) => [tag, [...st.htmlSvgAttrEntries(tag)], Object.entries(st.parseHtmlSvgAttrs(tag)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))]),
+  numericReferences: numericRefs.map((value) => [value, st.decodeNumericReferences(value)]),
+  numberLists: numberLists.map((value) => [value, st.parseSvgNumberList(value)]),
+  lengths: lengths.map((value) => [value, fin(st.parseSvgLength(value)), fin(st.parseSvgLength(value, 200))]),
+  viewports: tagFragments.map((fragment) => [fragment, [...st.svgTagsWithViewports(fragment)].map(([token, viewport, parent]) => [token.index, token[0], viewport.map(fin), contextChain(parent)])]),
+});
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);
