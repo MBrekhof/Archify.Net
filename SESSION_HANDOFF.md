@@ -20,7 +20,7 @@ parity until that branch is green.
   software-notices block), `8951100` (template FEEDBACK / DIAGNOSIS blocks, `EXPLANATIONS_DATA` / `PAYLOADS_DATA` filled
   empty, feedback footer off by default, `ru` and `th`, usage text), `cdab229` (capture tooling for v3.3.5 and every
   fixture re-minted), `2cd5e8b` (notices block on the contact sheet, two capture gaps), `9fb5ac4` (hand-written
-  expectations), plus the review-fix commit that follows it. Reviews: `docs/reviews/2026-12-14-PORT-014/` (plan 2/8/1
+  expectations), `ccdb20e` (capture gaps from the second implementation review). Reviews: `docs/reviews/2026-12-14-PORT-014/` (plan 2/8/1
   all taken; implementation Mistral Vibe 0/0/1, Fable 0/4/0 all taken).
 - **The branch is red by design: 892 of 7,706 tests** (Core 628, Cli 261, Mcp 3), every row mapped to a chain card. The
   work list is `.superpowers/sdd/2026-12-14-port014/red-list.md` with `red-cli.md`, `red-explainer.md` and `red-raw.md`
