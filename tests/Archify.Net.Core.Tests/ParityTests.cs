@@ -372,6 +372,19 @@ public class ParityTests
             r.Diagnostics.Where(x => x.Severity == Severity.Error).Select(x => x.Code).Distinct());
     }
 
+    // PORT-021 review round 2 (finding 1): floor(log10(target)) = 126, the one exponent where ucrtbase pow(10, k) is 1 ulp above
+    // V8's `10 ** k`. Labels from `node archify.mjs render waterfall` at v3.3.5 on this input.
+    [Fact] public void Waterfall_tick_step_at_exponent_126_matches_upstream()
+    {
+        var d = DiagramLoader.Parse("""
+            {"schema_version":1,"diagram_type":"waterfall","meta":{"title":"T","evidence":"measured","unit":"ms"},
+             "spans":[{"id":"a","name":"a","start":0,"end":1e127},{"id":"b","name":"b","start":5e126,"duration":1e111}]}
+            """);
+        var r = ArchifyNet.Render(DiagramType.Waterfall, d);
+        Assert.Contains(">2e+126 ms<", r.Svg);
+        Assert.DoesNotContain("2.0000000000000002e+126", r.Svg);
+    }
+
     [Theory, MemberData(nameof(Targets))]
     public void Render_is_byte_identical_to_upstream(string type, string input, string golden)
     {

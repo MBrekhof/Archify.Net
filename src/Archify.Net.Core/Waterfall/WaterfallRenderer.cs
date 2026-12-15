@@ -61,7 +61,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
     {
         var ordinary = Number(value);
         if (Math.Abs(value) < 1e21 && Math.Abs(Js.ToNumber(ordinary.Replace(",", "")) - value) <= timeResolution / 100) return ordinary;
-        var digits = value == 0 ? 1 : Math.Min(17, Math.Max(1, Math.Floor(Math.Log10(Math.Abs(value))) - Math.Floor(Math.Log10(timeResolution)) + 2));
+        var digits = value == 0 ? 1 : Math.Min(17, Math.Max(1, Math.Floor(JsMath.Log10(Math.Abs(value))) - Math.Floor(JsMath.Log10(timeResolution)) + 2));
         var rounded = Js.ToNumber(Js.ToPrecision(value, (int)digits));
         return double.IsFinite(rounded) ? Js.Num(rounded) : Js.Num(value);
     }
@@ -651,7 +651,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
         {
             if (wall == 0 || double.IsNaN(wall)) return 1;   // `!wall`
             var target = Layout.MinTickPx / axisWidth * wall;
-            var magnitude = Math.Pow(10, Math.Floor(Math.Log10(target)));
+            var magnitude = JsMath.Pow(10, Math.Floor(JsMath.Log10(target)));   // `10 **` is V8's: ucrtbase pow(10, 126) is 1 ulp high
             for (; ; )
             {
                 foreach (var factor in NICE) if (factor * magnitude >= target) return factor * magnitude;
