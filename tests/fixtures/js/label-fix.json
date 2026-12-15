@@ -1,0 +1,1986 @@
+[
+  {
+    "name": "free",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {},
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)",
+      "placements": [
+        [
+          130,
+          139
+        ],
+        [
+          130,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "free",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)",
+      "placements": [
+        [
+          130,
+          139
+        ],
+        [
+          130,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "free",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "exactOnly": true
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] (below); or set labelAt [130, 87] (above)",
+      "placements": [
+        [
+          130,
+          139
+        ],
+        [
+          130,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "free",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "fits": "never"
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "free",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "fits": "below"
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below)",
+      "placements": [
+        [
+          130,
+          139
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "free",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "fits": "evenX",
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)",
+      "placements": [
+        [
+          130,
+          139
+        ],
+        [
+          130,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "no-vertical-room",
+    "labelRect": {
+      "x": 100,
+      "y": 20,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 30,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 10,
+      "width": 80,
+      "height": 40
+    },
+    "viewBox": [
+      400,
+      60
+    ],
+    "options": {},
+    "out": {
+      "message": "  label rect: [100, 20, 60, 14]\n  component \"api\" rect: [90, 10, 80, 40]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x60 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [100, 20, 60, 14]\n  component \"api\" rect: [90, 10, 80, 40]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x60 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox"
+  },
+  {
+    "name": "no-vertical-room",
+    "labelRect": {
+      "x": 100,
+      "y": 20,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 30,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 10,
+      "width": 80,
+      "height": 40
+    },
+    "viewBox": [
+      400,
+      60
+    ],
+    "options": {
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [100, 20, 60, 14]\n  component \"api\" rect: [90, 10, 80, 40]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x60 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [100, 20, 60, 14]\n  component \"api\" rect: [90, 10, 80, 40]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x60 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox"
+  },
+  {
+    "name": "no-vertical-room",
+    "labelRect": {
+      "x": 100,
+      "y": 20,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 30,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 10,
+      "width": 80,
+      "height": 40
+    },
+    "viewBox": [
+      400,
+      60
+    ],
+    "options": {
+      "exactOnly": true
+    },
+    "out": {
+      "message": "  label rect: [100, 20, 60, 14]\n  component \"api\" rect: [90, 10, 80, 40]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [100, 20, 60, 14]\n  component \"api\" rect: [90, 10, 80, 40]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x60 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox"
+  },
+  {
+    "name": "no-vertical-room",
+    "labelRect": {
+      "x": 100,
+      "y": 20,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 30,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 10,
+      "width": 80,
+      "height": 40
+    },
+    "viewBox": [
+      400,
+      60
+    ],
+    "options": {
+      "fits": "never"
+    },
+    "out": {
+      "message": "  label rect: [100, 20, 60, 14]\n  component \"api\" rect: [90, 10, 80, 40]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x60 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [100, 20, 60, 14]\n  component \"api\" rect: [90, 10, 80, 40]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x60 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox"
+  },
+  {
+    "name": "no-vertical-room",
+    "labelRect": {
+      "x": 100,
+      "y": 20,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 30,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 10,
+      "width": 80,
+      "height": 40
+    },
+    "viewBox": [
+      400,
+      60
+    ],
+    "options": {
+      "fits": "below"
+    },
+    "out": {
+      "message": "  label rect: [100, 20, 60, 14]\n  component \"api\" rect: [90, 10, 80, 40]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x60 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [100, 20, 60, 14]\n  component \"api\" rect: [90, 10, 80, 40]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x60 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox"
+  },
+  {
+    "name": "no-vertical-room",
+    "labelRect": {
+      "x": 100,
+      "y": 20,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 30,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 10,
+      "width": 80,
+      "height": 40
+    },
+    "viewBox": [
+      400,
+      60
+    ],
+    "options": {
+      "fits": "evenX",
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [100, 20, 60, 14]\n  component \"api\" rect: [90, 10, 80, 40]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x60 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [100, 20, 60, 14]\n  component \"api\" rect: [90, 10, 80, 40]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x60 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox"
+  },
+  {
+    "name": "too-wide",
+    "labelRect": {
+      "x": 0,
+      "y": 100,
+      "width": 500,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 250,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {},
+    "out": {
+      "message": "  label rect: [0, 100, 500, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: the 500px label rect cannot fit the 400x300 viewBox at any anchor — shorten the label or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [0, 100, 500, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: the 500px label rect cannot fit the 400x300 viewBox at any anchor — shorten the label or enlarge meta.viewBox"
+  },
+  {
+    "name": "too-wide",
+    "labelRect": {
+      "x": 0,
+      "y": 100,
+      "width": 500,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 250,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [0, 100, 500, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: the 500px label rect cannot fit the 400x300 viewBox at any anchor — shorten the label or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [0, 100, 500, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: the 500px label rect cannot fit the 400x300 viewBox at any anchor — shorten the label or enlarge meta.viewBox"
+  },
+  {
+    "name": "too-wide",
+    "labelRect": {
+      "x": 0,
+      "y": 100,
+      "width": 500,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 250,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "exactOnly": true
+    },
+    "out": {
+      "message": "  label rect: [0, 100, 500, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: the 500px label rect cannot fit the 400x300 viewBox at any anchor — shorten the label or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [0, 100, 500, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: the 500px label rect cannot fit the 400x300 viewBox at any anchor — shorten the label or enlarge meta.viewBox"
+  },
+  {
+    "name": "too-wide",
+    "labelRect": {
+      "x": 0,
+      "y": 100,
+      "width": 500,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 250,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "fits": "never"
+    },
+    "out": {
+      "message": "  label rect: [0, 100, 500, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: the 500px label rect cannot fit the 400x300 viewBox at any anchor — shorten the label or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [0, 100, 500, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: the 500px label rect cannot fit the 400x300 viewBox at any anchor — shorten the label or enlarge meta.viewBox"
+  },
+  {
+    "name": "too-wide",
+    "labelRect": {
+      "x": 0,
+      "y": 100,
+      "width": 500,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 250,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "fits": "below"
+    },
+    "out": {
+      "message": "  label rect: [0, 100, 500, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: the 500px label rect cannot fit the 400x300 viewBox at any anchor — shorten the label or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [0, 100, 500, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: the 500px label rect cannot fit the 400x300 viewBox at any anchor — shorten the label or enlarge meta.viewBox"
+  },
+  {
+    "name": "too-wide",
+    "labelRect": {
+      "x": 0,
+      "y": 100,
+      "width": 500,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 250,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "fits": "evenX",
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [0, 100, 500, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: the 500px label rect cannot fit the 400x300 viewBox at any anchor — shorten the label or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [0, 100, 500, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: the 500px label rect cannot fit the 400x300 viewBox at any anchor — shorten the label or enlarge meta.viewBox"
+  },
+  {
+    "name": "neighbour-below",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "obstacles": [
+      {
+        "id": "api",
+        "x": 90,
+        "y": 95,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "db",
+        "x": 90,
+        "y": 128,
+        "width": 80,
+        "height": 30
+      }
+    ],
+    "options": {},
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 87] or set labelDy -23 (above)",
+      "placements": [
+        [
+          130,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "neighbour-below",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "obstacles": [
+      {
+        "id": "api",
+        "x": 90,
+        "y": 95,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "db",
+        "x": 90,
+        "y": 128,
+        "width": 80,
+        "height": 30
+      }
+    ],
+    "options": {
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 87] or set labelDy -23 (above)",
+      "placements": [
+        [
+          130,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "neighbour-below",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "obstacles": [
+      {
+        "id": "api",
+        "x": 90,
+        "y": 95,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "db",
+        "x": 90,
+        "y": 128,
+        "width": 80,
+        "height": 30
+      }
+    ],
+    "options": {
+      "exactOnly": true
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 87] (above)",
+      "placements": [
+        [
+          130,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "neighbour-below",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "obstacles": [
+      {
+        "id": "api",
+        "x": 90,
+        "y": 95,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "db",
+        "x": 90,
+        "y": 128,
+        "width": 80,
+        "height": 30
+      }
+    ],
+    "options": {
+      "fits": "never"
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "neighbour-below",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "obstacles": [
+      {
+        "id": "api",
+        "x": 90,
+        "y": 95,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "db",
+        "x": 90,
+        "y": 128,
+        "width": 80,
+        "height": 30
+      }
+    ],
+    "options": {
+      "fits": "below"
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "neighbour-below",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "obstacles": [
+      {
+        "id": "api",
+        "x": 90,
+        "y": 95,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "db",
+        "x": 90,
+        "y": 128,
+        "width": 80,
+        "height": 30
+      }
+    ],
+    "options": {
+      "fits": "evenX",
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 87] or set labelDy -23 (above)",
+      "placements": [
+        [
+          130,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "authored-offsets",
+    "labelRect": {
+      "x": 340.4,
+      "y": 100,
+      "width": 70,
+      "height": 27,
+      "relation": {
+        "labelDx": 3.4,
+        "labelDy": -2.5
+      }
+    },
+    "lx": 375.4,
+    "ly": 118,
+    "obstacle": {
+      "id": "q",
+      "x": 300,
+      "y": 90,
+      "width": 90,
+      "height": 50
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {},
+    "out": {
+      "message": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: set labelAt [365, 162] or set labelDx -7 with labelDy 42 (below); or set labelAt [365, 77] or set labelDx -7 with labelDy -43 (above)",
+      "placements": [
+        [
+          365,
+          162
+        ],
+        [
+          365,
+          77
+        ]
+      ]
+    },
+    "suggest": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: set labelAt [365, 162] or set labelDx -7 with labelDy 42 (below); or set labelAt [365, 77] or set labelDx -7 with labelDy -43 (above)"
+  },
+  {
+    "name": "authored-offsets",
+    "labelRect": {
+      "x": 340.4,
+      "y": 100,
+      "width": 70,
+      "height": 27,
+      "relation": {
+        "labelDx": 3.4,
+        "labelDy": -2.5
+      }
+    },
+    "lx": 375.4,
+    "ly": 118,
+    "obstacle": {
+      "id": "q",
+      "x": 300,
+      "y": 90,
+      "width": 90,
+      "height": 50
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: set labelAt [365, 162] or set labelDx -7 with labelDy 42 (below); or set labelAt [365, 77] or set labelDx -7 with labelDy -43 (above)",
+      "placements": [
+        [
+          365,
+          162
+        ],
+        [
+          365,
+          77
+        ]
+      ]
+    },
+    "suggest": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: set labelAt [365, 162] or set labelDx -7 with labelDy 42 (below); or set labelAt [365, 77] or set labelDx -7 with labelDy -43 (above)"
+  },
+  {
+    "name": "authored-offsets",
+    "labelRect": {
+      "x": 340.4,
+      "y": 100,
+      "width": 70,
+      "height": 27,
+      "relation": {
+        "labelDx": 3.4,
+        "labelDy": -2.5
+      }
+    },
+    "lx": 375.4,
+    "ly": 118,
+    "obstacle": {
+      "id": "q",
+      "x": 300,
+      "y": 90,
+      "width": 90,
+      "height": 50
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "exactOnly": true
+    },
+    "out": {
+      "message": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: set labelAt [365, 162] (below); or set labelAt [365, 77] (above)",
+      "placements": [
+        [
+          365,
+          162
+        ],
+        [
+          365,
+          77
+        ]
+      ]
+    },
+    "suggest": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: set labelAt [365, 162] or set labelDx -7 with labelDy 42 (below); or set labelAt [365, 77] or set labelDx -7 with labelDy -43 (above)"
+  },
+  {
+    "name": "authored-offsets",
+    "labelRect": {
+      "x": 340.4,
+      "y": 100,
+      "width": 70,
+      "height": 27,
+      "relation": {
+        "labelDx": 3.4,
+        "labelDy": -2.5
+      }
+    },
+    "lx": 375.4,
+    "ly": 118,
+    "obstacle": {
+      "id": "q",
+      "x": 300,
+      "y": 90,
+      "width": 90,
+      "height": 50
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "fits": "never"
+    },
+    "out": {
+      "message": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: no placement directly above or below \"q\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: set labelAt [365, 162] or set labelDx -7 with labelDy 42 (below); or set labelAt [365, 77] or set labelDx -7 with labelDy -43 (above)"
+  },
+  {
+    "name": "authored-offsets",
+    "labelRect": {
+      "x": 340.4,
+      "y": 100,
+      "width": 70,
+      "height": 27,
+      "relation": {
+        "labelDx": 3.4,
+        "labelDy": -2.5
+      }
+    },
+    "lx": 375.4,
+    "ly": 118,
+    "obstacle": {
+      "id": "q",
+      "x": 300,
+      "y": 90,
+      "width": 90,
+      "height": 50
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "fits": "below"
+    },
+    "out": {
+      "message": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: set labelAt [365, 162] or set labelDx -7 with labelDy 42 (below)",
+      "placements": [
+        [
+          365,
+          162
+        ]
+      ]
+    },
+    "suggest": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: set labelAt [365, 162] or set labelDx -7 with labelDy 42 (below); or set labelAt [365, 77] or set labelDx -7 with labelDy -43 (above)"
+  },
+  {
+    "name": "authored-offsets",
+    "labelRect": {
+      "x": 340.4,
+      "y": 100,
+      "width": 70,
+      "height": 27,
+      "relation": {
+        "labelDx": 3.4,
+        "labelDy": -2.5
+      }
+    },
+    "lx": 375.4,
+    "ly": 118,
+    "obstacle": {
+      "id": "q",
+      "x": 300,
+      "y": 90,
+      "width": 90,
+      "height": 50
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "fits": "evenX",
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: no placement directly above or below \"q\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: set labelAt [365, 162] or set labelDx -7 with labelDy 42 (below); or set labelAt [365, 77] or set labelDx -7 with labelDy -43 (above)"
+  },
+  {
+    "name": "authored-labelAt",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {
+        "labelAt": [
+          130,
+          110
+        ]
+      }
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {},
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] (below); or set labelAt [130, 87] (above)",
+      "placements": [
+        [
+          130,
+          139
+        ],
+        [
+          130,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] (below); or set labelAt [130, 87] (above)"
+  },
+  {
+    "name": "authored-labelAt",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {
+        "labelAt": [
+          130,
+          110
+        ]
+      }
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] (below); or set labelAt [130, 87] (above)",
+      "placements": [
+        [
+          130,
+          139
+        ],
+        [
+          130,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] (below); or set labelAt [130, 87] (above)"
+  },
+  {
+    "name": "authored-labelAt",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {
+        "labelAt": [
+          130,
+          110
+        ]
+      }
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "exactOnly": true
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] (below); or set labelAt [130, 87] (above)",
+      "placements": [
+        [
+          130,
+          139
+        ],
+        [
+          130,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] (below); or set labelAt [130, 87] (above)"
+  },
+  {
+    "name": "authored-labelAt",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {
+        "labelAt": [
+          130,
+          110
+        ]
+      }
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "fits": "never"
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] (below); or set labelAt [130, 87] (above)"
+  },
+  {
+    "name": "authored-labelAt",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {
+        "labelAt": [
+          130,
+          110
+        ]
+      }
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "fits": "below"
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] (below)",
+      "placements": [
+        [
+          130,
+          139
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] (below); or set labelAt [130, 87] (above)"
+  },
+  {
+    "name": "authored-labelAt",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {
+        "labelAt": [
+          130,
+          110
+        ]
+      }
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "options": {
+      "fits": "evenX",
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] (below); or set labelAt [130, 87] (above)",
+      "placements": [
+        [
+          130,
+          139
+        ],
+        [
+          130,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] (below); or set labelAt [130, 87] (above)"
+  },
+  {
+    "name": "grazing-neighbour",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "obstacles": [
+      {
+        "id": "api",
+        "x": 90,
+        "y": 95,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "db",
+        "x": 159,
+        "y": 130,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "ui",
+        "x": 20,
+        "y": 60,
+        "width": 81.5,
+        "height": 20
+      }
+    ],
+    "options": {},
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)",
+      "placements": [
+        [
+          130,
+          139
+        ],
+        [
+          130,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "grazing-neighbour",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "obstacles": [
+      {
+        "id": "api",
+        "x": 90,
+        "y": 95,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "db",
+        "x": 159,
+        "y": 130,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "ui",
+        "x": 20,
+        "y": 60,
+        "width": 81.5,
+        "height": 20
+      }
+    ],
+    "options": {
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "grazing-neighbour",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "obstacles": [
+      {
+        "id": "api",
+        "x": 90,
+        "y": 95,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "db",
+        "x": 159,
+        "y": 130,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "ui",
+        "x": 20,
+        "y": 60,
+        "width": 81.5,
+        "height": 20
+      }
+    ],
+    "options": {
+      "exactOnly": true
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] (below); or set labelAt [130, 87] (above)",
+      "placements": [
+        [
+          130,
+          139
+        ],
+        [
+          130,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "grazing-neighbour",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "obstacles": [
+      {
+        "id": "api",
+        "x": 90,
+        "y": 95,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "db",
+        "x": 159,
+        "y": 130,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "ui",
+        "x": 20,
+        "y": 60,
+        "width": 81.5,
+        "height": 20
+      }
+    ],
+    "options": {
+      "fits": "never"
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "grazing-neighbour",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "obstacles": [
+      {
+        "id": "api",
+        "x": 90,
+        "y": 95,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "db",
+        "x": 159,
+        "y": 130,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "ui",
+        "x": 20,
+        "y": 60,
+        "width": 81.5,
+        "height": 20
+      }
+    ],
+    "options": {
+      "fits": "below"
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below)",
+      "placements": [
+        [
+          130,
+          139
+        ]
+      ]
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "grazing-neighbour",
+    "labelRect": {
+      "x": 100,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {}
+    },
+    "lx": 130,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 90,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      400,
+      300
+    ],
+    "obstacles": [
+      {
+        "id": "api",
+        "x": 90,
+        "y": 95,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "db",
+        "x": 159,
+        "y": 130,
+        "width": 80,
+        "height": 30
+      },
+      {
+        "id": "ui",
+        "x": 20,
+        "y": 60,
+        "width": 81.5,
+        "height": 20
+      }
+    ],
+    "options": {
+      "fits": "evenX",
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
+  },
+  {
+    "name": "four-number-viewbox",
+    "labelRect": {
+      "x": -4.5,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {
+        "labelDx": 0.2
+      }
+    },
+    "lx": 25.5,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 0,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      10,
+      10,
+      400,
+      300
+    ],
+    "options": {},
+    "out": {
+      "message": "  label rect: [-4, 100, 60, 14]\n  component \"api\" rect: [0, 95, 80, 30]\n  Suggested fix: set labelAt [30, 139] or set labelDx 5 with labelDy 29 (below); or set labelAt [30, 87] or set labelDx 5 with labelDy -23 (above)",
+      "placements": [
+        [
+          30,
+          139
+        ],
+        [
+          30,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [-4, 100, 60, 14]\n  component \"api\" rect: [0, 95, 80, 30]\n  Suggested fix: set labelAt [30, 139] or set labelDx 5 with labelDy 29 (below); or set labelAt [30, 87] or set labelDx 5 with labelDy -23 (above)"
+  },
+  {
+    "name": "four-number-viewbox",
+    "labelRect": {
+      "x": -4.5,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {
+        "labelDx": 0.2
+      }
+    },
+    "lx": 25.5,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 0,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      10,
+      10,
+      400,
+      300
+    ],
+    "options": {
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [-4, 100, 60, 14]\n  component \"api\" rect: [0, 95, 80, 30]\n  Suggested fix: set labelAt [30, 139] or set labelDx 5 with labelDy 29 (below); or set labelAt [30, 87] or set labelDx 5 with labelDy -23 (above)",
+      "placements": [
+        [
+          30,
+          139
+        ],
+        [
+          30,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [-4, 100, 60, 14]\n  component \"api\" rect: [0, 95, 80, 30]\n  Suggested fix: set labelAt [30, 139] or set labelDx 5 with labelDy 29 (below); or set labelAt [30, 87] or set labelDx 5 with labelDy -23 (above)"
+  },
+  {
+    "name": "four-number-viewbox",
+    "labelRect": {
+      "x": -4.5,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {
+        "labelDx": 0.2
+      }
+    },
+    "lx": 25.5,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 0,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      10,
+      10,
+      400,
+      300
+    ],
+    "options": {
+      "exactOnly": true
+    },
+    "out": {
+      "message": "  label rect: [-4, 100, 60, 14]\n  component \"api\" rect: [0, 95, 80, 30]\n  Suggested fix: set labelAt [30, 139] (below); or set labelAt [30, 87] (above)",
+      "placements": [
+        [
+          30,
+          139
+        ],
+        [
+          30,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [-4, 100, 60, 14]\n  component \"api\" rect: [0, 95, 80, 30]\n  Suggested fix: set labelAt [30, 139] or set labelDx 5 with labelDy 29 (below); or set labelAt [30, 87] or set labelDx 5 with labelDy -23 (above)"
+  },
+  {
+    "name": "four-number-viewbox",
+    "labelRect": {
+      "x": -4.5,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {
+        "labelDx": 0.2
+      }
+    },
+    "lx": 25.5,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 0,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      10,
+      10,
+      400,
+      300
+    ],
+    "options": {
+      "fits": "never"
+    },
+    "out": {
+      "message": "  label rect: [-4, 100, 60, 14]\n  component \"api\" rect: [0, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "placements": []
+    },
+    "suggest": "  label rect: [-4, 100, 60, 14]\n  component \"api\" rect: [0, 95, 80, 30]\n  Suggested fix: set labelAt [30, 139] or set labelDx 5 with labelDy 29 (below); or set labelAt [30, 87] or set labelDx 5 with labelDy -23 (above)"
+  },
+  {
+    "name": "four-number-viewbox",
+    "labelRect": {
+      "x": -4.5,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {
+        "labelDx": 0.2
+      }
+    },
+    "lx": 25.5,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 0,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      10,
+      10,
+      400,
+      300
+    ],
+    "options": {
+      "fits": "below"
+    },
+    "out": {
+      "message": "  label rect: [-4, 100, 60, 14]\n  component \"api\" rect: [0, 95, 80, 30]\n  Suggested fix: set labelAt [30, 139] or set labelDx 5 with labelDy 29 (below)",
+      "placements": [
+        [
+          30,
+          139
+        ]
+      ]
+    },
+    "suggest": "  label rect: [-4, 100, 60, 14]\n  component \"api\" rect: [0, 95, 80, 30]\n  Suggested fix: set labelAt [30, 139] or set labelDx 5 with labelDy 29 (below); or set labelAt [30, 87] or set labelDx 5 with labelDy -23 (above)"
+  },
+  {
+    "name": "four-number-viewbox",
+    "labelRect": {
+      "x": -4.5,
+      "y": 100,
+      "width": 60,
+      "height": 14,
+      "relation": {
+        "labelDx": 0.2
+      }
+    },
+    "lx": 25.5,
+    "ly": 110,
+    "obstacle": {
+      "id": "api",
+      "x": 0,
+      "y": 95,
+      "width": 80,
+      "height": 30
+    },
+    "viewBox": [
+      10,
+      10,
+      400,
+      300
+    ],
+    "options": {
+      "fits": "evenX",
+      "strictObstacles": true
+    },
+    "out": {
+      "message": "  label rect: [-4, 100, 60, 14]\n  component \"api\" rect: [0, 95, 80, 30]\n  Suggested fix: set labelAt [30, 139] or set labelDx 5 with labelDy 29 (below); or set labelAt [30, 87] or set labelDx 5 with labelDy -23 (above)",
+      "placements": [
+        [
+          30,
+          139
+        ],
+        [
+          30,
+          87
+        ]
+      ]
+    },
+    "suggest": "  label rect: [-4, 100, 60, 14]\n  component \"api\" rect: [0, 95, 80, 30]\n  Suggested fix: set labelAt [30, 139] or set labelDx 5 with labelDy 29 (below); or set labelAt [30, 87] or set labelDx 5 with labelDy -23 (above)"
+  }
+]

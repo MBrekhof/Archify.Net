@@ -126,6 +126,102 @@ public class SharedLayerTests
                 new RenderContext(DiagramType.Workflow, new JsonObject { ["meta"] = row[0]!.DeepClone() }, new RenderOptions())));
     }
 
+    static Box BoxOf(JsonNode? json)
+    {
+        var o = json!.AsObject();
+        var box = new Box { Id = (string)o["id"]!, X = (double)o["x"]!, Y = (double)o["y"]!, Width = (double)o["width"]!, Height = (double)o["height"]!, Source = o };
+        if (o["cx"] is { } cx) (box.Cx, box.Cy) = ((double)cx, (double)o["cy"]!);
+        return box;
+    }
+    static List<Pt>? PointsOf(JsonObject relation) => relation["pts"] is JsonArray pts ? [.. pts.Select(p => new Pt((double)p![0]!, (double)p[1]!))] : null;
+    static JsonArray Points(IEnumerable<Pt> points) => [.. points.Select(p => (JsonNode)new JsonArray(p.X, p.Y))];
+    static JsonObject Recorded(DiagnosticSink sink, List<string> problems) => new()
+    {
+        ["problems"] = new JsonArray([.. problems.Select(p => (JsonNode)p)]),
+        ["diagnostics"] = new JsonArray([.. sink.Recorded.Select(d => (JsonNode)d.ToJson())]),
+    };
+    static JsSet<string> Ids(params string[] ids) { var set = new JsSet<string>(); foreach (var id in ids) set.Add(id); return set; }
+
+    [Fact] public void MeasureLabelObstacleFix_matches_node()
+    {
+        foreach (var row in JsonNode.Parse(Fixtures.Lf(Fixtures.Fixture("js/label-fix.json")))!.AsArray())
+        {
+            var rect = row!["labelRect"]!.AsObject();
+            var label = new LabelRect { Relation = rect["relation"]!.AsObject(), X = (double)rect["x"]!, Y = (double)rect["y"]!, Width = (double)rect["width"]!, Height = (double)rect["height"]! };
+            var obstacle = BoxOf(row["obstacle"]);
+            var options = row["options"]!.AsObject();
+            Func<double, double, bool>? fits = (string?)options["fits"] switch
+            {
+                "never" => (_, _) => false, "below" => (_, y) => y > obstacle.Y, "evenX" => (x, _) => Js.Round(x) % 2 == 0, _ => null,
+            };
+            double[] viewBox = [.. row["viewBox"]!.AsArray().Select(v => (double)v!)];
+            var obstacles = row["obstacles"]?.AsArray().Select(BoxOf).ToList();
+            var got = Geometry.MeasureLabelObstacleFix(label, (double)row["lx"]!, (double)row["ly"]!, obstacle, "component", viewBox, obstacles,
+                options["strictObstacles"] is not null, fits, options["exactOnly"] is not null);
+            var name = $"{row["name"]} {options.ToJsonString()}";
+            Assert.True((string)row["out"]!["message"]! == got.Message, $"{name}\n{row["out"]!["message"]}\n{got.Message}");
+            Assert.True(Js.Stringify(row["out"]!["placements"]) == Js.Stringify(Points(got.Placements)), name);
+            Assert.Equal((string)row["suggest"]!, Geometry.SuggestLabelObstacleFix(label, (double)row["lx"]!, (double)row["ly"]!, obstacle, "component", viewBox, obstacles));
+        }
+    }
+
+    [Fact] public void Label_route_clearance_offers_to_release_a_lone_labelAt()
+    {
+        foreach (var row in Fx("geometry-problems")["labelRouteClearance"]!.AsArray())
+        {
+            var relations = row![0]!.AsArray();
+            var labels = row[1]!.AsArray().Select(l => new LabelRect
+            {
+                Relation = relations[(int)l!["relationIndex"]!]!.AsObject(), RelationIndex = (int)l["relationIndex"]!, Label = (string?)l["label"],
+                X = (double)l["x"]!, Y = (double)l["y"]!, Width = (double)l["width"]!, Height = (double)l["height"]!, Lx = (double)l["lx"]!, Ly = (double)l["ly"]!,
+            }).ToList();
+            var sink = new DiagnosticSink();
+            var problems = Geometry.CleanLabelRouteClearanceProblems(sink, (JsonNode)relations, labels, Ids("a", "b", "c", "d"), PointsOf, "architecture", "connections", "showcase", true);
+            Assert.Equal(Js.Stringify(row[2]), Js.Stringify(Recorded(sink, problems)));
+        }
+    }
+
+    [Fact] public void AutomaticPortSpread_orders_a_face_by_orderFor()
+    {
+        var fx = Fx("geometry-problems")["portSpread"]!;
+        foreach (var row in fx["rows"]!.AsArray())
+        {
+            var boxes = new JsMap<string, Box>();
+            foreach (var box in fx["boxes"]!.AsArray()) boxes.Set((string)box!["id"]!, BoxOf(box));
+            static double? Rank(JsonObject relation) => relation["rank"] is { } rank ? (double)rank : null;
+            Func<JsonObject, string, string, double?>? orderFor = (string?)row![1] switch
+            {
+                "rank" => (relation, _, _) => Rank(relation),
+                "sourceOnly" => (relation, end, _) => end == "source" ? Rank(relation) : null,
+                "leftOnly" => (relation, _, side) => side == "left" ? -Rank(relation) : null,
+                _ => null,
+            };
+            var relations = row[0]!.AsArray();
+            var ports = Geometry.AutomaticPortSpread((JsonNode)relations, boxes, orderFor: orderFor);
+            var got = new JsonArray([.. relations.Select(relation => ports.Get(relation!.AsObject()) is { } p
+                ? (JsonNode)new JsonObject { ["from"] = p.From is { } f ? new JsonArray(f.X, f.Y) : null, ["to"] = p.To is { } t ? new JsonArray(t.X, t.Y) : null }
+                : null)]);
+            Assert.True(Js.Stringify(row[2]) == Js.Stringify(got), $"{row[1]}\n{Js.Stringify(row[2])}\n{Js.Stringify(got)}");
+        }
+    }
+
+    [Fact] public void Crossing_problems_use_the_visible_path_when_one_is_supplied()
+    {
+        foreach (var row in Fx("geometry-problems")["visibleCrossings"]!.AsArray())
+        {
+            var visible = (bool)row![1]!;
+            var sink = new DiagnosticSink();
+            var problems = Geometry.CleanCrossingProblems(sink, row[0], Ids("a", "b", "c", "d", "e", "f"), PointsOf, "class", "relationships", "showcase", true,
+                visiblePathFor: visible ? (points, relation) => relation["hidden"] is null ? points : null : null,
+                visibleCrossingFor: visible ? (l, r) =>
+                {
+                    var (left, right) = ((List<Pt>)l, (List<Pt>)r);
+                    return left[0].Y == right[0].Y ? new CrossingHit(new Pt((left[1].X + right[1].X) / 4, 5), 0, 1) : null;
+                } : null);
+            Assert.Equal(Js.Stringify(row[2]), Js.Stringify(Recorded(sink, problems)));
+        }
+    }
+
     [Fact] public void ThrowDiagnosticProblems_lets_the_caller_enrich_before_the_throw()
     {   // diagnostics.mjs:126: enrichDiagnostics?.(diagnostics) sees the built list; what it leaves is thrown and recorded.
         var sink = new DiagnosticSink();

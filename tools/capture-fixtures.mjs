@@ -192,6 +192,61 @@ write('fixtures/js/svg-semantics.json', {
   focusNodeAttrs: focusMeta.map((m) => [m, sem.focusNodeAttrs('n1', 'Node & one', m, undefined)]),
   svgRootAttrs: rootMeta.map((m) => [m, sem.svgRootAttrs(m, undefined, '')]),
 });
+// geometry.mjs behaviour new at v3.3.5. Callbacks are named in the row and rebuilt by the C# test.
+const fitsBy = { never: () => () => false, below: (obstacle) => (_x, y) => y > obstacle.y, evenX: () => (x) => Math.round(x) % 2 === 0 };
+const fixScenes = [
+  { name: 'free', labelRect: { x: 100, y: 100, width: 60, height: 14, relation: {} }, lx: 130, ly: 110, obstacle: { id: 'api', x: 90, y: 95, width: 80, height: 30 }, viewBox: [400, 300] },
+  { name: 'no-vertical-room', labelRect: { x: 100, y: 20, width: 60, height: 14, relation: {} }, lx: 130, ly: 30, obstacle: { id: 'api', x: 90, y: 10, width: 80, height: 40 }, viewBox: [400, 60] },
+  { name: 'too-wide', labelRect: { x: 0, y: 100, width: 500, height: 14, relation: {} }, lx: 250, ly: 110, obstacle: { id: 'api', x: 90, y: 95, width: 80, height: 30 }, viewBox: [400, 300] },
+  { name: 'neighbour-below', labelRect: { x: 100, y: 100, width: 60, height: 14, relation: {} }, lx: 130, ly: 110, obstacle: { id: 'api', x: 90, y: 95, width: 80, height: 30 }, viewBox: [400, 300],
+    obstacles: [{ id: 'api', x: 90, y: 95, width: 80, height: 30 }, { id: 'db', x: 90, y: 128, width: 80, height: 30 }] },
+  { name: 'authored-offsets', labelRect: { x: 340.4, y: 100, width: 70, height: 27, relation: { labelDx: 3.4, labelDy: -2.5 } }, lx: 375.4, ly: 118, obstacle: { id: 'q', x: 300, y: 90, width: 90, height: 50 }, viewBox: [400, 300] },
+  { name: 'authored-labelAt', labelRect: { x: 100, y: 100, width: 60, height: 14, relation: { labelAt: [130, 110] } }, lx: 130, ly: 110, obstacle: { id: 'api', x: 90, y: 95, width: 80, height: 30 }, viewBox: [400, 300] },
+  { name: 'grazing-neighbour', labelRect: { x: 100, y: 100, width: 60, height: 14, relation: {} }, lx: 130, ly: 110, obstacle: { id: 'api', x: 90, y: 95, width: 80, height: 30 }, viewBox: [400, 300],
+    obstacles: [{ id: 'api', x: 90, y: 95, width: 80, height: 30 }, { id: 'db', x: 159, y: 130, width: 80, height: 30 }, { id: 'ui', x: 20, y: 60, width: 81.5, height: 20 }] },
+  { name: 'four-number-viewbox', labelRect: { x: -4.5, y: 100, width: 60, height: 14, relation: { labelDx: 0.2 } }, lx: 25.5, ly: 110, obstacle: { id: 'api', x: 0, y: 95, width: 80, height: 30 }, viewBox: [10, 10, 400, 300] },
+];
+const fixOptions = [{}, { strictObstacles: true }, { exactOnly: true }, { fits: 'never' }, { fits: 'below' }, { fits: 'evenX', strictObstacles: true }];
+const labelFix = fixScenes.flatMap((scene) => fixOptions.map((options) => {
+  const { fits, ...plain } = options;
+  const args = [scene.labelRect, scene.lx, scene.ly, scene.obstacle, 'component', scene.viewBox, scene.obstacles];
+  return { ...scene, options, out: g.measureLabelObstacleFix(...args, { ...plain, ...(fits ? { placementFits: fitsBy[fits](scene.obstacle) } : {}) }),
+    suggest: g.suggestLabelObstacleFix(...args) };
+}));
+write('fixtures/js/label-fix.json', labelFix);
+
+const recorded = (run) => { const diagnostics = []; const problems = diag.withIsolatedDiagnosticRecording(run, { capture: true, diagnostics }); return { problems, diagnostics }; };
+const pathOf = (relation) => (relation.pts ? { points: relation.pts } : null);
+const clearanceScenes = [{ labelAt: [100, 46] }, { labelAt: [100, 46], labelDx: 0 }, { labelAt: [100, 46], labelSegment: 1 }, { labelAt: null }, { labelDy: 2 }, {}].map((knobs) => {
+  const relations = [{ from: 'a', to: 'b', label: 'reads', pts: [[0, 0], [200, 0]], ...knobs }, { id: 'other', from: 'c', to: 'd', pts: [[0, 50], [200, 50]] }];
+  const labels = [{ relation: relations[0], relationIndex: 0, label: 'reads', x: 80, y: 36, width: 40, height: 12, lx: 100, ly: 46 }];
+  return [relations, labels.map(({ relation, ...rest }) => rest), recorded(() => g.cleanLabelRouteClearanceProblems({ relations, labels, endpointIds: new Set(['a', 'b', 'c', 'd']),
+    pathFor: pathOf, diagramType: 'architecture', relationCollection: 'connections', profile: 'showcase', profileIsAuthoritative: true }))];
+});
+const spreadBoxes = [{ id: 'hub', x: 200, y: 200, width: 120, height: 80 }, { id: 'n1', x: 0, y: 0, width: 80, height: 40 }, { id: 'n2', x: 0, y: 120, width: 80, height: 40 },
+  { id: 'n3', x: 0, y: 240, width: 80, height: 40 }, { id: 'n4', x: 0, y: 360, width: 80, height: 40 }, { id: 't1', x: 220, y: 0, width: 80, height: 40 }, { id: 't2', x: 360, y: 0, width: 80, height: 40 }]
+  .map((box) => ({ ...box, cx: box.x + box.width / 2, cy: box.y + box.height / 2 }));
+const orderBy = { rank: (relation) => relation.rank, sourceOnly: (relation, end) => (end === 'source' ? relation.rank : null),
+  leftOnly: (relation, _end, side) => (side === 'left' && relation.rank !== undefined ? -relation.rank : undefined) };
+const spreadRelations = [
+  [{ from: 'n1', to: 'hub', rank: 3 }, { from: 'n2', to: 'hub', rank: 2 }, { from: 'n3', to: 'hub', rank: 1 }, { from: 'n4', to: 'hub', rank: 0 }],
+  [{ from: 'hub', to: 't1', rank: 2, id: 'b' }, { from: 'hub', to: 't2', rank: 2, id: 'a' }, { from: 'n1', to: 'hub' }, { from: 'n2', to: 'hub', rank: -1 }],
+];
+const spreadRows = spreadRelations.flatMap((relations) => [null, 'rank', 'sourceOnly', 'leftOnly'].map((order) => {
+  const ports = g.automaticPortSpread(relations, new Map(spreadBoxes.map((box) => [box.id, box])), order ? { orderFor: orderBy[order] } : {});
+  return [relations, order, relations.map((relation) => { const p = ports.get(relation); return p ? { from: p.from ?? null, to: p.to ?? null } : null; })];
+}));
+const visibleRows = [
+  [{ from: 'a', to: 'b', pts: [[0, 0], [100, 100]] }, { from: 'c', to: 'd', pts: [[0, 100], [100, 0]] }],
+  [{ from: 'a', to: 'b', pts: [[0, 0], [100, 0]] }, { from: 'c', to: 'd', pts: [[0, 50], [100, 50]] }],
+  [{ from: 'a', to: 'b', pts: [[0, 0], [100, 100]], hidden: true }, { from: 'c', to: 'd', pts: [[0, 100], [100, 0]] }],
+  [{ from: 'a', to: 'b', pts: [[0, 0], [100, 0]] }, { from: 'c', to: 'd', pts: [[0, 50], [100, 50]] }, { from: 'e', to: 'f', pts: [[0, 0], [100, 100]] }],
+].flatMap((relations) => [true, false].map((visible) => [relations, visible, recorded(() => g.cleanCrossingProblems({ relations, endpointIds: new Set(['a', 'b', 'c', 'd', 'e', 'f']), pathFor: pathOf,
+  diagramType: 'class', relationCollection: 'relationships', profile: 'showcase', profileIsAuthoritative: true,
+  ...(visible ? { visiblePathFor: ({ points }, relation) => (relation.hidden ? null : points),
+    // a stand-in for route-crossings.mjs: rows that start at the same height "cross" at a fixed point
+    visibleCrossingFor: (left, right) => (left[0][1] === right[0][1] ? { point: [(left[1][0] + right[1][0]) / 4, 5], leftSegment: 0, rightSegment: 1 } : undefined) } : {}) }))]));
+write('fixtures/js/geometry-problems.json', { labelRouteClearance: clearanceScenes, portSpread: { boxes: spreadBoxes, rows: spreadRows }, visibleCrossings: visibleRows });
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);
