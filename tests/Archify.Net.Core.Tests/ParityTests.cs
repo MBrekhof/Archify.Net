@@ -304,7 +304,7 @@ public class ParityTests
     {
         var d = DiagramLoader.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/dst-new-york.timeline.json")));
         var r = ArchifyNet.Render(DiagramType.Timeline, d);
-        Assert.Contains("America/New_York (UTC-05:00)", r.Svg);                      // header uses the first event's offset (EST)
+        Assert.Contains("Time: America/New_York · 1 quiet period(s) compressed", r.Svg);   // v3.3.5 Showcase header: no offset (PORT-021)
         Assert.Contains("01:30:00 UTC-04:00", r.Svg); Assert.Contains("01:30:00 UTC-05:00", r.Svg);   // the repeated hour, both offsets
         Assert.True(r.Layout!.Report["breaks"]!.AsArray().Count >= 1);
     }

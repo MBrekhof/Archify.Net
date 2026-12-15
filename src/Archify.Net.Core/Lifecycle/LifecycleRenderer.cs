@@ -548,15 +548,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             return paths;
         }
 
-        // PORT-021: belongs in Archify.cs. cli.mjs renderDiagramHtml; ArchifyNet.Render holds the port's only copy inline,
-        // with its template private.
-        static readonly Lazy<string> Template = new(() =>
-            Shared.SoftwareNotices.InTemplate(Resources.Text("assets/template.html"), Shared.SoftwareNotices.Html));
-
-        string RenderDiagramHtml(string svg) => TemplateWriter.Apply(Template.Value, meta.Str("title")!, meta.Str("subtitle"), svg,
-            Utils.RenderCards(lifecycle.Arr("cards")), locale, string.IsNullOrEmpty(meta.Str("visual_preset")) ? "classic" : meta.Str("visual_preset")!,
-            ctx.SourceEvidence, ctx.Locale, diagramButton: false, feedbackLinks: TemplateWriter.FeedbackLinks(meta["feedback_links"]),
-            explanations: DiagramLoader.CollectExplanations(DiagramType.Lifecycle, lifecycle), payloads: DiagramLoader.CollectPayloads(DiagramType.Lifecycle, lifecycle));
+        string RenderDiagramHtml(string svg) => ArchifyNet.RenderDiagramHtml(ctx, svg, Utils.RenderCards(lifecycle.Arr("cards")));
 
         // reference-repair.mjs repairOutputIsClean / cleanRepairCheck (:73-82), on the port's checker (plan decision 2: it is
         // still the v3.2.0 checker until chain card C11).

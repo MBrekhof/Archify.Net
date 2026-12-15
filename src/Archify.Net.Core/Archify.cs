@@ -73,17 +73,23 @@ public static class ArchifyNet
         Run(type, diagram, options, afterLoadGates, (ctx, root) =>
         {
             var (svg, cards, layout) = Renderers.For(type).Render(ctx);
-            var meta = root["meta"]!.AsObject();
             var cardsHtml = Utils.RenderCards(cards);
-            var html = TemplateWriter.Apply(Template.Value, meta.Str("title")!, meta.Str("subtitle"), svg, cardsHtml,
-                meta.Str("locale"), string.IsNullOrEmpty(meta.Str("visual_preset")) ? "classic" : meta.Str("visual_preset")!, ctx.SourceEvidence, ctx.Locale,
-                diagramButton: type == DiagramType.Architecture && meta["repository"].Truthy(),   // cli.mjs:245
-                feedbackLinks: TemplateWriter.FeedbackLinks(meta["feedback_links"]),
-                // cli.mjs:247-248. Upstream collects only when the renderer passes `diagram`; the types that do not have no
-                // `explanation` or `payload` in their schema, so collecting for every type gives the same page.
-                explanations: DiagramLoader.CollectExplanations(type, root), payloads: DiagramLoader.CollectPayloads(type, root));
-            return new RenderResult(html, svg, cardsHtml, ctx.Diagnostics.Recorded, layout, null, []);
+            return new RenderResult(RenderDiagramHtml(ctx, svg, cardsHtml), svg, cardsHtml, ctx.Diagnostics.Recorded, layout, null, []);
         }, (error, diagnostics, thrown) => new RenderResult("", "", "", diagnostics, null, error, thrown));
+
+    // cli.mjs renderDiagramHtml: the page around a rendered SVG. Also the lifecycle compactSpine and loop-lane rechecks.
+    internal static string RenderDiagramHtml(RenderContext ctx, string svg, string cardsHtml)
+    {
+        var root = ctx.Diagram;
+        var meta = root["meta"]!.AsObject();
+        return TemplateWriter.Apply(Template.Value, meta.Str("title")!, meta.Str("subtitle"), svg, cardsHtml,
+            meta.Str("locale"), string.IsNullOrEmpty(meta.Str("visual_preset")) ? "classic" : meta.Str("visual_preset")!, ctx.SourceEvidence, ctx.Locale,
+            diagramButton: ctx.Type == DiagramType.Architecture && meta["repository"].Truthy(),   // cli.mjs:245
+            feedbackLinks: TemplateWriter.FeedbackLinks(meta["feedback_links"]),
+            // cli.mjs:247-248. Upstream collects only when the renderer passes `diagram`; the types that do not have no
+            // `explanation` or `payload` in their schema, so collecting for every type gives the same page.
+            explanations: DiagramLoader.CollectExplanations(ctx.Type, root), payloads: DiagramLoader.CollectPayloads(ctx.Type, root));
+    }
 
     /// <summary><c>validate &lt;type&gt; &lt;input&gt; --layout-json</c>: the same gates as <see cref="Render"/>, then the layout
     /// report without SVG or HTML. Architecture and workflow only, as upstream (A:6849-6855).</summary>
