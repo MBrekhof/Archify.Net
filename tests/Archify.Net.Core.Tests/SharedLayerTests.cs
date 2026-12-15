@@ -536,7 +536,7 @@ public class SharedLayerTests
         static Func<LabelRect, bool>? Predicate(JsonNode? name) => (string?)name switch
         {
             null => null,
-            "odd" => rect => Math.Abs(rect.RelationIndex!.Value % 2) == 1,
+            "odd" => rect => rect.RelationIndex % 2 == 1,
             "even" => rect => rect.RelationIndex % 2 == 0,
             "lowHalf" => rect => rect.Y >= 150,
             "narrow" => rect => rect.Width <= 70,
@@ -552,7 +552,7 @@ public class SharedLayerTests
             var labels = scene["labels"]!.AsArray().Select(l => new LabelRect
             {
                 Relation = l!["relation"]!.AsObject(), RelationIndex = (int)l["relationIndex"]!, Label = (string)l["label"]!,
-                X = (double)l["x"]!, Y = (double)l["y"]!, Width = (double)l["width"]!, Height = (double)l["height"]!, Lx = (double)l["lx"]!, Ly = (double)l["ly"]!,
+                X = (double)l["x"]!, Y = (double)l["y"]!, Width = (double)l["width"]!, Height = (double)l["height"]!, Lx = (double?)l["lx"], Ly = (double?)l["ly"],
             }).ToList();
             var routes = scene["routes"]!.AsArray().Select(r => new LabelRoute((int)r!["relationIndex"]!, [.. r["points"]!.AsArray().Select(P)])).ToList();
             var components = scene["components"]!.AsArray().Select(BoxOf).ToList();

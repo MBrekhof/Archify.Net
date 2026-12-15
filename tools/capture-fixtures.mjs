@@ -345,10 +345,15 @@ const pinnedCases = [
   [sceneOf(['elbow', 'farAway'], clearanceRects[0], 10), sceneOf(['elbow', 'farAway'], clearanceRects[0], 10)],
   [sceneOf(['crossBoth', 'farAway'], clearanceRects[3], 1), sceneOf(['crossBoth', 'farAway', 'elbow'], clearanceRects[3], 1)],
 ];
+const crossingRows = pathNames.flatMap((left) => pathNames.map((right) => [left, right, rc.visibleCrossings(prepared[left], prepared[right]), rc.visibleCrossings(prepared[left], prepared[right], 1)]))
+  .filter(([left, right, hits]) => hits.length || left <= right);
+// The ray sort at a joint only runs for a crossing on an interior segment end: keep enough of them.
+const atJoint = (name, [x, y]) => prepared[name].segments.slice(0, -1).some(({ end }) => Math.hypot(end[0] - x, end[1] - y) < 1e-6);
+const jointHits = crossingRows.reduce((sum, [left, right, hits]) => sum + hits.filter(({ point }) => atJoint(left, point) || atJoint(right, point)).length, 0);
+if (jointHits < 20) throw new Error(`route-crossings: only ${jointHits} crossings at a segment joint`);
 write('fixtures/js/route-crossings.json', {
   paths: Object.fromEntries(pathNames.map((name) => [name, { commands: crossingPaths[name], segments: prepared[name].segments, bounds: prepared[name].bounds.map(fin) }])),
-  crossings: pathNames.flatMap((left) => pathNames.map((right) => [left, right, rc.visibleCrossings(prepared[left], prepared[right]), rc.visibleCrossings(prepared[left], prepared[right], 1)]))
-    .filter(([left, right, hits]) => hits.length || left <= right),
+  crossings: crossingRows,
   budgets: [['elbow', 'crossBoth'], ['parabola', 'inverted'], ['zigzag', 'sCurve'], ['sideways', 'parabola'], ['throughArc', 'elbow']].flatMap(([left, right]) => [0, 1, 2, 3, 5, 8, 13, 40, 200].map((budget) => {
     let calls = 0;
     const hits = rc.visibleCrossings(prepared[left], prepared[right], Infinity, () => { calls += 1; return calls <= budget; });
@@ -572,14 +577,17 @@ const alVariants = [{}, { gridSweep: true }, { keepFallbackNearRoute: true }, { 
   { canMove: 'odd' }, { canMove: 'none' }, { allowsPlacement: 'lowHalf' }, { allowsPlacement: 'none' }, { requiresPlacement: 'all' }, { requiresPlacement: 'even', allowsPlacement: 'lowHalf' },
   { requiresPlacement: 'narrow', gridSweep: true, canMove: 'even' }, { requiresPlacement: 'all', keepFallbackNearRoute: true, maxOwnRouteDistance: 40 }];
 const alOptions = (variant) => Object.fromEntries(Object.entries(variant).map(([key, value]) => [key, typeof value === 'string' ? alPredicates[value] : value]));
-const alRows = Array.from({ length: 48 }, alScene).map((scene) => ({
+const alRow = (scene) => ({
   scene,
   results: alVariants.map((variant) => al.placeAutomaticLabels({ ...scene, ...alOptions(variant) })
-    .map((rect, index) => ({ same: rect === scene.labels[index], x: rect.x, y: rect.y, lx: rect.lx, ly: rect.ly }))),
-}));
+    .map((rect, index) => ({ same: rect === scene.labels[index], x: rect.x, y: rect.y, lx: rect.lx ?? null, ly: rect.ly ?? null }))),
+});
+// The last 8 scenes carry labels without lx/ly: upstream then starts the fallback ring from a NaN anchor.
+const alRows = [...Array.from({ length: 48 }, alScene), ...Array.from({ length: 8 }, alScene).map((scene) => ({ ...scene, labels: scene.labels.map(({ lx, ly, ...label }) => label) }))].map(alRow);
 const alMoved = alVariants.map((_, v) => alRows.filter((row) => row.results[v].some((rect) => !rect.same)).length);
 const alDiffers = alVariants.map((_, v) => alRows.filter((row) => JSON.stringify(row.results[v]) !== JSON.stringify(row.results[0])).length);
 if (alMoved[0] < 20 || alMoved[7] !== 0 || alDiffers.slice(1).some((count) => count < 4)) throw new Error(`automatic-labels: thin coverage, moved ${alMoved}, differs ${alDiffers}`);
+if (!alRows.slice(48).some((row) => row.results[0].some((rect) => !rect.same))) throw new Error('automatic-labels: no label without lx/ly moved');
 write('fixtures/js/automatic-labels.json', { variants: alVariants, fallbackDistance: al.fallbackLabelRouteDistance({ height: 16 }), rows: alRows });
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
