@@ -530,6 +530,57 @@ write('fixtures/js/route-proposal-clearance.json', {
     return { ...scene, segments, marker: markerOut(ink.marker), raw: rp.routeInkStaysClear({ ...args, segments }), prepared: rp.routeInkStaysClear({ ...args, ink }) };
   }),
 });
+// automatic-labels.mjs: generated scenes (seeded, so the fixture is stable) under each option the shared callers pass. The
+// function-valued options are named predicates the C# test rebuilds; the architecture-only options are PORT-022's.
+const al = await imp('renderers/shared/automatic-labels.mjs');
+let alSeed = 20261215;
+const alRandom = () => { alSeed = (Math.imul(alSeed, 1664525) + 1013904223) >>> 0; return alSeed / 4294967296; };
+const alPick = (low, high, step = 10) => low + Math.floor(alRandom() * ((high - low) / step + 1)) * step;
+const alScene = () => {
+  const components = Array.from({ length: alPick(2, 5, 1) }, () => ({ x: alPick(10, 480), y: alPick(10, 330), width: alPick(70, 120), height: alPick(40, 60) }));
+  const routes = [];
+  for (let relationIndex = 0, count = alPick(3, 7, 1); relationIndex < count; relationIndex++) {
+    const [x, y] = [alPick(30, 560), alPick(30, 370)];
+    const shape = alRandom();
+    const previous = routes.at(-1)?.points;
+    const points = shape < 0.2 && previous ? previous.map(([px, py]) => [px + (previous[0][0] === previous[1][0] ? 12 : 0), py + (previous[0][0] === previous[1][0] ? 0 : 12)])
+      : shape < 0.45 ? [[x, y], [alPick(30, 560), y]]
+      : shape < 0.7 ? [[x, y], [x, alPick(30, 370)]]
+      : shape < 0.9 ? [[x, y], [alPick(30, 560), y], [alPick(30, 560), y], [alPick(30, 560), alPick(30, 370)]].filter((_, i) => i !== 2).map((p, i, all) => (i === 2 ? [all[1][0], p[1]] : p))
+      : [[x, y], [alPick(30, 560), alPick(30, 370)]];
+    routes.push({ relationIndex, points });
+  }
+  const labels = routes.filter(() => alRandom() < 0.85).map(({ relationIndex, points }) => {
+    const [a, b] = points;
+    const width = alPick(30, 110);
+    const [lx, ly] = [(a[0] + b[0]) / 2 + alPick(-20, 20), (a[1] + b[1]) / 2 + alPick(-10, 10, 5)];
+    const pin = alRandom();
+    const relation = pin < 0.06 ? { labelDx: 0 } : pin < 0.1 ? { labelAt: [lx, ly] } : pin < 0.13 ? { labelSegment: null } : {};
+    return { relation, relationIndex, label: `r${relationIndex}`, x: lx - width / 2, y: ly - 10, width, height: alRandom() < 0.8 ? 16 : 28, lx, ly };
+  });
+  return { labels, routes, components, titles: alRandom() < 0.4 ? [{ x: alPick(10, 400), y: alPick(10, 300), width: 120, height: 18 }] : [], viewBox: [600, 400] };
+};
+const alPredicates = {
+  odd: (rect) => rect.relationIndex % 2 === 1,
+  even: (rect) => rect.relationIndex % 2 === 0,
+  lowHalf: (rect) => rect.y >= 150,
+  narrow: (rect) => rect.width <= 70,
+  all: () => true,
+  none: () => false,
+};
+const alVariants = [{}, { gridSweep: true }, { keepFallbackNearRoute: true }, { fallbackRing: false }, { maxOwnRouteDistance: 12 }, { placementBottom: 260 },
+  { canMove: 'odd' }, { canMove: 'none' }, { allowsPlacement: 'lowHalf' }, { allowsPlacement: 'none' }, { requiresPlacement: 'all' }, { requiresPlacement: 'even', allowsPlacement: 'lowHalf' },
+  { requiresPlacement: 'narrow', gridSweep: true, canMove: 'even' }, { requiresPlacement: 'all', keepFallbackNearRoute: true, maxOwnRouteDistance: 40 }];
+const alOptions = (variant) => Object.fromEntries(Object.entries(variant).map(([key, value]) => [key, typeof value === 'string' ? alPredicates[value] : value]));
+const alRows = Array.from({ length: 48 }, alScene).map((scene) => ({
+  scene,
+  results: alVariants.map((variant) => al.placeAutomaticLabels({ ...scene, ...alOptions(variant) })
+    .map((rect, index) => ({ same: rect === scene.labels[index], x: rect.x, y: rect.y, lx: rect.lx, ly: rect.ly }))),
+}));
+const alMoved = alVariants.map((_, v) => alRows.filter((row) => row.results[v].some((rect) => !rect.same)).length);
+const alDiffers = alVariants.map((_, v) => alRows.filter((row) => JSON.stringify(row.results[v]) !== JSON.stringify(row.results[0])).length);
+if (alMoved[0] < 20 || alMoved[7] !== 0 || alDiffers.slice(1).some((count) => count < 4)) throw new Error(`automatic-labels: thin coverage, moved ${alMoved}, differs ${alDiffers}`);
+write('fixtures/js/automatic-labels.json', { variants: alVariants, fallbackDistance: al.fallbackLabelRouteDistance({ height: 16 }), rows: alRows });
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);

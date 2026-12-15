@@ -529,6 +529,49 @@ public class SharedLayerTests
         Assert.True(clear >= 12 && blocked >= 12, $"clear {clear}, blocked {blocked}");
     }
 
+    [Fact] public void Automatic_label_placement_matches_node()
+    {
+        var fx = Fx("automatic-labels");
+        Assert.Equal((double)fx["fallbackDistance"]!, AutomaticLabels.FallbackLabelRouteDistance(new Rect(0, 0, 0, 16)));
+        static Func<LabelRect, bool>? Predicate(JsonNode? name) => (string?)name switch
+        {
+            null => null,
+            "odd" => rect => Math.Abs(rect.RelationIndex!.Value % 2) == 1,
+            "even" => rect => rect.RelationIndex % 2 == 0,
+            "lowHalf" => rect => rect.Y >= 150,
+            "narrow" => rect => rect.Width <= 70,
+            "all" => _ => true,
+            "none" => _ => false,
+            var other => throw new InvalidOperationException(other),
+        };
+        var variants = fx["variants"]!.AsArray();
+        var rowIndex = 0;
+        foreach (var row in fx["rows"]!.AsArray())
+        {
+            var scene = row!["scene"]!;
+            var labels = scene["labels"]!.AsArray().Select(l => new LabelRect
+            {
+                Relation = l!["relation"]!.AsObject(), RelationIndex = (int)l["relationIndex"]!, Label = (string)l["label"]!,
+                X = (double)l["x"]!, Y = (double)l["y"]!, Width = (double)l["width"]!, Height = (double)l["height"]!, Lx = (double)l["lx"]!, Ly = (double)l["ly"]!,
+            }).ToList();
+            var routes = scene["routes"]!.AsArray().Select(r => new LabelRoute((int)r!["relationIndex"]!, [.. r["points"]!.AsArray().Select(P)])).ToList();
+            var components = scene["components"]!.AsArray().Select(BoxOf).ToList();
+            var titles = scene["titles"]!.AsArray().Select(r => new Rect((double)r!["x"]!, (double)r["y"]!, (double)r["width"]!, (double)r["height"]!)).ToList();
+            double[] viewBox = [.. scene["viewBox"]!.AsArray().Select(v => (double)v!)];
+            for (var v = 0; v < variants.Count; v++)
+            {
+                var o = variants[v]!;
+                var placed = AutomaticLabels.PlaceAutomaticLabels(labels, routes, components, titles, viewBox, (double?)o["placementBottom"],
+                    (bool?)o["fallbackRing"] ?? true, (bool?)o["keepFallbackNearRoute"] ?? false, (bool?)o["gridSweep"] ?? false,
+                    (double?)o["maxOwnRouteDistance"] ?? double.PositiveInfinity, Predicate(o["canMove"]), Predicate(o["allowsPlacement"]), Predicate(o["requiresPlacement"]));
+                var got = new JsonArray([.. placed.Select((rect, index) => (JsonNode)new JsonObject
+                    { ["same"] = ReferenceEquals(rect, labels[index]), ["x"] = rect.X, ["y"] = rect.Y, ["lx"] = rect.Lx, ["ly"] = rect.Ly })]);
+                Assert.True(Js.Stringify(row["results"]![v]) == Js.Stringify(got), $"row {rowIndex} variant {o.ToJsonString()}\n{Js.Stringify(row["results"]![v])}\n{Js.Stringify(got)}");
+            }
+            rowIndex++;
+        }
+    }
+
     [Fact] public void ThrowDiagnosticProblems_lets_the_caller_enrich_before_the_throw()
     {   // diagnostics.mjs:126: enrichDiagnostics?.(diagnostics) sees the built list; what it leaves is thrown and recorded.
         var sink = new DiagnosticSink();
