@@ -105,7 +105,7 @@ public sealed class ArchitectureRenderer : IDiagramRenderer
         // avoids, and the layout report publishes.
         readonly JsMap<JsonObject, Pt> resolvedLabelPoints = new();
         readonly List<Boundary> rawBoundaries;
-        readonly Router router;
+        readonly Router320 router;
         List<LabelRect> connectionLabels;
         readonly List<Rect> connectionGeometry;
         readonly string? readabilityProblem;
@@ -169,7 +169,7 @@ public sealed class ArchitectureRenderer : IDiagramRenderer
             // automatic route never borrows a frame border as its corridor), never the
             // title-expanded frames or the viewBox.
             rawBoundaries = arch["boundaries"].AsArrayOrEmpty().Select(node => BoundaryRect((JsonObject)node!)).OfType<Boundary>().ToList();
-            var routerOptions = new RouterOptions(
+            var routerOptions = new RouterOptions320(
                 DistinctAutomaticPorts: true,
                 PreferReadableRoutes: true,
                 // A single outward stub below the scene can remove a crossing without
@@ -183,7 +183,7 @@ public sealed class ArchitectureRenderer : IDiagramRenderer
                     components.Values.ToList(),
                     routes.Select((route, index) => new LabelRoute(index, route)).ToList(),
                     labels) : null);
-            router = Routing.CreateRouter(components, connections, routerOptions);
+            router = Routing320.CreateRouter(components, connections, routerOptions);
             // The auto canvas has to cover these rects; an authored viewBox is never
             // resized to fit them — there the containment rule reports the clipping.
             connectionLabels = ConnectionLabelRects();

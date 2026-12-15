@@ -296,7 +296,7 @@ public sealed class ErdRenderer : IDiagramRenderer
         readonly JsMap<string, double> entitySteps = new();
         readonly List<LegendEntry> legendEntries;
         readonly double[] viewBox;
-        readonly Router router;
+        readonly Router320 router;
         // Read lazily by preferredCandidates during route planning (:565), so they are fields, never locals.
         readonly JsMap<JsonObject, double> laneOffsets = new();
         readonly List<TrunkGroup> trunkGroups = [];
@@ -417,7 +417,7 @@ public sealed class ErdRenderer : IDiagramRenderer
             viewBox = meta["viewBox"] is JsonArray authored ? [Elem(authored, 0), Elem(authored, 1)] : AutoViewBox();
 
             // ---- Routing (:552-589) ----
-            router = Routing.CreateRouter(entities, relationships, new RouterOptions(
+            router = Routing320.CreateRouter(entities, relationships, new RouterOptions320(
                 // Horizontal-first, like every other non-architecture type.
                 SideFor: SideFor,
                 PreferredCandidates: (conn, _, _, start, end, fromSide, toSide) =>

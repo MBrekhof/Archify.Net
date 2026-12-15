@@ -2,6 +2,8 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
+// The v3.2.0 router (routing.mjs at v3.2.0), kept for class and ERD until C5 (PORT-023) moves them to the v3.3.5
+// router in Routing.cs and deletes this file (PORT-022 decision 1). Behaviour unchanged; only the type names carry 320.
 // routing.mjs. Internal architecture router shared by rendering and geometry inspection.
 // Create a new router when measured boxes or connections change: port spreading
 // is computed once and route results are cached for this scene.
@@ -12,7 +14,7 @@ public delegate LabelRect? LabelRectResolver(JsonObject conn, List<Pt> points, L
 public delegate IEnumerable<List<Pt>>? PreferredCandidatesResolver(JsonObject conn, Box from, Box to, Pt start, Pt end, string fromSide, string toSide);
 
 // createRouter's destructured options (routing.mjs:76-90) with their defaults.
-public sealed record RouterOptions(
+public sealed record RouterOptions320(
     IReadOnlyList<Frame>? Frames = null,
     double InteriorSegmentPx = 16,
     double MicroSegmentPx = 8,
@@ -32,13 +34,13 @@ public sealed record RouterOptions(
 public sealed record RoutedPath(string D, List<Pt> Points);
 public sealed record Sides(string FromSide, string ToSide);
 
-public static class Routing
+public static class Routing320
 {
-    public static Router CreateRouter(JsMap<string, Box> components, IReadOnlyList<JsonObject> connections, RouterOptions? options = null) =>
-        new(components, connections, options ?? new RouterOptions());
+    public static Router320 CreateRouter(JsMap<string, Box> components, IReadOnlyList<JsonObject> connections, RouterOptions320? options = null) =>
+        new(components, connections, options ?? new RouterOptions320());
 }
 
-public sealed class Router
+public sealed class Router320
 {
     // ---- captured closure state ----------------------------------------------------------------------------------------
     readonly JsMap<string, Box> components;
@@ -109,7 +111,7 @@ public sealed class Router
     bool routesPlanned;
     bool routesPlanning;
 
-    internal Router(JsMap<string, Box> components, IReadOnlyList<JsonObject> connections, RouterOptions options)
+    internal Router320(JsMap<string, Box> components, IReadOnlyList<JsonObject> connections, RouterOptions320 options)
     {
         this.components = components;
         this.connections = connections;

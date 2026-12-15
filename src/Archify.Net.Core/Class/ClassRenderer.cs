@@ -137,7 +137,7 @@ public sealed class ClassRenderer : IDiagramRenderer
         readonly JsMap<JsonObject, List<Pt>> busPaths = new();
         readonly JsMap<JsonObject, List<JsonObject>> busGroups = new();
         bool separateFallbackRoutes;
-        Router router = null!;
+        Router320 router = null!;
         readonly JsMap<JsonObject, Pt> resolvedLabelPoints = new();
         static readonly JsonObject NoSource = new();
 
@@ -564,7 +564,7 @@ public sealed class ClassRenderer : IDiagramRenderer
             && (!relationship["route"].Truthy() || relationship.Str("route") == "auto")
             && !relationship["fromSide"].Truthy() && !relationship["toSide"].Truthy() && !relationship["labelAt"].Truthy();
 
-        Router OrdinaryRouter() => Routing.CreateRouter(types, routable.Where(relationship => !busPaths.Has(relationship)).ToList(), new RouterOptions(
+        Router320 OrdinaryRouter() => Routing320.CreateRouter(types, routable.Where(relationship => !busPaths.Has(relationship)).ToList(), new RouterOptions320(
             SideFor: SideFor,
             MaxPortSpacing: PORT_SPACING,
             DistinctAutomaticPorts: separateFallbackRoutes,
