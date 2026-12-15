@@ -319,6 +319,15 @@ public static partial class Js
     [
         0x1F3FB, 0x1F3FF,
     ];
+    // PORT-022: \p{Unified_Ideograph} as V8 (Node 24.12) reads it (architecture-composition.mjs scalableComponentText and the
+    // CJK test of connectionLabelTextFit), minted by enumerating every code point against the Node regex.
+    static readonly int[] UnifiedIdeographRanges =
+    [
+        0x3400, 0x4DBF, 0x4E00, 0x9FFF, 0xFA0E, 0xFA0F, 0xFA11, 0xFA11, 0xFA13, 0xFA14, 0xFA1F, 0xFA1F,
+        0xFA21, 0xFA21, 0xFA23, 0xFA24, 0xFA27, 0xFA29, 0x20000, 0x2A6DF, 0x2A700, 0x2B739, 0x2B740, 0x2B81D,
+        0x2B820, 0x2CEA1, 0x2CEB0, 0x2EBE0, 0x2EBF0, 0x2EE5D, 0x30000, 0x3134A, 0x31350, 0x323AF,
+    ];
+    public static bool IsUnifiedIdeograph(int cp) => InSorted(UnifiedIdeographRanges, cp);
     public static bool IsPictographic(int cp) => InSorted(PictographicRanges, cp);
     public static bool IsRegionalIndicator(int cp) => InSorted(RegionalIndicatorRanges, cp);
     public static bool IsEmojiModifier(int cp) => InSorted(EmojiModifierRanges, cp);

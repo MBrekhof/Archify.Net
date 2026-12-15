@@ -45,12 +45,9 @@ public static class RoutingGeometry
     // and the readability passes build around the box.
     public static LabelRect ConnectionLabelBoxAt(JsonObject conn, Pt at)
     {
-        var width = Math.Max(30, Utils.TextUnits(conn.Str("label")) * 4.8 + 10) + ChangeEdgeLabelExtraWidth(conn);
+        var width = Math.Max(30, Utils.TextUnits(conn.Str("label")) * 4.8 + 10) + ChangeMarks.ChangeEdgeLabelExtraWidth(conn);
         return new LabelRect { Relation = conn, Label = conn.Str("label"), X = at.X - width / 2, Y = at.Y - 10, Width = width, Height = 14, Lx = at.X, Ly = at.Y };
     }
-
-    // ponytail: move to Shared (change-marks.mjs changeEdgeLabelExtraWidth, C8) after merge.
-    static double ChangeEdgeLabelExtraWidth(JsonObject item) => item.Str("change") is "added" or "modified" or "removed" ? 12 : 0;
 
     public static double HorizontalLabelClearance(JsonObject conn) =>
         conn["label"].Truthy() ? ConnectionLabelBoxAt(conn, new(0, 0)).Width + 28 : 0;
