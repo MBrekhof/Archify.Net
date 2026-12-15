@@ -6,11 +6,11 @@ Updated 2026-12-02: PORT-013 (`39b13e6`) is done and on `master`; see its sectio
 
 Updated 2026-11-26: PERF-003 (`7fd83fe`, `d603770`) and UPSTREAM-002 (`349c5a7`) are done and on `master`; see their sections below.
 
-Updated 2026-12-15: **PORT-014 (C1 of the re-pin to upstream v3.3.5) is done on the integration branch `repin-335`**; the
-chain continues with PORT-020 to PORT-033. See "State: the re-pin to v3.3.5" directly below. `master` stays on v3.2.0
-parity until that branch is green.
+Updated 2026-12-15: **PORT-014 (C1 of the re-pin to upstream v3.3.5) is done on the integration branch `repin-335`**, and
+PORT-020 (C2, the shared layer) followed the same day; the chain continues with PORT-021 to PORT-033. See "State: the
+re-pin to v3.3.5" directly below. `master` stays on v3.2.0 parity until that branch is green.
 
-## State: the re-pin to v3.3.5 (PORT-014 done 2026-12-15; chain PORT-020 to PORT-033 open)
+## State: the re-pin to v3.3.5 (PORT-014 and PORT-020 done 2026-12-15; chain PORT-021 to PORT-033 open)
 
 - The re-pin to archify v3.3.5 (commit `9045d283`) is a chain of fifteen cards, C1 to C15, on the integration branch
   `repin-335`. Plan with the chain: `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`; its last section maps
@@ -33,8 +33,21 @@ parity until that branch is green.
   its chain card), the folded `sidecar-failure` group.
 - Test seam for decision 8: `TemplateWriter.FeedbackLinksWhenAbsent` is `false` in the port; each test assembly switches
   it on in `UpstreamDefaults.cs` so that goldens stay Node's output.
-- **Next card:** C2 = PORT-020 (shared routing layer plus `repository-evidence.mjs`); C10 = PORT-028 (the HTML5 parser
-  spike, which ends in decision D4 for Martin) can run beside it. After C2: C3, C4, C6, C7 are independent.
+- **C2 (PORT-020, the shared layer) is done on `repin-335`:** `5ac92ab` (repository evidence), `a380907` (leaf
+  functions), `13cc108` (plan and plan review), `b9ec4f0` (diagnostics, load gates, the explanations / payloads data
+  blocks), `366642e` (svg-semantics drilldowns), `b7f46f7` (geometry), `d90fece` (legend), `2f3de04` (route-crossings),
+  `8093ad1` (svg-tags subset), `d0a80ef` (arrowhead), `0f4a531` (route-proposal-clearance), `a291ca4`
+  (automatic-labels), `725e78e` and `14bd5e4` (review fixes). Plan: `docs/superpowers/plans/2026-12-15-port020-shared-layer-335.md`.
+  Reviews: `docs/reviews/2026-12-15-PORT-020/` (plan 0/18/4; implementation Mistral Vibe 0/2/3, Fable 0/2/1).
+  Every shared module has a fixture in `tests/fixtures/js/` read by `SharedLayerTests` (32 tests);
+  `node tools/capture-fixtures.mjs --shared-only` re-captures only those in seconds. What C2 left for later cards is
+  written on PORT-022 (the architecture-only options of `placeAutomaticLabels`), PORT-026 and PORT-032.
+- **Red after C2: Core 618 of 6,586, Cli 258 of 1,149, Mcp 3 of 17.** One test has more red rows than after C1:
+  `ParityTests.Invalid_diagram_diagnostics_match_upstream_receipt` (0 to 1), green at C14. `red-raw.md` was written
+  before `ccdb20e`, so it lacks four Cli rows that commit added (`arguments/validate-with-layout-*` 3, C9;
+  `finalize/no-update-notice-json`, C4).
+- **Next card:** C3 (PORT-021), C4 (PORT-022), C6 and C7 are independent now; C10 = PORT-028 (the HTML5 parser spike,
+  which ends in decision D4 for Martin) can run beside them.
 - **Open with Martin:** (1) the notices block holds Archify's four files byte for byte, where decision 3 said "the port
   emits its own notices block": confirm or reverse. (2) D4 after the C10 spike.
 
