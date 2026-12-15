@@ -52,17 +52,17 @@ re-pin to v3.3.5" directly below. `master` stays on v3.2.0 parity until that bra
   `168bb29` (shared `ArchifyNet.RenderDiagramHtml`), `62066c3`, `c9b12ba`, `bda6187` (review fixes). Plan with its
   outcome: `docs/superpowers/plans/2026-12-15-port021-six-renderers-335.md`. Reviews `docs/reviews/2026-12-15-PORT-021/`
   (plan 1/6/1; implementation Mistral Vibe 0/1/3, Fable 0/2/0). The six type tasks ran in parallel worktrees under
-  `.claude/worktrees/agent-*` (still on disk, their commits cherry-picked).
+  `.claude/worktrees/agent-*` (removed with their branches 2026-12-15; their commits are cherry-picked).
 - **Red after C3 (Category!=Browser unless noted): Core 527 of 6,691, Cli 172 of 1,060, Cli browser 43 of 89, Mcp 3 of
-  14.** Two C3 rows stay red as stated deviations waiting on Martin: `v335-showcase-offset-seconds` (TZ-001) and
-  `v335-han-note` (WB-001, CARD-3587). What C3 left for C5, C11 and C14 is written on PORT-023, PORT-029, PORT-032.
+  14.** Two C3 rows stay red: `v335-showcase-offset-seconds` (follows TZ-001, still open) and `v335-han-note`
+  (WB-001, CARD-3587: Martin chose (a) 2026-12-15, ICU `ubrk` on Windows, today's tokenizer elsewhere; not built yet). What C3 left for C5, C11 and C14 is written on PORT-023, PORT-029, PORT-032.
 - **Comparing failure lists:** theory names carry truncated path arguments, so compare per (method, first argument)
   with counts, never as sets of names; and a list from another worktree differs in its paths.
 - **Next card:** C4 (PORT-022), C6 (PORT-024) and C7 (PORT-025) are independent now; C10 = PORT-028 (the HTML5 parser
   spike, which ends in decision D4 for Martin) can run beside them.
 - **Open with Martin:** (1) the notices block holds Archify's four files byte for byte, where decision 3 said "the port
-  emits its own notices block": confirm or reverse. (2) D4 after the C10 spike. (3) TZ-001 and WB-001 (the two red C3
-  rows).
+  emits its own notices block": confirm or reverse. (2) D4 after the C10 spike. (3) TZ-001 (decides the Monrovia
+  C3 row too).
 
 Martin's standing order for the arc: each branch Fable-reviewed (plan and branch), then merge and push. No deploy.
 External reviews run on Mistral Vibe since 2026-11-26 (Martin); the process and the wrapper are in `~/.claude/docs/external-review.md`,
