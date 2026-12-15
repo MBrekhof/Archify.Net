@@ -8,8 +8,7 @@ namespace Archify.Net;
 // Create a new router when measured boxes or connections change: port spreading
 // is computed once and route results are cached for this scene.
 
-// Default label rect of a routed relationship given the routes and label rects resolved so far (routing.mjs:36-39).
-public delegate LabelRect? LabelRectResolver(JsonObject conn, List<Pt> points, List<List<Pt>> routes, List<LabelRect> labels);
+// LabelRectResolver, RoutedPath and Sides are shared with the v3.3.5 router and live in Routing.cs.
 // Candidate interior point families tried before the shared ones (routing.mjs:47-49).
 public delegate IEnumerable<List<Pt>>? PreferredCandidatesResolver(JsonObject conn, Box from, Box to, Pt start, Pt end, string fromSide, string toSide);
 
@@ -29,10 +28,6 @@ public sealed record RouterOptions320(
     double ComponentGapPx = 0,
     double MinimumTerminalSegmentPx = 0,
     double ReadabilityBottomMargin = 0);
-
-// `{ d, points }` as pathFor returns it.
-public sealed record RoutedPath(string D, List<Pt> Points);
-public sealed record Sides(string FromSide, string ToSide);
 
 public static class Routing320
 {
