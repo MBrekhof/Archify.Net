@@ -259,6 +259,90 @@
     "card": "C3"
   },
   {
+    "name": "v335-caption-flag-18.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-flag-18.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-flag-18.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-flag-19.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-flag-19.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-flag-19.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-modifier-18.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-modifier-18.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-modifier-18.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-modifier-19.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-modifier-19.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-modifier-19.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-zwj-18.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-zwj-18.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-zwj-18.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-zwj-19.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-zwj-19.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-zwj-19.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-pictograph-18.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-pictograph-18.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-pictograph-18.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-pictograph-19.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-pictograph-19.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-pictograph-19.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-astral-letter-29.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-astral-letter-29.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-astral-letter-29.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-astral-letter-30.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-astral-letter-30.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-astral-letter-30.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-mark-29.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-mark-29.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-mark-29.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-mark-30.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-mark-30.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-mark-30.waterfall.svg",
+    "card": "C3"
+  },
+  {
     "name": "v335-plain-legend-hidden.waterfall",
     "type": "waterfall",
     "input": "tests/fixtures/diagrams/v335-plain-legend-hidden.waterfall.json",

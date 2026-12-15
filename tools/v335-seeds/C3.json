@@ -4258,6 +4258,870 @@
   },
   {
     "type": "waterfall",
+    "name": "caption-flag-18",
+    "source": "review round 3 T1: showcase-caption, en, operation caption = flag x18; Node flips offset 10 -> 28 between 18 and 19",
+    "reach": "y=\"72\" class=\"t-muted wf-caps\"",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "waterfall",
+      "meta": {
+        "title": "Checkout request execution",
+        "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+        "output": "waterfall-caption-flag-18.html",
+        "evidence": "illustrative",
+        "unit": "ms",
+        "quality_profile": "showcase",
+        "locale": "en",
+        "translations": {
+          "waterfall.operation": "🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼"
+        }
+      },
+      "spans": [
+        {
+          "id": "request",
+          "name": "POST /checkout",
+          "service": "checkout-api",
+          "start": 0,
+          "end": 1200,
+          "detail": "Parent of every step below; its duration is not added to theirs."
+        },
+        {
+          "id": "auth",
+          "name": "Authenticate caller",
+          "service": "identity",
+          "start": 0,
+          "duration": 100,
+          "parent": "request"
+        },
+        {
+          "id": "inventory",
+          "name": "Look up inventory",
+          "service": "inventory",
+          "start": 100,
+          "duration": 300,
+          "parent": "request"
+        },
+        {
+          "id": "discount",
+          "name": "Calculate discount",
+          "service": "checkout-api",
+          "start": 100,
+          "duration": 200,
+          "parent": "request"
+        },
+        {
+          "id": "payment",
+          "name": "Charge payment",
+          "service": "payments",
+          "start": 400,
+          "duration": 650,
+          "parent": "request"
+        },
+        {
+          "id": "save",
+          "name": "Write order",
+          "service": "checkout-api",
+          "start": 1050,
+          "duration": 150,
+          "parent": "request"
+        }
+      ]
+    }
+  },
+  {
+    "type": "waterfall",
+    "name": "caption-flag-19",
+    "source": "review round 3 T1: showcase-caption, en, operation caption = flag x19; Node flips offset 10 -> 28 between 18 and 19",
+    "reach": "y=\"54\" class=\"t-muted wf-caps\"",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "waterfall",
+      "meta": {
+        "title": "Checkout request execution",
+        "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+        "output": "waterfall-caption-flag-19.html",
+        "evidence": "illustrative",
+        "unit": "ms",
+        "quality_profile": "showcase",
+        "locale": "en",
+        "translations": {
+          "waterfall.operation": "🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼🇹🇼"
+        }
+      },
+      "spans": [
+        {
+          "id": "request",
+          "name": "POST /checkout",
+          "service": "checkout-api",
+          "start": 0,
+          "end": 1200,
+          "detail": "Parent of every step below; its duration is not added to theirs."
+        },
+        {
+          "id": "auth",
+          "name": "Authenticate caller",
+          "service": "identity",
+          "start": 0,
+          "duration": 100,
+          "parent": "request"
+        },
+        {
+          "id": "inventory",
+          "name": "Look up inventory",
+          "service": "inventory",
+          "start": 100,
+          "duration": 300,
+          "parent": "request"
+        },
+        {
+          "id": "discount",
+          "name": "Calculate discount",
+          "service": "checkout-api",
+          "start": 100,
+          "duration": 200,
+          "parent": "request"
+        },
+        {
+          "id": "payment",
+          "name": "Charge payment",
+          "service": "payments",
+          "start": 400,
+          "duration": 650,
+          "parent": "request"
+        },
+        {
+          "id": "save",
+          "name": "Write order",
+          "service": "checkout-api",
+          "start": 1050,
+          "duration": 150,
+          "parent": "request"
+        }
+      ]
+    }
+  },
+  {
+    "type": "waterfall",
+    "name": "caption-modifier-18",
+    "source": "review round 3 T1: showcase-caption, en, operation caption = modifier x18; Node flips offset 10 -> 28 between 18 and 19",
+    "reach": "y=\"72\" class=\"t-muted wf-caps\"",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "waterfall",
+      "meta": {
+        "title": "Checkout request execution",
+        "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+        "output": "waterfall-caption-modifier-18.html",
+        "evidence": "illustrative",
+        "unit": "ms",
+        "quality_profile": "showcase",
+        "locale": "en",
+        "translations": {
+          "waterfall.operation": "👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽"
+        }
+      },
+      "spans": [
+        {
+          "id": "request",
+          "name": "POST /checkout",
+          "service": "checkout-api",
+          "start": 0,
+          "end": 1200,
+          "detail": "Parent of every step below; its duration is not added to theirs."
+        },
+        {
+          "id": "auth",
+          "name": "Authenticate caller",
+          "service": "identity",
+          "start": 0,
+          "duration": 100,
+          "parent": "request"
+        },
+        {
+          "id": "inventory",
+          "name": "Look up inventory",
+          "service": "inventory",
+          "start": 100,
+          "duration": 300,
+          "parent": "request"
+        },
+        {
+          "id": "discount",
+          "name": "Calculate discount",
+          "service": "checkout-api",
+          "start": 100,
+          "duration": 200,
+          "parent": "request"
+        },
+        {
+          "id": "payment",
+          "name": "Charge payment",
+          "service": "payments",
+          "start": 400,
+          "duration": 650,
+          "parent": "request"
+        },
+        {
+          "id": "save",
+          "name": "Write order",
+          "service": "checkout-api",
+          "start": 1050,
+          "duration": 150,
+          "parent": "request"
+        }
+      ]
+    }
+  },
+  {
+    "type": "waterfall",
+    "name": "caption-modifier-19",
+    "source": "review round 3 T1: showcase-caption, en, operation caption = modifier x19; Node flips offset 10 -> 28 between 18 and 19",
+    "reach": "y=\"54\" class=\"t-muted wf-caps\"",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "waterfall",
+      "meta": {
+        "title": "Checkout request execution",
+        "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+        "output": "waterfall-caption-modifier-19.html",
+        "evidence": "illustrative",
+        "unit": "ms",
+        "quality_profile": "showcase",
+        "locale": "en",
+        "translations": {
+          "waterfall.operation": "👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽👍🏽"
+        }
+      },
+      "spans": [
+        {
+          "id": "request",
+          "name": "POST /checkout",
+          "service": "checkout-api",
+          "start": 0,
+          "end": 1200,
+          "detail": "Parent of every step below; its duration is not added to theirs."
+        },
+        {
+          "id": "auth",
+          "name": "Authenticate caller",
+          "service": "identity",
+          "start": 0,
+          "duration": 100,
+          "parent": "request"
+        },
+        {
+          "id": "inventory",
+          "name": "Look up inventory",
+          "service": "inventory",
+          "start": 100,
+          "duration": 300,
+          "parent": "request"
+        },
+        {
+          "id": "discount",
+          "name": "Calculate discount",
+          "service": "checkout-api",
+          "start": 100,
+          "duration": 200,
+          "parent": "request"
+        },
+        {
+          "id": "payment",
+          "name": "Charge payment",
+          "service": "payments",
+          "start": 400,
+          "duration": 650,
+          "parent": "request"
+        },
+        {
+          "id": "save",
+          "name": "Write order",
+          "service": "checkout-api",
+          "start": 1050,
+          "duration": 150,
+          "parent": "request"
+        }
+      ]
+    }
+  },
+  {
+    "type": "waterfall",
+    "name": "caption-zwj-18",
+    "source": "review round 3 T1: showcase-caption, en, operation caption = zwj x18; Node flips offset 10 -> 28 between 18 and 19",
+    "reach": "y=\"72\" class=\"t-muted wf-caps\"",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "waterfall",
+      "meta": {
+        "title": "Checkout request execution",
+        "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+        "output": "waterfall-caption-zwj-18.html",
+        "evidence": "illustrative",
+        "unit": "ms",
+        "quality_profile": "showcase",
+        "locale": "en",
+        "translations": {
+          "waterfall.operation": "👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩"
+        }
+      },
+      "spans": [
+        {
+          "id": "request",
+          "name": "POST /checkout",
+          "service": "checkout-api",
+          "start": 0,
+          "end": 1200,
+          "detail": "Parent of every step below; its duration is not added to theirs."
+        },
+        {
+          "id": "auth",
+          "name": "Authenticate caller",
+          "service": "identity",
+          "start": 0,
+          "duration": 100,
+          "parent": "request"
+        },
+        {
+          "id": "inventory",
+          "name": "Look up inventory",
+          "service": "inventory",
+          "start": 100,
+          "duration": 300,
+          "parent": "request"
+        },
+        {
+          "id": "discount",
+          "name": "Calculate discount",
+          "service": "checkout-api",
+          "start": 100,
+          "duration": 200,
+          "parent": "request"
+        },
+        {
+          "id": "payment",
+          "name": "Charge payment",
+          "service": "payments",
+          "start": 400,
+          "duration": 650,
+          "parent": "request"
+        },
+        {
+          "id": "save",
+          "name": "Write order",
+          "service": "checkout-api",
+          "start": 1050,
+          "duration": 150,
+          "parent": "request"
+        }
+      ]
+    }
+  },
+  {
+    "type": "waterfall",
+    "name": "caption-zwj-19",
+    "source": "review round 3 T1: showcase-caption, en, operation caption = zwj x19; Node flips offset 10 -> 28 between 18 and 19",
+    "reach": "y=\"54\" class=\"t-muted wf-caps\"",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "waterfall",
+      "meta": {
+        "title": "Checkout request execution",
+        "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+        "output": "waterfall-caption-zwj-19.html",
+        "evidence": "illustrative",
+        "unit": "ms",
+        "quality_profile": "showcase",
+        "locale": "en",
+        "translations": {
+          "waterfall.operation": "👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩👨‍👩"
+        }
+      },
+      "spans": [
+        {
+          "id": "request",
+          "name": "POST /checkout",
+          "service": "checkout-api",
+          "start": 0,
+          "end": 1200,
+          "detail": "Parent of every step below; its duration is not added to theirs."
+        },
+        {
+          "id": "auth",
+          "name": "Authenticate caller",
+          "service": "identity",
+          "start": 0,
+          "duration": 100,
+          "parent": "request"
+        },
+        {
+          "id": "inventory",
+          "name": "Look up inventory",
+          "service": "inventory",
+          "start": 100,
+          "duration": 300,
+          "parent": "request"
+        },
+        {
+          "id": "discount",
+          "name": "Calculate discount",
+          "service": "checkout-api",
+          "start": 100,
+          "duration": 200,
+          "parent": "request"
+        },
+        {
+          "id": "payment",
+          "name": "Charge payment",
+          "service": "payments",
+          "start": 400,
+          "duration": 650,
+          "parent": "request"
+        },
+        {
+          "id": "save",
+          "name": "Write order",
+          "service": "checkout-api",
+          "start": 1050,
+          "duration": 150,
+          "parent": "request"
+        }
+      ]
+    }
+  },
+  {
+    "type": "waterfall",
+    "name": "caption-pictograph-18",
+    "source": "review round 3 T1: showcase-caption, en, operation caption = pictograph x18; Node flips offset 10 -> 28 between 18 and 19",
+    "reach": "y=\"72\" class=\"t-muted wf-caps\"",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "waterfall",
+      "meta": {
+        "title": "Checkout request execution",
+        "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+        "output": "waterfall-caption-pictograph-18.html",
+        "evidence": "illustrative",
+        "unit": "ms",
+        "quality_profile": "showcase",
+        "locale": "en",
+        "translations": {
+          "waterfall.operation": "🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀"
+        }
+      },
+      "spans": [
+        {
+          "id": "request",
+          "name": "POST /checkout",
+          "service": "checkout-api",
+          "start": 0,
+          "end": 1200,
+          "detail": "Parent of every step below; its duration is not added to theirs."
+        },
+        {
+          "id": "auth",
+          "name": "Authenticate caller",
+          "service": "identity",
+          "start": 0,
+          "duration": 100,
+          "parent": "request"
+        },
+        {
+          "id": "inventory",
+          "name": "Look up inventory",
+          "service": "inventory",
+          "start": 100,
+          "duration": 300,
+          "parent": "request"
+        },
+        {
+          "id": "discount",
+          "name": "Calculate discount",
+          "service": "checkout-api",
+          "start": 100,
+          "duration": 200,
+          "parent": "request"
+        },
+        {
+          "id": "payment",
+          "name": "Charge payment",
+          "service": "payments",
+          "start": 400,
+          "duration": 650,
+          "parent": "request"
+        },
+        {
+          "id": "save",
+          "name": "Write order",
+          "service": "checkout-api",
+          "start": 1050,
+          "duration": 150,
+          "parent": "request"
+        }
+      ]
+    }
+  },
+  {
+    "type": "waterfall",
+    "name": "caption-pictograph-19",
+    "source": "review round 3 T1: showcase-caption, en, operation caption = pictograph x19; Node flips offset 10 -> 28 between 18 and 19",
+    "reach": "y=\"54\" class=\"t-muted wf-caps\"",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "waterfall",
+      "meta": {
+        "title": "Checkout request execution",
+        "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+        "output": "waterfall-caption-pictograph-19.html",
+        "evidence": "illustrative",
+        "unit": "ms",
+        "quality_profile": "showcase",
+        "locale": "en",
+        "translations": {
+          "waterfall.operation": "🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀"
+        }
+      },
+      "spans": [
+        {
+          "id": "request",
+          "name": "POST /checkout",
+          "service": "checkout-api",
+          "start": 0,
+          "end": 1200,
+          "detail": "Parent of every step below; its duration is not added to theirs."
+        },
+        {
+          "id": "auth",
+          "name": "Authenticate caller",
+          "service": "identity",
+          "start": 0,
+          "duration": 100,
+          "parent": "request"
+        },
+        {
+          "id": "inventory",
+          "name": "Look up inventory",
+          "service": "inventory",
+          "start": 100,
+          "duration": 300,
+          "parent": "request"
+        },
+        {
+          "id": "discount",
+          "name": "Calculate discount",
+          "service": "checkout-api",
+          "start": 100,
+          "duration": 200,
+          "parent": "request"
+        },
+        {
+          "id": "payment",
+          "name": "Charge payment",
+          "service": "payments",
+          "start": 400,
+          "duration": 650,
+          "parent": "request"
+        },
+        {
+          "id": "save",
+          "name": "Write order",
+          "service": "checkout-api",
+          "start": 1050,
+          "duration": 150,
+          "parent": "request"
+        }
+      ]
+    }
+  },
+  {
+    "type": "waterfall",
+    "name": "caption-astral-letter-29",
+    "source": "review round 3 T1: showcase-caption, en, operation caption = astral-letter x29; Node flips offset 10 -> 28 between 29 and 30",
+    "reach": "y=\"72\" class=\"t-muted wf-caps\"",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "waterfall",
+      "meta": {
+        "title": "Checkout request execution",
+        "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+        "output": "waterfall-caption-astral-letter-29.html",
+        "evidence": "illustrative",
+        "unit": "ms",
+        "quality_profile": "showcase",
+        "locale": "en",
+        "translations": {
+          "waterfall.operation": "𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀"
+        }
+      },
+      "spans": [
+        {
+          "id": "request",
+          "name": "POST /checkout",
+          "service": "checkout-api",
+          "start": 0,
+          "end": 1200,
+          "detail": "Parent of every step below; its duration is not added to theirs."
+        },
+        {
+          "id": "auth",
+          "name": "Authenticate caller",
+          "service": "identity",
+          "start": 0,
+          "duration": 100,
+          "parent": "request"
+        },
+        {
+          "id": "inventory",
+          "name": "Look up inventory",
+          "service": "inventory",
+          "start": 100,
+          "duration": 300,
+          "parent": "request"
+        },
+        {
+          "id": "discount",
+          "name": "Calculate discount",
+          "service": "checkout-api",
+          "start": 100,
+          "duration": 200,
+          "parent": "request"
+        },
+        {
+          "id": "payment",
+          "name": "Charge payment",
+          "service": "payments",
+          "start": 400,
+          "duration": 650,
+          "parent": "request"
+        },
+        {
+          "id": "save",
+          "name": "Write order",
+          "service": "checkout-api",
+          "start": 1050,
+          "duration": 150,
+          "parent": "request"
+        }
+      ]
+    }
+  },
+  {
+    "type": "waterfall",
+    "name": "caption-astral-letter-30",
+    "source": "review round 3 T1: showcase-caption, en, operation caption = astral-letter x30; Node flips offset 10 -> 28 between 29 and 30",
+    "reach": "y=\"54\" class=\"t-muted wf-caps\"",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "waterfall",
+      "meta": {
+        "title": "Checkout request execution",
+        "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+        "output": "waterfall-caption-astral-letter-30.html",
+        "evidence": "illustrative",
+        "unit": "ms",
+        "quality_profile": "showcase",
+        "locale": "en",
+        "translations": {
+          "waterfall.operation": "𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀𝐀"
+        }
+      },
+      "spans": [
+        {
+          "id": "request",
+          "name": "POST /checkout",
+          "service": "checkout-api",
+          "start": 0,
+          "end": 1200,
+          "detail": "Parent of every step below; its duration is not added to theirs."
+        },
+        {
+          "id": "auth",
+          "name": "Authenticate caller",
+          "service": "identity",
+          "start": 0,
+          "duration": 100,
+          "parent": "request"
+        },
+        {
+          "id": "inventory",
+          "name": "Look up inventory",
+          "service": "inventory",
+          "start": 100,
+          "duration": 300,
+          "parent": "request"
+        },
+        {
+          "id": "discount",
+          "name": "Calculate discount",
+          "service": "checkout-api",
+          "start": 100,
+          "duration": 200,
+          "parent": "request"
+        },
+        {
+          "id": "payment",
+          "name": "Charge payment",
+          "service": "payments",
+          "start": 400,
+          "duration": 650,
+          "parent": "request"
+        },
+        {
+          "id": "save",
+          "name": "Write order",
+          "service": "checkout-api",
+          "start": 1050,
+          "duration": 150,
+          "parent": "request"
+        }
+      ]
+    }
+  },
+  {
+    "type": "waterfall",
+    "name": "caption-mark-29",
+    "source": "review round 3 T1: showcase-caption, en, operation caption = mark x29; Node flips offset 10 -> 28 between 29 and 30",
+    "reach": "y=\"72\" class=\"t-muted wf-caps\"",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "waterfall",
+      "meta": {
+        "title": "Checkout request execution",
+        "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+        "output": "waterfall-caption-mark-29.html",
+        "evidence": "illustrative",
+        "unit": "ms",
+        "quality_profile": "showcase",
+        "locale": "en",
+        "translations": {
+          "waterfall.operation": "ééééééééééééééééééééééééééééé"
+        }
+      },
+      "spans": [
+        {
+          "id": "request",
+          "name": "POST /checkout",
+          "service": "checkout-api",
+          "start": 0,
+          "end": 1200,
+          "detail": "Parent of every step below; its duration is not added to theirs."
+        },
+        {
+          "id": "auth",
+          "name": "Authenticate caller",
+          "service": "identity",
+          "start": 0,
+          "duration": 100,
+          "parent": "request"
+        },
+        {
+          "id": "inventory",
+          "name": "Look up inventory",
+          "service": "inventory",
+          "start": 100,
+          "duration": 300,
+          "parent": "request"
+        },
+        {
+          "id": "discount",
+          "name": "Calculate discount",
+          "service": "checkout-api",
+          "start": 100,
+          "duration": 200,
+          "parent": "request"
+        },
+        {
+          "id": "payment",
+          "name": "Charge payment",
+          "service": "payments",
+          "start": 400,
+          "duration": 650,
+          "parent": "request"
+        },
+        {
+          "id": "save",
+          "name": "Write order",
+          "service": "checkout-api",
+          "start": 1050,
+          "duration": 150,
+          "parent": "request"
+        }
+      ]
+    }
+  },
+  {
+    "type": "waterfall",
+    "name": "caption-mark-30",
+    "source": "review round 3 T1: showcase-caption, en, operation caption = mark x30; Node flips offset 10 -> 28 between 29 and 30",
+    "reach": "y=\"54\" class=\"t-muted wf-caps\"",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "waterfall",
+      "meta": {
+        "title": "Checkout request execution",
+        "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+        "output": "waterfall-caption-mark-30.html",
+        "evidence": "illustrative",
+        "unit": "ms",
+        "quality_profile": "showcase",
+        "locale": "en",
+        "translations": {
+          "waterfall.operation": "éééééééééééééééééééééééééééééé"
+        }
+      },
+      "spans": [
+        {
+          "id": "request",
+          "name": "POST /checkout",
+          "service": "checkout-api",
+          "start": 0,
+          "end": 1200,
+          "detail": "Parent of every step below; its duration is not added to theirs."
+        },
+        {
+          "id": "auth",
+          "name": "Authenticate caller",
+          "service": "identity",
+          "start": 0,
+          "duration": 100,
+          "parent": "request"
+        },
+        {
+          "id": "inventory",
+          "name": "Look up inventory",
+          "service": "inventory",
+          "start": 100,
+          "duration": 300,
+          "parent": "request"
+        },
+        {
+          "id": "discount",
+          "name": "Calculate discount",
+          "service": "checkout-api",
+          "start": 100,
+          "duration": 200,
+          "parent": "request"
+        },
+        {
+          "id": "payment",
+          "name": "Charge payment",
+          "service": "payments",
+          "start": 400,
+          "duration": 650,
+          "parent": "request"
+        },
+        {
+          "id": "save",
+          "name": "Write order",
+          "service": "checkout-api",
+          "start": 1050,
+          "duration": 150,
+          "parent": "request"
+        }
+      ]
+    }
+  },
+  {
+    "type": "waterfall",
     "name": "plain-legend-hidden",
     "source": "edit of checkout-request.waterfall.json (meta.legend.mode hidden)",
     "reach": "^(?:(?!data-legend)[\\s\\S])*$",
