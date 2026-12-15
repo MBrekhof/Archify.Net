@@ -1,0 +1,1080 @@
+{
+  "entries": [
+    {
+      "kind": "service",
+      "label": "Service"
+    },
+    {
+      "kind": "long",
+      "label": "A very long legend label that cannot fit"
+    },
+    {
+      "kind": "longest",
+      "label": "The longest legend label of this whole diagram"
+    },
+    {
+      "kind": "db",
+      "label": "Database",
+      "interactive": true
+    }
+  ],
+  "widthRepair": [
+    [
+      "none",
+      260,
+      {
+        "message": "[legend/label-too-wide] timeline legend label for \"long\" needs 270px but only 260px is available.",
+        "diagnostics": [
+          {
+            "code": "legend/label-too-wide",
+            "severity": "error",
+            "message": "[legend/label-too-wide] timeline legend label for \"long\" needs 270px but only 260px is available.",
+            "subject": {
+              "diagramType": "timeline",
+              "path": "/meta/legend/entries/long/label"
+            },
+            "evidence": {
+              "kind": "long",
+              "measuredWidthPx": 270,
+              "availableWidthPx": 260
+            },
+            "supportedFixes": [
+              "shorten the legend label or use a wider viewBox"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "none",
+      180,
+      {
+        "message": "[legend/label-too-wide] timeline legend label for \"long\" needs 270px but only 180px is available.",
+        "diagnostics": [
+          {
+            "code": "legend/label-too-wide",
+            "severity": "error",
+            "message": "[legend/label-too-wide] timeline legend label for \"long\" needs 270px but only 180px is available.",
+            "subject": {
+              "diagramType": "timeline",
+              "path": "/meta/legend/entries/long/label"
+            },
+            "evidence": {
+              "kind": "long",
+              "measuredWidthPx": 270,
+              "availableWidthPx": 180
+            },
+            "supportedFixes": [
+              "shorten the legend label or use a wider viewBox"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "empty",
+      260,
+      {
+        "message": "[legend/label-too-wide] timeline legend label for \"long\" needs 270px but only 260px is available.",
+        "diagnostics": [
+          {
+            "code": "legend/label-too-wide",
+            "severity": "error",
+            "message": "[legend/label-too-wide] timeline legend label for \"long\" needs 270px but only 260px is available.",
+            "subject": {
+              "diagramType": "timeline",
+              "path": "/meta/legend/entries/long/label"
+            },
+            "evidence": {
+              "kind": "long",
+              "measuredWidthPx": 270,
+              "availableWidthPx": 260
+            },
+            "supportedFixes": [
+              "shorten the legend label or use a wider viewBox"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "empty",
+      180,
+      {
+        "message": "[legend/label-too-wide] timeline legend label for \"long\" needs 270px but only 180px is available.",
+        "diagnostics": [
+          {
+            "code": "legend/label-too-wide",
+            "severity": "error",
+            "message": "[legend/label-too-wide] timeline legend label for \"long\" needs 270px but only 180px is available.",
+            "subject": {
+              "diagramType": "timeline",
+              "path": "/meta/legend/entries/long/label"
+            },
+            "evidence": {
+              "kind": "long",
+              "measuredWidthPx": 270,
+              "availableWidthPx": 180
+            },
+            "supportedFixes": [
+              "shorten the legend label or use a wider viewBox"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "widest",
+      260,
+      {
+        "message": "[legend/label-too-wide] timeline legend label for \"longest\" needs 308px but only 260px is available.",
+        "diagnostics": [
+          {
+            "code": "legend/label-too-wide",
+            "severity": "error",
+            "message": "[legend/label-too-wide] timeline legend label for \"longest\" needs 308px but only 260px is available.",
+            "subject": {
+              "diagramType": "timeline",
+              "path": "/meta/legend/entries/longest/label",
+              "repair": "viewBox"
+            },
+            "evidence": {
+              "kind": "longest",
+              "measuredWidthPx": 308,
+              "availableWidthPx": 260.5,
+              "minimumWidthPx": 308,
+              "overflowing": [
+                "long",
+                "longest"
+              ]
+            },
+            "supportedFixes": [
+              "widen the axis"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "widest",
+      180,
+      {
+        "message": "[legend/label-too-wide] timeline legend label for \"longest\" needs 308px but only 180px is available.",
+        "diagnostics": [
+          {
+            "code": "legend/label-too-wide",
+            "severity": "error",
+            "message": "[legend/label-too-wide] timeline legend label for \"longest\" needs 308px but only 180px is available.",
+            "subject": {
+              "diagramType": "timeline",
+              "path": "/meta/legend/entries/longest/label",
+              "repair": "viewBox"
+            },
+            "evidence": {
+              "kind": "longest",
+              "measuredWidthPx": 308,
+              "availableWidthPx": 180.5,
+              "minimumWidthPx": 308,
+              "overflowing": [
+                "long",
+                "longest"
+              ]
+            },
+            "supportedFixes": [
+              "widen the axis"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "fixesOnly",
+      260,
+      {
+        "message": "[legend/label-too-wide] timeline legend label for \"long\" needs 270px but only 260px is available.",
+        "diagnostics": [
+          {
+            "code": "legend/label-too-wide",
+            "severity": "error",
+            "message": "[legend/label-too-wide] timeline legend label for \"long\" needs 270px but only 260px is available.",
+            "subject": {
+              "diagramType": "timeline",
+              "path": "/meta/legend/entries/long/label"
+            },
+            "evidence": {
+              "kind": "long",
+              "measuredWidthPx": 270,
+              "availableWidthPx": 260
+            },
+            "supportedFixes": [
+              "shorten long",
+              "or widen"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "fixesOnly",
+      180,
+      {
+        "message": "[legend/label-too-wide] timeline legend label for \"long\" needs 270px but only 180px is available.",
+        "diagnostics": [
+          {
+            "code": "legend/label-too-wide",
+            "severity": "error",
+            "message": "[legend/label-too-wide] timeline legend label for \"long\" needs 270px but only 180px is available.",
+            "subject": {
+              "diagramType": "timeline",
+              "path": "/meta/legend/entries/long/label"
+            },
+            "evidence": {
+              "kind": "long",
+              "measuredWidthPx": 270,
+              "availableWidthPx": 180
+            },
+            "supportedFixes": [
+              "shorten long",
+              "or widen"
+            ]
+          }
+        ]
+      }
+    ]
+  ],
+  "heightRepair": [
+    {
+      "name": "no-fixed-viewbox",
+      "layout": {
+        "minTitleY": 320
+      },
+      "calls": [],
+      "out": {
+        "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+        "diagnostics": [
+          {
+            "code": "legend/vertical-overflow",
+            "severity": "error",
+            "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+            "subject": {
+              "diagramType": "erd",
+              "path": "/meta/legend"
+            },
+            "evidence": {
+              "rowCount": 1,
+              "requiredTopY": 310,
+              "availableTopY": 320
+            },
+            "supportedFixes": [
+              "shorten legend labels, hide nonessential entries, or use a wider viewBox"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-fixed-viewbox-overlap",
+      "layout": {
+        "obstacles": [
+          {
+            "kind": "relationship-label",
+            "x": 20,
+            "y": 300,
+            "width": 80,
+            "height": 20
+          }
+        ]
+      },
+      "calls": [],
+      "out": {
+        "message": "[legend/content-overlap] erd legend entry \"title\" overlaps authored relationship geometry.",
+        "diagnostics": [
+          {
+            "code": "legend/content-overlap",
+            "severity": "error",
+            "message": "[legend/content-overlap] erd legend entry \"title\" overlaps authored relationship geometry.",
+            "subject": {
+              "diagramType": "erd",
+              "path": "/meta/legend"
+            },
+            "evidence": {
+              "legendKind": "title",
+              "legendRect": {
+                "kind": "title",
+                "x": 20,
+                "y": 310,
+                "width": 48,
+                "height": 14
+              }
+            },
+            "supportedFixes": [
+              "shorten or hide legend entries, use a wider viewBox, or move the authored relationship route/label out of the legend band"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "fixed",
+      "layout": {
+        "minTitleY": 320,
+        "fixedViewBox": [
+          800,
+          360
+        ]
+      },
+      "calls": [],
+      "out": {
+        "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+        "diagnostics": [
+          {
+            "code": "legend/vertical-overflow",
+            "severity": "error",
+            "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+            "subject": {
+              "diagramType": "erd",
+              "path": "/meta/legend"
+            },
+            "evidence": {
+              "rowCount": 1,
+              "requiredTopY": 310,
+              "availableTopY": 320
+            },
+            "supportedFixes": [
+              "If the canvas height can change, set /meta/viewBox to [800, 370] to place the legend below the content and routes.",
+              "shorten legend labels, hide nonessential entries, or use a wider viewBox"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "fixed-overlap-rect",
+      "layout": {
+        "fixedViewBox": [
+          800,
+          360
+        ],
+        "obstacles": [
+          {
+            "kind": "relationship-label",
+            "x": 20,
+            "y": 300.5,
+            "width": 80,
+            "height": 20
+          },
+          {
+            "kind": "relationship-label",
+            "x": 400,
+            "y": 100,
+            "width": 80,
+            "height": 20
+          }
+        ]
+      },
+      "calls": [],
+      "out": {
+        "message": "[legend/content-overlap] erd legend entry \"title\" overlaps authored relationship geometry.",
+        "diagnostics": [
+          {
+            "code": "legend/content-overlap",
+            "severity": "error",
+            "message": "[legend/content-overlap] erd legend entry \"title\" overlaps authored relationship geometry.",
+            "subject": {
+              "diagramType": "erd",
+              "path": "/meta/legend"
+            },
+            "evidence": {
+              "legendKind": "title",
+              "legendRect": {
+                "kind": "title",
+                "x": 20,
+                "y": 310,
+                "width": 48,
+                "height": 14
+              }
+            },
+            "supportedFixes": [
+              "If the canvas height can change, set /meta/viewBox to [800, 379] to place the legend below the content and routes.",
+              "shorten or hide legend entries, use a wider viewBox, or move the authored relationship route/label out of the legend band"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "fixed-overlap-segment",
+      "layout": {
+        "fixedViewBox": [
+          800,
+          360
+        ],
+        "minTitleY": 100,
+        "obstacles": [
+          {
+            "kind": "relationship-segment",
+            "start": [
+              0,
+              310
+            ],
+            "end": [
+              700,
+              322.4
+            ]
+          }
+        ]
+      },
+      "calls": [],
+      "out": {
+        "message": "[legend/content-overlap] erd legend entry \"title\" overlaps authored relationship geometry.",
+        "diagnostics": [
+          {
+            "code": "legend/content-overlap",
+            "severity": "error",
+            "message": "[legend/content-overlap] erd legend entry \"title\" overlaps authored relationship geometry.",
+            "subject": {
+              "diagramType": "erd",
+              "path": "/meta/legend"
+            },
+            "evidence": {
+              "legendKind": "title",
+              "legendRect": {
+                "kind": "title",
+                "x": 20,
+                "y": 310,
+                "width": 48,
+                "height": 14
+              }
+            },
+            "supportedFixes": [
+              "If the canvas height can change, set /meta/viewBox to [800, 381] to place the legend below the content and routes.",
+              "shorten or hide legend entries, use a wider viewBox, or move the authored relationship route/label out of the legend band"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "showcase-tall",
+      "layout": {
+        "minTitleY": 320,
+        "fixedViewBox": [
+          800,
+          900
+        ],
+        "qualityProfile": "showcase"
+      },
+      "calls": [],
+      "out": {
+        "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+        "diagnostics": [
+          {
+            "code": "legend/vertical-overflow",
+            "severity": "error",
+            "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+            "subject": {
+              "diagramType": "erd",
+              "path": "/meta/legend"
+            },
+            "evidence": {
+              "rowCount": 1,
+              "requiredTopY": 310,
+              "availableTopY": 320
+            },
+            "supportedFixes": [
+              "shorten legend labels, hide nonessential entries, or use a wider viewBox"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "showcase-tall-architecture",
+      "layout": {
+        "minTitleY": 320,
+        "fixedViewBox": [
+          800,
+          900
+        ],
+        "qualityProfile": "showcase",
+        "diagramType": "architecture"
+      },
+      "calls": [],
+      "out": {
+        "message": "[legend/vertical-overflow] architecture legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+        "diagnostics": [
+          {
+            "code": "legend/vertical-overflow",
+            "severity": "error",
+            "message": "[legend/vertical-overflow] architecture legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+            "subject": {
+              "diagramType": "architecture",
+              "path": "/meta/legend"
+            },
+            "evidence": {
+              "rowCount": 1,
+              "requiredTopY": 310,
+              "availableTopY": 320
+            },
+            "supportedFixes": [
+              "If the canvas height can change, set /meta/viewBox to [800, 910] to place the legend below the content and routes.",
+              "shorten legend labels, hide nonessential entries, or use a wider viewBox"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "showcase-tall-removable",
+      "layout": {
+        "minTitleY": 320,
+        "fixedViewBox": [
+          800,
+          900
+        ],
+        "qualityProfile": "showcase"
+      },
+      "canRemove": true,
+      "calls": [],
+      "out": {
+        "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+        "diagnostics": [
+          {
+            "code": "legend/vertical-overflow",
+            "severity": "error",
+            "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+            "subject": {
+              "diagramType": "erd",
+              "path": "/meta/legend"
+            },
+            "evidence": {
+              "rowCount": 1,
+              "requiredTopY": 310,
+              "availableTopY": 320
+            },
+            "supportedFixes": [
+              "If the canvas dimensions can change, remove /meta/viewBox to fit the content and legend automatically.",
+              "shorten legend labels, hide nonessential entries, or use a wider viewBox"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "showcase-tall-not-removable",
+      "layout": {
+        "minTitleY": 320,
+        "fixedViewBox": [
+          800,
+          900
+        ],
+        "qualityProfile": "showcase"
+      },
+      "canRemove": false,
+      "calls": [],
+      "out": {
+        "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+        "diagnostics": [
+          {
+            "code": "legend/vertical-overflow",
+            "severity": "error",
+            "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+            "subject": {
+              "diagramType": "erd",
+              "path": "/meta/legend"
+            },
+            "evidence": {
+              "rowCount": 1,
+              "requiredTopY": 310,
+              "availableTopY": 320
+            },
+            "supportedFixes": [
+              "shorten legend labels, hide nonessential entries, or use a wider viewBox"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "showcase-unreadable-text",
+      "layout": {
+        "minTitleY": 320,
+        "fixedViewBox": [
+          2400,
+          360
+        ],
+        "qualityProfile": "showcase",
+        "fixedMinimumTextPx": 9
+      },
+      "canRemove": true,
+      "calls": [],
+      "out": {
+        "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+        "diagnostics": [
+          {
+            "code": "legend/vertical-overflow",
+            "severity": "error",
+            "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+            "subject": {
+              "diagramType": "erd",
+              "path": "/meta/legend"
+            },
+            "evidence": {
+              "rowCount": 1,
+              "requiredTopY": 310,
+              "availableTopY": 320
+            },
+            "supportedFixes": [
+              "If the canvas dimensions can change, remove /meta/viewBox to fit the content and legend automatically.",
+              "shorten legend labels, hide nonessential entries, or use a wider viewBox"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "standard-unreadable-text",
+      "layout": {
+        "minTitleY": 320,
+        "fixedViewBox": [
+          2400,
+          360
+        ],
+        "qualityProfile": "standard",
+        "fixedMinimumTextPx": 9
+      },
+      "calls": [],
+      "out": {
+        "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+        "diagnostics": [
+          {
+            "code": "legend/vertical-overflow",
+            "severity": "error",
+            "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+            "subject": {
+              "diagramType": "erd",
+              "path": "/meta/legend"
+            },
+            "evidence": {
+              "rowCount": 1,
+              "requiredTopY": 310,
+              "availableTopY": 320
+            },
+            "supportedFixes": [
+              "If the canvas height can change, set /meta/viewBox to [2400, 370] to place the legend below the content and routes.",
+              "shorten legend labels, hide nonessential entries, or use a wider viewBox"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "verify-rejects",
+      "layout": {
+        "minTitleY": 320,
+        "fixedViewBox": [
+          800,
+          360
+        ]
+      },
+      "verify": "never",
+      "canRemove": true,
+      "calls": [],
+      "out": {
+        "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+        "diagnostics": [
+          {
+            "code": "legend/vertical-overflow",
+            "severity": "error",
+            "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+            "subject": {
+              "diagramType": "erd",
+              "path": "/meta/legend"
+            },
+            "evidence": {
+              "rowCount": 1,
+              "requiredTopY": 310,
+              "availableTopY": 320
+            },
+            "supportedFixes": [
+              "If the canvas dimensions can change, remove /meta/viewBox to fit the content and legend automatically.",
+              "shorten legend labels, hide nonessential entries, or use a wider viewBox"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "verify-accepts-even",
+      "layout": {
+        "minTitleY": 320,
+        "fixedViewBox": [
+          800,
+          360
+        ]
+      },
+      "verify": "even",
+      "calls": [],
+      "out": {
+        "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+        "diagnostics": [
+          {
+            "code": "legend/vertical-overflow",
+            "severity": "error",
+            "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+            "subject": {
+              "diagramType": "erd",
+              "path": "/meta/legend"
+            },
+            "evidence": {
+              "rowCount": 1,
+              "requiredTopY": 310,
+              "availableTopY": 320
+            },
+            "supportedFixes": [
+              "If the canvas height can change, set /meta/viewBox to [800, 370] to place the legend below the content and routes.",
+              "shorten legend labels, hide nonessential entries, or use a wider viewBox"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "failure-callback",
+      "layout": {
+        "minTitleY": 320,
+        "fixedViewBox": [
+          800,
+          360
+        ]
+      },
+      "onFailure": true,
+      "calls": [
+        {
+          "height": 370,
+          "offersHeight": true
+        }
+      ],
+      "out": {
+        "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+        "diagnostics": [
+          {
+            "code": "legend/vertical-overflow",
+            "severity": "error",
+            "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+            "subject": {
+              "diagramType": "erd",
+              "path": "/meta/legend"
+            },
+            "evidence": {
+              "rowCount": 1,
+              "requiredTopY": 310,
+              "availableTopY": 320
+            },
+            "supportedFixes": [
+              "If the canvas height can change, set /meta/viewBox to [800, 370] to place the legend below the content and routes.",
+              "shorten legend labels, hide nonessential entries, or use a wider viewBox",
+              "callback saw 370 true"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "failure-callback-rejected",
+      "layout": {
+        "minTitleY": 320,
+        "fixedViewBox": [
+          800,
+          360
+        ]
+      },
+      "verify": "never",
+      "onFailure": true,
+      "calls": [
+        {
+          "height": 370,
+          "offersHeight": false
+        }
+      ],
+      "out": {
+        "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+        "diagnostics": [
+          {
+            "code": "legend/vertical-overflow",
+            "severity": "error",
+            "message": "[legend/vertical-overflow] erd legend needs 1 rows, which would start at y=310 above the available legend band at y=320.",
+            "subject": {
+              "diagramType": "erd",
+              "path": "/meta/legend"
+            },
+            "evidence": {
+              "rowCount": 1,
+              "requiredTopY": 310,
+              "availableTopY": 320
+            },
+            "supportedFixes": [
+              "shorten legend labels, hide nonessential entries, or use a wider viewBox",
+              "callback saw 370 false"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "axisWidth": [
+    {
+      "canvas": "always",
+      "axisWidth": 480,
+      "canvasOverhead": 120,
+      "sourceTextPx": 12,
+      "readerMinimumTextPx": 9,
+      "minimumCanvasHeight": 0,
+      "probed": [
+        480
+      ],
+      "out": {
+        "readableWidth": 480,
+        "probes": 1
+      }
+    },
+    {
+      "canvas": "never",
+      "axisWidth": 480,
+      "canvasOverhead": 120,
+      "sourceTextPx": 12,
+      "readerMinimumTextPx": 9,
+      "minimumCanvasHeight": 0,
+      "probed": [
+        480,
+        1526,
+        2049,
+        2311,
+        2442,
+        2507,
+        2540,
+        2556,
+        2564,
+        2568,
+        2570,
+        2571
+      ],
+      "out": {
+        "readableWidth": null,
+        "probes": 12
+      }
+    },
+    {
+      "canvas": "from900",
+      "axisWidth": 480,
+      "canvasOverhead": 120,
+      "sourceTextPx": 12,
+      "readerMinimumTextPx": 9,
+      "minimumCanvasHeight": 0,
+      "probed": [
+        480,
+        1526,
+        1003,
+        741,
+        872,
+        937,
+        904,
+        888,
+        896,
+        900,
+        898,
+        899
+      ],
+      "out": {
+        "readableWidth": 900,
+        "probes": 12
+      }
+    },
+    {
+      "canvas": "from900",
+      "axisWidth": 480,
+      "canvasOverhead": 120,
+      "sourceTextPx": 8,
+      "readerMinimumTextPx": 9,
+      "minimumCanvasHeight": 0,
+      "probed": [
+        480,
+        1077,
+        778,
+        927,
+        852,
+        889,
+        908,
+        898,
+        903,
+        900,
+        899
+      ],
+      "out": {
+        "readableWidth": 900,
+        "probes": 11
+      }
+    },
+    {
+      "canvas": "tall",
+      "axisWidth": 480,
+      "canvasOverhead": 120,
+      "sourceTextPx": 12,
+      "readerMinimumTextPx": 9,
+      "minimumCanvasHeight": 0,
+      "probed": [
+        480,
+        1526,
+        1003,
+        741,
+        610,
+        675,
+        708,
+        691,
+        699,
+        703,
+        701,
+        700
+      ],
+      "out": {
+        "readableWidth": 700,
+        "probes": 12
+      }
+    },
+    {
+      "canvas": "grows",
+      "axisWidth": 480,
+      "canvasOverhead": 120,
+      "sourceTextPx": 12,
+      "readerMinimumTextPx": 9,
+      "minimumCanvasHeight": 0,
+      "probed": [
+        480,
+        1526,
+        1003,
+        741,
+        872,
+        806,
+        773,
+        789,
+        797,
+        801,
+        799,
+        800
+      ],
+      "out": {
+        "readableWidth": 800,
+        "probes": 12
+      }
+    },
+    {
+      "canvas": "nan",
+      "axisWidth": 480,
+      "canvasOverhead": 120,
+      "sourceTextPx": 12,
+      "readerMinimumTextPx": 9,
+      "minimumCanvasHeight": 0,
+      "probed": [
+        480,
+        1526,
+        2049,
+        2311,
+        2442,
+        2507,
+        2540,
+        2556,
+        2564,
+        2568,
+        2570,
+        2571
+      ],
+      "out": {
+        "readableWidth": null,
+        "probes": 12
+      }
+    },
+    {
+      "canvas": "from900",
+      "axisWidth": 480,
+      "canvasOverhead": 120,
+      "sourceTextPx": 12,
+      "readerMinimumTextPx": 9,
+      "minimumCanvasHeight": 5000,
+      "probed": [
+        480
+      ],
+      "out": {
+        "readableWidth": null,
+        "probes": 1
+      }
+    },
+    {
+      "canvas": "from900",
+      "axisWidth": 1700,
+      "canvasOverhead": 120,
+      "sourceTextPx": 12,
+      "readerMinimumTextPx": 9,
+      "minimumCanvasHeight": 5000,
+      "probed": [
+        1700
+      ],
+      "out": {
+        "readableWidth": 1700,
+        "probes": 1
+      }
+    },
+    {
+      "canvas": "from900",
+      "axisWidth": 99999,
+      "canvasOverhead": 120,
+      "sourceTextPx": 12,
+      "readerMinimumTextPx": 9,
+      "minimumCanvasHeight": 0,
+      "probed": [],
+      "out": {
+        "readableWidth": null,
+        "probes": 0
+      }
+    },
+    {
+      "canvas": "from900",
+      "axisWidth": 899,
+      "canvasOverhead": 0,
+      "sourceTextPx": 11,
+      "readerMinimumTextPx": 9,
+      "minimumCanvasHeight": 0,
+      "probed": [
+        899,
+        1683,
+        1291,
+        1095,
+        997,
+        948,
+        923,
+        911,
+        905,
+        902,
+        900
+      ],
+      "out": {
+        "readableWidth": 900,
+        "probes": 11
+      }
+    },
+    {
+      "canvas": "always",
+      "axisWidth": 480,
+      "canvasOverhead": 120,
+      "sourceTextPx": 12,
+      "readerMinimumTextPx": 99,
+      "minimumCanvasHeight": 0,
+      "probed": [
+        480
+      ],
+      "out": {
+        "readableWidth": 480,
+        "probes": 1
+      }
+    }
+  ]
+}

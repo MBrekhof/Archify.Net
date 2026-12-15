@@ -247,6 +247,67 @@ const visibleRows = [
     // a stand-in for route-crossings.mjs: rows that start at the same height "cross" at a fixed point
     visibleCrossingFor: (left, right) => (left[0][1] === right[0][1] ? { point: [(left[1][0] + right[1][0]) / 4, 5], leftSegment: 0, rightSegment: 1 } : undefined) } : {}) }))]));
 write('fixtures/js/geometry-problems.json', { labelRouteClearance: clearanceScenes, portSpread: { boxes: spreadBoxes, rows: spreadRows }, visibleCrossings: visibleRows });
+// legend.mjs at v3.3.5: the width repair, the fixed-viewBox height repair and the readable-axis search. Callbacks are named
+// in the row and rebuilt by the C# test.
+const lg = await imp('renderers/shared/legend.mjs');
+const legendEntries = [{ kind: 'service', label: 'Service' }, { kind: 'long', label: 'A very long legend label that cannot fit' }, { kind: 'longest', label: 'The longest legend label of this whole diagram' },
+  { kind: 'db', label: 'Database', interactive: true }];
+const failure = (run) => { try { run(); return null; } catch (e) { if (!e.archifyDiagnostics) throw e; return { message: e.message, diagnostics: e.archifyDiagnostics }; } };
+const widthRepairs = {
+  none: undefined,
+  empty: () => ({}),
+  widest: ({ widestEntry, minimumWidth, availableWidth, overflowingEntries }) => ({ entry: widestEntry, subject: { repair: 'viewBox' },
+    evidence: { minimumWidthPx: minimumWidth, overflowing: overflowingEntries.map((entry) => entry.kind), availableWidthPx: availableWidth + 0.5 }, supportedFixes: ['widen the axis'] }),
+  fixesOnly: ({ entry }) => ({ supportedFixes: [`shorten ${entry.kind}`, 'or widen'] }),
+};
+const heightCases = [
+  { name: 'no-fixed-viewbox', layout: { minTitleY: 320 } },
+  { name: 'no-fixed-viewbox-overlap', layout: { obstacles: [{ kind: 'relationship-label', x: 20, y: 300, width: 80, height: 20 }] } },
+  { name: 'fixed', layout: { minTitleY: 320, fixedViewBox: [800, 360] } },
+  { name: 'fixed-overlap-rect', layout: { fixedViewBox: [800, 360], obstacles: [{ kind: 'relationship-label', x: 20, y: 300.5, width: 80, height: 20 }, { kind: 'relationship-label', x: 400, y: 100, width: 80, height: 20 }] } },
+  { name: 'fixed-overlap-segment', layout: { fixedViewBox: [800, 360], minTitleY: 100, obstacles: [{ kind: 'relationship-segment', start: [0, 310], end: [700, 322.4] }] } },
+  { name: 'showcase-tall', layout: { minTitleY: 320, fixedViewBox: [800, 900], qualityProfile: 'showcase' } },
+  { name: 'showcase-tall-architecture', layout: { minTitleY: 320, fixedViewBox: [800, 900], qualityProfile: 'showcase', diagramType: 'architecture' } },
+  { name: 'showcase-tall-removable', layout: { minTitleY: 320, fixedViewBox: [800, 900], qualityProfile: 'showcase' }, canRemove: true },
+  { name: 'showcase-tall-not-removable', layout: { minTitleY: 320, fixedViewBox: [800, 900], qualityProfile: 'showcase' }, canRemove: false },
+  { name: 'showcase-unreadable-text', layout: { minTitleY: 320, fixedViewBox: [2400, 360], qualityProfile: 'showcase', fixedMinimumTextPx: 9 }, canRemove: true },
+  { name: 'standard-unreadable-text', layout: { minTitleY: 320, fixedViewBox: [2400, 360], qualityProfile: 'standard', fixedMinimumTextPx: 9 } },
+  { name: 'verify-rejects', layout: { minTitleY: 320, fixedViewBox: [800, 360] }, verify: 'never', canRemove: true },
+  { name: 'verify-accepts-even', layout: { minTitleY: 320, fixedViewBox: [800, 360] }, verify: 'even' },
+  { name: 'failure-callback', layout: { minTitleY: 320, fixedViewBox: [800, 360] }, onFailure: true },
+  { name: 'failure-callback-rejected', layout: { minTitleY: 320, fixedViewBox: [800, 360] }, verify: 'never', onFailure: true },
+];
+const verifyBy = { never: () => false, even: (height) => height % 2 === 0 };
+const canvasBy = {
+  always: (width, overhead) => ({ viewBox: [width + overhead, 400], legendFits: true }),
+  never: (width, overhead) => ({ viewBox: [width + overhead, 400], legendFits: false }),
+  from900: (width, overhead) => ({ viewBox: [width + overhead, 400], legendFits: width >= 900 }),
+  tall: (width, overhead) => ({ viewBox: [width + overhead, 1400], legendFits: width >= 700 }),
+  grows: (width, overhead) => ({ viewBox: [width * 1.5 + overhead, 500], legendFits: width >= 800 }),
+  nan: (width, overhead) => ({ viewBox: [width + overhead, NaN], legendFits: true }),
+};
+const axisCases = [
+  ['always', 480, 120, 12, 9, 0], ['never', 480, 120, 12, 9, 0], ['from900', 480, 120, 12, 9, 0], ['from900', 480, 120, 8, 9, 0], ['tall', 480, 120, 12, 9, 0], ['grows', 480, 120, 12, 9, 0],
+  ['nan', 480, 120, 12, 9, 0], ['from900', 480, 120, 12, 9, 5000], ['from900', 1700, 120, 12, 9, 5000], ['from900', 99999, 120, 12, 9, 0], ['from900', 899, 0, 11, 9, 0], ['always', 480, 120, 12, 99, 0],
+];
+write('fixtures/js/legend.json', {
+  entries: legendEntries,
+  widthRepair: Object.keys(widthRepairs).flatMap((name) => [260, 180].map((width) => [name, width,
+    failure(() => lg.measureLegend(legendEntries, { x: 20, baselineY: 340, width, diagramType: 'timeline', fixedViewBox: [800, 360], widthRepair: widthRepairs[name] }))])),
+  heightRepair: heightCases.map((c) => {
+    const calls = [];
+    const out = failure(() => lg.measureLegend(legendEntries.filter((entry) => entry.kind !== 'long' && entry.kind !== 'longest'), { x: 20, baselineY: 340, width: 760, diagramType: 'erd', ...c.layout,
+      ...(c.canRemove === undefined ? {} : { canRemoveViewBox: () => c.canRemove }), ...(c.verify ? { verifyFixedHeight: verifyBy[c.verify] } : {}),
+      ...(c.onFailure ? { onFixedLegendFailure: (diagnostic, measured) => { calls.push(measured); diagnostic.supportedFixes.push(`callback saw ${measured.height} ${measured.offersHeight}`); } } : {}) }));
+    return { ...c, calls, out };
+  }),
+  axisWidth: axisCases.map(([canvas, axisWidth, canvasOverhead, sourceTextPx, readerMinimumTextPx, minimumCanvasHeight]) => {
+    const probed = [];
+    const out = lg.findReadableLegendAxisWidth({ axisWidth, canvasOverhead, sourceTextPx, readerMinimumTextPx, minimumCanvasHeight,
+      measureCanvas: (width) => { probed.push(width); return canvasBy[canvas](width, canvasOverhead); } });
+    return { canvas, axisWidth, canvasOverhead, sourceTextPx, readerMinimumTextPx, minimumCanvasHeight, probed, out };
+  }),
+});
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);

@@ -17,7 +17,23 @@ public sealed record MeasuredLegend(List<LegendEntry> Entries, int RowCount, dou
 // measureLegend's destructured layout (legend.mjs:111-123) with its defaults.
 public sealed record LegendLayout(double X, double BaselineY, double Width, double FontSize = Legend.DefaultFontSize, double ItemGap = Legend.DefaultItemGap,
     double LineGap = Legend.DefaultLineGap, double SwatchGap = Legend.DefaultSwatchGap, double MinTitleY = 0, IReadOnlyList<LegendObstacle>? Obstacles = null,
-    string Unfit = "error", string DiagramType = "diagram");
+    string Unfit = "error", string DiagramType = "diagram")
+{
+    // v3.3.5 repair options. FixedViewBox opts a fixed canvas with a bottom-anchored legend into the height repair.
+    public IReadOnlyList<double>? FixedViewBox { get; init; }
+    public double? FixedMinimumTextPx { get; init; }
+    // `process.env.ARCHIFY_QUALITY_PROFILE || qualityProfile`: the caller passes the effective profile (RenderOptions.Quality first).
+    public string? QualityProfile { get; init; }
+    public Func<bool>? CanRemoveViewBox { get; init; }
+    public Func<double, bool>? VerifyFixedHeight { get; init; }
+    // (diagnostic, height, offersHeight): upstream mutates the diagnostic in place; here the callback returns the one to throw.
+    public Func<Diagnostic, double, bool, Diagnostic>? OnFixedLegendFailure { get; init; }
+    public Func<LegendWidthOverflow, LegendWidthRepair?>? WidthRepair { get; init; }
+}
+
+// widthRepair's argument and result (legend.mjs:189-190). A null member of the result keeps measureLegend's own value.
+public sealed record LegendWidthOverflow(LegendEntry Entry, LegendEntry? WidestEntry, IReadOnlyList<LegendEntry> OverflowingEntries, double MinimumWidth, double AvailableWidth);
+public sealed record LegendWidthRepair(LegendEntry? Entry = null, JsonObject? Subject = null, JsonObject? Evidence = null, IReadOnlyList<string>? SupportedFixes = null);
 
 public static class Legend
 {
@@ -122,33 +138,126 @@ public static class Legend
         return new(measured, rows, rows.Count, minWidth, (rows.Count - 1) * lineGap);
     }
 
+    // legend.mjs:120-161: the narrowest axis width whose measured canvas keeps the legend on it and stays readable on the
+    // desktop Reader, in at most 12 probes. measureCanvas returns the candidate's viewBox [width, height] and legendFits.
+    public static (double? ReadableWidth, int Probes) FindReadableLegendAxisWidth(double axisWidth, double canvasOverhead,
+        Func<double, (IReadOnlyList<double> ViewBox, bool LegendFits)> measureCanvas, double sourceTextPx, double readerMinimumTextPx, double minimumCanvasHeight = 0)
+    {
+        var remainingProbes = 12;
+        double? readableWidth = null;
+        var maxReadableCanvasW = DesktopReadability.MaxWideReaderCanvasWidth(sourceTextPx);
+        var maxReadableAxisW = maxReadableCanvasW - canvasOverhead;
+        (IReadOnlyList<double> ViewBox, bool LegendFits) Probe(double width)
+        {
+            remainingProbes -= 1;
+            return measureCanvas(width);
+        }
+        bool Readable((IReadOnlyList<double> ViewBox, bool LegendFits) candidate) => candidate.ViewBox.All(double.IsFinite) && candidate.LegendFits
+            && candidate.ViewBox[0] <= maxReadableCanvasW
+            && DesktopReadability.MeetsDesktopReadabilityFloor(candidate.ViewBox[0], candidate.ViewBox[1], sourceTextPx, readerMinimumTextPx);
+
+        var canUseWideReader = minimumCanvasHeight <= maxReadableCanvasW / DesktopReadability.DECLARED_WIDE_READER_RATIO;
+        var maxLegacyCanvasW = DesktopReadability.DESKTOP_READER_DIAGRAM_WIDTH * sourceTextPx / DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX;
+        if (axisWidth <= maxReadableAxisW && (canUseWideReader || axisWidth + canvasOverhead <= maxLegacyCanvasW))
+        {
+            var initial = Probe(axisWidth);
+            if (Readable(initial))
+            {
+                readableWidth = axisWidth;
+            }
+            else if (canUseWideReader)
+            {
+                // Past the legacy width limit, only a wide canvas can pass. Packing can
+                // change with width, so offer only a measured candidate that passes.
+                var low = axisWidth + 1;
+                var high = maxReadableAxisW;
+                while (low <= high && remainingProbes > 0)
+                {
+                    var mid = Math.Floor((low + high) / 2);
+                    var candidate = Probe(mid);
+                    if (candidate.ViewBox[0] > maxReadableCanvasW)
+                    {
+                        high = mid - 1;
+                    }
+                    else if (Readable(candidate))
+                    {
+                        readableWidth = mid;
+                        high = mid - 1;
+                    }
+                    else
+                    {
+                        low = mid + 1;
+                    }
+                }
+            }
+        }
+        return (readableWidth, 12 - remainingProbes);
+    }
+
     public static MeasuredLegend? MeasureLegend(DiagnosticSink sink, IReadOnlyList<LegendEntry> entries, LegendLayout layout)
     {
         var (x, baselineY, width, fontSize, itemGap, lineGap, swatchGap, minTitleY, obstacles, unfit, diagramType) =
             (layout.X, layout.BaselineY, layout.Width, layout.FontSize, layout.ItemGap, layout.LineGap, layout.SwatchGap, layout.MinTitleY, layout.Obstacles ?? [], layout.Unfit, layout.DiagramType);
         if (entries.Count == 0) return new([], 0, null, fontSize);
         var footprint = LegendFootprint(entries, width, fontSize, itemGap, lineGap, swatchGap);
-        var tooWide = footprint.Measured.FirstOrDefault(entry => entry.Width > width);
-        if (tooWide is not null)
+        var overflowingEntries = footprint.Measured.Where(entry => entry.Width > width).ToList();
+        if (overflowingEntries.Count > 0)
         {
+            var tooWide = overflowingEntries[0];
             if (unfit == "hide") return null;
-            var message = $"[legend/label-too-wide] {diagramType} legend label for \"{tooWide.Kind}\" needs {Js.Num(tooWide.Width)}px but only {Js.Num(width)}px is available.";
-            throw sink.ThrowDiagnosticError(message, [new Diagnostic("legend/label-too-wide", Severity.Error, message,
-                new JsonObject { ["diagramType"] = diagramType, ["path"] = $"/meta/legend/entries/{tooWide.Kind}/label" },
-                new JsonObject { ["kind"] = tooWide.Kind, ["measuredWidthPx"] = tooWide.Width, ["availableWidthPx"] = width },
-                ["shorten the legend label or use a wider viewBox"], null)]);
+            var widestEntry = overflowingEntries.FirstOrDefault(candidate => candidate.Width == footprint.MinWidth);
+            var repair = layout.WidthRepair?.Invoke(new(tooWide, widestEntry, overflowingEntries, footprint.MinWidth, width));
+            var entry = repair?.Entry ?? tooWide;
+            var message = $"[legend/label-too-wide] {diagramType} legend label for \"{entry.Kind}\" needs {Js.Num(entry.Width)}px but only {Js.Num(width)}px is available.";
+            var subject = new JsonObject { ["diagramType"] = diagramType, ["path"] = $"/meta/legend/entries/{entry.Kind}/label" };
+            foreach (var (key, value) in repair?.Subject ?? []) subject[key] = value?.DeepClone();
+            var evidence = new JsonObject { ["kind"] = entry.Kind, ["measuredWidthPx"] = entry.Width, ["availableWidthPx"] = width };
+            foreach (var (key, value) in repair?.Evidence ?? []) evidence[key] = value?.DeepClone();
+            throw sink.ThrowDiagnosticError(message, [new Diagnostic("legend/label-too-wide", Severity.Error, message, subject, evidence,
+                repair?.SupportedFixes ?? ["shorten the legend label or use a wider viewBox"], null)]);
         }
 
         var titleY = baselineY - footprint.ExtraHeight - 20;
         var legendTopY = titleY - 10;
+        // Only callers with a fixed canvas and a bottom-anchored legend opt in.
+        // Placing the entire band below real routes also clears a label or segment
+        // that the title would otherwise meet at the proposed height.
+        Diagnostic HeightRepair(Diagnostic diagnostic)
+        {
+            if (layout.FixedViewBox is not { } fixedViewBox) return diagnostic;
+            var showcaseQuality = layout.QualityProfile == "showcase";
+            var clearTop = minTitleY;
+            foreach (var obstacle in obstacles)
+            {
+                var bottom = obstacle.Segment is { } segment
+                    ? Math.Max(segment.Start.Y, segment.End.Y)
+                    : obstacle.Rect!.Value.Y + obstacle.Rect.Value.Height;
+                clearTop = Math.Max(clearTop, bottom + 8);
+            }
+            var height = Math.Ceiling(fixedViewBox[1] + (clearTop - legendTopY));
+            // The fixed width stays the same. Callers that reflow verify their new fonts.
+            var unreadableAtFixedWidth = layout.FixedMinimumTextPx is { } minimumTextPx
+                && minimumTextPx < DesktopReadability.MinimumReadableSourceTextPx(fixedViewBox[0]);
+            var readerOverflow = showcaseQuality && (unreadableAtFixedWidth || DesktopReadability.PredictedFixedWidthOverflow(
+                fixedViewBox[0], height, diagramType == "architecture" ? "authored-height" : null, diagramType) is not null);
+            var offersHeight = !readerOverflow && (layout.VerifyFixedHeight is null || layout.VerifyFixedHeight(height));
+            if (offersHeight)
+                diagnostic = diagnostic with { SupportedFixes = [$"If the canvas height can change, set /meta/viewBox to [{Js.Num(fixedViewBox[0])}, {Js.Num(height)}] to place the legend below the content and routes.", .. diagnostic.SupportedFixes] };
+            else if (layout.CanRemoveViewBox?.Invoke() == true)
+                diagnostic = diagnostic with { SupportedFixes = ["If the canvas dimensions can change, remove /meta/viewBox to fit the content and legend automatically.", .. diagnostic.SupportedFixes] };
+            return layout.OnFixedLegendFailure?.Invoke(diagnostic, height, offersHeight) ?? diagnostic;
+        }
+        // Enrich the single failure before it is normalized and recorded.
+        Exception LegendFailure(Diagnostic diagnostic) => sink.ThrowDiagnosticError(diagnostic.Message, [HeightRepair(diagnostic)]);
+
         if (legendTopY < minTitleY)
         {
             if (unfit == "hide") return null;
             var message = $"[legend/vertical-overflow] {diagramType} legend needs {Js.Num(footprint.RowCount)} rows, which would start at y={Js.Num(legendTopY)} above the available legend band at y={Js.Num(minTitleY)}.";
-            throw sink.ThrowDiagnosticError(message, [new Diagnostic("legend/vertical-overflow", Severity.Error, message,
+            throw LegendFailure(new Diagnostic("legend/vertical-overflow", Severity.Error, message,
                 new JsonObject { ["diagramType"] = diagramType, ["path"] = "/meta/legend" },
                 new JsonObject { ["rowCount"] = footprint.RowCount, ["requiredTopY"] = legendTopY, ["availableTopY"] = minTitleY },
-                ["shorten legend labels, hide nonessential entries, or use a wider viewBox"], null)]);
+                ["shorten legend labels, hide nonessential entries, or use a wider viewBox"], null));
         }
 
         var positioned = new List<LegendEntry>();
@@ -173,14 +282,14 @@ public static class Legend
         {
             if (unfit == "hide") return null;
             var message = $"[legend/content-overlap] {diagramType} legend entry \"{hit.Kind}\" overlaps authored relationship geometry.";
-            throw sink.ThrowDiagnosticError(message, [new Diagnostic("legend/content-overlap", Severity.Error, message,
+            throw LegendFailure(new Diagnostic("legend/content-overlap", Severity.Error, message,
                 new JsonObject { ["diagramType"] = diagramType, ["path"] = "/meta/legend" },
                 new JsonObject
                 {
                     ["legendKind"] = hit.Kind,
                     ["legendRect"] = new JsonObject { ["kind"] = hit.Kind, ["x"] = hit.Rect.X, ["y"] = hit.Rect.Y, ["width"] = hit.Rect.Width, ["height"] = hit.Rect.Height },
                 },
-                ["shorten or hide legend entries, use a wider viewBox, or move the authored relationship route/label out of the legend band"], null)]);
+                ["shorten or hide legend entries, use a wider viewBox, or move the authored relationship route/label out of the legend band"], null));
         }
 
         return new(positioned, footprint.RowCount, titleY, fontSize);

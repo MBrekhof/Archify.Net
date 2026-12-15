@@ -222,6 +222,81 @@ public class SharedLayerTests
         }
     }
 
+    static List<LegendEntry> LegendEntries(JsonNode fx, params string[] without) => [.. fx["entries"]!.AsArray()
+        .Where(e => !without.Contains((string)e!["kind"]!))
+        .Select(e => new LegendEntry((string)e!["kind"]!, (string)e["label"]!, Interactive: (bool?)e["interactive"]))];
+
+    [Fact] public void Legend_width_repair_matches_node()
+    {
+        var fx = Fx("legend");
+        foreach (var row in fx["widthRepair"]!.AsArray())
+        {
+            Func<LegendWidthOverflow, LegendWidthRepair?>? repair = (string)row![0]! switch
+            {
+                "empty" => _ => new(),
+                "widest" => o => new(o.WidestEntry, new JsonObject { ["repair"] = "viewBox" }, new JsonObject
+                {
+                    ["minimumWidthPx"] = o.MinimumWidth, ["overflowing"] = new JsonArray([.. o.OverflowingEntries.Select(e => (JsonNode)e.Kind)]),
+                    ["availableWidthPx"] = o.AvailableWidth + 0.5,
+                }, ["widen the axis"]),
+                "fixesOnly" => o => new(SupportedFixes: [$"shorten {o.Entry.Kind}", "or widen"]),
+                _ => null,
+            };
+            var layout = new LegendLayout(20, 340, (double)row[1]!, DiagramType: "timeline") { FixedViewBox = [800, 360], WidthRepair = repair };
+            Assert.Equal(Text(row[2]), Text(Outcome(() => Legend.MeasureLegend(new DiagnosticSink(), LegendEntries(fx), layout))));
+        }
+    }
+
+    [Fact] public void Legend_height_repair_matches_node()
+    {
+        var fx = Fx("legend");
+        foreach (var row in fx["heightRepair"]!.AsArray())
+        {
+            var l = row!["layout"]!.AsObject();
+            var calls = new JsonArray();
+            var obstacles = l["obstacles"]?.AsArray().Select(o => o!["start"] is { } start
+                ? new LegendObstacle((string)o["kind"]!, new Segment(new Pt((double)start[0]!, (double)start[1]!), new Pt((double)o["end"]![0]!, (double)o["end"]![1]!)), null)
+                : new LegendObstacle((string)o["kind"]!, null, new Rect((double)o["x"]!, (double)o["y"]!, (double)o["width"]!, (double)o["height"]!))).ToList();
+            var layout = new LegendLayout(20, 340, 760, MinTitleY: (double?)l["minTitleY"] ?? 0, Obstacles: obstacles, DiagramType: (string?)l["diagramType"] ?? "erd")
+            {
+                FixedViewBox = l["fixedViewBox"]?.AsArray().Select(v => (double)v!).ToArray(),
+                FixedMinimumTextPx = (double?)l["fixedMinimumTextPx"],
+                QualityProfile = (string?)l["qualityProfile"],
+                CanRemoveViewBox = row["canRemove"] is { } canRemove ? () => (bool)canRemove : null,
+                VerifyFixedHeight = (string?)row["verify"] switch { "never" => _ => false, "even" => height => height % 2 == 0, _ => null },
+                OnFixedLegendFailure = row["onFailure"] is null ? null : (diagnostic, height, offersHeight) =>
+                {
+                    calls.Add(new JsonObject { ["height"] = height, ["offersHeight"] = offersHeight });
+                    return diagnostic with { SupportedFixes = [.. diagnostic.SupportedFixes, $"callback saw {Js.Num(height)} {(offersHeight ? "true" : "false")}"] };
+                },
+            };
+            var got = Outcome(() => Legend.MeasureLegend(new DiagnosticSink(), LegendEntries(fx, "long", "longest"), layout));
+            Assert.True(Text(row["out"]) == Text(got), $"{row["name"]}\n{Text(row["out"])}\n{Text(got)}");
+            Assert.Equal(Text(row["calls"]), Text(calls));
+        }
+    }
+
+    [Fact] public void FindReadableLegendAxisWidth_probes_as_node_does()
+    {
+        foreach (var row in Fx("legend")["axisWidth"]!.AsArray())
+        {
+            var overhead = (double)row!["canvasOverhead"]!;
+            var probed = new JsonArray();
+            Func<double, (double[] ViewBox, bool Fits)> canvas = (string)row["canvas"]! switch
+            {
+                "always" => w => ([w + overhead, 400], true), "never" => w => ([w + overhead, 400], false), "from900" => w => ([w + overhead, 400], w >= 900),
+                "tall" => w => ([w + overhead, 1400], w >= 700), "grows" => w => ([w * 1.5 + overhead, 500], w >= 800), _ => w => ([w + overhead, double.NaN], true),
+            };
+            var (readableWidth, probes) = Legend.FindReadableLegendAxisWidth((double)row["axisWidth"]!, overhead,
+                width => { probed.Add(width); var (viewBox, fits) = canvas(width); return (viewBox, fits); },
+                (double)row["sourceTextPx"]!, (double)row["readerMinimumTextPx"]!, (double)row["minimumCanvasHeight"]!);
+            var name = row.ToJsonString();
+            Assert.True(Js.Stringify(row["probed"]) == Js.Stringify(probed), name);
+            Assert.True((double?)row["out"]!["readableWidth"] == readableWidth, name);
+            Assert.True((int)row["out"]!["probes"]! == probes, name);
+        }
+    }
+
     [Fact] public void ThrowDiagnosticProblems_lets_the_caller_enrich_before_the_throw()
     {   // diagnostics.mjs:126: enrichDiagnostics?.(diagnostics) sees the built list; what it leaves is thrown and recorded.
         var sink = new DiagnosticSink();
