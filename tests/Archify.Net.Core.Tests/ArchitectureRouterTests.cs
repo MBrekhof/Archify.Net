@@ -23,6 +23,9 @@ public class ArchitectureRouterTests
         var connections = row["connections"]!.AsArray().Select(node => (JsonObject)node!).ToList();
         var record = Assert.Single(row["routers"]!.AsArray())!;
         Assert.False(record["options"]!["automaticPlacement"]!.GetValue<bool>());
+        // Plan A4: the compiler passes no router option beyond these four without auto (the port's RouterOptions holds no other).
+        Assert.Equal(["acceptSimplification", "automaticPlacement", "fixedCanvas", "frames"],
+            record["options"]!["keys"]!.AsArray().Select(key => key!.GetValue<string>()));
         var components = new JsMap<string, Box>();
         foreach (var node in record["components"]!.AsArray())
         {

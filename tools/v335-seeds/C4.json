@@ -3780,5 +3780,553 @@
         "output": "architecture-component-diagnostics-a31f7f.html"
       }
     }
+  },
+  {
+    "type": "architecture",
+    "name": "router-finished-jog",
+    "source": "PORT-022 round 3 F1 (hand-made (fuzzed); covers routing-finished.mjs:92-97)",
+    "reach": "d=\"M 201 371 L 755 371 Q 763 371 763 363",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "architecture",
+      "meta": {
+        "title": "fz",
+        "output": "chart.html"
+      },
+      "components": [
+        {
+          "id": "n0",
+          "type": "cloud",
+          "label": "N0",
+          "pos": [
+            520,
+            308
+          ]
+        },
+        {
+          "id": "n1",
+          "type": "database",
+          "label": "N1",
+          "pos": [
+            529,
+            1
+          ]
+        },
+        {
+          "id": "n2",
+          "type": "database",
+          "label": "N2",
+          "pos": [
+            1,
+            300
+          ],
+          "size": [
+            200,
+            90
+          ]
+        },
+        {
+          "id": "n3",
+          "type": "frontend",
+          "label": "N3",
+          "pos": [
+            787,
+            312
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "from": "n2",
+          "to": "n3"
+        }
+      ]
+    }
+  },
+  {
+    "type": "architecture",
+    "name": "router-keep-sides-near-bypass",
+    "source": "PORT-022 round 3 F1 (hand-made (fuzzed); covers routing-finished.mjs:214, routing-finished.mjs:295-316)",
+    "reach": "d=\"M 31 308 L 31 278\\.5 Q 31 270\\.5 23 270\\.5",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "architecture",
+      "meta": {
+        "title": "fz",
+        "output": "chart.html"
+      },
+      "components": [
+        {
+          "id": "n0",
+          "type": "database",
+          "label": "N0",
+          "pos": [
+            8,
+            159
+          ],
+          "size": [
+            140,
+            90
+          ]
+        },
+        {
+          "id": "n1",
+          "type": "backend",
+          "label": "N1",
+          "pos": [
+            6,
+            308
+          ]
+        },
+        {
+          "id": "n2",
+          "type": "cloud",
+          "label": "N2",
+          "pos": [
+            13,
+            0
+          ],
+          "size": [
+            150,
+            50
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "from": "n2",
+          "to": "n0"
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": "L1"
+        },
+        {
+          "from": "n1",
+          "to": "n0"
+        },
+        {
+          "from": "n2",
+          "to": "n0",
+          "label": "L3"
+        },
+        {
+          "from": "n2",
+          "to": "n0"
+        },
+        {
+          "from": "n0",
+          "to": "n1"
+        }
+      ]
+    }
+  },
+  {
+    "type": "architecture",
+    "name": "router-keep-sides-small",
+    "source": "PORT-022 round 3 F1 (hand-made (fuzzed); covers routing-finished.mjs:214)",
+    "reach": "d=\"M 566 540 L 566 501\\.5 Q 566 493\\.5 558 493\\.5",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "architecture",
+      "meta": {
+        "title": "seed",
+        "output": "chart.html"
+      },
+      "components": [
+        {
+          "id": "n0",
+          "type": "backend",
+          "label": "N0",
+          "pos": [
+            520,
+            340
+          ],
+          "size": [
+            110,
+            80
+          ]
+        },
+        {
+          "id": "n1",
+          "type": "backend",
+          "label": "N1",
+          "pos": [
+            520,
+            540
+          ]
+        },
+        {
+          "id": "n2",
+          "type": "backend",
+          "label": "N2",
+          "pos": [
+            480,
+            180
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": "L0"
+        },
+        {
+          "from": "n0",
+          "to": "n2"
+        },
+        {
+          "from": "n1",
+          "to": "n2"
+        },
+        {
+          "from": "n1",
+          "to": "n2"
+        },
+        {
+          "from": "n2",
+          "to": "n0"
+        }
+      ]
+    }
+  },
+  {
+    "type": "architecture",
+    "name": "router-outside-channel-x",
+    "source": "PORT-022 round 3 F1 (hand-made (zero-height boxes); covers routing.mjs:553-554)",
+    "reach": "d=\"M 220 100 L 232 100 Q 240 100 240 108 L 240 292",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "architecture",
+      "meta": {
+        "title": "seed",
+        "output": "chart.html"
+      },
+      "components": [
+        {
+          "id": "a",
+          "type": "backend",
+          "label": "A",
+          "pos": [
+            100,
+            100
+          ],
+          "size": [
+            120,
+            1e-15
+          ]
+        },
+        {
+          "id": "b",
+          "type": "backend",
+          "label": "B",
+          "pos": [
+            104,
+            300
+          ],
+          "size": [
+            120,
+            1e-15
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "from": "a",
+          "to": "b",
+          "fromSide": "right",
+          "toSide": "right"
+        }
+      ]
+    }
+  },
+  {
+    "type": "architecture",
+    "name": "router-outside-channel-y",
+    "source": "PORT-022 round 3 F1 (hand-made (zero-width boxes); covers routing.mjs:570-571)",
+    "reach": "d=\"M 100 160 L 100 172 Q 100 180 108 180 L 292 180",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "architecture",
+      "meta": {
+        "title": "seed",
+        "output": "chart.html"
+      },
+      "components": [
+        {
+          "id": "a",
+          "type": "backend",
+          "label": "A",
+          "pos": [
+            100,
+            100
+          ],
+          "size": [
+            1e-15,
+            60
+          ]
+        },
+        {
+          "id": "b",
+          "type": "backend",
+          "label": "B",
+          "pos": [
+            300,
+            104
+          ],
+          "size": [
+            1e-15,
+            60
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "from": "a",
+          "to": "b",
+          "fromSide": "bottom",
+          "toSide": "bottom"
+        }
+      ]
+    }
+  },
+  {
+    "type": "architecture",
+    "name": "router-grid-budget",
+    "source": "PORT-022 round 3 F1 (hand-made (fuzzed, overlapping boxes); covers routing.mjs:706-710)",
+    "reach": "layout/component-overlap",
+    "fails": true,
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "architecture",
+      "meta": {
+        "title": "seed",
+        "output": "chart.html"
+      },
+      "components": [
+        {
+          "id": "n0",
+          "type": "backend",
+          "label": "N0",
+          "pos": [
+            280,
+            168
+          ]
+        },
+        {
+          "id": "n1",
+          "type": "backend",
+          "label": "N1",
+          "pos": [
+            272,
+            152
+          ],
+          "size": [
+            120,
+            80
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "from": "n1",
+          "to": "n0"
+        },
+        {
+          "from": "n0",
+          "to": "n1"
+        },
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": "L2"
+        },
+        {
+          "from": "n0",
+          "to": "n1"
+        }
+      ]
+    }
+  },
+  {
+    "type": "architecture",
+    "name": "validation-boundary-connection-label-overlap",
+    "source": "PORT-022 round 3 F2 (hand-made)",
+    "reach": "architecture/boundary-connection-label-overlap",
+    "fails": true,
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "architecture",
+      "meta": {
+        "title": "T",
+        "output": "architecture-seed.html",
+        "quality_profile": "standard"
+      },
+      "components": [
+        {
+          "id": "a",
+          "type": "backend",
+          "label": "A",
+          "pos": [
+            120,
+            160
+          ]
+        },
+        {
+          "id": "b",
+          "type": "backend",
+          "label": "B",
+          "pos": [
+            520,
+            160
+          ]
+        }
+      ],
+      "boundaries": [
+        {
+          "label": "Zone one",
+          "kind": "region",
+          "wraps": [
+            "a"
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "calls the downstream service api now",
+          "labelAt": [
+            180,
+            150
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "type": "architecture",
+    "name": "validation-self-loop-ports",
+    "source": "PORT-022 round 3 F2 (hand-made)",
+    "reach": "layout/self-loop-ports",
+    "fails": true,
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "architecture",
+      "meta": {
+        "title": "T",
+        "output": "architecture-seed.html"
+      },
+      "components": [
+        {
+          "id": "a",
+          "type": "backend",
+          "label": "A",
+          "pos": [
+            100,
+            100
+          ]
+        },
+        {
+          "id": "b",
+          "type": "backend",
+          "label": "B",
+          "pos": [
+            400,
+            100
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "from": "a",
+          "to": "a",
+          "label": "retry",
+          "fromSide": "top",
+          "toSide": "top"
+        },
+        {
+          "from": "a",
+          "to": "b"
+        }
+      ]
+    }
+  },
+  {
+    "type": "architecture",
+    "name": "validation-arrowhead-collision",
+    "source": "PORT-022 round 3 F2 (hand-made)",
+    "reach": "composition/arrowhead-collision",
+    "fails": true,
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "architecture",
+      "meta": {
+        "title": "T",
+        "output": "architecture-seed.html",
+        "quality_profile": "showcase"
+      },
+      "components": [
+        {
+          "id": "a",
+          "type": "backend",
+          "label": "A",
+          "pos": [
+            60,
+            60
+          ]
+        },
+        {
+          "id": "b",
+          "type": "backend",
+          "label": "B",
+          "pos": [
+            60,
+            200
+          ]
+        },
+        {
+          "id": "d",
+          "type": "backend",
+          "label": "D",
+          "pos": [
+            60,
+            340
+          ]
+        },
+        {
+          "id": "t",
+          "type": "backend",
+          "label": "T",
+          "pos": [
+            420,
+            200
+          ],
+          "size": [
+            60,
+            24
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "from": "a",
+          "to": "t",
+          "toSide": "left"
+        },
+        {
+          "from": "b",
+          "to": "t",
+          "toSide": "left"
+        },
+        {
+          "from": "d",
+          "to": "t",
+          "toSide": "left"
+        }
+      ]
+    }
   }
 ]

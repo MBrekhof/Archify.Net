@@ -187,5 +187,33 @@
     "input": "tests/fixtures/diagrams/v335-component-diagnostics-a31f7f.architecture.json",
     "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-a31f7f.architecture.json",
     "card": "C4"
+  },
+  {
+    "name": "v335-router-grid-budget.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-router-grid-budget.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/router-grid-budget.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-validation-boundary-connection-label-overlap.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-validation-boundary-connection-label-overlap.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/validation-boundary-connection-label-overlap.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-validation-self-loop-ports.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-validation-self-loop-ports.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/validation-self-loop-ports.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-validation-arrowhead-collision.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-validation-arrowhead-collision.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/validation-arrowhead-collision.architecture.json",
+    "card": "C4"
   }
 ]

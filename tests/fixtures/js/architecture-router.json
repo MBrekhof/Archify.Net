@@ -316,7 +316,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -1081,7 +1087,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -1148,7 +1160,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -1329,7 +1347,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -2088,7 +2112,13 @@
               }
             ],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -3086,7 +3116,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -4071,7 +4107,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -4847,7 +4889,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -5582,7 +5630,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -6460,7 +6514,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -7215,7 +7275,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -7541,7 +7607,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -7803,7 +7875,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -8457,7 +8535,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -9932,7 +10016,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -10699,7 +10789,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -10843,7 +10939,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -11127,7 +11229,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -11367,7 +11475,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -12696,7 +12810,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -13440,7 +13560,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -13565,7 +13691,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -13673,7 +13805,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -13792,7 +13930,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -13891,7 +14035,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -14097,7 +14247,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -14257,7 +14413,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -14421,7 +14583,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -14618,7 +14786,13 @@
               }
             ],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -14786,7 +14960,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -15165,7 +15345,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -15953,7 +16139,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -16048,7 +16240,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -16608,7 +16806,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -16746,7 +16950,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -19772,7 +19982,13 @@
               }
             ],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -20105,7 +20321,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -20256,7 +20478,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -20469,7 +20697,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -20583,7 +20817,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -21153,7 +21393,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -30270,7 +30516,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -30494,7 +30746,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -30667,7 +30925,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -30903,7 +31167,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -31053,7 +31323,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -31202,7 +31478,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": true,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -31674,7 +31956,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -63365,7 +63653,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -63926,7 +64220,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -66528,7 +66828,13 @@
               }
             ],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -66774,7 +67080,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -66842,7 +67154,13 @@
           "options": {
             "frames": [],
             "fixedCanvas": false,
-            "automaticPlacement": false
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
           },
           "log": [
             {
@@ -66874,6 +67192,7590 @@
             },
             {
               "sweep": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/v335-router-finished-jog.architecture.json",
+      "connections": [
+        {
+          "from": "n2",
+          "to": "n3"
+        }
+      ],
+      "routers": [
+        {
+          "components": [
+            {
+              "id": "n0",
+              "type": "cloud",
+              "label": "N0",
+              "pos": [
+                520,
+                308
+              ],
+              "x": 520,
+              "y": 308,
+              "width": 120,
+              "height": 60,
+              "cx": 580,
+              "cy": 338
+            },
+            {
+              "id": "n1",
+              "type": "database",
+              "label": "N1",
+              "pos": [
+                529,
+                1
+              ],
+              "x": 529,
+              "y": 1,
+              "width": 120,
+              "height": 60,
+              "cx": 589,
+              "cy": 31
+            },
+            {
+              "id": "n2",
+              "type": "database",
+              "label": "N2",
+              "pos": [
+                1,
+                300
+              ],
+              "size": [
+                200,
+                90
+              ],
+              "x": 1,
+              "y": 300,
+              "width": 200,
+              "height": 90,
+              "cx": 101,
+              "cy": 345
+            },
+            {
+              "id": "n3",
+              "type": "frontend",
+              "label": "N3",
+              "pos": [
+                787,
+                312
+              ],
+              "x": 787,
+              "y": 312,
+              "width": 120,
+              "height": 60,
+              "cx": 847,
+              "cy": 342
+            }
+          ],
+          "connections": 1,
+          "options": {
+            "frames": [],
+            "fixedCanvas": false,
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
+          },
+          "log": [
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  201,
+                  345
+                ],
+                [
+                  517,
+                  345
+                ],
+                [
+                  517,
+                  371
+                ],
+                [
+                  763,
+                  371
+                ],
+                [
+                  763,
+                  342
+                ],
+                [
+                  787,
+                  342
+                ]
+              ]
+            },
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  947,
+                  458
+                ],
+                [],
+                null
+              ],
+              "result": null
+            },
+            {
+              "answer": "simplifyFinishedRoutes",
+              "args": "bede7d06c0f55915",
+              "value": true
+            },
+            {
+              "call": "repairFinishedRoutes",
+              "args": [
+                [
+                  947,
+                  458
+                ],
+                [],
+                null,
+                {
+                  "tryIncidentRepairs": false
+                }
+              ],
+              "result": null
+            },
+            {
+              "sweep": true
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  201,
+                  371
+                ],
+                [
+                  763,
+                  371
+                ],
+                [
+                  763,
+                  342
+                ],
+                [
+                  787,
+                  342
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "left"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/v335-router-keep-sides-near-bypass.architecture.json",
+      "connections": [
+        {
+          "from": "n2",
+          "to": "n0"
+        },
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": "L1"
+        },
+        {
+          "from": "n1",
+          "to": "n0"
+        },
+        {
+          "from": "n2",
+          "to": "n0",
+          "label": "L3"
+        },
+        {
+          "from": "n2",
+          "to": "n0"
+        },
+        {
+          "from": "n0",
+          "to": "n1"
+        }
+      ],
+      "routers": [
+        {
+          "components": [
+            {
+              "id": "n0",
+              "type": "database",
+              "label": "N0",
+              "pos": [
+                8,
+                159
+              ],
+              "size": [
+                140,
+                90
+              ],
+              "x": 8,
+              "y": 159,
+              "width": 140,
+              "height": 90,
+              "cx": 78,
+              "cy": 204
+            },
+            {
+              "id": "n1",
+              "type": "backend",
+              "label": "N1",
+              "pos": [
+                6,
+                308
+              ],
+              "x": 6,
+              "y": 308,
+              "width": 120,
+              "height": 60,
+              "cx": 66,
+              "cy": 338
+            },
+            {
+              "id": "n2",
+              "type": "cloud",
+              "label": "N2",
+              "pos": [
+                13,
+                0
+              ],
+              "size": [
+                150,
+                50
+              ],
+              "x": 13,
+              "y": 0,
+              "width": 150,
+              "height": 50,
+              "cx": 88,
+              "cy": 25
+            }
+          ],
+          "connections": 6,
+          "options": {
+            "frames": [],
+            "fixedCanvas": false,
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
+          },
+          "log": [
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  81,
+                  50
+                ],
+                [
+                  81,
+                  104.5
+                ],
+                [
+                  64,
+                  104.5
+                ],
+                [
+                  64,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  80,
+                  308
+                ],
+                [
+                  80,
+                  270.5
+                ],
+                [
+                  3,
+                  270.5
+                ],
+                [
+                  3,
+                  74
+                ],
+                [
+                  67,
+                  74
+                ],
+                [
+                  67,
+                  50
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  126,
+                  338
+                ],
+                [
+                  150,
+                  338
+                ],
+                [
+                  150,
+                  273
+                ],
+                [
+                  85,
+                  273
+                ],
+                [
+                  85,
+                  249
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  95,
+                  50
+                ],
+                [
+                  95,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 5
+                }
+              ],
+              "result": [
+                [
+                  61.5,
+                  249
+                ],
+                [
+                  61.5,
+                  308
+                ]
+              ]
+            },
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  203,
+                  480
+                ],
+                [],
+                null
+              ],
+              "result": null
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  81,
+                  50
+                ],
+                [
+                  81,
+                  104.5
+                ],
+                [
+                  64,
+                  104.5
+                ],
+                [
+                  64,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  80,
+                  308
+                ],
+                [
+                  80,
+                  270.5
+                ],
+                [
+                  3,
+                  270.5
+                ],
+                [
+                  3,
+                  74
+                ],
+                [
+                  67,
+                  74
+                ],
+                [
+                  67,
+                  50
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  95,
+                  50
+                ],
+                [
+                  95,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 5
+                }
+              ],
+              "result": [
+                [
+                  61.5,
+                  249
+                ],
+                [
+                  61.5,
+                  308
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  81,
+                  50
+                ],
+                [
+                  81,
+                  104.5
+                ],
+                [
+                  64,
+                  104.5
+                ],
+                [
+                  64,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  80,
+                  308
+                ],
+                [
+                  80,
+                  270.5
+                ],
+                [
+                  3,
+                  270.5
+                ],
+                [
+                  3,
+                  74
+                ],
+                [
+                  67,
+                  74
+                ],
+                [
+                  67,
+                  50
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  95,
+                  50
+                ],
+                [
+                  95,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 5
+                }
+              ],
+              "result": [
+                [
+                  61.5,
+                  249
+                ],
+                [
+                  61.5,
+                  308
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 5
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 5
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  81,
+                  50
+                ],
+                [
+                  81,
+                  104.5
+                ],
+                [
+                  64,
+                  104.5
+                ],
+                [
+                  64,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  80,
+                  308
+                ],
+                [
+                  80,
+                  270.5
+                ],
+                [
+                  3,
+                  270.5
+                ],
+                [
+                  3,
+                  74
+                ],
+                [
+                  67,
+                  74
+                ],
+                [
+                  67,
+                  50
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  95,
+                  50
+                ],
+                [
+                  95,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 5
+                }
+              ],
+              "result": [
+                [
+                  61.5,
+                  249
+                ],
+                [
+                  61.5,
+                  308
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  80,
+                  308
+                ],
+                [
+                  80,
+                  270.5
+                ],
+                [
+                  3,
+                  270.5
+                ],
+                [
+                  3,
+                  74
+                ],
+                [
+                  67,
+                  74
+                ],
+                [
+                  67,
+                  50
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "answer": "simplifyFinishedRoutes",
+              "args": "3eddfa02fd651ab8",
+              "value": true
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  80,
+                  308
+                ],
+                [
+                  80,
+                  270.5
+                ],
+                [
+                  3,
+                  270.5
+                ],
+                [
+                  3,
+                  74
+                ],
+                [
+                  67,
+                  74
+                ],
+                [
+                  67,
+                  50
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  110,
+                  308
+                ],
+                [
+                  110,
+                  249
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  95,
+                  50
+                ],
+                [
+                  95,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 5
+                }
+              ],
+              "result": [
+                [
+                  61.5,
+                  249
+                ],
+                [
+                  61.5,
+                  308
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  80,
+                  308
+                ],
+                [
+                  80,
+                  270.5
+                ],
+                [
+                  3,
+                  270.5
+                ],
+                [
+                  3,
+                  74
+                ],
+                [
+                  67,
+                  74
+                ],
+                [
+                  67,
+                  50
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  110,
+                  308
+                ],
+                [
+                  110,
+                  249
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  95,
+                  50
+                ],
+                [
+                  95,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 5
+                }
+              ],
+              "result": [
+                [
+                  61.5,
+                  249
+                ],
+                [
+                  61.5,
+                  308
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 5
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 5
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  80,
+                  308
+                ],
+                [
+                  80,
+                  270.5
+                ],
+                [
+                  3,
+                  270.5
+                ],
+                [
+                  3,
+                  74
+                ],
+                [
+                  67,
+                  74
+                ],
+                [
+                  67,
+                  50
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  110,
+                  308
+                ],
+                [
+                  110,
+                  249
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  95,
+                  50
+                ],
+                [
+                  95,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 5
+                }
+              ],
+              "result": [
+                [
+                  61.5,
+                  249
+                ],
+                [
+                  61.5,
+                  308
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  80,
+                  308
+                ],
+                [
+                  80,
+                  270.5
+                ],
+                [
+                  3,
+                  270.5
+                ],
+                [
+                  3,
+                  74
+                ],
+                [
+                  67,
+                  74
+                ],
+                [
+                  67,
+                  50
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "answer": "simplifyFinishedRoutes",
+              "args": "ef3e3767bef312a4",
+              "value": true
+            },
+            {
+              "call": "repairFinishedRoutes",
+              "args": [
+                [
+                  203,
+                  480
+                ],
+                [],
+                null,
+                {
+                  "tryIncidentRepairs": false
+                }
+              ],
+              "result": null
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  81,
+                  50
+                ],
+                [
+                  81,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  80,
+                  308
+                ],
+                [
+                  80,
+                  270.5
+                ],
+                [
+                  3,
+                  270.5
+                ],
+                [
+                  3,
+                  74
+                ],
+                [
+                  67,
+                  74
+                ],
+                [
+                  67,
+                  50
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  110,
+                  308
+                ],
+                [
+                  110,
+                  249
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  95,
+                  50
+                ],
+                [
+                  95,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  81,
+                  50
+                ],
+                [
+                  81,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  80,
+                  308
+                ],
+                [
+                  80,
+                  270.5
+                ],
+                [
+                  3,
+                  270.5
+                ],
+                [
+                  3,
+                  74
+                ],
+                [
+                  67,
+                  74
+                ],
+                [
+                  67,
+                  50
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  110,
+                  308
+                ],
+                [
+                  110,
+                  249
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  95,
+                  50
+                ],
+                [
+                  95,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  81,
+                  50
+                ],
+                [
+                  81,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  80,
+                  308
+                ],
+                [
+                  80,
+                  270.5
+                ],
+                [
+                  3,
+                  270.5
+                ],
+                [
+                  3,
+                  74
+                ],
+                [
+                  67,
+                  74
+                ],
+                [
+                  67,
+                  50
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  110,
+                  308
+                ],
+                [
+                  110,
+                  249
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  95,
+                  50
+                ],
+                [
+                  95,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  80,
+                  308
+                ],
+                [
+                  80,
+                  270.5
+                ],
+                [
+                  3,
+                  270.5
+                ],
+                [
+                  3,
+                  74
+                ],
+                [
+                  67,
+                  74
+                ],
+                [
+                  67,
+                  50
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "answer": "repair",
+              "args": "820fa237a3f74622",
+              "value": true
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  81,
+                  50
+                ],
+                [
+                  81,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  110,
+                  308
+                ],
+                [
+                  110,
+                  249
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  95,
+                  50
+                ],
+                [
+                  95,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 5
+                }
+              ],
+              "result": [
+                [
+                  96,
+                  249
+                ],
+                [
+                  96,
+                  308
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  81,
+                  50
+                ],
+                [
+                  81,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  110,
+                  308
+                ],
+                [
+                  110,
+                  249
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  95,
+                  50
+                ],
+                [
+                  95,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 5
+                }
+              ],
+              "result": [
+                [
+                  96,
+                  249
+                ],
+                [
+                  96,
+                  308
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 5
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 5
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  81,
+                  50
+                ],
+                [
+                  81,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  110,
+                  308
+                ],
+                [
+                  110,
+                  249
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  95,
+                  50
+                ],
+                [
+                  95,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 5
+                }
+              ],
+              "result": [
+                [
+                  96,
+                  249
+                ],
+                [
+                  96,
+                  308
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "answer": "repair",
+              "args": "46543ee311fe30f5",
+              "value": true
+            },
+            {
+              "sweep": true
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  81,
+                  50
+                ],
+                [
+                  81,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  31,
+                  308
+                ],
+                [
+                  31,
+                  270.5
+                ],
+                [
+                  3,
+                  270.5
+                ],
+                [
+                  3,
+                  74
+                ],
+                [
+                  31,
+                  74
+                ],
+                [
+                  31,
+                  50
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  110,
+                  308
+                ],
+                [
+                  110,
+                  249
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  109,
+                  50
+                ],
+                [
+                  109,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  95,
+                  50
+                ],
+                [
+                  95,
+                  159
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 5
+                }
+              ],
+              "result": [
+                [
+                  96,
+                  249
+                ],
+                [
+                  96,
+                  308
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 5
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 5
+                },
+                "target"
+              ],
+              "result": "top"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/v335-router-keep-sides-small.architecture.json",
+      "connections": [
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": "L0"
+        },
+        {
+          "from": "n0",
+          "to": "n2"
+        },
+        {
+          "from": "n1",
+          "to": "n2"
+        },
+        {
+          "from": "n1",
+          "to": "n2"
+        },
+        {
+          "from": "n2",
+          "to": "n0"
+        }
+      ],
+      "routers": [
+        {
+          "components": [
+            {
+              "id": "n0",
+              "type": "backend",
+              "label": "N0",
+              "pos": [
+                520,
+                340
+              ],
+              "size": [
+                110,
+                80
+              ],
+              "x": 520,
+              "y": 340,
+              "width": 110,
+              "height": 80,
+              "cx": 575,
+              "cy": 380
+            },
+            {
+              "id": "n1",
+              "type": "backend",
+              "label": "N1",
+              "pos": [
+                520,
+                540
+              ],
+              "x": 520,
+              "y": 540,
+              "width": 120,
+              "height": 60,
+              "cx": 580,
+              "cy": 570
+            },
+            {
+              "id": "n2",
+              "type": "backend",
+              "label": "N2",
+              "pos": [
+                480,
+                180
+              ],
+              "x": 480,
+              "y": 180,
+              "width": 120,
+              "height": 60,
+              "cx": 540,
+              "cy": 210
+            }
+          ],
+          "connections": 5,
+          "options": {
+            "frames": [],
+            "fixedCanvas": false,
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
+          },
+          "log": [
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  566,
+                  540
+                ],
+                [
+                  566,
+                  493.5
+                ],
+                [
+                  504,
+                  493.5
+                ],
+                [
+                  504,
+                  337
+                ],
+                [
+                  540,
+                  337
+                ],
+                [
+                  540,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  680,
+                  668
+                ],
+                [],
+                null
+              ],
+              "result": null
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  566,
+                  540
+                ],
+                [
+                  566,
+                  493.5
+                ],
+                [
+                  504,
+                  493.5
+                ],
+                [
+                  504,
+                  337
+                ],
+                [
+                  540,
+                  337
+                ],
+                [
+                  540,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  566,
+                  540
+                ],
+                [
+                  566,
+                  493.5
+                ],
+                [
+                  504,
+                  493.5
+                ],
+                [
+                  504,
+                  337
+                ],
+                [
+                  540,
+                  337
+                ],
+                [
+                  540,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  566,
+                  540
+                ],
+                [
+                  566,
+                  493.5
+                ],
+                [
+                  504,
+                  493.5
+                ],
+                [
+                  504,
+                  337
+                ],
+                [
+                  540,
+                  337
+                ],
+                [
+                  540,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "answer": "simplifyFinishedRoutes",
+              "args": "f43d16ef0d570444",
+              "value": false
+            },
+            {
+              "call": "repairFinishedRoutes",
+              "args": [
+                [
+                  680,
+                  668
+                ],
+                [],
+                null,
+                {
+                  "tryIncidentRepairs": false
+                }
+              ],
+              "result": null
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  566,
+                  540
+                ],
+                [
+                  566,
+                  493.5
+                ],
+                [
+                  504,
+                  493.5
+                ],
+                [
+                  504,
+                  337
+                ],
+                [
+                  540,
+                  337
+                ],
+                [
+                  540,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  566,
+                  540
+                ],
+                [
+                  566,
+                  493.5
+                ],
+                [
+                  504,
+                  493.5
+                ],
+                [
+                  504,
+                  337
+                ],
+                [
+                  540,
+                  337
+                ],
+                [
+                  540,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  566,
+                  540
+                ],
+                [
+                  566,
+                  493.5
+                ],
+                [
+                  504,
+                  493.5
+                ],
+                [
+                  504,
+                  337
+                ],
+                [
+                  540,
+                  337
+                ],
+                [
+                  540,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "answer": "repair",
+              "args": "37235035e4bd4fcf",
+              "value": false
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "answer": "repair",
+              "args": "f522c96d58548a4b",
+              "value": false
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "answer": "repair",
+              "args": "2489252f196c38e8",
+              "value": false
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "answer": "repair",
+              "args": "ab85aa83390e8612",
+              "value": false
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  582,
+                  240
+                ],
+                [
+                  582,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  594,
+                  540
+                ],
+                [
+                  594,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "answer": "repair",
+              "args": "b0ee545f9982d9d3",
+              "value": false
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  566,
+                  540
+                ],
+                [
+                  566,
+                  493.5
+                ],
+                [
+                  504,
+                  493.5
+                ],
+                [
+                  504,
+                  337
+                ],
+                [
+                  540,
+                  337
+                ],
+                [
+                  540,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  566,
+                  540
+                ],
+                [
+                  566,
+                  493.5
+                ],
+                [
+                  504,
+                  493.5
+                ],
+                [
+                  504,
+                  337
+                ],
+                [
+                  540,
+                  337
+                ],
+                [
+                  540,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  566,
+                  540
+                ],
+                [
+                  566,
+                  493.5
+                ],
+                [
+                  504,
+                  493.5
+                ],
+                [
+                  504,
+                  337
+                ],
+                [
+                  540,
+                  337
+                ],
+                [
+                  540,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "answer": "repair",
+              "args": "bee33dfdec14a062",
+              "value": true
+            },
+            {
+              "sweep": true
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  598,
+                  540
+                ],
+                [
+                  598,
+                  423
+                ],
+                [
+                  633,
+                  423
+                ],
+                [
+                  633,
+                  282
+                ],
+                [
+                  568,
+                  282
+                ],
+                [
+                  568,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  614,
+                  340
+                ],
+                [
+                  614,
+                  224
+                ],
+                [
+                  600,
+                  224
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  566,
+                  540
+                ],
+                [
+                  566,
+                  493.5
+                ],
+                [
+                  504,
+                  493.5
+                ],
+                [
+                  504,
+                  337
+                ],
+                [
+                  540,
+                  337
+                ],
+                [
+                  540,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  520,
+                  556
+                ],
+                [
+                  496,
+                  556
+                ],
+                [
+                  496,
+                  240
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  554,
+                  240
+                ],
+                [
+                  554,
+                  340
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "target"
+              ],
+              "result": "top"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/v335-router-outside-channel-x.architecture.json",
+      "connections": [
+        {
+          "from": "a",
+          "to": "b",
+          "fromSide": "right",
+          "toSide": "right"
+        }
+      ],
+      "routers": [
+        {
+          "components": [
+            {
+              "id": "a",
+              "type": "backend",
+              "label": "A",
+              "pos": [
+                100,
+                100
+              ],
+              "size": [
+                120,
+                1e-15
+              ],
+              "x": 100,
+              "y": 100,
+              "width": 120,
+              "height": 1e-15,
+              "cx": 160,
+              "cy": 100
+            },
+            {
+              "id": "b",
+              "type": "backend",
+              "label": "B",
+              "pos": [
+                104,
+                300
+              ],
+              "size": [
+                120,
+                1e-15
+              ],
+              "x": 104,
+              "y": 300,
+              "width": 120,
+              "height": 1e-15,
+              "cx": 164,
+              "cy": 300
+            }
+          ],
+          "connections": 1,
+          "options": {
+            "frames": [],
+            "fixedCanvas": false,
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
+          },
+          "log": [
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  220,
+                  100
+                ],
+                [
+                  240,
+                  100
+                ],
+                [
+                  240,
+                  300
+                ],
+                [
+                  224,
+                  300
+                ]
+              ]
+            },
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  280,
+                  368
+                ],
+                [],
+                null
+              ],
+              "result": null
+            },
+            {
+              "call": "repairFinishedRoutes",
+              "args": [
+                [
+                  280,
+                  368
+                ],
+                [],
+                null,
+                {
+                  "tryIncidentRepairs": false
+                }
+              ],
+              "result": null
+            },
+            {
+              "sweep": true
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  220,
+                  100
+                ],
+                [
+                  240,
+                  100
+                ],
+                [
+                  240,
+                  300
+                ],
+                [
+                  224,
+                  300
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "right"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/v335-router-outside-channel-y.architecture.json",
+      "connections": [
+        {
+          "from": "a",
+          "to": "b",
+          "fromSide": "bottom",
+          "toSide": "bottom"
+        }
+      ],
+      "routers": [
+        {
+          "components": [
+            {
+              "id": "a",
+              "type": "backend",
+              "label": "A",
+              "pos": [
+                100,
+                100
+              ],
+              "size": [
+                1e-15,
+                60
+              ],
+              "x": 100,
+              "y": 100,
+              "width": 1e-15,
+              "height": 60,
+              "cx": 100,
+              "cy": 130
+            },
+            {
+              "id": "b",
+              "type": "backend",
+              "label": "B",
+              "pos": [
+                300,
+                104
+              ],
+              "size": [
+                1e-15,
+                60
+              ],
+              "x": 300,
+              "y": 104,
+              "width": 1e-15,
+              "height": 60,
+              "cx": 300,
+              "cy": 134
+            }
+          ],
+          "connections": 1,
+          "options": {
+            "frames": [],
+            "fixedCanvas": false,
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
+          },
+          "log": [
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  100,
+                  160
+                ],
+                [
+                  100,
+                  180
+                ],
+                [
+                  300,
+                  180
+                ],
+                [
+                  300,
+                  164
+                ]
+              ]
+            },
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  340,
+                  248
+                ],
+                [],
+                null
+              ],
+              "result": null
+            },
+            {
+              "call": "repairFinishedRoutes",
+              "args": [
+                [
+                  340,
+                  248
+                ],
+                [],
+                null,
+                {
+                  "tryIncidentRepairs": false
+                }
+              ],
+              "result": null
+            },
+            {
+              "sweep": true
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  100,
+                  160
+                ],
+                [
+                  100,
+                  180
+                ],
+                [
+                  300,
+                  180
+                ],
+                [
+                  300,
+                  164
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "bottom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/v335-router-grid-budget.architecture.json",
+      "connections": [
+        {
+          "from": "n1",
+          "to": "n0"
+        },
+        {
+          "from": "n0",
+          "to": "n1"
+        },
+        {
+          "from": "n0",
+          "to": "n1",
+          "label": "L2"
+        },
+        {
+          "from": "n0",
+          "to": "n1"
+        }
+      ],
+      "routers": [
+        {
+          "components": [
+            {
+              "id": "n0",
+              "type": "backend",
+              "label": "N0",
+              "pos": [
+                280,
+                168
+              ],
+              "x": 280,
+              "y": 168,
+              "width": 120,
+              "height": 60,
+              "cx": 340,
+              "cy": 198
+            },
+            {
+              "id": "n1",
+              "type": "backend",
+              "label": "N1",
+              "pos": [
+                272,
+                152
+              ],
+              "size": [
+                120,
+                80
+              ],
+              "x": 272,
+              "y": 152,
+              "width": 120,
+              "height": 80,
+              "cx": 332,
+              "cy": 192
+            }
+          ],
+          "connections": 4,
+          "options": {
+            "frames": [],
+            "fixedCanvas": false,
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
+          },
+          "log": [
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  332,
+                  232
+                ],
+                [
+                  332,
+                  256
+                ],
+                [
+                  424,
+                  256
+                ],
+                [
+                  424,
+                  198
+                ],
+                [
+                  400,
+                  198
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  400,
+                  184
+                ],
+                [
+                  424,
+                  184
+                ],
+                [
+                  424,
+                  128
+                ],
+                [
+                  332,
+                  128
+                ],
+                [
+                  332,
+                  152
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  280,
+                  207.33333333333334
+                ],
+                [
+                  256,
+                  207.33333333333334
+                ],
+                [
+                  256,
+                  223.33333333333334
+                ],
+                [
+                  416,
+                  223.33333333333334
+                ],
+                [
+                  416,
+                  199
+                ],
+                [
+                  392,
+                  199
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  280,
+                  193.33333333333334
+                ],
+                [
+                  256,
+                  193.33333333333334
+                ],
+                [
+                  256,
+                  209.33333333333334
+                ],
+                [
+                  416,
+                  209.33333333333334
+                ],
+                [
+                  416,
+                  185
+                ],
+                [
+                  392,
+                  185
+                ]
+              ]
+            },
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  464,
+                  324
+                ],
+                [],
+                null
+              ],
+              "result": null
+            },
+            {
+              "call": "repairFinishedRoutes",
+              "args": [
+                [
+                  464,
+                  324
+                ],
+                [],
+                null,
+                {
+                  "tryIncidentRepairs": false
+                }
+              ],
+              "result": null
+            },
+            {
+              "answer": "repair",
+              "args": "c1c5be6c95f2e5d3",
+              "value": false
+            },
+            {
+              "answer": "repair",
+              "args": "a06cab41e30f6988",
+              "value": false
+            },
+            {
+              "sweep": true
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  332,
+                  232
+                ],
+                [
+                  332,
+                  256
+                ],
+                [
+                  424,
+                  256
+                ],
+                [
+                  424,
+                  198
+                ],
+                [
+                  400,
+                  198
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  400,
+                  184
+                ],
+                [
+                  424,
+                  184
+                ],
+                [
+                  424,
+                  128
+                ],
+                [
+                  332,
+                  128
+                ],
+                [
+                  332,
+                  152
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  280,
+                  207.33333333333334
+                ],
+                [
+                  256,
+                  207.33333333333334
+                ],
+                [
+                  256,
+                  223.33333333333334
+                ],
+                [
+                  416,
+                  223.33333333333334
+                ],
+                [
+                  416,
+                  199
+                ],
+                [
+                  392,
+                  199
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "source"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "target"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  280,
+                  193.33333333333334
+                ],
+                [
+                  256,
+                  193.33333333333334
+                ],
+                [
+                  256,
+                  209.33333333333334
+                ],
+                [
+                  416,
+                  209.33333333333334
+                ],
+                [
+                  416,
+                  185
+                ],
+                [
+                  392,
+                  185
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "right"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/v335-validation-boundary-connection-label-overlap.architecture.json",
+      "connections": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "calls the downstream service api now",
+          "labelAt": [
+            180,
+            150
+          ]
+        }
+      ],
+      "routers": [
+        {
+          "components": [
+            {
+              "id": "a",
+              "type": "backend",
+              "label": "A",
+              "pos": [
+                120,
+                160
+              ],
+              "x": 120,
+              "y": 160,
+              "width": 120,
+              "height": 60,
+              "cx": 180,
+              "cy": 190
+            },
+            {
+              "id": "b",
+              "type": "backend",
+              "label": "B",
+              "pos": [
+                520,
+                160
+              ],
+              "x": 520,
+              "y": 160,
+              "width": 120,
+              "height": 60,
+              "cx": 580,
+              "cy": 190
+            }
+          ],
+          "connections": 1,
+          "options": {
+            "frames": [
+              {
+                "label": "Zone one",
+                "kind": "region",
+                "wraps": [
+                  "a"
+                ],
+                "authoredIndex": 0,
+                "x": 90,
+                "y": 130,
+                "width": 180,
+                "height": 110,
+                "memberTop": 160,
+                "radius": 12
+              }
+            ],
+            "fixedCanvas": false,
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
+          },
+          "log": [
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  240,
+                  190
+                ],
+                [
+                  520,
+                  190
+                ]
+              ]
+            },
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  680,
+                  308
+                ],
+                [
+                  {
+                    "side": "top",
+                    "start": [
+                      102,
+                      130
+                    ],
+                    "end": [
+                      258,
+                      130
+                    ]
+                  },
+                  {
+                    "side": "right",
+                    "start": [
+                      270,
+                      142
+                    ],
+                    "end": [
+                      270,
+                      228
+                    ]
+                  },
+                  {
+                    "side": "bottom",
+                    "start": [
+                      258,
+                      240
+                    ],
+                    "end": [
+                      102,
+                      240
+                    ]
+                  },
+                  {
+                    "side": "left",
+                    "start": [
+                      90,
+                      228
+                    ],
+                    "end": [
+                      90,
+                      142
+                    ]
+                  }
+                ],
+                null
+              ],
+              "result": null
+            },
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  680,
+                  308
+                ],
+                [
+                  {
+                    "side": "top",
+                    "start": [
+                      102,
+                      130
+                    ],
+                    "end": [
+                      258,
+                      130
+                    ]
+                  },
+                  {
+                    "side": "right",
+                    "start": [
+                      270,
+                      142
+                    ],
+                    "end": [
+                      270,
+                      228
+                    ]
+                  },
+                  {
+                    "side": "bottom",
+                    "start": [
+                      258,
+                      240
+                    ],
+                    "end": [
+                      102,
+                      240
+                    ]
+                  },
+                  {
+                    "side": "left",
+                    "start": [
+                      90,
+                      228
+                    ],
+                    "end": [
+                      90,
+                      142
+                    ]
+                  }
+                ],
+                null,
+                {
+                  "map": [
+                    [
+                      {
+                        "conn": 0
+                      },
+                      {
+                        "relation": {
+                          "conn": 0
+                        },
+                        "relationIndex": 0,
+                        "label": "calls the downstream service api now",
+                        "x": 88.60000000000001,
+                        "y": 140,
+                        "width": 182.79999999999998,
+                        "height": 14,
+                        "lx": 180,
+                        "ly": 150
+                      }
+                    ]
+                  ]
+                }
+              ],
+              "result": null
+            },
+            {
+              "call": "repairFinishedRoutes",
+              "args": [
+                [
+                  680,
+                  308
+                ],
+                [
+                  {
+                    "side": "top",
+                    "start": [
+                      102,
+                      130
+                    ],
+                    "end": [
+                      258,
+                      130
+                    ]
+                  },
+                  {
+                    "side": "right",
+                    "start": [
+                      270,
+                      142
+                    ],
+                    "end": [
+                      270,
+                      228
+                    ]
+                  },
+                  {
+                    "side": "bottom",
+                    "start": [
+                      258,
+                      240
+                    ],
+                    "end": [
+                      102,
+                      240
+                    ]
+                  },
+                  {
+                    "side": "left",
+                    "start": [
+                      90,
+                      228
+                    ],
+                    "end": [
+                      90,
+                      142
+                    ]
+                  }
+                ],
+                null,
+                {
+                  "tryIncidentRepairs": false
+                }
+              ],
+              "result": null
+            },
+            {
+              "sweep": true
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  240,
+                  190
+                ],
+                [
+                  520,
+                  190
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "left"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/v335-validation-self-loop-ports.architecture.json",
+      "connections": [
+        {
+          "from": "a",
+          "to": "a",
+          "label": "retry",
+          "fromSide": "top",
+          "toSide": "top"
+        },
+        {
+          "from": "a",
+          "to": "b"
+        }
+      ],
+      "routers": [
+        {
+          "components": [
+            {
+              "id": "a",
+              "type": "backend",
+              "label": "A",
+              "pos": [
+                100,
+                100
+              ],
+              "x": 100,
+              "y": 100,
+              "width": 120,
+              "height": 60,
+              "cx": 160,
+              "cy": 130
+            },
+            {
+              "id": "b",
+              "type": "backend",
+              "label": "B",
+              "pos": [
+                400,
+                100
+              ],
+              "x": 400,
+              "y": 100,
+              "width": 120,
+              "height": 60,
+              "cx": 460,
+              "cy": 130
+            }
+          ],
+          "connections": 2,
+          "options": {
+            "frames": [],
+            "fixedCanvas": false,
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
+          },
+          "log": [
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  153,
+                  100
+                ],
+                [
+                  153,
+                  76
+                ],
+                [
+                  167,
+                  76
+                ],
+                [
+                  167,
+                  100
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  220,
+                  130
+                ],
+                [
+                  400,
+                  130
+                ]
+              ]
+            },
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  560,
+                  228
+                ],
+                [],
+                null
+              ],
+              "result": null
+            },
+            {
+              "call": "repairFinishedRoutes",
+              "args": [
+                [
+                  560,
+                  228
+                ],
+                [],
+                null,
+                {
+                  "tryIncidentRepairs": false
+                }
+              ],
+              "result": null
+            },
+            {
+              "sweep": true
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  153,
+                  100
+                ],
+                [
+                  153,
+                  76
+                ],
+                [
+                  167,
+                  76
+                ],
+                [
+                  167,
+                  100
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  220,
+                  130
+                ],
+                [
+                  400,
+                  130
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "left"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/v335-validation-arrowhead-collision.architecture.json",
+      "connections": [
+        {
+          "from": "a",
+          "to": "t",
+          "toSide": "left"
+        },
+        {
+          "from": "b",
+          "to": "t",
+          "toSide": "left"
+        },
+        {
+          "from": "d",
+          "to": "t",
+          "toSide": "left"
+        }
+      ],
+      "routers": [
+        {
+          "components": [
+            {
+              "id": "a",
+              "type": "backend",
+              "label": "A",
+              "pos": [
+                60,
+                60
+              ],
+              "x": 60,
+              "y": 60,
+              "width": 120,
+              "height": 60,
+              "cx": 120,
+              "cy": 90
+            },
+            {
+              "id": "b",
+              "type": "backend",
+              "label": "B",
+              "pos": [
+                60,
+                200
+              ],
+              "x": 60,
+              "y": 200,
+              "width": 120,
+              "height": 60,
+              "cx": 120,
+              "cy": 230
+            },
+            {
+              "id": "d",
+              "type": "backend",
+              "label": "D",
+              "pos": [
+                60,
+                340
+              ],
+              "x": 60,
+              "y": 340,
+              "width": 120,
+              "height": 60,
+              "cx": 120,
+              "cy": 370
+            },
+            {
+              "id": "t",
+              "type": "backend",
+              "label": "T",
+              "pos": [
+                420,
+                200
+              ],
+              "size": [
+                60,
+                24
+              ],
+              "x": 420,
+              "y": 200,
+              "width": 60,
+              "height": 24,
+              "cx": 450,
+              "cy": 212
+            }
+          ],
+          "connections": 3,
+          "options": {
+            "frames": [],
+            "fixedCanvas": false,
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
+          },
+          "log": [
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  180,
+                  90
+                ],
+                [
+                  300,
+                  90
+                ],
+                [
+                  300,
+                  212
+                ],
+                [
+                  420,
+                  212
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  180,
+                  230
+                ],
+                [
+                  300,
+                  230
+                ],
+                [
+                  300,
+                  212
+                ],
+                [
+                  420,
+                  212
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  180,
+                  370
+                ],
+                [
+                  300,
+                  370
+                ],
+                [
+                  300,
+                  212
+                ],
+                [
+                  420,
+                  212
+                ]
+              ]
+            },
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  520,
+                  468
+                ],
+                [],
+                null
+              ],
+              "result": null
+            },
+            {
+              "call": "repairFinishedRoutes",
+              "args": [
+                [
+                  520,
+                  468
+                ],
+                [],
+                null,
+                {
+                  "tryIncidentRepairs": false
+                }
+              ],
+              "result": null
+            },
+            {
+              "sweep": true
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  180,
+                  90
+                ],
+                [
+                  300,
+                  90
+                ],
+                [
+                  300,
+                  212
+                ],
+                [
+                  420,
+                  212
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  180,
+                  230
+                ],
+                [
+                  300,
+                  230
+                ],
+                [
+                  300,
+                  212
+                ],
+                [
+                  420,
+                  212
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  180,
+                  370
+                ],
+                [
+                  300,
+                  370
+                ],
+                [
+                  300,
+                  212
+                ],
+                [
+                  420,
+                  212
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "source"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "target"
+              ],
+              "result": "left"
             }
           ]
         }

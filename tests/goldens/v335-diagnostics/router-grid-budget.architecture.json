@@ -1,0 +1,43 @@
+[
+  {
+    "code": "layout/component-overlap",
+    "severity": "error",
+    "message": "Components \"n0\" and \"n1\" are less than 8px apart. \"n0\" [280, 168, 120, 60]; \"n1\" [272, 152, 120, 80]. Review the component positions and any pinned routes before moving either component.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "n0"
+    },
+    "evidence": {
+      "otherId": "n1",
+      "minimumGapPx": 8,
+      "boxes": [
+        {
+          "id": "n0",
+          "type": "backend",
+          "label": "N0",
+          "x": 280,
+          "y": 168,
+          "width": 120,
+          "height": 60,
+          "pos": [
+            280,
+            168
+          ]
+        },
+        {
+          "id": "n1",
+          "type": "backend",
+          "label": "N1",
+          "x": 272,
+          "y": 152,
+          "width": 120,
+          "height": 80,
+          "pos": [
+            272,
+            152
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "fz",
+    "output": "chart.html"
+  },
+  "components": [
+    {
+      "id": "n0",
+      "type": "cloud",
+      "label": "N0",
+      "pos": [
+        520,
+        308
+      ]
+    },
+    {
+      "id": "n1",
+      "type": "database",
+      "label": "N1",
+      "pos": [
+        529,
+        1
+      ]
+    },
+    {
+      "id": "n2",
+      "type": "database",
+      "label": "N2",
+      "pos": [
+        1,
+        300
+      ],
+      "size": [
+        200,
+        90
+      ]
+    },
+    {
+      "id": "n3",
+      "type": "frontend",
+      "label": "N3",
+      "pos": [
+        787,
+        312
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "n2",
+      "to": "n3"
+    }
+  ]
+}

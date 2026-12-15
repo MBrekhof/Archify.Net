@@ -709,7 +709,8 @@ const arRouterRows = async (inputs) => {
       });
       const record = {
         components: out([...components.values()]), connections: conns.length,
-        options: { frames: out(options.frames ?? []), fixedCanvas: Boolean(options.fixedCanvas), automaticPlacement: Boolean(options.automaticPlacement) },
+        options: { frames: out(options.frames ?? []), fixedCanvas: Boolean(options.fixedCanvas), automaticPlacement: Boolean(options.automaticPlacement),
+          keys: Object.keys(options).sort() },
         log,
       };
       routers.push(record);

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "T",
+    "output": "architecture-seed.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "pos": [
+        60,
+        60
+      ]
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "B",
+      "pos": [
+        60,
+        200
+      ]
+    },
+    {
+      "id": "d",
+      "type": "backend",
+      "label": "D",
+      "pos": [
+        60,
+        340
+      ]
+    },
+    {
+      "id": "t",
+      "type": "backend",
+      "label": "T",
+      "pos": [
+        420,
+        200
+      ],
+      "size": [
+        60,
+        24
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "a",
+      "to": "t",
+      "toSide": "left"
+    },
+    {
+      "from": "b",
+      "to": "t",
+      "toSide": "left"
+    },
+    {
+      "from": "d",
+      "to": "t",
+      "toSide": "left"
+    }
+  ]
+}

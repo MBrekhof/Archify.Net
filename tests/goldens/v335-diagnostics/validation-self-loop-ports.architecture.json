@@ -1,0 +1,38 @@
+[
+  {
+    "code": "layout/self-loop-ports",
+    "severity": "error",
+    "message": "Self-loop \"retry\" on component \"a\" has its two ports only 14px apart (minimum 24px) — remove fromSide/toSide so the renderer can choose the loop's sides, or set fromSide and toSide to different sides.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "from": "a",
+      "to": "a"
+    },
+    "evidence": {
+      "distancePx": 14,
+      "minimumPx": 24,
+      "fromSide": "top",
+      "toSide": "top",
+      "points": [
+        [
+          153,
+          100
+        ],
+        [
+          153,
+          76
+        ],
+        [
+          167,
+          76
+        ],
+        [
+          167,
+          100
+        ]
+      ]
+    }
+  }
+]

@@ -789,5 +789,40 @@
     "input": "tests/fixtures/diagrams/v335-automatic-labels-667833.architecture.json",
     "svg": "tests/goldens/v335-svg/automatic-labels-667833.architecture.svg",
     "card": "C4"
+  },
+  {
+    "name": "v335-router-finished-jog.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-router-finished-jog.architecture.json",
+    "svg": "tests/goldens/v335-svg/router-finished-jog.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-router-keep-sides-near-bypass.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-router-keep-sides-near-bypass.architecture.json",
+    "svg": "tests/goldens/v335-svg/router-keep-sides-near-bypass.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-router-keep-sides-small.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-router-keep-sides-small.architecture.json",
+    "svg": "tests/goldens/v335-svg/router-keep-sides-small.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-router-outside-channel-x.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-router-outside-channel-x.architecture.json",
+    "svg": "tests/goldens/v335-svg/router-outside-channel-x.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-router-outside-channel-y.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-router-outside-channel-y.architecture.json",
+    "svg": "tests/goldens/v335-svg/router-outside-channel-y.architecture.svg",
+    "card": "C4"
   }
 ]

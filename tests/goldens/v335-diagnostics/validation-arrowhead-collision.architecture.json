@@ -1,0 +1,176 @@
+[
+  {
+    "code": "composition/ambiguous-corridor",
+    "severity": "error",
+    "message": "[composition/ambiguous-corridor] showcase architecture connections[0] \"a\" -> \"t\" shares a 120px corridor with connections[1] \"b\" -> \"t\" at [300, 212] -> [420, 212] (segments 2 and 2; minimum 8px) — if the authored toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so distinct connections do not visually merge.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "from": "a",
+      "to": "t"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 1,
+        "from": "b",
+        "to": "t"
+      },
+      "overlapLengthPx": 120,
+      "minimumPx": 8,
+      "from": [
+        300,
+        212
+      ],
+      "to": [
+        420,
+        212
+      ],
+      "segmentIndex": 2,
+      "otherSegmentIndex": 2
+    }
+  },
+  {
+    "code": "composition/ambiguous-corridor",
+    "severity": "error",
+    "message": "[composition/ambiguous-corridor] showcase architecture connections[0] \"a\" -> \"t\" shares a 120px corridor with connections[2] \"d\" -> \"t\" at [300, 212] -> [420, 212] (segments 2 and 2; minimum 8px) — if the authored toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so distinct connections do not visually merge.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "from": "a",
+      "to": "t"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 2,
+        "from": "d",
+        "to": "t"
+      },
+      "overlapLengthPx": 120,
+      "minimumPx": 8,
+      "from": [
+        300,
+        212
+      ],
+      "to": [
+        420,
+        212
+      ],
+      "segmentIndex": 2,
+      "otherSegmentIndex": 2
+    }
+  },
+  {
+    "code": "composition/ambiguous-corridor",
+    "severity": "error",
+    "message": "[composition/ambiguous-corridor] showcase architecture connections[1] \"b\" -> \"t\" shares a 120px corridor with connections[2] \"d\" -> \"t\" at [300, 212] -> [420, 212] (segments 2 and 2; minimum 8px) — if the authored toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so distinct connections do not visually merge.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 1,
+      "from": "b",
+      "to": "t"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 2,
+        "from": "d",
+        "to": "t"
+      },
+      "overlapLengthPx": 120,
+      "minimumPx": 8,
+      "from": [
+        300,
+        212
+      ],
+      "to": [
+        420,
+        212
+      ],
+      "segmentIndex": 2,
+      "otherSegmentIndex": 2
+    }
+  },
+  {
+    "code": "composition/arrowhead-collision",
+    "severity": "error",
+    "message": "[composition/arrowhead-collision] automatic connections \"a\" and \"b\" into \"t\" have arrowheads 0px apart (minimum 10.5px) — enlarge or reposition the destination, or choose separate toSide ports.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "from": "a",
+      "to": "t"
+    },
+    "evidence": {
+      "distancePx": 0,
+      "minimumPx": 10.5,
+      "endpoints": [
+        [
+          420,
+          212
+        ],
+        [
+          420,
+          212
+        ]
+      ]
+    }
+  },
+  {
+    "code": "composition/arrowhead-collision",
+    "severity": "error",
+    "message": "[composition/arrowhead-collision] automatic connections \"a\" and \"d\" into \"t\" have arrowheads 0px apart (minimum 10.5px) — enlarge or reposition the destination, or choose separate toSide ports.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "from": "a",
+      "to": "t"
+    },
+    "evidence": {
+      "distancePx": 0,
+      "minimumPx": 10.5,
+      "endpoints": [
+        [
+          420,
+          212
+        ],
+        [
+          420,
+          212
+        ]
+      ]
+    }
+  },
+  {
+    "code": "composition/arrowhead-collision",
+    "severity": "error",
+    "message": "[composition/arrowhead-collision] automatic connections \"b\" and \"d\" into \"t\" have arrowheads 0px apart (minimum 10.5px) — enlarge or reposition the destination, or choose separate toSide ports.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "from": "b",
+      "to": "t"
+    },
+    "evidence": {
+      "distancePx": 0,
+      "minimumPx": 10.5,
+      "endpoints": [
+        [
+          420,
+          212
+        ],
+        [
+          420,
+          212
+        ]
+      ]
+    }
+  }
+]
