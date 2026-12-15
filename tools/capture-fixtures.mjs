@@ -128,6 +128,49 @@ write('fixtures/js/geometry.json', {
     [box, source, requested, dr.meetsDesktopReadabilityFloor(box, source, requested)]))),
   svgPathIsOrthogonal: pathStrings.map((d) => [d, spa.isDirectStraightPath(d), spa.svgPathIsOrthogonal(d), spa.svgPathIsOrthogonal(d, { authoredStraight: true })]),
 });
+const diag = await imp('renderers/shared/diagnostics.mjs');
+write('fixtures/js/diagnostics.json', {
+  duplicateDeclarations: [['architecture', 'components', ['a', 'b', 'a']], ['erd', 'entities', ['x', 'x', 'x']], ['class', 'types', ['a', 'b', 'c']],
+    ['lifecycle', 'states', []], ['sequence', 'participants', ['a', 'A', 'a', 'b', 'A']], ['dataflow', 'nodes', ['constructor', '__proto__', 'constructor', '__proto__']]]
+    .map(([type, collection, ids]) => [type, collection, ids,
+      diag.duplicateDeclarationDiagnostics(type, collection, ids.map((id) => ({ id })), (id) => `Duplicate ${collection} id "${id}".`)]),
+});
+// Load gates and diagram semantics. A thrown gate is recorded as { message, diagnostics } (error.archifyDiagnostics), a pass as null.
+const ds = await imp('renderers/shared/diagram-semantics.mjs');
+const ep = await imp('renderers/shared/engineering-profiles.mjs');
+const { validateSchema } = await imp('renderers/shared/validator.mjs');
+const gate = (fn) => { try { fn(); return null; } catch (e) { if (!e.archifyDiagnostics) throw e; return { message: e.message, diagnostics: e.archifyDiagnostics }; } };
+const rel = (type, collection, items) => [type, { [collection]: items }];
+const contractCases = [
+  rel('architecture', 'connections', [{ id: 'a' }, { id: 'b' }, { id: 'a' }]), rel('workflow', 'edges', [{ id: 'x' }, { id: 'x' }, { id: 'x' }]),
+  rel('sequence', 'messages', [{ id: 'm' }, { id: 'm', payload: { summary: 's' } }]), rel('dataflow', 'flows', [{ id: 'f' }, {}, { id: '' }, { id: null }, { id: 'f' }]),
+  rel('lifecycle', 'transitions', [{ id: 'a' }, { id: 'b' }, { id: 'b' }, { id: 'a' }]), rel('erd', 'relationships', [{ id: 'r' }, { id: 'R' }, { id: 'r' }]),
+  rel('class', 'relationships', [{ id: 'a b' }, { id: 'a b' }]), rel('tree', 'nodes', [{ id: 'a' }, { id: 'a' }]), rel('architecture', 'connections', []),
+  rel('sequence', 'messages', [{ from: 'a', to: 'b', payload: { summary: 's' } }, { id: ' ', from: 'a', payload: {} }, { id: 'ok', payload: { summary: 's' } }, { payload: null }]),
+  rel('dataflow', 'flows', [{ from: 'x', to: 'y', payload: { summary: 's' } }]), rel('workflow', 'edges', [{ payload: { summary: 's' } }]),
+];
+const collectCases = [
+  ['architecture', { components: [{ id: 'a', explanation: ' why ' }, { id: 'b', explanation: '   ' }, { id: 'c' }, { id: 'd', explanation: 7 }, { id: 'a', explanation: 'again' }] }],
+  ['workflow', { nodes: [{ id: 'n', explanation: 'x' }] }], ['tree', { nodes: [{ id: 'n', explanation: 'x' }] }], ['lifecycle', { states: [{ id: 's' }] }], ['erd', {}],
+  ['sequence', { messages: [{ id: 'req', payload: { summary: 'a', fields: [{ name: 'x' }] } }, { id: 'res', variant: 'return', payload: { summary: 'b', role: 'own' } }, { id: 'none' },
+    { id: 'falsy', payload: null }] }],
+  ['dataflow', { flows: [{ id: 'f1', variant: 'return', payload: { summary: 's' } }] }], ['workflow', { edges: [{ id: 'e', payload: { summary: 's' } }] }], ['sequence', { messages: [] }],
+];
+const malformedRoots = [
+  { meta: { title: 'ok\u0000bad' } }, { nodes: [{ label: 'x\ud800' }, { label: '\udc00y' }, { label: '😀 fine' }, { label: '\ud83d\ud83d\ude00' }] },
+  { 'a/b': { 'c~d': '\u0000' }, list: ['fine', ['\udfff']] }, { deep: { first: '\ud800', second: '\u0000' }, tail: '\u0000\ud800' }, { clean: 'text', n: 1, t: true, z: null },
+];
+const falseSchema = load('web-app.architecture.json'); falseSchema.layout = { mode: 'auto' }; falseSchema.components[0].row = 1;
+const showcase = (meta) => ({ meta, nodes: [{ id: 'a', label: 'bad\u0000' }] });
+write('fixtures/js/load-gates.json', {
+  contracts: contractCases.map(([type, diagram]) => [type, diagram, gate(() => ds.validateCrossCollectionContracts(type, diagram))]),
+  collect: collectCases.map(([type, diagram]) => [type, diagram, ds.collectExplanations(type, diagram), ds.collectPayloads(type, diagram)]),
+  malformedText: malformedRoots.map((root) => [root, ep.malformedTextDiagnostics(root, 'source/malformed-text', (at) => ({ diagramType: 'workflow', path: at }))]),
+  showcase: [[showcase({ quality_profile: 'showcase' }), null], [showcase({ quality_profile: 'standard' }), null], [showcase({}), 'showcase'], [showcase({}), null],
+    [showcase({ quality_profile: 'showcase' }), 'standard'], [{ meta: { quality_profile: 'showcase' }, nodes: [{ id: 'a', label: 'fine' }] }, null]]
+    .map(([diagram, override]) => [diagram, override, gate(() => ep.validateShowcaseSourceText('workflow', diagram, override))]),
+  falseSchema: [falseSchema, gate(() => validateSchema('architecture', falseSchema))],
+});
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);

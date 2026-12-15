@@ -41,7 +41,8 @@ public static class TemplateWriter
     ];
 
     public static string Apply(string template, string title, string? subtitle, string svg, string cards, string? locale,
-        string visualPreset, JsonNode? sourceEvidence, LocaleCatalog catalog, bool diagramButton = false, bool feedbackLinks = true)
+        string visualPreset, JsonNode? sourceEvidence, LocaleCatalog catalog, bool diagramButton = false, bool feedbackLinks = true,
+        JsonObject? explanations = null, JsonObject? payloads = null)
     {
         if (!SvgSlotRe.IsMatch(template)) throw new InvalidOperationException("applyTemplate: template missing ARCHIFY:SVG_SLOT sentinel");
         if (!CardsSlotRe.IsMatch(template)) throw new InvalidOperationException("applyTemplate: template missing ARCHIFY:CARDS_SLOT sentinel");
@@ -53,6 +54,18 @@ public static class TemplateWriter
         // becomes mandatory only for the opt-in evidence path.
         if (sourceEvidence is not null && !template.Contains(SourceEvidencePlaceholder, StringComparison.Ordinal))
             throw new InvalidOperationException($"applyTemplate: repository evidence requires placeholder {Js.Quote(SourceEvidencePlaceholder)}");
+        // Authored explanations are prose for the Semantic Passport only. They ride
+        // in a JSON block outside the SVG so canonical exports never carry them, and
+        // silently dropping authored prose would mislead, so the slot is mandatory
+        // only when a document actually authors one.
+        var hasExplanations = explanations is { Count: > 0 };
+        if (hasExplanations && !template.Contains(ExplanationsPlaceholder, StringComparison.Ordinal))
+            throw new InvalidOperationException($"applyTemplate: node explanations require placeholder {Js.Quote(ExplanationsPlaceholder)}");
+        // Message/flow payloads follow the same reader-only contract: one JSON block
+        // outside the SVG, emitted only when a document authors at least one payload.
+        var hasPayloads = payloads is { Count: > 0 };
+        if (hasPayloads && !template.Contains(PayloadsPlaceholder, StringComparison.Ordinal))
+            throw new InvalidOperationException($"applyTemplate: relationship payloads require placeholder {Js.Quote(PayloadsPlaceholder)}");
         // Function replacers: a literal `$&`, `$'`, `$\`` or `$$` in titles, labels,
         // or rendered SVG must not be interpreted as a replacement pattern.
         var sourceEvidenceJson = SerializeScriptJson(sourceEvidence);
@@ -72,8 +85,11 @@ public static class TemplateWriter
         html = Js.ReplaceFirst(html, SourceEvidencePlaceholder, _ => sourceEvidence is not null
             ? $"    <script id=\"archify-source-evidence-data\" type=\"application/json\">{sourceEvidenceJson}</script>"
             : "");
-        // ponytail: explanations and payloads are always empty here; card C8 (collectExplanations, collectPayloads) fills them.
-        html = Js.ReplaceFirst(html, ExplanationsPlaceholder, _ => "");
-        return Js.ReplaceFirst(html, PayloadsPlaceholder, _ => "");
+        html = Js.ReplaceFirst(html, ExplanationsPlaceholder, _ => hasExplanations
+            ? $"    <script id=\"archify-explanations-data\" type=\"application/json\">{SerializeScriptJson(explanations)}</script>"
+            : "");
+        return Js.ReplaceFirst(html, PayloadsPlaceholder, _ => hasPayloads
+            ? $"    <script id=\"archify-payloads-data\" type=\"application/json\">{SerializeScriptJson(payloads)}</script>"
+            : "");
     }
 }

@@ -96,6 +96,7 @@ public static class SchemaValidator
         return error.Keyword switch
         {
             "additionalProperties" => [$"remove unsupported property {Param("additionalProperty")}"],
+            "false schema" => [$"remove unsupported value at {path}"],
             "required" => [$"add required property {Param("missingProperty")}"],
             "type" => [$"use {Param("type")} at {path}"],
             "enum" => ["choose one of the allowed values"],

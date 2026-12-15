@@ -84,10 +84,11 @@ public sealed class DiagnosticSink
 
     // Speculative synchronous work needs typed message lookup without publishing
     // its discarded diagnostics into the caller's eventual renderer failure.
-    public T WithIsolatedRecording<T>(Func<T> callback)
+    // v3.3.5 `{ diagnostics }`: the isolated entries land in the caller's list. `capture` has no counterpart: the port always records.
+    public T WithIsolatedRecording<T>(Func<T> callback, List<Diagnostic>? diagnostics = null)
     {
         var (previousRecorded, previousKeys, previousByMessage) = (recorded, recordedKeys, recordedByMessage);
-        recorded = [];
+        recorded = diagnostics ?? [];
         recordedKeys = new(StringComparer.Ordinal);
         recordedByMessage = new(StringComparer.Ordinal);
         try { return callback(); }
@@ -102,8 +103,33 @@ public sealed class DiagnosticSink
         return new ArchifyDiagnosticException(message, [.. list.Select(Diagnostic.Normalize)]);
     }
 
+    // One `layout/constraint` diagnostic per repeated id (diagnostics.mjs:77-93). Ids are schema strings; a missing id is one key.
+    public static List<Diagnostic> DuplicateDeclarationDiagnostics(string diagramType, string collection, IReadOnlyList<string?> ids,
+        Func<string?, string> messageForId)
+    {
+        var firstIndices = new Dictionary<string, int>(StringComparer.Ordinal);   // lookup only
+        var diagnostics = new List<Diagnostic>();
+        for (var index = 0; index < ids.Count; index++)
+        {
+            var id = ids[index];
+            var key = id is null ? "\0undefined" : "s" + id;
+            if (firstIndices.TryGetValue(key, out var first))
+            {
+                var path = $"/{collection}/{Js.Num(index)}/id";
+                var evidence = new JsonObject();
+                if (id is not null) evidence["duplicateId"] = id;
+                evidence["firstPath"] = $"/{collection}/{Js.Num(first)}/id";
+                evidence["duplicatePath"] = path;
+                diagnostics.Add(new("layout/constraint", Severity.Error, messageForId(id),
+                    new JsonObject { ["diagramType"] = diagramType, ["path"] = path }, evidence, [], null));
+            }
+            else firstIndices[key] = index;
+        }
+        return diagnostics;
+    }
+
     public Exception ThrowDiagnosticProblems(string prefix, IEnumerable<string> problems, string code = "layout/constraint",
-        JsonObject? subject = null, IEnumerable<Diagnostic>? details = null)
+        JsonObject? subject = null, IEnumerable<Diagnostic>? details = null, Action<List<Diagnostic>>? enrichDiagnostics = null)
     {
         var messages = problems.ToList();
         // Consume matching details in emission order: repeated messages map to
@@ -124,6 +150,7 @@ public sealed class DiagnosticSink
                 : recordedByMessage.GetValueOrDefault(message);
             return Diagnostic.Normalize(entry ?? new Diagnostic(code, Severity.Error, message, subject ?? new JsonObject(), new JsonObject(), [], null));
         }).ToList();
+        enrichDiagnostics?.Invoke(diagnostics);
         return ThrowDiagnosticError($"{prefix}:\n- {string.Join("\n- ", messages)}", diagnostics);
     }
 

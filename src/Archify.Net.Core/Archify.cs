@@ -78,7 +78,10 @@ public static class ArchifyNet
             var html = TemplateWriter.Apply(Template.Value, meta.Str("title")!, meta.Str("subtitle"), svg, cardsHtml,
                 meta.Str("locale"), string.IsNullOrEmpty(meta.Str("visual_preset")) ? "classic" : meta.Str("visual_preset")!, ctx.SourceEvidence, ctx.Locale,
                 diagramButton: type == DiagramType.Architecture && meta["repository"].Truthy(),   // cli.mjs:245
-                feedbackLinks: TemplateWriter.FeedbackLinks(meta["feedback_links"]));
+                feedbackLinks: TemplateWriter.FeedbackLinks(meta["feedback_links"]),
+                // cli.mjs:247-248. Upstream collects only when the renderer passes `diagram`; the types that do not have no
+                // `explanation` or `payload` in their schema, so collecting for every type gives the same page.
+                explanations: DiagramLoader.CollectExplanations(type, root), payloads: DiagramLoader.CollectPayloads(type, root));
             return new RenderResult(html, svg, cardsHtml, ctx.Diagnostics.Recorded, layout, null, []);
         }, (error, diagnostics, thrown) => new RenderResult("", "", "", diagnostics, null, error, thrown));
 

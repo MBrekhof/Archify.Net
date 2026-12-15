@@ -56,7 +56,10 @@ public class ValidationTests
         var d = Example("web-app.architecture.json"); d["meta"]!["output"] = "x/" + new string('a', 256) + ".html";
         Assert.Contains("output/meta-path-syntax", Fails(DiagramType.Architecture, d).Diagnostics.Select(x => x.Code));
         d["meta"]!["output"] = "out/\ud800.html";                                   // lone surrogate: same gate, same code
+        d["meta"]!.AsObject().Remove("quality_profile");
         Assert.Contains("output/meta-path-syntax", Fails(DiagramType.Architecture, d).Diagnostics.Select(x => x.Code));
+        d["meta"]!["quality_profile"] = "showcase";   // v3.3.5 cli.mjs:83: Showcase checks the source text before the output path
+        Assert.Equal(["source/malformed-text"], Fails(DiagramType.Architecture, d).Diagnostics.Select(x => x.Code));
     }
     [Fact] public void Emoji_in_output_path_is_accepted()
     {   // common.schema.json:38 rejects LONE surrogates; a valid pair must pass. .NET's [\uD800-\uDFFF] would match each half — the evaluator must check code points.
@@ -248,8 +251,8 @@ public class ValidationTests
         var dup = Assert.Throws<ArchifyDiagnosticException>(() => DiagramLoader.ValidateCrossCollectionContracts(DiagramType.Architecture, wa, new DiagnosticSink()));
         Assert.Equal("Relationship identity validation failed:\n- /connections/1/id duplicates relationship id \"dup\"\n- /connections/2/id duplicates relationship id \"dup\"", dup.Message);
         Assert.Equal([
-            """{"code":"relationship/duplicate-id","severity":"error","message":"/connections/1/id duplicates relationship id \"dup\"","subject":{"diagramType":"architecture","collection":"connections"},"evidence":{},"supportedFixes":[]}""",
-            """{"code":"relationship/duplicate-id","severity":"error","message":"/connections/2/id duplicates relationship id \"dup\"","subject":{"diagramType":"architecture","collection":"connections"},"evidence":{},"supportedFixes":[]}""",
+            """{"code":"relationship/duplicate-id","severity":"error","message":"/connections/1/id duplicates relationship id \"dup\"","subject":{"diagramType":"architecture","collection":"connections","index":1,"path":"/connections/1/id"},"evidence":{"id":"dup","firstPath":"/connections/0/id","duplicatePath":"/connections/1/id"},"supportedFixes":["Set /connections/1/id to a unique relationship id."]}""",
+            """{"code":"relationship/duplicate-id","severity":"error","message":"/connections/2/id duplicates relationship id \"dup\"","subject":{"diagramType":"architecture","collection":"connections","index":2,"path":"/connections/2/id"},"evidence":{"id":"dup","firstPath":"/connections/0/id","duplicatePath":"/connections/2/id"},"supportedFixes":["Set /connections/2/id to a unique relationship id."]}""",
         ], dup.Diagnostics.Select(Json));
 
         var pd = Example("production-deployment.architecture.json");

@@ -1,0 +1,1314 @@
+{
+  "contracts": [
+    [
+      "architecture",
+      {
+        "connections": [
+          {
+            "id": "a"
+          },
+          {
+            "id": "b"
+          },
+          {
+            "id": "a"
+          }
+        ]
+      },
+      {
+        "message": "Relationship identity validation failed:\n- /connections/2/id duplicates relationship id \"a\"",
+        "diagnostics": [
+          {
+            "code": "relationship/duplicate-id",
+            "severity": "error",
+            "message": "/connections/2/id duplicates relationship id \"a\"",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 2,
+              "path": "/connections/2/id"
+            },
+            "evidence": {
+              "id": "a",
+              "firstPath": "/connections/0/id",
+              "duplicatePath": "/connections/2/id"
+            },
+            "supportedFixes": [
+              "Set /connections/2/id to a unique relationship id."
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "workflow",
+      {
+        "edges": [
+          {
+            "id": "x"
+          },
+          {
+            "id": "x"
+          },
+          {
+            "id": "x"
+          }
+        ]
+      },
+      {
+        "message": "Relationship identity validation failed:\n- /edges/1/id duplicates relationship id \"x\"\n- /edges/2/id duplicates relationship id \"x\"",
+        "diagnostics": [
+          {
+            "code": "relationship/duplicate-id",
+            "severity": "error",
+            "message": "/edges/1/id duplicates relationship id \"x\"",
+            "subject": {
+              "diagramType": "workflow",
+              "collection": "edges",
+              "index": 1,
+              "path": "/edges/1/id"
+            },
+            "evidence": {
+              "id": "x",
+              "firstPath": "/edges/0/id",
+              "duplicatePath": "/edges/1/id"
+            },
+            "supportedFixes": [
+              "Set /edges/1/id to a unique relationship id."
+            ]
+          },
+          {
+            "code": "relationship/duplicate-id",
+            "severity": "error",
+            "message": "/edges/2/id duplicates relationship id \"x\"",
+            "subject": {
+              "diagramType": "workflow",
+              "collection": "edges",
+              "index": 2,
+              "path": "/edges/2/id"
+            },
+            "evidence": {
+              "id": "x",
+              "firstPath": "/edges/0/id",
+              "duplicatePath": "/edges/2/id"
+            },
+            "supportedFixes": [
+              "Set /edges/2/id to a unique relationship id."
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "sequence",
+      {
+        "messages": [
+          {
+            "id": "m"
+          },
+          {
+            "id": "m",
+            "payload": {
+              "summary": "s"
+            }
+          }
+        ]
+      },
+      {
+        "message": "Relationship identity validation failed:\n- /messages/1/id duplicates relationship id \"m\"",
+        "diagnostics": [
+          {
+            "code": "relationship/duplicate-id",
+            "severity": "error",
+            "message": "/messages/1/id duplicates relationship id \"m\"",
+            "subject": {
+              "diagramType": "sequence",
+              "collection": "messages",
+              "index": 1,
+              "path": "/messages/1/id"
+            },
+            "evidence": {
+              "id": "m",
+              "firstPath": "/messages/0/id",
+              "duplicatePath": "/messages/1/id"
+            },
+            "supportedFixes": [
+              "Set /messages/1/id to a unique relationship id."
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "dataflow",
+      {
+        "flows": [
+          {
+            "id": "f"
+          },
+          {},
+          {
+            "id": ""
+          },
+          {
+            "id": null
+          },
+          {
+            "id": "f"
+          }
+        ]
+      },
+      {
+        "message": "Relationship identity validation failed:\n- /flows/4/id duplicates relationship id \"f\"",
+        "diagnostics": [
+          {
+            "code": "relationship/duplicate-id",
+            "severity": "error",
+            "message": "/flows/4/id duplicates relationship id \"f\"",
+            "subject": {
+              "diagramType": "dataflow",
+              "collection": "flows",
+              "index": 4,
+              "path": "/flows/4/id"
+            },
+            "evidence": {
+              "id": "f",
+              "firstPath": "/flows/0/id",
+              "duplicatePath": "/flows/4/id"
+            },
+            "supportedFixes": [
+              "Set /flows/4/id to a unique relationship id."
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "lifecycle",
+      {
+        "transitions": [
+          {
+            "id": "a"
+          },
+          {
+            "id": "b"
+          },
+          {
+            "id": "b"
+          },
+          {
+            "id": "a"
+          }
+        ]
+      },
+      {
+        "message": "Relationship identity validation failed:\n- /transitions/2/id duplicates relationship id \"b\"\n- /transitions/3/id duplicates relationship id \"a\"",
+        "diagnostics": [
+          {
+            "code": "relationship/duplicate-id",
+            "severity": "error",
+            "message": "/transitions/2/id duplicates relationship id \"b\"",
+            "subject": {
+              "diagramType": "lifecycle",
+              "collection": "transitions",
+              "index": 2,
+              "path": "/transitions/2/id"
+            },
+            "evidence": {
+              "id": "b",
+              "firstPath": "/transitions/1/id",
+              "duplicatePath": "/transitions/2/id"
+            },
+            "supportedFixes": [
+              "Set /transitions/2/id to a unique relationship id."
+            ]
+          },
+          {
+            "code": "relationship/duplicate-id",
+            "severity": "error",
+            "message": "/transitions/3/id duplicates relationship id \"a\"",
+            "subject": {
+              "diagramType": "lifecycle",
+              "collection": "transitions",
+              "index": 3,
+              "path": "/transitions/3/id"
+            },
+            "evidence": {
+              "id": "a",
+              "firstPath": "/transitions/0/id",
+              "duplicatePath": "/transitions/3/id"
+            },
+            "supportedFixes": [
+              "Set /transitions/3/id to a unique relationship id."
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "erd",
+      {
+        "relationships": [
+          {
+            "id": "r"
+          },
+          {
+            "id": "R"
+          },
+          {
+            "id": "r"
+          }
+        ]
+      },
+      {
+        "message": "Relationship identity validation failed:\n- /relationships/2/id duplicates relationship id \"r\"",
+        "diagnostics": [
+          {
+            "code": "relationship/duplicate-id",
+            "severity": "error",
+            "message": "/relationships/2/id duplicates relationship id \"r\"",
+            "subject": {
+              "diagramType": "erd",
+              "collection": "relationships",
+              "index": 2,
+              "path": "/relationships/2/id"
+            },
+            "evidence": {
+              "id": "r",
+              "firstPath": "/relationships/0/id",
+              "duplicatePath": "/relationships/2/id"
+            },
+            "supportedFixes": [
+              "Set /relationships/2/id to a unique relationship id."
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "class",
+      {
+        "relationships": [
+          {
+            "id": "a b"
+          },
+          {
+            "id": "a b"
+          }
+        ]
+      },
+      {
+        "message": "Relationship identity validation failed:\n- /relationships/1/id duplicates relationship id \"a b\"",
+        "diagnostics": [
+          {
+            "code": "relationship/duplicate-id",
+            "severity": "error",
+            "message": "/relationships/1/id duplicates relationship id \"a b\"",
+            "subject": {
+              "diagramType": "class",
+              "collection": "relationships",
+              "index": 1,
+              "path": "/relationships/1/id"
+            },
+            "evidence": {
+              "id": "a b",
+              "firstPath": "/relationships/0/id",
+              "duplicatePath": "/relationships/1/id"
+            },
+            "supportedFixes": [
+              "Set /relationships/1/id to a unique relationship id."
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "tree",
+      {
+        "nodes": [
+          {
+            "id": "a"
+          },
+          {
+            "id": "a"
+          }
+        ]
+      },
+      null
+    ],
+    [
+      "architecture",
+      {
+        "connections": []
+      },
+      null
+    ],
+    [
+      "sequence",
+      {
+        "messages": [
+          {
+            "from": "a",
+            "to": "b",
+            "payload": {
+              "summary": "s"
+            }
+          },
+          {
+            "id": " ",
+            "from": "a",
+            "payload": {}
+          },
+          {
+            "id": "ok",
+            "payload": {
+              "summary": "s"
+            }
+          },
+          {
+            "payload": null
+          }
+        ]
+      },
+      {
+        "message": "Payload identity validation failed:\n- /messages/0/payload requires /messages/0/id so the Viewer can resolve it\n- /messages/1/payload requires /messages/1/id so the Viewer can resolve it\n- /messages/3/payload requires /messages/3/id so the Viewer can resolve it",
+        "diagnostics": [
+          {
+            "code": "payload/missing-id",
+            "severity": "error",
+            "message": "/messages/0/payload requires /messages/0/id so the Viewer can resolve it",
+            "subject": {
+              "diagramType": "sequence",
+              "collection": "messages",
+              "index": 0,
+              "path": "/messages/0/payload"
+            },
+            "evidence": {
+              "from": "a",
+              "to": "b"
+            },
+            "supportedFixes": [
+              "set /messages/0/id to a stable, unique relationship id"
+            ]
+          },
+          {
+            "code": "payload/missing-id",
+            "severity": "error",
+            "message": "/messages/1/payload requires /messages/1/id so the Viewer can resolve it",
+            "subject": {
+              "diagramType": "sequence",
+              "collection": "messages",
+              "index": 1,
+              "path": "/messages/1/payload"
+            },
+            "evidence": {
+              "from": "a"
+            },
+            "supportedFixes": [
+              "set /messages/1/id to a stable, unique relationship id"
+            ]
+          },
+          {
+            "code": "payload/missing-id",
+            "severity": "error",
+            "message": "/messages/3/payload requires /messages/3/id so the Viewer can resolve it",
+            "subject": {
+              "diagramType": "sequence",
+              "collection": "messages",
+              "index": 3,
+              "path": "/messages/3/payload"
+            },
+            "evidence": {},
+            "supportedFixes": [
+              "set /messages/3/id to a stable, unique relationship id"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "dataflow",
+      {
+        "flows": [
+          {
+            "from": "x",
+            "to": "y",
+            "payload": {
+              "summary": "s"
+            }
+          }
+        ]
+      },
+      {
+        "message": "Payload identity validation failed:\n- /flows/0/payload requires /flows/0/id so the Viewer can resolve it",
+        "diagnostics": [
+          {
+            "code": "payload/missing-id",
+            "severity": "error",
+            "message": "/flows/0/payload requires /flows/0/id so the Viewer can resolve it",
+            "subject": {
+              "diagramType": "dataflow",
+              "collection": "flows",
+              "index": 0,
+              "path": "/flows/0/payload"
+            },
+            "evidence": {
+              "from": "x",
+              "to": "y"
+            },
+            "supportedFixes": [
+              "set /flows/0/id to a stable, unique relationship id"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "workflow",
+      {
+        "edges": [
+          {
+            "payload": {
+              "summary": "s"
+            }
+          }
+        ]
+      },
+      null
+    ]
+  ],
+  "collect": [
+    [
+      "architecture",
+      {
+        "components": [
+          {
+            "id": "a",
+            "explanation": " why "
+          },
+          {
+            "id": "b",
+            "explanation": "   "
+          },
+          {
+            "id": "c"
+          },
+          {
+            "id": "d",
+            "explanation": 7
+          },
+          {
+            "id": "a",
+            "explanation": "again"
+          }
+        ]
+      },
+      {
+        "a": "again"
+      },
+      null
+    ],
+    [
+      "workflow",
+      {
+        "nodes": [
+          {
+            "id": "n",
+            "explanation": "x"
+          }
+        ]
+      },
+      {
+        "n": "x"
+      },
+      null
+    ],
+    [
+      "tree",
+      {
+        "nodes": [
+          {
+            "id": "n",
+            "explanation": "x"
+          }
+        ]
+      },
+      {
+        "n": "x"
+      },
+      null
+    ],
+    [
+      "lifecycle",
+      {
+        "states": [
+          {
+            "id": "s"
+          }
+        ]
+      },
+      null,
+      null
+    ],
+    [
+      "erd",
+      {},
+      null,
+      null
+    ],
+    [
+      "sequence",
+      {
+        "messages": [
+          {
+            "id": "req",
+            "payload": {
+              "summary": "a",
+              "fields": [
+                {
+                  "name": "x"
+                }
+              ]
+            }
+          },
+          {
+            "id": "res",
+            "variant": "return",
+            "payload": {
+              "summary": "b",
+              "role": "own"
+            }
+          },
+          {
+            "id": "none"
+          },
+          {
+            "id": "falsy",
+            "payload": null
+          }
+        ]
+      },
+      null,
+      {
+        "req": {
+          "role": "request",
+          "summary": "a",
+          "fields": [
+            {
+              "name": "x"
+            }
+          ]
+        },
+        "res": {
+          "role": "own",
+          "summary": "b"
+        }
+      }
+    ],
+    [
+      "dataflow",
+      {
+        "flows": [
+          {
+            "id": "f1",
+            "variant": "return",
+            "payload": {
+              "summary": "s"
+            }
+          }
+        ]
+      },
+      null,
+      {
+        "f1": {
+          "role": "flow",
+          "summary": "s"
+        }
+      }
+    ],
+    [
+      "workflow",
+      {
+        "edges": [
+          {
+            "id": "e",
+            "payload": {
+              "summary": "s"
+            }
+          }
+        ]
+      },
+      null,
+      null
+    ],
+    [
+      "sequence",
+      {
+        "messages": []
+      },
+      null,
+      null
+    ]
+  ],
+  "malformedText": [
+    [
+      {
+        "meta": {
+          "title": "ok\u0000bad"
+        }
+      },
+      [
+        {
+          "code": "source/malformed-text",
+          "severity": "error",
+          "message": "Text contains a NUL character (U+0000).",
+          "subject": {
+            "diagramType": "workflow",
+            "path": "/meta/title"
+          },
+          "evidence": {
+            "kind": "nul",
+            "codeUnit": "U+0000",
+            "offset": 2
+          },
+          "supportedFixes": [
+            "Replace the malformed character at the reported path with the intended Unicode character or remove it, then rerun validation."
+          ]
+        }
+      ]
+    ],
+    [
+      {
+        "nodes": [
+          {
+            "label": "x\ud800"
+          },
+          {
+            "label": "\udc00y"
+          },
+          {
+            "label": "😀 fine"
+          },
+          {
+            "label": "\ud83d😀"
+          }
+        ]
+      },
+      [
+        {
+          "code": "source/malformed-text",
+          "severity": "error",
+          "message": "Text contains an unpaired UTF-16 surrogate (U+D800).",
+          "subject": {
+            "diagramType": "workflow",
+            "path": "/nodes/0/label"
+          },
+          "evidence": {
+            "kind": "unpaired-surrogate",
+            "codeUnit": "U+D800",
+            "offset": 1
+          },
+          "supportedFixes": [
+            "Replace the malformed character at the reported path with the intended Unicode character or remove it, then rerun validation."
+          ]
+        },
+        {
+          "code": "source/malformed-text",
+          "severity": "error",
+          "message": "Text contains an unpaired UTF-16 surrogate (U+DC00).",
+          "subject": {
+            "diagramType": "workflow",
+            "path": "/nodes/1/label"
+          },
+          "evidence": {
+            "kind": "unpaired-surrogate",
+            "codeUnit": "U+DC00",
+            "offset": 0
+          },
+          "supportedFixes": [
+            "Replace the malformed character at the reported path with the intended Unicode character or remove it, then rerun validation."
+          ]
+        },
+        {
+          "code": "source/malformed-text",
+          "severity": "error",
+          "message": "Text contains an unpaired UTF-16 surrogate (U+D83D).",
+          "subject": {
+            "diagramType": "workflow",
+            "path": "/nodes/3/label"
+          },
+          "evidence": {
+            "kind": "unpaired-surrogate",
+            "codeUnit": "U+D83D",
+            "offset": 0
+          },
+          "supportedFixes": [
+            "Replace the malformed character at the reported path with the intended Unicode character or remove it, then rerun validation."
+          ]
+        }
+      ]
+    ],
+    [
+      {
+        "a/b": {
+          "c~d": "\u0000"
+        },
+        "list": [
+          "fine",
+          [
+            "\udfff"
+          ]
+        ]
+      },
+      [
+        {
+          "code": "source/malformed-text",
+          "severity": "error",
+          "message": "Text contains a NUL character (U+0000).",
+          "subject": {
+            "diagramType": "workflow",
+            "path": "/a~1b/c~0d"
+          },
+          "evidence": {
+            "kind": "nul",
+            "codeUnit": "U+0000",
+            "offset": 0
+          },
+          "supportedFixes": [
+            "Replace the malformed character at the reported path with the intended Unicode character or remove it, then rerun validation."
+          ]
+        },
+        {
+          "code": "source/malformed-text",
+          "severity": "error",
+          "message": "Text contains an unpaired UTF-16 surrogate (U+DFFF).",
+          "subject": {
+            "diagramType": "workflow",
+            "path": "/list/1/0"
+          },
+          "evidence": {
+            "kind": "unpaired-surrogate",
+            "codeUnit": "U+DFFF",
+            "offset": 0
+          },
+          "supportedFixes": [
+            "Replace the malformed character at the reported path with the intended Unicode character or remove it, then rerun validation."
+          ]
+        }
+      ]
+    ],
+    [
+      {
+        "deep": {
+          "first": "\ud800",
+          "second": "\u0000"
+        },
+        "tail": "\u0000\ud800"
+      },
+      [
+        {
+          "code": "source/malformed-text",
+          "severity": "error",
+          "message": "Text contains an unpaired UTF-16 surrogate (U+D800).",
+          "subject": {
+            "diagramType": "workflow",
+            "path": "/deep/first"
+          },
+          "evidence": {
+            "kind": "unpaired-surrogate",
+            "codeUnit": "U+D800",
+            "offset": 0
+          },
+          "supportedFixes": [
+            "Replace the malformed character at the reported path with the intended Unicode character or remove it, then rerun validation."
+          ]
+        },
+        {
+          "code": "source/malformed-text",
+          "severity": "error",
+          "message": "Text contains a NUL character (U+0000).",
+          "subject": {
+            "diagramType": "workflow",
+            "path": "/deep/second"
+          },
+          "evidence": {
+            "kind": "nul",
+            "codeUnit": "U+0000",
+            "offset": 0
+          },
+          "supportedFixes": [
+            "Replace the malformed character at the reported path with the intended Unicode character or remove it, then rerun validation."
+          ]
+        },
+        {
+          "code": "source/malformed-text",
+          "severity": "error",
+          "message": "Text contains a NUL character (U+0000).",
+          "subject": {
+            "diagramType": "workflow",
+            "path": "/tail"
+          },
+          "evidence": {
+            "kind": "nul",
+            "codeUnit": "U+0000",
+            "offset": 0
+          },
+          "supportedFixes": [
+            "Replace the malformed character at the reported path with the intended Unicode character or remove it, then rerun validation."
+          ]
+        }
+      ]
+    ],
+    [
+      {
+        "clean": "text",
+        "n": 1,
+        "t": true,
+        "z": null
+      },
+      []
+    ]
+  ],
+  "showcase": [
+    [
+      {
+        "meta": {
+          "quality_profile": "showcase"
+        },
+        "nodes": [
+          {
+            "id": "a",
+            "label": "bad\u0000"
+          }
+        ]
+      },
+      null,
+      {
+        "message": "Showcase source contains malformed text.",
+        "diagnostics": [
+          {
+            "code": "source/malformed-text",
+            "severity": "error",
+            "message": "Text contains a NUL character (U+0000).",
+            "subject": {
+              "diagramType": "workflow",
+              "path": "/nodes/0/label"
+            },
+            "evidence": {
+              "kind": "nul",
+              "codeUnit": "U+0000",
+              "offset": 3
+            },
+            "supportedFixes": [
+              "Replace the malformed character at the reported path with the intended Unicode character or remove it, then rerun validation."
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "meta": {
+          "quality_profile": "standard"
+        },
+        "nodes": [
+          {
+            "id": "a",
+            "label": "bad\u0000"
+          }
+        ]
+      },
+      null,
+      null
+    ],
+    [
+      {
+        "meta": {},
+        "nodes": [
+          {
+            "id": "a",
+            "label": "bad\u0000"
+          }
+        ]
+      },
+      "showcase",
+      {
+        "message": "Showcase source contains malformed text.",
+        "diagnostics": [
+          {
+            "code": "source/malformed-text",
+            "severity": "error",
+            "message": "Text contains a NUL character (U+0000).",
+            "subject": {
+              "diagramType": "workflow",
+              "path": "/nodes/0/label"
+            },
+            "evidence": {
+              "kind": "nul",
+              "codeUnit": "U+0000",
+              "offset": 3
+            },
+            "supportedFixes": [
+              "Replace the malformed character at the reported path with the intended Unicode character or remove it, then rerun validation."
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "meta": {},
+        "nodes": [
+          {
+            "id": "a",
+            "label": "bad\u0000"
+          }
+        ]
+      },
+      null,
+      null
+    ],
+    [
+      {
+        "meta": {
+          "quality_profile": "showcase"
+        },
+        "nodes": [
+          {
+            "id": "a",
+            "label": "bad\u0000"
+          }
+        ]
+      },
+      "standard",
+      null
+    ],
+    [
+      {
+        "meta": {
+          "quality_profile": "showcase"
+        },
+        "nodes": [
+          {
+            "id": "a",
+            "label": "fine"
+          }
+        ]
+      },
+      null,
+      null
+    ]
+  ],
+  "falseSchema": [
+    {
+      "schema_version": 1,
+      "diagram_type": "architecture",
+      "meta": {
+        "title": "Sample Web App",
+        "output": "web-app-rendered.html",
+        "quality_profile": "showcase"
+      },
+      "components": [
+        {
+          "id": "users",
+          "type": "external",
+          "label": "Users",
+          "sublabel": "Browser / Mobile",
+          "pos": [
+            40,
+            300
+          ],
+          "size": [
+            120,
+            60
+          ],
+          "row": 1
+        },
+        {
+          "id": "auth",
+          "type": "security",
+          "label": "Auth Provider",
+          "sublabel": "OAuth 2.0",
+          "pos": [
+            40,
+            110
+          ],
+          "size": [
+            120,
+            64
+          ],
+          "tag": "JWT + PKCE"
+        },
+        {
+          "id": "cdn",
+          "type": "cloud",
+          "label": "CloudFront",
+          "sublabel": "CDN",
+          "pos": [
+            250,
+            300
+          ],
+          "size": [
+            130,
+            60
+          ]
+        },
+        {
+          "id": "lb",
+          "type": "cloud",
+          "label": "Load Balancer",
+          "sublabel": "HTTPS :443",
+          "pos": [
+            460,
+            300
+          ],
+          "size": [
+            130,
+            60
+          ]
+        },
+        {
+          "id": "api",
+          "type": "backend",
+          "label": "API Server",
+          "sublabel": "FastAPI :8000",
+          "pos": [
+            670,
+            300
+          ],
+          "size": [
+            130,
+            60
+          ]
+        },
+        {
+          "id": "cache",
+          "type": "database",
+          "label": "Redis",
+          "sublabel": "cache :6379",
+          "pos": [
+            670,
+            150
+          ],
+          "size": [
+            130,
+            60
+          ]
+        },
+        {
+          "id": "db",
+          "type": "database",
+          "label": "PostgreSQL",
+          "sublabel": "primary :5432",
+          "pos": [
+            880,
+            300
+          ],
+          "size": [
+            130,
+            60
+          ]
+        },
+        {
+          "id": "s3",
+          "type": "cloud",
+          "label": "S3",
+          "sublabel": "static assets",
+          "pos": [
+            250,
+            440
+          ],
+          "size": [
+            130,
+            60
+          ],
+          "tag": "OAI protected"
+        },
+        {
+          "id": "queue",
+          "type": "messagebus",
+          "label": "SQS",
+          "sublabel": "job queue",
+          "pos": [
+            670,
+            440
+          ],
+          "size": [
+            130,
+            60
+          ]
+        },
+        {
+          "id": "worker",
+          "type": "backend",
+          "label": "Worker",
+          "sublabel": "async jobs",
+          "pos": [
+            880,
+            440
+          ],
+          "size": [
+            130,
+            60
+          ]
+        }
+      ],
+      "boundaries": [
+        {
+          "kind": "region",
+          "label": "AWS Region: us-west-2",
+          "wraps": [
+            "cdn",
+            "lb",
+            "api",
+            "cache",
+            "db",
+            "s3",
+            "queue",
+            "worker"
+          ]
+        },
+        {
+          "kind": "security-group",
+          "label": "sg-api :443/:8000",
+          "wraps": [
+            "lb",
+            "api"
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "id": "users-to-cdn",
+          "from": "users",
+          "to": "cdn",
+          "label": "HTTPS",
+          "variant": "emphasis"
+        },
+        {
+          "id": "jwt-verification",
+          "from": "auth",
+          "to": "api",
+          "label": "verify JWT",
+          "variant": "security",
+          "fromSide": "right"
+        },
+        {
+          "id": "cdn-to-lb",
+          "from": "cdn",
+          "to": "lb"
+        },
+        {
+          "id": "static-assets",
+          "from": "cdn",
+          "to": "s3",
+          "label": "static",
+          "variant": "dashed",
+          "fromSide": "bottom",
+          "toSide": "top",
+          "labelDy": 58
+        },
+        {
+          "id": "lb-to-api",
+          "from": "lb",
+          "to": "api"
+        },
+        {
+          "id": "cache-read-through",
+          "from": "api",
+          "to": "cache",
+          "label": "read-through",
+          "fromSide": "top",
+          "toSide": "bottom",
+          "labelDy": -32
+        },
+        {
+          "id": "api-sql",
+          "from": "api",
+          "to": "db",
+          "label": "SQL"
+        },
+        {
+          "id": "enqueue-job",
+          "from": "api",
+          "to": "queue",
+          "label": "enqueue",
+          "variant": "dashed",
+          "fromSide": "bottom",
+          "toSide": "top",
+          "labelDy": 58
+        },
+        {
+          "id": "queue-to-worker",
+          "from": "queue",
+          "to": "worker"
+        }
+      ],
+      "cards": [
+        {
+          "dot": "cyan",
+          "title": "Edge",
+          "items": [
+            "CloudFront CDN fronts all traffic",
+            "S3 serves static assets via OAI"
+          ]
+        },
+        {
+          "dot": "emerald",
+          "title": "Application",
+          "items": [
+            "FastAPI behind an HTTPS load balancer",
+            "Redis read-through cache",
+            "Async work drained from SQS by a worker"
+          ]
+        },
+        {
+          "dot": "rose",
+          "title": "Security",
+          "items": [
+            "OAuth 2.0 with JWT + PKCE",
+            "API + LB isolated in a security group"
+          ]
+        }
+      ],
+      "layout": {
+        "mode": "auto"
+      }
+    },
+    {
+      "message": "architecture schema validation failed:\n  /components/0/row (id/label: \"users\") boolean schema is false\n  / must match \"then\" schema {\"failingKeyword\":\"then\"}",
+      "diagnostics": [
+        {
+          "code": "schema/false schema",
+          "severity": "error",
+          "message": "/components/0/row (id/label: \"users\") boolean schema is false",
+          "subject": {
+            "diagramType": "architecture",
+            "path": "/components/0/row",
+            "identity": "users"
+          },
+          "evidence": {
+            "keyword": "false schema"
+          },
+          "supportedFixes": [
+            "remove unsupported value at /components/0/row"
+          ]
+        },
+        {
+          "code": "schema/if",
+          "severity": "error",
+          "message": "/ must match \"then\" schema",
+          "subject": {
+            "diagramType": "architecture",
+            "path": "/"
+          },
+          "evidence": {
+            "keyword": "if",
+            "failingKeyword": "then"
+          },
+          "supportedFixes": []
+        }
+      ]
+    }
+  ]
+}

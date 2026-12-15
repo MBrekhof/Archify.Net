@@ -119,6 +119,7 @@ public static class DiagramLoader
     public static void Load(DiagramType type, JsonObject diagram, RenderContext ctx)
     {
         var sink = ctx.Diagnostics;
+        EngineeringProfiles.ValidateShowcaseSourceText(type, diagram, ctx.Options.Quality, sink);   // cli.mjs:83
         if (diagram["meta"] is JsonObject meta && meta.TryGetPropertyValue("output", out var authoredOutput))
             OutputPath.ValidateAuthoredOutputPath(authoredOutput, sink);
         SchemaValidator.Validate(type, diagram, sink);
@@ -136,14 +137,21 @@ public static class DiagramLoader
         foreach (var diagnostic in ctx.Locale.LocaleDiagnostics(type, meta)) ctx.Diagnostics.Record(diagnostic);
     }
 
-    // cli.mjs:331-357 validateRelationshipIds via validateCrossCollectionContracts. Relationship ids are optional, but once
-    // supplied they are the durable identity viewer links use, so duplicates fail.
+    // diagram-semantics.mjs:64-67. Shared by the loader and the workflow compiler.
     public static void ValidateCrossCollectionContracts(DiagramType type, JsonObject diagram, DiagnosticSink sink)
+    {
+        ValidateRelationshipIds(type, diagram, sink);
+        ValidatePayloadIdentity(type, diagram, sink);
+    }
+
+    // diagram-semantics.mjs:32-60. Relationship ids are optional, but once supplied they are the durable identity viewer
+    // links use, so each duplicate fails with its own diagnostic.
+    static void ValidateRelationshipIds(DiagramType type, JsonObject diagram, DiagnosticSink sink)
     {
         var collection = type.RelationshipCollection();
         var relationships = collection is null ? [] : diagram[collection].AsArrayOrEmpty();
-        var seen = new HashSet<string>(StringComparer.Ordinal);   // keyed by JSON text: ids are schema-validated strings
-        var problems = new List<string>();
+        var firstIndexById = new Dictionary<string, int>(StringComparer.Ordinal);   // keyed by JSON text: ids are schema-validated strings
+        var details = new List<Diagnostic>();
         var index = 0;
         foreach (var relationship in relationships)
         {
@@ -151,12 +159,75 @@ public static class DiagramLoader
             if (id is not null && !(id is JsonValue v && v.TryGetValue<string>(out var s) && s.Length == 0))
             {
                 var key = Js.Stringify(id);
-                if (!seen.Add(key)) problems.Add($"/{collection}/{Js.Num(index)}/id duplicates relationship id {key}");
+                if (firstIndexById.TryGetValue(key, out var first))
+                {
+                    var path = $"/{collection}/{Js.Num(index)}/id";
+                    details.Add(new("relationship/duplicate-id", Severity.Error, $"{path} duplicates relationship id {key}",
+                        new JsonObject { ["diagramType"] = type.Name(), ["collection"] = collection, ["index"] = index, ["path"] = path },
+                        new JsonObject { ["id"] = id.DeepClone(), ["firstPath"] = $"/{collection}/{Js.Num(first)}/id", ["duplicatePath"] = path },
+                        [$"Set {path} to a unique relationship id."], null));
+                }
+                else firstIndexById[key] = index;
             }
             index++;
         }
-        if (problems.Count > 0)
-            throw sink.ThrowDiagnosticProblems("Relationship identity validation failed", problems, "relationship/duplicate-id",
-                new JsonObject { ["diagramType"] = type.Name(), ["collection"] = collection });
+        if (details.Count > 0)
+            throw sink.ThrowDiagnosticProblems("Relationship identity validation failed", details.Select(d => d.Message), details: details);
+    }
+
+    static string? PayloadCollection(DiagramType type) => type switch { DiagramType.Sequence => "messages", DiagramType.Dataflow => "flows", _ => null };
+
+    // diagram-semantics.mjs:74-101. The Viewer resolves a payload through the relationship's `data-edge-id`, so a
+    // payload-bearing message or flow must carry an authored id.
+    static void ValidatePayloadIdentity(DiagramType type, JsonObject diagram, DiagnosticSink sink)
+    {
+        var collection = PayloadCollection(type);
+        var relationships = collection is null ? [] : diagram[collection].AsArrayOrEmpty();
+        var details = new List<Diagnostic>();
+        var index = 0;
+        foreach (var relationship in relationships)
+        {
+            if (relationship is JsonObject r && r.ContainsKey("payload")   // `payload === undefined` skips; an authored null does not
+                && (r["id"] is not { } id || Js.Trim(Js.PrimitiveString(id)).Length == 0))
+            {
+                var at = $"/{collection}/{Js.Num(index)}";
+                var evidence = new JsonObject();
+                if (r.ContainsKey("from")) evidence["from"] = r["from"]?.DeepClone();
+                if (r.ContainsKey("to")) evidence["to"] = r["to"]?.DeepClone();
+                details.Add(new("payload/missing-id", Severity.Error, $"{at}/payload requires {at}/id so the Viewer can resolve it",
+                    new JsonObject { ["diagramType"] = type.Name(), ["collection"] = collection, ["index"] = index, ["path"] = $"{at}/payload" },
+                    evidence, [$"set {at}/id to a stable, unique relationship id"], null));
+            }
+            index++;
+        }
+        if (details.Count > 0)
+            throw sink.ThrowDiagnosticProblems("Payload identity validation failed", details.Select(d => d.Message), "payload/missing-id",
+                new JsonObject { ["diagramType"] = type.Name(), ["collection"] = collection }, details);
+    }
+
+    // diagram-semantics.mjs:7-16. Authored `explanation` prose is passport-only reader context: it never enters the SVG and
+    // rides in one JSON block keyed by node id.
+    public static JsonObject? CollectExplanations(DiagramType type, JsonObject diagram)
+    {
+        var explanations = new JsonObject();
+        foreach (var node in diagram[type.SemanticCollection()].AsArrayOrEmpty())
+            if (node is JsonObject n && n["explanation"] is JsonValue value && value.TryGetValue<string>(out var text) && Js.Trim(text).Length > 0)
+                explanations[n["id"] is { } id ? Js.PrimitiveString(id) : "undefined"] = Js.Trim(text);
+        return explanations.Count > 0 ? explanations : null;
+    }
+
+    // diagram-semantics.mjs:106-116. Reader-only review context keyed by relationship id.
+    public static JsonObject? CollectPayloads(DiagramType type, JsonObject diagram)
+    {
+        var collection = PayloadCollection(type);
+        var payloads = new JsonObject();
+        foreach (var relationship in collection is null ? [] : diagram[collection].AsArrayOrEmpty())
+        {
+            if (relationship is not JsonObject r || r["payload"] is not JsonObject payload) continue;
+            var entry = new JsonObject { ["role"] = type == DiagramType.Dataflow ? "flow" : r.Str("variant") == "return" ? "response" : "request" };
+            foreach (var (key, value) in payload) entry[key] = value?.DeepClone();   // { role, ...payload }
+            payloads[r["id"] is { } id ? Js.PrimitiveString(id) : "undefined"] = entry;
+        }
+        return payloads.Count > 0 ? payloads : null;
     }
 }

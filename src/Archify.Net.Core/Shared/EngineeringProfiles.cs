@@ -5,6 +5,61 @@ namespace Archify.Net;
 // engineering-profiles.mjs. Runs after schema validation, so ids, wraps entries, from/to are strings where present.
 public static class EngineeringProfiles
 {
+    // engineering-profiles.mjs:7-20: the first NUL or unpaired UTF-16 surrogate of a string.
+    public static JsonObject? FindMalformedScalar(string text)
+    {
+        for (var index = 0; index < text.Length; index += 1)
+        {
+            var code = text[index];
+            if (code == 0) return new JsonObject { ["kind"] = "nul", ["codeUnit"] = "U+0000", ["offset"] = index };
+            if (code < 0xD800 || code > 0xDFFF) continue;
+            if (code <= 0xDBFF && index + 1 < text.Length && text[index + 1] is >= (char)0xDC00 and <= (char)0xDFFF)
+            {
+                index += 1;
+                continue;
+            }
+            return new JsonObject { ["kind"] = "unpaired-surrogate", ["codeUnit"] = $"U+{(int)code:X4}", ["offset"] = index };
+        }
+        return null;
+    }
+
+    // engineering-profiles.mjs:22-47: every string of a value in document order, with its JSON pointer. Upstream walks an
+    // explicit stack in the same preorder.
+    public static List<Diagnostic> MalformedTextDiagnostics(JsonNode? root, string code, Func<string, JsonObject> locate)
+    {
+        var diagnostics = new List<Diagnostic>();
+        void Visit(JsonNode? value, string path)
+        {
+            switch (value)
+            {
+                case JsonValue scalar when scalar.TryGetValue<string>(out var text):
+                    if (FindMalformedScalar(text) is not { } evidence) return;
+                    diagnostics.Add(new(code, Severity.Error,
+                        $"Text contains {(evidence.Str("kind") == "nul" ? "a NUL character" : "an unpaired UTF-16 surrogate")} ({evidence.Str("codeUnit")}).",
+                        locate(path), evidence,
+                        ["Replace the malformed character at the reported path with the intended Unicode character or remove it, then rerun validation."], null));
+                    break;
+                case JsonObject obj:
+                    foreach (var (key, child) in obj) Visit(child, $"{path}/{key.Replace("~", "~0").Replace("/", "~1")}");
+                    break;
+                case JsonArray array:
+                    for (var index = 0; index < array.Count; index++) Visit(array[index], $"{path}/{Js.Num(index)}");
+                    break;
+            }
+        }
+        Visit(root, "");
+        return diagnostics;
+    }
+
+    // engineering-profiles.mjs:49-54. `quality` stands for the CLI override and ARCHIFY_QUALITY_PROFILE.
+    public static void ValidateShowcaseSourceText(DiagramType type, JsonObject diagram, QualityProfile? quality, DiagnosticSink sink)
+    {
+        var effective = quality?.Name() ?? (diagram["meta"] as JsonObject)?.Str("quality_profile");
+        if (effective != "showcase") return;
+        var diagnostics = MalformedTextDiagnostics(diagram, "source/malformed-text", path => new JsonObject { ["diagramType"] = type.Name(), ["path"] = path });
+        if (diagnostics.Count > 0) throw sink.ThrowDiagnosticError("Showcase source contains malformed text.", diagnostics);
+    }
+
     const string DeploymentProfile = "deployment-ownership";
     static readonly string[] DeploymentBoundaryKinds = ["region", "security-group"];
     static readonly string[] PrivateStateTypes = ["database"];
