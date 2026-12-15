@@ -7,10 +7,11 @@ Updated 2026-12-02: PORT-013 (`39b13e6`) is done and on `master`; see its sectio
 Updated 2026-11-26: PERF-003 (`7fd83fe`, `d603770`) and UPSTREAM-002 (`349c5a7`) are done and on `master`; see their sections below.
 
 Updated 2026-12-15: **PORT-014 (C1 of the re-pin to upstream v3.3.5) is done on the integration branch `repin-335`**, and
-PORT-020 (C2, the shared layer) and PORT-021 (C3, six renderers) followed the same day; the chain continues with PORT-021 to PORT-033. See "State: the
-re-pin to v3.3.5" directly below. `master` stays on v3.2.0 parity until that branch is green.
+PORT-020 (C2, the shared layer), PORT-021 (C3, six renderers) and PORT-022 (C4, architecture without auto) followed the
+same day; the chain continues with PORT-023 to PORT-033. See "State: the re-pin to v3.3.5" directly below. `master`
+stays on v3.2.0 parity until that branch is green.
 
-## State: the re-pin to v3.3.5 (PORT-014, PORT-020 and PORT-021 done 2026-12-15; chain PORT-022 to PORT-033 open)
+## State: the re-pin to v3.3.5 (PORT-014, PORT-020, PORT-021 and PORT-022 done 2026-12-15; chain PORT-023 to PORT-033 open)
 
 - The re-pin to archify v3.3.5 (commit `9045d283`) is a chain of fifteen cards, C1 to C15, on the integration branch
   `repin-335`. Plan with the chain: `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`; its last section maps
@@ -58,8 +59,21 @@ re-pin to v3.3.5" directly below. `master` stays on v3.2.0 parity until that bra
   (WB-001, CARD-3587: Martin chose (a) 2026-12-15, ICU `ubrk` on Windows, today's tokenizer elsewhere; not built yet). What C3 left for C5, C11 and C14 is written on PORT-023, PORT-029, PORT-032.
 - **Comparing failure lists:** theory names carry truncated path arguments, so compare per (method, first argument)
   with counts, never as sets of names; and a list from another worktree differs in its paths.
-- **Next card:** C4 (PORT-022), C6 (PORT-024) and C7 (PORT-025) are independent now; C10 = PORT-028 (the HTML5 parser
-  spike, which ends in decision D4 for Martin) can run beside them.
+- **C4 (PORT-022, architecture without `layout.mode: "auto"`) is done on `repin-335`** (2026-12-15): `6f73e96` (plan and
+  plan review), `d97293f` (fixtures: 38 seeds in `tools/v335-seeds/C4.json`, `architecture-router.json`, the
+  `v335-diagnostics` manifest and goldens), `95901f0` (`AutomaticLabels` architecture options), `00529b0` (v3.2.0 router
+  renamed `Routing320`, kept for class and ERD until C5), `8eafe99` (v3.3.5 router), `7a2b480` (compiler, boundaries,
+  composition, placement subset, output; `ArchitectureRenderer.cs` is now only the entry), `ef6db0e` (validation),
+  `fc5018b` (diagnostic goldens captured inside a recording), `ebb4e18` (review coverage seeds, 47 seeds now). Plan with
+  its outcome: `docs/superpowers/plans/2026-12-15-port022-architecture-non-auto-335.md`. Reviews
+  `docs/reviews/2026-12-15-PORT-022/` (plan Vibe 0/2/1; implementation Vibe 0/0/0, Fable 0/2/2). `layout.mode: "auto"`
+  throws `NotSupportedException` naming PORT-031 until C13. Tasks 2 and 3 ran in worktrees under `.claude/worktrees/`
+  (removed with their branches; fast-forwarded). The Agent tool's `isolation: "worktree"` cut its worktrees from `master`,
+  not from the current branch: make worktrees by hand (`git worktree add -b <b> .claude/worktrees/<b> repin-335`).
+- **Red after C4: Core 508 of 6,800, Cli 150 (all categories), Mcp 2.** No test turned red. Every C4 row is green.
+- **Next card:** C5 (PORT-023, ERD and class onto the new router, then delete `Routing320.cs`), C6 (PORT-024) and C7
+  (PORT-025) are independent now; C10 = PORT-028 (the HTML5 parser spike, which ends in decision D4 for Martin) can run
+  beside them.
 - **Open with Martin:** (1) settled 2026-12-15: follow decision 3, the port emits its own notices
   block (PORT-034, CARD-3588, Todo; today it still embeds Archify's four files). (2) D4 after the C10 spike. (3) TZ-001 (decides the Monrovia
   C3 row too).

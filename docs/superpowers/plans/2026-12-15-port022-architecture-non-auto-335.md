@@ -197,3 +197,25 @@ Mcp 3): expected 15 Core, 48 Cli, 1 Mcp fewer, plus the new C4 rows green, none 
   `routingOptions` is `{}`, compiler:143-158).
 - A5. Recording the accept callbacks' answers and replaying them makes the router fixture independent of composition
   (decision 5); a router that calls the callback in a different order or count fails the row, which is the intended check.
+
+## Outcome (2026-12-15)
+
+- Commits on `repin-335`: `d97293f` (Task 1 fixtures), `95901f0` (Task 2), `00529b0` and `8eafe99` (Task 3), `7a2b480`
+  (Task 4), `ef6db0e` (Task 5), `fc5018b` (diagnostics captured inside a recording), `ebb4e18` (review coverage seeds).
+- Red after C4: Core 508 of 6,800 (527 at the start of the card; Task 1 added 32 red rows, all now green), Cli 150
+  (215 at the start, all categories), Mcp 2 (3). No test turned red. Every C4 row is green: router 62/62, automatic labels,
+  16 SVG seeds, 31 diagnostic seeds. The three `v335-auto*` rows throw the PORT-031 `NotSupportedException` (C13).
+- Task 1: seed `repair-evidence-cb2931` keeps its reach `composition/label-route-clearance`. The first capture validated
+  outside a diagnostic recording, which drops the shared gates' codes (`layout/constraint` fallback); `fc5018b` runs it
+  inside a capturing recording as upstream's `validateWithRepairs` does.
+- Codes without a row: `architecture/invalid-component-size` (the schema rejects the input first);
+  `composition/label-arrowhead-mask`, `composition/label-route-ownership` and `composition/desktop-readability` as a
+  structured diagnostic are `check-render-output`'s (C11). Router span `routing.mjs:1330` (`pathFor` of an uncached
+  relation) was reached by no input (about 12,000 generated); it looks router-API-only.
+- Beyond the plan: drilldowns are ported (their count changes component text rows); `ChangeEdgeLabelExtraWidth` lives in
+  `Shared/ChangeMarks.cs`; the router and composition leave out further auto-only helpers, listed in their file headers
+  and in the round-2/3 prompts. A3 holds (every probe sits in a failing branch).
+- Still red with an architecture child, owned elsewhere: explainer `dia-check-error-showcase` (`subject.path` `/spec`,
+  C12) and `pages/diagram-wide` (notices block, C12); checkout-ledger rows (C8), `validate --json` `issues` (C11),
+  `--layout-json` (C9), repair evidence in `Invalid_diagram_diagnostics_match_upstream_receipt` and the CLI failure rows (C14).
+- Reviews: `docs/reviews/2026-12-15-PORT-022/` (plan Vibe 0/2/1; implementation Vibe 0/0/0, Fable 0/2/2, all settled).
