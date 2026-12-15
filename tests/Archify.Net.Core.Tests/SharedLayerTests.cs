@@ -297,6 +297,87 @@ public class SharedLayerTests
         }
     }
 
+    static Pt P(JsonNode? point) => new((double)point![0]!, (double)point[1]!);
+    static JsonNode Fin(double value) => double.IsFinite(value) ? value : double.IsNaN(value) ? "NaN" : value > 0 ? "Infinity" : "-Infinity";
+    static Dictionary<string, CrossingPath> CrossingPaths(JsonNode fx) => fx["paths"]!.AsObject().ToDictionary(p => p.Key, p =>
+        RouteCrossings.PrepareCrossingPath(p.Value!["commands"]!.AsArray().Select(c => new PathCommand(P(c!["start"]), P(c["end"]),
+            c["control"] is { } control ? P(control) : null, (int?)c["sourceSegment"], (int?)c["nextSourceSegment"]))));
+    static JsonArray Hits(IEnumerable<CrossingHit> hits) => [.. hits.Select(hit => (JsonNode)new JsonObject
+        { ["point"] = new JsonArray(hit.Point.X, hit.Point.Y), ["leftSegment"] = hit.LeftSegment, ["rightSegment"] = hit.RightSegment })];
+
+    [Fact] public void PrepareCrossingPath_matches_node()
+    {
+        var fx = Fx("route-crossings");
+        foreach (var (name, path) in CrossingPaths(fx))
+        {
+            var got = new JsonArray([.. path.Segments.Select(s =>
+            {   // key order of `{ ...command, [end|start], control: undefined, box }`; JSON.stringify drops the undefined control
+                var json = new JsonObject { ["start"] = new JsonArray(s.Start.X, s.Start.Y) };
+                if (s.Control is { } control) json["control"] = new JsonArray(control.X, control.Y);
+                json["end"] = new JsonArray(s.End.X, s.End.Y);
+                if (s.SourceSegment is { } source) json["sourceSegment"] = source;
+                if (s.NextSourceSegment is { } next) json["nextSourceSegment"] = next;
+                json["box"] = new JsonArray([.. s.Box.Select(v => (JsonNode)v)]);
+                return (JsonNode)json;
+            })]);
+            static string Sorted(JsonNode? node) => Js.Stringify(new JsonArray([.. node!.AsArray().Select(s =>
+                (JsonNode)new JsonObject(s!.AsObject().OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))))]));
+            Assert.True(Sorted(fx["paths"]![name]!["segments"]) == Sorted(got), name);
+            Assert.True(Js.Stringify(fx["paths"]![name]!["bounds"]) == Js.Stringify(new JsonArray([.. path.Bounds.Select(Fin)])), name);
+        }
+    }
+
+    [Fact] public void VisibleCrossings_match_node()
+    {
+        var fx = Fx("route-crossings");
+        var paths = CrossingPaths(fx);
+        var withHits = 0;
+        foreach (var row in fx["crossings"]!.AsArray())
+        {
+            var (left, right) = (paths[(string)row![0]!], paths[(string)row[1]!]);
+            var name = $"{row[0]} x {row[1]}";
+            var all = Hits(RouteCrossings.VisibleCrossings(left, right));
+            Assert.True(Js.Stringify(row[2]) == Js.Stringify(all), $"{name}\n{Js.Stringify(row[2])}\n{Js.Stringify(all)}");
+            Assert.True(Js.Stringify(row[3]) == Js.Stringify(Hits(RouteCrossings.VisibleCrossings(left, right, 1))), name);
+            if (all.Count > 0) withHits++;
+        }
+        Assert.True(withHits >= 40, $"only {withHits} pairs cross");
+        foreach (var row in fx["budgets"]!.AsArray())
+        {
+            var (calls, budget) = (0, (int)row![2]!);
+            var hits = RouteCrossings.VisibleCrossings(paths[(string)row[0]!], paths[(string)row[1]!], double.PositiveInfinity, () => ++calls <= budget);
+            Assert.True((int)row[3]! == calls && Js.Stringify(row[4]) == Js.Stringify(Hits(hits)), $"{row[0]} x {row[1]} budget {budget}: {calls} calls, expected {row[3]}");
+        }
+    }
+
+    [Fact] public void Drawn_path_clearance_matches_node()
+    {
+        var fx = Fx("route-crossings");
+        var paths = CrossingPaths(fx);
+        Rect RectOf(JsonNode? r) => new((double)r!["x"]!, (double)r["y"]!, (double)r["width"]!, (double)r["height"]!);
+        var rects = fx["rects"]!.AsArray().Select(RectOf).ToList();
+        foreach (var row in fx["clearance"]!.AsArray())
+        {
+            var (path, rect, limit) = (paths[(string)row![0]!], rects[(int)row[1]!], (double?)row[2]);
+            var name = $"{row[0]} rect {row[1]} limit {row[2]}";
+            Assert.True(Js.Stringify(row[3]) == Js.Stringify(Fin(RouteCrossings.DrawnPathRectClearance(path, rect, limit ?? double.PositiveInfinity))), name);
+            Assert.True((bool)row[4]! == RouteCrossings.DrawnPathViolatesClearance(path, rect, limit ?? 6), name);
+        }
+        foreach (var row in fx["pinned"]!.AsArray())
+        {
+            PinnedLabelScene<string> Scene(JsonNode? scene)
+            {
+                var map = new JsMap<string, CrossingPath>();
+                foreach (var pathName in scene!["names"]!.AsArray()) map.Set((string)pathName!, paths[(string)pathName!]);
+                return new(RectOf(scene["rect"]), (double)scene["distance"]!, map);
+            }
+            var owner = (string)row!["owner"]!;
+            Assert.True((bool)row["competitor"]! == RouteCrossings.HasNewPinnedLabelCompetitor(owner, Scene(row["before"]), Scene(row["after"])), row.ToJsonString());
+            double[][] strokes = [[0.5, 20], [12, 40], [0.5, 3]];
+            Assert.Equal(row["fits"]!.AsArray().Select(f => (bool)f!), strokes.Select(s => RouteCrossings.PinnedLabelFitsNewRoute(owner, Scene(row["after"]), s[0], s[1])));
+        }
+    }
+
     [Fact] public void ThrowDiagnosticProblems_lets_the_caller_enrich_before_the_throw()
     {   // diagnostics.mjs:126: enrichDiagnostics?.(diagnostics) sees the built list; what it leaves is thrown and recorded.
         var sink = new DiagnosticSink();

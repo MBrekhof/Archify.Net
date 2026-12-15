@@ -308,6 +308,59 @@ write('fixtures/js/legend.json', {
     return { canvas, axisWidth, canvasOverhead, sourceTextPx, readerMinimumTextPx, minimumCanvasHeight, probed, out };
   }),
 });
+// route-crossings.mjs: drawn paths (rounded polylines and hand-written commands), every ordered pair's visible crossings,
+// curve-to-rect clearance and the pinned-label predicates. Non-finite numbers are written as strings.
+const rc = await imp('renderers/shared/route-crossings.mjs');
+const fin = (value) => (typeof value === 'number' && !Number.isFinite(value) ? String(value) : value);
+const crossingPolylines = {
+  elbow: [[0, 0], [100, 0], [100, 100]], crossBoth: [[50, -50], [50, 50], [150, 50]], diagonal: [[0, 100], [100, 0]], throughArc: [[80, -20], [120, 20]],
+  arcTangent: [[88, -8], [108, 12]], atJoint: [[92, -30], [92, 30]], atJointDiagonal: [[82, -10], [102, 10]], mirrorElbow: [[100, -100], [100, 0], [200, 0]],
+  sameCorner: [[0, 0], [100, 0], [100, -100]], nestedElbow: [[0, 8], [92, 8], [92, 100]], sharedCornerCross: [[100, -40], [100, 0], [40, 0]], uTurn: [[92, -20], [92, 0], [100, 0], [100, 30]],
+  zigzag: [[0, 50], [40, 50], [40, -10], [96, -10], [96, 60], [140, 60]], collinear: [[20, 0], [80, 0]], endOnLine: [[60, 0], [60, 40]], kiss: [[0, -20], [96, 4], [140, -20]],
+  smallSteps: [[90, -6], [98, -6], [98, 6], [106, 6]], farAway: [[400, 400], [500, 400], [500, 500]],
+};
+const crossingCommands = {
+  parabola: [{ start: [0, 0], control: [50, 100], end: [100, 0] }], inverted: [{ start: [0, 60], control: [50, -40], end: [100, 60] }],
+  apexTouch: [{ start: [0, 50], control: [50, 50], end: [100, 50] }], overshoot: [{ start: [0, 0], control: [150, 0], end: [100, 0] }],
+  loopBack: [{ start: [10, 10], control: [40, 40], end: [10, 10] }], degenerate: [{ start: [5, 5], control: [5, 5], end: [5, 5] }, { start: [7, 7], end: [7, 7] }],
+  sourced: [{ start: [0, 30], end: [40, 30], sourceSegment: 0 }, { start: [40, 30], control: [50, 30], end: [50, 40], sourceSegment: 0, nextSourceSegment: 1 }, { start: [50, 40], end: [50, 90], sourceSegment: 1 }],
+  sameParabola: [{ start: [0, 0], control: [50, 100], end: [100, 0] }], shifted: [{ start: [0, 10], control: [50, 110], end: [100, 10] }],
+  sideways: [{ start: [50, -20], control: [-30, 40], end: [50, 90] }], sCurve: [{ start: [0, 25], control: [25, 75], end: [50, 25] }, { start: [50, 25], control: [75, -25], end: [100, 25] }],
+  apexLine: [{ start: [0, 50], end: [100, 50] }], throughApex: [{ start: [50, 0], end: [50, 100] }], tangentAtStart: [{ start: [-20, -40], end: [20, 40] }],
+};
+const crossingPaths = { ...Object.fromEntries(Object.entries(crossingPolylines).map(([name, points]) => [name, g.roundedPathSegments(points, 8)])), ...crossingCommands };
+const prepared = Object.fromEntries(Object.entries(crossingPaths).map(([name, commands]) => [name, rc.prepareCrossingPath(commands)]));
+const pathNames = Object.keys(crossingPaths);
+const clearanceRects = [{ x: 40, y: 10, width: 20, height: 20 }, { x: 95, y: -5, width: 10, height: 10 }, { x: 200, y: 200, width: 10, height: 10 }, { x: 101, y: -9, width: 6, height: 6 },
+  { x: 30, y: 30, width: 0, height: 0 }, { x: 45, y: 52, width: 10, height: 6 }, { x: 20, y: 60, width: 60, height: 30 }, { x: -40, y: 20, width: 30, height: 40 }];
+const sceneOf = (names, rect, distance) => ({ names, rect, distance });
+const scenePaths = (names) => new Map(names.map((name) => [name, prepared[name]]));
+const pinnedCases = [
+  [sceneOf(['elbow', 'crossBoth'], clearanceRects[0], 10), sceneOf(['elbow', 'crossBoth'], clearanceRects[0], 10)],
+  [sceneOf(['elbow'], clearanceRects[0], 10), sceneOf(['elbow', 'crossBoth'], clearanceRects[0], 10)],
+  [sceneOf(['elbow', 'crossBoth'], clearanceRects[0], 10), sceneOf(['elbow', 'crossBoth'], { x: 42, y: 4, width: 20, height: 20 }, 4)],
+  [sceneOf(['elbow', 'parabola'], clearanceRects[5], 2), sceneOf(['elbow', 'parabola'], clearanceRects[5], 3)],
+  [sceneOf(['elbow', 'farAway'], clearanceRects[0], 10), sceneOf(['elbow', 'farAway', 'zigzag'], clearanceRects[0], 30)],
+  [sceneOf(['elbow', 'inverted'], clearanceRects[6], 6), sceneOf(['elbow', 'shifted'], clearanceRects[6], 6)],
+  [sceneOf(['elbow', 'farAway'], clearanceRects[0], 10), sceneOf(['elbow', 'farAway'], clearanceRects[0], 10)],
+  [sceneOf(['crossBoth', 'farAway'], clearanceRects[3], 1), sceneOf(['crossBoth', 'farAway', 'elbow'], clearanceRects[3], 1)],
+];
+write('fixtures/js/route-crossings.json', {
+  paths: Object.fromEntries(pathNames.map((name) => [name, { commands: crossingPaths[name], segments: prepared[name].segments, bounds: prepared[name].bounds.map(fin) }])),
+  crossings: pathNames.flatMap((left) => pathNames.map((right) => [left, right, rc.visibleCrossings(prepared[left], prepared[right]), rc.visibleCrossings(prepared[left], prepared[right], 1)]))
+    .filter(([left, right, hits]) => hits.length || left <= right),
+  budgets: [['elbow', 'crossBoth'], ['parabola', 'inverted'], ['zigzag', 'sCurve'], ['sideways', 'parabola'], ['throughArc', 'elbow']].flatMap(([left, right]) => [0, 1, 2, 3, 5, 8, 13, 40, 200].map((budget) => {
+    let calls = 0;
+    const hits = rc.visibleCrossings(prepared[left], prepared[right], Infinity, () => { calls += 1; return calls <= budget; });
+    return [left, right, budget, calls, hits];
+  })),
+  clearance: pathNames.flatMap((name) => clearanceRects.flatMap((rect, rectIndex) => [null, 4, 0].map((limit) =>
+    [name, rectIndex, limit, fin(rc.drawnPathRectClearance(prepared[name], rect, limit ?? Infinity)), rc.drawnPathViolatesClearance(prepared[name], rect, limit ?? 6)]))),
+  rects: clearanceRects,
+  pinned: pinnedCases.flatMap(([before, after]) => ['elbow', 'crossBoth'].map((owner) => ({ owner, before, after,
+    competitor: rc.hasNewPinnedLabelCompetitor(owner, { ...before, paths: scenePaths(before.names) }, { ...after, paths: scenePaths(after.names) }),
+    fits: [[0.5, 20], [12, 40], [0.5, 3]].map(([halfStroke, maxDistance]) => rc.pinnedLabelFitsNewRoute(owner, { ...after, paths: scenePaths(after.names) }, halfStroke, maxDistance)) }))),
+});
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);
