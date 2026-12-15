@@ -122,14 +122,21 @@ public static class BrandMarks
 
     // Upstream reads node.id and node.label; the caller passes them beside the resolved mark. A missing label measures as
     // '' (textUnits(undefined)) and prints as `undefined`, exactly as the template literal does (brand-marks.mjs:671-674).
-    public static string? BrandTopRailProblem(ResolvedBrand? mark, string id, string? label, double width, double minimumFontSize, string subject = "Node")
+    public static string? BrandTopRailProblem(ResolvedBrand? mark, string id, string? label, double width, double minimumFontSize, string subject = "Node") =>
+        MeasureBrandTopRailProblem(mark, id, label, width, minimumFontSize, subject)?.Message;
+
+    public sealed record BrandTopRail(string Message, double WidthPx, double MinimumWidthPx);
+
+    public static BrandTopRail? MeasureBrandTopRailProblem(ResolvedBrand? mark, string id, string? label, double width, double minimumFontSize,
+        string subject = "Node")
     {
         if (mark is null) return null;
         var available = width - 48;
         var required = Utils.TextUnits(label) * minimumFontSize * 0.6;
         if (available >= required) return null;
-        return $"{subject} \"{id}\" brand top rail leaves {Js.Num(Math.Max(0, available))}px for its label, but "
+        var message = $"{subject} \"{id}\" brand top rail leaves {Js.Num(Math.Max(0, available))}px for its label, but "
             + $"\"{label ?? "undefined"}\" needs ~{Js.Num(Math.Ceiling(required))}px at the {Js.Num(minimumFontSize)}px legible minimum — widen the node or shorten the label.";
+        return new(message, width, Math.Ceiling(required) + 48);
     }
 
     static string MarkAttrs(ResolvedBrand mark) => string.Join(" ", ((string[])[

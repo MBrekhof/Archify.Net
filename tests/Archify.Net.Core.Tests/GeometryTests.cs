@@ -35,6 +35,62 @@ public class GeometryTests
             Assert.Equal(joined, Geometry.NormalizeRoutePoints(joined));
         }
     }
+    static JsonArray Xy(Pt p) => new(p.X, p.Y);
+    [Fact] public void PolylineSegments()
+    {
+        foreach (var c in Fx["polylineSegments"]!.AsArray())
+            Assert.Equal(Js.Stringify(c![1]), Js.Stringify(new JsonArray([.. Geometry.PolylineSegments(Poly(c[0]!))
+                .Select(s => (JsonNode)new JsonObject { ["start"] = Xy(s.Start), ["end"] = Xy(s.End) })])));
+    }
+    [Fact] public void RoundedPathSegments_and_the_path_drawn_from_the_same_walk()
+    {
+        foreach (var c in Fx["roundedPathSegments"]!.AsArray())
+        {
+            var points = Poly(c![0]!);
+            var got = new JsonArray([.. Geometry.RoundedPathSegments(points, c[1]!.D()).Select(s =>
+            {
+                var o = new JsonObject { ["start"] = Xy(s.Start), ["end"] = Xy(s.End) };
+                if (s.Control is { } control) o["control"] = Xy(control);
+                o["sourceSegment"] = s.SourceSegment;
+                if (s.NextSourceSegment is { } next) o["nextSourceSegment"] = next;
+                return (JsonNode)o;
+            })]);
+            Assert.Equal(Js.Stringify(c[2]), Js.Stringify(got));
+            if (c[3] is { } path) Assert.Equal(path.GetValue<string>(), Geometry.RoundedPath(points, c[1]!.D()));
+        }
+    }
+    [Fact] public void HasAuthoredLabelPlacement()
+    {
+        foreach (var c in Fx["hasAuthoredLabelPlacement"]!.AsArray())
+            Assert.Equal(c![1]!.GetValue<bool>(), Geometry.HasAuthoredLabelPlacement(c[0] as JsonObject));
+    }
+    [Fact] public void Rendered_text_widths()
+    {
+        foreach (var c in Fx["renderedTextWidth"]!.AsArray())
+        {
+            var t = c![0]!.GetValue<string>();
+            Assert.Equal(c[1]!.D(), Archify.Net.TextFit.MinimumRenderedTextWidth(t, 12));
+            Assert.Equal(c[2]!.D(), Archify.Net.TextFit.MinimumRenderedTextWidth(t, 10.5, tabularDigits: true));
+            Assert.Equal(c[3]!.D(), Archify.Net.TextFit.ConservativeHeaderTextWidth(t, 12));
+            Assert.Equal(c[4]!.D(), Archify.Net.TextFit.ConservativeHeaderTextWidth(t, 10.5, bold: true));
+        }
+    }
+    [Fact] public void Desktop_readability_floor()
+    {
+        foreach (var c in Fx["maxWideReaderCanvasWidth"]!.AsArray()) Assert.Equal(c![1]!.D(), DesktopReadability.MaxWideReaderCanvasWidth(c[0]!.D()));
+        foreach (var c in Fx["meetsDesktopReadabilityFloor"]!.AsArray())
+            Assert.Equal(c![3]!.GetValue<bool>(), DesktopReadability.MeetsDesktopReadabilityFloor(c[0]![0]!.D(), c[0]![1]!.D(), c[1]!.D(), c[2]!.D()));
+    }
+    [Fact] public void SvgPathIsOrthogonal()
+    {
+        foreach (var c in Fx["svgPathIsOrthogonal"]!.AsArray())
+        {
+            var d = c![0]!.GetValue<string>();
+            Assert.Equal(c[1]!.GetValue<bool>(), SvgPathAnalysis.IsDirectStraightPath(d));
+            Assert.Equal(c[2]!.GetValue<bool>(), SvgPathAnalysis.SvgPathIsOrthogonal(d));
+            Assert.Equal(c[3]!.GetValue<bool>(), SvgPathAnalysis.SvgPathIsOrthogonal(d, authoredStraight: true));
+        }
+    }
     [Fact] public void RoutePointsValue() { foreach (var c in Fx["routePointsValue"]!.AsArray()) Assert.Equal(c![1]!.GetValue<string>(), Geometry.RoutePointsValue(Poly(c[0]!))); }
     [Fact] public void LabelPoint_matches_upstream_rules()
     {   // geometry.mjs:1868-1880, ported literally; no fixture needed, the arithmetic is the spec

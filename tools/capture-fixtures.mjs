@@ -94,6 +94,15 @@ write('fixtures/js/sigils.json', { defs: renderDefinitions(), defsExtra: renderD
 // --- geometry: pure functions with representative inputs (signatures from geometry.mjs:28-84, 1351, 1818-1839) ---
 const g = await imp('renderers/shared/geometry.mjs');
 const tf = await imp('renderers/shared/text-fit.mjs');
+const dr = await imp('renderers/shared/desktop-readability.mjs');
+const spa = await imp('renderers/shared/svg-path-analysis.mjs');
+// v3.3.5 additions (PORT-020). JSON drops `control: undefined` and `nextSourceSegment: undefined`, as the C# side does.
+const morePolylines = [[], [[1, 2]], [[0, 0], [10, 0]], [[0, 0], [3, 0], [3, 40]], [[0, 0], [50, 0], [50, 0], [50, 30]], [[0, 0], [60, 0], [60, 1.5], [120, 1.5]],
+  [[0, 0], [40, 30], [90, 30], [90, -20], [10, -20], [10, 60]]];
+const widthTexts = [...texts, 'A:B (12.5%)', 'e\u0301', 'Ünïcödé 0123', '漢字ABC', '·-/|', 'UPPER lower', '\u200bzero\u2060width', '12:30 UTC+08:00'];
+const viewBoxes = [[960, 540], [1600, 900], [2400, 600], [3200, 900], [5000, 1000], [0, 0], [1800, 1200]];
+const pathStrings = ['M 0 0 L 10 0', 'M 0 0 L 10 10', ' M 0 0 L 10 10 ', 'M0 0 L10 10', 'M 0 0 L 10 0 L 10 10', 'M 0 0 L 10 0.005', 'M 0 0 L 4 0 Q 8 0 8 4 L 8 20',
+  'M 0 0 L 5 5 L 5 20', 'M 0 0 H 10 V 10', 'M 0 0 L 10 0 Z M 20 20 L 30 31', 'M 0 0 C 1 1 2 2 3 3', 'M 1e1 -2.5 L +3 .5', 'M 0 0 L 10 ten', ''];
 const rects = [{ x: 0, y: 0, width: 100, height: 50 }, { x: 50, y: 25, width: 100, height: 50 }, { x: 200, y: 0, width: 10, height: 10 }];
 // segment helpers take { start, end } objects (geometry.mjs:45-66), never [p1, p2] arrays
 const segs = [[[0, 0], [300, 60]], [[10, 10], [10, 40]], [[-5, 25], [150, 25]], [[0, 0], [0, 0]], [[100, 0], [100, 50]]].map(([start, end]) => ({ start, end }));
@@ -108,7 +117,20 @@ write('fixtures/js/geometry.json', {
   normalizeRoutePoints: polylines.map((p) => [p, g.normalizeRoutePoints(p)]),
   routePointsValue: polylines.map((p) => [p, g.routePointsValue(p)]),
   fittedNodeFontSize: texts.map((t) => [t, tf.fittedNodeFontSize(t, 120, 9, 6), tf.minimumNodeTextWidth(t, 6), tf.availableNodeTextWidth(120)]),
+  polylineSegments: [...polylines, ...morePolylines].map((p) => [p, g.polylineSegments(p)]),
+  roundedPathSegments: [...polylines, ...morePolylines].flatMap((p) => [8, 3.5, 0].map((r) => [p, r, g.roundedPathSegments(p, r), p.length ? g.roundedPath(p, r) : null])),
+  hasAuthoredLabelPlacement: [{}, { labelAt: [1, 2] }, { labelAt: null }, { labelDx: 0 }, { labelDy: -3 }, { labelSegment: 1 }, { label: 'x', route: 'straight' }, null]
+    .map((edge) => [edge, g.hasAuthoredLabelPlacement(edge)]),
+  renderedTextWidth: widthTexts.map((t) => [t, tf.minimumRenderedTextWidth(t, 12), tf.minimumRenderedTextWidth(t, 10.5, { tabularDigits: true }),
+    tf.conservativeHeaderTextWidth(t, 12), tf.conservativeHeaderTextWidth(t, 10.5, { bold: true })]),
+  maxWideReaderCanvasWidth: [6, 7.5, 9, 10, 12.3].map((px) => [px, dr.maxWideReaderCanvasWidth(px)]),
+  meetsDesktopReadabilityFloor: viewBoxes.flatMap((box) => [6, 7.5, 10, 12].flatMap((source) => [6, 10].map((requested) =>
+    [box, source, requested, dr.meetsDesktopReadabilityFloor(box, source, requested)]))),
+  svgPathIsOrthogonal: pathStrings.map((d) => [d, spa.isDirectStraightPath(d), spa.svgPathIsOrthogonal(d), spa.svgPathIsOrthogonal(d, { authoredStraight: true })]),
 });
+// --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
+// Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
+if (process.argv.includes('--shared-only')) process.exit(0);
 // shortestOrthogonalGridRoute / labelPoint / createRouter take large option objects; architecture goldens exercise them end to end.
 
 // --- goldens for examples without one + synthetic fixtures (architecture only in phase 1) ---

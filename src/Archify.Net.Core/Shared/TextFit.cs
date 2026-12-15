@@ -51,6 +51,48 @@ public static class TextFit
     // Available text width inside a box of `width`.
     public static double AvailableNodeTextWidth(double width) => width - NodeTextFit.HorizontalPadding;
 
+    // /[\u200B-\u200F\u2060\uFE00-\uFE0F\uFEFF]|\p{Mark}/u on one code point.
+    static bool ZeroWidthOrMark(string ch)
+    {
+        var cp = char.ConvertToUtf32(ch, 0);
+        return cp is (>= 0x200B and <= 0x200F) or 0x2060 or (>= 0xFE00 and <= 0xFE0F) or 0xFEFF || Js.IsMark(cp);
+    }
+
+    const string NarrowAscii = " \t:.,;!'|()[]{}-/\u00b7";
+
+    // Lower bound on rendered proportional/CJK text advance so Showcase header
+    // clipping checks never reject localized strings that fit in Chromium.
+    public static double MinimumRenderedTextWidth(string? text, double fontSize, bool tabularDigits = false)
+    {
+        double em = 0;
+        foreach (var ch in Js.CodePoints(text ?? ""))
+        {
+            if (!IsLoneSurrogate(ch) && ZeroWidthOrMark(ch)) continue;
+            if (ch.Length == 1 && NarrowAscii.Contains(ch[0])) em += 0.24;
+            else if (Utils.TextUnits(ch) == 2) em += 0.94;
+            else if (ch.Length == 1 && ch[0] is >= '0' and <= '9') em += tabularDigits ? 0.52 : 0.48;
+            else if (ch.Length == 1 && ch[0] is >= 'A' and <= 'Z') em += 0.54;
+            else em += 0.44;
+        }
+        return em * fontSize;
+    }
+
+    // Realistic upper bound for proportional + 1em CJK headers (without textUnits'
+    // 1.2em CJK inflation), used to size an axis repair that clears on retry.
+    public static double ConservativeHeaderTextWidth(string? text, double fontSize, bool bold = false)
+    {
+        double em = 0;
+        var weight = bold ? 1.04 : 1;
+        foreach (var ch in Js.CodePoints(text ?? ""))
+        {
+            if (!IsLoneSurrogate(ch) && ZeroWidthOrMark(ch)) continue;
+            em += Utils.TextUnits(ch) == 2 ? 1.02 : 0.6 * weight;
+        }
+        return em * fontSize;
+    }
+
+    static bool IsLoneSurrogate(string ch) => ch.Length == 1 && char.IsSurrogate(ch[0]);
+
     // Adapted from Souptik Chakraborty's #220: shift only labels which reach a
     // corner icon. Unlike the original hard gate, a narrow valid node uses a
     // separate text row; its authored bounds and acceptance remain unchanged.

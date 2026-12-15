@@ -13,6 +13,14 @@ namespace Archify.Net;
 
 public readonly record struct Pt(double X, double Y);
 public readonly record struct Segment(Pt Start, Pt End);
+// One drawn command of a rounded route (geometry.mjs roundedPathSegments): a line, or a quadratic when Control is set.
+// SourceSegment / NextSourceSegment name the authored polyline segments the command came from; a class, because
+// route-proposal-clearance.mjs compares commands by identity.
+public sealed record PathCommand(Pt Start, Pt End, Pt? Control = null, int? SourceSegment = null, int? NextSourceSegment = null)
+{
+    public bool Equals(PathCommand? other) => ReferenceEquals(this, other);
+    public override int GetHashCode() => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
+}
 
 public readonly record struct Rect(double X, double Y, double Width, double Height)
 {
@@ -1908,6 +1916,25 @@ public static class Geometry
         if (points.Count < 3 || radius <= 0) return PolylinePath(points);
 
         var commands = new List<string> { $"M {N(points[0].X)} {N(points[0].Y)}" };
+        WalkRoundedPath(points, radius, (end, control, _, _) =>
+            commands.Add(control is { } c ? $"Q {N(c.X)} {N(c.Y)} {N(end.X)} {N(end.Y)}" : $"L {N(end.X)} {N(end.Y)}"));
+        return string.Join(" ", commands);
+    }
+
+    public static List<PathCommand> RoundedPathSegments(IReadOnlyList<Pt> points, double radius)
+    {
+        var segments = new List<PathCommand>();
+        var start = points.Count > 0 ? points[0] : default;
+        WalkRoundedPath(points, radius, (end, control, sourceSegment, nextSourceSegment) =>
+        {
+            segments.Add(new(start, end, control, sourceSegment, nextSourceSegment));
+            start = end;
+        });
+        return segments;
+    }
+
+    static void WalkRoundedPath(IReadOnlyList<Pt> points, double radius, Action<Pt, Pt?, int, int?> append)
+    {
         for (var i = 1; i < points.Count - 1; i += 1)
         {
             var (px, py) = points[i - 1];
@@ -1918,18 +1945,27 @@ public static class Geometry
             var r = Math.Min(Math.Min(radius, prevLen / 2), nextLen / 2);
             if (r < 1)
             {
-                commands.Add($"L {N(cx)} {N(cy)}");
+                append(points[i], null, i - 1, null);
                 continue;
             }
             var before = new Pt(cx - ((cx - px) / prevLen) * r, cy - ((cy - py) / prevLen) * r);
             var after = new Pt(cx + ((nx - cx) / nextLen) * r, cy + ((ny - cy) / nextLen) * r);
-            commands.Add($"L {N(before.X)} {N(before.Y)}");
-            commands.Add($"Q {N(cx)} {N(cy)} {N(after.X)} {N(after.Y)}");
+            append(before, null, i - 1, null);
+            append(after, points[i], i - 1, i);
         }
-        var (endX, endY) = points[^1];
-        commands.Add($"L {N(endX)} {N(endY)}");
-        return string.Join(" ", commands);
+        if (points.Count > 1) append(points[^1], null, points.Count - 2, null);
     }
+
+    public static List<Segment> PolylineSegments(IReadOnlyList<Pt> points)
+    {
+        var segments = new List<Segment>();
+        for (var index = 1; index < points.Count; index++) segments.Add(new(points[index - 1], points[index]));
+        return segments;
+    }
+
+    // `!== undefined`: an authored JSON null still counts as placed.
+    public static bool HasAuthoredLabelPlacement(JsonObject? edge) =>
+        edge is not null && (edge.ContainsKey("labelAt") || edge.ContainsKey("labelDx") || edge.ContainsKey("labelDy") || edge.ContainsKey("labelSegment"));
 
     // Shared by edges/flows/transitions: all carry the same optional
     // labelAt/labelDx/labelDy/labelSegment knobs.
