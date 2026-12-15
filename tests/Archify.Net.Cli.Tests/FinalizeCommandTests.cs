@@ -200,12 +200,21 @@ public sealed partial class FinalizeCommandTests(ITestOutputHelper output)
         ["agent-tool-call.workflow.json"] = "upstream/examples/workflow-agent-tool-call-rendered.html",
         ["orders.erd.json"] = "upstream/examples/erd-orders-rendered.html",
         ["subscription-billing.erd.json"] = "upstream/examples/subscription-billing-rendered.html",
+        // v3.3.5
+        ["checkout-ledger.architecture.json"] = "tests/goldens/checkout-ledger.architecture-rendered.html",
+        ["checkout-ledger.erd.json"] = "tests/goldens/checkout-ledger.erd-rendered.html",
+        ["checkout-ledger.sequence.json"] = "tests/goldens/checkout-ledger.sequence-rendered.html",
+        ["drilldown-overview.architecture.json"] = "upstream/examples/drilldown-overview.html",
+        ["drilldown-platform.architecture.json"] = "upstream/examples/drilldown-platform.html",
+        ["drilldown-integrations.architecture.json"] = "upstream/examples/drilldown-integrations.html",
+        ["drilldown-api.dataflow.json"] = "upstream/examples/drilldown-api-dataflow.html",
+        ["drilldown-api.sequence.json"] = "upstream/examples/drilldown-api-sequence.html",
     };
 
     [Fact]
     public void Showcase_finalize_delivers_each_examples_parity_golden()
     {
-        Assert.Equal(25, Outcomes.Count / 2);
+        Assert.Equal(33, Outcomes.Count / 2);
         foreach (var outcome in Outcomes.Where(o => (string?)o!["quality"] == "showcase"))
         {
             var example = outcome!["example"]!.GetValue<string>();

@@ -453,3 +453,9 @@ In flight on the integration branch `repin-335`; rows are added card by card.
 - *`--no-update-notice` has no effect:* `deliver` and `finalize` accept the option; the port never polls `archify.si`
   (decision 4), so there is no notice to leave out.
 - *`validate --with-layout` is accepted and ignored* until the layout-report card of the chain (C9) ports it.
+- *Rows above that upstream fixed at v3.3.5 (their tests compare against Node again; the rows themselves go at the close of
+  the re-pin, C15):* the treeView redirect (archify#1070), the two pie error lines `pie-show-data-next-line` and
+  `pie-legend-blank-after-slice` of the error-line remap (archify#1074; the other rows stay), the branch lane label on a page
+  with an explicit non-zh locale (archify#1082; a draft with no locale still differs), the heading with a lone CR or U+2028
+  (archify#1083) and the `patch` payload message (archify#1084). The indeterminate sidecar namespace (archify#1071) is
+  parity and its row is gone.

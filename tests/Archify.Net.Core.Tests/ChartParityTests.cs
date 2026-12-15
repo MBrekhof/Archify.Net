@@ -15,7 +15,7 @@ public class ChartParityTests
     // Rows that differ from Node by a stated deviation (PORT-008 Task 11, docs/deviations.md), each pinned by its own fact below.
     static readonly HashSet<(string Group, string Name)> KnownDeviations =
     [
-        ("data", "json-deep-unread-column"), ("wrapper", "native-treeview"),
+        ("data", "json-deep-unread-column"),
         ("xychart", "pow-clamped-equal"), ("xychart", "pow-clamped-equal-negative"),
         ("quadrantChart", "phantom-empty-quadrant-label"), ("quadrantChart", "phantom-empty-point-label"), ("quadrantChart", "stress-points"),
         .. QuirkRows.SelectMany(group => group.Value.Select(row => (group.Key, row.Name))),
@@ -156,11 +156,10 @@ public class ChartParityTests
         Assert.Equal("{\n  \"error\": \"The data file is not valid JSON.\"\n}", Run(Seed("data", "json-deep-unread-column")));
     }
 
-    // UPSTREAM-003: charts.mjs:11 keys NATIVE by `treeview`, but Pele detects `treeView`, so upstream never redirects a
-    // treeView-beta fence. The port keys it `treeView` (Martin, 2026-10-23) and redirects it like every other native type.
-    [Fact] public void TreeView_redirect_is_the_stated_deviation()
+    // UPSTREAM-003: until v3.2.0 charts.mjs keyed NATIVE by `treeview` and never redirected a treeView-beta fence; v3.3.5 keys
+    // it `treeView` (charts.mjs:11), as the port always did. The row is parity now; this fact keeps the text form.
+    [Fact] public void TreeView_redirects_as_upstream()
     {
-        Assert.Contains("A chart fence supports", Fixtures.Lf(Golden("wrapper", "native-treeview")));
         const string port = "{\n  \"error\": \"Mermaid treeView is drawn with the native tree shorthand, which Archify validates and lets readers explore.\",\n  \"example\": \"@tree id=...\"\n}";
         Assert.Equal(port, Run(Seed("wrapper", "native-treeview")));
         Assert.Equal(port, RunText("treeView-beta\n  a\n    b"));
@@ -697,9 +696,9 @@ public class ChartParityTests
         ("lines", "pie-leading-blank-lines", 4, null), ("lines", "pie-crlf", 3, null), ("lines", "pie-lone-cr", 3, null),
         ("lines", "pie-crlf-front-matter", 7, null), ("lines", "pie-parse-error", 3, null), ("lines", "pie-eof", 3, null),
         ("lines", "pie-unclosed-string", 4, null), ("lines", "pie-color-semicolon", 3, null), ("lines", "pie-entity-before-error", 3, null),
-        ("lines", "pie-html-attribute-before-error", 4, null), ("lines", "pie-show-data-next-line", 4, null),
+        ("lines", "pie-html-attribute-before-error", 4, null),
         ("lines", "pie-show-data-blank-lines", 6, null), ("lines", "pie-show-data-same-line", 4, null),
-        ("lines", "pie-legend-blank-after-slice", 4, null), ("lines", "pie-crlf-parse-error", 3, null), ("lines", "pie-crlf-eof", 3, null),
+        ("lines", "pie-crlf-parse-error", 3, null), ("lines", "pie-crlf-eof", 3, null),
         ("lines", "xychart-comment", 4, null), ("lines", "xychart-front-matter", 5, null), ("lines", "xychart-directive-mid-line", 3, null),
         ("lines", "xychart-directive-before-error", 3, null), ("lines", "xychart-lexical", 3, null), ("lines", "xychart-eof", 4, null),
         ("lines", "quadrant-comment", 4, null), ("lines", "quadrant-front-matter", 5, null), ("lines", "quadrant-crlf", 3, null),
@@ -749,9 +748,10 @@ public class ChartParityTests
             Assert.Equal(WithLine(node, line), Run(Seed(group, name)));
             Assert.Null(FenceOracle(Seed(group, name)["text"]!.GetValue<string>(), line));
         }
-        // Every `lines` seed is a row here or a control.
+        // Every `lines` seed is a row here, a control, or a row Node reports correctly since v3.3.5 (charts.mjs:13-23 pieInput).
+        string[] parity = ["pie-show-data-next-line", "pie-legend-blank-after-slice"];
         foreach (var seed in SeedsOf("lines").Cast<JsonObject>().Select(seed => seed["name"]!.GetValue<string>()))
-            Assert.True(seed.StartsWith("control-", StringComparison.Ordinal) || LineRemapRows.Any(row => row.Group == "lines" && row.Name == seed), seed);
+            Assert.True(seed.StartsWith("control-", StringComparison.Ordinal) || parity.Contains(seed) || LineRemapRows.Any(row => row.Group == "lines" && row.Name == seed), seed);
     }
 
     // Node's error result with its line set to `line`, in `line` and in the message's "line N"; null when the message does

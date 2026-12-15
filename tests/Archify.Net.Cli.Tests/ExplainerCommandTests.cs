@@ -64,9 +64,9 @@ public partial class ExplainerCommandTests
         Assert.Equal("Front matter is not valid YAML. YAML: unexpected end of the stream within a flow collection\n", stderr);
     }
 
-    // UPSTREAM-DEVIATION patch-payload-message (Task 6): patching a native page. Upstream's patch.mjs:26 tests `error.diagnostics`,
-    // so embedded()'s own failure becomes "Embedded native diagram payload cannot be inflated."; the port keeps embedded()'s
-    // diagnostic. Everything else in the receipt is Node's.
+    // patch-payload-message (Task 6): patching a native page. Until v3.2.0 upstream's patch.mjs tested `error.diagnostics` and
+    // embedded()'s own failure became "Embedded native diagram payload cannot be inflated."; v3.3.5 keeps embedded()'s
+    // diagnostic (patch.mjs:55, archify#1084), as the port always did. Node's message is the port's now.
     [Fact]
     public void Patch_of_a_native_page_keeps_the_ports_payload_message()
     {
@@ -76,9 +76,9 @@ public partial class ExplainerCommandTests
         Assert.Equal(fixture.Entries, entries);
         Assert.Equal(fixture.Sidecars, sidecars);
         var node = JsonNode.Parse(fixture.Cli.Stdout)!;
-        Assert.Equal("Embedded native diagram payload cannot be inflated.", node["error"]!.GetValue<string>());
-        var port = JsonNode.Parse(stdout)!;
         const string message = "The artifact must contain one original draft and prepared resource payload.";
+        Assert.Equal(message, node["error"]!.GetValue<string>());
+        var port = JsonNode.Parse(stdout)!;
         Assert.Equal(message, port["error"]!.GetValue<string>());
         var diagnostic = Assert.Single(port["diagnostics"]!.AsArray())!;
         Assert.Equal(("explainer/patch-payload", message, "Use an artifact produced by the formal explainer CLI."),

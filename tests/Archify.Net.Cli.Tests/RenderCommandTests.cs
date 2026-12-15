@@ -45,13 +45,13 @@ public class RenderCommandTests
     }
 
     [Fact]
-    public void Examples_render_the_15_goldens_into_cwd_examples()
+    public void Examples_render_the_20_goldens_into_cwd_examples()
     {
         var fixture = CliTestHost.Fixture("render/examples");
         var (exit, stdout, stderr) = CliTestHost.Run(fixture.Args, fixture.Files, inspect: work =>
         {
             var names = Directory.GetFiles(Path.Join(work, "examples")).Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
-            Assert.Equal(15, names.Count);
+            Assert.Equal(20, names.Count);   // render-examples.mjs TARGETS at v3.3.5
             foreach (var file in names) AssertSameBytes(Upstream + file, Path.Join(work, "examples", file!));
             Assert.Equal(["examples"], Directory.GetFileSystemEntries(work).Select(Path.GetFileName));
         });
