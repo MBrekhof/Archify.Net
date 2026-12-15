@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "components": [
+    {
+      "id": "approval",
+      "type": "backend",
+      "label": "Approval",
+      "pos": [
+        70,
+        70
+      ],
+      "size": [
+        80,
+        76
+      ],
+      "sublabel": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "connections": [],
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "architecture-component-diagnostics-4d5d83.html"
+  }
+}

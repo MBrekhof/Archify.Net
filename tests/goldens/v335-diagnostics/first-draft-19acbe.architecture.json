@@ -1,0 +1,64 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] architecture connections[7] id \"retry\" \"worker\" -> \"worker\" first segment 0 [588, 408] -> [574, 408] does not honor inferred fromSide \"top\" — it must run vertical upward; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.",
+    "subject": {
+      "diagramType": "architecture"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] architecture connections[7] id \"retry\" \"worker\" -> \"worker\" final segment 2 [574, 476] -> [560, 476] does not honor inferred toSide \"bottom\" — it must run vertical upward from below; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.",
+    "subject": {
+      "diagramType": "architecture"
+    },
+    "evidence": {}
+  },
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"caught error → retry attempt 2\" overlaps component \"worker\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 7,
+      "id": "retry",
+      "from": "worker",
+      "to": "worker",
+      "path": "/connections/7"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 497,
+        "y": 422,
+        "width": 154,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "worker",
+        "type": "backend",
+        "label": "Worker attempt loop",
+        "x": 470,
+        "y": 408,
+        "width": 180,
+        "height": 68,
+        "pos": [
+          470,
+          408
+        ]
+      }
+    }
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase architecture label \"caught error → retry attempt 2\" on connections[7] id \"retry\" \"worker\" -> \"worker\" label \"caught error → retry attempt 2\" is 0px from connections[4] id \"authorize\" \"worker\" -> \"auth\" label \"authorize tenant\" segment 0 [650, 428] -> [800, 428] (label rect [497, 422, 154, 14]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+    "subject": {
+      "diagramType": "architecture"
+    },
+    "evidence": {}
+  }
+]

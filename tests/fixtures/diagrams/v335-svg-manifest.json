@@ -712,5 +712,82 @@
     "input": "tests/fixtures/diagrams/v335-compact-spine.lifecycle.json",
     "svg": "tests/goldens/v335-svg/compact-spine.lifecycle.svg",
     "card": "C3"
+  },
+  {
+    "name": "v335-return-margin-f2ef0b.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-return-margin-f2ef0b.architecture.json",
+    "svg": "tests/goldens/v335-svg/return-margin-f2ef0b.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-60b2e2.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-60b2e2.architecture.json",
+    "svg": "tests/goldens/v335-svg/component-diagnostics-60b2e2.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-route-bends-c39e1e.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-route-bends-c39e1e.architecture.json",
+    "svg": "tests/goldens/v335-svg/route-bends-c39e1e.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-route-regressions-a906e5.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-route-regressions-a906e5.architecture.json",
+    "svg": "tests/goldens/v335-svg/route-regressions-a906e5.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-route-regressions-ad2bc2.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-route-regressions-ad2bc2.architecture.json",
+    "svg": "tests/goldens/v335-svg/route-regressions-ad2bc2.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-first-draft-3e9336.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-first-draft-3e9336.architecture.json",
+    "svg": "tests/goldens/v335-svg/first-draft-3e9336.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-first-draft-1c7d75.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-first-draft-1c7d75.architecture.json",
+    "svg": "tests/goldens/v335-svg/first-draft-1c7d75.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-repair-evidence-b91e8a.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-repair-evidence-b91e8a.architecture.json",
+    "svg": "tests/goldens/v335-svg/repair-evidence-b91e8a.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-route-bends-e55290.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-route-bends-e55290.architecture.json",
+    "svg": "tests/goldens/v335-svg/route-bends-e55290.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-route-bends-104404.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-route-bends-104404.architecture.json",
+    "svg": "tests/goldens/v335-svg/route-bends-104404.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-automatic-labels-667833.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-automatic-labels-667833.architecture.json",
+    "svg": "tests/goldens/v335-svg/automatic-labels-667833.architecture.svg",
+    "card": "C4"
   }
 ]

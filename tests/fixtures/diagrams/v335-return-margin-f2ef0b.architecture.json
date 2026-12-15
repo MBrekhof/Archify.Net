@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Change execution",
+    "output": "architecture-return-margin-f2ef0b.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      720,
+      700
+    ]
+  },
+  "components": [
+    {
+      "id": "files",
+      "label": "files",
+      "type": "backend",
+      "pos": [
+        420,
+        40
+      ],
+      "size": [
+        240,
+        74
+      ]
+    },
+    {
+      "id": "state",
+      "label": "state",
+      "type": "backend",
+      "pos": [
+        40,
+        250
+      ],
+      "size": [
+        280,
+        74
+      ]
+    },
+    {
+      "id": "executor",
+      "label": "executor",
+      "type": "backend",
+      "pos": [
+        40,
+        480
+      ],
+      "size": [
+        290,
+        74
+      ]
+    },
+    {
+      "id": "log",
+      "label": "log",
+      "type": "backend",
+      "pos": [
+        420,
+        480
+      ],
+      "size": [
+        250,
+        74
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "state",
+      "from": "executor",
+      "to": "state",
+      "label": "取 Plan/Receipt · 更新状态"
+    },
+    {
+      "id": "files",
+      "from": "executor",
+      "to": "files",
+      "label": "检查 / 修改 / 撤销",
+      "fromSide": "right",
+      "toSide": "bottom"
+    },
+    {
+      "id": "write",
+      "from": "executor",
+      "to": "log",
+      "label": "先记日志 / 补偿"
+    },
+    {
+      "id": "restore",
+      "from": "log",
+      "to": "executor",
+      "label": "读取恢复材料",
+      "variant": "dashed"
+    }
+  ]
+}

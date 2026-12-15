@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Request processing",
+    "output": "architecture-placement-contract-79435c.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Store",
+      "size": [
+        154,
+        72
+      ]
+    }
+  ],
+  "connections": []
+}

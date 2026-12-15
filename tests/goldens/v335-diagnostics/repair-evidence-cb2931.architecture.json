@@ -1,0 +1,11 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase architecture label \"Call Service\" on connections[0] id \"request\" \"n0\" -> \"n1\" label \"Call Service\" is 0px from connections[1] id \"store\" \"n2\" -> \"n3\" label \"Save\" segment 0 [200, 290] -> [400, 290] (label rect [236, 280, 68, 14]; minimum 4px) — if the authored via/fromSide/toSide/labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+    "subject": {
+      "diagramType": "architecture"
+    },
+    "evidence": {}
+  }
+]

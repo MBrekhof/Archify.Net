@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Component diagnostics",
+    "output": "architecture-component-diagnostics-b7dde3.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      640,
+      360
+    ]
+  },
+  "components": [
+    {
+      "id": "source",
+      "type": "backend",
+      "label": "Source",
+      "pos": [
+        80,
+        80
+      ],
+      "size": [
+        120,
+        80
+      ]
+    },
+    {
+      "id": "target",
+      "type": "database",
+      "label": "Target",
+      "pos": [
+        90,
+        80
+      ],
+      "size": [
+        120,
+        80
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "source",
+      "to": "target",
+      "label": "Copy incoming records"
+    }
+  ]
+}

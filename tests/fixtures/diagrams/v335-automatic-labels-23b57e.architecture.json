@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Authentication",
+    "output": "architecture-automatic-labels-23b57e.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "frontend",
+      "label": "Client",
+      "pos": [
+        45,
+        55
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "cloud",
+      "label": "Gateway",
+      "pos": [
+        310,
+        55
+      ],
+      "size": [
+        220,
+        72
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "login",
+      "from": "client",
+      "to": "gateway",
+      "label": "登录 · 配对 · 加密帧"
+    }
+  ]
+}

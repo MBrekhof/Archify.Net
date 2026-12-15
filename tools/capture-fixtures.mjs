@@ -8,6 +8,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
+import { registerHooks } from 'node:module';
 
 const UP = 'C:/projects/archify/archify';
 const ROOT = path.resolve(fileURLToPath(import.meta.url), '..', '..');
@@ -572,20 +573,45 @@ const alPredicates = {
   narrow: (rect) => rect.width <= 70,
   all: () => true,
   none: () => false,
+  // PORT-022: the architecture-only predicates (coversFrame, coversOwnShaft, coversRouteStroke).
+  frameBand: (rect) => rect.x < 160 && rect.x + rect.width > 140,
+  shaft: (rect) => rect.relationIndex % 3 === 0 && rect.y < 200,
+  leftThird: (rect) => rect.x < 200,
+};
+// PORT-022: the architecture-only data options, as values the C# test rebuilds: `arrowheads: s` is one arrowheadTriangle of
+// stroke s at the end of every route, `protectedEndpoints: s` an s-by-s zone centred on both ends of every route, and
+// `clearanceBorders: 'frame'` the four borders of the frame below.
+const alFrame = { x: 150, y: 100, width: 300, height: 200 };
+const { arrowheadTriangle: alArrowhead } = await imp('renderers/shared/arrowhead.mjs');
+const alData = {
+  arrowheads: (stroke, scene) => scene.routes.map(({ relationIndex, points }) => ({ relationIndex, marker: alArrowhead(points.at(-1), points.at(-2), stroke) })),
+  protectedEndpoints: (size, scene) => new Map(scene.routes.map(({ relationIndex, points }) =>
+    [relationIndex, [points[0], points.at(-1)].map(([x, y]) => ({ x: x - size / 2, y: y - size / 2, width: size, height: size }))])),
+  clearanceBorders: () => {
+    const { x, y, width, height } = alFrame;
+    return [[[x, y], [x + width, y]], [[x + width, y], [x + width, y + height]], [[x + width, y + height], [x, y + height]], [[x, y + height], [x, y]]].map(([start, end]) => ({ start, end }));
+  },
 };
 const alVariants = [{}, { gridSweep: true }, { keepFallbackNearRoute: true }, { fallbackRing: false }, { maxOwnRouteDistance: 12 }, { placementBottom: 260 },
   { canMove: 'odd' }, { canMove: 'none' }, { allowsPlacement: 'lowHalf' }, { allowsPlacement: 'none' }, { requiresPlacement: 'all' }, { requiresPlacement: 'even', allowsPlacement: 'lowHalf' },
-  { requiresPlacement: 'narrow', gridSweep: true, canMove: 'even' }, { requiresPlacement: 'all', keepFallbackNearRoute: true, maxOwnRouteDistance: 40 }];
+  { requiresPlacement: 'narrow', gridSweep: true, canMove: 'even' }, { requiresPlacement: 'all', keepFallbackNearRoute: true, maxOwnRouteDistance: 40 },
+  // PORT-022: the architecture-only options, alone and in the combinations finishAutomaticLabels passes.
+  { arrowheads: 1.5 }, { arrowheads: 3, onlyProtectedEndpoints: true }, { protectedEndpoints: 12 }, { protectedEndpoints: 12, onlyProtectedEndpoints: true },
+  { clearanceBorders: 'frame' }, { coversFrame: 'frameBand' }, { ownershipMargin: 4 }, { ownershipMargin: 4, repairOwnership: true },
+  { repairOwnership: true, arrowheads: 1.5, clearanceBorders: 'frame' }, { searchBand: true }, { searchBand: true, arrowheads: 1.5, protectedEndpoints: 12 },
+  { coversOwnShaft: 'shaft', preferShaftAttachment: true }, { coversRouteStroke: 'leftThird', searchBand: true },
+  { arrowheads: 1.5, protectedEndpoints: 12, onlyProtectedEndpoints: true, ownershipMargin: 4, repairOwnership: true, searchBand: true, keepFallbackNearRoute: true,
+    coversRouteStroke: 'leftThird', preferShaftAttachment: true, coversOwnShaft: 'shaft', coversFrame: 'frameBand' }];
 // Every callback call goes into one running hash (which callback, then the rect it got), so the fixture pins the order of
 // the calls and the rect each one receives, not only the placement that results.
 let alLog = 0;
 const alNote = (id, rect) => { for (const value of [id, rect.x, rect.y, rect.width, rect.height]) alLog = (Math.imul(alLog, 31) + Math.round(value * 8)) | 0; };
-const alOptions = (variant) => Object.fromEntries(Object.entries(variant).map(([key, value]) =>
-  [key, typeof value === 'string' ? (rect) => { alNote(key.length, rect); return alPredicates[value](rect); } : value]));
+const alOptions = (variant, scene) => Object.fromEntries(Object.entries(variant).map(([key, value]) =>
+  [key, alData[key] ? alData[key](value, scene) : typeof value === 'string' ? (rect) => { alNote(key.length, rect); return alPredicates[value](rect); } : value]));
 const alRow = (scene) => ({
-  calls: alVariants.map((variant) => { alLog = 0; al.placeAutomaticLabels({ ...scene, ...alOptions(variant) }); return alLog; }),
+  calls: alVariants.map((variant) => { alLog = 0; al.placeAutomaticLabels({ ...scene, ...alOptions(variant, scene) }); return alLog; }),
   scene,
-  results: alVariants.map((variant) => al.placeAutomaticLabels({ ...scene, ...alOptions(variant) })
+  results: alVariants.map((variant) => al.placeAutomaticLabels({ ...scene, ...alOptions(variant, scene) })
     .map((rect, index) => ({ same: rect === scene.labels[index], x: rect.x, y: rect.y, lx: rect.lx ?? null, ly: rect.ly ?? null }))),
 });
 // The last 8 scenes carry labels without lx/ly: upstream then starts the fallback ring from a NaN anchor.
@@ -630,6 +656,114 @@ write('fixtures/js/reference-candidates.json', {
   parents: parentRows,
   translations: translationSets.map((set) => { const { unknownKeys, placeholderMismatches } = i18nShared.validateTranslations(set ?? undefined); return [set, unknownKeys, placeholderMismatches.map(({ key }) => key)]; }),
 });
+// PORT-022 (C4): the architecture router inside the real compile. A `?archrouter` copy of routing.mjs hands every router the
+// compiler makes to a hook, which logs each top-level call on it (method, arguments, result) and every answer of the
+// accept callbacks (acceptSimplification, and the callbacks simplifyFinishedRoutes / repairFinishedRoutes get), in call
+// order. ArchitectureRouterTests builds the router from the logged input and replays the log: the same calls must give the
+// same results, and the callbacks are answered from the log, so the router is checked before the composition exists.
+// Connections are written as their index; a log entry's `args` hash covers what a callback was asked.
+const [{ compileArchitecture: compileArchitectureLogged }] = await taggedImport('archrouter', ['renderers/architecture/architecture-compiler.mjs'], {
+  'routing.mjs': [
+    ['export function createArchitectureRouter(', 'function createArchitectureRouterRaw('],
+    ['export function createRouter(components, connections = [], {', `export function createArchitectureRouter(components, connections, options = {}) {
+  return globalThis.__archRouter ? globalThis.__archRouter(createArchitectureRouterRaw, components, connections, options)
+    : createArchitectureRouterRaw(components, connections, options);
+}
+export function createRouter(components, connections = [], {`],
+  ],
+});
+const { loadDiagramWithBrandMarks: loadArchitecture } = await imp('renderers/shared/cli.mjs');
+const arHash = (value) => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
+const arRouterRows = async (inputs) => {
+  const rows = [];
+  for (const input of inputs) {
+    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-router-'));
+    // Inputs the loader refuses (schema, source evidence without a repository root) never reach the router: skipped. The
+    // loader reports by process.exit, so exit throws here while it runs.
+    const exit = process.exit, log = console.error;
+    let diagram = null;
+    process.exit = (code) => { throw Object.assign(new Error('loader exit'), { loaderExit: code }); };
+    console.error = () => {};
+    try {
+      ({ diagram } = await loadArchitecture({ rendererDir: path.join(UP, 'renderers/architecture'), diagramType: 'architecture', defaultExample: 'web-app.architecture.json',
+        argv: [process.execPath, 'render-architecture.mjs', path.isAbsolute(input) ? input : path.join(ROOT, input), path.join(outDir, 'out.html')] }));
+    } catch (error) { if (error.loaderExit === undefined && !error.archifyDiagnostics?.length) throw error; }
+    finally { process.exit = exit; console.error = log; fs.rmSync(outDir, { recursive: true }); }
+    if (!diagram || diagram.layout?.mode === 'auto') continue;
+    const routers = [];
+    globalThis.__archRouter = (raw, components, connections, options) => {
+      const conns = [...connections];
+      const out = (value) => JSON.parse(JSON.stringify(value, (key, v) => {
+        if (v && typeof v === 'object' && conns.includes(v)) return { conn: conns.indexOf(v) };
+        if (v instanceof Map) return { map: [...v] };
+        if (v instanceof Set) return { set: [...v] };
+        if (typeof v === 'number' && !Number.isFinite(v)) return { number: String(v) };
+        return typeof v === 'function' ? null : v;
+      }));
+      const log = [];
+      const paths = (pathFor) => conns.map((conn) => { try { return pathFor(conn)?.points ?? null; } catch { return 'throws'; } });
+      const answered = (kind, args, answer) => { log.push({ answer: kind, args: arHash(out(args)), value: answer }); return answer; };
+      const accept = options.acceptSimplification;
+      const router = raw(components, connections, {
+        ...options, acceptSimplification: accept && ((before, after) => { const value = accept(before, after); return answered('acceptSimplification', paths(after), value); }),
+      });
+      const record = {
+        components: out([...components.values()]), connections: conns.length,
+        options: { frames: out(options.frames ?? []), fixedCanvas: Boolean(options.fixedCanvas), automaticPlacement: Boolean(options.automaticPlacement) },
+        log,
+      };
+      routers.push(record);
+      // After the compile, every router answers pathFor and both endpoint sides once more for each connection it can route:
+      // its final state, which the output reads.
+      record.sweep = () => {
+        for (const conn of conns) {
+          if (!components.has(conn.from) || !components.has(conn.to)) continue;
+          router.pathFor(conn);
+          router.connectionEndpointSide(conn, 'source');
+          router.connectionEndpointSide(conn, 'target');
+        }
+      };
+      for (const [name, fn] of Object.entries(router)) {
+        if (typeof fn !== 'function') continue;
+        router[name] = (...args) => {
+          const entry = { call: name, args: out(args) };
+          log.push(entry);
+          const wrapped = args.map((arg) => typeof arg !== 'function' ? arg
+            : name === 'repairFinishedRoutes' ? (changes) => answered('repair', changes.map(({ conn, routed, sides }) => [conn, routed.points, sides]), arg(changes))
+            : (conn, routed, sides, ...rest) => answered(name, [conn, routed?.points, sides, ...rest], arg(conn, routed, sides, ...rest)));
+          const result = fn(...wrapped);
+          entry.result = name === 'pathFor' ? out(result?.points ?? null) : out(result ?? null);
+          return result;
+        };
+      }
+      return router;
+    };
+    try { compileArchitectureLogged(diagram); } catch (error) { if (!error.archifyDiagnostics?.length) throw error; }
+    finally { delete globalThis.__archRouter; }
+    for (const router of routers) { router.log.push({ sweep: true }); router.sweep(); delete router.sweep; }
+    rows.push({ input, connections: diagram.connections ?? [], routers });
+  }
+  return rows;
+};
+// The C4 seeds (tools/v335-seeds/C4.json) are written to tests/fixtures/diagrams by the full run below; here they are read
+// from the seed file, so --shared-only covers them too.
+const arSeedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-router-seeds-'));
+const arSeedFile = path.join(ROOT, 'tools/v335-seeds/C4.json');
+const arSeeds = fs.existsSync(arSeedFile) ? JSON.parse(fs.readFileSync(arSeedFile, 'utf8')) : [];
+for (const seed of arSeeds) fs.writeFileSync(path.join(arSeedDir, `v335-${seed.name}.architecture.json`), JSON.stringify(seed.doc));
+const arInputs = [...['upstream/examples', 'tests/fixtures/diagrams', 'tests/fixtures/cli/inputs']
+  .flatMap((dir) => fs.readdirSync(path.join(ROOT, dir)).filter((name) => name.endsWith('.architecture.json')).map((name) => `${dir}/${name}`))
+  .filter((input) => !/v335-/.test(input)).sort(),
+...arSeeds.map((seed) => `tests/fixtures/diagrams/v335-${seed.name}.architecture.json`)];
+const arRows = await arRouterRows(arInputs.map((input) => input.includes('/v335-') ? path.join(arSeedDir, path.basename(input)) : input));
+fs.rmSync(arSeedDir, { recursive: true });
+for (const row of arRows) if (path.isAbsolute(row.input)) row.input = `tests/fixtures/diagrams/${path.basename(row.input)}`;
+const arAnswers = arRows.flatMap((row) => row.routers.flatMap((router) => router.log.filter((entry) => entry.answer)));
+const arCount = (kind, value) => arAnswers.filter((entry) => entry.answer === kind && entry.value === value).length;
+console.log(`architecture-router: ${arRows.length} inputs, ${arRows.reduce((sum, row) => sum + row.routers.length, 0)} routers; answers `
+  + ['acceptSimplification', 'simplifyFinishedRoutes', 'repair'].map((kind) => `${kind} ${arCount(kind, true)}/${arCount(kind, false)}`).join(', '));
+if (arRows.length < 15) throw new Error(`architecture-router: thin coverage, ${arRows.length} inputs`);
+write('fixtures/js/architecture-router.json', { rows: arRows });
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);
@@ -1572,7 +1706,6 @@ for (const [name, input] of [['waterfall-checkout-request', path.join(EX, 'check
 // an in-thread load hook gives every `./sibling.mjs` of a `?tag` module the same `?tag` (an earlier import cannot serve the
 // unedited module) and rewrites the files named in `edits` in memory; `../shared/*` stays the instance imp() uses. Each anchor
 // must occur exactly once, and every edited file must have been loaded.
-const { registerHooks } = await import('node:module');
 async function taggedImport(tag, rels, edits) {
   const edited = new Set();
   const hook = registerHooks({
@@ -3167,6 +3300,39 @@ write('fixtures/js/pele-tokens.json', {
     fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
     svgRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, svg, card: 'C3' });
   }
+  // PORT-022 (C4): tools/v335-seeds/C4.json, architecture inputs without layout.mode "auto" picked by V8 coverage of the
+  // non-auto modules. A seed that renders joins the SVG rows above. A seed with `fails: true` is compiled in process with
+  // discoverFixes: false and validated, and its diagnostics without supportedFixes (C14) are kept:
+  // ParityTests.V335_architecture_diagnostics_match_upstream. `reach` is then the diagnostic code.
+  const { compileArchitecture: compileArchitectureC4 } = await imp('renderers/architecture/architecture-compiler.mjs');
+  const diagnosticRows = [];
+  fs.mkdirSync(out('goldens/v335-diagnostics'), { recursive: true });
+  for (const seed of JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/v335-seeds/C4.json'), 'utf8'))) {
+    const input = `tests/fixtures/diagrams/v335-${seed.name}.${seed.type}.json`;
+    write(`fixtures/diagrams/v335-${seed.name}.${seed.type}.json`, seed.doc);
+    if (!seed.fails) {
+      const svg = `tests/goldens/v335-svg/${seed.name}.${seed.type}.svg`;
+      const page = path.join(seedDir, 'page.html');
+      render(seed.type, path.join(ROOT, input), page);
+      const drawn = svgOf(fs.readFileSync(page, 'utf8'));
+      if (!drawn.startsWith('<svg viewBox=') || (seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`v335-${seed.name}.${seed.type}: branch not reached (${seed.source})`);
+      fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
+      svgRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, svg, card: 'C4' });
+      continue;
+    }
+    const { diagram } = await loadArchitecture({ rendererDir: path.join(UP, 'renderers/architecture'), diagramType: 'architecture', defaultExample: 'web-app.architecture.json',
+      argv: [process.execPath, 'render-architecture.mjs', path.join(ROOT, input), path.join(seedDir, 'page.html')] });
+    let diagnostics = null;
+    try { compileArchitectureC4(diagram, { discoverFixes: false }).validateArchitecture(); } catch (error) {
+      if (!error.archifyDiagnostics?.length) throw error;
+      diagnostics = error.archifyDiagnostics.map(({ supportedFixes, ...diagnostic }) => diagnostic);
+    }
+    if (!diagnostics || (seed.reach && !diagnostics.some(({ code }) => new RegExp(seed.reach).test(code)))) throw new Error(`v335-${seed.name}.${seed.type}: expected failure not reached (${seed.source})`);
+    const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
+    write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
+    diagnosticRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, diagnostics: golden, card: 'C4' });
+  }
+  write('fixtures/diagrams/v335-diagnostics-manifest.json', diagnosticRows);
   fs.rmSync(seedDir, { recursive: true });
   write('fixtures/diagrams/v335-svg-manifest.json', svgRows);
   // The DIAGNOSIS blocks stay only for an architecture with meta.repository: the evidence goldens above are that pair.

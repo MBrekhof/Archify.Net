@@ -1,0 +1,36 @@
+[
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"ac\" overlaps component \"a\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "from": "a",
+      "to": "c",
+      "path": "/connections/0/labelAt"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 105,
+        "y": 69,
+        "width": 30,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "a",
+        "type": "backend",
+        "label": "a",
+        "x": 70,
+        "y": 56,
+        "width": 110,
+        "height": 54,
+        "pos": [
+          70,
+          56
+        ]
+      }
+    }
+  }
+]

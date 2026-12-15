@@ -1,0 +1,248 @@
+<svg viewBox="0 0 980 612" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+        <title id="archify-diagram-title">WorldScope 系统架构</title>
+        <desc id="archify-diagram-description">由 Archify 生成的架构图。</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-node-ui] [data-node-id] > rect:not(.c-mask) { stroke-width: 1.25px; }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend { fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-database { fill: color-mix(in srgb, var(--database-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-cloud { fill: color-mix(in srgb, var(--cloud-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-security { fill: color-mix(in srgb, var(--security-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-messagebus { fill: color-mix(in srgb, var(--messagebus-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-external { fill: color-mix(in srgb, var(--external-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 72%, var(--mask)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-region { fill: color-mix(in srgb, var(--cloud-stroke) 3%, transparent); stroke: color-mix(in srgb, var(--cloud-stroke) 42%, var(--lane-stroke)); stroke-dasharray: none; }
+          svg[data-node-ui] .c-security-group { stroke: color-mix(in srgb, var(--security-stroke) 58%, var(--lane-stroke)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-security-group { stroke-dasharray: 4 3; }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-lane { stroke: var(--lane-stroke); stroke-dasharray: none; }
+          svg[data-node-ui] [data-graph-role="structural-frame-label-mask"] { rx: 5px; fill: color-mix(in srgb, var(--cloud-stroke) 10%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 38%, var(--mask)); stroke-width: .8px; }
+          svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
+          svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
+          svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 3px; }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Boundaries (behind everything) -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="后端服务" x="260" y="80" width="450" height="304" rx="12" class="c-region" stroke-width="1"/>
+
+        <!-- Connection paths (before components for correct z-order) -->
+        <g data-graph-role="automatic-crossover" style="--step:0">
+          <path data-graph-role="automatic-crossover-underlay" d="M 210 142 L 290 142" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="browser" data-edge-to="api" data-edge-label="REST / SSE" data-edge-key="0" data-edge-id="browser-to-api" data-composition-points="210,142;290,142" data-composition-crossover="halo" data-composition-independent="true" d="M 210 142 L 290 142" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:1">
+          <path data-graph-role="automatic-crossover-underlay" d="M 440 142 L 530 142" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="agent" data-edge-label="受信附件身份" data-edge-key="1" data-edge-id="api-to-agent" data-composition-points="440,142;530,142" data-composition-crossover="halo" data-composition-independent="true" d="M 440 142 L 530 142" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:2">
+          <path data-graph-role="automatic-crossover-underlay" d="M 680 142 L 790 142" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="agent" data-edge-to="llm" data-edge-label="流式回答" data-edge-key="2" data-edge-id="agent-to-llm" data-composition-points="680,142;790,142" data-composition-crossover="halo" data-composition-independent="true" d="M 680 142 L 790 142" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:3">
+          <path data-graph-role="automatic-crossover-underlay" d="M 424 174 L 424 182 Q 424 190 432 190 L 568 190 Q 576 190 576 198 L 576 480" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="context" data-edge-label="事实检索" data-edge-key="3" data-edge-id="api-to-context" data-composition-points="424,174;424,190;576,190;576,480" data-composition-crossover="halo" data-composition-independent="true" d="M 424 174 L 424 182 Q 424 190 432 190 L 568 190 Q 576 190 576 198 L 576 480" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:4">
+          <path data-graph-role="automatic-crossover-underlay" d="M 659 174 L 659 480" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="agent" data-edge-to="context" data-edge-label="证据检索" data-edge-key="4" data-edge-id="agent-to-context" data-composition-points="659,174;659,480" data-composition-crossover="halo" data-composition-independent="true" d="M 659 174 L 659 480" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:5">
+          <path data-graph-role="automatic-crossover-underlay" d="M 358 174 L 358 480" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="cache" data-edge-label="读取缓存" data-edge-key="5" data-edge-id="api-to-cache" data-composition-points="358,174;358,480" data-composition-crossover="halo" data-composition-independent="true" d="M 358 174 L 358 480" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:6">
+          <path data-graph-role="automatic-crossover-underlay" d="M 210 332 L 410 332" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="sources" data-edge-to="worker" data-edge-label="定时采集" data-edge-key="6" data-edge-id="sources-to-worker" data-composition-points="210,332;410,332" data-composition-crossover="halo" data-composition-independent="true" d="M 210 332 L 410 332" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:7">
+          <path data-graph-role="automatic-crossover-underlay" d="M 492 364 L 492 504 Q 492 512 500 512 L 560 512" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="worker" data-edge-to="context" data-edge-label="写入证据" data-edge-key="7" data-edge-id="worker-to-context" data-composition-points="492,364;492,512;560,512" data-composition-crossover="halo" data-composition-independent="true" d="M 492 364 L 492 504 Q 492 512 500 512 L 560 512" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:8">
+          <path data-graph-role="automatic-crossover-underlay" d="M 410 348 L 380 348 Q 372 348 372 356 L 372 480" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="worker" data-edge-to="cache" data-edge-label="刷新 last-good" data-edge-key="8" data-edge-id="worker-to-cache" data-composition-points="410,348;372,348;372,480" data-composition-crossover="halo" data-composition-independent="true" d="M 410 348 L 380 348 Q 372 348 372 356 L 372 480" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+
+        <!-- Components -->
+        <g id="node-browser" data-node-id="browser" data-node-label="React 工作台" tabindex="0" role="button" aria-label="聚焦React 工作台，浏览器端交互界面, 架构组件" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="浏览器端交互界面" data-node-context="架构组件">
+          <title>React 工作台 · 浏览器端交互界面 · 架构组件</title>
+          <rect x="60" y="110" width="150" height="64" rx="8" class="c-mask"/>
+          <rect x="60" y="110" width="150" height="64" rx="8" class="c-frontend" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(66 116) scale(0.6875)">
+            <rect x="2" y="3" width="12" height="10" rx="2"/>
+            <path d="M2 6.5h12"/>
+            <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
+            <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="135" y="140" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">React 工作台</text>
+        <text data-detail="context" x="135" y="156" class="t-muted" font-size="10.5" text-anchor="middle">浏览器端交互界面</text>
+        </g>
+
+        <g id="node-api" data-node-id="api" data-node-label="读取模型 API" tabindex="0" role="button" aria-label="聚焦读取模型 API，FastAPI, 后端服务" aria-pressed="false" data-node-kind="backend" data-node-sublabel="FastAPI" data-node-context="后端服务">
+          <title>读取模型 API · FastAPI · 后端服务</title>
+          <rect x="290" y="110" width="150" height="64" rx="8" class="c-mask"/>
+          <rect x="290" y="110" width="150" height="64" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(296 116) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="365" y="140" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">读取模型 API</text>
+        <text data-detail="context" x="365" y="156" class="t-muted" font-size="10.5" text-anchor="middle">FastAPI</text>
+        </g>
+
+        <g id="node-agent" data-node-id="agent" data-node-label="地图 Agent" tabindex="0" role="button" aria-label="聚焦地图 Agent，Agent 编排, 后端服务" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Agent 编排" data-node-context="后端服务">
+          <title>地图 Agent · Agent 编排 · 后端服务</title>
+          <rect x="530" y="110" width="150" height="64" rx="8" class="c-mask"/>
+          <rect x="530" y="110" width="150" height="64" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(536 116) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="605" y="140" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">地图 Agent</text>
+        <text data-detail="context" x="605" y="156" class="t-muted" font-size="10.5" text-anchor="middle">Agent 编排</text>
+        </g>
+
+        <g id="node-llm" data-node-id="llm" data-node-label="模型端点" tabindex="0" role="button" aria-label="聚焦模型端点，外部 LLM 服务, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="外部 LLM 服务" data-node-context="架构组件">
+          <title>模型端点 · 外部 LLM 服务 · 架构组件</title>
+          <rect x="790" y="110" width="150" height="64" rx="8" class="c-mask"/>
+          <rect x="790" y="110" width="150" height="64" rx="8" class="c-external" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(796 116) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="865" y="140" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">模型端点</text>
+        <text data-detail="context" x="865" y="156" class="t-muted" font-size="10.5" text-anchor="middle">外部 LLM 服务</text>
+        </g>
+
+        <g id="node-sources" data-node-id="sources" data-node-label="公开数据源" tabindex="0" role="button" aria-label="聚焦公开数据源，外部公开数据, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="外部公开数据" data-node-context="架构组件">
+          <title>公开数据源 · 外部公开数据 · 架构组件</title>
+          <rect x="60" y="300" width="150" height="64" rx="8" class="c-mask"/>
+          <rect x="60" y="300" width="150" height="64" rx="8" class="c-external" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(66 306) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="135" y="330" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">公开数据源</text>
+        <text data-detail="context" x="135" y="346" class="t-muted" font-size="10.5" text-anchor="middle">外部公开数据</text>
+        </g>
+
+        <g id="node-worker" data-node-id="worker" data-node-label="采集 Worker" tabindex="0" role="button" aria-label="聚焦采集 Worker，定时采集任务, 后端服务" aria-pressed="false" data-node-kind="backend" data-node-sublabel="定时采集任务" data-node-context="后端服务">
+          <title>采集 Worker · 定时采集任务 · 后端服务</title>
+          <rect x="410" y="300" width="150" height="64" rx="8" class="c-mask"/>
+          <rect x="410" y="300" width="150" height="64" rx="8" class="c-backend" data-animate="node" style="--step:7" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(416 306) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="485" y="330" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">采集 Worker</text>
+        <text data-detail="context" x="485" y="346" class="t-muted" font-size="10.5" text-anchor="middle">定时采集任务</text>
+        </g>
+
+        <g id="node-cache" data-node-id="cache" data-node-label="Redis" tabindex="0" role="button" aria-label="聚焦Redis，缓存 / last-good, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="缓存 / last-good" data-node-context="架构组件">
+          <title>Redis · 缓存 / last-good · 架构组件</title>
+          <rect x="290" y="480" width="150" height="64" rx="8" class="c-mask"/>
+          <rect x="290" y="480" width="150" height="64" rx="8" class="c-database" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(296 486) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="365" y="510" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Redis</text>
+        <text data-detail="context" x="365" y="526" class="t-muted" font-size="10.5" text-anchor="middle">缓存 / last-good</text>
+        </g>
+
+        <g id="node-context" data-node-id="context" data-node-label="World Context" tabindex="0" role="button" aria-label="聚焦World Context，PostgreSQL + PostGIS, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="PostgreSQL + PostGIS" data-node-context="架构组件">
+          <title>World Context · PostgreSQL + PostGIS · 架构组件</title>
+          <rect x="560" y="480" width="170" height="64" rx="8" class="c-mask"/>
+          <rect x="560" y="480" width="170" height="64" rx="8" class="c-database" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(566 486) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="645" y="510" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">World Context</text>
+        <text data-detail="context" x="645" y="526" class="t-muted" font-size="10.5" text-anchor="middle">PostgreSQL + PostGIS</text>
+        </g>
+
+        <!-- Connection labels -->
+        <g data-detail="context" data-edge-from="browser" data-edge-to="api" data-edge-label="REST / SSE" data-edge-key="0" data-edge-id="browser-to-api">
+          <rect x="221" y="122" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="250" y="132" class="t-edge-default" font-size="10" font-weight="500" textLength="54" lengthAdjust="spacingAndGlyphs" text-anchor="middle">REST / SSE</text>
+        </g>
+        <g data-detail="context" data-edge-from="api" data-edge-to="agent" data-edge-label="受信附件身份" data-edge-key="1" data-edge-id="api-to-agent">
+          <rect x="451.2" y="122" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="485" y="132" class="t-edge-default" font-size="9.6" font-weight="500" text-anchor="middle">受信附件身份</text>
+        </g>
+        <g data-detail="context" data-edge-from="agent" data-edge-to="llm" data-edge-label="流式回答" data-edge-key="2" data-edge-id="agent-to-llm">
+          <rect x="710.8" y="122" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="735" y="132" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">流式回答</text>
+        </g>
+        <g data-detail="context" data-edge-from="api" data-edge-to="context" data-edge-label="事实检索" data-edge-key="3" data-edge-id="api-to-context">
+          <rect x="475.8" y="170" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="500" y="180" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">事实检索</text>
+        </g>
+        <g data-detail="context" data-edge-from="agent" data-edge-to="context" data-edge-label="证据检索" data-edge-key="4" data-edge-id="agent-to-context">
+          <rect x="665" y="320" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="689.2" y="330" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">证据检索</text>
+        </g>
+        <g data-detail="context" data-edge-from="api" data-edge-to="cache" data-edge-label="读取缓存" data-edge-key="5" data-edge-id="api-to-cache">
+          <rect x="303.6" y="243.5" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="327.8" y="253.5" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">读取缓存</text>
+        </g>
+        <g data-detail="context" data-edge-from="sources" data-edge-to="worker" data-edge-label="定时采集" data-edge-key="6" data-edge-id="sources-to-worker">
+          <rect x="285.8" y="312" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="310" y="322" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">定时采集</text>
+        </g>
+        <g data-detail="context" data-edge-from="worker" data-edge-to="context" data-edge-label="写入证据" data-edge-key="7" data-edge-id="worker-to-context">
+          <rect x="501.8" y="492" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="526" y="502" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">写入证据</text>
+        </g>
+        <g data-detail="context" data-edge-from="worker" data-edge-to="cache" data-edge-label="刷新 last-good" data-edge-key="8" data-edge-id="worker-to-cache">
+          <rect x="378" y="407" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="416.6" y="417" class="t-edge-default" font-size="8.9" font-weight="500" text-anchor="middle">刷新 last-good</text>
+        </g>
+
+        <!-- Boundary labels (foreground masks keep routes out of titles) -->
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="后端服务">
+          <rect data-graph-role="structural-frame-label-mask" x="264" y="90" width="53.199999999999996" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="268" y="103" class="t-cloud" font-size="9" font-weight="600">后端服务</text>
+        </g>
+
+        <!-- Legend -->
+        <g data-legend="" data-legend-bridge="">
+          <text x="40" y="576" class="t-primary" font-size="12" font-weight="650">图例</text>
+          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="前端" data-legend-x="40" data-legend-baseline="596" data-legend-width="68">
+            <rect x="40" y="587" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="62" y="596" class="t-muted" font-size="10" font-weight="500">前端</text>
+          </g>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="后端" data-legend-x="130" data-legend-baseline="596" data-legend-width="68">
+            <rect x="130" y="587" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="152" y="596" class="t-muted" font-size="10" font-weight="500">后端</text>
+          </g>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="数据库" data-legend-x="220" data-legend-baseline="596" data-legend-width="81">
+            <rect x="220" y="587" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="242" y="596" class="t-muted" font-size="10" font-weight="500">数据库</text>
+          </g>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="外部系统" data-legend-x="323" data-legend-baseline="596" data-legend-width="93">
+            <rect x="323" y="587" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="345" y="596" class="t-muted" font-size="10" font-weight="500">外部系统</text>
+          </g>
+        </g>
+      </svg>

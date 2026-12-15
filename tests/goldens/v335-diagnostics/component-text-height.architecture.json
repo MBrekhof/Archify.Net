@@ -1,0 +1,27 @@
+[
+  {
+    "code": "architecture/component-text-height",
+    "severity": "error",
+    "message": "Component \"short\" cannot fit its text legibly in its 84 × 16px card — increase its height to 60px and leave room around its routes.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "short"
+    },
+    "evidence": {
+      "bounds": {
+        "id": "short",
+        "type": "backend",
+        "label": "UI",
+        "x": 30,
+        "y": 70,
+        "width": 84,
+        "height": 16,
+        "pos": [
+          30,
+          70
+        ]
+      },
+      "recommendedHeightPx": 60
+    }
+  }
+]

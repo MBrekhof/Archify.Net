@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Wide incoming arrows",
+    "output": "architecture-first-draft-1c7d75.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "source-0",
+      "type": "backend",
+      "label": "Source 0",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        120,
+        68
+      ]
+    },
+    {
+      "id": "source-1",
+      "type": "backend",
+      "label": "Source 1",
+      "pos": [
+        40,
+        180
+      ],
+      "size": [
+        120,
+        68
+      ]
+    },
+    {
+      "id": "hub",
+      "type": "backend",
+      "label": "Hub",
+      "pos": [
+        600,
+        140
+      ],
+      "size": [
+        180,
+        72
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "edge-0",
+      "from": "source-0",
+      "to": "hub",
+      "toSide": "left",
+      "width": 4
+    },
+    {
+      "id": "edge-1",
+      "from": "source-1",
+      "to": "hub",
+      "toSide": "left",
+      "width": 4
+    }
+  ]
+}

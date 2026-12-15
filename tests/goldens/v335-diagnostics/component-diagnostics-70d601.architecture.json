@@ -1,0 +1,70 @@
+[
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"production release authorization\" overlaps component \"a\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "from": "a",
+      "to": "b",
+      "path": "/connections/0/labelAt"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 42.2,
+        "y": 200,
+        "width": 163.6,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "a",
+        "type": "backend",
+        "label": "Release",
+        "x": 70,
+        "y": 172,
+        "width": 100,
+        "height": 80,
+        "pos": [
+          70,
+          172
+        ]
+      }
+    }
+  },
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"production release authorization\" overlaps component \"b\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "from": "a",
+      "to": "b",
+      "path": "/connections/0/labelAt"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 42.2,
+        "y": 200,
+        "width": 163.6,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "b",
+        "type": "backend",
+        "label": "Authorize",
+        "x": 194,
+        "y": 172,
+        "width": 100,
+        "height": 80,
+        "pos": [
+          194,
+          172
+        ]
+      }
+    }
+  }
+]

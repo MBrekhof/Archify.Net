@@ -1,0 +1,16 @@
+[
+  {
+    "code": "architecture/unknown-boundary-member",
+    "severity": "error",
+    "message": "Boundary \"sg-api :443/:8000\" wraps unknown component \"aip\".",
+    "subject": {
+      "diagramType": "architecture",
+      "boundary": "sg-api :443/:8000",
+      "path": "/boundaries/1/wraps/1"
+    },
+    "evidence": {
+      "unknownComponentId": "aip",
+      "candidates": []
+    }
+  }
+]

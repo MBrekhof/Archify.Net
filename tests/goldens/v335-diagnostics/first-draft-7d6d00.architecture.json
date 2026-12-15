@@ -1,0 +1,43 @@
+[
+  {
+    "code": "layout/component-overlap",
+    "severity": "error",
+    "message": "Components \"scheduler\" and \"redactor\" are less than 8px apart. \"scheduler\" [510, 330, 190, 66]; \"redactor\" [637, 390, 205, 70]. Review the component positions and any pinned routes before moving either component.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "scheduler"
+    },
+    "evidence": {
+      "otherId": "redactor",
+      "minimumGapPx": 8,
+      "boxes": [
+        {
+          "id": "scheduler",
+          "type": "backend",
+          "label": "导出计划器",
+          "x": 510,
+          "y": 330,
+          "width": 190,
+          "height": 66,
+          "pos": [
+            510,
+            330
+          ]
+        },
+        {
+          "id": "redactor",
+          "type": "security",
+          "label": "脱敏处理",
+          "x": 637,
+          "y": 390,
+          "width": 205,
+          "height": 70,
+          "pos": [
+            637,
+            390
+          ]
+        }
+      ]
+    }
+  }
+]

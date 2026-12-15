@@ -1,0 +1,191 @@
+[
+  {
+    "name": "v335-component-text-height.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-text-height.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-text-height.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-7266e2.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-7266e2.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-7266e2.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-b7dde3.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-b7dde3.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-b7dde3.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-first-draft-e6c883.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-first-draft-e6c883.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/first-draft-e6c883.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-c1bf93.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-c1bf93.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-c1bf93.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-ae0aa3.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-ae0aa3.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-ae0aa3.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-placement-contract-79435c.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-placement-contract-79435c.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/placement-contract-79435c.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-repair-evidence-e0159c.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-repair-evidence-e0159c.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/repair-evidence-e0159c.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-repair-evidence-cf9eb2.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-repair-evidence-cf9eb2.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/repair-evidence-cf9eb2.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-989195.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-989195.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-989195.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-first-draft-c2b9bc.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-first-draft-c2b9bc.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/first-draft-c2b9bc.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-6651aa.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-6651aa.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-6651aa.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-automatic-labels-23b57e.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-automatic-labels-23b57e.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/automatic-labels-23b57e.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-067939.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-067939.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-067939.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-be921e.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-be921e.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-be921e.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-565d23.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-565d23.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-565d23.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-1cfa10.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-1cfa10.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-1cfa10.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-repair-evidence-cb2931.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-repair-evidence-cb2931.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/repair-evidence-cb2931.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-8aede2.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-8aede2.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-8aede2.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-first-draft-7d6d00.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-first-draft-7d6d00.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/first-draft-7d6d00.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-70d601.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-70d601.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-70d601.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-718a6b.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-718a6b.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-718a6b.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-repair-evidence-8076d7.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-repair-evidence-8076d7.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/repair-evidence-8076d7.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-first-draft-19acbe.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-first-draft-19acbe.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/first-draft-19acbe.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-642356.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-642356.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-642356.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-4d5d83.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-4d5d83.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-4d5d83.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-a31f7f.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-a31f7f.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-a31f7f.architecture.json",
+    "card": "C4"
+  }
+]

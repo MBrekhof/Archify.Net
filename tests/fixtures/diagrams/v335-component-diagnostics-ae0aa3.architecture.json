@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "architecture-component-diagnostics-ae0aa3.html",
+    "viewBox": [
+      800,
+      480
+    ]
+  },
+  "components": [
+    {
+      "id": "a",
+      "label": "A",
+      "type": "backend",
+      "pos": [
+        100,
+        100
+      ],
+      "size": [
+        100,
+        80
+      ]
+    },
+    {
+      "id": "b",
+      "label": "B",
+      "type": "backend",
+      "pos": [
+        400,
+        280
+      ],
+      "size": [
+        100,
+        80
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "a",
+      "to": "b",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          300,
+          140
+        ],
+        [
+          300,
+          320
+        ]
+      ],
+      "label": "audit",
+      "labelAt": [
+        450,
+        320
+      ]
+    }
+  ]
+}

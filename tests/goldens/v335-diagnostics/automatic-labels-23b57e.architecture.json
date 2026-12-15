@@ -1,0 +1,24 @@
+[
+  {
+    "code": "composition/label-gap",
+    "severity": "error",
+    "message": "Label \"登录 · 配对 · 加密帧\" has only 85px between \"client\" and \"gateway\"; it needs at least 122px to stay beside its route — increase that clear gap or place the connected nodes on another readable row, preserving the label.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "id": "login",
+      "from": "client",
+      "to": "gateway"
+    },
+    "evidence": {
+      "clearGapPx": 85,
+      "minimumGapPx": 122,
+      "labelWidthPx": 106,
+      "obstacles": [
+        "client",
+        "gateway"
+      ]
+    }
+  }
+]

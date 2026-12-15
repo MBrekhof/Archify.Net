@@ -1,0 +1,43 @@
+[
+  {
+    "code": "layout/component-overlap",
+    "severity": "error",
+    "message": "Components \"export\" and \"mirror\" are less than 8px apart. \"export\" [505, 170, 120, 80]; \"mirror\" [510, 170, 120, 80]. Review the component positions and any pinned routes before moving either component.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "export"
+    },
+    "evidence": {
+      "otherId": "mirror",
+      "minimumGapPx": 8,
+      "boxes": [
+        {
+          "id": "export",
+          "type": "backend",
+          "label": "Archive export",
+          "x": 505,
+          "y": 170,
+          "width": 120,
+          "height": 80,
+          "pos": [
+            505,
+            170
+          ]
+        },
+        {
+          "id": "mirror",
+          "type": "database",
+          "label": "Archive mirror",
+          "x": 510,
+          "y": 170,
+          "width": 120,
+          "height": 80,
+          "pos": [
+            510,
+            170
+          ]
+        }
+      ]
+    }
+  }
+]

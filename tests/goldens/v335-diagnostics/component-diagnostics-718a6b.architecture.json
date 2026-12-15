@@ -1,0 +1,70 @@
+[
+  {
+    "code": "layout/component-out-of-bounds",
+    "severity": "error",
+    "message": "Component \"right\" falls outside the viewBox 640x360 — adjust pos/size or set a larger meta.viewBox.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "right"
+    },
+    "evidence": {
+      "bounds": {
+        "id": "right",
+        "type": "backend",
+        "label": "right",
+        "x": 550,
+        "y": 60,
+        "width": 120,
+        "height": 60,
+        "pos": [
+          550,
+          60
+        ]
+      },
+      "viewBox": [
+        640,
+        360
+      ],
+      "overflow": {
+        "left": 0,
+        "top": 0,
+        "right": 30,
+        "bottom": 0
+      }
+    }
+  },
+  {
+    "code": "layout/component-out-of-bounds",
+    "severity": "error",
+    "message": "Component \"bottom\" falls outside the viewBox 640x360 — adjust pos/size or set a larger meta.viewBox.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "bottom"
+    },
+    "evidence": {
+      "bounds": {
+        "id": "bottom",
+        "type": "backend",
+        "label": "bottom",
+        "x": 60,
+        "y": 330.5,
+        "width": 120,
+        "height": 60,
+        "pos": [
+          60,
+          330.5
+        ]
+      },
+      "viewBox": [
+        640,
+        360
+      ],
+      "overflow": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 30.5
+      }
+    }
+  }
+]

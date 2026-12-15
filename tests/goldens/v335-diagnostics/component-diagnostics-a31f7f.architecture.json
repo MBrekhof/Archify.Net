@@ -1,0 +1,17 @@
+[
+  {
+    "code": "architecture/component-tag-overflow",
+    "severity": "error",
+    "message": "Tag \"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT\" needs ~242px at the 6px legible minimum, but component \"approval\" provides 72px — shorten the tag or widen size.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "approval"
+    },
+    "evidence": {
+      "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+      "minimumFontPx": 6,
+      "requiredWidthPx": 242,
+      "availableWidthPx": 72
+    }
+  }
+]

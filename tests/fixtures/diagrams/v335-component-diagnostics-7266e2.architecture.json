@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "components": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "a",
+      "pos": [
+        70,
+        56
+      ],
+      "size": [
+        110,
+        54
+      ]
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "b",
+      "pos": [
+        260,
+        56
+      ],
+      "size": [
+        110,
+        54
+      ]
+    },
+    {
+      "id": "c",
+      "type": "backend",
+      "label": "c",
+      "pos": [
+        70,
+        160
+      ],
+      "size": [
+        110,
+        54
+      ]
+    },
+    {
+      "id": "e",
+      "type": "backend",
+      "label": "e",
+      "pos": [
+        450,
+        56
+      ],
+      "size": [
+        110,
+        54
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "a",
+      "to": "c",
+      "label": "ac",
+      "labelAt": [
+        120,
+        79
+      ]
+    },
+    {
+      "from": "b",
+      "to": "c",
+      "label": "bc"
+    },
+    {
+      "from": "c",
+      "to": "e",
+      "label": "ce"
+    }
+  ],
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "architecture-component-diagnostics-7266e2.html"
+  }
+}

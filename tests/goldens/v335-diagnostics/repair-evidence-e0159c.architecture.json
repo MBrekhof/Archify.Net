@@ -1,0 +1,49 @@
+[
+  {
+    "code": "layout/route-out-of-bounds",
+    "severity": "error",
+    "message": "Connection \"outer\" extends outside the viewBox — move the measured outside route points inward or enlarge an authored viewBox for right/bottom overflow.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "id": "outer",
+      "from": "n0",
+      "to": "n1"
+    },
+    "evidence": {
+      "viewBox": [
+        510,
+        198
+      ],
+      "outsidePoints": [
+        [
+          140,
+          -40
+        ],
+        [
+          410,
+          -40
+        ]
+      ],
+      "points": [
+        [
+          140,
+          70
+        ],
+        [
+          140,
+          -40
+        ],
+        [
+          410,
+          -40
+        ],
+        [
+          410,
+          70
+        ]
+      ]
+    }
+  }
+]

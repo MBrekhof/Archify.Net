@@ -1,0 +1,17 @@
+[
+  {
+    "code": "architecture/component-sublabel-overflow",
+    "severity": "error",
+    "message": "Sublabel \"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS\" needs ~170px at the 6px legible minimum, but component \"approval\" provides 72px — shorten the sublabel or widen size.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "approval"
+    },
+    "evidence": {
+      "text": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+      "minimumFontPx": 6,
+      "requiredWidthPx": 170,
+      "availableWidthPx": 72
+    }
+  }
+]

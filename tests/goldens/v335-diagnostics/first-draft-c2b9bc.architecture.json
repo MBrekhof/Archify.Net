@@ -1,0 +1,112 @@
+[
+  {
+    "code": "layout/boundary-encloses-non-member",
+    "severity": "error",
+    "message": "Component \"review-declaration\" is not wrapped by boundary \"入口与计划模块边界\" but sits inside its frame — move it outside the frame, place the wrapped members in one compact axis-aligned cluster (no empty bay for a non-member), or add it to wraps only when it truly belongs there.",
+    "subject": {
+      "diagramType": "architecture",
+      "boundary": {
+        "kind": "region",
+        "label": "入口与计划模块边界",
+        "wraps": [
+          "entry",
+          "plan",
+          "policy"
+        ]
+      },
+      "component": "review-declaration",
+      "path": "/boundaries/0"
+    },
+    "evidence": {
+      "bounds": {
+        "x": 226,
+        "y": 31,
+        "width": 498,
+        "height": 296
+      },
+      "component": {
+        "id": "review-declaration",
+        "type": "external",
+        "label": "人工复核（仅声明）",
+        "x": 255,
+        "y": 55,
+        "width": 205,
+        "height": 72,
+        "pos": [
+          255,
+          55
+        ]
+      }
+    }
+  },
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"queryAuditLog(tenantId, part)\" overlaps component \"execution\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 5,
+      "id": "query",
+      "from": "execution",
+      "to": "query-stub",
+      "path": "/connections/5"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 677.9,
+        "y": 429,
+        "width": 149.2,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "execution",
+        "type": "backend",
+        "label": "exportParts 执行函数",
+        "x": 510,
+        "y": 440,
+        "width": 205,
+        "height": 74,
+        "pos": [
+          510,
+          440
+        ]
+      }
+    }
+  },
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"queryAuditLog(tenantId, part)\" overlaps component \"query-stub\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 5,
+      "id": "query",
+      "from": "execution",
+      "to": "query-stub",
+      "path": "/connections/5"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 677.9,
+        "y": 429,
+        "width": 149.2,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "query-stub",
+        "type": "database",
+        "label": "审计日志查询桩",
+        "x": 790,
+        "y": 385,
+        "width": 195,
+        "height": 72,
+        "pos": [
+          790,
+          385
+        ]
+      }
+    }
+  }
+]

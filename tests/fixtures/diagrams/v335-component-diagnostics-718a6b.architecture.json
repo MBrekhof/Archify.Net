@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "architecture-component-diagnostics-718a6b.html",
+    "viewBox": [
+      640,
+      360
+    ]
+  },
+  "components": [
+    {
+      "id": "right",
+      "label": "right",
+      "type": "backend",
+      "pos": [
+        550,
+        60
+      ]
+    },
+    {
+      "id": "bottom",
+      "label": "bottom",
+      "type": "backend",
+      "pos": [
+        60,
+        330.5
+      ]
+    }
+  ],
+  "connections": []
+}

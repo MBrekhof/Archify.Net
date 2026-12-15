@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Reply",
+    "output": "architecture-route-bends-c39e1e.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "runtime",
+      "type": "backend",
+      "label": "Runtime",
+      "pos": [
+        40,
+        120
+      ],
+      "size": [
+        200,
+        80
+      ]
+    },
+    {
+      "id": "agents",
+      "type": "backend",
+      "label": "Agents",
+      "pos": [
+        440,
+        120
+      ],
+      "size": [
+        200,
+        80
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "spawn",
+      "from": "runtime",
+      "to": "agents",
+      "label": "spawn"
+    },
+    {
+      "id": "report",
+      "from": "agents",
+      "to": "runtime",
+      "label": "report"
+    }
+  ]
+}

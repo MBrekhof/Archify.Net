@@ -427,6 +427,33 @@ public class ParityTests
         if (expected != drawn) Assert.Fail(FirstDifference(expected, drawn));
     }
 
+    // PORT-022: architecture inputs v3.3.5 rejects (tools/v335-seeds/C4.json, fails: true). The goldens are upstream's
+    // diagnostics from compileArchitecture(…, { discoverFixes: false }).validateArchitecture() without supportedFixes: code,
+    // severity, message, subject, evidence and order. The repair edits and fixes are PORT-032's (C14).
+    public static IEnumerable<object[]> V335DiagnosticTargets() =>
+        JsonNode.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/v335-diagnostics-manifest.json")))!.AsArray().Select(row => new object[]
+        {
+            (string)row!["type"]!, Path.GetFileName((string)row["input"]!), (string)row["diagnostics"]!,
+        });
+
+    // The input is the bare file name so the row's display name says which seed it is.
+    [Theory, MemberData(nameof(V335DiagnosticTargets))]
+    public void V335_architecture_diagnostics_match_upstream(string type, string input, string diagnostics)
+    {
+        var r = ArchifyNet.Render(DiagramTypes.Parse(type), DiagramLoader.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/" + input))));
+        Assert.Equal("", r.Html);
+        var upstream = JsonNode.Parse(Fixtures.Lf(Path.Combine(Fixtures.RepoRoot, diagnostics)))!.AsArray();
+        Assert.Equal(upstream.Select(x => x!["code"]!.GetValue<string>()), r.Diagnostics.Select(x => x.Code));
+        for (var i = 0; i < upstream.Count; i++)
+        {
+            var (e, a) = (upstream[i]!, r.Diagnostics[i]);
+            Assert.Equal(e["message"]!.GetValue<string>(), a.Message);
+            Assert.Equal(e["severity"]!.GetValue<string>(), a.Severity == Severity.Error ? "error" : "warning");
+            Assert.Equal(Js.Stringify(e["subject"]), Js.Stringify(a.Subject));
+            Assert.Equal(Js.Stringify(e["evidence"]), Js.Stringify(a.Evidence));
+        }
+    }
+
     // Phase 4, task 6: each type's T/repository-evidence-types.test.mjs example with meta.repository and sources on its first node,
     // rendered by Node with ARCHIFY_REPO_ROOT on the fixture repo (tools/capture-fixtures.mjs). The payload holds no paths, so the
     // temp root never reaches the HTML. The last three rows pin badge geometry the per-type rows leave unchanged;

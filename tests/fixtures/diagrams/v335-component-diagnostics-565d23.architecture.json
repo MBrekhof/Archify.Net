@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "architecture-component-diagnostics-565d23.html",
+    "viewBox": [
+      640,
+      360
+    ],
+    "engineering_profile": "deployment-ownership"
+  },
+  "components": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "tag": "Ops",
+      "pos": [
+        80,
+        80
+      ],
+      "size": [
+        120,
+        80
+      ]
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "B",
+      "tag": "Ops",
+      "pos": [
+        85,
+        80
+      ],
+      "size": [
+        120,
+        80
+      ]
+    },
+    {
+      "id": "c",
+      "type": "backend",
+      "label": "C",
+      "tag": "Ops",
+      "pos": [
+        350,
+        80
+      ],
+      "size": [
+        120,
+        80
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "label": "West",
+      "kind": "region",
+      "wraps": [
+        "a",
+        "b"
+      ],
+      "pad": 22
+    },
+    {
+      "label": "East",
+      "kind": "region",
+      "wraps": [
+        "c"
+      ],
+      "pad": 40
+    },
+    {
+      "label": "Private",
+      "kind": "security-group",
+      "wraps": [
+        "c"
+      ],
+      "pad": 12
+    }
+  ],
+  "connections": []
+}
