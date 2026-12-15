@@ -1,0 +1,373 @@
+{
+  "schema_version": 1,
+  "diagram_type": "waterfall",
+  "meta": {
+    "title": "Checkout request execution",
+    "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+    "output": "waterfall-wide-floor-legend.html",
+    "evidence": "illustrative",
+    "unit": "ms",
+    "quality_profile": "showcase"
+  },
+  "spans": [
+    {
+      "id": "s0",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "service": "worker"
+    },
+    {
+      "id": "s1",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s0",
+      "service": "api"
+    },
+    {
+      "id": "s2",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s1",
+      "service": "worker"
+    },
+    {
+      "id": "s3",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s2",
+      "service": "api"
+    },
+    {
+      "id": "s4",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s3",
+      "service": "worker"
+    },
+    {
+      "id": "s5",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s4",
+      "service": "api"
+    },
+    {
+      "id": "s6",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s5",
+      "service": "worker"
+    },
+    {
+      "id": "s7",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s6",
+      "service": "api"
+    },
+    {
+      "id": "s8",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s7",
+      "service": "worker"
+    },
+    {
+      "id": "s9",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s8",
+      "service": "api"
+    },
+    {
+      "id": "s10",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s9",
+      "service": "worker"
+    },
+    {
+      "id": "s11",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s10",
+      "service": "api"
+    },
+    {
+      "id": "s12",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s11",
+      "service": "worker"
+    },
+    {
+      "id": "s13",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s12",
+      "service": "api"
+    },
+    {
+      "id": "s14",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s13",
+      "service": "worker"
+    },
+    {
+      "id": "s15",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s14",
+      "service": "api"
+    },
+    {
+      "id": "s16",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s15",
+      "service": "worker"
+    },
+    {
+      "id": "s17",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s16",
+      "service": "api"
+    },
+    {
+      "id": "s18",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s17",
+      "service": "worker"
+    },
+    {
+      "id": "s19",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s18",
+      "service": "api"
+    },
+    {
+      "id": "s20",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s19",
+      "service": "worker"
+    },
+    {
+      "id": "s21",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s20",
+      "service": "api"
+    },
+    {
+      "id": "s22",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s21",
+      "service": "worker"
+    },
+    {
+      "id": "s23",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s22",
+      "service": "api"
+    },
+    {
+      "id": "s24",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s23",
+      "service": "worker"
+    },
+    {
+      "id": "s25",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s24",
+      "service": "api"
+    },
+    {
+      "id": "s26",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s25",
+      "service": "worker"
+    },
+    {
+      "id": "s27",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s26",
+      "service": "api"
+    },
+    {
+      "id": "s28",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s27",
+      "service": "worker"
+    },
+    {
+      "id": "s29",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s28",
+      "service": "api"
+    },
+    {
+      "id": "s30",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s29",
+      "service": "worker"
+    },
+    {
+      "id": "s31",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s30",
+      "service": "api"
+    },
+    {
+      "id": "s32",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s31",
+      "service": "worker"
+    },
+    {
+      "id": "s33",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s32",
+      "service": "api"
+    },
+    {
+      "id": "s34",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s33",
+      "service": "worker"
+    },
+    {
+      "id": "s35",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s34",
+      "service": "api"
+    },
+    {
+      "id": "s36",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s35",
+      "service": "worker"
+    },
+    {
+      "id": "s37",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s36",
+      "service": "api"
+    },
+    {
+      "id": "s38",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s37",
+      "service": "worker"
+    },
+    {
+      "id": "s39",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s38",
+      "service": "api"
+    },
+    {
+      "id": "s40",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s39",
+      "service": "worker"
+    },
+    {
+      "id": "s41",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s40",
+      "service": "api"
+    },
+    {
+      "id": "s42",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s41",
+      "service": "worker"
+    },
+    {
+      "id": "s43",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s42",
+      "service": "api"
+    },
+    {
+      "id": "s44",
+      "name": "Nested service operation",
+      "start": 0,
+      "duration": 1000000000,
+      "parent": "s43",
+      "service": "worker"
+    }
+  ]
+}

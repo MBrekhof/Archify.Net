@@ -1,0 +1,132 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Crowded return",
+    "output": "lifecycle-outside-return.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": [
+    "queued",
+    "submitted",
+    "working",
+    "idle"
+  ],
+  "states": [
+    {
+      "id": "queued",
+      "type": "start",
+      "label": "Queued"
+    },
+    {
+      "id": "submitted",
+      "type": "active",
+      "label": "Submitted"
+    },
+    {
+      "id": "working",
+      "type": "active",
+      "label": "Working"
+    },
+    {
+      "id": "idle",
+      "type": "success",
+      "label": "Idle"
+    },
+    {
+      "id": "parked",
+      "type": "waiting",
+      "label": "Parked"
+    },
+    {
+      "id": "deferred",
+      "type": "waiting",
+      "label": "Deferred"
+    },
+    {
+      "id": "cancelled",
+      "type": "failure",
+      "label": "Cancelled"
+    },
+    {
+      "id": "stopped",
+      "type": "neutral",
+      "label": "Stopped"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "queued",
+      "to": "submitted",
+      "label": "claim"
+    },
+    {
+      "from": "submitted",
+      "to": "working",
+      "label": "paste ack"
+    },
+    {
+      "from": "queued",
+      "to": "parked",
+      "label": "no run",
+      "variant": "dashed"
+    },
+    {
+      "from": "parked",
+      "to": "submitted",
+      "label": "replay",
+      "variant": "emphasis"
+    },
+    {
+      "from": "queued",
+      "to": "deferred",
+      "label": "not ready",
+      "variant": "dashed"
+    },
+    {
+      "from": "deferred",
+      "to": "submitted",
+      "label": "barrier"
+    },
+    {
+      "from": "submitted",
+      "to": "queued",
+      "label": "repark",
+      "variant": "dashed"
+    },
+    {
+      "from": "queued",
+      "to": "cancelled",
+      "label": "failed",
+      "variant": "security"
+    },
+    {
+      "from": "submitted",
+      "to": "cancelled",
+      "label": "cancel",
+      "variant": "security"
+    },
+    {
+      "from": "working",
+      "to": "cancelled",
+      "label": "cancel",
+      "variant": "security"
+    },
+    {
+      "from": "idle",
+      "to": "stopped",
+      "label": "stop"
+    },
+    {
+      "from": "stopped",
+      "to": "queued",
+      "label": "new send",
+      "variant": "dashed"
+    },
+    {
+      "from": "working",
+      "to": "idle",
+      "label": "finish"
+    }
+  ]
+}

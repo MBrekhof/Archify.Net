@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Event delivery",
+    "output": "sequence-event-delivery.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "type": "backend",
+      "label": "Client"
+    },
+    {
+      "id": "p1",
+      "type": "backend",
+      "label": "Gateway"
+    },
+    {
+      "id": "p2",
+      "type": "backend",
+      "label": "Cache"
+    },
+    {
+      "id": "p3",
+      "type": "backend",
+      "label": "Store"
+    },
+    {
+      "id": "p4",
+      "type": "backend",
+      "label": "Audit"
+    },
+    {
+      "id": "p5",
+      "type": "backend",
+      "label": "Queue"
+    },
+    {
+      "id": "p6",
+      "type": "backend",
+      "label": "Service"
+    },
+    {
+      "id": "p7",
+      "type": "backend",
+      "label": "Worker"
+    },
+    {
+      "id": "p8",
+      "type": "backend",
+      "label": "Replica"
+    }
+  ],
+  "messages": [
+    {
+      "from": "p0",
+      "to": "p1",
+      "label": "Request",
+      "y": 200
+    },
+    {
+      "from": "p1",
+      "to": "p8",
+      "label": "Authorize",
+      "y": 260
+    }
+  ]
+}

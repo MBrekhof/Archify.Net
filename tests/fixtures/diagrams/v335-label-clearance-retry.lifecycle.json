@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "lower loops sharing a rail",
+    "output": "lifecycle-label-clearance-retry.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": [
+    "a",
+    "b",
+    "c"
+  ],
+  "states": [
+    {
+      "id": "a",
+      "type": "active",
+      "label": "a"
+    },
+    {
+      "id": "b",
+      "type": "active",
+      "label": "b"
+    },
+    {
+      "id": "c",
+      "type": "active",
+      "label": "c"
+    },
+    {
+      "id": "v",
+      "type": "active",
+      "label": "v"
+    },
+    {
+      "id": "w",
+      "type": "active",
+      "label": "w"
+    },
+    {
+      "id": "x",
+      "type": "active",
+      "label": "x"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c"
+    },
+    {
+      "from": "a",
+      "to": "v"
+    },
+    {
+      "from": "b",
+      "to": "w"
+    },
+    {
+      "from": "c",
+      "to": "x"
+    },
+    {
+      "from": "v",
+      "to": "x",
+      "label": "retry",
+      "note": "condition 0",
+      "id": "labeled-0"
+    },
+    {
+      "from": "v",
+      "to": "x",
+      "label": "retry",
+      "note": "condition 1",
+      "id": "labeled-1"
+    }
+  ]
+}

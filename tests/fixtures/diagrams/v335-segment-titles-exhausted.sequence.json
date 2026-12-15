@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Segment title clearance probe",
+    "output": "diagram.html",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "participants": [
+    {
+      "id": "a",
+      "type": "external",
+      "label": "甲方"
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "乙方"
+    },
+    {
+      "id": "c",
+      "type": "cloud",
+      "label": "丙方"
+    },
+    {
+      "id": "d",
+      "type": "backend",
+      "label": "丁方"
+    }
+  ],
+  "segments": [
+    {
+      "from": 145,
+      "to": 205,
+      "label": "阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段阶段"
+    }
+  ],
+  "messages": [
+    {
+      "from": "a",
+      "to": "b",
+      "y": 170,
+      "label": "请求开始以后等待返回值"
+    }
+  ]
+}

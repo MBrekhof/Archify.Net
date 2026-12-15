@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Payment failure incident",
+    "subtitle": "Illustrative incident: release, monitoring, and response events on one clock.",
+    "output": "timeline-extra-crowded-breaks.html",
+    "evidence": "illustrative",
+    "timezone": "Asia/Shanghai",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "release",
+      "label": "Release"
+    },
+    {
+      "id": "monitoring",
+      "label": "Monitoring"
+    },
+    {
+      "id": "response",
+      "label": "Response"
+    }
+  ],
+  "events": [
+    {
+      "id": "event_0",
+      "at": "2026-01-01T00:00:00.000Z",
+      "title": "Event 0",
+      "lane": "release"
+    },
+    {
+      "id": "event_1",
+      "at": "2026-01-01T00:10:00.000Z",
+      "title": "Event 1",
+      "lane": "release"
+    },
+    {
+      "id": "event_2",
+      "at": "2026-01-02T11:00:00.000Z",
+      "title": "Event 2",
+      "lane": "release"
+    },
+    {
+      "id": "event_3",
+      "at": "2026-01-02T11:10:00.000Z",
+      "title": "Event 3",
+      "lane": "release"
+    },
+    {
+      "id": "event_4",
+      "at": "2026-01-03T22:00:00.000Z",
+      "title": "Event 4",
+      "lane": "release"
+    },
+    {
+      "id": "event_5",
+      "at": "2026-01-03T22:10:00.000Z",
+      "title": "Event 5",
+      "lane": "release"
+    },
+    {
+      "id": "event_6",
+      "at": "2026-01-05T09:00:00.000Z",
+      "title": "Event 6",
+      "lane": "release"
+    },
+    {
+      "id": "event_7",
+      "at": "2026-01-05T09:10:00.000Z",
+      "title": "Event 7",
+      "lane": "release"
+    },
+    {
+      "id": "event_8",
+      "at": "2026-01-06T20:00:00.000Z",
+      "title": "Event 8",
+      "lane": "release"
+    },
+    {
+      "id": "event_9",
+      "at": "2026-01-06T20:10:00.000Z",
+      "title": "Event 9",
+      "lane": "release"
+    },
+    {
+      "id": "event_10",
+      "at": "2026-01-08T07:00:00.000Z",
+      "title": "Event 10",
+      "lane": "release"
+    },
+    {
+      "id": "event_11",
+      "at": "2026-01-08T07:10:00.000Z",
+      "title": "Event 11",
+      "lane": "release"
+    },
+    {
+      "id": "event_12",
+      "at": "2026-01-09T18:00:00.000Z",
+      "title": "Event 12",
+      "lane": "release"
+    },
+    {
+      "id": "event_13",
+      "at": "2026-01-09T18:10:00.000Z",
+      "title": "Event 13",
+      "lane": "release"
+    },
+    {
+      "id": "event_14",
+      "at": "2026-01-11T05:00:00.000Z",
+      "title": "Event 14",
+      "lane": "release"
+    },
+    {
+      "id": "event_15",
+      "at": "2026-01-11T05:10:00.000Z",
+      "title": "Event 15",
+      "lane": "release"
+    },
+    {
+      "id": "event_16",
+      "at": "2026-01-12T16:00:00.000Z",
+      "title": "Event 16",
+      "lane": "release"
+    },
+    {
+      "id": "event_17",
+      "at": "2026-01-12T16:10:00.000Z",
+      "title": "Event 17",
+      "lane": "release"
+    }
+  ],
+  "layout": {
+    "width": 480,
+    "breaks": "auto"
+  }
+}

@@ -1,0 +1,189 @@
+<svg viewBox="0 0 1037 333" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-motion-choreography="replay" data-waterfall-ui="" data-waterfall-unit="ms" data-reader-fit="width-first" data-reader-min-text="7.5">
+        <title id="archify-diagram-title">Checkout request execution</title>
+        <desc id="archify-diagram-description">Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-waterfall-ui] .wf-axis { stroke: var(--text-dim); }
+          svg[data-waterfall-ui] .wf-grid { stroke: var(--lane-stroke); stroke-dasharray: 2 4; opacity: .7; }
+          svg[data-waterfall-ui] .wf-grid-origin { stroke-dasharray: none; opacity: .9; }
+          svg[data-waterfall-ui] .wf-row { fill: transparent; }
+          svg[data-waterfall-ui] .wf-row-alt { fill: var(--lane-fill); fill-opacity: 1; opacity: .7; }
+          svg[data-waterfall-ui] .wf-guide { stroke: var(--lane-stroke); }
+          svg[data-waterfall-ui] .wf-span { fill-opacity: .9; }
+          svg[data-waterfall-ui] .wf-open { stroke-dasharray: 3 2.5; fill-opacity: .6; }
+          svg[data-waterfall-ui] .wf-open-edge { fill: none !important; }
+          svg[data-waterfall-ui] .wf-num { font-variant-numeric: tabular-nums; }
+          svg[data-waterfall-ui] .wf-caps { letter-spacing: .06em; }
+          svg[data-waterfall-ui] .wf-solid { stroke: none; }
+          /* Thin bars stay crisp: the classic preset's card shadow blurs their edges. */
+          svg[data-waterfall-ui] [data-node-id] > rect { filter: none !important; }
+          svg[data-waterfall-ui] .wf-solid.c-frontend { fill: var(--frontend-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-frontend { stroke: var(--frontend-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-backend { fill: var(--backend-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-backend { stroke: var(--backend-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-database { fill: var(--database-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-database { stroke: var(--database-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-cloud { fill: var(--cloud-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-cloud { stroke: var(--cloud-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-messagebus { fill: var(--messagebus-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-messagebus { stroke: var(--messagebus-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-security { fill: var(--security-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-security { stroke: var(--security-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-external { fill: var(--external-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-external { stroke: var(--external-stroke); }
+          svg[data-waterfall-ui] [data-node-id][data-emphasis] > :is(.wf-solid, .wf-span, .wf-open) { stroke-width: 2.4; }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <g data-waterfall-evidence="illustrative">
+          <rect x="28" y="14" width="144" height="22" rx="11" class="c-messagebus" stroke-width="1"/>
+          <circle cx="39" cy="25" r="3" class="t-messagebus"/>
+          <text x="105" y="29" class="t-messagebus" font-size="10.5" font-weight="700" text-anchor="middle">Illustrative timing</text>
+        </g>
+        <text data-waterfall-total="700" x="186" y="29.5" class="t-primary wf-num" font-size="13" font-weight="700">Wall-clock 700 ms<tspan class="t-muted" font-weight="500" dx="10">0 → 700 ms</tspan></text>
+
+        <!-- Time axis (bar position and length come only from recorded timing) -->
+        <text x="28" y="72" class="t-muted wf-caps" font-size="10" font-weight="700">Operation</text>
+        <line x1="198" y1="82" x2="958" y2="82" class="wf-axis" stroke-width="1"/>
+        <line x1="198" y1="82" x2="198" y2="271" class="wf-grid wf-grid-origin" stroke-width="1"/>
+        <line x1="198" y1="78" x2="198" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="198" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">0 ms</text>
+        <line x1="306.57" y1="82" x2="306.57" y2="271" class="wf-grid" stroke-width="1"/>
+        <line x1="306.57" y1="78" x2="306.57" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="306.57" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">100 ms</text>
+        <line x1="415.14" y1="82" x2="415.14" y2="271" class="wf-grid" stroke-width="1"/>
+        <line x1="415.14" y1="78" x2="415.14" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="415.14" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">200 ms</text>
+        <line x1="523.71" y1="82" x2="523.71" y2="271" class="wf-grid" stroke-width="1"/>
+        <line x1="523.71" y1="78" x2="523.71" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="523.71" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">300 ms</text>
+        <line x1="632.29" y1="82" x2="632.29" y2="271" class="wf-grid" stroke-width="1"/>
+        <line x1="632.29" y1="78" x2="632.29" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="632.29" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">400 ms</text>
+        <line x1="740.86" y1="82" x2="740.86" y2="271" class="wf-grid" stroke-width="1"/>
+        <line x1="740.86" y1="78" x2="740.86" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="740.86" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">500 ms</text>
+        <line x1="849.43" y1="82" x2="849.43" y2="271" class="wf-grid" stroke-width="1"/>
+        <line x1="849.43" y1="78" x2="849.43" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="849.43" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">600 ms</text>
+        <line x1="958" y1="82" x2="958" y2="271" class="wf-grid" stroke-width="1"/>
+        <line x1="958" y1="78" x2="958" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="958" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">700 ms</text>
+
+        <!-- Parent / child guides -->
+        <path data-edge-from="root" data-edge-to="s0" data-edge-key="1" d="M 32 106.5 V 121.5 Q 32 125.5 36 125.5 H 43" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="root" data-edge-to="s1" data-edge-key="2" d="M 32 106.5 V 146.5 Q 32 150.5 36 150.5 H 43" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="root" data-edge-to="s2" data-edge-key="3" d="M 32 106.5 V 171.5 Q 32 175.5 36 175.5 H 43" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="root" data-edge-to="s3" data-edge-key="4" d="M 32 106.5 V 196.5 Q 32 200.5 36 200.5 H 43" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="root" data-edge-to="s4" data-edge-key="5" d="M 32 106.5 V 221.5 Q 32 225.5 36 225.5 H 43" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="root" data-edge-to="s5" data-edge-key="6" d="M 32 106.5 V 246.5 Q 32 250.5 36 250.5 H 43" class="wf-guide" stroke-width="1" fill="none"/>
+
+        <!-- Spans, depth-first by start time -->
+        <g id="node-root" data-node-id="root" data-node-label="POST /checkout" tabindex="0" role="button" aria-label="Focus POST /checkout, 0–700 ms · 700 ms · 100% of 700 ms wall-clock, gateway" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–700 ms · 700 ms · 100% of 700 ms wall-clock" data-node-context="gateway" data-waterfall-start="0" data-waterfall-end="700" data-waterfall-duration="700" data-waterfall-depth="0" data-waterfall-status="ok" data-waterfall-service="gateway">
+          <title>POST /checkout · 0–700 ms · 700 ms · 100% of 700 ms wall-clock · gateway</title>
+          <rect x="20" y="89" width="997" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="198" y="93.5" width="760" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:0" stroke-width="1.2"/>
+          
+          <circle cx="32" cy="100.5" r="4.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="42" y="104.8" class="t-primary" font-size="12.5" font-weight="750">POST /checkout</text>
+          <text x="965" y="104.3" class="t-primary wf-num" font-size="11" font-weight="700">700 ms</text>
+        </g>
+        <g id="node-s0" data-node-id="s0" data-node-label="auth call" tabindex="0" role="button" aria-label="Focus auth call, 0–80 ms · 80 ms · 11% of 700 ms wall-clock, auth › POST /checkout" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–80 ms · 80 ms · 11% of 700 ms wall-clock" data-node-context="auth › POST /checkout" data-waterfall-start="0" data-waterfall-end="80" data-waterfall-duration="80" data-waterfall-depth="1" data-waterfall-status="ok" data-waterfall-service="auth">
+          <title>auth call · 0–80 ms · 80 ms · 11% of 700 ms wall-clock · auth › POST /checkout</title>
+          <rect x="20" y="114" width="997" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="198" y="118.5" width="86.86000000000001" height="14" rx="4" class="c-backend wf-solid" data-animate="node" style="--step:1" stroke-width="1.2"/>
+          
+          <circle cx="50" cy="125.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="60" y="129.8" class="t-primary" font-size="12.5" font-weight="500">auth call</text>
+          <text x="291.86" y="129.3" class="t-muted wf-num" font-size="11" font-weight="600">80 ms</text>
+        </g>
+        <g id="node-s1" data-node-id="s1" data-node-label="cart call" tabindex="0" role="button" aria-label="Focus cart call, 100–180 ms · 80 ms · 11% of 700 ms wall-clock, cart › POST /checkout" aria-pressed="false" data-node-kind="database" data-node-sublabel="100–180 ms · 80 ms · 11% of 700 ms wall-clock" data-node-context="cart › POST /checkout" data-waterfall-start="100" data-waterfall-end="180" data-waterfall-duration="80" data-waterfall-depth="1" data-waterfall-status="ok" data-waterfall-service="cart">
+          <title>cart call · 100–180 ms · 80 ms · 11% of 700 ms wall-clock · cart › POST /checkout</title>
+          <rect x="20" y="139" width="997" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="306.57" y="143.5" width="86.86000000000001" height="14" rx="4" class="c-database wf-solid" data-animate="node" style="--step:2" stroke-width="1.2"/>
+          
+          <circle cx="50" cy="150.5" r="3.5" class="t-database wf-dot"/>
+          <text data-node-label="" x="60" y="154.8" class="t-primary" font-size="12.5" font-weight="500">cart call</text>
+          <text x="400.43" y="154.3" class="t-muted wf-num" font-size="11" font-weight="600">80 ms</text>
+        </g>
+        <g id="node-s2" data-node-id="s2" data-node-label="pricing call" tabindex="0" role="button" aria-label="Focus pricing call, 200–280 ms · 80 ms · 11% of 700 ms wall-clock, pricing › POST /checkout" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="200–280 ms · 80 ms · 11% of 700 ms wall-clock" data-node-context="pricing › POST /checkout" data-waterfall-start="200" data-waterfall-end="280" data-waterfall-duration="80" data-waterfall-depth="1" data-waterfall-status="ok" data-waterfall-service="pricing">
+          <title>pricing call · 200–280 ms · 80 ms · 11% of 700 ms wall-clock · pricing › POST /checkout</title>
+          <rect x="20" y="164" width="997" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="415.14" y="168.5" width="86.86000000000001" height="14" rx="4" class="c-cloud wf-solid" data-animate="node" style="--step:3" stroke-width="1.2"/>
+          
+          <circle cx="50" cy="175.5" r="3.5" class="t-cloud wf-dot"/>
+          <text data-node-label="" x="60" y="179.8" class="t-primary" font-size="12.5" font-weight="500">pricing call</text>
+          <text x="509" y="179.3" class="t-muted wf-num" font-size="11" font-weight="600">80 ms</text>
+        </g>
+        <g id="node-s3" data-node-id="s3" data-node-label="tax call" tabindex="0" role="button" aria-label="Focus tax call, 300–380 ms · 80 ms · 11% of 700 ms wall-clock, tax › POST /checkout" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="300–380 ms · 80 ms · 11% of 700 ms wall-clock" data-node-context="tax › POST /checkout" data-waterfall-start="300" data-waterfall-end="380" data-waterfall-duration="80" data-waterfall-depth="1" data-waterfall-status="ok" data-waterfall-service="tax">
+          <title>tax call · 300–380 ms · 80 ms · 11% of 700 ms wall-clock · tax › POST /checkout</title>
+          <rect x="20" y="189" width="997" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="523.71" y="193.5" width="86.86000000000001" height="14" rx="4" class="c-messagebus wf-solid" data-animate="node" style="--step:4" stroke-width="1.2"/>
+          
+          <circle cx="50" cy="200.5" r="3.5" class="t-messagebus wf-dot"/>
+          <text data-node-label="" x="60" y="204.8" class="t-primary" font-size="12.5" font-weight="500">tax call</text>
+          <text x="617.57" y="204.3" class="t-muted wf-num" font-size="11" font-weight="600">80 ms</text>
+        </g>
+        <g id="node-s4" data-node-id="s4" data-node-label="inventory call" tabindex="0" role="button" aria-label="Focus inventory call, 400–480 ms · 80 ms · 11% of 700 ms wall-clock, inventory › POST /checkout" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="400–480 ms · 80 ms · 11% of 700 ms wall-clock" data-node-context="inventory › POST /checkout" data-waterfall-start="400" data-waterfall-end="480" data-waterfall-duration="80" data-waterfall-depth="1" data-waterfall-status="ok" data-waterfall-service="inventory">
+          <title>inventory call · 400–480 ms · 80 ms · 11% of 700 ms wall-clock · inventory › POST /checkout</title>
+          <rect x="20" y="214" width="997" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="632.29" y="218.5" width="86.85000000000002" height="14" rx="4" class="c-frontend wf-solid" data-animate="node" style="--step:5" stroke-width="1.2"/>
+          
+          <circle cx="50" cy="225.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="60" y="229.8" class="t-primary" font-size="12.5" font-weight="500">inventory call</text>
+          <text x="726.14" y="229.3" class="t-muted wf-num" font-size="11" font-weight="600">80 ms</text>
+        </g>
+        <g id="node-s5" data-node-id="s5" data-node-label="postgres call" tabindex="0" role="button" aria-label="Focus postgres call, 500–580 ms · 80 ms · 11% of 700 ms wall-clock, postgres › POST /checkout" aria-pressed="false" data-node-kind="backend" data-node-sublabel="500–580 ms · 80 ms · 11% of 700 ms wall-clock" data-node-context="postgres › POST /checkout" data-waterfall-start="500" data-waterfall-end="580" data-waterfall-duration="80" data-waterfall-depth="1" data-waterfall-status="ok" data-waterfall-service="postgres">
+          <title>postgres call · 500–580 ms · 80 ms · 11% of 700 ms wall-clock · postgres › POST /checkout</title>
+          <rect x="20" y="239" width="997" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="740.86" y="243.5" width="86.85000000000002" height="14" rx="4" class="c-backend wf-solid" data-animate="node" style="--step:6" stroke-width="1.2"/>
+          
+          <circle cx="50" cy="250.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="60" y="254.8" class="t-primary" font-size="12.5" font-weight="500">postgres call</text>
+          <text x="834.71" y="254.3" class="t-muted wf-num" font-size="11" font-weight="600">80 ms</text>
+        </g>
+
+        <!-- Legend -->
+        <g data-legend="">
+          <text x="28" y="297" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="service:gateway" data-legend-x="28" data-legend-baseline="317" data-legend-width="176">
+            <rect x="28" y="307" width="14" height="10" rx="2.5" class="c-frontend wf-solid" stroke-width="1.2"/>
+            <text x="50" y="317" class="t-muted" font-size="13" font-weight="500">gateway · inventory</text>
+          </g>
+          <g data-legend-semantic-kind="service:auth" data-legend-x="226" data-legend-baseline="317" data-legend-width="143">
+            <rect x="226" y="307" width="14" height="10" rx="2.5" class="c-backend wf-solid" stroke-width="1.2"/>
+            <text x="248" y="317" class="t-muted" font-size="13" font-weight="500">auth · postgres</text>
+          </g>
+          <g data-legend-semantic-kind="service:cart" data-legend-x="391" data-legend-baseline="317" data-legend-width="55">
+            <rect x="391" y="307" width="14" height="10" rx="2.5" class="c-database wf-solid" stroke-width="1.2"/>
+            <text x="413" y="317" class="t-muted" font-size="13" font-weight="500">cart</text>
+          </g>
+          <g data-legend-semantic-kind="service:pricing" data-legend-x="468" data-legend-baseline="317" data-legend-width="79">
+            <rect x="468" y="307" width="14" height="10" rx="2.5" class="c-cloud wf-solid" stroke-width="1.2"/>
+            <text x="490" y="317" class="t-muted" font-size="13" font-weight="500">pricing</text>
+          </g>
+          <g data-legend-semantic-kind="service:tax" data-legend-x="569" data-legend-baseline="317" data-legend-width="47">
+            <rect x="569" y="307" width="14" height="10" rx="2.5" class="c-messagebus wf-solid" stroke-width="1.2"/>
+            <text x="591" y="317" class="t-muted" font-size="13" font-weight="500">tax</text>
+          </g>
+        </g>
+      </svg>

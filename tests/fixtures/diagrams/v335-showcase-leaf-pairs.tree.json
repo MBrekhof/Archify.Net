@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Payment operations playbooks",
+    "quality_profile": "showcase",
+    "output": "tree-showcase-leaf-pairs.html"
+  },
+  "nodes": [
+    {
+      "id": "operations",
+      "label": "Payment operations",
+      "sublabel": "Playbooks by owning team"
+    },
+    {
+      "id": "onboarding",
+      "label": "Merchant onboarding",
+      "parent": "operations"
+    },
+    {
+      "id": "review",
+      "label": "Review merchant identity",
+      "parent": "onboarding"
+    },
+    {
+      "id": "activate",
+      "label": "Activate live processing",
+      "parent": "onboarding"
+    },
+    {
+      "id": "acceptance",
+      "label": "Payment acceptance",
+      "parent": "operations"
+    },
+    {
+      "id": "authorize",
+      "label": "Resolve authorization declines",
+      "parent": "acceptance"
+    },
+    {
+      "id": "capture",
+      "label": "Recover delayed captures",
+      "parent": "acceptance"
+    },
+    {
+      "id": "fraud",
+      "label": "Fraud controls",
+      "parent": "operations"
+    },
+    {
+      "id": "block",
+      "label": "Suspend suspicious merchant",
+      "parent": "fraud"
+    },
+    {
+      "id": "allow",
+      "label": "Release reviewed payments",
+      "parent": "fraud"
+    },
+    {
+      "id": "disputes",
+      "label": "Disputes and refunds",
+      "parent": "operations"
+    },
+    {
+      "id": "evidence",
+      "label": "Submit chargeback evidence",
+      "parent": "disputes"
+    },
+    {
+      "id": "refund",
+      "label": "Correct duplicate refunds",
+      "parent": "disputes"
+    },
+    {
+      "id": "settlement",
+      "label": "Settlement and payout",
+      "parent": "operations"
+    },
+    {
+      "id": "settle",
+      "label": "Reconcile settlement totals",
+      "parent": "settlement"
+    },
+    {
+      "id": "retry",
+      "label": "Retry returned bank transfer",
+      "parent": "settlement"
+    },
+    {
+      "id": "reporting",
+      "label": "Financial reporting",
+      "parent": "operations"
+    },
+    {
+      "id": "export",
+      "label": "Publish merchant statements",
+      "parent": "reporting"
+    },
+    {
+      "id": "close",
+      "label": "Close monthly ledger",
+      "parent": "reporting"
+    },
+    {
+      "id": "compliance",
+      "label": "Compliance operations",
+      "parent": "operations"
+    },
+    {
+      "id": "list",
+      "label": "Resolve sanctions screening",
+      "parent": "compliance"
+    },
+    {
+      "id": "hold",
+      "label": "Apply regulatory payment holds",
+      "parent": "compliance"
+    }
+  ]
+}

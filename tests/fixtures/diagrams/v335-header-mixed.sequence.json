@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Header mixed",
+    "output": "sequence-header-mixed.html",
+    "quality_profile": "showcase",
+    "column_fit": "fixed"
+  },
+  "participants": [
+    {
+      "id": "a",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "browser"
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "API"
+    },
+    {
+      "id": "c",
+      "type": "database",
+      "label": "Order ledgers"
+    }
+  ],
+  "messages": [
+    {
+      "from": "a",
+      "to": "b",
+      "y": 200,
+      "label": "request"
+    },
+    {
+      "from": "b",
+      "to": "c",
+      "y": 260,
+      "label": "write"
+    }
+  ]
+}

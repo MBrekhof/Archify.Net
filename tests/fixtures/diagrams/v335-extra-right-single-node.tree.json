@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "One node",
+    "output": "tree-extra-right-single-node.html"
+  },
+  "layout": {
+    "direction": "right"
+  },
+  "nodes": [
+    {
+      "id": "root",
+      "label": "Only node",
+      "sublabel": "No children"
+    }
+  ]
+}

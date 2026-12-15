@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Settlement batch correction",
+    "quality_profile": "showcase",
+    "evidence": "illustrative",
+    "timezone": "Europe/Amsterdam",
+    "output": "timeline-showcase-cleared-stems.html"
+  },
+  "lanes": [
+    {
+      "id": "operations",
+      "label": "Operations"
+    },
+    {
+      "id": "bank",
+      "label": "Partner bank"
+    }
+  ],
+  "events": [
+    {
+      "id": "import",
+      "at": "2026-04-09T14:00:00+02:00",
+      "title": "Settlement report imported",
+      "lane": "operations",
+      "kind": "change"
+    },
+    {
+      "id": "notice",
+      "at": "2026-04-09T14:10:00+02:00",
+      "title": "Fee difference found",
+      "lane": "operations",
+      "kind": "alert"
+    },
+    {
+      "id": "pause",
+      "at": "2026-04-09T14:11:00+02:00",
+      "title": "Hold statement publication",
+      "lane": "operations",
+      "kind": "action"
+    },
+    {
+      "id": "review",
+      "at": "2026-04-09T14:12:00+02:00",
+      "title": "Compare signed bank report against the merchant ledger",
+      "lane": "operations",
+      "kind": "action"
+    },
+    {
+      "id": "contact",
+      "at": "2026-04-09T14:13:00+02:00",
+      "title": "Ask partner bank for corrected file",
+      "lane": "operations",
+      "kind": "action"
+    },
+    {
+      "id": "reply",
+      "at": "2026-04-09T14:18:00+02:00",
+      "title": "Bank acknowledges discrepancy",
+      "lane": "bank",
+      "kind": "action"
+    },
+    {
+      "id": "deliver",
+      "at": "2026-04-10T09:00:00+02:00",
+      "title": "Deliver revised statement",
+      "lane": "bank",
+      "kind": "change"
+    },
+    {
+      "id": "reconcile",
+      "at": "2026-04-10T09:05:00+02:00",
+      "title": "Balances restored",
+      "lane": "operations",
+      "kind": "recovery"
+    }
+  ]
+}

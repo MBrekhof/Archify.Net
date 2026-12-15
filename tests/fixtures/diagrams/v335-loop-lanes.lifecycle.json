@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Repeated self loops",
+    "output": "lifecycle-loop-lanes.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "states": [
+    {
+      "id": "a",
+      "type": "active",
+      "label": "A"
+    },
+    {
+      "id": "b",
+      "type": "active",
+      "label": "B"
+    },
+    {
+      "id": "c",
+      "type": "active",
+      "label": "C"
+    },
+    {
+      "id": "d",
+      "type": "active",
+      "label": "D"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c"
+    },
+    {
+      "from": "c",
+      "to": "d"
+    },
+    {
+      "from": "c",
+      "to": "c",
+      "label": "resolve after request review",
+      "note": "condition 0"
+    },
+    {
+      "from": "c",
+      "to": "c",
+      "label": "resolve after request review",
+      "note": "condition 1"
+    }
+  ]
+}

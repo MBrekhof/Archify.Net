@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "ASCII members control",
+    "output": "class-ascii-members-control.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "types": [
+    {
+      "id": "account",
+      "label": "Account",
+      "kind": "class",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "type": "string",
+          "visibility": "public"
+        }
+      ]
+    }
+  ]
+}

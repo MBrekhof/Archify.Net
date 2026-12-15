@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Grapheme members",
+    "output": "class-grapheme-members.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "types": [
+    {
+      "id": "account",
+      "label": "Account",
+      "kind": "class",
+      "sublabel": "Long non-ASCII member tokens",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+          "type": "string",
+          "visibility": "public"
+        },
+        {
+          "name": "用户账户余额变更通知服务实现类型名称特别长的中文属性名称没有任何空格",
+          "type": "Money",
+          "visibility": "private"
+        },
+        {
+          "name": "👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧",
+          "type": "Badge",
+          "visibility": "public"
+        }
+      ],
+      "methods": [
+        {
+          "name": "notify",
+          "parameters": "channel: áááááááááááááááááááááááááááááááááááááááááááááááááá",
+          "returns": "void",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "label": "Ledger",
+      "kind": "class",
+      "sublabel": "ASCII control",
+      "row": 0,
+      "col": 1.5,
+      "attributes": [
+        {
+          "name": "entries",
+          "type": "List<Entry>",
+          "visibility": "private"
+        }
+      ],
+      "methods": [
+        {
+          "name": "append",
+          "parameters": "entry: Entry",
+          "returns": "void",
+          "visibility": "public"
+        }
+      ]
+    }
+  ]
+}

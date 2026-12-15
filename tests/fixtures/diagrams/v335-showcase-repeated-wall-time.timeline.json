@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Recorded local calendar boundaries",
+    "evidence": "observed",
+    "timezone": "America/New_York",
+    "quality_profile": "showcase",
+    "output": "timeline-showcase-repeated-wall-time.html"
+  },
+  "layout": {
+    "breaks": "none"
+  },
+  "events": [
+    {
+      "id": "start",
+      "at": "2026-11-01T01:10:00-05:00",
+      "title": "Start"
+    },
+    {
+      "id": "end",
+      "at": "2026-11-01T01:45:00-05:00",
+      "title": "End"
+    }
+  ]
+}

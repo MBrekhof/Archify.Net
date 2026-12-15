@@ -3151,6 +3151,24 @@ write('fixtures/js/pele-tokens.json', {
     ].map(([from, to, label], index) => ({ id: `f${index}`, from, to, label })),
   }, drawn, 'nothing drawn');
   write('fixtures/diagrams/v335-manifest.json', rows);
+  // PORT-021 (C3): tools/v335-seeds/C3.json holds inputs that reach the v3.3.5 branches of tree, timeline, waterfall, class,
+  // sequence and lifecycle no example reaches (each with its upstream source and a regex the drawn SVG must match). A page is
+  // about 1 MB of template, so only the diagram's <svg> element is kept: ParityTests.V335_svg_is_byte_identical_to_upstream.
+  const svgRows = [];
+  const seedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-c3-'));
+  fs.mkdirSync(out('goldens/v335-svg'), { recursive: true });
+  for (const seed of JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/v335-seeds/C3.json'), 'utf8'))) {
+    const input = `tests/fixtures/diagrams/v335-${seed.name}.${seed.type}.json`, svg = `tests/goldens/v335-svg/${seed.name}.${seed.type}.svg`;
+    write(`fixtures/diagrams/v335-${seed.name}.${seed.type}.json`, seed.doc);
+    const page = path.join(seedDir, 'page.html');
+    render(seed.type, path.join(ROOT, input), page);
+    const drawn = svgOf(fs.readFileSync(page, 'utf8'));
+    if (!drawn.startsWith('<svg viewBox=') || (seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`v335-${seed.name}.${seed.type}: branch not reached (${seed.source})`);
+    fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
+    svgRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, svg, card: 'C3' });
+  }
+  fs.rmSync(seedDir, { recursive: true });
+  write('fixtures/diagrams/v335-svg-manifest.json', svgRows);
   // The DIAGNOSIS blocks stay only for an architecture with meta.repository: the evidence goldens above are that pair.
   for (const [type, kept] of [['architecture', true], ['workflow', false]]) {
     if (fs.readFileSync(out(`goldens/${type}.evidence-rendered.html`), 'utf8').includes('id="code-analysis-dialog"') !== kept) throw new Error(`${type}.evidence: DIAGNOSIS blocks ${kept ? 'missing' : 'kept'}`);

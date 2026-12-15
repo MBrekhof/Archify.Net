@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Note Han long",
+    "output": "sequence-note-han-long.html",
+    "quality_profile": "showcase",
+    "column_fit": "spread"
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "backend",
+      "label": "CLIENT"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API"
+    },
+    {
+      "id": "db",
+      "type": "backend",
+      "label": "DB"
+    },
+    {
+      "id": "cache",
+      "type": "backend",
+      "label": "CACHE"
+    },
+    {
+      "id": "queue",
+      "type": "backend",
+      "label": "QUEUE"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "WORKER"
+    },
+    {
+      "id": "store",
+      "type": "backend",
+      "label": "STORE"
+    }
+  ],
+  "messages": [
+    {
+      "from": "client",
+      "to": "api",
+      "y": 200,
+      "label": "request",
+      "note": "快照按提交哈希精确优先再前缀匹配未命中保留空摘录不生成推测对话并将结果推送到下游系统以便后续审计和回放"
+    }
+  ]
+}

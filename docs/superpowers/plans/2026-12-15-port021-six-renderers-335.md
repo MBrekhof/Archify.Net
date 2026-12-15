@@ -103,6 +103,17 @@ by `ParityTests.V335_render_is_byte_identical_to_upstream`). At least these, eac
 The task ends with one full `node tools/capture-fixtures.mjs`, `git status` showing only new files and the manifest, and
 a list of which rows are red in the port (expected: all of them; the exceptions are settled before Task 2).
 
+**Outcome of Task 1 (2026-12-15):** 90 rows in `tools/v335-seeds/C3.json` (tree 14, timeline 20, waterfall 11, class 2,
+sequence 28, lifecycle 15), each rendered by Node with its reach regex, listed in
+`tests/fixtures/diagrams/v335-svg-manifest.json`. Only the diagram's `<svg>` element is kept per row
+(`tests/goldens/v335-svg/`, 2 MB in all; 90 full pages would be 85 MB) and compared by
+`ParityTests.V335_svg_is_byte_identical_to_upstream`. All 90 are red before the ports. Differences from the table:
+`legend-entries` does not exist (the timeline and waterfall schemas allow only `meta.legend.mode`); `late-activation`
+cannot be built (an activation with `to <= from` or an unknown participant is rejected at both versions, so the
+`contentBottom` filter only runs on inputs that fail); three rows that share a name with a C8 row carry the prefix
+`plain-`. About a third of the rows render the same SVG at v3.2.0 apart from the always-on bytes: they are regression
+rows for code that was restructured, not discriminators.
+
 ### Task 1b: shared pieces more than one type needs (main session, before the worktrees)
 
 Found by the plan review; each is pinned by a Node-captured fixture in `tests/fixtures/js/` and a `SharedLayerTests` fact.

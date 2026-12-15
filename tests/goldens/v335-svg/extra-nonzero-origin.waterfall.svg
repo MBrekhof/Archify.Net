@@ -1,0 +1,111 @@
+<svg viewBox="0 0 1068 149" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-motion-choreography="replay" data-waterfall-ui="" data-waterfall-unit="ms" data-reader-fit="width-first" data-reader-min-text="7.5">
+        <title id="archify-diagram-title">Checkout request execution</title>
+        <desc id="archify-diagram-description">Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-waterfall-ui] .wf-axis { stroke: var(--text-dim); }
+          svg[data-waterfall-ui] .wf-grid { stroke: var(--lane-stroke); stroke-dasharray: 2 4; opacity: .7; }
+          svg[data-waterfall-ui] .wf-grid-origin { stroke-dasharray: none; opacity: .9; }
+          svg[data-waterfall-ui] .wf-row { fill: transparent; }
+          svg[data-waterfall-ui] .wf-row-alt { fill: var(--lane-fill); fill-opacity: 1; opacity: .7; }
+          svg[data-waterfall-ui] .wf-guide { stroke: var(--lane-stroke); }
+          svg[data-waterfall-ui] .wf-span { fill-opacity: .9; }
+          svg[data-waterfall-ui] .wf-open { stroke-dasharray: 3 2.5; fill-opacity: .6; }
+          svg[data-waterfall-ui] .wf-open-edge { fill: none !important; }
+          svg[data-waterfall-ui] .wf-num { font-variant-numeric: tabular-nums; }
+          svg[data-waterfall-ui] .wf-caps { letter-spacing: .06em; }
+          svg[data-waterfall-ui] .wf-solid { stroke: none; }
+          /* Thin bars stay crisp: the classic preset's card shadow blurs their edges. */
+          svg[data-waterfall-ui] [data-node-id] > rect { filter: none !important; }
+          svg[data-waterfall-ui] .wf-solid.c-frontend { fill: var(--frontend-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-frontend { stroke: var(--frontend-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-backend { fill: var(--backend-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-backend { stroke: var(--backend-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-database { fill: var(--database-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-database { stroke: var(--database-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-cloud { fill: var(--cloud-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-cloud { stroke: var(--cloud-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-messagebus { fill: var(--messagebus-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-messagebus { stroke: var(--messagebus-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-security { fill: var(--security-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-security { stroke: var(--security-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-external { fill: var(--external-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-external { stroke: var(--external-stroke); }
+          svg[data-waterfall-ui] [data-node-id][data-emphasis] > :is(.wf-solid, .wf-span, .wf-open) { stroke-width: 2.4; }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <g data-waterfall-evidence="illustrative">
+          <rect x="28" y="14" width="144" height="22" rx="11" class="c-messagebus" stroke-width="1"/>
+          <circle cx="39" cy="25" r="3" class="t-messagebus"/>
+          <text x="105" y="29" class="t-messagebus" font-size="10.5" font-weight="700" text-anchor="middle">Illustrative timing</text>
+        </g>
+        <text data-waterfall-total="0.000004000000000000531" x="186" y="29.5" class="t-primary wf-num" font-size="13" font-weight="700">Wall-clock 0.000004 ms<tspan class="t-muted" font-weight="500" dx="10">0.0091 → 0.009104 ms</tspan></text>
+
+        <!-- Time axis (bar position and length come only from recorded timing) -->
+        <text x="28" y="72" class="t-muted wf-caps" font-size="10" font-weight="700">Operation</text>
+        <line x1="196" y1="82" x2="956" y2="82" class="wf-axis" stroke-width="1"/>
+        <line x1="196" y1="82" x2="196" y2="121" class="wf-grid wf-grid-origin" stroke-width="1"/>
+        <line x1="196" y1="78" x2="196" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="196" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">0.0091 ms</text>
+        <line x1="291" y1="82" x2="291" y2="121" class="wf-grid" stroke-width="1"/>
+        <line x1="291" y1="78" x2="291" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="291" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">0.0091005 ms</text>
+        <line x1="386" y1="82" x2="386" y2="121" class="wf-grid" stroke-width="1"/>
+        <line x1="386" y1="78" x2="386" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="386" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">0.009101 ms</text>
+        <line x1="481" y1="82" x2="481" y2="121" class="wf-grid" stroke-width="1"/>
+        <line x1="481" y1="78" x2="481" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="481" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">0.0091015 ms</text>
+        <line x1="576" y1="82" x2="576" y2="121" class="wf-grid" stroke-width="1"/>
+        <line x1="576" y1="78" x2="576" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="576" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">0.009102 ms</text>
+        <line x1="671" y1="82" x2="671" y2="121" class="wf-grid" stroke-width="1"/>
+        <line x1="671" y1="78" x2="671" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="671" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">0.0091025 ms</text>
+        <line x1="766" y1="82" x2="766" y2="121" class="wf-grid" stroke-width="1"/>
+        <line x1="766" y1="78" x2="766" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="766" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">0.009103 ms</text>
+        <line x1="861" y1="82" x2="861" y2="121" class="wf-grid" stroke-width="1"/>
+        <line x1="861" y1="78" x2="861" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="861" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">0.0091035 ms</text>
+        <line x1="956" y1="82" x2="956" y2="121" class="wf-grid" stroke-width="1"/>
+        <line x1="956" y1="78" x2="956" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="956" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">0.009104 ms</text>
+
+        <!-- Parent / child guides -->
+
+
+        <!-- Spans, depth-first by start time -->
+        <g id="node-request" data-node-id="request" data-node-label="Request" tabindex="0" role="button" aria-label="Focus Request, 0.0091–0.009104 ms · 0.000004 ms · 100% of 0.000004 ms wall-clock" aria-pressed="false" data-node-kind="external" data-node-sublabel="0.0091–0.009104 ms · 0.000004 ms · 100% of 0.000004 ms wall-clock" data-waterfall-start="0.0091" data-waterfall-end="0.009104000000000001" data-waterfall-duration="0.000004000000000000531" data-waterfall-depth="0" data-waterfall-status="ok">
+          <title>Request · 0.0091–0.009104 ms · 0.000004 ms · 100% of 0.000004 ms wall-clock</title>
+          <rect x="20" y="89" width="1028" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="196" y="93.5" width="760" height="14" rx="4" class="c-external wf-solid" data-animate="node" style="--step:0" stroke-width="1.2"/>
+          
+          <circle cx="32" cy="100.5" r="4.5" class="t-external wf-dot"/>
+          <text data-node-label="" x="42" y="104.8" class="t-primary" font-size="12.5" font-weight="750">Request</text>
+          <text x="963" y="104.3" class="t-muted wf-num" font-size="11" font-weight="600">0.000004 ms</text>
+        </g>
+
+        <!-- Legend -->
+
+      </svg>

@@ -1,0 +1,514 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Payment failure incident",
+    "subtitle": "Illustrative incident: release, monitoring, and response events on one clock.",
+    "output": "timeline-narrow-axis.html",
+    "evidence": "illustrative",
+    "timezone": "Asia/Shanghai",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "release",
+      "label": "Payment incident response and escalation coordination team Payment incident response and escalation coordination team "
+    },
+    {
+      "id": "monitoring",
+      "label": "Monitoring"
+    },
+    {
+      "id": "response",
+      "label": "Response"
+    }
+  ],
+  "events": [
+    {
+      "id": "e0",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 0",
+      "lane": "release"
+    },
+    {
+      "id": "e1",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 1",
+      "lane": "release"
+    },
+    {
+      "id": "e2",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 2",
+      "lane": "release"
+    },
+    {
+      "id": "e3",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 3",
+      "lane": "release"
+    },
+    {
+      "id": "e4",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 4",
+      "lane": "release"
+    },
+    {
+      "id": "e5",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 5",
+      "lane": "release"
+    },
+    {
+      "id": "e6",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 6",
+      "lane": "release"
+    },
+    {
+      "id": "e7",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 7",
+      "lane": "release"
+    },
+    {
+      "id": "e8",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 8",
+      "lane": "release"
+    },
+    {
+      "id": "e9",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 9",
+      "lane": "release"
+    },
+    {
+      "id": "e10",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 10",
+      "lane": "release"
+    },
+    {
+      "id": "e11",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 11",
+      "lane": "release"
+    },
+    {
+      "id": "e12",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 12",
+      "lane": "release"
+    },
+    {
+      "id": "e13",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 13",
+      "lane": "release"
+    },
+    {
+      "id": "e14",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 14",
+      "lane": "release"
+    },
+    {
+      "id": "e15",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 15",
+      "lane": "release"
+    },
+    {
+      "id": "e16",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 16",
+      "lane": "release"
+    },
+    {
+      "id": "e17",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 17",
+      "lane": "release"
+    },
+    {
+      "id": "e18",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 18",
+      "lane": "release"
+    },
+    {
+      "id": "e19",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 19",
+      "lane": "release"
+    },
+    {
+      "id": "e20",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 20",
+      "lane": "release"
+    },
+    {
+      "id": "e21",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 21",
+      "lane": "release"
+    },
+    {
+      "id": "e22",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 22",
+      "lane": "release"
+    },
+    {
+      "id": "e23",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 23",
+      "lane": "release"
+    },
+    {
+      "id": "e24",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 24",
+      "lane": "release"
+    },
+    {
+      "id": "e25",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 25",
+      "lane": "release"
+    },
+    {
+      "id": "e26",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 26",
+      "lane": "release"
+    },
+    {
+      "id": "e27",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 27",
+      "lane": "release"
+    },
+    {
+      "id": "e28",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 28",
+      "lane": "release"
+    },
+    {
+      "id": "e29",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 29",
+      "lane": "release"
+    },
+    {
+      "id": "e30",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 30",
+      "lane": "release"
+    },
+    {
+      "id": "e31",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 31",
+      "lane": "release"
+    },
+    {
+      "id": "e32",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 32",
+      "lane": "release"
+    },
+    {
+      "id": "e33",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 33",
+      "lane": "release"
+    },
+    {
+      "id": "e34",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 34",
+      "lane": "release"
+    },
+    {
+      "id": "e35",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 35",
+      "lane": "release"
+    },
+    {
+      "id": "e36",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 36",
+      "lane": "release"
+    },
+    {
+      "id": "e37",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 37",
+      "lane": "release"
+    },
+    {
+      "id": "e38",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 38",
+      "lane": "release"
+    },
+    {
+      "id": "e39",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 39",
+      "lane": "release"
+    },
+    {
+      "id": "e40",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 40",
+      "lane": "release"
+    },
+    {
+      "id": "e41",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 41",
+      "lane": "release"
+    },
+    {
+      "id": "e42",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 42",
+      "lane": "release"
+    },
+    {
+      "id": "e43",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 43",
+      "lane": "release"
+    },
+    {
+      "id": "e44",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 44",
+      "lane": "release"
+    },
+    {
+      "id": "e45",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 45",
+      "lane": "release"
+    },
+    {
+      "id": "e46",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 46",
+      "lane": "release"
+    },
+    {
+      "id": "e47",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 47",
+      "lane": "release"
+    },
+    {
+      "id": "e48",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 48",
+      "lane": "release"
+    },
+    {
+      "id": "e49",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 49",
+      "lane": "release"
+    },
+    {
+      "id": "e50",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 50",
+      "lane": "release"
+    },
+    {
+      "id": "e51",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 51",
+      "lane": "release"
+    },
+    {
+      "id": "e52",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 52",
+      "lane": "release"
+    },
+    {
+      "id": "e53",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 53",
+      "lane": "release"
+    },
+    {
+      "id": "e54",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 54",
+      "lane": "release"
+    },
+    {
+      "id": "e55",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 55",
+      "lane": "release"
+    },
+    {
+      "id": "e56",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 56",
+      "lane": "release"
+    },
+    {
+      "id": "e57",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 57",
+      "lane": "release"
+    },
+    {
+      "id": "e58",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 58",
+      "lane": "release"
+    },
+    {
+      "id": "e59",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 59",
+      "lane": "release"
+    },
+    {
+      "id": "e60",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 60",
+      "lane": "release"
+    },
+    {
+      "id": "e61",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 61",
+      "lane": "release"
+    },
+    {
+      "id": "e62",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 62",
+      "lane": "release"
+    },
+    {
+      "id": "e63",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 63",
+      "lane": "release"
+    },
+    {
+      "id": "e64",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 64",
+      "lane": "release"
+    },
+    {
+      "id": "e65",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 65",
+      "lane": "release"
+    },
+    {
+      "id": "e66",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 66",
+      "lane": "release"
+    },
+    {
+      "id": "e67",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 67",
+      "lane": "release"
+    },
+    {
+      "id": "e68",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 68",
+      "lane": "release"
+    },
+    {
+      "id": "e69",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 69",
+      "lane": "release"
+    },
+    {
+      "id": "e70",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 70",
+      "lane": "release"
+    },
+    {
+      "id": "e71",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 71",
+      "lane": "release"
+    },
+    {
+      "id": "e72",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 72",
+      "lane": "release"
+    },
+    {
+      "id": "e73",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 73",
+      "lane": "release"
+    },
+    {
+      "id": "e74",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 74",
+      "lane": "release"
+    },
+    {
+      "id": "e75",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 75",
+      "lane": "release"
+    },
+    {
+      "id": "e76",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 76",
+      "lane": "release"
+    },
+    {
+      "id": "e77",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 77",
+      "lane": "release"
+    },
+    {
+      "id": "e78",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 78",
+      "lane": "release"
+    },
+    {
+      "id": "e79",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Event 79",
+      "lane": "release"
+    },
+    {
+      "id": "later",
+      "at": "2026-10-01T10:10:00Z",
+      "title": "Later",
+      "lane": "release"
+    }
+  ]
+}

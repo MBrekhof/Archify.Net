@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Deep operational hierarchy",
+    "quality_profile": "showcase",
+    "output": "tree-showcase-fallback-none.html"
+  },
+  "nodes": [
+    {
+      "id": "level-0",
+      "label": "Hierarchy stage 1"
+    },
+    {
+      "id": "level-1",
+      "label": "Hierarchy stage 2",
+      "parent": "level-0"
+    },
+    {
+      "id": "level-2",
+      "label": "Hierarchy stage 3",
+      "parent": "level-1"
+    },
+    {
+      "id": "level-3",
+      "label": "Hierarchy stage 4",
+      "parent": "level-2"
+    },
+    {
+      "id": "level-4",
+      "label": "Hierarchy stage 5",
+      "parent": "level-3"
+    },
+    {
+      "id": "level-5",
+      "label": "Hierarchy stage 6",
+      "parent": "level-4"
+    },
+    {
+      "id": "level-6",
+      "label": "Hierarchy stage 7",
+      "parent": "level-5"
+    },
+    {
+      "id": "level-7",
+      "label": "Hierarchy stage 8",
+      "parent": "level-6"
+    },
+    {
+      "id": "level-8",
+      "label": "Hierarchy stage 9",
+      "parent": "level-7"
+    },
+    {
+      "id": "level-9",
+      "label": "Hierarchy stage 10",
+      "parent": "level-8"
+    },
+    {
+      "id": "level-10",
+      "label": "Hierarchy stage 11",
+      "parent": "level-9"
+    },
+    {
+      "id": "level-11",
+      "label": "Hierarchy stage 12",
+      "parent": "level-10"
+    },
+    {
+      "id": "b0",
+      "label": "Operations branch 0",
+      "parent": "level-11"
+    },
+    {
+      "id": "b0-a",
+      "label": "Verify branch 0 intake",
+      "parent": "b0"
+    },
+    {
+      "id": "b0-b",
+      "label": "Approve branch 0 ledger",
+      "parent": "b0"
+    },
+    {
+      "id": "b1",
+      "label": "Operations branch 1",
+      "parent": "level-11"
+    },
+    {
+      "id": "b1-a",
+      "label": "Verify branch 1 intake",
+      "parent": "b1"
+    },
+    {
+      "id": "b1-b",
+      "label": "Approve branch 1 ledger",
+      "parent": "b1"
+    },
+    {
+      "id": "b2",
+      "label": "Operations branch 2",
+      "parent": "level-11"
+    },
+    {
+      "id": "b2-a",
+      "label": "Verify branch 2 intake",
+      "parent": "b2"
+    },
+    {
+      "id": "b2-b",
+      "label": "Approve branch 2 ledger",
+      "parent": "b2"
+    },
+    {
+      "id": "b3",
+      "label": "Operations branch 3",
+      "parent": "level-11"
+    },
+    {
+      "id": "b3-a",
+      "label": "Verify branch 3 intake",
+      "parent": "b3"
+    },
+    {
+      "id": "b3-b",
+      "label": "Approve branch 3 ledger",
+      "parent": "b3"
+    },
+    {
+      "id": "b4",
+      "label": "Operations branch 4",
+      "parent": "level-11"
+    },
+    {
+      "id": "b4-a",
+      "label": "Verify branch 4 intake",
+      "parent": "b4"
+    },
+    {
+      "id": "b4-b",
+      "label": "Approve branch 4 ledger",
+      "parent": "b4"
+    },
+    {
+      "id": "b5",
+      "label": "Operations branch 5",
+      "parent": "level-11"
+    },
+    {
+      "id": "b5-a",
+      "label": "Verify branch 5 intake",
+      "parent": "b5"
+    },
+    {
+      "id": "b5-b",
+      "label": "Approve branch 5 ledger",
+      "parent": "b5"
+    },
+    {
+      "id": "b6",
+      "label": "Operations branch 6",
+      "parent": "level-11"
+    },
+    {
+      "id": "b6-a",
+      "label": "Verify branch 6 intake",
+      "parent": "b6"
+    },
+    {
+      "id": "b6-b",
+      "label": "Approve branch 6 ledger",
+      "parent": "b6"
+    },
+    {
+      "id": "b7",
+      "label": "Operations branch 7",
+      "parent": "level-11"
+    },
+    {
+      "id": "b7-a",
+      "label": "Verify branch 7 intake",
+      "parent": "b7"
+    },
+    {
+      "id": "b7-b",
+      "label": "Approve branch 7 ledger",
+      "parent": "b7"
+    },
+    {
+      "id": "b8",
+      "label": "Operations branch 8",
+      "parent": "level-11"
+    },
+    {
+      "id": "b8-a",
+      "label": "Verify branch 8 intake",
+      "parent": "b8"
+    },
+    {
+      "id": "b8-b",
+      "label": "Approve branch 8 ledger",
+      "parent": "b8"
+    },
+    {
+      "id": "b9",
+      "label": "Operations branch 9",
+      "parent": "level-11"
+    },
+    {
+      "id": "b9-a",
+      "label": "Verify branch 9 intake",
+      "parent": "b9"
+    },
+    {
+      "id": "b9-b",
+      "label": "Approve branch 9 ledger",
+      "parent": "b9"
+    },
+    {
+      "id": "b10",
+      "label": "Operations branch 10",
+      "parent": "level-11"
+    },
+    {
+      "id": "b10-a",
+      "label": "Verify branch 10 intake",
+      "parent": "b10"
+    },
+    {
+      "id": "b10-b",
+      "label": "Approve branch 10 ledger",
+      "parent": "b10"
+    },
+    {
+      "id": "b11",
+      "label": "Operations branch 11",
+      "parent": "level-11"
+    },
+    {
+      "id": "b11-a",
+      "label": "Verify branch 11 intake",
+      "parent": "b11"
+    },
+    {
+      "id": "b11-b",
+      "label": "Approve branch 11 ledger",
+      "parent": "b11"
+    },
+    {
+      "id": "b12",
+      "label": "Operations branch 12",
+      "parent": "level-11"
+    },
+    {
+      "id": "b12-a",
+      "label": "Verify branch 12 intake",
+      "parent": "b12"
+    },
+    {
+      "id": "b12-b",
+      "label": "Approve branch 12 ledger",
+      "parent": "b12"
+    },
+    {
+      "id": "b13",
+      "label": "Operations branch 13",
+      "parent": "level-11"
+    },
+    {
+      "id": "b13-a",
+      "label": "Verify branch 13 intake",
+      "parent": "b13"
+    },
+    {
+      "id": "b13-b",
+      "label": "Approve branch 13 ledger",
+      "parent": "b13"
+    }
+  ]
+}

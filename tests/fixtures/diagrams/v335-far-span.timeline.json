@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Three centuries",
+    "evidence": "illustrative",
+    "timezone": "America/New_York",
+    "quality_profile": "showcase",
+    "output": "timeline-far-span.html"
+  },
+  "layout": {
+    "breaks": "none"
+  },
+  "events": [
+    {
+      "id": "start",
+      "at": "1900-01-01T00:00:00-05:00",
+      "title": "Start"
+    },
+    {
+      "id": "end",
+      "at": "2200-01-01T00:00:00-05:00",
+      "title": "End"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "商戶付款營運管理手冊",
+    "quality_profile": "showcase",
+    "locale": "zh-TW",
+    "output": "tree-extra-cjk-labels.html"
+  },
+  "nodes": [
+    {
+      "id": "operations",
+      "label": "商戶付款營運管理手冊",
+      "sublabel": "依負責團隊查閱各項作業流程"
+    },
+    {
+      "id": "onboarding",
+      "label": "商戶服務開通",
+      "parent": "operations"
+    },
+    {
+      "id": "review",
+      "label": "查核申請商戶及實際受益人身分",
+      "parent": "onboarding"
+    },
+    {
+      "id": "activate",
+      "label": "啟用商戶正式付款服務",
+      "parent": "onboarding"
+    },
+    {
+      "id": "acceptance",
+      "label": "付款受理作業",
+      "parent": "operations"
+    },
+    {
+      "id": "authorize",
+      "label": "查明信用卡交易授權失敗原因",
+      "parent": "acceptance"
+    },
+    {
+      "id": "capture",
+      "label": "補登延遲入帳的付款交易",
+      "parent": "acceptance"
+    },
+    {
+      "id": "fraud",
+      "label": "防制付款詐欺",
+      "parent": "operations"
+    },
+    {
+      "id": "block",
+      "label": "暫停異常可疑的商戶收款資格",
+      "parent": "fraud"
+    },
+    {
+      "id": "allow",
+      "label": "解除已完成風險審查的交易",
+      "parent": "fraud"
+    }
+  ]
+}

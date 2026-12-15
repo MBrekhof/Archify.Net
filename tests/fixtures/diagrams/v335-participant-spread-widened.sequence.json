@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Seven participant capacity",
+    "output": "sequence-seven-participant-capacity.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "type": "backend",
+      "label": "ParticipantEndpoint",
+      "sublabel": "context 0"
+    },
+    {
+      "id": "p1",
+      "type": "backend",
+      "label": "P1",
+      "sublabel": "context 1"
+    },
+    {
+      "id": "p2",
+      "type": "backend",
+      "label": "P2",
+      "sublabel": "context 2",
+      "brand": "redis"
+    },
+    {
+      "id": "p3",
+      "type": "backend",
+      "label": "P3",
+      "sublabel": "context 3"
+    },
+    {
+      "id": "p4",
+      "type": "backend",
+      "label": "P4",
+      "sublabel": "context 4"
+    },
+    {
+      "id": "p5",
+      "type": "backend",
+      "label": "P5",
+      "sublabel": "context 5"
+    },
+    {
+      "id": "p6",
+      "type": "backend",
+      "label": "中文参与者终端接口",
+      "sublabel": "ABCDEFGHIJKLMNOPQRSTUVWXYZab"
+    }
+  ],
+  "messages": [
+    {
+      "id": "send",
+      "from": "p0",
+      "to": "p6",
+      "y": 200,
+      "label": "send"
+    }
+  ]
+}

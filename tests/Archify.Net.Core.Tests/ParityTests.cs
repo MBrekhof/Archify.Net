@@ -379,6 +379,25 @@ public class ParityTests
     public void V335_render_is_byte_identical_to_upstream(string type, string input, string golden) =>
         Render_is_byte_identical_to_upstream(type, input, golden);
 
+    // PORT-021: inputs that reach v3.3.5 branches no example reaches (tools/v335-seeds). Only the diagram's <svg> element is
+    // compared; the page around it is the template the other rows of the type already pin.
+    public static IEnumerable<object[]> V335SvgTargets() =>
+        JsonNode.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/v335-svg-manifest.json")))!.AsArray().Select(row => new object[]
+        {
+            (string)row!["type"]!, Path.Combine(Fixtures.RepoRoot, (string)row["input"]!), Path.Combine(Fixtures.RepoRoot, (string)row["svg"]!),
+        });
+
+    [Theory, MemberData(nameof(V335SvgTargets))]
+    public void V335_svg_is_byte_identical_to_upstream(string type, string input, string svg)
+    {
+        var result = ArchifyNet.Render(DiagramTypes.Parse(type), DiagramLoader.Parse(Fixtures.Lf(input)));
+        Assert.DoesNotContain(result.Diagnostics, d => d.Severity == Severity.Error);
+        var start = result.Html.IndexOf("<svg viewBox=", StringComparison.Ordinal);
+        var drawn = result.Html[start..result.Html.IndexOf("</svg>", start, StringComparison.Ordinal)] + "</svg>\n";
+        var expected = Fixtures.Lf(svg);
+        if (expected != drawn) Assert.Fail(FirstDifference(expected, drawn));
+    }
+
     // Phase 4, task 6: each type's T/repository-evidence-types.test.mjs example with meta.repository and sources on its first node,
     // rendered by Node with ARCHIFY_REPO_ROOT on the fixture repo (tools/capture-fixtures.mjs). The payload holds no paths, so the
     // temp root never reaches the HTML. The last three rows pin badge geometry the per-type rows leave unchanged;

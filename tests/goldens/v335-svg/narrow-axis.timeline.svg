@@ -1,0 +1,1087 @@
+<svg viewBox="0 0 1937 4396" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-motion-choreography="sweep" data-timeline-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5">
+        <title id="archify-diagram-title">Payment failure incident</title>
+        <desc id="archify-diagram-description">Illustrative incident: release, monitoring, and response events on one clock.</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-timeline-ui] .tl-grid { stroke: var(--lane-stroke); stroke-dasharray: 2 4; opacity: .7; }
+          svg[data-timeline-ui] .tl-axis { stroke: var(--text-dim); }
+          svg[data-timeline-ui] .tl-lane { fill: var(--lane-fill); stroke: none; opacity: .75; }
+          svg[data-timeline-ui] .tl-lane-alt { opacity: 0; }
+          svg[data-timeline-ui] .tl-lane-line { stroke: var(--lane-stroke); }
+          svg[data-timeline-ui] .tl-stem { stroke: var(--text-dim); }
+          svg[data-timeline-ui] .tl-card { fill-opacity: .55; stroke-opacity: .5; }
+          svg[data-timeline-ui] .tl-card.c-external { fill: var(--mask); stroke: var(--lane-stroke); stroke-opacity: 1; }
+          svg[data-timeline-ui] .tl-dot { stroke: var(--mask); }
+          svg[data-timeline-ui] .tl-halo { fill: var(--mask); }
+          svg[data-timeline-ui] .tl-break-band { opacity: .55; }
+          svg[data-timeline-ui] .tl-break-chip { fill: var(--mask); stroke: var(--lane-stroke); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-hatch { stroke: var(--lane-stroke); }
+          svg[data-timeline-ui] .tl-break-zig { stroke: var(--text-dim); }
+          svg[data-timeline-ui] .tl-accent-external { stroke: var(--external-stroke); }
+          svg[data-timeline-ui] .tl-stem-external { stroke: color-mix(in srgb, var(--external-stroke) 45%, var(--lane-stroke)); }
+          svg[data-timeline-ui] .tl-pin-external { fill: var(--external-fill); stroke: color-mix(in srgb, var(--external-stroke) 35%, transparent); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-accent-frontend { stroke: var(--frontend-stroke); }
+          svg[data-timeline-ui] .tl-stem-frontend { stroke: color-mix(in srgb, var(--frontend-stroke) 45%, var(--lane-stroke)); }
+          svg[data-timeline-ui] .tl-pin-frontend { fill: var(--frontend-fill); stroke: color-mix(in srgb, var(--frontend-stroke) 35%, transparent); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-accent-security { stroke: var(--security-stroke); }
+          svg[data-timeline-ui] .tl-stem-security { stroke: color-mix(in srgb, var(--security-stroke) 45%, var(--lane-stroke)); }
+          svg[data-timeline-ui] .tl-pin-security { fill: var(--security-fill); stroke: color-mix(in srgb, var(--security-stroke) 35%, transparent); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-accent-messagebus { stroke: var(--messagebus-stroke); }
+          svg[data-timeline-ui] .tl-stem-messagebus { stroke: color-mix(in srgb, var(--messagebus-stroke) 45%, var(--lane-stroke)); }
+          svg[data-timeline-ui] .tl-pin-messagebus { fill: var(--messagebus-fill); stroke: color-mix(in srgb, var(--messagebus-stroke) 35%, transparent); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-accent-backend { stroke: var(--backend-stroke); }
+          svg[data-timeline-ui] .tl-stem-backend { stroke: color-mix(in srgb, var(--backend-stroke) 45%, var(--lane-stroke)); }
+          svg[data-timeline-ui] .tl-pin-backend { fill: var(--backend-fill); stroke: color-mix(in srgb, var(--backend-stroke) 35%, transparent); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-tick, svg[data-timeline-ui] .tl-time { font-variant-numeric: tabular-nums; }
+          svg[data-timeline-ui] [data-node-id][data-emphasis] > .tl-card { stroke-opacity: 1; stroke-width: 2.4; }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <g data-timeline-evidence="illustrative">
+          <rect x="28" y="14" width="132" height="22" rx="11" class="c-messagebus" stroke-width="1"/>
+          <circle cx="39" cy="25" r="3" class="t-messagebus"/>
+          <text x="99" y="29" class="t-messagebus" font-size="10.5" font-weight="700" text-anchor="middle">Illustrative data</text>
+        </g>
+        <text data-timeline-axis-caption="" x="174" y="29.5" class="t-muted" font-size="11.5">Time: Asia/Shanghai (UTC+08:00) · 2026-10-01</text>
+
+        <!-- Lanes -->
+        <g data-timeline-lane="release">
+          <rect x="20" y="112" width="1889" height="4124" rx="10" class="tl-lane" data-graph-role="structural-frame"/>
+          <line x1="1036" y1="2174" x2="1901" y2="2174" class="tl-lane-line" stroke-width="1.5" stroke-linecap="round"/>
+          <text x="28" y="2178.5" class="t-primary" font-size="13" font-weight="700">Payment incident response and escalation coordination team Payment incident response and escalation coordination team </text>
+        </g>
+        <g data-timeline-lane="monitoring">
+          <rect x="20" y="4246" width="1889" height="56" rx="10" class="tl-lane tl-lane-alt" data-graph-role="structural-frame"/>
+          <line x1="1036" y1="4270" x2="1901" y2="4270" class="tl-lane-line" stroke-width="1.5" stroke-linecap="round"/>
+          <text x="28" y="4274.5" class="t-primary" font-size="13" font-weight="700">Monitoring</text>
+        </g>
+        <g data-timeline-lane="response">
+          <rect x="20" y="4312" width="1889" height="56" rx="10" class="tl-lane" data-graph-role="structural-frame"/>
+          <line x1="1036" y1="4336" x2="1901" y2="4336" class="tl-lane-line" stroke-width="1.5" stroke-linecap="round"/>
+          <text x="28" y="4340.5" class="t-primary" font-size="13" font-weight="700">Response</text>
+        </g>
+
+        <!-- Time axis (proportional within each segment; breaks are disclosed) -->
+          <line x1="1114" y1="102" x2="1114" y2="4368" class="tl-grid" stroke-width="1"/>
+          <line x1="1114" y1="98" x2="1114" y2="102" class="tl-axis" stroke-width="1"/>
+          <text x="1114" y="92" class="t-muted tl-tick" font-size="10.5" text-anchor="middle">18:00</text>
+          <line x1="1255.8" y1="102" x2="1255.8" y2="4368" class="tl-grid" stroke-width="1"/>
+          <line x1="1255.8" y1="98" x2="1255.8" y2="102" class="tl-axis" stroke-width="1"/>
+          <text x="1255.8" y="92" class="t-muted tl-tick" font-size="10.5" text-anchor="middle">18:02</text>
+          <line x1="1397.6" y1="102" x2="1397.6" y2="4368" class="tl-grid" stroke-width="1"/>
+          <line x1="1397.6" y1="98" x2="1397.6" y2="102" class="tl-axis" stroke-width="1"/>
+          <text x="1397.6" y="92" class="t-muted tl-tick" font-size="10.5" text-anchor="middle">18:04</text>
+          <line x1="1539.4" y1="102" x2="1539.4" y2="4368" class="tl-grid" stroke-width="1"/>
+          <line x1="1539.4" y1="98" x2="1539.4" y2="102" class="tl-axis" stroke-width="1"/>
+          <text x="1539.4" y="92" class="t-muted tl-tick" font-size="10.5" text-anchor="middle">18:06</text>
+          <line x1="1681.2" y1="102" x2="1681.2" y2="4368" class="tl-grid" stroke-width="1"/>
+          <line x1="1681.2" y1="98" x2="1681.2" y2="102" class="tl-axis" stroke-width="1"/>
+          <text x="1681.2" y="92" class="t-muted tl-tick" font-size="10.5" text-anchor="middle">18:08</text>
+          <line x1="1823" y1="102" x2="1823" y2="4368" class="tl-grid" stroke-width="1"/>
+          <line x1="1823" y1="98" x2="1823" y2="102" class="tl-axis" stroke-width="1"/>
+          <text x="1823" y="92" class="t-muted tl-tick" font-size="10.5" text-anchor="middle">18:10</text>
+          <line x1="1036" y1="102" x2="1901" y2="102" class="tl-axis" stroke-width="1"/>
+
+
+        <!-- Stems sit behind every card, so a stacked card is never crossed by
+             another event's connector -->
+        <line data-detail="context" data-timeline-stem="e0" x1="1114" y1="2174" x2="1114" y2="2190" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e1" x1="1114" y1="2174" x2="1114" y2="2158" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e2" x1="1114" y1="2174" x2="1114" y2="2241" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e3" x1="1114" y1="2174" x2="1114" y2="2107" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e4" x1="1114" y1="2174" x2="1114" y2="2292" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e5" x1="1114" y1="2174" x2="1114" y2="2056" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e6" x1="1114" y1="2174" x2="1114" y2="2343" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e7" x1="1114" y1="2174" x2="1114" y2="2005" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e8" x1="1114" y1="2174" x2="1114" y2="2394" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e9" x1="1114" y1="2174" x2="1114" y2="1954" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e10" x1="1114" y1="2174" x2="1114" y2="2445" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e11" x1="1114" y1="2174" x2="1114" y2="1903" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e12" x1="1114" y1="2174" x2="1114" y2="2496" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e13" x1="1114" y1="2174" x2="1114" y2="1852" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e14" x1="1114" y1="2174" x2="1114" y2="2547" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e15" x1="1114" y1="2174" x2="1114" y2="1801" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e16" x1="1114" y1="2174" x2="1114" y2="2598" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e17" x1="1114" y1="2174" x2="1114" y2="1750" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e18" x1="1114" y1="2174" x2="1114" y2="2649" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e19" x1="1114" y1="2174" x2="1114" y2="1699" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e20" x1="1114" y1="2174" x2="1114" y2="2700" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e21" x1="1114" y1="2174" x2="1114" y2="1648" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e22" x1="1114" y1="2174" x2="1114" y2="2751" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e23" x1="1114" y1="2174" x2="1114" y2="1597" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e24" x1="1114" y1="2174" x2="1114" y2="2802" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e25" x1="1114" y1="2174" x2="1114" y2="1546" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e26" x1="1114" y1="2174" x2="1114" y2="2853" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e27" x1="1114" y1="2174" x2="1114" y2="1495" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e28" x1="1114" y1="2174" x2="1114" y2="2904" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e29" x1="1114" y1="2174" x2="1114" y2="1444" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e30" x1="1114" y1="2174" x2="1114" y2="2955" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e31" x1="1114" y1="2174" x2="1114" y2="1393" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e32" x1="1114" y1="2174" x2="1114" y2="3006" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e33" x1="1114" y1="2174" x2="1114" y2="1342" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e34" x1="1114" y1="2174" x2="1114" y2="3057" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e35" x1="1114" y1="2174" x2="1114" y2="1291" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e36" x1="1114" y1="2174" x2="1114" y2="3108" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e37" x1="1114" y1="2174" x2="1114" y2="1240" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e38" x1="1114" y1="2174" x2="1114" y2="3159" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e39" x1="1114" y1="2174" x2="1114" y2="1189" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e40" x1="1114" y1="2174" x2="1114" y2="3210" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e41" x1="1114" y1="2174" x2="1114" y2="1138" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e42" x1="1114" y1="2174" x2="1114" y2="3261" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e43" x1="1114" y1="2174" x2="1114" y2="1087" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e44" x1="1114" y1="2174" x2="1114" y2="3312" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e45" x1="1114" y1="2174" x2="1114" y2="1036" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e46" x1="1114" y1="2174" x2="1114" y2="3363" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e47" x1="1114" y1="2174" x2="1114" y2="985" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e48" x1="1114" y1="2174" x2="1114" y2="3414" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e49" x1="1114" y1="2174" x2="1114" y2="934" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e50" x1="1114" y1="2174" x2="1114" y2="3465" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e51" x1="1114" y1="2174" x2="1114" y2="883" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e52" x1="1114" y1="2174" x2="1114" y2="3516" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e53" x1="1114" y1="2174" x2="1114" y2="832" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e54" x1="1114" y1="2174" x2="1114" y2="3567" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e55" x1="1114" y1="2174" x2="1114" y2="781" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e56" x1="1114" y1="2174" x2="1114" y2="3618" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e57" x1="1114" y1="2174" x2="1114" y2="730" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e58" x1="1114" y1="2174" x2="1114" y2="3669" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e59" x1="1114" y1="2174" x2="1114" y2="679" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e60" x1="1114" y1="2174" x2="1114" y2="3720" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e61" x1="1114" y1="2174" x2="1114" y2="628" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e62" x1="1114" y1="2174" x2="1114" y2="3771" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e63" x1="1114" y1="2174" x2="1114" y2="577" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e64" x1="1114" y1="2174" x2="1114" y2="3822" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e65" x1="1114" y1="2174" x2="1114" y2="526" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e66" x1="1114" y1="2174" x2="1114" y2="3873" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e67" x1="1114" y1="2174" x2="1114" y2="475" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e68" x1="1114" y1="2174" x2="1114" y2="3924" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e69" x1="1114" y1="2174" x2="1114" y2="424" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e70" x1="1114" y1="2174" x2="1114" y2="3975" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e71" x1="1114" y1="2174" x2="1114" y2="373" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e72" x1="1114" y1="2174" x2="1114" y2="4026" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e73" x1="1114" y1="2174" x2="1114" y2="322" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e74" x1="1114" y1="2174" x2="1114" y2="4077" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e75" x1="1114" y1="2174" x2="1114" y2="271" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e76" x1="1114" y1="2174" x2="1114" y2="4128" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e77" x1="1114" y1="2174" x2="1114" y2="220" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e78" x1="1114" y1="2174" x2="1114" y2="4179" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="e79" x1="1114" y1="2174" x2="1114" y2="169" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="later" x1="1823" y1="2174" x2="1823" y2="2190" class="tl-stem tl-stem-external" stroke-width="1"/>
+
+        <!-- One halo layer under every dot, so events seconds apart merge into
+             one outlined capsule instead of cutting crescents into each other -->
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1823" cy="2174" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1114" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="1823" cy="2174" r="6.5" class="tl-pin tl-pin-external"/>
+
+        <!-- Events in time order -->
+        <g id="node-e0" data-node-id="e0" data-node-label="Event 0" tabindex="0" role="button" aria-label="Focus Event 0, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 0 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1074" y="2190" width="80" height="43" rx="7" class="c-mask"/>
+          <rect x="1074" y="2190" width="80" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:0" stroke-width="1"/>
+          <line x1="1080" y1="2197" x2="1080" y2="2226" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1088" y="2209" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1088" y="2226">Event 0</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e1" data-node-id="e1" data-node-label="Event 1" tabindex="0" role="button" aria-label="Focus Event 1, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 1 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1074" y="2115" width="80" height="43" rx="7" class="c-mask"/>
+          <rect x="1074" y="2115" width="80" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:1" stroke-width="1"/>
+          <line x1="1080" y1="2122" x2="1080" y2="2151" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1088" y="2134" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1088" y="2151">Event 1</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e2" data-node-id="e2" data-node-label="Event 2" tabindex="0" role="button" aria-label="Focus Event 2, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 2 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1074" y="2241" width="80" height="43" rx="7" class="c-mask"/>
+          <rect x="1074" y="2241" width="80" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:2" stroke-width="1"/>
+          <line x1="1080" y1="2248" x2="1080" y2="2277" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1088" y="2260" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1088" y="2277">Event 2</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e3" data-node-id="e3" data-node-label="Event 3" tabindex="0" role="button" aria-label="Focus Event 3, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 3 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1074" y="2064" width="80" height="43" rx="7" class="c-mask"/>
+          <rect x="1074" y="2064" width="80" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:3" stroke-width="1"/>
+          <line x1="1080" y1="2071" x2="1080" y2="2100" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1088" y="2083" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1088" y="2100">Event 3</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e4" data-node-id="e4" data-node-label="Event 4" tabindex="0" role="button" aria-label="Focus Event 4, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 4 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1074" y="2292" width="80" height="43" rx="7" class="c-mask"/>
+          <rect x="1074" y="2292" width="80" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:4" stroke-width="1"/>
+          <line x1="1080" y1="2299" x2="1080" y2="2328" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1088" y="2311" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1088" y="2328">Event 4</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e5" data-node-id="e5" data-node-label="Event 5" tabindex="0" role="button" aria-label="Focus Event 5, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 5 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1074" y="2013" width="80" height="43" rx="7" class="c-mask"/>
+          <rect x="1074" y="2013" width="80" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:5" stroke-width="1"/>
+          <line x1="1080" y1="2020" x2="1080" y2="2049" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1088" y="2032" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1088" y="2049">Event 5</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e6" data-node-id="e6" data-node-label="Event 6" tabindex="0" role="button" aria-label="Focus Event 6, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 6 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1074" y="2343" width="80" height="43" rx="7" class="c-mask"/>
+          <rect x="1074" y="2343" width="80" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:6" stroke-width="1"/>
+          <line x1="1080" y1="2350" x2="1080" y2="2379" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1088" y="2362" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1088" y="2379">Event 6</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e7" data-node-id="e7" data-node-label="Event 7" tabindex="0" role="button" aria-label="Focus Event 7, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 7 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1074" y="1962" width="80" height="43" rx="7" class="c-mask"/>
+          <rect x="1074" y="1962" width="80" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:7" stroke-width="1"/>
+          <line x1="1080" y1="1969" x2="1080" y2="1998" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1088" y="1981" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1088" y="1998">Event 7</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e8" data-node-id="e8" data-node-label="Event 8" tabindex="0" role="button" aria-label="Focus Event 8, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 8 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1074" y="2394" width="80" height="43" rx="7" class="c-mask"/>
+          <rect x="1074" y="2394" width="80" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:8" stroke-width="1"/>
+          <line x1="1080" y1="2401" x2="1080" y2="2430" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1088" y="2413" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1088" y="2430">Event 8</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e9" data-node-id="e9" data-node-label="Event 9" tabindex="0" role="button" aria-label="Focus Event 9, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 9 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1074" y="1911" width="80" height="43" rx="7" class="c-mask"/>
+          <rect x="1074" y="1911" width="80" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:9" stroke-width="1"/>
+          <line x1="1080" y1="1918" x2="1080" y2="1947" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1088" y="1930" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1088" y="1947">Event 9</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e10" data-node-id="e10" data-node-label="Event 10" tabindex="0" role="button" aria-label="Focus Event 10, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 10 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="2445" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="2445" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:10" stroke-width="1"/>
+          <line x1="1076.5" y1="2452" x2="1076.5" y2="2481" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="2464" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="2481">Event 10</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e11" data-node-id="e11" data-node-label="Event 11" tabindex="0" role="button" aria-label="Focus Event 11, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 11 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1860" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1860" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:11" stroke-width="1"/>
+          <line x1="1076.5" y1="1867" x2="1076.5" y2="1896" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1879" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1896">Event 11</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e12" data-node-id="e12" data-node-label="Event 12" tabindex="0" role="button" aria-label="Focus Event 12, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 12 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="2496" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="2496" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="2503" x2="1076.5" y2="2532" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="2515" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="2532">Event 12</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e13" data-node-id="e13" data-node-label="Event 13" tabindex="0" role="button" aria-label="Focus Event 13, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 13 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1809" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1809" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1816" x2="1076.5" y2="1845" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1828" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1845">Event 13</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e14" data-node-id="e14" data-node-label="Event 14" tabindex="0" role="button" aria-label="Focus Event 14, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 14 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="2547" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="2547" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="2554" x2="1076.5" y2="2583" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="2566" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="2583">Event 14</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e15" data-node-id="e15" data-node-label="Event 15" tabindex="0" role="button" aria-label="Focus Event 15, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 15 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1758" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1758" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1765" x2="1076.5" y2="1794" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1777" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1794">Event 15</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e16" data-node-id="e16" data-node-label="Event 16" tabindex="0" role="button" aria-label="Focus Event 16, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 16 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="2598" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="2598" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="2605" x2="1076.5" y2="2634" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="2617" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="2634">Event 16</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e17" data-node-id="e17" data-node-label="Event 17" tabindex="0" role="button" aria-label="Focus Event 17, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 17 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1707" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1707" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1714" x2="1076.5" y2="1743" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1726" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1743">Event 17</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e18" data-node-id="e18" data-node-label="Event 18" tabindex="0" role="button" aria-label="Focus Event 18, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 18 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="2649" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="2649" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="2656" x2="1076.5" y2="2685" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="2668" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="2685">Event 18</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e19" data-node-id="e19" data-node-label="Event 19" tabindex="0" role="button" aria-label="Focus Event 19, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 19 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1656" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1656" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1663" x2="1076.5" y2="1692" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1675" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1692">Event 19</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e20" data-node-id="e20" data-node-label="Event 20" tabindex="0" role="button" aria-label="Focus Event 20, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 20 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="2700" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="2700" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="2707" x2="1076.5" y2="2736" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="2719" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="2736">Event 20</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e21" data-node-id="e21" data-node-label="Event 21" tabindex="0" role="button" aria-label="Focus Event 21, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 21 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1605" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1605" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1612" x2="1076.5" y2="1641" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1624" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1641">Event 21</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e22" data-node-id="e22" data-node-label="Event 22" tabindex="0" role="button" aria-label="Focus Event 22, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 22 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="2751" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="2751" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="2758" x2="1076.5" y2="2787" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="2770" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="2787">Event 22</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e23" data-node-id="e23" data-node-label="Event 23" tabindex="0" role="button" aria-label="Focus Event 23, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 23 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1554" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1554" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1561" x2="1076.5" y2="1590" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1573" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1590">Event 23</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e24" data-node-id="e24" data-node-label="Event 24" tabindex="0" role="button" aria-label="Focus Event 24, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 24 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="2802" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="2802" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="2809" x2="1076.5" y2="2838" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="2821" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="2838">Event 24</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e25" data-node-id="e25" data-node-label="Event 25" tabindex="0" role="button" aria-label="Focus Event 25, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 25 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1503" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1503" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1510" x2="1076.5" y2="1539" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1522" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1539">Event 25</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e26" data-node-id="e26" data-node-label="Event 26" tabindex="0" role="button" aria-label="Focus Event 26, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 26 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="2853" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="2853" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="2860" x2="1076.5" y2="2889" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="2872" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="2889">Event 26</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e27" data-node-id="e27" data-node-label="Event 27" tabindex="0" role="button" aria-label="Focus Event 27, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 27 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1452" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1452" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1459" x2="1076.5" y2="1488" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1471" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1488">Event 27</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e28" data-node-id="e28" data-node-label="Event 28" tabindex="0" role="button" aria-label="Focus Event 28, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 28 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="2904" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="2904" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="2911" x2="1076.5" y2="2940" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="2923" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="2940">Event 28</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e29" data-node-id="e29" data-node-label="Event 29" tabindex="0" role="button" aria-label="Focus Event 29, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 29 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1401" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1401" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1408" x2="1076.5" y2="1437" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1420" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1437">Event 29</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e30" data-node-id="e30" data-node-label="Event 30" tabindex="0" role="button" aria-label="Focus Event 30, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 30 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="2955" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="2955" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="2962" x2="1076.5" y2="2991" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="2974" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="2991">Event 30</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e31" data-node-id="e31" data-node-label="Event 31" tabindex="0" role="button" aria-label="Focus Event 31, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 31 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1350" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1350" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1357" x2="1076.5" y2="1386" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1369" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1386">Event 31</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e32" data-node-id="e32" data-node-label="Event 32" tabindex="0" role="button" aria-label="Focus Event 32, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 32 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3006" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3006" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3013" x2="1076.5" y2="3042" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3025" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3042">Event 32</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e33" data-node-id="e33" data-node-label="Event 33" tabindex="0" role="button" aria-label="Focus Event 33, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 33 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1299" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1299" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1306" x2="1076.5" y2="1335" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1318" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1335">Event 33</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e34" data-node-id="e34" data-node-label="Event 34" tabindex="0" role="button" aria-label="Focus Event 34, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 34 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3057" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3057" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3064" x2="1076.5" y2="3093" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3076" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3093">Event 34</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e35" data-node-id="e35" data-node-label="Event 35" tabindex="0" role="button" aria-label="Focus Event 35, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 35 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1248" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1248" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1255" x2="1076.5" y2="1284" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1267" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1284">Event 35</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e36" data-node-id="e36" data-node-label="Event 36" tabindex="0" role="button" aria-label="Focus Event 36, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 36 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3108" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3108" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3115" x2="1076.5" y2="3144" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3127" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3144">Event 36</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e37" data-node-id="e37" data-node-label="Event 37" tabindex="0" role="button" aria-label="Focus Event 37, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 37 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1197" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1197" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1204" x2="1076.5" y2="1233" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1216" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1233">Event 37</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e38" data-node-id="e38" data-node-label="Event 38" tabindex="0" role="button" aria-label="Focus Event 38, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 38 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3159" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3159" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3166" x2="1076.5" y2="3195" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3178" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3195">Event 38</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e39" data-node-id="e39" data-node-label="Event 39" tabindex="0" role="button" aria-label="Focus Event 39, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 39 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1146" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1146" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1153" x2="1076.5" y2="1182" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1165" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1182">Event 39</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e40" data-node-id="e40" data-node-label="Event 40" tabindex="0" role="button" aria-label="Focus Event 40, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 40 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3210" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3210" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3217" x2="1076.5" y2="3246" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3229" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3246">Event 40</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e41" data-node-id="e41" data-node-label="Event 41" tabindex="0" role="button" aria-label="Focus Event 41, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 41 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1095" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1095" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1102" x2="1076.5" y2="1131" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1114" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1131">Event 41</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e42" data-node-id="e42" data-node-label="Event 42" tabindex="0" role="button" aria-label="Focus Event 42, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 42 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3261" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3261" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3268" x2="1076.5" y2="3297" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3280" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3297">Event 42</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e43" data-node-id="e43" data-node-label="Event 43" tabindex="0" role="button" aria-label="Focus Event 43, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 43 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="1044" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="1044" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1051" x2="1076.5" y2="1080" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1063" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1080">Event 43</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e44" data-node-id="e44" data-node-label="Event 44" tabindex="0" role="button" aria-label="Focus Event 44, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 44 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3312" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3312" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3319" x2="1076.5" y2="3348" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3331" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3348">Event 44</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e45" data-node-id="e45" data-node-label="Event 45" tabindex="0" role="button" aria-label="Focus Event 45, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 45 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="993" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="993" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="1000" x2="1076.5" y2="1029" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="1012" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="1029">Event 45</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e46" data-node-id="e46" data-node-label="Event 46" tabindex="0" role="button" aria-label="Focus Event 46, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 46 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3363" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3363" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3370" x2="1076.5" y2="3399" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3382" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3399">Event 46</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e47" data-node-id="e47" data-node-label="Event 47" tabindex="0" role="button" aria-label="Focus Event 47, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 47 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="942" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="942" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="949" x2="1076.5" y2="978" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="961" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="978">Event 47</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e48" data-node-id="e48" data-node-label="Event 48" tabindex="0" role="button" aria-label="Focus Event 48, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 48 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3414" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3414" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3421" x2="1076.5" y2="3450" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3433" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3450">Event 48</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e49" data-node-id="e49" data-node-label="Event 49" tabindex="0" role="button" aria-label="Focus Event 49, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 49 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="891" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="891" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="898" x2="1076.5" y2="927" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="910" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="927">Event 49</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e50" data-node-id="e50" data-node-label="Event 50" tabindex="0" role="button" aria-label="Focus Event 50, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 50 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3465" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3465" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3472" x2="1076.5" y2="3501" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3484" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3501">Event 50</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e51" data-node-id="e51" data-node-label="Event 51" tabindex="0" role="button" aria-label="Focus Event 51, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 51 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="840" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="840" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="847" x2="1076.5" y2="876" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="859" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="876">Event 51</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e52" data-node-id="e52" data-node-label="Event 52" tabindex="0" role="button" aria-label="Focus Event 52, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 52 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3516" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3516" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3523" x2="1076.5" y2="3552" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3535" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3552">Event 52</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e53" data-node-id="e53" data-node-label="Event 53" tabindex="0" role="button" aria-label="Focus Event 53, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 53 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="789" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="789" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="796" x2="1076.5" y2="825" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="808" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="825">Event 53</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e54" data-node-id="e54" data-node-label="Event 54" tabindex="0" role="button" aria-label="Focus Event 54, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 54 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3567" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3567" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3574" x2="1076.5" y2="3603" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3586" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3603">Event 54</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e55" data-node-id="e55" data-node-label="Event 55" tabindex="0" role="button" aria-label="Focus Event 55, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 55 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="738" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="738" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="745" x2="1076.5" y2="774" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="757" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="774">Event 55</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e56" data-node-id="e56" data-node-label="Event 56" tabindex="0" role="button" aria-label="Focus Event 56, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 56 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3618" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3618" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3625" x2="1076.5" y2="3654" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3637" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3654">Event 56</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e57" data-node-id="e57" data-node-label="Event 57" tabindex="0" role="button" aria-label="Focus Event 57, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 57 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="687" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="687" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="694" x2="1076.5" y2="723" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="706" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="723">Event 57</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e58" data-node-id="e58" data-node-label="Event 58" tabindex="0" role="button" aria-label="Focus Event 58, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 58 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3669" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3669" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3676" x2="1076.5" y2="3705" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3688" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3705">Event 58</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e59" data-node-id="e59" data-node-label="Event 59" tabindex="0" role="button" aria-label="Focus Event 59, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 59 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="636" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="636" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="643" x2="1076.5" y2="672" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="655" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="672">Event 59</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e60" data-node-id="e60" data-node-label="Event 60" tabindex="0" role="button" aria-label="Focus Event 60, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 60 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3720" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3720" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3727" x2="1076.5" y2="3756" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3739" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3756">Event 60</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e61" data-node-id="e61" data-node-label="Event 61" tabindex="0" role="button" aria-label="Focus Event 61, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 61 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="585" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="585" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="592" x2="1076.5" y2="621" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="604" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="621">Event 61</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e62" data-node-id="e62" data-node-label="Event 62" tabindex="0" role="button" aria-label="Focus Event 62, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 62 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3771" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3771" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3778" x2="1076.5" y2="3807" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3790" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3807">Event 62</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e63" data-node-id="e63" data-node-label="Event 63" tabindex="0" role="button" aria-label="Focus Event 63, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 63 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="534" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="534" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="541" x2="1076.5" y2="570" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="553" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="570">Event 63</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e64" data-node-id="e64" data-node-label="Event 64" tabindex="0" role="button" aria-label="Focus Event 64, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 64 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3822" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3822" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3829" x2="1076.5" y2="3858" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3841" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3858">Event 64</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e65" data-node-id="e65" data-node-label="Event 65" tabindex="0" role="button" aria-label="Focus Event 65, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 65 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="483" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="483" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="490" x2="1076.5" y2="519" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="502" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="519">Event 65</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e66" data-node-id="e66" data-node-label="Event 66" tabindex="0" role="button" aria-label="Focus Event 66, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 66 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3873" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3873" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3880" x2="1076.5" y2="3909" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3892" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3909">Event 66</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e67" data-node-id="e67" data-node-label="Event 67" tabindex="0" role="button" aria-label="Focus Event 67, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 67 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="432" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="432" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="439" x2="1076.5" y2="468" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="451" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="468">Event 67</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e68" data-node-id="e68" data-node-label="Event 68" tabindex="0" role="button" aria-label="Focus Event 68, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 68 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3924" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3924" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3931" x2="1076.5" y2="3960" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3943" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="3960">Event 68</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e69" data-node-id="e69" data-node-label="Event 69" tabindex="0" role="button" aria-label="Focus Event 69, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 69 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="381" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="381" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="388" x2="1076.5" y2="417" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="400" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="417">Event 69</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e70" data-node-id="e70" data-node-label="Event 70" tabindex="0" role="button" aria-label="Focus Event 70, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 70 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="3975" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="3975" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="3982" x2="1076.5" y2="4011" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="3994" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="4011">Event 70</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e71" data-node-id="e71" data-node-label="Event 71" tabindex="0" role="button" aria-label="Focus Event 71, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 71 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="330" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="330" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="337" x2="1076.5" y2="366" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="349" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="366">Event 71</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e72" data-node-id="e72" data-node-label="Event 72" tabindex="0" role="button" aria-label="Focus Event 72, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 72 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="4026" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="4026" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="4033" x2="1076.5" y2="4062" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="4045" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="4062">Event 72</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e73" data-node-id="e73" data-node-label="Event 73" tabindex="0" role="button" aria-label="Focus Event 73, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 73 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="279" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="279" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="286" x2="1076.5" y2="315" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="298" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="315">Event 73</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e74" data-node-id="e74" data-node-label="Event 74" tabindex="0" role="button" aria-label="Focus Event 74, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 74 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="4077" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="4077" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="4084" x2="1076.5" y2="4113" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="4096" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="4113">Event 74</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e75" data-node-id="e75" data-node-label="Event 75" tabindex="0" role="button" aria-label="Focus Event 75, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 75 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="228" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="228" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="235" x2="1076.5" y2="264" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="247" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="264">Event 75</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e76" data-node-id="e76" data-node-label="Event 76" tabindex="0" role="button" aria-label="Focus Event 76, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 76 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="4128" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="4128" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="4135" x2="1076.5" y2="4164" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="4147" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="4164">Event 76</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e77" data-node-id="e77" data-node-label="Event 77" tabindex="0" role="button" aria-label="Focus Event 77, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 77 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="177" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="177" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="184" x2="1076.5" y2="213" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="196" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="213">Event 77</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e78" data-node-id="e78" data-node-label="Event 78" tabindex="0" role="button" aria-label="Focus Event 78, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 78 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="4179" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="4179" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="4186" x2="1076.5" y2="4215" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="4198" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="4215">Event 78</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-e79" data-node-id="e79" data-node-label="Event 79" tabindex="0" role="button" aria-label="Focus Event 79, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00" data-timeline-at="2026-10-01T10:00:00Z" data-timeline-ms="1790848800000" data-timeline-x="1114">
+          <title>Event 79 · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:00:00 UTC+08:00</title>
+          <rect x="1070.5" y="126" width="87" height="43" rx="7" class="c-mask"/>
+          <rect x="1070.5" y="126" width="87" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1076.5" y1="133" x2="1076.5" y2="162" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1084.5" y="145" class="t-external tl-time" font-size="10.5" font-weight="600">18:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1084.5" y="162">Event 79</tspan></text>
+          <circle cx="1114" cy="2174" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-later" data-node-id="later" data-node-label="Later" tabindex="0" role="button" aria-label="Focus Later, Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:10:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:10:00 UTC+08:00" data-timeline-at="2026-10-01T10:10:00Z" data-timeline-ms="1790849400000" data-timeline-x="1823">
+          <title>Later · Payment incident response and escalation coordination team Payment incident response and escalation coordination team  › 10-01 18:10:00 UTC+08:00</title>
+          <rect x="1791" y="2190" width="64" height="43" rx="7" class="c-mask"/>
+          <rect x="1791" y="2190" width="64" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="1797" y1="2197" x2="1797" y2="2226" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="1805" y="2209" class="t-external tl-time" font-size="10.5" font-weight="600">18:10</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="1805" y="2226">Later</tspan></text>
+          <circle cx="1823" cy="2174" r="4.75" class="t-external"/>
+        </g>
+
+        <!-- Legend -->
+
+      </svg>
