@@ -6,27 +6,37 @@ Updated 2026-12-02: PORT-013 (`39b13e6`) is done and on `master`; see its sectio
 
 Updated 2026-11-26: PERF-003 (`7fd83fe`, `d603770`) and UPSTREAM-002 (`349c5a7`) are done and on `master`; see their sections below.
 
-Updated 2026-12-14: **PORT-014 is in flight on the integration branch `repin-335`** (the re-pin to upstream v3.3.5); see
-"State: PORT-014" directly below. `master` stays on v3.2.0 parity until that branch is green.
+Updated 2026-12-15: **PORT-014 (C1 of the re-pin to upstream v3.3.5) is done on the integration branch `repin-335`**; the
+chain continues with PORT-020 to PORT-033. See "State: the re-pin to v3.3.5" directly below. `master` stays on v3.2.0
+parity until that branch is green.
 
-## State: PORT-014 (2026-12-14, in flight)
+## State: the re-pin to v3.3.5 (PORT-014 done 2026-12-15; chain PORT-020 to PORT-033 open)
 
-- The re-pin to archify v3.3.5 (commit `9045d283`) is a chain of fifteen cards, C1 to C15, on `repin-335`. Plan with the
-  chain and the tasks of C1 (this card): `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`. Martin's nine
-  decisions are in the plan and on the card. Surveys: `.superpowers/sdd/2026-12-14-port014/survey-*.md` (git-ignored).
-  Plan review (Mistral Vibe, 2 BLOCKING, 8 SHOULD-FIX, all taken): `docs/reviews/2026-12-14-PORT-014/`.
-- `C:\projects\archify` is checked out detached at `v3.3.5`. The branch is red by design: `tests/` still holds v3.2.0's
-  fixtures and goldens.
-- Done on `repin-335`: Task 1 `90970d5` (`upstream/` re-copied; `tools/capture-gate-scripts.mjs` derives the gate page
-  scripts) and Task 2 `2788fdf` (Apache-2.0 `LICENSE`, `NOTICE`, `LICENSE-MIT`, `THIRD_PARTY_NOTICES.md`, packed into the
-  tools and `skill/archify`; the software-notices block in diagram and explainer pages, byte-identical to upstream's).
-- **Open with Martin:** the block holds Archify's four files, not the port's, which gives full byte parity and needs no
-  test seam. Decision 3 said "the port emits its own notices block"; he has to confirm or reverse this.
-- Next: Task 3 (template blocks FEEDBACK and DIAGNOSIS, `EXPLANATIONS_DATA` / `PAYLOADS_DATA`, the feedback-footer
-  default off, `ru` and `th`, usage text, `Examples.cs` 15 → 20 targets), Task 4 (repair the capture tooling, new capture
-  groups, re-mint twice), Task 5 (the red list; mint cards C2 to C15 from it; the implementation review).
-- The PORT-014 card body still names `a59f876cf` as the v3.3.5 commit; that is the tag object. Correct it at the next
-  card update.
+- The re-pin to archify v3.3.5 (commit `9045d283`) is a chain of fifteen cards, C1 to C15, on the integration branch
+  `repin-335`. Plan with the chain: `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`; its last section maps
+  C2..C15 to the board cards PORT-020..PORT-033 with the red rows each one turns green. Martin's nine decisions are in
+  the plan and on PORT-014. Each later card gets its own plan and plan review when it starts.
+- **C1 (PORT-014) is done on `repin-335`:** `90970d5` (`upstream/` re-copied), `2788fdf` (Apache-2.0 licence files, the
+  software-notices block), `8951100` (template FEEDBACK / DIAGNOSIS blocks, `EXPLANATIONS_DATA` / `PAYLOADS_DATA` filled
+  empty, feedback footer off by default, `ru` and `th`, usage text), `cdab229` (capture tooling for v3.3.5 and every
+  fixture re-minted), `2cd5e8b` (notices block on the contact sheet, two capture gaps), `9fb5ac4` (hand-written
+  expectations), plus the review-fix commit that follows it. Reviews: `docs/reviews/2026-12-14-PORT-014/` (plan 2/8/1
+  all taken; implementation Mistral Vibe 0/0/1, Fable 0/4/0 all taken).
+- **The branch is red by design: 892 of 7,706 tests** (Core 628, Cli 261, Mcp 3), every row mapped to a chain card. The
+  work list is `.superpowers/sdd/2026-12-14-port014/red-list.md` with `red-cli.md`, `red-explainer.md` and `red-raw.md`
+  beside it (git-ignored workspace; the counts per card are also in the plan and on each card). `master` stays on v3.2.0
+  parity and green until the branch is green.
+- `C:\projects\archify` is checked out detached at `v3.3.5`. Both capture scripts are deterministic at this commit:
+  `node tools/capture-fixtures.mjs` (about 15 minutes) and `node tools/capture-cli-fixtures.mjs` (about 25 minutes, needs
+  the Playwright headless shell). New in the capture: `taggedImport` (in-memory edits of upstream modules by anchor,
+  through `module.registerHooks`), the `v335` group with `tests/fixtures/diagrams/v335-manifest.json` (each row names
+  its chain card), the folded `sidecar-failure` group.
+- Test seam for decision 8: `TemplateWriter.FeedbackLinksWhenAbsent` is `false` in the port; each test assembly switches
+  it on in `UpstreamDefaults.cs` so that goldens stay Node's output.
+- **Next card:** C2 = PORT-020 (shared routing layer plus `repository-evidence.mjs`); C10 = PORT-028 (the HTML5 parser
+  spike, which ends in decision D4 for Martin) can run beside it. After C2: C3, C4, C6, C7 are independent.
+- **Open with Martin:** (1) the notices block holds Archify's four files byte for byte, where decision 3 said "the port
+  emits its own notices block": confirm or reverse. (2) D4 after the C10 spike.
 
 Martin's standing order for the arc: each branch Fable-reviewed (plan and branch), then merge and push. No deploy.
 External reviews run on Mistral Vibe since 2026-11-26 (Martin); the process and the wrapper are in `~/.claude/docs/external-review.md`,
@@ -136,10 +146,9 @@ viewer stays JavaScript and is embedded verbatim. Correctness bar: rendered HTML
   ([archify#1071](https://github.com/tt-a1i/archify/issues/1071), fixed on upstream `dev` after v3.2.0), ported as two catches:
   `DeliveryStore.InspectProvenance` (`delivery/provenance-unknown`) and `BrowserEvidence.Persist` (`viewer/evidence-write`, empty
   `sidecars.files`).
-- The 21 fixtures in `tests/fixtures/cli/sidecar-failure` are Node's output at `cd62d505`, not at the v3.2.0 pin. Mint them with
-  `node tools/capture-sidecar-failure-fixtures.mjs <skill root at cd62d505>` (extract it with
-  `git -C C:\projects\archify archive cd62d505 archify | tar -x -C <dir>`). `tools/capture-cli-fixtures.mjs` leaves that group
-  alone. The PORT-014 re-pin folds the rows into the main tool and turns the deviation into parity.
+- On `master` the 21 fixtures in `tests/fixtures/cli/sidecar-failure` are Node's output at `cd62d505`, minted by
+  `tools/capture-sidecar-failure-fixtures.mjs`. On `repin-335` that script is gone: `tools/capture-cli-fixtures.mjs` mints
+  the group from v3.3.5 (byte-identical rows) and the deviation is parity.
 - Test totals: non-browser CLI suite 985 passed, 0 failed. The documented full totals (7462: Core 6387, Cli 1058, Mcp 17) are the
   earlier totals plus the 21 rows; the Browser category was not rerun for this card.
 - Review: Mistral Vibe, two implementation rounds (`docs/reviews/2026-11-26-UPSTREAM-002/`). The two contrived leftovers are parked,
