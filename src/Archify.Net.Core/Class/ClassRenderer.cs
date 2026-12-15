@@ -355,8 +355,13 @@ public sealed class ClassRenderer : IDiagramRenderer
         static string VisibilityPrefix(JsonObject member) =>
             member["visibility"].Truthy() ? $"{VisibilityGlyph(S(member.Str("visibility"))) ?? "undefined"} " : "";   // template prints `undefined`
 
+        // attributeTypeText (:125): a changed type reads `old → new`.
+        static string? AttributeTypeText(JsonObject attribute) => !attribute["type"].Truthy() ? null
+            : attribute["previousType"].Truthy() ? $"{Js.PrimitiveString(attribute["previousType"])} → {Js.PrimitiveString(attribute["type"])}"
+            : Js.PrimitiveString(attribute["type"]);
+
         static string AttributeText(JsonObject attribute) =>
-            $"{VisibilityPrefix(attribute)}{S(attribute.Str("name"))}{(attribute["type"].Truthy() ? $": {Js.PrimitiveString(attribute["type"])}" : "")}";
+            $"{VisibilityPrefix(attribute)}{S(attribute.Str("name"))}{(AttributeTypeText(attribute) is { } typeText ? $": {typeText}" : "")}";
 
         static string MethodText(JsonObject method) =>
             $"{VisibilityPrefix(method)}{S(method.Str("name"))}({(method["parameters"] is { } parameters ? Js.PrimitiveString(parameters) : "")}){(method["returns"].Truthy() ? $": {Js.PrimitiveString(method["returns"])}" : "")}";
@@ -386,14 +391,32 @@ public sealed class ClassRenderer : IDiagramRenderer
                 }
                 if (current.Length > 0) Push(Js.TrimEnd(current));
                 current = Js.TrimStart(piece);
-                while (Utils.TextUnits(current) > Room())
+                if (Utils.TextUnits(current) > Room())
                 {
-                    var chars = Js.CodePoints(current);
-                    var cut = 0;
-                    for (var units = 0; cut < chars.Count && units + Utils.TextUnits(chars[cut]) <= Room(); cut += 1) units += Utils.TextUnits(chars[cut]);
-                    var at = Math.Max(1, cut);
-                    Push(string.Concat(chars.Take(at)));
-                    current = string.Concat(chars.Skip(at));
+                    // A single token longer than a whole line is split at grapheme boundaries, never dropped.
+                    // `!/[^\x20-\x7e]/.test(current)`: printable ASCII never reaches the segmenter.
+                    var ascii = current.All(ch => ch is >= '\x20' and <= '\x7e');
+                    var chunks = ascii ? current.Select(ch => ch.ToString()).ToList() : Js.Graphemes(current);
+                    current = "";
+                    double units = 0;
+                    foreach (var grapheme in chunks)
+                    {
+                        double chunkUnits = ascii ? 1 : Utils.TextUnits(grapheme);
+                        if (current.Length > 0 && units + chunkUnits > Room())
+                        {
+                            Push(current);
+                            current = "";
+                            units = 0;
+                        }
+                        current += grapheme;
+                        units += chunkUnits;
+                        if (units > Room())
+                        {
+                            Push(current);
+                            current = "";
+                            units = 0;
+                        }
+                    }
                 }
             }
             if (current.Length > 0) Push(Js.TrimEnd(current));
@@ -483,7 +506,18 @@ public sealed class ClassRenderer : IDiagramRenderer
             MinTitleY: ContentBounds().MaxY + 8,
             Obstacles: obstacles ?? [],
             Unfit: unfit,
-            DiagramType: "class");
+            DiagramType: "class")
+        {
+            FixedViewBox = meta["viewBox"] is JsonArray authored ? [Elem(authored, 0), Elem(authored, 1)] : null,
+            QualityProfile = gateProfile,
+            // ponytail: canRemoveViewBox re-plans the relationships on the automatic canvas; it arrives with PORT-023 / PORT-032
+        };
+
+        // minimumClassSourceTextPx (:905). `labels` is the number of drawn relationship labels.
+        double MinimumClassSourceTextPx(int labels) => Math.Min(
+            Math.Min(Layout.NameFont, types.Values.Any(type => type.Height > HeaderHeight(type.Source)) ? Layout.MemberFont : double.PositiveInfinity),
+            // ponytail: typesWithChangedMembers (memberChangeBadgeFont 9) is empty until PORT-026
+            labels > 0 ? RELATIONSHIP_LABEL_FONT : double.PositiveInfinity);
 
         double[] AutoViewBox()
         {
@@ -699,7 +733,11 @@ public sealed class ClassRenderer : IDiagramRenderer
                 details.Add(entry);
             }
 
-            var seen = new JsSet<string>();
+            // ponytail: every supportedFixes / verifiedRepair below is upstream's `discoverFixes: false` result (no probe ran);
+            // verifyClassChanges, openClassCellFix, the box-separation probes, addRelationshipRepairs and enrichDiagnostics arrive with PORT-032.
+            foreach (var duplicate in DiagnosticSink.DuplicateDeclarationDiagnostics("class", "types",
+                cd["types"].AsArrayOrEmpty().Select(node => node.Str("id")).ToList(),
+                id => $"Type ids must be unique; \"{S(id)}\" is declared twice.")) Fail(duplicate);
             var cells = new JsMap<string, string>();
             var index = -1;
             foreach (var node in cd["types"].AsArrayOrEmpty())
@@ -707,8 +745,6 @@ public sealed class ClassRenderer : IDiagramRenderer
                 index++;
                 var type = (JsonObject)node!;
                 var typeId = S(type.Str("id"));
-                if (seen.Has(typeId)) problems.Add($"Type ids must be unique; \"{typeId}\" is declared twice.");
-                seen.Add(typeId);
                 if (PlacedByGrid(type))
                 {
                     var row = type.Num("row");
@@ -723,11 +759,25 @@ public sealed class ClassRenderer : IDiagramRenderer
                         var columns = new JsSet<double>();
                         columns.Add(Math.Floor(c));
                         columns.Add(Math.Ceiling(c));
+                        var sharedCells = new List<(double Col, string OccupiedBy)>();
                         foreach (var column in columns)
                         {
                             var key = $"{N(r)},{N(column)}";
-                            if (cells.Has(key)) problems.Add($"Types \"{cells.Get(key)}\" and \"{typeId}\" share grid cell row {N(r)} col {N(column)}.");
+                            if (cells.Has(key)) sharedCells.Add((column, cells.Get(key)!));
                             else cells.Set(key, typeId);
+                        }
+                        if (sharedCells.Count > 0)
+                        {
+                            var (sharedCol, occupiedBy) = sharedCells[0];
+                            Fail(Detail("class/shared-grid-cell",
+                                $"Types \"{occupiedBy}\" and \"{typeId}\" share grid cell row {N(r)} col {N(sharedCol)}. Choose an open cell and preserve the relationship layout.",
+                                new JsonObject { ["path"] = $"/types/{N(index)}/col", ["typeId"] = type["id"]?.DeepClone() },
+                                new JsonObject
+                                {
+                                    ["sharedCells"] = new JsonArray([.. sharedCells.Select(cell =>
+                                        (JsonNode?)new JsonObject { ["row"] = r, ["col"] = cell.Col, ["occupiedBy"] = cell.OccupiedBy })]),
+                                },
+                                []));
                         }
                     }
                 }
@@ -744,21 +794,94 @@ public sealed class ClassRenderer : IDiagramRenderer
                 if (placed is not null && needed > placed.Width)
                 {
                     Fail(Detail("class/title-text-capacity",
-                        $"Type \"{typeId}\" title \"{S(type.Str("label"))}\" needs {N(needed)}px but the type is {N(placed.Width)}px wide — remove or raise the authored width, or shorten the title.",
+                        $"Type \"{typeId}\" title \"{S(type.Str("label"))}\" needs {N(needed)}px but the type is {N(placed.Width)}px wide. Preserve the title and adjust the width and surrounding layout together if needed.",
                         new JsonObject { ["path"] = $"/types/{N(index)}/width", ["typeId"] = type["id"]?.DeepClone() },
                         new JsonObject { ["label"] = type["label"]?.DeepClone(), ["width"] = placed.Width, ["requiredWidth"] = needed },
-                        ["Remove the authored width so the type sizes itself.", $"Set width to at least {N(needed)}.", "Shorten the type title."]));
+                        // ponytail: `remove <path>` / `set <path> to <needed>` need verifyClassChanges, which arrives with PORT-032
+                        ["Adjust the type width and surrounding layout to fit the title, or shorten a display-only title."]));
                 }
             }
 
+            var typeBoxes = types.Values.ToList();
+            // `new Map(measuredTypes.map(({ id }, index) => [id, index]))`: a repeated id keeps its last index.
+            var typeIndexes = new JsMap<string, int>();
+            for (var typeIndex = 0; typeIndex < measuredTypes.Count; typeIndex++) typeIndexes.Set(measuredTypes[typeIndex].Id, typeIndex);
+            var fixedCanvas = meta["viewBox"] is JsonArray;
+            if (fixedCanvas || gateProfile == "showcase")
+            {
+                foreach (var box in typeBoxes)
+                {
+                    if (!Geometry.IsFinitePoint(box.X, box.Y, box.Width, box.Height)) continue;
+                    var (left, top, right, bottom) = (Math.Max(0, -box.X), Math.Max(0, -box.Y),
+                        Math.Max(0, box.X + box.Width - viewBox[0]), Math.Max(0, box.Y + box.Height - viewBox[1]));
+                    if (!(left > 0 || top > 0 || right > 0 || bottom > 0)) continue;
+                    var typeIndex = typeIndexes.Get(box.Id);
+                    var path = $"/types/{N(typeIndex)}{(measuredTypes[typeIndex].Source["pos"] is JsonArray ? "/pos" : "")}";
+                    Fail(Detail("class/type-outside-canvas",
+                        $"Type \"{box.Id}\" is clipped by the {(fixedCanvas ? "fixed " : "")}canvas.",
+                        new JsonObject { ["typeId"] = box.Id, ["path"] = path },
+                        new JsonObject
+                        {
+                            ["bounds"] = new JsonObject { ["x"] = box.X, ["y"] = box.Y, ["width"] = box.Width, ["height"] = box.Height },
+                            ["overflow"] = new JsonObject { ["left"] = left, ["top"] = top, ["right"] = right, ["bottom"] = bottom },
+                        },
+                        ["Place the full type inside the canvas and revalidate its relationships."]));
+                }
+            }
+            // `JSON.stringify(from < to ? [from, to] : [to, from])`: an unordered pair, compared by UTF-16 code unit.
+            static (string?, string?) PairKey(string? from, string? to) => string.CompareOrdinal(from, to) < 0 ? (from, to) : (to, from);
+            var connectedPairKeys = new HashSet<(string?, string?)>();   // lookup only
+            var pinnedTypeIds = new HashSet<string?>();                   // lookup only
+            foreach (var relationship in relationships)
+            {
+                var (from, to) = (relationship.Str("from"), relationship.Str("to"));
+                connectedPairKeys.Add(PairKey(from, to));
+                if (relationship["via"] is JsonArray { Count: > 0 } || relationship["labelAt"] is JsonArray)
+                {
+                    pinnedTypeIds.Add(from);
+                    pinnedTypeIds.Add(to);
+                }
+            }
+            const int maxReportedOverlapPairs = 256;
+            var totalOverlaps = 0;
             foreach (var type in types.Values)
             {
                 foreach (var other in types.Values)
                 {
                     if (string.CompareOrdinal(type.Id, other.Id) >= 0 || !Geometry.RectsOverlap(type, other, 0)) continue;
-                    problems.Add($"Type \"{type.Id}\" overlaps type \"{other.Id}\".\n{Geometry.SuggestComponentSeparation(type, other)}");
+                    totalOverlaps += 1;
+                    if (totalOverlaps > maxReportedOverlapPairs) continue;
+                    var gap = connectedPairKeys.Contains(PairKey(type.Id, other.Id)) ? Layout.MinRelationshipLength : 8;
+                    var absoluteTypes = new[] { other, type }.Where(box => !PlacedByGrid(box.Source)).ToList();
+                    var movableTypes = absoluteTypes.Where(box => !pinnedTypeIds.Contains(box.Id)).ToList();
+                    // ponytail: no separation probe (PORT-032), so `options` stays empty and the first candidate is the target
+                    var target = movableTypes.FirstOrDefault() ?? absoluteTypes.FirstOrDefault() ?? other;
+                    var blockedBy = ReferenceEquals(target, other) ? type : other;
+                    var path = $"/types/{N(typeIndexes.Get(target.Id))}/{(PlacedByGrid(target.Source) ? "row" : "pos")}";
+                    Fail(Detail("class/type-overlap",
+                        $"Type \"{type.Id}\" overlaps type \"{other.Id}\". Separate the boxes while preserving any authored route coordinates.",
+                        new JsonObject { ["path"] = path, ["typeId"] = target.Id },
+                        new JsonObject
+                        {
+                            ["blockedBy"] = blockedBy.Id,
+                            ["bounds"] = new JsonArray(target.X, target.Y, target.Width, target.Height),
+                            ["minimumGap"] = gap,
+                        },
+                        []));
                 }
             }
+            if (totalOverlaps > maxReportedOverlapPairs)
+            {
+                var omittedOverlapPairs = totalOverlaps - maxReportedOverlapPairs;
+                Fail(Detail("class/type-overlap-summary",
+                    $"{N(omittedOverlapPairs)} additional type overlap pairs omitted. Separate the affected types and validate again.",
+                    new JsonObject(), new JsonObject { ["totalOverlaps"] = totalOverlaps, ["omittedOverlapPairs"] = omittedOverlapPairs }, []));
+            }
+
+            // classEndpointChoices: the default `.sort()` is UTF-16 code-unit order.
+            List<string> ClassEndpointChoices(string? id) => id is not null && types.Has(id)
+                ? [id]
+                : [.. types.Keys.Where(typeId => ReferenceCandidates.OneEditAway(S(id), typeId)).Order(StringComparer.Ordinal).Take(3)];
 
             for (var relationIndex = 0; relationIndex < relationships.Count; relationIndex++)
             {
@@ -768,7 +891,24 @@ public sealed class ClassRenderer : IDiagramRenderer
                 var to = TypeOf(relationship.Str("to"));
                 if (from is null || to is null)
                 {
-                    problems.Add($"Relationship {N(relationIndex)}{id} references unknown type \"{S(from is not null ? relationship.Str("to") : relationship.Str("from"))}\".");
+                    // `Object.keys(cd.relationships[index])`: the authored key order decides which endpoint is reported first.
+                    var unknown = ((JsonObject)cd["relationships"]![relationIndex]!).Select(pair => pair.Key)
+                        .Where(field => field is "from" or "to" && TypeOf(relationship.Str(field)) is null).ToList();
+                    foreach (var field in unknown)
+                    {
+                        var evidence = new JsonObject
+                        {
+                            ["endpoint"] = field,
+                            ["unknownTypeId"] = relationship[field]?.DeepClone(),
+                            ["candidates"] = new JsonArray([.. ClassEndpointChoices(relationship.Str(field)).Select(choice => (JsonNode?)choice)]),
+                            ["verifiedTypeIds"] = new JsonArray(),
+                        };
+                        if (unknown.Count == 2) evidence["verifiedPairs"] = new JsonArray();
+                        Fail(Detail("class/unknown-endpoint",
+                            $"Relationship {N(relationIndex)}{id} references unknown type \"{S(relationship.Str(field))}\" in {field}. Confirm the intended type before editing.",
+                            new JsonObject { ["path"] = $"/relationships/{N(relationIndex)}/{field}", ["relationshipIndex"] = relationIndex },
+                            evidence, []));
+                    }
                     continue;
                 }
                 if (relationship.Str("from") == relationship.Str("to"))
@@ -799,11 +939,15 @@ public sealed class ClassRenderer : IDiagramRenderer
                 }
                 if (relationship.Str("kind") == "inheritance" && (fromKind == "interface") != (toKind == "interface"))
                 {
+                    var advice = toKind == "interface"
+                        ? "Use realization if the source type implements the interface."
+                        : "An interface cannot realize a class. Confirm the intended endpoints and relationship.";
                     Fail(Detail("class/inheritance-kind",
-                        $"Relationship {N(relationIndex)}{id} \"{S(relationship.Str("from"))}\" inherits from \"{S(relationship.Str("to"))}\" across an interface boundary ({S(fromKind)} -> {S(toKind)}). A class implementing an interface is a realization.",
+                        $"Relationship {N(relationIndex)}{id} \"{S(relationship.Str("from"))}\" inherits from \"{S(relationship.Str("to"))}\" across an interface boundary ({S(fromKind)} -> {S(toKind)}). {advice}",
                         new JsonObject { ["path"] = $"/relationships/{N(relationIndex)}", ["relationshipIndex"] = relationIndex },
                         KindEvidence(),
-                        ["Use kind \"realization\" for a class implementing an interface."]));
+                        // ponytail: `set <path>/kind to "realization"` needs verifyClassChanges, which arrives with PORT-032
+                        []));
                 }
                 var routed = PathFor(relationship);
                 var (start, end) = (routed.Points[0], routed.Points[^1]);
@@ -970,7 +1114,7 @@ public sealed class ClassRenderer : IDiagramRenderer
 
         static (string Left, string? Right) MemberColumns(JsonObject member, string kind)
         {
-            if (kind == "attributes") return (Punctuated(member.Str("name")), member["type"].Truthy() ? Js.PrimitiveString(member["type"]) : null);
+            if (kind == "attributes") return (Punctuated(member.Str("name")), AttributeTypeText(member));
             var parameters = member["parameters"].Truthy()
                 ? string.Concat(Js.SplitKeepingCommas(Js.PrimitiveString(member["parameters"])).Select(part =>
                 {
@@ -1139,7 +1283,12 @@ public sealed class ClassRenderer : IDiagramRenderer
             var obstacles = Legend.RelationshipLegendObstacles(routable,
                 pointsFor: (relationship, _) => PathFor(relationship).Points,
                 labelRectFor: (relationship, _) => relationship["label"].Truthy() ? (Rect?)RelationshipLabelBox(relationship) : null);
-            return Legend.RenderLegend(ctx, legendEntries, LegendLayoutFor(viewBox[0], viewBox[1], obstacles), LegendSwatch, locale);
+            // ponytail: onFixedLegendFailure (addFixedLegendRepair) arrives with PORT-032
+            var layout = LegendLayoutFor(viewBox[0], viewBox[1], obstacles) with
+            {
+                FixedMinimumTextPx = meta["viewBox"].Truthy() ? MinimumClassSourceTextPx(routable.Count(relationship => relationship["label"].Truthy())) : null,
+            };
+            return Legend.RenderLegend(ctx, legendEntries, layout, LegendSwatch, locale);
         }
 
         public string RenderSvg()
@@ -1181,6 +1330,8 @@ public sealed class ClassRenderer : IDiagramRenderer
             sb.Append("          svg[data-class-ui] [data-legend-semantic-kind]:is(:hover, :focus-within) .cl-legend-hit { fill: var(--lane-fill); }\n");
             sb.Append("          svg[data-class-ui] [data-class-relationship] { transition: opacity .15s; }\n");
             sb.Append(string.Join("\n", NOTATION.Select(n => $"          svg[data-class-ui]:has([data-legend-semantic-kind=\"{n.Kind}\"]:is(:hover, :focus-within)) [data-class-relationship]:not([data-class-relationship=\"{n.Kind}\"]) {{ opacity: .15; }}"))).Append('\n');
+            // ponytail: the changeReview.active CSS block (inactive: "") arrives with PORT-026
+            sb.Append("          svg[data-class-ui] [data-node-id][data-class-kind][data-emphasis] > .cl-type { stroke-width: 2.4; }\n");
             sb.Append("          @media (prefers-reduced-motion: reduce) { svg[data-class-ui] * { transition: none !important; } }\n");
             sb.Append("        </style>\n");
             sb.Append('\n');
