@@ -39,6 +39,19 @@ public sealed class TimelineRenderer : IDiagramRenderer
     const double HOUR = 60 * MINUTE;
     const double DAY = 24 * HOUR;
     const double SEGMENT_FLOOR = 28;
+    const double READER_MIN_TEXT = 7.5;
+    const double STEM_CLEARANCE = 4;
+    const int MAX_STEM_LANE_SIZE = 64;
+    // The timestamp alphabet also fits this advance in proportional Inter at 600.
+    const double DISAMBIGUATED_TIME_ADVANCE = 0.66;
+    // layout.minimumLaneHeight, cardChromeHeight, cardGap, legendFont (:184-197).
+    const double MinimumLaneHeight = 56;
+    const double CardChromeHeight = 9 + 12 + 7;
+    const double CardGap = 10;
+    const double LegendFont = 11;
+    // ponytail: changeReview.active is false until PORT-026, so laneRowGap / laneStemGap (:572-573) are the plain gaps.
+    const double LaneRowGap = Layout.RowGap;
+    const double LaneStemGap = Layout.StemGap;
     static readonly double[] TICKS = [1000, 2000, 5000, 10_000, 15_000, 30_000, MINUTE, 2 * MINUTE, 5 * MINUTE, 10 * MINUTE, 15 * MINUTE, 30 * MINUTE,
         HOUR, 2 * HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY];
     static readonly (string Unit, double Size)[] UNITS = [("d", DAY), ("h", HOUR), ("min", MINUTE), ("s", 1000)];
@@ -62,12 +75,168 @@ public sealed class TimelineRenderer : IDiagramRenderer
         public double T, Width, Height, X, Left, PadLeft, LineY, Top;
         public string Time = "", Side = "";
         public List<string> Lines = [];
+        public List<Pt>? Stem;   // routeTimelineStems' detour; null draws the straight <line>
+
+        // `{ ...card, x, left }` (:595): every placement gets its own cards.
+        public Card Placed(double x, double left)
+        {
+            var placed = (Card)MemberwiseClone();
+            placed.X = x;
+            placed.Left = left;
+            return placed;
+        }
     }
 
-    sealed class Gap { public double From, To, Length, Width, X0, X1; public string Label = ""; }
-    sealed class Segment { public double Start, End, X0, X1; }
+    sealed class Gap
+    {
+        public double From, To, Length, Width, X0, X1;
+        public string Label = "";
+        public Gap Copy() => (Gap)MemberwiseClone();   // `{ ...gap }` (:437)
+    }
+    sealed class AxisSegment { public double Start, End, X0, X1; }
     sealed record Tick(double T, double X, double? Interval);
     sealed record LaneBox(string Id, string Label, double Y, double Height, double LineY);
+
+    // layoutAxis' result (:480).
+    sealed class Axis
+    {
+        public List<Gap> Breaks = [];
+        public List<AxisSegment> Segments = [];
+        public double Scale, AxisX1;
+
+        public double XOf(double time)
+        {
+            var segment = Segments.FirstOrDefault(candidate => time >= candidate.Start && time <= candidate.End) ?? Segments[0];
+            return Js.Round((segment.X0 + (time - segment.Start) * Scale) * 100) / 100;
+        }
+    }
+
+    // placeTimeline's result (:650). ponytail: legendFits is read only by the legend widthRepair, which arrives with PORT-032.
+    sealed record Placement(Axis Axis, List<Card> Cards, List<LaneBox> LaneLayout, double ContentBottom, double Width, double Height);
+
+    // measureHeader's result (:919).
+    sealed record Header(string Evidence, double EvidenceW, string Caption, string Tone, double CaptionX, double MinimumHeaderRight, double HeaderRight);
+
+    static double StemEndY(Card card) => card.Side == "above" ? card.Top + card.Height : card.Top;
+
+    // clearTimelineStems (:52-80). A card in an inner row can hide an outer card's connector. Slide the inner card only if it
+    // can clear every farther stem while preserving its own time anchor, the rounded corners, and the gap to neighbouring cards.
+    static void ClearTimelineStems(List<Card> members, double axisX0, double axisX1, double cardGap)
+    {
+        const double cornerInset = 8;
+        foreach (var side in new[] { "above", "below" })
+        {
+            var rows = new List<List<Card>?>();
+            foreach (var card in members)
+            {
+                if (card.Side != side) continue;
+                while (rows.Count <= card.Row) rows.Add(null);
+                (rows[card.Row] ??= []).Add(card);
+            }
+            var outer = new List<Card>();
+            rows.Reverse();
+            foreach (var row in rows)
+            {
+                if (row is null) continue;
+                for (var index = 0; index < row.Count; index++)
+                {
+                    var card = row[index];
+                    if (!outer.Any(other => other.X > card.Left && other.X < card.Left + card.Width)) continue;
+                    var previous = index > 0 ? row[index - 1] : null;
+                    var next = index + 1 < row.Count ? row[index + 1] : null;
+                    var low = Math.Max(Math.Max(axisX0 + 4, card.X + cornerInset - card.Width),
+                        previous is not null ? previous.Left + previous.Width + cardGap : double.NegativeInfinity);
+                    var high = Math.Min(Math.Min(axisX1 - 4 - card.Width, card.X - cornerInset),
+                        next is not null ? next.Left - cardGap - card.Width : double.PositiveInfinity);
+                    foreach (var other in outer)
+                    {
+                        if (other.X <= card.X) low = Math.Max(low, other.X + STEM_CLEARANCE);
+                        if (other.X >= card.X) high = Math.Min(high, other.X - STEM_CLEARANCE - card.Width);
+                    }
+                    if (low <= high) card.Left = Math.Max(low, Math.Min(high, card.Left));
+                }
+                outer.AddRange(row);
+            }
+        }
+    }
+
+    // routeTimelineStems (:89-155). An event can be too close in time to slide a blocking card past its stem. Bypass the
+    // blocking rows in the same lane, keeping both the time anchor and card attachment fixed. Unobstructed stems stay straight.
+    static void RouteTimelineStems(List<Card> cards, double axisX0, double axisX1)
+    {
+        const double clearance = STEM_CLEARANCE;
+        static List<(double X0, double X1, double Y0, double Y1)> Segments(List<Pt> points) => points.Skip(1).Select((point, i) =>
+            (Math.Min(points[i].X, point.X), Math.Max(points[i].X, point.X), Math.Min(points[i].Y, point.Y), Math.Max(points[i].Y, point.Y))).ToList();
+        static bool Intersects((double X0, double X1, double Y0, double Y1) a, (double X0, double X1, double Y0, double Y1) b) =>
+            a.X0 <= b.X1 && b.X0 <= a.X1 && a.Y0 <= b.Y1 && b.Y0 <= a.Y1;
+        static bool Collinear((double X0, double X1, double Y0, double Y1) a, (double X0, double X1, double Y0, double Y1) b) =>
+            (a.Y0 == a.Y1 && b.Y0 == b.Y1 && a.Y0 == b.Y0 && Math.Min(a.X1, b.X1) >= Math.Max(a.X0, b.X0))
+            || (a.X0 == a.X1 && b.X0 == b.X1 && a.X0 == b.X0 && Math.Min(a.Y1, b.Y1) >= Math.Max(a.Y0, b.Y0));
+        static List<Pt> Direct(Card card) => [new(card.X, card.LineY), new(card.X, StemEndY(card))];
+        foreach (var card in cards)
+        {
+            var inner = cards.Where(other => other.Side == card.Side && other.Row < card.Row).ToList();
+            var blocking = inner.Where(other => other.Left <= card.X && card.X <= other.Left + other.Width).ToList();
+            if (blocking.Count == 0) continue;
+            var boxes = inner.Select(other => new Rect(other.Left, other.Top, other.Width, other.Height)).ToList();
+            double direction = card.Side == "above" ? -1 : 1;
+            var baseStart = direction > 0
+                ? Js.MinOf(blocking.Select(box => box.Top)) - clearance
+                : Js.MaxOf(blocking.Select(box => box.Top + box.Height)) + clearance;
+            var baseEnd = StemEndY(card) - direction * clearance;
+            if ((baseEnd - baseStart) * direction < 0) continue;
+            var sameSide = cards.Where(other => !ReferenceEquals(other, card) && other.Side == card.Side).ToList();
+            // A dense group needs more turns and may have room for rails on only one side.
+            var denseGroup = sameSide.Count(other => other.T == card.T) >= 4;
+            double[] startSteps = denseGroup ? [0, 1.5, 3, 4.5, 6, 7.5, 9] : [0, 3, 6, 9];
+            double[] railSteps = denseGroup ? [0, 4, 8, 12, 16, 20] : [0, 4, 8, 12];
+            var rails = new JsSet<double>();
+            foreach (var step in railSteps)
+                foreach (var box in boxes)
+                {
+                    rails.Add(box.X - clearance - step);
+                    rails.Add(box.X + box.Width + clearance + step);
+                }
+            // An outer simultaneous card will route after this one. Its temporary direct stem would cut through this card,
+            // so it cannot reserve that space.
+            var others = sameSide.Where(other => !(other.T == card.T && other.Row > card.Row && other.Stem is null))
+                .SelectMany(other => Segments(other.Stem ?? Direct(other)).Select((line, index) => (Line: line, Index: index, Simultaneous: other.T == card.T)))
+                .ToList();
+            (List<Pt> Points, int Crossings, double Distance)? best = null;
+            foreach (var startStep in startSteps)
+            {
+                var start = baseStart - direction * startStep;
+                if ((start - card.LineY) * direction < 0) continue;
+                foreach (var endStep in new double[] { 0, 3, 6 })
+                {
+                    var end = baseEnd - direction * endStep;
+                    if ((end - start) * direction < 0) continue;
+                    foreach (var x in rails)
+                    {
+                        if (x == card.X || x < axisX0 + clearance || x > axisX1 - clearance) continue;
+                        Pt[] all = [new(card.X, card.LineY), new(card.X, start), new(x, start), new(x, end), new(card.X, end), new(card.X, StemEndY(card))];
+                        var points = all.Where((point, i) => i == 0 || point.X != all[i - 1].X || point.Y != all[i - 1].Y).ToList();
+                        // A null clearance (a non-finite coordinate) compares as 0 in `null < clearance`.
+                        if (points.Skip(1).Select((point, i) => (point, i)).Any(entry => boxes.Any(box =>
+                            (Geometry.SegmentRectClearanceWithin(new Segment(points[entry.i], entry.point), box, clearance) ?? 0) < clearance))) continue;
+                        var path = Segments(points);
+                        // Simultaneous events can share only the initial run from their exact time anchor. Their separate
+                        // branches must still stay clear.
+                        if (path.Select((seg, index) => (seg, index)).Any(entry => others.Any(other =>
+                            !(other.Simultaneous && entry.index == 0 && other.Index == 0) && Collinear(other.Line, entry.seg)))) continue;
+                        // Intersects includes endpoint touches. A first branch starts on the shared trunk, so that
+                        // T-junction is not a crossing.
+                        var crossings = path.Select((segment, index) =>
+                            others.Count(other => !(other.Simultaneous && index + other.Index <= 1) && Intersects(other.Line, segment))).Sum();
+                        var distance = Math.Abs(x - card.X) + startStep + endStep;
+                        if (best is not { } current || crossings < current.Crossings || (crossings == current.Crossings && distance < current.Distance))
+                            best = (points, crossings, distance);
+                    }
+                }
+            }
+            if (best is { } chosen) card.Stem = chosen.Points;
+        }
+    }
 
     sealed class Scene
     {
@@ -75,21 +244,33 @@ public sealed class TimelineRenderer : IDiagramRenderer
         readonly JsonObject tl;
         readonly JsonObject meta;
         readonly string? locale;
-        readonly double laneLabelW, axisWidth;
+        // `process.env.ARCHIFY_QUALITY_PROFILE || tl.meta?.quality_profile` (:1085): RenderOptions.Quality replaces the variable.
+        readonly string? qualityProfile;
+        readonly bool automaticShowcase;
+        readonly double laneLabelW;
         readonly string timezone;
-        readonly List<Card> events;
+        readonly List<Card> events;   // measuredCards (:540), in time order
         readonly List<double> times;
-        readonly double first, last;
-        readonly bool showSeconds, multiDay;
-        readonly List<Gap> breaks = [];
-        readonly List<Segment> segments = [];
-        readonly double scale, axisX0, axisX1;
-        readonly List<Tick> ticks = [];
-        readonly bool tickSeconds;
+        readonly double first, last, span;
+        readonly Js.WallClock firstWall;
+        readonly bool showOffsets, showSeconds, multiDay, showYear;
+        readonly List<Gap> candidates = [];
+        readonly double axisX0;
         readonly bool hasLanes;
-        readonly List<LaneBox> laneLayout = [];
+        readonly List<(string Id, string Label)> lanes;
         readonly List<LegendEntry> legendEntries;
+        readonly double legendBaseHeight;
+        // chooseTimelinePlacement's pick (:739).
+        readonly List<Gap> breaks;
+        readonly List<AxisSegment> segments;
+        readonly double scale, axisX1;
+        readonly Axis axis;
+        readonly List<Card> cards;
+        readonly List<LaneBox> laneLayout;
         readonly double contentBottom, width, height;
+        readonly List<Tick> ticks = [];
+        readonly bool tickSeconds, tickMixedOffsets;
+        readonly Header header;
 
         static string N(double v) => Js.Num(v);
 
@@ -99,19 +280,20 @@ public sealed class TimelineRenderer : IDiagramRenderer
             tl = ctx.Diagram;
             meta = ctx.Meta!;
             locale = meta.Str("locale");
+            qualityProfile = ctx.Options.Quality?.Name() ?? meta.Str("quality_profile");
+            automaticShowcase = qualityProfile == "showcase" && tl.Obj("layout").Num("width") is null;
             var lanesSource = Geometry.AsArray(tl["lanes"]).Select(lane => (JsonObject)lane!).ToList();
             hasLanes = lanesSource.Count > 0;
             // The lane column fits its longest label (13px bold), so a lane name never runs into the axis.
             laneLabelW = hasLanes
                 ? Math.Ceiling(Js.MaxOf(lanesSource.Select(lane => Utils.TextUnits(lane.Str("label")) * 13 * NodeTextFit.WidthFactor * 1.06 + 24).Prepend(88)))
                 : 0;
-            axisWidth = tl.Obj("layout").Num("width") ?? 960;
 
-            // `tl.meta.timezone || 'UTC'` (:73).
+            // `tl.meta.timezone || 'UTC'` (:213).
             timezone = meta.Str("timezone") is { Length: > 0 } zone ? zone : "UTC";
             ValidateInput(lanesSource);
 
-            // ---- Events in time order (:136-153) ----
+            // ---- Events in time order (:334-340) ----
             events = Geometry.AsArray(tl["events"]).Select((node, index) =>
             {
                 var source = (JsonObject)node!;
@@ -127,37 +309,123 @@ public sealed class TimelineRenderer : IDiagramRenderer
             times = [.. timeSet];
             first = times[0];
             last = times[^1];
-            var span = last - first;
+            span = last - first;
 
-            showSeconds = events.Any(card => FloorMod(card.T, MINUTE) != 0);
-            {
-                var a = Wall(first);
-                var b = Wall(last);
-                multiDay = a.Y != b.Y || a.Mo != b.Mo || a.D != b.D;
-            }
+            showOffsets = automaticShowcase && timezone != "UTC" && (SpanHasMixedOffsets() || times.Any(IsRepeatedWallTime));
+            showSeconds = times.Any(time => time % MINUTE != 0 || (automaticShowcase && (time + ZoneOffset(time)) % MINUTE != 0));
+            firstWall = Wall(first);
+            var lastWall = Wall(last);
+            var spansYears = firstWall.Y != lastWall.Y;
+            multiDay = spansYears || firstWall.Mo != lastWall.Mo || firstWall.D != lastWall.D;
+            showYear = automaticShowcase && spansYears;
 
-            // ---- Axis segments and disclosed breaks (:191-247) ----
+            // ---- Axis segments and disclosed breaks (:413-425) ----
             var gaps = times.Skip(1).Select((time, index) => new Gap { From = times[index], To = time, Length = time - times[index] }).ToList();
             var sortedGaps = gaps.Select(gap => gap.Length).ToList();
             Js.Sort(sortedGaps, (a, b) => a - b);
             var medianGap = sortedGaps.Count > 0 ? sortedGaps[(sortedGaps.Count - 1) / 2] : 0;
-            var candidates = new List<Gap>();
             if (tl.Obj("layout").Str("breaks") != "none")
             {
                 candidates = gaps.Where(gap => gap.Length > 8 * medianGap && gap.Length > 0.1 * span).ToList();
                 Js.Sort(candidates, (a, b) => b.Length - a.Length);
-                candidates = candidates.Take(8).ToList();
+                candidates = candidates.Take(8).Select(gap =>
+                {
+                    var labelled = gap.Copy();
+                    labelled.Label = $"≈ {ApproximateDuration(gap.Length)}";
+                    labelled.Width = Math.Max(Layout.BreakW, Math.Ceiling(Utils.TextUnits(labelled.Label) * 10.5 * ADVANCE + 18));
+                    return labelled;
+                }).ToList();
+            }
+            axisX0 = Layout.Margin + laneLabelW;
+
+            // ---- Lanes and event cards (:506-556) ----
+            lanes = hasLanes
+                ? lanesSource.Select(lane => (Id: lane.Str("id")!, Label: lane.Str("label") ?? "")).ToList()
+                : [("__all", "")];
+            foreach (var card in events)
+            {
+                card.Time = $"{ClockLabel(card.T, showSeconds, multiDay)}{(showOffsets ? $" {OffsetLabel(card.T)}" : "")}";
+                card.PadLeft = Layout.CardAccent + 2;
+                var padding = card.PadLeft + Layout.CardPadX;
+                var disambiguated = showYear || showOffsets;
+                var timeWidth = Utils.TextUnits(card.Time) * Layout.TimeFont * (disambiguated ? DISAMBIGUATED_TIME_ADVANCE : ADVANCE);
+                var titleWidth = Utils.TextUnits(card.Title) * Layout.TitleFont * ADVANCE * 1.05;
+                // ponytail: badgeClearance (:547-548) is 0 without change marks; the source and change badges arrive with PORT-026.
+                const double badgeClearance = 0;
+                // The title stays capped, but the timestamp and top-right badges must fit.
+                var minimumTimeCardWidth = disambiguated ? timeWidth + padding + badgeClearance : 0;
+                var naturalWidth = Math.Min(Layout.CardMaxW, Math.Max(titleWidth, timeWidth) + padding);
+                card.Width = Math.Ceiling(Math.Max(naturalWidth, minimumTimeCardWidth));
+                card.Lines = WrapTitle(card.Title, card.Width - padding);
+                card.Height = CardChromeHeight + card.Lines.Count * Layout.TitleLine;
             }
 
-            // Reserve room for proportional time before accepting a break.
+            // ---- Legend (:576-586) ----
+            var present = new JsSet<string>();
+            foreach (var card in events) present.Add(KindOf(card));
+            var resolved = Legend.ResolveLegend(meta.Obj("legend"),
+                KIND_TONE.Select(entry => new LegendEntry(entry.Kind, ctx.Locale.Translate(locale, $"legend.timeline.{entry.Kind}"), Interactive: false)).ToList(),
+                present);
+            // ponytail: changeLegendEntries (:584) adds nothing without change marks; it arrives with PORT-026.
+            legendEntries = resolved.Count > 1 ? resolved : [];
+            legendBaseHeight = legendEntries.Count > 0 ? 34 : 0;
+
+            var placement = ChooseTimelinePlacement();
+            axis = placement.Axis;
+            (breaks, segments, scale, axisX1) = (axis.Breaks, axis.Segments, axis.Scale, axis.AxisX1);
+            (cards, laneLayout, contentBottom, width, height) = (placement.Cards, placement.LaneLayout, placement.ContentBottom, placement.Width, placement.Height);
+            if (automaticShowcase)   // ponytail: `&& !changeReview.active` (:740), false until PORT-026
+            {
+                foreach (var (laneId, _) in lanes)
+                {
+                    var members = cards.Where(card => LaneOf(card) == laneId).ToList();
+                    if (members.Count <= MAX_STEM_LANE_SIZE) RouteTimelineStems(members, axisX0, axisX1);
+                }
+            }
+
+            // Fixed-width timelines never depend on tick offsets for their header caption; validate them before scanning
+            // ticks so huge spans fail immediately.
+            if (!automaticShowcase) ValidateHeaderOverflow(MeasureHeader(false));
+
+            // Ticks fall on the display zone's wall clock (:796-809).
+            foreach (var segment in segments)
+            {
+                var length = segment.End - segment.Start;
+                if (length <= 0 || scale <= 0)
+                {
+                    ticks.Add(new Tick(segment.Start, segment.X0, null));
+                    continue;
+                }
+                var interval = TICKS.FirstOrDefault(candidate => candidate * scale >= Layout.MinTickPx, TICKS[^1]);
+                var before = ticks.Count;
+                foreach (var t in WallClockTicks(segment.Start, segment.End, interval)) ticks.Add(new Tick(t, axis.XOf(t), interval));
+                // A segment too short for a regular tick still states where it starts.
+                if (ticks.Count == before) ticks.Add(new Tick(segment.Start, segment.X0, interval));
+            }
+            tickSeconds = ticks.Any(tick => tick.Interval < MINUTE);
+            if (automaticShowcase && timezone != "UTC")
+            {
+                var firstOffset = ZoneOffset(first);
+                tickMixedOffsets = showOffsets || ticks.Any(tick => ZoneOffset(tick.T) != firstOffset);
+            }
+            // tickMixedOffsets is false off the automatic Showcase path, so this is the header measured above (:790-817).
+            header = MeasureHeader(tickMixedOffsets);
+            if (automaticShowcase) ValidateHeaderOverflow(header);
+        }
+
+        // layoutAxis (:428-481).
+        Axis LayoutAxis(double axisWidth)
+        {
+            // Reserve room for proportional time before accepting a break. If fixed-width labels would exhaust the authored
+            // axis, leave shorter quiet periods on the linear scale instead of collapsing all distinct instants to one position.
+            var axis = new Axis();
+            var (breaks, segments) = (axis.Breaks, axis.Segments);
             var fixedWidth = Layout.EdgePad * 2 + SEGMENT_FLOOR;
             foreach (var gap in candidates)
             {
-                gap.Label = $"≈ {ApproximateDuration(gap.Length)}";
-                gap.Width = Math.Max(Layout.BreakW, Math.Ceiling(Utils.TextUnits(gap.Label) * 10.5 * ADVANCE + 18));
                 var addedWidth = gap.Width + SEGMENT_FLOOR;
                 if (fixedWidth + addedWidth + Layout.MinTickPx > axisWidth) continue;
-                breaks.Add(gap);
+                breaks.Add(gap.Copy());
                 fixedWidth += addedWidth;
             }
             Js.Sort(breaks, (a, b) => a.From - b.From);
@@ -166,23 +434,22 @@ public sealed class TimelineRenderer : IDiagramRenderer
                 var start = first;
                 foreach (var gap in breaks)
                 {
-                    segments.Add(new Segment { Start = start, End = gap.From });
+                    segments.Add(new AxisSegment { Start = start, End = gap.From });
                     start = gap.To;
                 }
-                segments.Add(new Segment { Start = start, End = last });
+                segments.Add(new AxisSegment { Start = start, End = last });
             }
             var linearTime = segments.Aggregate(0d, (sum, segment) => sum + (segment.End - segment.Start));
-            axisX0 = Layout.Margin + laneLabelW;
             var drawable = axisWidth - Layout.EdgePad * 2
                 - breaks.Aggregate(0d, (sum, gap) => sum + gap.Width) - SEGMENT_FLOOR * segments.Count;
-            scale = linearTime > 0 ? Math.Max(0, drawable) / linearTime : 0;
+            axis.Scale = linearTime > 0 ? Math.Max(0, drawable) / linearTime : 0;
             {
                 var x = axisX0 + Layout.EdgePad;
                 var share = linearTime > 0 ? 0 : Math.Max(0, drawable) / segments.Count;
                 for (var index = 0; index < segments.Count; index++)
                 {
                     var segment = segments[index];
-                    var inner = (segment.End - segment.Start) * scale + share;
+                    var inner = (segment.End - segment.Start) * axis.Scale + share;
                     segment.X0 = x + SEGMENT_FLOOR / 2 + (segment.End == segment.Start ? inner / 2 : 0);
                     segment.X1 = segment.End == segment.Start ? segment.X0 : segment.X0 + inner;
                     x += SEGMENT_FLOOR + inner;
@@ -194,113 +461,179 @@ public sealed class TimelineRenderer : IDiagramRenderer
                     }
                 }
             }
-            axisX1 = axisX0 + axisWidth;
-
-            // Ticks fall on the display zone's wall clock (:255-274).
-            foreach (var segment in segments)
-            {
-                var length = segment.End - segment.Start;
-                if (length <= 0 || scale <= 0)
-                {
-                    ticks.Add(new Tick(segment.Start, segment.X0, null));
-                    continue;
-                }
-                var interval = TICKS.FirstOrDefault(candidate => candidate * scale >= Layout.MinTickPx, TICKS[^1]);
-                var before = ticks.Count;
-                foreach (var t in WallClockTicks(segment.Start, segment.End, interval)) ticks.Add(new Tick(t, XOf(t), interval));
-                // A segment too short for a regular tick still states where it starts.
-                if (ticks.Count == before) ticks.Add(new Tick(segment.Start, segment.X0, interval));
-            }
-            tickSeconds = ticks.Any(tick => tick.Interval < MINUTE);
-
-            // ---- Lanes and event cards (:277-360) ----
-            var lanes = hasLanes
-                ? lanesSource.Select(lane => (Id: lane.Str("id")!, Label: lane.Str("label") ?? "")).ToList()
-                : [("__all", "")];
-            foreach (var card in events)
-            {
-                card.Time = ClockLabel(card.T, showSeconds, multiDay);
-                card.PadLeft = Layout.CardAccent + 2;
-                var natural = Math.Max(Utils.TextUnits(card.Title) * Layout.TitleFont * ADVANCE * 1.05, Utils.TextUnits(card.Time) * Layout.TimeFont * ADVANCE);
-                card.Width = Math.Ceiling(Math.Min(Layout.CardMaxW, natural + card.PadLeft + Layout.CardPadX));
-                card.Lines = WrapTitle(card.Title, card.Width - card.PadLeft - Layout.CardPadX);
-                card.Height = 9 + 12 + card.Lines.Count * Layout.TitleLine + 7;
-                card.X = XOf(card.T);
-                // The card is centred on its instant but never leaves the axis area.
-                card.Left = Math.Min(Math.Max(card.X - card.Width / 2, axisX0 + 4), axisX1 - card.Width - 4);
-            }
-
-            {
-                var y = Layout.Top + Layout.AxisH;
-                foreach (var (laneId, laneLabel) in lanes)
-                {
-                    var members = events.Where(card => LaneOf(card) == laneId).ToList();
-                    var above = (Ends: new List<double>(), Heights: new List<double>());
-                    var below = (Ends: new List<double>(), Heights: new List<double>());
-                    static int Fit((List<double> Ends, List<double> Heights) side, Card card)
-                    {
-                        var index = side.Ends.FindIndex(end => card.Left >= end + 10);
-                        return index == -1 ? side.Ends.Count : index;
-                    }
-                    static void SetAt(List<double> list, int index, double value)
-                    {
-                        if (index == list.Count) list.Add(value);
-                        else list[index] = value;
-                    }
-                    foreach (var card in members)
-                    {
-                        var aboveRow = Fit(above, card);
-                        var belowRow = Fit(below, card);
-                        card.Side = aboveRow < belowRow ? "above" : "below";
-                        card.Row = card.Side == "above" ? aboveRow : belowRow;
-                        var side = card.Side == "above" ? above : below;
-                        SetAt(side.Ends, card.Row, card.Left + card.Width);
-                        SetAt(side.Heights, card.Row, Math.Max(card.Row < side.Heights.Count ? side.Heights[card.Row] : 0, card.Height));
-                    }
-                    static double Extent(List<double> heights) =>
-                        heights.Aggregate(0d, (sum, height) => sum + height + Layout.RowGap) - (heights.Count > 0 ? Layout.RowGap : 0);
-                    var aboveExtent = Extent(above.Heights);
-                    var lineY = y + Layout.LanePad + (aboveExtent != 0 && !double.IsNaN(aboveExtent) ? aboveExtent + Layout.StemGap : 10);
-                    static List<double> Offsets(List<double> heights)
-                    {
-                        var output = new List<double>();
-                        var offset = Layout.StemGap;
-                        foreach (var height in heights)
-                        {
-                            output.Add(offset);
-                            offset = offset + height + Layout.RowGap;
-                        }
-                        return output;
-                    }
-                    var aboveOffset = Offsets(above.Heights);
-                    var belowOffset = Offsets(below.Heights);
-                    foreach (var card in members)
-                    {
-                        card.LineY = lineY;
-                        // Above the line a row is bottom-aligned to its edge nearest the line, below it top-aligned.
-                        card.Top = card.Side == "above" ? lineY - aboveOffset[card.Row] - card.Height : lineY + belowOffset[card.Row];
-                    }
-                    var bottom = below.Heights.Count > 0 ? lineY + belowOffset[^1] + below.Heights[^1] : lineY + 10;
-                    var laneHeight = Math.Max(56, bottom - y + Layout.LanePad);
-                    laneLayout.Add(new LaneBox(laneId, laneLabel, y, laneHeight, lineY));
-                    y += laneHeight + Layout.LaneGap;
-                }
-            }
-
-            // ---- Legend (:363-368) ----
-            var present = new JsSet<string>();
-            foreach (var card in events) present.Add(KindOf(card));
-            var resolved = Legend.ResolveLegend(null,
-                KIND_TONE.Select(entry => new LegendEntry(entry.Kind, ctx.Locale.Translate(locale, $"legend.timeline.{entry.Kind}"), Interactive: false)).ToList(),
-                present);
-            legendEntries = resolved.Count > 1 ? resolved : [];
-
-            contentBottom = laneLayout[^1].Y + laneLayout[^1].Height;
-            width = Math.Ceiling(axisX1 + Layout.Margin);
-            var footprint = Legend.LegendFootprint(legendEntries, width - Layout.Margin * 2, 11);
-            height = Math.Ceiling(contentBottom + Layout.Margin + (legendEntries.Count > 0 ? 34 + footprint.ExtraHeight : 0));
+            axis.AxisX1 = axisX0 + axisWidth;
+            return axis;
         }
 
+        // placeTimeline (:588-651). Within a lane, cards sit on either side of the lane's time line and pack into rows outward
+        // from it; ties go below the line.
+        Placement PlaceTimeline(double axisWidth)
+        {
+            var axis = LayoutAxis(axisWidth);
+            var membersByLane = lanes.ToDictionary(lane => lane.Id, _ => new List<Card>());   // lookup only
+            var cards = events.Select(card =>
+            {
+                var x = axis.XOf(card.T);
+                // Centre the card on its instant, clamped to the axis area.
+                var left = Math.Min(Math.Max(x - card.Width / 2, axisX0 + 4), axis.AxisX1 - card.Width - 4);
+                var placed = card.Placed(x, left);
+                membersByLane[LaneOf(card)].Add(placed);
+                return placed;
+            }).ToList();
+            var laneLayout = new List<LaneBox>();
+            var y = Layout.Top + Layout.AxisH;
+            foreach (var (laneId, laneLabel) in lanes)
+            {
+                var members = membersByLane[laneId];
+                var above = (Ends: new List<double>(), Heights: new List<double>());
+                var below = (Ends: new List<double>(), Heights: new List<double>());
+                static int Fit((List<double> Ends, List<double> Heights) side, Card card)
+                {
+                    var index = side.Ends.FindIndex(end => card.Left >= end + CardGap);
+                    return index == -1 ? side.Ends.Count : index;
+                }
+                static void SetAt(List<double> list, int index, double value)
+                {
+                    if (index == list.Count) list.Add(value);
+                    else list[index] = value;
+                }
+                foreach (var card in members)
+                {
+                    var aboveRow = Fit(above, card);
+                    var belowRow = Fit(below, card);
+                    card.Side = aboveRow < belowRow ? "above" : "below";
+                    card.Row = card.Side == "above" ? aboveRow : belowRow;
+                    var side = card.Side == "above" ? above : below;
+                    SetAt(side.Ends, card.Row, card.Left + card.Width);
+                    SetAt(side.Heights, card.Row, Math.Max(card.Row < side.Heights.Count ? side.Heights[card.Row] : 0, card.Height));
+                }
+                // ponytail: `&& !changeReview.active` (:617), false until PORT-026
+                if (automaticShowcase && members.Count <= MAX_STEM_LANE_SIZE) ClearTimelineStems(members, axisX0, axis.AxisX1, CardGap);
+                static double Extent(List<double> heights) =>
+                    heights.Aggregate(0d, (sum, height) => sum + height + LaneRowGap) - (heights.Count > 0 ? LaneRowGap : 0);
+                var aboveExtent = Extent(above.Heights);
+                var lineY = y + Layout.LanePad + (aboveExtent != 0 && !double.IsNaN(aboveExtent) ? aboveExtent + LaneStemGap : 10);
+                static List<double> Offsets(List<double> heights)
+                {
+                    var output = new List<double>();
+                    var offset = LaneStemGap;
+                    foreach (var height in heights)
+                    {
+                        output.Add(offset);
+                        offset = offset + height + LaneRowGap;
+                    }
+                    return output;
+                }
+                var aboveOffset = Offsets(above.Heights);
+                var belowOffset = Offsets(below.Heights);
+                foreach (var card in members)
+                {
+                    card.LineY = lineY;
+                    // Above the line a row is bottom-aligned to its edge nearest the line, below it top-aligned.
+                    card.Top = card.Side == "above" ? lineY - aboveOffset[card.Row] - card.Height : lineY + belowOffset[card.Row];
+                }
+                var bottom = below.Heights.Count > 0 ? lineY + belowOffset[^1] + below.Heights[^1] : lineY + 10;
+                var laneHeight = Math.Max(MinimumLaneHeight, bottom - y + Layout.LanePad);
+                laneLayout.Add(new LaneBox(laneId, laneLabel, y, laneHeight, lineY));
+                y += laneHeight + Layout.LaneGap;
+            }
+
+            var contentBottom = laneLayout[^1].Y + laneLayout[^1].Height;
+            var width = Math.Ceiling(axis.AxisX1 + Layout.Margin);
+            var footprint = Legend.LegendFootprint(legendEntries, width - Layout.Margin * 2, LegendFont);
+            var height = Math.Ceiling(contentBottom + Layout.Margin + legendBaseHeight + footprint.ExtraHeight);
+            return new Placement(axis, cards, laneLayout, contentBottom, width, height);
+        }
+
+        // chooseTimelinePlacement (:696-737).
+        Placement ChooseTimelinePlacement()
+        {
+            const double defaultWidth = 960;
+            var authoredWidth = tl.Obj("layout").Num("width");
+            var initial = PlaceTimeline(authoredWidth ?? defaultWidth);
+            static bool Readable(Placement placement) =>
+                DesktopReadability.MeetsDesktopReadabilityFloor(placement.Width, placement.Height, Layout.TitleFont, READER_MIN_TEXT);
+            if (authoredWidth is not null || Readable(initial)) return initial;
+
+            var canvasOverhead = Layout.Margin * 2 + laneLabelW;
+            var maxLegacyCanvas = DesktopReadability.DESKTOP_READER_DIAGRAM_WIDTH * Layout.TitleFont / DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX;
+            var legacyAxisWidth = Math.Min(defaultWidth - 1, Math.Floor(maxLegacyCanvas - canvasOverhead));
+            static bool IsWide(Placement placement) => placement.Width / placement.Height >= DesktopReadability.DECLARED_WIDE_READER_RATIO;
+            var initialIsWide = IsWide(initial);
+            if (!initialIsWide && legacyAxisWidth < 420) return initial;
+
+            var legendMinWidth = Legend.LegendFootprint(legendEntries, double.PositiveInfinity, LegendFont).MinWidth;
+            var minAxisWidth = Math.Max(420, legendMinWidth - laneLabelW);
+
+            if (initialIsWide)
+            {
+                // Above the legacy cap, layouts need both the wide aspect ratio and enough text at the wide Reader's viewport cap.
+                var low = Math.Max(minAxisWidth, legacyAxisWidth + 1);
+                var high = defaultWidth - 1;
+                Placement? widestReadable = null;
+                while (low <= high)
+                {
+                    var axisWidth = Math.Floor((low + high) / 2);
+                    var candidate = PlaceTimeline(axisWidth);
+                    if (!IsWide(candidate))
+                    {
+                        low = axisWidth + 1;
+                    }
+                    else if (Readable(candidate))
+                    {
+                        widestReadable = candidate;
+                        low = axisWidth + 1;
+                    }
+                    else
+                    {
+                        high = axisWidth - 1;
+                    }
+                }
+                if (widestReadable is not null) return widestReadable;
+            }
+
+            if (legacyAxisWidth >= minAxisWidth)
+            {
+                var candidate = PlaceTimeline(legacyAxisWidth);
+                if (Readable(candidate)) return candidate;
+            }
+            return initial;
+        }
+
+        // validateHeaderOverflow (:748-786).
+        void ValidateHeaderOverflow(Header headerToCheck)
+        {
+            if (qualityProfile != "showcase" || Math.Ceiling(headerToCheck.MinimumHeaderRight) <= width) return;
+            var minimumHeaderRight = headerToCheck.MinimumHeaderRight;
+            var headerRightPx = Math.Ceiling(headerToCheck.HeaderRight);
+            var requiredWidth = headerRightPx + Layout.Margin;
+            var candidateAxisWidth = Math.Max(480, Math.Ceiling(axisX1 - axisX0 + requiredWidth - width));
+            var translationKeys = new List<string> { "timeline.axis", $"timeline.evidence.{meta.Str("evidence")}" };
+            if (breaks.Count > 0) translationKeys.Add("timeline.compressed");
+            var translations = meta.Obj("translations");
+            var (unknownKeys, placeholderMismatches) = LocaleCatalog.ValidateTranslations(translations);
+            var rejectedKeys = new HashSet<string>([.. unknownKeys, .. placeholderMismatches.Select(mismatch => mismatch.Key)], StringComparer.Ordinal);   // lookup only
+            var usable = translationKeys.Where(candidate => translations.Str(candidate) is { Length: > 0 } && !rejectedKeys.Contains(candidate)).ToList();
+            Js.Sort(usable, (a, b) => translations.Str(b)!.Length - translations.Str(a)!.Length);
+            var key = usable.Count > 0 ? usable[0] : null;
+            var path = key is not null ? $"/meta/translations/{key}" : tl.Obj("layout")?["width"] is not null ? "/layout/width" : "/meta";
+            var message = $"The timeline header reaches at least x={N(Math.Ceiling(minimumHeaderRight))} beyond the {N(width)}px canvas.";
+            // ponytail: the verified /layout/width repair (:773-784: referenceProbe, addVerifiedSceneRepair and the fix text it
+            // swaps in) arrives with PORT-032.
+            var diag = new Diagnostic("timeline/header-overflow", Severity.Error, message,
+                new JsonObject { ["diagramType"] = "timeline", ["path"] = path },
+                new JsonObject
+                {
+                    ["minimumRenderedRightPx"] = Math.Ceiling(minimumHeaderRight), ["headerRightPx"] = headerRightPx, ["canvasWidthPx"] = width,
+                    ["requiredCanvasWidthPx"] = requiredWidth, ["candidateAxisWidthPx"] = candidateAxisWidth,
+                },
+                key is not null
+                    ? [$"Shorten {path} while preserving its meaning."]
+                    : ["Widen /layout/width so the full header fits within the canvas while keeping event text readable."],
+                null);
+            throw ctx.Diagnostics.ThrowDiagnosticProblems("Timeline validation failed", [message],
+                subject: new JsonObject { ["diagramType"] = "timeline" }, details: [diag]);
+        }
 
         static double FloorMod(double a, double b) => a - Math.Floor(a / b) * b;
 
@@ -339,17 +672,20 @@ public sealed class TimelineRenderer : IDiagramRenderer
                     ["Use an IANA zone such as \"UTC\", \"Europe/Berlin\", or \"Asia/Shanghai\"."]);
             }
             var laneIds = new JsSet<string>();
+            var duplicateLaneIds = new JsSet<string>();
             for (var index = 0; index < lanesSource.Count; index++)
             {
                 var id = lanesSource[index].Str("id")!;
                 if (laneIds.Has(id))
                 {
+                    duplicateLaneIds.Add(id);
                     Fail("timeline/duplicate-lane-id", $"Lane id \"{id}\" is declared twice.",
                         new JsonObject { ["path"] = $"/lanes/{Js.Num(index)}/id" }, new JsonObject { ["id"] = id },
                         ["Give every lane a unique id and update its event references."]);
                 }
                 laneIds.Add(id);
             }
+            var findLaneCandidates = ReferenceCandidates.For([.. laneIds], ReferenceCandidates.ReferenceSceneSize(tl));
             var seen = new JsSet<string>();
             var eventList = Geometry.AsArray(tl["events"]).Select(node => (JsonObject)node!).ToList();
             for (var index = 0; index < eventList.Count; index++)
@@ -372,11 +708,17 @@ public sealed class TimelineRenderer : IDiagramRenderer
                 var lane = ev.Str("lane");
                 if (laneIds.Count > 0 && (lane is null || !laneIds.Has(lane)))
                 {
+                    // ponytail: the reference repair bundles of :259-281 (addReferenceBundles, verifiedLaneId) arrive with PORT-032.
+                    var candidates = findLaneCandidates(lane).Where(candidate => !duplicateLaneIds.Has(candidate));
                     Fail("timeline/unknown-lane", lane is null
                             ? $"Event \"{id}\" has no lane, but the timeline declares lanes."
                             : $"Event \"{id}\" names lane \"{lane}\", which is not declared.",
                         new JsonObject { ["path"] = $"/events/{Js.Num(index)}/lane", ["nodeId"] = id },
-                        new JsonObject { ["lane"] = lane, ["lanes"] = new JsonArray([.. laneIds.Select(laneId => (JsonNode?)laneId)]) },
+                        new JsonObject
+                        {
+                            ["lane"] = lane, ["lanes"] = new JsonArray([.. laneIds.Select(laneId => (JsonNode?)laneId)]),
+                            ["candidates"] = new JsonArray([.. candidates.Select(candidate => (JsonNode?)candidate)]),
+                        },
                         ["Set lane to one of the declared lane ids.", "Declare the missing lane."]);
                 }
             }
@@ -400,20 +742,85 @@ public sealed class TimelineRenderer : IDiagramRenderer
             return local - Math.Floor(ms / 1000) * 1000;
         }
 
+        // offsetLabel (:302-315); `exactSeconds` is automaticShowcase at every call site.
         string OffsetLabel(double ms)
         {
-            var minutes = Js.Round(ZoneOffset(ms) / MINUTE);
-            var sign = minutes < 0 ? "-" : "+";
-            var abs = Math.Abs(minutes);
-            return $"UTC{sign}{Js.Num(Math.Floor(abs / 60)).PadLeft(2, '0')}:{Js.Num(abs % 60).PadLeft(2, '0')}";
+            if (!automaticShowcase)
+            {
+                var minutes = Js.Round(ZoneOffset(ms) / MINUTE);
+                var sign = minutes < 0 ? "-" : "+";
+                var abs = Math.Abs(minutes);
+                return $"UTC{sign}{Js.Num(Math.Floor(abs / 60)).PadLeft(2, '0')}:{Js.Num(abs % 60).PadLeft(2, '0')}";
+            }
+            else
+            {
+                var totalSeconds = Js.Round(ZoneOffset(ms) / 1000);
+                var sign = totalSeconds < 0 ? "-" : "+";
+                var minutes = Math.Floor(Math.Abs(totalSeconds) / 60);
+                var seconds = Math.Abs(totalSeconds) % 60;
+                return $"UTC{sign}{Js.Num(Math.Floor(minutes / 60)).PadLeft(2, '0')}:{Js.Num(minutes % 60).PadLeft(2, '0')}"
+                    + (seconds != 0 ? $":{Js.Num(seconds).PadLeft(2, '0')}" : "");
+            }
         }
 
-        // `new Date(ms).getUTCMilliseconds()`: the non-negative remainder, so a pre-1970 -250 is .750 (:150-154).
+        static readonly double[] RepeatedWallTimeHours = [-26, -24, -18, -12, -6, -3, -2, -1, 1, 2, 3, 6, 12, 18, 24, 26];
+
+        bool IsRepeatedWallTime(double ms)
+        {
+            var actual = ZoneOffset(ms);
+            return RepeatedWallTimeHours.Any(hours =>
+            {
+                var other = ZoneOffset(ms + hours * HOUR);
+                // The second instant must map back to the same local wall clock.
+                return other != actual && ZoneOffset(ms + actual - other) == other;
+            });
+        }
+
+        bool RangeHasDifferentOffset(double start, double end, double offset, int probes)
+        {
+            for (var i = 1; i <= probes; i += 1)
+                if (ZoneOffset(Js.Round(start + (end - start) * i / (probes + 1))) != offset) return true;
+            return false;
+        }
+
+        // spanHasMixedOffsets (:342-358).
+        bool SpanHasMixedOffsets()
+        {
+            var firstOffset = ZoneOffset(first);
+            if (times.Any(time => time != first && ZoneOffset(time) != firstOffset)) return true;
+            if (span == 0) return false;
+            const double year = 366 * DAY;
+            if (span <= year) return RangeHasDifferentOffset(first, last, firstOffset, 36);
+            if (span <= 250 * year)
+            {
+                for (var probe = first + 90 * DAY; probe < last; probe += 90 * DAY)
+                    if (ZoneOffset(probe) != firstOffset) return true;
+            }
+            // Sample a year near each endpoint so a multi-year stride cannot sample only the same season. Keep the entire
+            // search independent of tick count.
+            return RangeHasDifferentOffset(first, first + year, firstOffset, 12)
+                || RangeHasDifferentOffset(last - year, last, firstOffset, 12)
+                || RangeHasDifferentOffset(first, last, firstOffset, 12);
+        }
+
+        // dateLabel (:368-370): `y.replace(/\d+/, digits => digits.padStart(4, '0'))` pads the first digit run, so "-5" is "-0005".
+        string DateLabel(Js.WallClock w)
+        {
+            if (!showYear) return $"{w.Mo}-{w.D}";
+            var y = w.Y;
+            var from = 0;
+            while (from < y.Length && y[from] is not (>= '0' and <= '9')) from++;
+            var to = from;
+            while (to < y.Length && y[to] is >= '0' and <= '9') to++;
+            return $"{y[..from]}{(to > from ? y[from..to].PadLeft(4, '0') : "")}{y[to..]}-{w.Mo}-{w.D}";
+        }
+
+        // `new Date(ms).getUTCMilliseconds()`: the non-negative remainder, so a pre-1970 -250 is .750 (:371-375).
         string ClockLabel(double ms, bool seconds, bool date)
         {
             var w = Wall(ms);
             var fraction = FloorMod(Math.Truncate(ms), 1000);
-            return $"{(date ? $"{w.Mo}-{w.D} " : "")}{w.H}:{w.Mi}{(seconds ? $":{w.S}{(fraction != 0 ? $".{Js.Num(fraction).PadLeft(3, '0')}" : "")}" : "")}";
+            return $"{(date ? $"{DateLabel(w)} " : "")}{w.H}:{w.Mi}{(seconds ? $":{w.S}{(fraction != 0 ? $".{Js.Num(fraction).PadLeft(3, '0')}" : "")}" : "")}";
         }
 
         // Wall-clock ticks across every offset the segment sees (:261-276). Day probes only collect offsets; a candidate from one
@@ -464,13 +871,7 @@ public sealed class TimelineRenderer : IDiagramRenderer
             return rest != 0 ? $"{Js.Num(whole)} {major} {Js.Num(rest)} {minor}" : $"{Js.Num(whole)} {major}";
         }
 
-        double XOf(double time)
-        {
-            var segment = segments.FirstOrDefault(candidate => time >= candidate.Start && time <= candidate.End) ?? segments[0];
-            return Js.Round((segment.X0 + (time - segment.Start) * scale) * 100) / 100;
-        }
-
-        // ---- wrapTitle (:280-299) -----------------------------------------------------------------
+        // ---- wrapTitle (:509-538) -----------------------------------------------------------------
         static List<string> WrapTitle(string text, double maxWidth)
         {
             var limit = Math.Max(6, Math.Floor(maxWidth / (Layout.TitleFont * ADVANCE * 1.05)));
@@ -482,14 +883,26 @@ public sealed class TimelineRenderer : IDiagramRenderer
                 if (Utils.TextUnits(Js.Trim(current + word)) <= limit) { current += word; continue; }
                 if (Js.Trim(current).Length > 0) lines.Add(Js.Trim(current));
                 current = Js.TrimStart(word);
-                while (Utils.TextUnits(current) > limit)
+                if (Utils.TextUnits(current) > limit)
                 {
-                    var chars = Js.CodePoints(current);
-                    var cut = 0;
-                    for (var units = 0; cut < chars.Count && units + Utils.TextUnits(chars[cut]) <= limit; cut += 1) units += Utils.TextUnits(chars[cut]);
-                    var at = Math.Max(1, cut);
-                    lines.Add(string.Concat(chars.Take(at)));
-                    current = string.Concat(chars.Skip(at));
+                    var piece = "";
+                    var pieceUnits = 0d;
+                    foreach (var segment in Js.Graphemes(current))
+                    {
+                        var segUnits = Utils.TextUnits(segment);
+                        if (piece.Length > 0 && pieceUnits + segUnits > limit)
+                        {
+                            lines.Add(piece);
+                            piece = segment;
+                            pieceUnits = segUnits;
+                        }
+                        else
+                        {
+                            piece += segment;
+                            pieceUnits += segUnits;
+                        }
+                    }
+                    current = piece;
                 }
             }
             if (Js.Trim(current).Length > 0) lines.Add(Js.Trim(current));
@@ -515,7 +928,7 @@ public sealed class TimelineRenderer : IDiagramRenderer
             {
                 ["id"] = lane.Id, ["y"] = lane.Y, ["height"] = lane.Height, ["lineY"] = lane.LineY,
             })]),
-            ["events"] = new JsonArray([.. events.Select(card => (JsonNode?)new JsonObject
+            ["events"] = new JsonArray([.. cards.Select(card => (JsonNode?)new JsonObject
             {
                 ["id"] = card.Id, ["t"] = card.T, ["lane"] = LaneOf(card), ["x"] = card.X, ["left"] = card.Left, ["top"] = card.Top,
                 ["width"] = card.Width, ["height"] = card.Height, ["row"] = card.Row,
@@ -535,9 +948,9 @@ public sealed class TimelineRenderer : IDiagramRenderer
             var shown = new List<(Tick Tick, string Label)>();
             foreach (var tick in ticks)
             {
-                var w = Wall(tick.T);
-                var date = $"{w.Mo}-{w.D}";
-                var label = ClockLabel(tick.T, tickSeconds, multiDay && date != lastDate);
+                var date = DateLabel(Wall(tick.T));
+                var clock = ClockLabel(tick.T, tickSeconds, multiDay && date != lastDate);
+                var label = tickMixedOffsets ? $"{clock} {OffsetLabel(tick.T)[3..]}" : clock;
                 var half = Utils.TextUnits(label) * 10.5 * ADVANCE / 2 + 5;
                 var box = (A: tick.X - half, B: tick.X + half);
                 if (taken.Any(t => box.A < t.B && t.A < box.B)) continue;
@@ -570,30 +983,41 @@ public sealed class TimelineRenderer : IDiagramRenderer
             return $"{grid}\n{segmentLines}\n{breakMarks}";
         }
 
-        string RenderHeader()
+        // measureHeader (:908-920).
+        Header MeasureHeader(bool mixedOffsets)
         {
-            var evidenceKey = meta.Str("evidence");
-            var evidence = ctx.Locale.Translate(locale, $"timeline.evidence.{evidenceKey}");
+            var evidence = ctx.Locale.Translate(locale, $"timeline.evidence.{meta.Str("evidence")}");
             var evidenceW = Math.Ceiling(Utils.TextUnits(evidence) * 10.5 * ADVANCE + 24);
-            var firstWall = Wall(first);
             var date = multiDay ? "" : $" · {firstWall.Y}-{firstWall.Mo}-{firstWall.D}";
-            var zone = $"{(timezone == "UTC" ? "UTC" : $"{timezone} ({OffsetLabel(first)})")}{date}";
+            var zone = $"{timezone}{(timezone != "UTC" && !mixedOffsets ? $" ({OffsetLabel(first)})" : "")}{date}";
             var disclosure = breaks.Count > 0
                 ? $" · {ctx.Locale.Translate(locale, "timeline.compressed", new Dictionary<string, string> { ["count"] = Js.Num(breaks.Count) })}"   // lookup only
                 : "";
             var caption = $"{ctx.Locale.Translate(locale, "timeline.axis")}: {zone}{disclosure}";
-            var tone = evidenceKey == "observed" ? "backend" : "messagebus";
+            var tone = meta.Str("evidence") == "observed" ? "backend" : "messagebus";
+            var captionX = Layout.Margin + evidenceW + 14;
+            var minimumHeaderRight = captionX + TextFit.MinimumRenderedTextWidth(caption, 11.5);
+            var headerRight = Math.Max(minimumHeaderRight, captionX + TextFit.ConservativeHeaderTextWidth(caption, 11.5));
+            return new Header(evidence, evidenceW, caption, tone, captionX, minimumHeaderRight, headerRight);
+        }
+
+        string RenderHeader()
+        {
+            var evidenceKey = meta.Str("evidence");
+            var (evidence, evidenceW, caption, tone, captionX, _, _) = header;
             return $"        <g data-timeline-evidence=\"{Utils.Esc(evidenceKey)}\">\n"
                 + $"          <rect x=\"{N(Layout.Margin)}\" y=\"14\" width=\"{N(evidenceW)}\" height=\"22\" rx=\"11\" class=\"c-{tone}\" stroke-width=\"1\"/>\n"
                 + $"          <circle cx=\"{N(Layout.Margin + 11)}\" cy=\"25\" r=\"3\" class=\"t-{tone}\"/>\n"
                 + $"          <text x=\"{N(Layout.Margin + evidenceW / 2 + 5)}\" y=\"29\" class=\"t-{tone}\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\">{Utils.Esc(evidence)}</text>\n"
                 + "        </g>\n"
-                + $"        <text data-timeline-axis-caption=\"\" x=\"{N(Layout.Margin + evidenceW + 14)}\" y=\"29.5\" class=\"t-muted\" font-size=\"11.5\">{Utils.Esc(caption)}</text>";
+                + $"        <text data-timeline-axis-caption=\"\" x=\"{N(captionX)}\" y=\"29.5\" class=\"t-muted\" font-size=\"11.5\">{Utils.Esc(caption)}</text>";
         }
 
+        // A declared lane is a frame (laneFrameById, :570); the synthetic "__all" lane is not.
+        // ponytail: changeFrameAttrs, the lane change badge and the removed-label mark (:936-947) arrive with PORT-026.
         string RenderLanes() => string.Join("\n", laneLayout.Select((lane, index) =>
             $"        <g data-timeline-lane=\"{Utils.Esc(lane.Id)}\">\n"
-            + $"          <rect x=\"{N(Layout.Margin - 8)}\" y=\"{N(lane.Y)}\" width=\"{N(axisX1 - Layout.Margin + 8)}\" height=\"{N(lane.Height)}\" rx=\"10\" class=\"tl-lane{(index % 2 != 0 ? " tl-lane-alt" : "")}\"/>\n"
+            + $"          <rect x=\"{N(Layout.Margin - 8)}\" y=\"{N(lane.Y)}\" width=\"{N(axisX1 - Layout.Margin + 8)}\" height=\"{N(lane.Height)}\" rx=\"10\" class=\"tl-lane{(index % 2 != 0 ? " tl-lane-alt" : "")}\"{(hasLanes ? " data-graph-role=\"structural-frame\"" : "")}/>\n"
             + $"          <line x1=\"{N(axisX0 + 8)}\" y1=\"{N(lane.LineY)}\" x2=\"{N(axisX1 - 8)}\" y2=\"{N(lane.LineY)}\" class=\"tl-lane-line\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>\n"
             + $"          {(lane.Label.Length > 0 ? $"<text x=\"{N(Layout.Margin)}\" y=\"{N(lane.LineY + 4.5)}\" class=\"t-primary\" font-size=\"13\" font-weight=\"700\">{Utils.Esc(lane.Label)}</text>" : "")}\n"
             + "        </g>"));
@@ -660,7 +1084,9 @@ public sealed class TimelineRenderer : IDiagramRenderer
                 $"          svg[data-timeline-ui] .tl-accent-{entry.Tone} {{ stroke: var(--{entry.Tone}-stroke); }}\n"
                 + $"          svg[data-timeline-ui] .tl-stem-{entry.Tone} {{ stroke: color-mix(in srgb, var(--{entry.Tone}-stroke) 45%, var(--lane-stroke)); }}\n"
                 + $"          svg[data-timeline-ui] .tl-pin-{entry.Tone} {{ fill: var(--{entry.Tone}-fill); stroke: color-mix(in srgb, var(--{entry.Tone}-stroke) 35%, transparent); stroke-width: 1; }}"))).Append('\n');
+            // ponytail: the change-mark CSS block (:1018-1025) is empty without change marks; it arrives with PORT-026.
             sb.Append("          svg[data-timeline-ui] .tl-tick, svg[data-timeline-ui] .tl-time { font-variant-numeric: tabular-nums; }\n");
+            sb.Append("          svg[data-timeline-ui] [data-node-id][data-emphasis] > .tl-card { stroke-opacity: 1; stroke-width: 2.4; }\n");
             sb.Append("        </style>\n");
             sb.Append('\n');
             sb.Append("        <!-- Background Grid -->\n");
@@ -676,22 +1102,30 @@ public sealed class TimelineRenderer : IDiagramRenderer
             sb.Append('\n');
             sb.Append("        <!-- Stems sit behind every card, so a stacked card is never crossed by\n");
             sb.Append("             another event's connector -->\n");
-            sb.Append(string.Join("\n", events.Select(card =>
-                $"        <line data-detail=\"context\" data-timeline-stem=\"{Utils.Esc(card.Id)}\" x1=\"{N(card.X)}\" y1=\"{N(card.LineY)}\" x2=\"{N(card.X)}\" y2=\"{N(card.Side == "above" ? card.Top + card.Height : card.Top)}\" class=\"tl-stem tl-stem-{ToneOf(KindOf(card))}\" stroke-width=\"1\"/>"))).Append('\n');
+            sb.Append(string.Join("\n", cards.Select(card =>
+            {
+                var attrs = $"data-detail=\"context\" data-timeline-stem=\"{Utils.Esc(card.Id)}\"";
+                var style = $"class=\"tl-stem tl-stem-{ToneOf(KindOf(card))}\" stroke-width=\"1\"";
+                return card.Stem is { } stem
+                    ? $"        <polyline {attrs} points=\"{string.Join(" ", stem.Select(point => $"{N(point.X)},{N(point.Y)}"))}\" {style} fill=\"none\"/>"
+                    : $"        <line {attrs} x1=\"{N(card.X)}\" y1=\"{N(card.LineY)}\" x2=\"{N(card.X)}\" y2=\"{N(StemEndY(card))}\" {style}/>";
+            }))).Append('\n');
             sb.Append('\n');
             sb.Append("        <!-- One halo layer under every dot, so events seconds apart merge into\n");
             sb.Append("             one outlined capsule instead of cutting crescents into each other -->\n");
-            sb.Append(string.Join("\n", events.Select(card =>
+            sb.Append(string.Join("\n", cards.Select(card =>
                 $"        <circle data-detail=\"context\" cx=\"{N(card.X)}\" cy=\"{N(card.LineY)}\" r=\"7.5\" class=\"tl-halo\"/>"))).Append('\n');
-            sb.Append(string.Join("\n", events.Select(card =>
+            sb.Append(string.Join("\n", cards.Select(card =>
                 $"        <circle data-detail=\"context\" cx=\"{N(card.X)}\" cy=\"{N(card.LineY)}\" r=\"6.5\" class=\"tl-pin tl-pin-{ToneOf(KindOf(card))}\"/>"))).Append('\n');
             sb.Append('\n');
             sb.Append("        <!-- Events in time order -->\n");
-            sb.Append(string.Join("\n", events.Select(RenderEvent))).Append('\n');
+            sb.Append(string.Join("\n", cards.Select(RenderEvent))).Append('\n');
             sb.Append('\n');
             sb.Append("        <!-- Legend -->\n");
+            // ponytail: legendLayout's widthRepair (:823-861, with minimumTimelineCanvasHeight and placeTimeline's legendFits) is
+            // repair advice on legend/label-too-wide and arrives with PORT-032.
             sb.Append(legendEntries.Count > 0
-                ? Legend.RenderLegend(ctx, legendEntries, new LegendLayout(Layout.Margin, height - 16, width - Layout.Margin * 2, FontSize: 11,
+                ? Legend.RenderLegend(ctx, legendEntries, new LegendLayout(Layout.Margin, height - 16, width - Layout.Margin * 2, FontSize: LegendFont,
                     MinTitleY: contentBottom + 8, DiagramType: "timeline"), LegendSwatch, locale)
                 : "").Append('\n');
             sb.Append("      </svg>");
