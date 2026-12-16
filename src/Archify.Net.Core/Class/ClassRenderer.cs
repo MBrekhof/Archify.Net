@@ -1417,10 +1417,11 @@ public sealed class ClassRenderer : IDiagramRenderer
                 if (notation?.End is { } end) used.Add($"{end}{suffix}");
                 if (notation?.Start is { } start) used.Add($"{start}{suffix}");
             }
-            // Upstream iterates the busPaths Map itself (:355), whose entries are [relationship, points] pairs, so
-            // isChangeMarked never sees a relationship and the suffix is always ''. A changed bus member therefore points at
-            // `cl-triangle-start-<change>`, which is never defined. Mirrored for byte parity; an upstream bug.
-            if (busPaths.Count > 0) used.Add("triangle-start");
+            // Fixed upstream defect (docs/deviations.md): upstream iterates the busPaths Map itself (:355), whose entries are
+            // [relationship, points] pairs, so the suffix is always '' and a changed bus member's `cl-triangle-start-<change>`
+            // is never defined. The port reads each bus relationship.
+            foreach (var relationship in busPaths.Keys)
+                used.Add($"triangle-start{(ChangeMarks.IsChangeMarked(relationship) ? $"-{relationship.Str("change")}" : "")}");
             var markup = GLYPH.SelectMany(glyph => new[] { "", "-added", "-modified", "-removed" }
                     .Where(suffix => used.Has($"{glyph.Id}{suffix}")).Select(suffix => (glyph, suffix))).Select(entry =>
                 $"          <marker id=\"cl-{entry.glyph.Id}{entry.suffix}\" markerWidth=\"{N(entry.glyph.Width)}\" markerHeight=\"{N(entry.glyph.Height)}\" refX=\"{N(entry.glyph.RefX)}\" refY=\"{N(entry.glyph.RefY)}\" orient=\"{entry.glyph.Orient ?? "auto"}\" markerUnits=\"userSpaceOnUse\" class=\"{(entry.suffix != "" ? $"cl-marker cl-marker{entry.suffix}" : "cl-marker")}\" stroke-width=\"1.5\" stroke-linejoin=\"round\">\n"

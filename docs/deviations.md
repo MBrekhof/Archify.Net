@@ -458,3 +458,12 @@ In flight on the integration branch `repin-335`; rows are added card by card.
   with an explicit non-zh locale (archify#1082; a draft with no locale still differs), the heading with a lone CR or U+2028
   (archify#1083) and the `patch` payload message (archify#1084). The indeterminate sidecar namespace (archify#1071) is
   parity and its row is gone.
+
+### Fixed upstream defects
+
+- *Class hierarchy bus with a change mark (PORT-026):* `renderMarkerDefs` (render-class.mjs:355-357) loops over the
+  `busPaths` Map itself, so it reads `[relationship, points]` pairs and the change suffix is always empty. A change-marked
+  inheritance or realization drawn as a hierarchy bus then references `cl-triangle-start-<change>` (:1719), which is never
+  defined, and its supertype triangle is not drawn. The port reads each bus relationship and defines the suffixed marker; the
+  SVG otherwise equals Node's. Pinned by `ClassBusChangeMarkerTests` against Node's
+  `tests/fixtures/diagrams/class-bus-change-marker.class.svg`. Upstream issue to follow.
