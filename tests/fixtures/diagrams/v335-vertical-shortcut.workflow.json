@@ -1,0 +1,57 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Team"
+    },
+    {
+      "id": "l1",
+      "label": "Ops"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l1",
+      "col": 0,
+      "type": "database",
+      "label": "Verify release",
+      "yOffset": -60
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "col": 0,
+      "type": "external",
+      "label": "Archive records",
+      "yOffset": 40
+    },
+    {
+      "id": "n2",
+      "lane": "l1",
+      "col": 0,
+      "type": "backend",
+      "label": "Plan"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "id": "e1",
+      "from": "n1",
+      "to": "n0",
+      "label": "approved"
+    }
+  ]
+}

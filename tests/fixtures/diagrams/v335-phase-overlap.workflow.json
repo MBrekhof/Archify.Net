@@ -1,0 +1,95 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "output": "review.html",
+    "title": "Review handoff",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "team",
+      "label": "Team"
+    },
+    {
+      "id": "next",
+      "label": "Next"
+    }
+  ],
+  "phases": [
+    {
+      "id": "plan",
+      "label": "Plan",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "release",
+      "label": "Release",
+      "fromCol": 1,
+      "toCol": 1
+    }
+  ],
+  "groups": [
+    {
+      "id": "review",
+      "label": "Review",
+      "lane": "team",
+      "fromCol": 0,
+      "toCol": 0
+    }
+  ],
+  "mainPath": [
+    "a",
+    "c"
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "col": 0,
+      "lane": "team",
+      "yOffset": -45
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "B",
+      "col": 0,
+      "lane": "team",
+      "yOffset": 45
+    },
+    {
+      "id": "c",
+      "type": "backend",
+      "label": "C",
+      "col": 1,
+      "lane": "next",
+      "yOffset": -45
+    },
+    {
+      "id": "d",
+      "type": "backend",
+      "label": "D",
+      "col": 1,
+      "lane": "next",
+      "yOffset": 45
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "b",
+      "label": "send"
+    },
+    {
+      "from": "b",
+      "to": "c"
+    },
+    {
+      "from": "c",
+      "to": "d"
+    }
+  ]
+}

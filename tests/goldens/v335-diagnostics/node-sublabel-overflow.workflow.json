@@ -1,0 +1,16 @@
+[
+  {
+    "code": "workflow/node-sublabel-overflow",
+    "severity": "error",
+    "message": "Sublabel \"structured result and context\" needs ~105px at the 6px legible minimum, but node \"a\" provides 56px — shorten the sublabel or increase node.width.",
+    "subject": {
+      "diagramType": "workflow",
+      "node": "a",
+      "path": "/nodes/0/sublabel"
+    },
+    "evidence": {
+      "widthPx": 64,
+      "requiredWidthPx": 113
+    }
+  }
+]

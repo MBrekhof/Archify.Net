@@ -1,0 +1,62 @@
+[
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"release\" (1..1) overlaps phase \"plan\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/1"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "plan",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/0"
+        },
+        {
+          "id": "release",
+          "fromCol": 1,
+          "toCol": 1,
+          "path": "/phases/1"
+        }
+      ],
+      "sharedColumns": [
+        1,
+        1
+      ],
+      "sharedNodeIds": [
+        "c",
+        "d"
+      ]
+    }
+  },
+  {
+    "code": "workflow/main-path-missing-edge",
+    "severity": "error",
+    "message": "mainPath step \"a\" -> \"c\" has no matching edge — consecutive mainPath entries require a direct edge.",
+    "subject": {
+      "diagramType": "workflow",
+      "from": "a",
+      "to": "c",
+      "path": "/mainPath/0"
+    },
+    "evidence": {
+      "fromPath": "/mainPath/0",
+      "toPath": "/mainPath/1",
+      "adjacentEdges": [
+        {
+          "from": "a",
+          "to": "b",
+          "path": "/edges/0"
+        },
+        {
+          "from": "b",
+          "to": "c",
+          "path": "/edges/1"
+        }
+      ]
+    }
+  }
+]

@@ -430,18 +430,20 @@ public class ParityTests
     // PORT-022: architecture inputs v3.3.5 rejects (tools/v335-seeds/C4.json, fails: true). The goldens are upstream's
     // diagnostics from compileArchitecture(…, { discoverFixes: false }).validateArchitecture() without supportedFixes: code,
     // severity, message, subject, evidence and order. The repair edits and fixes are PORT-032's (C14).
+    // PORT-024: a row with "ok": true (C6 workflow warnings) renders, and its diagnostics are the receipt's warnings.
     public static IEnumerable<object[]> V335DiagnosticTargets() =>
         JsonNode.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/v335-diagnostics-manifest.json")))!.AsArray().Select(row => new object[]
         {
-            (string)row!["type"]!, Path.GetFileName((string)row["input"]!), (string)row["diagnostics"]!,
+            (string)row!["type"]!, Path.GetFileName((string)row["input"]!), (string)row["diagnostics"]!, row["ok"]?.GetValue<bool>() ?? false,
         });
 
     // The input is the bare file name so the row's display name says which seed it is.
     [Theory, MemberData(nameof(V335DiagnosticTargets))]
-    public void V335_architecture_diagnostics_match_upstream(string type, string input, string diagnostics)
+    public void V335_architecture_diagnostics_match_upstream(string type, string input, string diagnostics, bool ok)
     {
         var r = ArchifyNet.Render(DiagramTypes.Parse(type), DiagramLoader.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/" + input))));
-        Assert.Equal("", r.Html);
+        if (ok) Assert.DoesNotContain(r.Diagnostics, d => d.Severity == Severity.Error);
+        Assert.Equal(ok, r.Html != "");
         var upstream = JsonNode.Parse(Fixtures.Lf(Path.Combine(Fixtures.RepoRoot, diagnostics)))!.AsArray();
         Assert.Equal(upstream.Select(x => x!["code"]!.GetValue<string>()), r.Diagnostics.Select(x => x.Code));
         for (var i = 0; i < upstream.Count; i++)

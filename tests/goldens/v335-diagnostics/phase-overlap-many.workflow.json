@@ -1,0 +1,1059 @@
+[
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p1\" (0..1) overlaps phase \"p0\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/1"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p0",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/0"
+        },
+        {
+          "id": "p1",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/1"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ],
+      "omittedConflictPairs": 4
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p2\" (0..1) overlaps phase \"p0\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/2"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p0",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/0"
+        },
+        {
+          "id": "p2",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/2"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p3\" (0..1) overlaps phase \"p0\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/3"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p0",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/0"
+        },
+        {
+          "id": "p3",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/3"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p4\" (0..1) overlaps phase \"p0\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/4"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p0",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/0"
+        },
+        {
+          "id": "p4",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/4"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p5\" (0..1) overlaps phase \"p0\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/5"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p0",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/0"
+        },
+        {
+          "id": "p5",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/5"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p6\" (0..1) overlaps phase \"p0\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/6"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p0",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/0"
+        },
+        {
+          "id": "p6",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/6"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p7\" (0..1) overlaps phase \"p0\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/7"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p0",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/0"
+        },
+        {
+          "id": "p7",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/7"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p8\" (0..1) overlaps phase \"p0\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/8"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p0",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/0"
+        },
+        {
+          "id": "p8",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/8"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p2\" (0..1) overlaps phase \"p1\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/2"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p1",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/1"
+        },
+        {
+          "id": "p2",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/2"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p3\" (0..1) overlaps phase \"p1\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/3"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p1",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/1"
+        },
+        {
+          "id": "p3",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/3"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p4\" (0..1) overlaps phase \"p1\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/4"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p1",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/1"
+        },
+        {
+          "id": "p4",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/4"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p5\" (0..1) overlaps phase \"p1\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/5"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p1",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/1"
+        },
+        {
+          "id": "p5",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/5"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p6\" (0..1) overlaps phase \"p1\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/6"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p1",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/1"
+        },
+        {
+          "id": "p6",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/6"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p7\" (0..1) overlaps phase \"p1\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/7"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p1",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/1"
+        },
+        {
+          "id": "p7",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/7"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p8\" (0..1) overlaps phase \"p1\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/8"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p1",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/1"
+        },
+        {
+          "id": "p8",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/8"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p3\" (0..1) overlaps phase \"p2\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/3"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p2",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/2"
+        },
+        {
+          "id": "p3",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/3"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p4\" (0..1) overlaps phase \"p2\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/4"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p2",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/2"
+        },
+        {
+          "id": "p4",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/4"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p5\" (0..1) overlaps phase \"p2\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/5"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p2",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/2"
+        },
+        {
+          "id": "p5",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/5"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p6\" (0..1) overlaps phase \"p2\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/6"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p2",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/2"
+        },
+        {
+          "id": "p6",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/6"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p7\" (0..1) overlaps phase \"p2\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/7"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p2",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/2"
+        },
+        {
+          "id": "p7",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/7"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p8\" (0..1) overlaps phase \"p2\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/8"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p2",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/2"
+        },
+        {
+          "id": "p8",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/8"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p4\" (0..1) overlaps phase \"p3\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/4"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p3",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/3"
+        },
+        {
+          "id": "p4",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/4"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p5\" (0..1) overlaps phase \"p3\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/5"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p3",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/3"
+        },
+        {
+          "id": "p5",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/5"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p6\" (0..1) overlaps phase \"p3\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/6"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p3",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/3"
+        },
+        {
+          "id": "p6",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/6"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p7\" (0..1) overlaps phase \"p3\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/7"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p3",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/3"
+        },
+        {
+          "id": "p7",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/7"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p8\" (0..1) overlaps phase \"p3\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/8"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p3",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/3"
+        },
+        {
+          "id": "p8",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/8"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p5\" (0..1) overlaps phase \"p4\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/5"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p4",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/4"
+        },
+        {
+          "id": "p5",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/5"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p6\" (0..1) overlaps phase \"p4\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/6"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p4",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/4"
+        },
+        {
+          "id": "p6",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/6"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p7\" (0..1) overlaps phase \"p4\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/7"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p4",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/4"
+        },
+        {
+          "id": "p7",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/7"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p8\" (0..1) overlaps phase \"p4\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/8"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p4",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/4"
+        },
+        {
+          "id": "p8",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/8"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p6\" (0..1) overlaps phase \"p5\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/6"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p5",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/5"
+        },
+        {
+          "id": "p6",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/6"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  },
+  {
+    "code": "workflow/phase-overlap",
+    "severity": "error",
+    "message": "Phase \"p7\" (0..1) overlaps phase \"p5\" (0..1) — phase ranges are inclusive and must be disjoint.",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/phases/7"
+    },
+    "evidence": {
+      "phases": [
+        {
+          "id": "p5",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/5"
+        },
+        {
+          "id": "p7",
+          "fromCol": 0,
+          "toCol": 1,
+          "path": "/phases/7"
+        }
+      ],
+      "sharedColumns": [
+        0,
+        1
+      ],
+      "sharedNodeIds": [
+        "s0",
+        "s1"
+      ]
+    }
+  }
+]

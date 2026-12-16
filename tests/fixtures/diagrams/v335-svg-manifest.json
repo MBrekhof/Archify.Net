@@ -908,5 +908,152 @@
     "input": "tests/fixtures/diagrams/v335-simplify-considered.class.json",
     "svg": "tests/goldens/v335-svg/simplify-considered.class.svg",
     "card": "C5"
+  },
+  {
+    "name": "v335-stack-auto.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-auto.workflow.json",
+    "svg": "tests/goldens/v335-svg/stack-auto.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-stack-wide-labels.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-wide-labels.workflow.json",
+    "svg": "tests/goldens/v335-svg/stack-wide-labels.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-stack-heading-dominates.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-heading-dominates.workflow.json",
+    "svg": "tests/goldens/v335-svg/stack-heading-dominates.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-stack-authored-column.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-authored-column.workflow.json",
+    "svg": "tests/goldens/v335-svg/stack-authored-column.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-stack-side-pinned.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-side-pinned.workflow.json",
+    "svg": "tests/goldens/v335-svg/stack-side-pinned.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-stack-reversed-offsets.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-reversed-offsets.workflow.json",
+    "svg": "tests/goldens/v335-svg/stack-reversed-offsets.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-stack-clearance.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-clearance.workflow.json",
+    "svg": "tests/goldens/v335-svg/stack-clearance.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-inward-gap.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-inward-gap.workflow.json",
+    "svg": "tests/goldens/v335-svg/inward-gap.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-inward-gap-upward.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-inward-gap-upward.workflow.json",
+    "svg": "tests/goldens/v335-svg/inward-gap-upward.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-inward-gap-restored.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-inward-gap-restored.workflow.json",
+    "svg": "tests/goldens/v335-svg/inward-gap-restored.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-inward-gap-restored-straight.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-inward-gap-restored-straight.workflow.json",
+    "svg": "tests/goldens/v335-svg/inward-gap-restored-straight.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-occupied-ranks-fit.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-occupied-ranks-fit.workflow.json",
+    "svg": "tests/goldens/v335-svg/occupied-ranks-fit.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-occupied-ranks-right-corridor.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-occupied-ranks-right-corridor.workflow.json",
+    "svg": "tests/goldens/v335-svg/occupied-ranks-right-corridor.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-caption-pack.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-caption-pack.workflow.json",
+    "svg": "tests/goldens/v335-svg/caption-pack.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-caption-search-8.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-caption-search-8.workflow.json",
+    "svg": "tests/goldens/v335-svg/caption-search-8.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-caption-search-9.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-caption-search-9.workflow.json",
+    "svg": "tests/goldens/v335-svg/caption-search-9.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-vertical-shortcut.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-vertical-shortcut.workflow.json",
+    "svg": "tests/goldens/v335-svg/vertical-shortcut.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-fork-retry.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-fork-retry.workflow.json",
+    "svg": "tests/goldens/v335-svg/fork-retry.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-label-pinned.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-label-pinned.workflow.json",
+    "svg": "tests/goldens/v335-svg/label-pinned.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-caption-obscured-release.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-caption-obscured-release.workflow.json",
+    "svg": "tests/goldens/v335-svg/caption-obscured-release.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-caption-obscured-incident.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-caption-obscured-incident.workflow.json",
+    "svg": "tests/goldens/v335-svg/caption-obscured-incident.workflow.svg",
+    "card": "C6"
   }
 ]

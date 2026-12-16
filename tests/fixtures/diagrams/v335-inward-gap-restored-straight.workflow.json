@@ -1,0 +1,47 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "output": "wide.html",
+    "title": "Wide label",
+    "legend": {
+      "mode": "hidden"
+    },
+    "quality_profile": "standard"
+  },
+  "lanes": [
+    {
+      "id": "pipe",
+      "label": "Release Pipeline"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "compile",
+      "lane": "pipe",
+      "col": 0,
+      "type": "backend",
+      "label": "Compile",
+      "yOffset": -80
+    },
+    {
+      "id": "test",
+      "lane": "pipe",
+      "col": 0,
+      "type": "backend",
+      "label": "Test",
+      "yOffset": 80
+    }
+  ],
+  "edges": [
+    {
+      "id": "ab",
+      "from": "compile",
+      "to": "test",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "route": "straight",
+      "label": "Run integration tests and verify build artifacts"
+    }
+  ]
+}

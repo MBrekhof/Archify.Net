@@ -1,0 +1,57 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "output": "diagram.html",
+    "title": "Main path",
+    "quality_profile": "standard"
+  },
+  "lanes": [
+    {
+      "id": "team",
+      "label": "Team"
+    },
+    {
+      "id": "ops",
+      "label": "Ops"
+    }
+  ],
+  "mainPath": [
+    "a",
+    "b",
+    "c"
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "col": 0,
+      "lane": "team"
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "B",
+      "col": 2,
+      "lane": "team"
+    },
+    {
+      "id": "c",
+      "type": "backend",
+      "label": "C",
+      "col": 4,
+      "lane": "ops"
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "a",
+      "to": "c"
+    }
+  ]
+}

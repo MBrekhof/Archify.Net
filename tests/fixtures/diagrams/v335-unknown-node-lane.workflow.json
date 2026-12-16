@@ -1,0 +1,91 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "output": "diagram.html",
+    "title": "Diagnostic repair",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "a",
+      "label": "A"
+    },
+    {
+      "id": "b",
+      "label": "B"
+    },
+    {
+      "id": "c",
+      "label": "C"
+    },
+    {
+      "id": "d",
+      "label": "D"
+    },
+    {
+      "id": "e",
+      "label": "E"
+    },
+    {
+      "id": "f",
+      "label": "F"
+    },
+    {
+      "id": "g",
+      "label": "G"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "label": "A",
+      "type": "backend",
+      "lane": "a",
+      "col": 0
+    },
+    {
+      "id": "b",
+      "label": "B",
+      "type": "backend",
+      "lane": "b",
+      "col": 0
+    },
+    {
+      "id": "c",
+      "label": "C",
+      "type": "backend",
+      "lane": "c",
+      "col": 0
+    },
+    {
+      "id": "d",
+      "label": "D",
+      "type": "backend",
+      "lane": "d",
+      "col": 0
+    },
+    {
+      "id": "e",
+      "label": "E",
+      "type": "backend",
+      "lane": "e",
+      "col": 0
+    },
+    {
+      "id": "f",
+      "label": "F",
+      "type": "backend",
+      "lane": "f",
+      "col": 0
+    },
+    {
+      "id": "task",
+      "label": "Task",
+      "type": "backend",
+      "lane": "unknown",
+      "col": 0
+    }
+  ],
+  "edges": []
+}

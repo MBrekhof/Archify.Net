@@ -1,0 +1,44 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Security review"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "col": 4,
+      "type": "database",
+      "label": "Build"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "col": 4,
+      "type": "backend",
+      "label": "Verify release",
+      "yOffset": -60
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "n1",
+      "to": "n0",
+      "label": "next",
+      "labelAt": [
+        405,
+        368
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "output": "cross.html",
+    "title": "Cross lane beside stack",
+    "legend": {
+      "mode": "hidden"
+    },
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "rp",
+      "label": "Release Pipeline"
+    },
+    {
+      "id": "pay",
+      "label": "Payments"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "review",
+      "lane": "rp",
+      "col": 0,
+      "type": "backend",
+      "label": "Review",
+      "yOffset": -60
+    },
+    {
+      "id": "approve",
+      "lane": "rp",
+      "col": 0,
+      "type": "backend",
+      "label": "Approve",
+      "yOffset": 42
+    },
+    {
+      "id": "notify",
+      "lane": "pay",
+      "col": 1,
+      "type": "backend",
+      "label": "Notify",
+      "yOffset": 0
+    },
+    {
+      "id": "reconcile",
+      "lane": "pay",
+      "col": 0,
+      "type": "backend",
+      "label": "Reconcile",
+      "yOffset": 70
+    }
+  ],
+  "edges": [
+    {
+      "id": "ab",
+      "from": "review",
+      "to": "approve",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "Transfer requested"
+    },
+    {
+      "id": "handoff",
+      "from": "review",
+      "to": "notify"
+    },
+    {
+      "id": "ret",
+      "from": "reconcile",
+      "to": "review",
+      "fromSide": "bottom"
+    }
+  ]
+}
