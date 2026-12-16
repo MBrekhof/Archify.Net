@@ -3,11 +3,166 @@ using static Archify.Net.WorkflowModel;
 
 namespace Archify.Net;
 
-// workflow-compiler.mjs cluster I: validateWorkflow (:2693-3036). The readable-v2 input gate (I2, :3038-3258) is in
-// WorkflowCompilation.Inputs.cs; the readable pinned-geometry driver (H5, :2378-2692) is in WorkflowCompilation.Routing.cs,
-// its per-edge pin checks in WorkflowCompilation.Pins.cs.
+// workflow-validation.mjs (v3.3.5) createWorkflowValidation: validateWorkflow (:270) and the helpers it shares with the readable-v2
+// input gate (validateReadableInputsBeforeRouting, :653, in WorkflowCompilation.Inputs.cs). validateReadableNodeText (:887) is in
+// WorkflowCompilation.Svg.cs; the readable pinned-geometry driver is in WorkflowCompilation.Routing.cs, its per-edge pin checks in
+// WorkflowCompilation.Pins.cs.
 internal sealed partial class WorkflowCompilation
 {
+    // workflow-validation.mjs:19
+    const string ENDPOINT_FIX_VERIFICATION = "Returned suggestions were verified by applying all repoints for each suggested ID together and recompiling.";
+
+    List<string> SortedNodeIds()
+    {
+        var ids = nodes.Keys.ToList();
+        Js.Sort(ids, StableCompare);
+        return ids;
+    }
+
+    static JsonArray StringArray(IEnumerable<string> values) => new([.. values.Select(value => (JsonNode?)value)]);
+
+    // verifiedEndpointFixes (workflow-compiler.mjs:540): `[]` without fix discovery.
+    // ponytail: C14 (PORT-032) ports its candidate ranking, the 8-probe cap and the verifier; the port keeps its v3.2.0 probe
+    // (every candidate recompiled, the first three verified kept), decision 2.
+    List<string> VerifiedEndpointFixes(JsonNode? unknownId, List<string> candidates) =>
+        [.. candidates.Where(nodeId => AcceptsFix(document => RepointReferences(document, unknownId, nodeId))).ToList()
+            .Take(3).SelectMany(nodeId => UnknownIdReferenceFixes(unknownId, nodeId))];
+
+    // phaseIntervalConflicts (workflow-validation.mjs:167-216): one `workflow/phase-overlap` per overlapping pair of valid phase
+    // ranges, at most 32; the first carries the number of pairs left out.
+    List<Diagnostic> PhaseIntervalConflicts()
+    {
+        const int MAX_CONFLICTS = 32, MAX_SHARED_NODES = 24;
+        var authored = qualityResolvedWorkflow.Phases ?? [];
+        var phases = new List<(JsonObject Phase, double FromCol, double ToCol, string Path)>();
+        for (var index = 0; index < authored.Count; index++)
+        {
+            var (fromCol, toCol) = (authored[index].Num("fromCol"), authored[index].Num("toCol"));
+            if (IsInteger(fromCol) && IsInteger(toCol) && fromCol >= 0 && toCol < layout.ColXs.Length && fromCol <= toCol)
+                phases.Add((authored[index], fromCol!.Value, toCol!.Value, $"/phases/{N(index)}"));
+        }
+        Js.Sort(phases, (a, b) => Js.Or(a.FromCol - b.FromCol, Js.Or(a.ToCol - b.ToCol, StableCompare(a.Phase["id"], b.Phase["id"]))));
+        // Keyed by the authored col; only integer columns are ever looked up.
+        var nodesByCol = new Dictionary<double, List<JsonNode?>>();
+        foreach (var node in qualityResolvedWorkflow.Nodes)
+        {
+            if (node.Num("col") is not { } col) continue;
+            if (!nodesByCol.TryGetValue(col, out var ids)) nodesByCol[col] = ids = [];
+            ids.Add(node["id"]);
+        }
+        JsonObject PhaseJson((JsonObject Phase, double FromCol, double ToCol, string Path) entry)
+        {
+            var json = new JsonObject();
+            if (entry.Phase.ContainsKey("id")) json["id"] = entry.Phase["id"]?.DeepClone();
+            json["fromCol"] = entry.FromCol;
+            json["toCol"] = entry.ToCol;
+            json["path"] = entry.Path;
+            return json;
+        }
+        var conflicts = new List<Diagnostic>();
+        var totalPairs = 0;
+        for (var index = 0; index < phases.Count; index++)
+        {
+            var earlier = phases[index];
+            for (var next = index + 1; next < phases.Count; next++)
+            {
+                var later = phases[next];
+                if (later.FromCol > earlier.ToCol) break;
+                totalPairs += 1;
+                if (conflicts.Count >= MAX_CONFLICTS) continue;
+                var end = Math.Min(earlier.ToCol, later.ToCol);
+                var shared = new List<JsonNode?>();
+                for (var col = later.FromCol; col <= end; col++)
+                {
+                    if (nodesByCol.TryGetValue(col, out var ids)) shared.AddRange(ids);
+                }
+                var evidence = new JsonObject
+                {
+                    ["phases"] = new JsonArray(PhaseJson(earlier), PhaseJson(later)),
+                    ["sharedColumns"] = new JsonArray(later.FromCol, end),
+                    ["sharedNodeIds"] = new JsonArray([.. shared.Take(MAX_SHARED_NODES).Select(id => id?.DeepClone())]),
+                };
+                if (shared.Count > MAX_SHARED_NODES) evidence["sharedNodeCount"] = shared.Count;
+                var (earlierId, laterId) = (Tpl(earlier.Phase, "id"), Tpl(later.Phase, "id"));
+                List<string> supportedFixes = ["Check which phase owns the shared steps and update the authored phase ranges to match."];
+                if (earlier.ToCol < later.ToCol)
+                    supportedFixes.Add($"To keep the shared steps in \"{earlierId}\", start at col {N(earlier.ToCol + 1)} or later for \"{laterId}\".");
+                if (earlier.FromCol < later.FromCol)
+                    supportedFixes.Add($"To keep the shared steps in \"{laterId}\", end \"{earlierId}\" at col {N(later.FromCol - 1)} or earlier.");
+                conflicts.Add(new("workflow/phase-overlap", Severity.Error,
+                    $"Phase \"{laterId}\" ({N(later.FromCol)}..{N(later.ToCol)}) overlaps phase \"{earlierId}\" ({N(earlier.FromCol)}..{N(earlier.ToCol)}) — phase ranges are inclusive and must be disjoint.",
+                    new JsonObject { ["diagramType"] = "workflow", ["path"] = later.Path }, evidence, supportedFixes, null));
+            }
+        }
+        if (totalPairs > MAX_CONFLICTS) conflicts[0].Evidence["omittedConflictPairs"] = totalPairs - MAX_CONFLICTS;
+        return conflicts;
+    }
+
+    // unknownMainPathDiagnostics (workflow-validation.mjs:218-231). The caller fills supportedFixes.
+    List<Diagnostic> UnknownMainPathDiagnostics(List<string> availableNodeIds)
+    {
+        var diagnostics = new List<Diagnostic>();
+        var mainPath = workflow.MainPath.AsArrayOrEmpty().ToList();
+        for (var index = 0; index < mainPath.Count; index++)
+        {
+            var id = mainPath[index];
+            if (Has(id)) continue;
+            diagnostics.Add(new("workflow/unknown-endpoint", Severity.Error, $"mainPath references unknown node \"{Js.PrimitiveString(id)}\".",
+                new JsonObject { ["diagramType"] = "workflow", ["mainPath"] = id?.DeepClone(), ["path"] = $"/mainPath/{N(index)}" },
+                new JsonObject { ["unknownNodeId"] = id?.DeepClone(), ["availableNodeIds"] = StringArray(availableNodeIds), ["fixVerification"] = ENDPOINT_FIX_VERIFICATION },
+                [], null));
+        }
+        return diagnostics;
+    }
+
+    // addReadableReferenceFixes (workflow-validation.mjs:233-249): the replacement list sits on the first diagnostic only.
+    void AddReadableReferenceFixes(List<Diagnostic> diagnostics, List<string> availableNodeIds)
+    {
+        if (diagnostics.Count == 0) return;
+        var primary = diagnostics[0];
+        var primaryPath = primary.Subject["path"];
+        foreach (var sibling in diagnostics.Skip(1))
+        {
+            sibling.Evidence.Remove("availableNodeIds");
+            sibling.Evidence["availableNodeIdsAt"] = primaryPath?.DeepClone();
+            sibling.Evidence["availableNodeCount"] = availableNodeIds.Count;
+        }
+        var unknownNodeId = primary.Evidence["unknownNodeId"];
+        // A complete repoint for one ID still leaves any other missing IDs unresolved.
+        if (diagnostics.Skip(1).Any(sibling => !StrictEquals(sibling.Evidence["unknownNodeId"], unknownNodeId))) return;
+        diagnostics[0] = primary with { SupportedFixes = VerifiedEndpointFixes(unknownNodeId, availableNodeIds) };
+        if (diagnostics[0].SupportedFixes.Count == 0) return;
+        for (var index = 1; index < diagnostics.Count; index++)
+            diagnostics[index] = diagnostics[index] with { SupportedFixes = [$"See the complete replacement list on {Js.PrimitiveString(primaryPath)}."] };
+    }
+
+    // missingMainPathEdges (workflow-validation.mjs:251-268).
+    List<Diagnostic> MissingMainPathEdges()
+    {
+        var mainPath = workflow.MainPath.AsArrayOrEmpty().ToList();
+        var edges = qualityResolvedWorkflow.Edges;
+        var diagnostics = new List<Diagnostic>();
+        for (var index = 0; index < mainPath.Count - 1; index++)
+        {
+            var (from, to) = (mainPath[index], mainPath[index + 1]);
+            if (!Has(from) || !Has(to) || edges.Any(edge => StrictEquals(edge["from"], from) && StrictEquals(edge["to"], to))) continue;
+            var fromPath = $"/mainPath/{N(index)}";
+            var toPath = $"/mainPath/{N(index + 1)}";
+            var adjacentEdges = new JsonArray();
+            for (var edgeIndex = 0; edgeIndex < edges.Count; edgeIndex++)
+            {
+                var edge = edges[edgeIndex];
+                if (StrictEquals(edge["from"], from) || StrictEquals(edge["to"], to))
+                    adjacentEdges.Add(new JsonObject { ["from"] = edge["from"]?.DeepClone(), ["to"] = edge["to"]?.DeepClone(), ["path"] = $"/edges/{N(edgeIndex)}" });
+            }
+            diagnostics.Add(new("workflow/main-path-missing-edge", Severity.Error,
+                $"mainPath step \"{Js.PrimitiveString(from)}\" -> \"{Js.PrimitiveString(to)}\" has no matching edge — consecutive mainPath entries require a direct edge.",
+                new JsonObject { ["diagramType"] = "workflow", ["from"] = from?.DeepClone(), ["to"] = to?.DeepClone(), ["path"] = fromPath },
+                new JsonObject { ["fromPath"] = fromPath, ["toPath"] = toPath, ["adjacentEdges"] = adjacentEdges },
+                ["Check the source for the intended mainPath steps and direct relationships."], null));
+        }
+        return diagnostics;
+    }
 
     void ValidateWorkflow()
     {
@@ -39,6 +194,7 @@ internal sealed partial class WorkflowCompilation
         foreach (var group in workflow.Groups ?? []) groupIds.Add(IdKey(group["id"]));
         if (groupIds.Count != (workflow.Groups?.Count ?? 0)) problems.Add("Group ids must be unique.");
 
+        var brandRailFailures = new List<(Box Node, BrandMarks.BrandTopRail Rail, string Message, double RequiredWidthPx, List<string> TextFitProblems)>();
         foreach (var node in nodes.Values)
         {
             var source = node.Source;
@@ -58,9 +214,32 @@ internal sealed partial class WorkflowCompilation
                 problems.Add($"Node \"{node.Id}\" produced non-finite coordinates — check col, width, height, and yOffset are numbers.");
                 continue;
             }
-            // ponytail: Task 3 (PORT-024) ports workflow-validation.mjs:342-364 here: the brand-rail message joined with the
-            // secondary problems, and the typed node-*-overflow diagnostics. Until then the plain problems.
-            problems.AddRange(WorkflowScene.MeasureWorkflowNodeText(source, node.Width, node.Brand).Problems);
+            // workflow-validation.mjs:342-365: a brand top-rail failure carries the other text problems in one message; otherwise
+            // each overflow is also a typed diagnostic.
+            var text = WorkflowScene.MeasureWorkflowNodeText(source, node.Width, node.Brand);
+            if (text.BrandRail is { } rail)
+            {
+                var requiredWidthPx = Math.Max(rail.MinimumWidthPx, text.OrdinaryRequiredWidthPx);
+                var message = string.Join("\n  ", [rail.Message, .. text.SecondaryProblems]);
+                brandRailFailures.Add((node, rail, message, requiredWidthPx, text.SecondaryProblems));
+                problems.Add(message);
+            }
+            else
+            {
+                problems.AddRange(text.Problems);
+                if (text.Overflows.Count > 0)
+                {
+                    var index = workflow.Nodes.FindLastIndex(candidate => StrictEquals(candidate["id"], source["id"]));
+                    string? authoredPath = index >= 0 && sourceNodes.Has(workflow.Nodes[index]) ? $"/nodes/{N(sourceNodes.Get(workflow.Nodes[index]))}" : null;
+                    foreach (var overflow in text.Overflows)
+                    {
+                        var subject = new JsonObject { ["diagramType"] = "workflow", ["node"] = source["id"]?.DeepClone() };
+                        if (authoredPath is not null) subject["path"] = $"{authoredPath}/{overflow.Field}";
+                        workflowDiagnostics.Add(new($"workflow/node-{overflow.Field}-overflow", Severity.Error, overflow.Message, subject,
+                            new JsonObject { ["widthPx"] = node.Width, ["requiredWidthPx"] = overflow.RequiredWidthPx }, [], null));
+                    }
+                }
+            }
 
             var top = lanes.LaneTop(source["lane"]);
             var contentTop = top + layout.LaneTitleH + lanes.LaneGroupHeaderH(source["lane"]);
@@ -71,7 +250,6 @@ internal sealed partial class WorkflowCompilation
                 problems.Add($"Node \"{node.Id}\" collides with the title or boundary of lane \"{Tpl(source, "lane")}\".");
         }
 
-        var phaseRanges = new List<JsonObject>();
         foreach (var phase in workflow.Phases ?? [])
         {
             var fromCol = phase.Num("fromCol");
@@ -83,23 +261,15 @@ internal sealed partial class WorkflowCompilation
             }
             if (fromCol < 0 || toCol >= layout.ColXs.Length || fromCol > toCol)
                 problems.Add($"Phase \"{Tpl(phase, "id")}\" uses invalid columns {Tpl(phase, "fromCol")}..{Tpl(phase, "toCol")}; use an ordered range within 0..{N(layout.ColXs.Length - 1)}.");
-            else
-                phaseRanges.Add(phase);
             var estLabelW = Utils.TextUnits(phase.Str("label")) * 5.6;
             var width = PhaseSpan(phase).Width;
             if (estLabelW > width + 8)
                 problems.Add($"Phase label \"{Tpl(phase, "label")}\" (~{N(Js.Round(estLabelW))}px) is wider than its {N(Js.Round(width))}px span — shorten the label or widen the phase range.");
         }
-        Js.Sort(phaseRanges, (a, b) => Js.Or(a.Num("fromCol")!.Value - b.Num("fromCol")!.Value, a.Num("toCol")!.Value - b.Num("toCol")!.Value));
-        for (var i = 0; i < phaseRanges.Count; i++)
+        foreach (var diagnostic in PhaseIntervalConflicts())
         {
-            for (var j = i + 1; j < phaseRanges.Count; j++)
-            {
-                var earlier = phaseRanges[i];
-                var later = phaseRanges[j];
-                if (later.Num("fromCol") > earlier.Num("toCol")) break;
-                problems.Add($"Phase \"{Tpl(later, "id")}\" ({Tpl(later, "fromCol")}..{Tpl(later, "toCol")}) overlaps phase \"{Tpl(earlier, "id")}\" ({Tpl(earlier, "fromCol")}..{Tpl(earlier, "toCol")}) — start at col {N(earlier.Num("toCol")!.Value + 1)} or later, or end the earlier phase at col {N(later.Num("fromCol")!.Value - 1)}.");
-            }
+            problems.Add(diagnostic.Message);
+            workflowDiagnostics.Add(diagnostic);
         }
 
         foreach (var group in workflow.Groups ?? [])
@@ -141,6 +311,7 @@ internal sealed partial class WorkflowCompilation
             }
         }
 
+        var shortStackGaps = new List<JsonObject>();
         foreach (var edge in workflow.Edges)
         {
             if (!Has(edge["from"])) problems.Add($"Edge \"{TplOr(edge, "label", "from")}\" references unknown source \"{Tpl(edge, "from")}\".");
@@ -148,6 +319,15 @@ internal sealed partial class WorkflowCompilation
             if (Has(edge["from"]) && Has(edge["to"]))
             {
                 var routed = PathFor(edge);
+                // workflow-validation.mjs:435-442: a single-column stack whose authored gap is too short for a straight arrow.
+                if (layout.NodeOffsets is not null && routed.Points.Count > 2)
+                {
+                    var from = NodeOf(edge["from"])!;
+                    var to = NodeOf(edge["to"])!;
+                    var gapPx = to.Y - (from.Y + from.Height);
+                    if (gapPx < HardRouteRhythm.Direct)
+                        shortStackGaps.Add(new JsonObject { ["from"] = from.Source["id"]?.DeepClone(), ["to"] = to.Source["id"]?.DeepClone(), ["gapPx"] = gapPx, ["requiredGapPx"] = AutomaticStackGap(edge) });
+                }
                 if (routed.Points.Count == 2)
                 {
                     var (start, end) = (routed.Points[0], routed.Points[1]);
@@ -156,6 +336,19 @@ internal sealed partial class WorkflowCompilation
                         problems.Add($"Edge \"{Tpl(edge, "from")}\" -> \"{Tpl(edge, "to")}\" is too short ({N(Js.Round(segmentLength))}px; minimum 28px) — move the nodes farther apart or use a verified orthogonal route with readable clearance.");
                 }
             }
+        }
+        if (shortStackGaps.Count > 0)
+        {
+            const double requiredGapPx = HardRouteRhythm.Direct;
+            var gaps = string.Join("; ", shortStackGaps.Select(gap => $"{Tpl(gap, "from")} -> {Tpl(gap, "to")}: {N(gap.Num("requiredGapPx")!.Value)}px"));
+            workflowDiagnostics.Add(new("workflow/vertical-stack-clearance", Severity.Warning,
+                $"{N(shortStackGaps.Count)} connection(s) in the vertical stack bend around nodes because the authored gaps are below the {N(requiredGapPx)}px straight-arrow minimum.",
+                new JsonObject { ["diagramType"] = "workflow", ["lane"] = workflow.Lanes[0]["id"]?.DeepClone() },
+                new JsonObject { ["requiredGapPx"] = requiredGapPx, ["connections"] = new JsonArray([.. shortStackGaps]) },
+                [
+                    "If spacing is flexible, omit yOffset from every node so the compiler places the steps in edge order with room for straight arrows.",
+                    $"To control the spacing yourself, increase each reported border-to-border gap to its requiredGapPx ({gaps}) and revalidate.",
+                ], null));
         }
 
         var sink = ctx.Diagnostics;
@@ -210,29 +403,21 @@ internal sealed partial class WorkflowCompilation
 
         if (workflow.MainPath is { } mainPath)
         {
-            for (var stepIndex = 0; stepIndex < mainPath.Count; stepIndex++)
+            // workflow-validation.mjs:553-576. Schema 2 rejects unknown mainPath nodes before routing.
+            if (workflow.SchemaVersion != 2)
             {
-                var id = mainPath[stepIndex];
-                if (Has(id)) continue;
-                var message = $"mainPath references unknown node \"{Js.PrimitiveString(id)}\".";
-                problems.Add(message);
-                var candidates = nodes.Keys.ToList();
-                Js.Sort(candidates, StableCompare);
-                workflowDiagnostics.Add(new("workflow/unknown-endpoint", Severity.Error, message,
-                    new JsonObject { ["diagramType"] = "workflow", ["mainPath"] = id?.DeepClone(), ["path"] = $"/mainPath/{N(stepIndex)}" },
-                    new JsonObject
-                    {
-                        ["unknownNodeId"] = id?.DeepClone(),
-                        ["availableNodeIds"] = new JsonArray([.. candidates.Select(nodeId => (JsonNode?)nodeId)]),
-                        ["fixVerification"] = "each candidate was verified by applying every listed repoint together and recompiling",
-                    },
-                    // `.filter(acceptsFix).slice(0, 3)`: every candidate is recompiled before the cut.
-                    [.. candidates
-                        .Where(nodeId => AcceptsFix(document => RepointReferences(document, id, nodeId)))
-                        .ToList()
-                        .Take(3)
-                        .SelectMany(nodeId => UnknownIdReferenceFixes(id, nodeId))],
-                    null));
+                var availableNodeIds = SortedNodeIds();
+                foreach (var diagnostic in UnknownMainPathDiagnostics(availableNodeIds))
+                {
+                    var fixedDiagnostic = diagnostic with { SupportedFixes = VerifiedEndpointFixes(diagnostic.Evidence["unknownNodeId"], availableNodeIds) };
+                    problems.Add(fixedDiagnostic.Message);
+                    workflowDiagnostics.Add(fixedDiagnostic);
+                }
+            }
+            foreach (var diagnostic in MissingMainPathEdges())
+            {
+                problems.Add(diagnostic.Message);
+                workflowDiagnostics.Add(diagnostic);
             }
             for (var i = 0; i < mainPath.Count - 1; i++)
             {
@@ -241,9 +426,6 @@ internal sealed partial class WorkflowCompilation
                 var from = NodeOf(fromId);
                 var to = NodeOf(toId);
                 if (from is null || to is null) continue;
-                var linked = workflow.Edges.Any(edge => StrictEquals(edge["from"], fromId) && StrictEquals(edge["to"], toId));
-                if (!linked)
-                    problems.Add($"mainPath step \"{Js.PrimitiveString(fromId)}\" -> \"{Js.PrimitiveString(toId)}\" has no matching edge — add the edge or remove the pair from mainPath.");
                 if (Col(to) < Col(from))
                     problems.Add($"mainPath step \"{Js.PrimitiveString(fromId)}\" -> \"{Js.PrimitiveString(toId)}\" moves backward from col {Tpl(from.Source, "col")} to {Tpl(to.Source, "col")} — use a return edge outside mainPath for loops.");
             }
@@ -281,6 +463,22 @@ internal sealed partial class WorkflowCompilation
                 problems.Add($"Legend exceeds viewBox height {N(viewBox[1])} — set meta.viewBox[1] to at least {N(lanes.LegendY() + 18)}.");
             // v1 only; see collectLabelCanvasOverflow in shared/geometry.mjs.
             problems.AddRange(Geometry.CleanLabelCanvasContainmentProblems(sink, labelRects, viewBox, "workflow", "edges", profile, profileIsAuthoritative: true));
+        }
+
+        // workflow-validation.mjs:626-642.
+        foreach (var (node, rail, message, requiredWidthPx, textFitProblems) in brandRailFailures)
+        {
+            var index = workflow.Nodes.FindLastIndex(candidate => StrictEquals(candidate["id"], node.Source["id"]));
+            var path = $"/nodes/{N(sourceNodes.Get(workflow.Nodes[index]))}/width";
+            // The 48px brand reserve already exceeds the Workflow schema's 32px
+            // minimum, and the schema sets no upper bound. Verify the resulting layout.
+            // ponytail: C14 (PORT-032) brings acceptsFix's v3.3.5 verifier; the port's probe decides the fix here (decision 2).
+            var repair = brandRailFailures.Count == 1 && AcceptsFix(document => document.Nodes[index]["width"] = requiredWidthPx);
+            var evidence = new JsonObject { ["widthPx"] = rail.WidthPx, ["minimumWidthPx"] = requiredWidthPx };
+            if (textFitProblems.Count > 0) evidence["textFitProblems"] = new JsonArray([.. textFitProblems.Select(problem => (JsonNode?)problem)]);
+            workflowDiagnostics.Add(new("layout/brand-top-rail", Severity.Error, message,
+                new JsonObject { ["diagramType"] = "workflow", ["node"] = node.Source["id"]?.DeepClone(), ["path"] = path },
+                evidence, repair ? [$"set {path} to {N(requiredWidthPx)}"] : [], null));
         }
 
         measuredPlanReady = HasCompleteMeasuredPlan();

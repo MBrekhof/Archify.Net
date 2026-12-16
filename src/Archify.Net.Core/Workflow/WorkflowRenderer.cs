@@ -8,8 +8,14 @@ public sealed class WorkflowRenderer : IDiagramRenderer
     public (string Svg, JsonArray? Cards, LayoutReport? Layout) Render(RenderContext ctx)
     {
         var compiled = Compile(ctx);
-        // :35-36 — a failed compile re-records its diagnostics and throws; a successful one publishes none (R11).
+        // render-workflow.mjs:51-55 — a failed compile re-records its diagnostics and throws; a successful one records the
+        // receipt's warnings once (decision 7). compileWorkflow's own re-recording of group-caption-obscured
+        // (workflow-compiler.mjs:1464-1466) ran inside the isolated scope and is discarded.
         if (!compiled.Ok) throw ctx.Diagnostics.ThrowDiagnosticError(string.IsNullOrEmpty(compiled.Error) ? "Workflow compilation failed." : compiled.Error, compiled.Diagnostics);
+        foreach (var diagnostic in compiled.Diagnostics)
+        {
+            if (diagnostic.Severity == Severity.Warning) ctx.Diagnostics.Record(diagnostic);
+        }
         return (compiled.Svg!, ctx.Diagram.Arr("cards"), new LayoutReport(Receipt(compiled)));
     }
 
@@ -41,6 +47,7 @@ public sealed class WorkflowRenderer : IDiagramRenderer
 
     // Upstream's receipt holds the result's diagnostics array by reference and the repair wrappers edit it in place, so the
     // port fills `diagnostics` from the final result here. A failed measured receipt already has the key (before `ok`).
+    // ponytail: C9 (PORT-027) puts layoutReport's leading `ok` and `diagram_type: "workflow"` keys (render-workflow.mjs:46) here.
     static JsonObject Receipt(WorkflowCompileResult compiled)
     {
         var report = compiled.Receipt.DeepClone().AsObject();

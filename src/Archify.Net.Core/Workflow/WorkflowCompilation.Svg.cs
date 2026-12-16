@@ -59,8 +59,7 @@ internal sealed partial class WorkflowCompilation
             if (V2)
             {
                 var frameY = lanes.LaneTop(group["lane"]) + layout.LaneTitleH + GroupFrameTopInset;
-                var labelBaseline = frameY + GroupLabelBaselineOffset;
-                IncludeRect(new(span.X + 10, labelBaseline - GroupLabelMaskAscent, Utils.TextUnits(group.Str("label")) * 5.6, GroupLabelMaskH), $"group {Tpl(group, "id")} label");
+                IncludeRect(GroupCaptionBox(group, span, frameY + GroupLabelBaselineOffset), $"group {Tpl(group, "id")} label");
             }
         }
         if (workflowLegendEntries.Count > 0)
@@ -163,6 +162,8 @@ internal sealed partial class WorkflowCompilation
             + $"        <text x=\"{N(span.Cx)}\" y=\"38.5\" class=\"{accent}\" font-size=\"8\" font-weight=\"600\" text-anchor=\"middle\" letter-spacing=\".04em\">{Utils.Esc(phase.Str("label"))}</text>";
     }
 
+    // workflow-svg.mjs:113-131: the caption sits at its packed x.
+    // ponytail: C8 (PORT-026) adds changeFrameAttrs and the change badge here; both are empty without `change`.
     string RenderGroup(JsonObject group, int index)
     {
         var span = GroupSpan(group);
@@ -171,8 +172,55 @@ internal sealed partial class WorkflowCompilation
         var cls = group.Str("variant") == "security" ? "c-security-group" : "c-lane";
         var textClass = Geometry.VariantAccent(group.Str("variant"));
         var labelY = V2 ? y + GroupLabelBaselineOffset : y + 14;
+        var labelX = GroupCaptionBox(group, span, labelY).X;
         return $"        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"group\" data-composition-frame-id=\"group-{N(index)}\" x=\"{N(span.X)}\" y=\"{N(y)}\" width=\"{N(span.Width)}\" height=\"{N(height)}\" rx=\"9\" class=\"{cls}\" stroke-width=\"1\"/>\n"
-            + $"        <text x=\"{N(span.X + 10)}\" y=\"{N(labelY)}\" class=\"{textClass}\" font-size=\"7\" font-weight=\"600\">{Utils.Esc(group.Str("label"))}</text>";
+            + $"        <text x=\"{N(labelX)}\" y=\"{N(labelY)}\" class=\"{textClass}\" font-size=\"7\" font-weight=\"600\">{Utils.Esc(group.Str("label"))}</text>";
+    }
+
+    // groupCaptionAdvisories (workflow-svg.mjs:40-70): node cards are painted after group captions, so a caption they cover
+    // is a warning on the receipt.
+    List<Diagnostic> GroupCaptionAdvisories()
+    {
+        var groups = qualityResolvedWorkflow.Groups ?? [];
+        if (groups.Count == 0) return [];
+        var nodeIndexes = new JsMap<string, int>();
+        for (var index = 0; index < qualityResolvedWorkflow.Nodes.Count; index++) nodeIndexes.Set(IdKey(qualityResolvedWorkflow.Nodes[index]["id"]), index);
+        var advisories = new List<Diagnostic>();
+        for (var index = 0; index < groups.Count; index++)
+        {
+            var group = groups[index];
+            var frameY = lanes.LaneTop(group["lane"]) + layout.LaneTitleH + GroupFrameTopInset;
+            var caption = GroupCaptionBox(group, GroupSpan(group), frameY + (V2 ? GroupLabelBaselineOffset : 14));
+            var obscuringNodes = new List<JsonObject>();
+            var ids = new List<string>();
+            foreach (var node in nodes.Values)
+            {
+                var overlapWidth = Math.Min(caption.X + caption.Width, node.X + node.Width) - Math.Max(caption.X, node.X);
+                var overlapHeight = Math.Min(caption.Y + caption.Height, node.Y + node.Height) - Math.Max(caption.Y, node.Y);
+                if (!(overlapWidth > 2 && overlapHeight > 2)) continue;
+                var key = IdKey(node.Source["id"]);
+                obscuringNodes.Add(new JsonObject
+                {
+                    ["id"] = node.Source["id"]?.DeepClone(),
+                    ["path"] = $"/nodes/{(nodeIndexes.Has(key) ? N(nodeIndexes.Get(key)) : "undefined")}",
+                    ["overlapWidth"] = overlapWidth, ["overlapHeight"] = overlapHeight,
+                });
+                ids.Add(Js.Stringify(node.Source["id"]));
+            }
+            if (obscuringNodes.Count == 0) continue;
+            advisories.Add(new("workflow/group-caption-obscured", Severity.Warning,
+                $"Workflow group \"{Tpl(group, "id")}\" caption \"{Tpl(group, "label")}\" may be obscured by node cards: {string.Join(", ", ids)}.",
+                new JsonObject { ["diagramType"] = "workflow", ["path"] = $"/groups/{N(index)}", ["group"] = group["id"]?.DeepClone(), ["label"] = group["label"]?.DeepClone() },
+                new JsonObject
+                {
+                    ["caption"] = new JsonObject { ["x"] = caption.X, ["y"] = caption.Y, ["width"] = caption.Width, ["height"] = caption.Height },
+                    ["obscuringNodes"] = new JsonArray([.. obscuringNodes]),
+                    ["coordinateUnit"] = "svg",
+                },
+                ["If the group and its steps allow it, shift the group's fromCol/toCol or adjust lane or column placement so the caption clears the node cards."],
+                null));
+        }
+        return advisories;
     }
 
     // Automatic showcase canvases stop sublabel shrinking at the desktop floor.
@@ -207,6 +255,7 @@ internal sealed partial class WorkflowCompilation
                 {
                     ["requiredFontPx"] = minimum, ["maximumSlotFontPx"] = WorkflowScene.TextFitSizes.SublabelPreferred, ["canvasWidthPx"] = viewBox[0],
                     ["maximumCanvasWidthPx"] = maximumCanvasWidth, ["requiredTextWidthPx"] = minimumW, ["availableTextWidthPx"] = TextFit.AvailableNodeTextWidth(node.Width),
+                    ["widthPx"] = node.Width,   // workflow-validation.mjs:916
                 },
                 fontBudgetExceeded
                     ? [$"compact column spacing or node widths until the implicit canvas is at most {N(maximumCanvasWidth)}px wide, preserving every node and relationship"]
@@ -311,12 +360,13 @@ internal sealed partial class WorkflowCompilation
         // A renderer-sized canvas that would overflow the desktop page at full width reads at page width with vertical scroll.
         var readerFit = V2
             && !workflow.Meta["viewBox"].Truthy()
-            && ((HasVerticalStack(workflow) && (layout.LaneHeights ?? []).Any(height => height > 104))
+            && (((layout.NodeOffsets is not null || HasVerticalStack(workflow)) && (layout.LaneHeights ?? []).Any(height => height > 104))
                 || DesktopReadability.PredictedFixedWidthOverflow(viewBox[0], viewBox[1], diagramType: "workflow") is not null)
             ? " data-reader-fit=\"width-first\""
             : "";
         var contract = V2 ? " data-layout-contract=\"readable-v2\"" : "";
-        // svgRootAttrs(workflow.meta, resolvedQualityProfile): the facade's resolved profile; nested compiles' SVG is discarded.
+        // svgRootAttrs(workflow.meta, resolvedQualityProfile, process.env.ARCHIFY_QUALITY_PROFILE) (workflow-svg.mjs:219): the
+        // effective profile, RenderOptions.Quality or meta.quality_profile (decision 6); nested compiles' SVG is discarded.
         return $"      <svg viewBox=\"0 0 {N(viewBox[0])} {N(viewBox[1])}\"{readerFit}{contract} {SvgAttrs.SvgRootAttrs(ctx)} {NodeCardStyle.NODE_CARD_ATTR}>\n"
             + $"{SvgAttrs.SvgAccessibleText(ctx, "workflow")}\n"
             + $"{Utils.RenderDefinitions()}\n"
@@ -471,7 +521,8 @@ internal sealed partial class WorkflowCompilation
             measuredPlanReady = false;
             var svg = RenderSvg();
             var receipt = MeasuredPlanReceipt(requiredViewBox);
-            return new(true, svg, receipt, null, workflowDiagnostics);
+            // measuredPlanReceipt([...workflowDiagnostics, ...groupCaptionAdvisories(scene)], …) (workflow-compiler.mjs:968).
+            return new(true, svg, receipt, null, [.. workflowDiagnostics, .. GroupCaptionAdvisories()]);
         }
         catch (ArchifyDiagnosticException error)
         {

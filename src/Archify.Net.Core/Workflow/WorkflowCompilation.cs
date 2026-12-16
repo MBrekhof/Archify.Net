@@ -56,6 +56,8 @@ internal sealed partial class WorkflowCompilation
     readonly List<LegendEntry> workflowLegendEntries;
     readonly double legendPackingWidth;
     readonly double minimumCanvasWidth;
+    // Packed group-caption x per group object (workflow-compiler.mjs:338-342); empty unless automatic showcase readable-v2.
+    readonly JsMap<JsonObject, double> groupCaptionXs;
     readonly WorkflowLaneGeometry lanes;
     double[] viewBox;
     double[] requiredViewBox;
@@ -169,6 +171,12 @@ internal sealed partial class WorkflowCompilation
         workflowLegendEntries = footprint.WorkflowLegendEntries;
         legendPackingWidth = footprint.LegendPackingWidth;
         minimumCanvasWidth = footprint.MinimumCanvasWidth;
+        // `edge.labelSegment !== undefined` and its siblings test key presence.
+        groupCaptionXs = workflow.SchemaVersion == 2 && resolvedQualityProfile == "showcase"
+            && !WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow)
+            && !workflow.Edges.Any(edge => HasAuthoredRouteAssertions(edge)
+                || edge.ContainsKey("labelSegment") || edge.ContainsKey("labelDx") || edge.ContainsKey("labelDy"))
+            ? PlaceGroupCaptions(workflow, layout.ColXs, widths) : new();
         lanes = WorkflowScene.CreateWorkflowLaneGeometry(ctx, workflow, layout, footprint.LegendExtraHeight, minimumCanvasWidth);
         viewBox = lanes.InitialViewBox;
         requiredViewBox = [.. viewBox];
@@ -266,10 +274,9 @@ internal sealed partial class WorkflowCompilation
         foreach (var group in workflow.Groups ?? [])
         {
             if (!lanes.LaneIndex.Has(IdKey(group["lane"])) || !ValidSpan(group, layout.ColXs.Length)) continue;
-            var span = GroupSpan(group);
             var frameY = lanes.LaneTop(group["lane"]) + layout.LaneTitleH + GroupFrameTopInset;
-            var labelBaseline = frameY + GroupLabelBaselineOffset;
-            obstacles.Add(new("group-label", group["id"], span.X + 10, labelBaseline - GroupLabelMaskAscent, Utils.TextUnits(group.Str("label")) * 5.6, GroupLabelMaskH));
+            var caption = GroupCaptionBox(group, GroupSpan(group), frameY + GroupLabelBaselineOffset);
+            obstacles.Add(new("group-label", group["id"], caption.X, caption.Y, caption.Width, caption.Height));
         }
         return obstacles;
     }
@@ -510,6 +517,11 @@ internal sealed partial class WorkflowCompilation
         }
         return SpanForCols(group.Num("fromCol"), group.Num("toCol"), 50, 0);
     }
+
+    // groupCaptionBox (workflow-compiler.mjs:641-648): the caption mask, at its packed x when the lane's captions were packed.
+    Rect GroupCaptionBox(JsonObject group, Span span, double baseline) => new(
+        groupCaptionXs.Has(group) ? groupCaptionXs.Get(group) : span.X + GroupLabelInset,
+        baseline - GroupLabelMaskAscent, Utils.TextUnits(group.Str("label")) * 5.6, GroupLabelMaskH);
 
     static List<Pt> SameLaneAutoVia(Pt start, Pt end)
     {

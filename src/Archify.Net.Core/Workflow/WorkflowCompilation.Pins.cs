@@ -800,6 +800,8 @@ internal sealed partial class WorkflowCompilation
             new JsonObject
             {
                 ["diagramType"] = "workflow", ["edge"] = edge["id"]?.DeepClone(), ["from"] = edge["from"]?.DeepClone(), ["to"] = edge["to"]?.DeepClone(), ["route"] = preset,
+                // workflow-routing.mjs:491, :531 (v3.3.5): the authored index.
+                ["path"] = $"/edges/{(sourceEdges.Has(edge) ? N(sourceEdges.Get(edge)) : "undefined")}/route",
             },
             evidence, supportedFixes, null)]);
     }

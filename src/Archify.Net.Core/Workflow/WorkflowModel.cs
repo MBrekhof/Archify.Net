@@ -318,7 +318,8 @@ internal static class WorkflowModel
         public double Limit { get; } = limit;
         public double Width { get; } = width;
     }
-    const double GroupLabelInset = 10, GroupLabelGap = 4;
+    internal const double GroupLabelInset = 10;
+    const double GroupLabelGap = 4;
 
     // :217-220; null when the caption overruns its limit.
     static double? GroupCaptionStart(CaptionLabel label, double nextX)
