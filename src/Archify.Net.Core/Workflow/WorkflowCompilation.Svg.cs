@@ -362,8 +362,9 @@ internal sealed partial class WorkflowCompilation
             + "        </g>", drilldowns);
     }
 
-    // Rounded corners must leave every visible straight segment above the artifact check's 8px floor, including short stubs.
-    static string RoundedWorkflowPath(IReadOnlyList<Pt> points)
+    // workflowCornerRadius (workflow-svg.mjs:30-38): rounded corners must leave every visible straight segment above the artifact
+    // check's 8px floor, including short stubs.
+    static double WorkflowCornerRadius(IReadOnlyList<Pt> points)
     {
         double radius = 8;
         for (var index = 1; index < points.Count; index++)
@@ -372,8 +373,10 @@ internal sealed partial class WorkflowCompilation
             var corners = (index > 1 ? 1 : 0) + (index < points.Count - 1 ? 1 : 0);
             if (corners > 0) radius = Math.Min(radius, Math.Max(0, (length - 8) / corners));
         }
-        return Geometry.RoundedPath(points, radius);
+        return radius;
     }
+
+    static string RoundedWorkflowPath(IReadOnlyList<Pt> points) => Geometry.RoundedPath(points, WorkflowCornerRadius(points));
 
     string RenderEdgePath(JsonObject edge, int index)
     {
@@ -562,9 +565,11 @@ internal sealed partial class WorkflowCompilation
 
     static readonly string[] RouteFailureCodes = ["workflow/explicit-pin-conflict", "workflow/route-preset-conflict", "workflow/solver-budget-exhausted"];
 
-    // The driver (:5608-5643). Diagnostic failures become a result; anything else (WorkflowLayoutFeedback included) propagates.
+    // The driver (workflow-compiler.mjs:942-996). Diagnostic failures become a result; anything else (WorkflowLayoutFeedback included)
+    // propagates.
     WorkflowCompileResult Run()
     {
+        if (baselineRouting is not null) return BaselineRepairGeometry(baselineRouting);
         try
         {
             ValidateReadableInputsBeforeRouting();
@@ -577,7 +582,7 @@ internal sealed partial class WorkflowCompilation
             var svg = RenderSvg();
             var receipt = MeasuredPlanReceipt(requiredViewBox);
             // measuredPlanReceipt([...workflowDiagnostics, ...groupCaptionAdvisories(scene)], …) (workflow-compiler.mjs:968).
-            return new(true, svg, receipt, null, [.. workflowDiagnostics, .. GroupCaptionAdvisories()]);
+            return new(true, svg, receipt, null, [.. workflowDiagnostics, .. GroupCaptionAdvisories()]) { MeasureRepairGeometry = RoutedRepairGeometry };
         }
         catch (ArchifyDiagnosticException error)
         {
@@ -586,7 +591,11 @@ internal sealed partial class WorkflowCompilation
             // Supplement that failure without altering acceptance, geometry or fixes.
             var sizing = !measuredPlanReady && diagnostics.Any(diagnostic => RouteFailureCodes.Contains(diagnostic.Code)) ? AbsoluteGeometrySizingDiagnostic() : null;
             if (sizing is not null) diagnostics.Add(sizing);
-            var failure = WorkflowCompiler.CompilerFailure(layout.Contract, diagnostics, sizing is not null ? $"{error.Message}\n{sizing.Message}" : error.Message);
+            var failure = WorkflowCompiler.CompilerFailure(layout.Contract, diagnostics, sizing is not null ? $"{error.Message}\n{sizing.Message}" : error.Message) with
+            {
+                MeasureRepairGeometry = MeasureBaselineRepairGeometry,
+                ExpectsVisibleLegend = workflowLegendEntries.Count > 0,
+            };
             if (measuredPlanReady)
             {
                 try

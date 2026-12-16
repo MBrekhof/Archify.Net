@@ -32,10 +32,22 @@ public sealed class WorkflowRenderer : IDiagramRenderer
     {
         // `process.env.ARCHIFY_QUALITY_PROFILE || workflow.meta?.quality_profile` (R4).
         var qualityProfile = ctx.Options.Quality?.Name() ?? ctx.Meta!.Str("quality_profile");
+        // verifyRenderedSvg (:27-34): the candidate page through the artifact checker; `complete` also demands a clean composition.
+        bool VerifyRenderedSvg(string candidateSvg, bool complete = false, JsonObject? diagram = null)
+        {
+            var candidateCtx = diagram is null ? ctx : ctx.ForCandidate(diagram);
+            var html = ArchifyNet.RenderDiagramHtml(candidateCtx, candidateSvg, Utils.RenderCards(candidateCtx.Diagram["cards"] as JsonArray));
+            var report = ArtifactChecker.Check(html);
+            var composition = report.Obj("composition");
+            var metrics = composition.Obj("metrics");
+            return report["ok"] is JsonValue ok && ok.TryGetValue<bool>(out var passed) && passed
+                && (!complete || (!composition.Arr("issues").AsArrayOrEmpty().Any()
+                    && metrics.Num("desktopReadabilityIssues") == 0 && metrics.Num("viewportHeightIssues") == 0));
+        }
         try
         {
             return ctx.Diagnostics.WithIsolatedRecording(() =>
-                WorkflowCompiler.Compile(ctx, WorkflowDoc.From(ctx.Diagram), qualityProfile, ctx.SourceEvidence as JsonObject));
+                WorkflowCompiler.Compile(ctx, WorkflowDoc.From(ctx.Diagram), qualityProfile, ctx.SourceEvidence as JsonObject, VerifyRenderedSvg));
         }
         catch (ArchifyDiagnosticException error)
         {

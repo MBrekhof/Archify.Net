@@ -1,0 +1,74 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Workflow repair seed",
+    "output": "workflow-repair-seed.html",
+    "legend": {
+      "mode": "hidden"
+    },
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "undo",
+      "label": "Undo"
+    },
+    {
+      "id": "return",
+      "label": "Follow-up"
+    },
+    {
+      "id": "other",
+      "label": "Other"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "receipt",
+      "lane": "undo",
+      "col": 5,
+      "type": "database",
+      "label": "Receipt"
+    },
+    {
+      "id": "rescan",
+      "lane": "return",
+      "col": 5,
+      "type": "backend",
+      "label": "Rescan"
+    },
+    {
+      "id": "start",
+      "lane": "other",
+      "col": 3,
+      "type": "backend",
+      "label": "Start"
+    },
+    {
+      "id": "finish",
+      "lane": "other",
+      "col": 5,
+      "type": "backend",
+      "label": "Finish"
+    }
+  ],
+  "edges": [
+    {
+      "id": "follow-up",
+      "from": "receipt",
+      "to": "rescan",
+      "label": "成功后按需另行 Scan",
+      "role": "branch",
+      "variant": "dashed",
+      "route": "outside-right",
+      "fromSide": "right",
+      "toSide": "right"
+    },
+    {
+      "id": "another",
+      "from": "start",
+      "to": "finish"
+    }
+  ]
+}
