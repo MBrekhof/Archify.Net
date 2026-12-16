@@ -4,15 +4,17 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net.Cli.Browser;
 
-// archify 3.2.0 explainer/browser-check.mjs (BC) over the IBrowserInspector seam: the explainer's browser gate. The page expressions
-// are upstream's, verbatim, with their line numbers; the two page functions are the explainer-gate resources.
-internal static class ExplainerBrowser
+// archify 3.3.5 explainer/browser-check.mjs (BC; line numbers are v3.2.0's unless marked) over the IBrowserInspector seam: the
+// explainer's browser gate. The page expressions are upstream's, verbatim; the three page functions are the explainer-gate resources.
+// REMOVE_UPDATE_NOTICE_SCRIPT is not evaluated: the port injects no update notice (Q5).
+internal static partial class ExplainerBrowser
 {
     // EXPLAINER_VIEWPORTS (BC:5)
     public static readonly IReadOnlyList<(int Width, int Height)> Viewports = [(1280, 900), (1440, 900)];
 
     static readonly string MeasureNativePreviews = Resource("explainer-gate/measure-native-previews.js");
     static readonly string MeasurePublicHtml = Resource("explainer-gate/measure-public-html.js");
+    static readonly string ShowcaseReadingContract = Resource("explainer-gate/showcase-reading-contract.js");
 
     static string Resource(string name)
     {
@@ -135,6 +137,29 @@ internal static class ExplainerBrowser
             }
             await Press(browser, "Escape");
         }
+        // the showcase reading contract (BC:149-162 at v3.3.5): only a showcase page's blocks get these verdicts
+        var contract = await browser.EvaluateAsync($"({ShowcaseReadingContract})()");
+        if (IsTrue(P(contract, "showcase")))
+        {
+            if (IsTrue(P(metrics["measurementMethod"], "clippingMeasured")))
+            {
+                var blocks = new Dictionary<string, string>(StringComparer.Ordinal);   // new Map(contract.blocks): the last pair wins
+                foreach (var pair in P(contract, "blocks").AsArrayOrEmpty()) blocks[Js.String(pair?[0])] = Js.String(pair?[1]);
+                var reported = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var crop in metrics["localClipping"].AsArrayOrEmpty())
+                {
+                    var component = Js.String(P(crop, "component"));
+                    if (!(blocks.TryGetValue(component, out var type) && type is "callout" or "comparison" or "chart" or "diagram") || reported.Contains(component)) continue;
+                    if (P(crop, "ownContentClipped").Truthy() || P(crop, "clipAncestors").AsArrayOrEmpty().Any(ancestor => P(ancestor, "nonScrollableClip").Truthy()))
+                    {
+                        Check("local-clipping", false, "Reading content is cropped within this block.", component, Clone(crop));
+                        reported.Add(component);
+                    }
+                }
+            }
+            foreach (var id in P(contract, "invalidPreviews").AsArrayOrEmpty()) Check("diagram-preview", false, "Expected one visible native diagram preview SVG.", Js.String(id));
+            foreach (var id in P(contract, "invalidFootnotes").AsArrayOrEmpty()) Check("footnote-target", false, "The reference number disagrees with its note target.", Js.String(id));
+        }
         var nativeText = await browser.EvaluateAsync($"({MeasureNativePreviews})()") as JsonArray ?? [];
         foreach (var entry in nativeText)
         {
@@ -255,7 +280,16 @@ internal static class ExplainerBrowser
             foreach (var reason in entry["consoleErrors"].AsArrayOrEmpty()) failures.Add(Failure("console-error", Js.String(reason), "reader"));
             foreach (var x in entry["references"].AsArrayOrEmpty()) failures.Add(Failure("reference", $"Unresolved reference {Tpl(x, "href")}.", Js.String(P(x, "component"))));
             foreach (var id in entry["duplicateIds"].AsArrayOrEmpty()) failures.Add(Failure("duplicate-id", $"Duplicate DOM ID {Js.String(id)}.", "document"));
-            foreach (var x in entry["smallText"].AsArrayOrEmpty()) failures.Add(Failure("readability", $"Rendered text is {Tpl(x, "fontSize")}px, below 10px.", Js.String(P(x, "component"))));
+            foreach (var x in entry["smallText"].AsArrayOrEmpty())
+            {
+                // BC:276 at v3.3.5: a 48-character snippet, and the size rounded to two places when that stays below 10
+                var snippet = Text(P(x, "text")) is { } text ? Js.Trim(Whitespace().Replace(text, " ")) : null;
+                if (snippet?.Length > 48) snippet = snippet[..48];
+                var fontSize = Num(P(x, "fontSize"));
+                var rounded = double.Parse(Js.ToFixed(fontSize, 2), System.Globalization.CultureInfo.InvariantCulture);
+                var size = rounded >= 10 ? fontSize : rounded;
+                failures.Add(Failure("readability", $"Rendered text{(string.IsNullOrEmpty(snippet) ? "" : $" \"{snippet}\"")} is {Js.Num(size)}px, below 10px.", Js.String(P(x, "component"))));
+            }
             foreach (var x in entry["occluded"].AsArrayOrEmpty()) failures.Add(Failure("control-occluded", "Another element covers an active control.", Js.String(P(x, "component"))));
             failures.AddRange(entry["interactionFailures"].AsArrayOrEmpty().OfType<JsonObject>());
             foreach (var x in entry["noJavaScript"].AsArrayOrEmpty().Where(x => !IsTrue(P(x, "ok"))))
@@ -287,11 +321,20 @@ internal static class ExplainerBrowser
         return diagnostics;
     }
 
-    static string RepairExample(string name) => name == "horizontal-overflow" ? "Use min-width:0 and bounded horizontal scrolling for tables or code."
+    // repairExample (BC:281-286 at v3.3.5)
+    static string RepairExample(string name) => name == "local-clipping" ? "Remove the fixed size or hidden overflow that crops this block. For wide tables, use a keyboard-accessible horizontal scroller."
+        : name == "diagram-preview" ? "Re-render the native diagram and keep one visible SVG as a direct child of the diagram preview."
+        : name == "footnote-target" ? "Re-render the authored typical-value link so its [n] label points to the matching note in the footnote list."
+        : name == "horizontal-overflow" ? "Use min-width:0 and bounded horizontal scrolling for tables or code."
         : name.StartsWith("keyboard", StringComparison.Ordinal) ? "Use a native button/link/input with visible focus and keyboard activation."
         : name is "no-javascript" or "print" ? "Keep canonical content visible and hide interactive controls in no-JavaScript and print styles."
         : name == "diagram-text" ? "Increase the diagram panel span until projected node text reaches 75% of body text."
+        : name == "readability" ? "Give the diagram panel more columns (or pair it with @steps), split wide workflows with phase rows, or omit redundant linear edge labels so rendered text stays at or above 10px."
+        : name == "diagram-fit" ? "Use a wider panel span, split wide flows into phase lanes, or simplify parallel branches so the complete diagram fits at readable text size."
         : "Repair the reported component and re-render the source.";
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"[\t\n\v\f\r    -     　﻿]+")]
+    private static partial System.Text.RegularExpressions.Regex Whitespace();   // JS /\s+/g (Js.WsClass)
 
     // The five receipt groups of an explainer (visual-check.mjs:2689-2693).
     public static void AddReceiptGroups(JsonObject receipt, IReadOnlyList<JsonObject> all)

@@ -126,6 +126,12 @@ internal sealed class FinalizeException(string message, string code, JsonObject 
     public JsonObject Evidence { get; } = evidence;
 }
 
+// declaredExplainerInputPaths' diagnostic error: its archifyDiagnostics are reported as they are, not spread as an OutputPathError's.
+internal sealed class FinalizeInputsException(ArchifyDiagnosticException inner) : Exception(inner.Message, inner)
+{
+    public IReadOnlyList<Diagnostic> Diagnostics { get; } = inner.Diagnostics;
+}
+
 // UP/bin/finalize.mjs: runFinalize, compactFinalizeReceipt and the receipt paths. Stage receipts are parsed JSON read with JS
 // semantics: a missing key is undefined, `===` compares a type and a value, `x || y` and `x ? :` follow JS truthiness. After the cut
 // (Q5 D1): receipts are written through DeliveryStore.PublishFile without atomic-output's capture and hard-link checks, and the
@@ -225,21 +231,35 @@ internal static partial class FinalizeGate
     {
         if (Is(P(receipt, "family"), "explainer"))
         {
-            // finalize.mjs:148-158: each width at 900 in both themes, an entry's requestedTheme || theme as its theme
-            List<(int, int, string?)> viewports = [.. new[] { 1280, 1440 }.SelectMany(width => new[] { "light", "dark" }.Select(theme => (width, 900, (string?)theme)))];
+            // finalize.mjs:156-186 at v3.3.5: each width at 900 in both themes, an entry's requestedTheme || theme as its theme
+            int[] widths = [1280, 1440];
+            string[] explainerThemes = ["light", "dark"];
+            List<(int, int, string?)> viewports = [.. widths.SelectMany(width => explainerThemes.Select(theme => (width, 900, (string?)theme)))];
             static string? ThemeOf(JsonNode? entry) => P(entry, "requestedTheme").Truthy() ? Js.String(P(entry, "requestedTheme")) : P(entry, "theme") is { } t ? Js.String(t) : null;
+            bool ViewportGroup(string name, Func<JsonNode, string?, bool> predicate) => Is(P(P(receipt, name), "status"), "pass")
+                && P(P(receipt, name), "viewports") is JsonArray entries
+                && ExactViewportCoverage(new JsonArray([.. entries.Select(entry =>
+                    {
+                        var mapped = entry is JsonObject o ? o.DeepClone().AsObject() : [];
+                        if (ThemeOf(entry) is { } theme) mapped["requestedTheme"] = theme;
+                        else mapped.Remove("requestedTheme");
+                        return (JsonNode)mapped;
+                    })]), viewports, (entry, theme) => IsTrue(P(entry, "ok")) && predicate(entry, theme));
+            bool ThemedObservations(string name, Func<JsonNode, bool> predicate) => Is(P(P(receipt, name), "status"), "pass")
+                && P(P(receipt, name), "observations") is JsonArray rows && rows.Count == viewports.Count
+                && viewports.All(v => rows.Any(row => Is(P(row, "width"), v.Item1) && Is(P(row, "theme"), v.Item3!) && IsTrue(P(row, "ok")) && predicate(row!)));
+            var print = P(P(receipt, "print"), "observations");
             return Is(P(receipt, "viewportPolicy"), "explainer-desktop-v1")
-                && new[] { "containment", "readability", "viewerChrome", "themeStates" }.All(group => Is(P(P(receipt, group), "status"), "pass")
-                    && P(P(receipt, group), "viewports") is JsonArray entries
-                    && ExactViewportCoverage(new JsonArray([.. entries.Select(entry =>
-                        {
-                            var mapped = entry is JsonObject o ? o.DeepClone().AsObject() : [];
-                            if (ThemeOf(entry) is { } theme) mapped["requestedTheme"] = theme;
-                            else mapped.Remove("requestedTheme");
-                            return (JsonNode)mapped;
-                        })]), viewports, (entry, theme) => IsTrue(P(entry, "ok")) && ThemeOf(entry) == theme))
-                && new[] { "commonQa", "interactions", "references", "noJavaScript", "print" }.All(group => Is(P(P(receipt, group), "status"), "pass")
-                    && P(P(receipt, group), "observations") is JsonArray { Count: > 0 } observations && observations.All(entry => IsTrue(P(entry, "ok"))));
+                && ViewportGroup("containment", (_, _) => true)
+                && ViewportGroup("readability", (entry, _) => IsTrue(P(entry, "readabilityOk")))
+                && ViewportGroup("viewerChrome", (entry, _) => IsTrue(P(entry, "viewerChromeOk")))
+                && ViewportGroup("themeStates", (entry, theme) => Is(P(entry, "resolvedTheme"), theme!))
+                && new[] { "commonQa", "interactions", "references" }.All(name => ThemedObservations(name, _ => true))
+                && ThemedObservations("noJavaScript", row => P(row, "states") is JsonArray states && states.Count == explainerThemes.Length
+                    && explainerThemes.All(theme => states.Any(state => Is(P(state, "theme"), theme) && IsTrue(P(state, "ok")))))
+                && Is(P(P(receipt, "print"), "status"), "pass") && print is JsonArray rows
+                && rows.All(row => IsTrue(P(row, "ok")) && widths.Any(width => Is(P(row, "width"), width)))
+                && widths.All(width => rows.Any(row => Is(P(row, "width"), width)));
         }
         var light = BrowserEvidence.VisualCheckViewports.Select(v => (v.Width, v.Height, (string?)null)).ToList();
         var themes = BrowserEvidence.VisualCheckViewports.Select(v => (v.Width, v.Height, (string?)"light"))
@@ -330,7 +350,7 @@ internal static partial class FinalizeGate
     }
 
     static JsonObject? StageBindingDiagnostic(string stage, JsonNode? receipt, JsonNode? expectedArtifact, JsonNode? expectedReceiptId, string output,
-        JsonObject specification, string type, JsonNode? deliveryValidation, Func<string, JsonObject> identity)
+        JsonObject specification, string type, JsonNode? deliveryValidation, Func<string, JsonObject> identity, JsonObject? expectedExplainer)
     {
         if (stage == "deliver")
         {
@@ -354,6 +374,16 @@ internal static partial class FinalizeGate
                 return Diagnostic("finalize/candidate-changed-during-delivery", "The delivery command froze a different candidate than finalize started with.",
                     new JsonObject { ["stage"] = "validate", ["candidate"] = specification["path"]!.DeepClone() }, evidence,
                     "restore the frozen candidate and rerun finalize");
+            }
+            // the receipt must name the bundle and dependencies finalize prepared (finalize.mjs:325-338 at v3.3.5)
+            if (expectedExplainer is not null && !JsonNode.DeepEquals(P(receipt, "explainer"), expectedExplainer))
+            {
+                var evidence = new JsonObject { ["expectedDigest"] = expectedExplainer["preparedSha256"]?.DeepClone() };
+                CopyIfPresent(evidence, "actualDigest", P(receipt, "explainer"), "preparedSha256");
+                evidence["dependenciesMatch"] = JsonNode.DeepEquals(P(P(receipt, "explainer"), "dependencies"), expectedExplainer["dependencies"]);
+                return Diagnostic("finalize/prepared-evidence-mismatch",
+                    "The delivery receipt does not identify the Explainer bundle and dependencies that finalize prepared.",
+                    new JsonObject { ["stage"] = stage, ["candidate"] = specification["path"]!.DeepClone() }, evidence, "prepare the current draft and rerun finalize");
             }
             if (Text(P(receipt, "output")) is not { Length: > 0 } recorded || !Paths.PathsAlias(recorded, output) || !IdentitiesMatch(P(receipt, "artifact"), identity(output)))
                 return IdentityMismatch(stage, output, P(receipt, "artifact"), identity(output), P(receipt, "receiptId"), null);
@@ -559,8 +589,6 @@ internal static partial class FinalizeGate
         }
 
         var resolvedInput = NodePath.Resolve(cwd, request.Input);
-        var resolvedOutput = Paths.ResolveOutputPath(new OutputRequest(cwd, request.Output, null) { InputPaths = [resolvedInput] }).OutputPath;
-        var resolvedOutDir = request.OutDir is null ? null : OutputPaths.ResolveNativeOutputDirectory(request.OutDir, cwd);
         // readFileIdentity (finalize.mjs:33-45): the candidate read once; its bytes feed the preparation and the repair's capture.
         byte[]? candidateBytes = null;
         try { candidateBytes = request.ReadFile(resolvedInput); }
@@ -574,23 +602,35 @@ internal static partial class FinalizeGate
             throw new FinalizeException(
                 $"The candidate changed after validation: expected sha256 {candidate}, found {Text(specification["sha256"]) ?? "unreadable"}.", "finalize/candidate-changed", evidence);
         }
-        // an explainer reads its declared inputs here (finalize.mjs:1035-1037): an unreadable draft cannot start
-        if (request.Prepare is not null) candidateBytes ??= request.ReadFile(resolvedInput);
+        // an explainer's declared inputs (finalize.mjs:1035-1037 at v3.3.5): an unreadable or unparsable draft cannot start
+        List<string> inputPaths = [resolvedInput];
+        if (request.Prepare is not null)
+        {
+            candidateBytes ??= request.ReadFile(resolvedInput);
+            try { inputPaths = ExplainerPipeline.DeclaredInputPaths(ExplainerInput.Utf8Text(candidateBytes, resolvedInput), resolvedInput); }   // a Buffer here
+            catch (ArchifyDiagnosticException error) { throw new FinalizeInputsException(error); }
+        }
+        var resolvedOutput = Paths.ResolveOutputPath(new OutputRequest(cwd, request.Output, null) { InputPaths = inputPaths }).OutputPath;
+        var resolvedOutDir = request.OutDir is null ? null : OutputPaths.ResolveNativeOutputDirectory(request.OutDir, cwd);
         // Raw native CLI paths are validated before any directory is created.
         if (request.ReceiptPath is not null)
-            Paths.ResolveOutputPath(new OutputRequest(cwd, request.ReceiptPath, null) { InputPaths = [resolvedInput], RequiredExtension = ".json" });
+            Paths.ResolveOutputPath(new OutputRequest(cwd, request.ReceiptPath, null) { InputPaths = inputPaths, RequiredExtension = ".json" });
         Directory.CreateDirectory(Path.GetDirectoryName(Paths.CanonicalFuturePath(resolvedOutput))!);
         var resolvedReceipt = Paths.ResolveOutputPath(new OutputRequest(cwd, request.ReceiptPath ?? DefaultReceiptPath(resolvedOutput, resolvedOutDir), null)
         {
-            InputPaths = [resolvedInput], RequiredExtension = ".json",
+            InputPaths = inputPaths, RequiredExtension = ".json",
         }).OutputPath;
         var resolvedSummary = Paths.ResolveOutputPath(new OutputRequest(cwd, DefaultSummaryPath(resolvedReceipt), null)
         {
-            InputPaths = [resolvedInput], RequiredExtension = ".json",
+            InputPaths = inputPaths, RequiredExtension = ".json",
         }).OutputPath;
         void AssertReceiptPaths()
         {
-            List<string> reserved = [resolvedInput, resolvedOutput, .. request.DeliveryPaths(resolvedOutput).All,
+            // an explainer's gate sidecars may not name one of its inputs (finalize.mjs:1052-1058)
+            if (type == "explainer")
+                foreach (var target in request.DeliveryPaths(resolvedOutput).All.Concat(needsBrowser ? [BrowserEvidence.SidecarPaths(resolvedOutput, resolvedOutDir, "browser-check", false).Receipt] : []))
+                    Paths.ResolveOutputPath(new OutputRequest(cwd, target, null) { InputPaths = inputPaths, RequiredExtension = ".json", InputDescription = "an Explainer input" });
+            List<string> reserved = [resolvedInput, .. inputPaths, resolvedOutput, .. request.DeliveryPaths(resolvedOutput).All,
                 BrowserEvidence.SidecarPaths(resolvedOutput, resolvedOutDir, "browser-check", false).Receipt];
             if (reserved.FirstOrDefault(file => Paths.PathsAlias(resolvedReceipt, file)) is { } receiptCollision)
                 throw new InvalidOperationException($"The finalize receipt must be distinct from the specification, artifact, and gate sidecars: \"{receiptCollision}\".");
@@ -641,6 +681,7 @@ internal static partial class FinalizeGate
             }
         }
 
+        var expectedExplainer = prepared is null ? null : ExplainerInput.DeliveryEvidence(prepared);   // finalize.mjs:1126
         var exitCode = 0;
         Repair? repair = null;
         void RestoreRepair()
@@ -682,13 +723,13 @@ internal static partial class FinalizeGate
                     {
                         var deliveryReceipt = stage == "deliver" ? stageReceipt : P(stages["deliver"], "receipt");
                         if (StageBindingDiagnostic(stage, stageReceipt, P(deliveryReceipt, "artifact"), P(deliveryReceipt, "receiptId"), resolvedOutput, specification, type,
-                                P(deliveryReceipt, "validation"), Identity) is { } binding)
+                                P(deliveryReceipt, "validation"), Identity, expectedExplainer) is { } binding)
                             stageDiagnostics = [binding];
                     }
                     else if (stage == "deliver" && code == 0 && quality == "showcase" && Number(P(P(stageReceipt, "validation"), "warnings")) is { } warnings
                         && IsSafeInteger(warnings) && warnings > 0 && ValidStageReceipt(stage, stageReceipt, quality, allowShowcaseWarnings: true))
                     {
-                        stageDiagnostics = StageBindingDiagnostic(stage, stageReceipt, null, null, resolvedOutput, specification, type, null, Identity) is { } binding
+                        stageDiagnostics = StageBindingDiagnostic(stage, stageReceipt, null, null, resolvedOutput, specification, type, null, Identity, expectedExplainer) is { } binding
                             ? [binding] : ShowcaseWarningDiagnostics(stageReceipt!);
                     }
                     if (stageDiagnostics is not null) status = "fail";
