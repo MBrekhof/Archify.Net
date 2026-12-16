@@ -46,6 +46,43 @@ public sealed class FeedbackLinksDefaultTests : IDisposable
         Assert.True(page.Length > Page(false).Length);
     }
 
+    // The explainer colophon (render.mjs:140-143): star pill, feedback menu and upstream's e-mail address only when asked.
+    static string Explainer(bool? feedbackLinks)
+    {
+        var document = JsonNode.Parse("""
+            {"schema_version":1,"diagram_type":"explainer","meta":{"id":"feedback","title":"Why?","locale":"en"},"answer":{"summary":"Because."},
+             "panels":[{"id":"p","title":"How?","blocks":[{"id":"b","type":"prose","text":"Like this."}]}],"sources":[]}
+            """)!.AsObject();
+        if (feedbackLinks is { } value) document["meta"]!["feedback_links"] = value;
+        return ExplainerRender.Render(document, new());
+    }
+
+    static void NoFeedback(string page)
+    {
+        foreach (var part in new[] { "mailto:", "2801884530@qq.com" }) Assert.DoesNotContain(part, page);
+        var footer = Footer(page);   // reader.css and reader.js name the classes
+        foreach (var part in new[] { "colophon-star", "data-feedback-menu", "colophon-has-feedback" }) Assert.DoesNotContain(part, footer);
+        Assert.Contains("<div class=\"colophon-aside\"><p class=\"colophon-facts\"><span>1 panel</span></p></div></div>", footer);
+        Assert.Contains("\"feedback\":{\"trigger\":\"Feedback\"", page);   // the reader words carry it whatever the colophon shows
+    }
+
+    [Fact] public void Explainer_absent_means_no_feedback_links()
+    {
+        NoFeedback(Explainer(null));
+        Assert.Equal(Footer(Explainer(false)), Footer(Explainer(null)));   // the pages differ only in the document (its revision)
+    }
+
+    static string Footer(string page) => page[page.IndexOf("<footer>", StringComparison.Ordinal)..page.IndexOf("</footer>", StringComparison.Ordinal)];
+
+    [Fact] public void Explainer_true_gives_upstreams_colophon()
+    {
+        var page = Explainer(true);
+        foreach (var part in new[] { "<div class=\"colophon colophon-has-feedback\">", "id=\"colophon-star-tip\"", "data-feedback-menu", "href=\"mailto:2801884530@qq.com?subject=Archify%20feedback\"" })
+            Assert.Contains(part, page);
+    }
+
+    [Fact] public void Explainer_false_means_no_feedback_links() => NoFeedback(Explainer(false));
+
     [Fact] public void Only_an_architecture_with_a_repository_keeps_the_diagnosis_blocks()
     {
         Assert.DoesNotContain("ARCHIFY:DIAGNOSIS", Page(null));

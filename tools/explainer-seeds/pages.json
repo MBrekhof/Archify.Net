@@ -6082,5 +6082,67 @@
         ]
       }
     ]
+  },
+  {
+    "name": "feedback-links-false",
+    "call": "renderExplainer",
+    "draft": {
+      "text": "# Why is the queue slow? {#queue-quiet}\n\nThe consumer acknowledges each message one by one.\n\n@meta locale=en feedback_links=false\n\n## What should we change? {#change}\n\nBatch the acknowledgements.\n"
+    }
+  },
+  {
+    "name": "answer-span",
+    "call": "renderExplainer",
+    "draft": {
+      "text": "# Which example fits? {#examples}\n\nBoth work; they differ in who retries.\n\n@meta locale=en\n@answer span=12\n\n## Client retries {#client span=6}\n\nThe client backs off and tries again.\n\n## Server retries {#server span=6}\n\nThe server queues the request and retries it.\n"
+    }
+  },
+  {
+    "name": "r-answer-span-feedback-false",
+    "call": "renderExplainer",
+    "args": [
+      {
+        "schema_version": 1,
+        "diagram_type": "explainer",
+        "meta": {
+          "id": "test-explainer",
+          "title": "Which example fits?",
+          "locale": "en",
+          "feedback_links": false
+        },
+        "answer": {
+          "summary": "Both work.",
+          "span": 12
+        },
+        "panels": [
+          {
+            "id": "client",
+            "title": "Client retries",
+            "span": 6,
+            "blocks": [
+              {
+                "id": "client-text",
+                "type": "prose",
+                "text": "The client backs off."
+              }
+            ]
+          },
+          {
+            "id": "server",
+            "title": "Server retries",
+            "span": 6,
+            "blocks": [
+              {
+                "id": "server-text",
+                "type": "prose",
+                "text": "The server queues it."
+              }
+            ]
+          }
+        ],
+        "sources": []
+      },
+      {}
+    ]
   }
 ]

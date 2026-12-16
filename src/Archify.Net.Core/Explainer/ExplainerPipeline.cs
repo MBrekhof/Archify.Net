@@ -61,9 +61,9 @@ public static class ExplainerPipeline
 
     /// <summary>The bundle without the draft-copy binding <see cref="Rebind"/> added, signed again: bound to its original draft through
     /// <c>sourcePath</c> only, as a bundle prepared from a draft is. A bundle without <c>inputPath</c> comes back unchanged.</summary>
-    /// <remarks>UPSTREAM-DEVIATION patch-binding (UPSTREAM-016, tt-a1i/archify#1085): upstream's patched page embeds the temporary
-    /// patched-draft.json as <c>inputPath</c>, and its digest covers it, so the page names a deleted directory and two equal patches
-    /// differ. The port drops the binding once deliver has read the bundle against that draft.</remarks>
+    /// <remarks>Up to v3.2.0 upstream's patched page embedded the temporary patched-draft.json as <c>inputPath</c>
+    /// (tt-a1i/archify#1085, the port's patch-binding deviation). Since v3.3.x portableBundle drops it as well (render.mjs:164), so
+    /// the page is the same either way; the Cli still unbinds before delivery.</remarks>
     public static JsonObject Unbind(JsonObject bundle)
     {
         if (!bundle.ContainsKey("inputPath")) return bundle;
