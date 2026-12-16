@@ -4,10 +4,6 @@ using static Archify.Net.RoutingGeometry;
 namespace Archify.Net;
 
 // routing-finished.mjs at v3.3.5 (createFinishedRouteRepairs), a partial of Router.
-//
-// ponytail: tryIncidentRepairs is always false off `layout.mode: "auto"`, so repairFinishedRoutes drops its incident pass
-// (shiftedIncidentPeers, improvesPair, the slideIncident probes) and movable's authored-sides disjunct; repairMaskedApproach
-// sits behind repairFixedCanvasLabels' `!auto` guard. All three are C13 (PORT-031).
 public sealed partial class Router
 {
     const double shortJogPx = 28;
@@ -30,7 +26,7 @@ public sealed partial class Router
     }
 
     // `JSON.stringify(points)` as a Set key.
-    static string PointsKey(List<Pt> points) =>
+    internal static string PointsKey(List<Pt> points) =>
         Js.Stringify(new JsonArray([.. points.Select(point => (JsonNode?)new JsonArray(point.X, point.Y))]));
 
     static bool InViewBox(Pt point, IReadOnlyList<double> viewBox) =>
@@ -187,7 +183,8 @@ public sealed partial class Router
         }
     }
 
-    // A route candidate of repairFinishedRoutes: `{ conn, points, sides, metrics, gain, length }`.
+    // A route candidate of repairFinishedRoutes: `{ conn, points, sides, metrics, gain, length, blockingPeer }`, or a shifted
+    // incident peer `{ conn, points, sides, metrics, from, to }`.
     sealed class RepairCandidate(JsonObject conn, List<Pt> points, Sides sides, RouteBudget metrics, double gain, double length)
         : RouteEntry(conn, points)
     {
@@ -195,20 +192,35 @@ public sealed partial class Router
         public RouteBudget Metrics { get; } = metrics;
         public double Gain { get; } = gain;
         public double Length { get; } = length;
+        public RouteEntry? BlockingPeer { get; init; }
+        public Box? From { get; init; }
+        public Box? To { get; init; }
     }
+
+    readonly record struct FaceEndpoint(string? Id, string Side, Pt Point, int Index);
 
     // Compare finished geometry with the complete scene. Each accepted change
     // removes a counted signal or a jog, without adding bends or crossing
     // previously uncrossed pairs. A pair can exchange space before either
-    // route is installed.
-    // ponytail: upstream's `{ tryIncidentRepairs = true }` option is always false off auto; the incident pass is C13.
-    public void RepairFinishedRoutes(IReadOnlyList<double> viewBox, IReadOnlyList<BorderSegment> borders, Func<IReadOnlyList<RouteChange>, bool> accept)
+    // route is installed. Upstream's `{ tryIncidentRepairs = true }` default is never used: every caller passes the flag.
+    public void RepairFinishedRoutes(IReadOnlyList<double> viewBox, IReadOnlyList<BorderSegment> borders, Func<IReadOnlyList<RouteChange>, bool> accept,
+        bool tryIncidentRepairs = false)
     {
         var entries = RoutedEntries();
         bool Movable(RouteEntry entry) => entry.Conn.Str("from") != entry.Conn.Str("to")
             && !HasAuthoredRouteGeometry(entry.Conn) && !Geometry.HasAuthoredLabelPlacement(entry.Conn)
-            && AutoSides(entry.Conn);   // ponytail: `tryIncidentRepairs ||` precedes this (C13)
-        bool Crossing(RouteEntry a, RouteEntry b) => CrossingPoints(a.Points, b, 1) != 0;
+            && (tryIncidentRepairs || AutoSides(entry.Conn));
+        bool Crossing(RouteEntry a, RouteEntry b, double limit = 1) => CrossingPoints(a.Points, b, limit) != 0;
+        int CrossingCountOf(RouteEntry a, RouteEntry b) => CrossingPoints(a.Points, b);
+        List<FaceEndpoint> Endpoints(RouteEntry entry, Sides sides) =>
+        [
+            new(entry.Conn.Str("from"), sides.FromSide, entry.Points[0], 0),
+            new(entry.Conn.Str("to"), sides.ToSide, entry.Points[^1], entry.Points.Count - 1),
+        ];
+        // `sharedFaces(next, peer)`: the peer is a routed entry, so its sides are the selected ones.
+        List<(FaceEndpoint Port, FaceEndpoint Contact)> SharedFaces(RouteEntry next, Sides nextSides, RouteEntry peer) =>
+            Endpoints(next, nextSides).SelectMany(a => Endpoints(peer, selectedSides.Get(peer.Conn)!)
+                .Where(b => a.Id == b.Id && a.Side == b.Side).Select(b => (a, b))).ToList();
         var budgets = new JsMap<JsonObject, RouteBudget>();
         foreach (var entry in entries) budgets.Set(entry.Conn, Budget(entry.Points));
         List<RouteEntry> CrossingPeers(RouteEntry entry) => entries.Where(peer => !ReferenceEquals(peer, entry) && Crossing(entry, peer)).ToList();
@@ -229,7 +241,7 @@ public sealed partial class Router
         var probes = repairProbeBudget;
         var compositions = repairCompositionBudget;
 
-        List<RepairCandidate> Alternatives(RouteEntry entry, List<RouteEntry> peers, int limit, bool joint)
+        List<RepairCandidate> Alternatives(RouteEntry entry, List<RouteEntry> peers, int limit, bool joint, bool slideIncident = false)
         {
             var conn = entry.Conn;
             var before = entry.Points;
@@ -239,7 +251,7 @@ public sealed partial class Router
             var crossed = peers.Where(peer => Crossing(entry, peer)).ToHashSet();
             var minimumApproach = MinimumApproachFor(entry);
             var oldLength = RouteLength(before);
-            var maxPoints = before.Count;   // ponytail: `slideIncident ? Math.min(4, before.length) :` is C13
+            var maxPoints = slideIncident ? Math.Min(4, before.Count) : before.Count;
             var oldJogs = Jogs(before).Count;
             var fromBox = Component(conn.Str("from"))!;
             var toBox = Component(conn.Str("to"))!;
@@ -270,14 +282,32 @@ public sealed partial class Router
                 if (bendGain < 0 || stretchGain < 0 || jogGain < 0 || ParallelFrameRunLength(points, borders) != 0) return;
                 if (!seen.Add(PointsKey(points))) return;
                 var next = new RouteEntry(conn, points);
-                // ponytail: the slideIncident blocking-peer search is C13.
+                RouteEntry? blockingPeer = null;
                 Sides? SidesOf(JsonObject other) => ReferenceEquals(other, conn) ? sides : selectedSides.Get(other);
+                if (slideIncident)
+                {
+                    foreach (var peer in peers)
+                    {
+                        var crosses = Crossing(next, peer);
+                        var incident = RelationshipsShareEndpoint(conn, peer.Conn) && SharedFaces(next, sides, peer).Count > 0;
+                        if (!incident)
+                        {
+                            if (crosses && !crossed.Contains(peer)) return;
+                            continue;
+                        }
+                        if (!crosses && EndpointSlotsClear([next], [peer], SidesOf)) continue;
+                        if (blockingPeer is not null || !Movable(peer)) return;
+                        blockingPeer = peer;
+                    }
+                    if (blockingPeer is null) return;
+                }
+                var others = blockingPeer is not null ? peers.Where(peer => !ReferenceEquals(peer, blockingPeer)).ToList() : peers;
                 if (!Geometry.PortHasCornerClearance(from, sides.FromSide, points[0])
                     || !Geometry.PortHasCornerClearance(to, sides.ToSide, points[^1])
-                    || !EndpointSlotsClear([next], peers, SidesOf, (before, oldSides))
-                    || !RouteIsClear(conn, points, new ConnGeometry(from, to, default, default, sides.FromSide, sides.ToSide), peers, [])) return;
+                    || !EndpointSlotsClear([next], others, SidesOf, slideIncident ? null : (before, oldSides))
+                    || !RouteIsClear(conn, points, new ConnGeometry(from, to, default, default, sides.FromSide, sides.ToSide), others, [])) return;
                 var removed = crossed.Count;
-                foreach (var peer in peers)
+                foreach (var peer in others)
                 {
                     if (!Crossing(next, peer)) continue;
                     if (!crossed.Contains(peer)) return;
@@ -285,8 +315,9 @@ public sealed partial class Router
                 }
                 var gain = bendGain + stretchGain + removed;
                 var shorterJog = keepEndpointSides && jogGain > 0 && length <= oldLength + pathLengthTolerancePx;
+                if (slideIncident && gain <= 0) return;
                 if (gain == 0 && ((!joint && !shorterJog) || length > oldLength + interiorSegmentPx)) return;
-                candidates.Add(new(conn, points, sides, metrics, gain, length));
+                candidates.Add(new(conn, points, sides, metrics, gain, length) { BlockingPeer = blockingPeer });
             }
             List<double> Ports(Box box, string side, int axis, Pt preferred, Pt oldPort)
             {
@@ -430,11 +461,13 @@ public sealed partial class Router
         const int maxPairedRouteProbes = 950;
         const int pairedRouteShortlistSize = 12;
         var pairProbes = maxCrossingPairs;
+        var crossingPairsDone = false;
         foreach (var entry in flagged)
         {
+            if (crossingPairsDone) break;
             foreach (var peer in CrossingPeers(entry))
             {
-                if (pairProbes == 0 || compositions == 0 || probes == 0) return;   // `break crossingPairs`, then the C13 incident pass
+                if (pairProbes == 0 || compositions == 0 || probes == 0) { crossingPairsDone = true; break; }
                 if (!Movable(peer) || flagged.IndexOf(peer) < flagged.IndexOf(entry)) continue;
                 pairProbes -= 1;
                 var others = entries.Where(other => !ReferenceEquals(other, entry) && !ReferenceEquals(other, peer)).ToList();
@@ -454,7 +487,177 @@ public sealed partial class Router
                 }
             }
         }
-        // ponytail: `if (!tryIncidentRepairs) return;` — the incident pass after it is C13.
+
+        if (!tryIncidentRepairs) return;
+        const int incidentProbeBudget = 4_000;
+        const int incidentCompositionBudget = 16;
+        const int maxIncidentRouteProbes = 1_000;
+        probes = incidentProbeBudget;
+        compositions = incidentCompositionBudget;
+
+        IEnumerable<RepairCandidate> ShiftedIncidentPeers(RepairCandidate next, RouteEntry peer)
+        {
+            const double laneCoordinateTolerancePx = 0.0001;
+            var (conn, points) = (peer.Conn, peer.Points);
+            var sides = selectedSides.Get(conn)!;
+            var from = Component(conn.Str("from"))!;
+            var to = Component(conn.Str("to"))!;
+            var gap = PortSpacing(next.Conn, conn);
+            var straight = points.Count == 2;
+            foreach (var (port, contact) in SharedFaces(next, next.Sides, peer))
+            {
+                var axis = AxisOf(contact.Side);
+                var (low, high) = PortLaneLimits(Component(contact.Id!)!, axis);
+                if (straight)
+                {
+                    var (otherLow, otherHigh) = PortLaneLimits(contact.Index == 0 ? to : from, axis);
+                    low = Math.Max(low, otherLow);
+                    high = Math.Min(high, otherHigh);
+                }
+                var lane = Coord(contact.Point, axis);
+                var wanted = Coord(port.Point, axis);
+                var adjacent = contact.Index == 0 ? 1 : contact.Index - 1;
+                foreach (var slot in new[] { wanted - gap, wanted + gap, low, high }.Distinct())
+                {
+                    if (slot < low || slot > high || Math.Abs(slot - lane) < laneCoordinateTolerancePx) continue;
+                    var shifted = Geometry.NormalizeRoutePoints(points.Select((point, index) =>
+                        index == contact.Index || index == adjacent ? WithCoordinate(point, axis, slot) : point));
+                    if (!shifted.All(InScene) || Terminal(shifted) < MinimumApproachFor(peer)
+                        || ParallelFrameRunLength(shifted, borders) != 0) continue;
+                    var metrics = Budget(shifted);
+                    var previous = budgets.Get(conn)!;
+                    if (metrics.RoutesOverSuggestedBends > previous.RoutesOverSuggestedBends
+                        || metrics.RoutesOverSuggestedStretch > previous.RoutesOverSuggestedStretch) continue;
+                    yield return new(conn, shifted, sides, metrics, 0, 0) { From = from, To = to };
+                }
+            }
+        }
+
+        bool ImprovesPair(RouteEntry entry, RouteEntry peer, RepairCandidate next, RepairCandidate shifted, List<RouteEntry> others)
+        {
+            var before = CrossingCountOf(entry, peer);
+            var after = CrossingCountOf(next, shifted);
+            if (after > before) return false;
+            foreach (var (old, candidate) in new[] { (entry, (RouteEntry)next), (peer, shifted) })
+            {
+                foreach (var other in others)
+                {
+                    var oldCount = CrossingCountOf(old, other);
+                    var newCount = CrossingCountOf(candidate, other);
+                    if (newCount > oldCount) return false;
+                    before += oldCount;
+                    after += newCount;
+                }
+            }
+            static double Debt(RouteBudget metrics) => metrics.RoutesOverSuggestedBends + metrics.RoutesOverSuggestedStretch;
+            return after < before || (after == 0 && Debt(next.Metrics) + Debt(shifted.Metrics)
+                < Debt(budgets.Get(entry.Conn)!) + Debt(budgets.Get(peer.Conn)!));
+        }
+
+        foreach (var entry in flagged)
+        {
+            if (compositions == 0 || probes == 0) break;
+            var metrics = budgets.Get(entry.Conn)!;
+            if (metrics.RoutesOverSuggestedBends == 0 && metrics.RoutesOverSuggestedStretch == 0 && CrossingPeers(entry).Count == 0) continue;
+            var peers = entries.Where(peer => !ReferenceEquals(peer, entry)).ToList();
+            if (!peers.Any(peer => Movable(peer) && RelationshipsShareEndpoint(entry.Conn, peer.Conn))) continue;
+            var done = false;
+            foreach (var next in Alternatives(entry, peers, maxIncidentRouteProbes, true, true))
+            {
+                var peer = next.BlockingPeer!;
+                var others = peers.Where(other => !ReferenceEquals(other, peer)).ToList();
+                Sides? SidesOf(JsonObject conn) => ReferenceEquals(conn, next.Conn) ? next.Sides : selectedSides.Get(conn);
+                if (!RoundedPathClearsComponents(next.Conn, next.Points)) continue;
+                foreach (var shifted in ShiftedIncidentPeers(next, peer))
+                {
+                    if (compositions == 0) { done = true; break; }
+                    if (!EndpointSlotsClear([next, shifted], others, SidesOf)
+                        || !RouteIsClear(next.Conn, next.Points, new ConnGeometry(Component(next.Conn.Str("from"))!, Component(next.Conn.Str("to"))!,
+                            default, default, next.Sides.FromSide, next.Sides.ToSide), [shifted], [])
+                        || !RouteIsClear(shifted.Conn, shifted.Points, new ConnGeometry(shifted.From!, shifted.To!, default, default,
+                            shifted.Sides.FromSide, shifted.Sides.ToSide), [.. others, next], [])
+                        || !RoundedPathClearsComponents(shifted.Conn, shifted.Points)
+                        || !ImprovesPair(entry, peer, next, shifted, others)) continue;
+                    if (Install([next, shifted])) { done = true; break; }
+                }
+                if (done) break;
+            }
+        }
+    }
+
+    // Keep the current plan unless a bounded search can expose a masked
+    // approach or find room for a blocked label within the route budgets.
+    // `repairMaskedApproach(conn, [width, height], accept(next, sides, shorter), blockedLabel = false)`.
+    public bool RepairMaskedApproach(JsonObject conn, double[] viewBox, Func<RoutedPath, Sides, bool, bool> accept, bool blockedLabel = false)
+    {
+        if (HasAuthoredRouteGeometry(conn) || Geometry.HasAuthoredLabelPlacement(conn) || !AutoSides(conn)) return false;
+        var (width, height) = (viewBox[0], viewBox[1]);
+        var current = PlannedPath(conn);
+        if (current.Points.Count != 4 && !(blockedLabel && current.Points.Count >= 2)) return false;
+        var sides = selectedSides.Get(conn)!;
+        var from = Component(conn.Str("from"))!;
+        var to = Component(conn.Str("to"))!;
+        var others = RoutedEntries().Where(entry => !ReferenceEquals(entry.Conn, conn)).ToList();
+        var crossingCounts = others.Select(other => CrossingPoints(current.Points, other)).ToList();
+        var budget = Budget(current.Points);
+        var currentLength = RouteLength(current.Points);
+        var candidates = new List<(List<Pt> Points, Sides Sides, double Length)>();
+        static bool VerticalFace(string side) => side is "top" or "bottom";
+        void Add(List<Pt> points, string fromSide, string toSide) => candidates.Add((points, new(fromSide, toSide), RouteLength(points)));
+
+        var first = current.Points[0];
+        var last = current.Points[^1];
+        if (sides.FromSide != sides.ToSide && VerticalFace(sides.FromSide) == VerticalFace(sides.ToSide))
+        {
+            var axis = VerticalFace(sides.FromSide) ? 0 : 1;
+            foreach (var lane in new[] { Coord(last, axis), Coord(first, axis) }.Distinct())
+                Add([WithCoordinate(first, axis, lane), WithCoordinate(last, axis, lane)], sides.FromSide, sides.ToSide);
+        }
+        // An outside lane can expose a label that cannot fit inside the facing
+        // corridor. Test the near lane at the same bend count as the dogleg.
+        foreach (var side in SIDE_ORDER)
+        {
+            var axis = VerticalFace(side) ? 0 : 1;
+            var start = Geometry.Anchor(from, side);
+            var end = Geometry.Anchor(to, side);
+            var outward = side is "top" or "left" ? -1 : 1;
+            var lane = (outward < 0 ? Math.Min(Coord(start, 1 - axis), Coord(end, 1 - axis)) : Math.Max(Coord(start, 1 - axis), Coord(end, 1 - axis)))
+                + outward * AUTOMATIC_PORT_CORNER_GUTTER;
+            var (fromLow, fromHigh) = PortLaneLimits(from, axis);
+            var (toLow, toHigh) = PortLaneLimits(to, axis);
+            foreach (var fromLane in new[] { Coord(start, axis), fromLow, fromHigh })
+            {
+                foreach (var toLane in new[] { Coord(end, axis), toLow, toHigh })
+                {
+                    var source = WithCoordinate(start, axis, fromLane);
+                    var target = WithCoordinate(end, axis, toLane);
+                    Add([source, WithCoordinate(source, 1 - axis, lane), WithCoordinate(target, 1 - axis, lane), target], side, side);
+                }
+            }
+        }
+        const int compositionBudget = 8;
+        var remainingCompositions = compositionBudget;
+        Js.Sort(candidates, (a, b) => a.Length - b.Length);
+        foreach (var (points, candidateSides, length) in candidates)
+        {
+            var nextBudget = Budget(points);
+            var next = new RouteEntry(conn, points);
+            if (points.Any(point => point.X < 0 || point.Y < 0 || point.X > width || point.Y > height)
+                || nextBudget.RoutesOverSuggestedBends > budget.RoutesOverSuggestedBends
+                || nextBudget.RoutesOverSuggestedStretch > budget.RoutesOverSuggestedStretch
+                || !Geometry.PortHasCornerClearance(from, candidateSides.FromSide, points[0])
+                || !Geometry.PortHasCornerClearance(to, candidateSides.ToSide, points[^1])
+                || !EndpointSlotsClear([next], others, other => selectedSides.Get(other))
+                || !RouteIsClear(conn, points, new ConnGeometry(from, to, default, default, candidateSides.FromSide, candidateSides.ToSide), others, [])
+                || others.Select((other, index) => (other, index)).Any(item => CrossingPoints(points, item.other) > crossingCounts[item.index])) continue;
+            if (remainingCompositions == 0) break;
+            remainingCompositions -= 1;
+            var routed = Rounded(points);
+            if (!accept(routed, candidateSides, length < currentLength)) continue;
+            CachePath(conn, routed, candidateSides);
+            return true;
+        }
+        return false;
     }
 
     // Math.sign: NaN stays NaN, a zero keeps its sign.

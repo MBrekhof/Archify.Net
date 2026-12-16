@@ -9,9 +9,8 @@ namespace Archify.Net;
 // is computed once and route results are cached for this scene.
 //
 // The routing-readability.mjs and routing-finished.mjs closures are partial files of Router (RoutingReadability.cs,
-// RoutingFinished.cs); their shared locals are fields here. Options the non-auto architecture path never sets stay at
-// upstream's default inline; each spot that tests one keeps upstream's condition in a `ponytail:` comment naming the
-// card that adds it (C13 automatic layout, PORT-031; C5 class and ERD, PORT-023).
+// RoutingFinished.cs); their shared locals are fields here. The automatic-layout options (repairAutomaticPorts ..
+// moveLoopsFromSpine) default to off, so the class, erd and non-auto architecture routers never reach their code.
 
 // Default label rect of a routed relationship given the routes and label rects resolved so far
 // (`labelRectFor(conn, points, { routes, labels })`).
@@ -23,8 +22,8 @@ public delegate bool FinishedRouteAccept(JsonObject conn, RoutedPath routed, Sid
 // One entry of the `changes` repairFinishedRoutes hands its accept callback.
 public sealed record RouteChange(JsonObject Conn, Sides Sides, RoutedPath Routed);
 
-// `{ d, points }` as pathFor returns it.
-public sealed record RoutedPath(string D, List<Pt> Points);
+// `{ d, points }` as pathFor returns it; the automatic readability passes add `labelAt` (the label anchor they verified).
+public sealed record RoutedPath(string D, List<Pt> Points, Pt? LabelAt = null);
 // `{ fromSide, toSide }`; candidateSidePairs' entries also carry `deviationCount`, which callers can observe.
 public sealed record Sides(string FromSide, string ToSide, int? DeviationCount = null)
 {
@@ -41,9 +40,8 @@ public delegate IReadOnlyList<List<Pt>>? PreferredCandidates(PreferredCandidateC
 public sealed record LoopSpineConflict(JsonObject Conn, string Endpoint, JsonObject Loop);
 
 // createRouter's options that the architecture, class and erd routers set (routing.mjs:160-185), with their defaults.
-// The automatic-layout options (repairAutomaticPorts .. moveLoopsFromSpine) are carried but not yet read: their behaviour
-// is task C of PORT-031. The architecture passes also use this record as `routingOptions` (`{ separateRuns, sideFor, ... }`,
-// merged with `with`). interiorSegmentPx / microSegmentPx: no caller sets them.
+// The architecture passes also use this record as `routingOptions` (`{ separateRuns, sideFor, ... }`, merged with `with`).
+// interiorSegmentPx / microSegmentPx: no caller sets them.
 public sealed record RouterOptions(
     IReadOnlyList<Frame>? Frames = null,
     LabelRectResolver? LabelRectFor = null,
@@ -123,6 +121,13 @@ public sealed partial class Router
     readonly bool compositionFloors;
     readonly bool crossingFreeGridFirst;
     readonly double minimumTerminalSegmentPx;
+    readonly bool repairAutomaticPorts;
+    readonly bool readablePorts;
+    readonly bool spreadLanes;
+    readonly double frameClearance;
+    readonly bool separateRuns;
+    readonly bool compactFanOutChannels;
+    readonly bool moveLoopsFromSpine;
     readonly double[] gridComponentGaps;
     // ponytail: interiorSegmentPx / microSegmentPx are createRouter options no caller sets; they keep the defaults.
     const double interiorSegmentPx = 16;
@@ -139,7 +144,7 @@ public sealed partial class Router
     }
     // `{ from, to, start, end, fromSide, toSide, crowded }`; the partial `{ from, to, ...sides }` leaves start / end unset.
     sealed record ConnGeometry(Box From, Box To, Pt Start, Pt End, string FromSide, string ToSide, bool Crowded = false);
-    sealed record EndpointChoice(Pt Point, bool Spread, bool Crowded = false);
+    sealed record EndpointChoice(Pt Point, bool Spread, bool Crowded = false, List<Pt>? Alternates = null);
     sealed record RouteChoice(RoutedPath Routed, Sides Sides);
     sealed record IncidentEndpoint(JsonObject Conn, string Field, string SideField);
     readonly record struct OccupiedLane(double Value, double Spacing);
@@ -180,6 +185,13 @@ public sealed partial class Router
         compositionFloors = options.CompositionFloors;
         crossingFreeGridFirst = options.CrossingFreeGridFirst;
         minimumTerminalSegmentPx = options.MinimumTerminalSegmentPx;
+        repairAutomaticPorts = options.RepairAutomaticPorts;
+        readablePorts = options.ReadablePorts;
+        spreadLanes = options.SpreadLanes;
+        frameClearance = options.FrameClearance;
+        separateRuns = options.SeparateRuns;
+        compactFanOutChannels = options.CompactFanOutChannels;
+        moveLoopsFromSpine = options.MoveLoopsFromSpine;
         gridComponentGaps = options.ComponentGapPx > 0 ? [options.ComponentGapPx, 0] : [0];
         frameBorders = frames.SelectMany(frame => Geometry.FrameBorderSegments(frame)).ToList();
 
@@ -209,8 +221,8 @@ public sealed partial class Router
         automaticPorts = Geometry.AutomaticPortSpread(connections, components, 16, options.MaxPortSpacing ?? 14, InferredSide,
             // Preserve the established initial placement for ordinary markers; only
             // widen groups whose arrowheads cannot fit the legacy 14px slots.
-            // ponytail: `readablePorts || compactFanOutChannels ||` (C13) precede the marker test.
-            distinctAutomaticPorts ? (left, right) => MarkerSpacing(left, right) > 14 ? PortSpacing(left, right) : 14 : null,
+            distinctAutomaticPorts ? (left, right) =>
+                readablePorts || compactFanOutChannels || MarkerSpacing(left, right) > 14 ? PortSpacing(left, right) : 14 : null,
             options.PortOrderFor);
     }
 
@@ -253,7 +265,6 @@ public sealed partial class Router
     // Automatic routes are held to the same composition floors the showcase
     // gate enforces afterwards. Accepting a route here that the gate rejects
     // only hands the author a hand-routing repair the planner could have made.
-    // ponytail: `frameClearance` (C13) is 0.
     bool RouteMeetsCompositionFloors(List<Pt> points)
     {
         if (minimumTerminalSegmentPx > 0 && points.Count > 2)
@@ -262,8 +273,12 @@ public sealed partial class Router
             if (Span(points[0], points[1]) < minimumTerminalSegmentPx || Span(points[^2], points[^1]) < minimumTerminalSegmentPx) return false;
         }
         if (compositionFloors && Geometry.CollectRouteRhythmIssues([new RoutedRelation(points)], interiorSegmentPx, microSegmentPx).Count > 0) return false;
-        return frames.Count == 0 || Geometry.CollectBorderRuns([new RoutedRelation(points)], frames).Count == 0;
+        var borders = frames.Count == 0 || Geometry.CollectBorderRuns([new RoutedRelation(points)], frames).Count == 0;
+        return borders && (!NonZero(frameClearance) || ParallelFrameRunLength(points, frameBorders, frameClearance) == 0);
     }
+
+    // A number's JS truthiness.
+    static bool NonZero(double value) => value != 0 && !double.IsNaN(value);
 
     // ---- Connection routing ------------------------------------------------------
     const double gridObstacleLimit = 80;
@@ -284,12 +299,13 @@ public sealed partial class Router
             ? (Rect)component
             : new Rect(component.X - gap, component.Y - gap, component.Width + gap * 2, component.Height + gap * 2));
 
-    // ponytail: the `obstacles` parameter (a nearby subset) is only passed by simplifyResidualRoutes (C13).
-    bool RouteClearsComponents(JsonObject conn, List<Pt> points, double clearance = 2, List<ReservedLabel>? labels = null)
+    // `obstacles` (a nearby subset of the components) is only passed by simplifyResidualRoutes.
+    bool RouteClearsComponents(JsonObject conn, List<Pt> points, double clearance = 2, List<ReservedLabel>? labels = null,
+        IEnumerable<Box>? obstacles = null)
     {
         var from = conn.Str("from");
         var to = conn.Str("to");
-        foreach (var component in components.Values)
+        foreach (var component in obstacles ?? components.Values)
         {
             if (component.Id == from || component.Id == to) continue;
             for (var index = 0; index < points.Count - 1; index += 1)
@@ -298,15 +314,15 @@ public sealed partial class Router
         return RouteClearsReservedLabels(conn, points, labels);
     }
 
-    // ponytail: `sameComponent = repairAutomaticPorts && from === to` (C13) is false.
-    static bool RouteClearsEndpointComponents(List<Pt> points, Box from, Box to)
+    bool RouteClearsEndpointComponents(List<Pt> points, Box from, Box to)
     {
         var lastSegment = points.Count - 2;
+        var sameComponent = repairAutomaticPorts && ReferenceEquals(from, to);
         for (var index = 0; index <= lastSegment; index += 1)
         {
             var segment = new Segment(points[index], points[index + 1]);
-            if (index > 0 && Geometry.SegmentIntersectsRect(segment, from)) return false;
-            if (index < lastSegment && Geometry.SegmentIntersectsRect(segment, to)) return false;
+            if (index > 0 && !(sameComponent && index == lastSegment) && Geometry.SegmentIntersectsRect(segment, from)) return false;
+            if (index < lastSegment && !(sameComponent && index == 0) && Geometry.SegmentIntersectsRect(segment, to)) return false;
         }
         return true;
     }
@@ -513,8 +529,8 @@ public sealed partial class Router
                     && RouteClearsComponents(conn, points)
                     && RouteMeetsCompositionFloors(points)
                     && !RouteConflictsWithResolved(conn, points, resolvedRoutes)
-                    // ponytail: `&& (!compactFanOutChannels || (!routeOverlapsResolved(...) && !siblingCrossings(...)))` is C13.
-                    );
+                    && (!compactFanOutChannels || (!RouteOverlapsResolved(conn, points, resolvedRoutes)
+                        && SiblingCrossings(conn, points, resolvedRoutes) == 0)));
                 if (rhythmBridge is not null) return Interior(rhythmBridge);
 
                 // Automatic port spreading can leave otherwise aligned endpoints only a
@@ -563,9 +579,31 @@ public sealed partial class Router
                     (fromSide is "top" or "bottom" && toSide is "top" or "bottom" && deltaX < minimumStub * 2)
                     || (fromSide is "left" or "right" && toSide is "left" or "right" && deltaY < minimumStub * 2);
                 List<List<Pt>> ordered = nearParallelPorts ? [.. sideAware, .. sideSafe] : [.. sideSafe, .. sideAware];
-                // ponytail: isInferredRowFanOut needs compactFanOutChannels (C13), so clearsComponentsRelocatingSiblings
-                // reduces to routeClearsComponents and never relocates a sibling's label.
+                var isInferredRowFanOut = compactFanOutChannels && MatchesRowFanOut(conn, fromSide, toSide);
+                // null when the route cannot clear the components; otherwise the commit of any sibling labels it relocates.
+                Action? ClearsComponentsRelocatingSiblings(List<Pt> points)
+                {
+                    if (RouteClearsComponents(conn, points)) return () => { };
+                    if (!isInferredRowFanOut || labelRectFor is null || !honourReservedLabels) return null;
+                    var siblingLabels = reservedLabels.Where(entry =>
+                        entry.Conn.Str("from") == conn.Str("from") && !Geometry.HasAuthoredLabelPlacement(entry.Conn)).ToList();
+                    if (siblingLabels.Count == 0) return null;
+                    var fixedLabels = reservedLabels.Where(entry => !siblingLabels.Any(sibling => ReferenceEquals(sibling, entry))).ToList();
+                    if (!RouteClearsComponents(conn, points, 2, fixedLabels)) return null;
+                    List<List<Pt>> allRoutes = [.. resolvedRoutes.Select(entry => entry.Points), points];
+                    var nextLabels = fixedLabels.ToList();
+                    foreach (var sibling in siblingLabels)
+                    {
+                        var siblingRoute = resolvedRoutes.FirstOrDefault(entry => ReferenceEquals(entry.Conn, sibling.Conn));
+                        var rect = siblingRoute is null ? null
+                            : labelRectFor(sibling.Conn, siblingRoute.Points, allRoutes, nextLabels.Select(entry => entry.Rect).ToList());
+                        if (rect is null) return null;
+                        nextLabels.Add(new(sibling.Conn, rect));
+                    }
+                    return () => reservedLabels = nextLabels;
+                }
                 List<Pt>? firstFeasible = null;
+                Action? commitFirstFeasible = null;
                 foreach (var candidate in ordered)
                 {
                     var points = Join(start, candidate, end);
@@ -574,15 +612,31 @@ public sealed partial class Router
                         && !RouteConflictsWithResolved(conn, points, resolvedRoutes)
                         && (!distinctAutomaticPorts || (!RouteOverlapsResolved(conn, points, resolvedRoutes)
                             && SiblingCrossings(conn, points, resolvedRoutes) == 0)))) continue;
-                    if (!RouteClearsComponents(conn, points)) continue;
-                    if (!conn["label"].Truthy() || labelRectFor is null) return candidate;
+                    var commitSiblings = ClearsComponentsRelocatingSiblings(points);
+                    if (commitSiblings is null) continue;
+                    if (!conn["label"].Truthy() || labelRectFor is null)
+                    {
+                        commitSiblings();
+                        return candidate;
+                    }
+                    var previousLabels = reservedLabels;
+                    commitSiblings();
                     var ownFits = labelRectFor(conn, points,
                         resolvedRoutes.Select(entry => entry.Points).ToList(),
                         reservedLabels.Select(entry => entry.Rect).ToList()) is not null;
                     if (ownFits) return candidate;
-                    firstFeasible ??= candidate;
+                    reservedLabels = previousLabels;
+                    if (firstFeasible is null)
+                    {
+                        firstFeasible = candidate;
+                        commitFirstFeasible = commitSiblings;
+                    }
                 }
-                if (firstFeasible is not null) return firstFeasible;
+                if (firstFeasible is not null)
+                {
+                    commitFirstFeasible!();
+                    return firstFeasible;
+                }
                 // Siblings fanning out from one side all want the same midpoint
                 // channel. Step outward through the corridor to a free parallel
                 // channel before searching.
@@ -596,7 +650,7 @@ public sealed partial class Router
                             values.AddRange(new[] { mid + offset, mid - offset }.Where(value => value >= low && value <= high));
                         return values;
                     }
-                    List<Pt>? FindChannel(double endMargin)
+                    List<Pt>? FindChannel(double endMargin, bool relocateSiblings = false)
                     {
                         foreach (var candidate in Channels(start.X, end.X, midX, endMargin).Select(x => new List<Pt> { new(x, start.Y), new(x, end.Y) })
                             .Concat(Channels(start.Y, end.Y, midY, endMargin).Select(y => new List<Pt> { new(start.X, y), new(end.X, y) })))
@@ -608,13 +662,28 @@ public sealed partial class Router
                                 && !RouteConflictsWithResolved(conn, points, resolvedRoutes)
                                 && !RouteOverlapsResolved(conn, points, resolvedRoutes)
                                 && SiblingCrossings(conn, points, resolvedRoutes) == 0)) continue;
-                            if (RouteClearsComponents(conn, points)) return candidate;
+                            if (!relocateSiblings)
+                            {
+                                if (RouteClearsComponents(conn, points)) return candidate;
+                                continue;
+                            }
+                            var commitSiblings = ClearsComponentsRelocatingSiblings(points);
+                            if (commitSiblings is not null)
+                            {
+                                commitSiblings();
+                                return candidate;
+                            }
                         }
                         return null;
                     }
                     var ordinary = FindChannel(24);
                     if (ordinary is not null) return ordinary;
-                    // ponytail: the compact channel search (`isInferredRowFanOut && compactMargin < 24`) is C13.
+                    var compactMargin = Math.Max(Math.Max(interiorSegmentPx, microSegmentPx), minimumTerminalSegmentPx);
+                    if (isInferredRowFanOut && compactMargin < 24)
+                    {
+                        var compact = FindChannel(compactMargin) ?? FindChannel(compactMargin, true);
+                        if (compact is not null) return compact;
+                    }
                 }
 
                 // Two-bend doglegs are deliberately cheap, but a real architecture can
@@ -720,13 +789,42 @@ public sealed partial class Router
     }
 
     static double MarkerSpacing(JsonObject left, JsonObject right) => 3.5 * (RouteStrokeWidth(left) + RouteStrokeWidth(right));
-    // ponytail: `readablePorts ? READABLE_PORT_GAP :` (C13) falls through to 14.
     double PortSpacing(JsonObject left, JsonObject right) => minimumPortSpacing is not 0 and not double.NaN
-        ? minimumPortSpacing : Math.Max(14, MarkerSpacing(left, right) + 3.5);
+        ? minimumPortSpacing : Math.Max(readablePorts ? READABLE_PORT_GAP : 14, MarkerSpacing(left, right) + 3.5);
     bool ReserveAutomaticPorts => distinctAutomaticPorts || minimumPortSpacing > 0;
 
-    // ponytail: freeLoopSide and matchesRowFanOut serve only repairAutomaticPorts / moveLoopsFromSpine /
-    // compactFanOutChannels (C13).
+    string? FreeLoopSide(JsonObject conn)
+    {
+        if (!preferReadableRoutes || !repairAutomaticPorts || conn.Str("from") != conn.Str("to")
+            || conn["fromSide"].Truthy() || conn["toSide"].Truthy() || HasAuthoredRouteGeometry(conn) || Geometry.HasAuthoredLabelPlacement(conn)) return null;
+        var box = Component(conn.Str("from"))!;
+        var occupied = new JsSet<string>();
+        foreach (var (other, field, sideField) in incidentEndpoints.Get(box.Id) ?? [])
+        {
+            if (other.Str("from") == other.Str("to")) continue;
+            var from = Component(other.Str("from"))!;
+            var to = Component(other.Str("to"))!;
+            occupied.Add(Geometry.ChosenSide(other.Str(sideField), field == "from" ? Geometry.DefaultFromSide(from, to) : Geometry.DefaultToSide(from, to)));
+        }
+        if (!occupied.Has("top")) return null;
+        return new[] { "right", "left", "bottom" }.FirstOrDefault(side =>
+        {
+            if (occupied.Has(side)) return false;
+            var axis = side != "bottom" ? 1 : 0;
+            var (low, high) = PortLaneLimits(box, axis);
+            if (high - low < 24) return false;
+            var (x, y) = OutwardStub(Geometry.Anchor(box, side), side, 24);
+            var loopBar = axis != 0 ? new Rect(x, low, 0, high - low) : new Rect(low, y, high - low, 0);
+            return components.Values.All(other => ReferenceEquals(other, box) || !Geometry.RectsOverlap(loopBar, other, 8));
+        });
+    }
+
+    bool MatchesRowFanOut(JsonObject conn, string fromSide, string toSide)
+    {
+        var sides = RowFanOutSides(Component(conn.Str("from"))!, Component(conn.Str("to"))!);
+        return sides?.FromSide == fromSide && sides?.ToSide == toSide;
+    }
+
     string? FanOutSide(JsonObject conn, string endpoint)
     {
         var from = Component(conn.Str("from"));
@@ -736,9 +834,12 @@ public sealed partial class Router
     }
     // A caller may own the endpoint side of a relationship; whatever it leaves
     // unresolved keeps architecture's row fan-out inference.
-    // ponytail: `(moveLoopsFromSpine && freeLoopSide(conn)) ||` is C13.
-    string? InferredSide(JsonObject conn, string endpoint) =>
-        sideFor?.Invoke(conn, endpoint) is { Length: > 0 } side ? side : FanOutSide(conn, endpoint);
+    string? InferredSide(JsonObject conn, string endpoint)
+    {
+        if (sideFor?.Invoke(conn, endpoint) is { Length: > 0 } side) return side;
+        if (moveLoopsFromSpine && FreeLoopSide(conn) is { Length: > 0 } loopSide) return loopSide;
+        return FanOutSide(conn, endpoint);
+    }
 
     Sides InferredConnectionSides(JsonObject conn)
     {
@@ -770,15 +871,14 @@ public sealed partial class Router
         return ConnectionSides(conn).Of(field);
     }
 
-    // ponytail: `includePinned` is only set for loops (C13), so `!includePinned` always holds.
-    List<OccupiedLane> OccupiedPortLanes(JsonObject conn, Box rect, string side)
+    List<OccupiedLane> OccupiedPortLanes(JsonObject conn, Box rect, string side, bool includePinned = false)
     {
         var axis = side is "left" or "right" ? 1 : 0;
         var occupied = new List<OccupiedLane>();
         foreach (var (other, field, sideField) in incidentEndpoints.Get(rect.Id) ?? [])
         {
             if (ReferenceEquals(other, conn)
-                || ((minimumPortSpacing is 0 or double.NaN) && (HasAuthoredRouteGeometry(other) || PinnedLabel(other)))) continue;
+                || (!includePinned && (minimumPortSpacing is 0 or double.NaN) && (HasAuthoredRouteGeometry(other) || PinnedLabel(other)))) continue;
             var routed = pathCache.Get(other);
             var sides = selectedSides.Get(other) ?? InferredConnectionSides(other);
             if (sides.Of(sideField) != side) continue;
@@ -792,36 +892,70 @@ public sealed partial class Router
 
     static Pt? PortOf(SpreadPorts? ports, string endpoint) => ports is null ? null : endpoint == "from" ? ports.From : ports.To;
 
+    List<EndpointChoice>? ContiguousLoopPorts(Box rect, string side, List<OccupiedLane> occupied, double minimumSpan = 24)
+    {
+        var axis = side is "left" or "right" ? 1 : 0;
+        var (low, high) = PortLaneLimits(rect, axis);
+        var preferred = Geometry.Anchor(rect, side);
+        var intervals = new List<(double A, double B)>();
+        var start = low;
+        Js.Sort(occupied, (a, b) => (a.Value - a.Spacing) - (b.Value - b.Spacing));
+        foreach (var (value, spacing) in occupied)
+        {
+            var end = Math.Min(high, value - spacing);
+            if (end - start >= minimumSpan - portSlotTolerancePx) intervals.Add((start, end));
+            start = Math.Max(start, value + spacing);
+        }
+        if (high - start >= minimumSpan - portSlotTolerancePx) intervals.Add((start, high));
+        double Distance((double A, double B) interval) =>
+            Math.Max(Math.Max(interval.A - Coord(preferred, axis), Coord(preferred, axis) - interval.B), 0);
+        Js.Sort(intervals, (a, b) => Distance(a) - Distance(b));
+        if (intervals.Count == 0) return null;
+        var (first, last) = intervals[0];
+        var span = Math.Min(last - first, 80);
+        var lane = Math.Max(first, Math.Min(last - span, Coord(preferred, axis) - span / 2));
+        return [new(WithCoordinate(preferred, axis, lane), true), new(WithCoordinate(preferred, axis, lane + span), true)];
+    }
+
     // Reserve slots on the final side as well as on the initially spread side.
-    // ponytail: the loopSource / findAlternates parameters (self-loops under repairAutomaticPorts) and contiguousLoopPorts
-    // are C13.
-    EndpointChoice AutomaticEndpoint(JsonObject conn, string endpoint, Box rect, string side, string inferredSide)
+    EndpointChoice AutomaticEndpoint(JsonObject conn, string endpoint, Box rect, string side, string inferredSide, Pt? loopSource = null,
+        bool findAlternates = false)
     {
         var initial = side == inferredSide ? PortOf(automaticPorts.Get(conn), endpoint) : null;
         var preferred = initial ?? Geometry.Anchor(rect, side);
         if (HasAuthoredRouteGeometry(conn) || PinnedLabel(conn)) return new(preferred, initial is not null);
         var axis = side is "left" or "right" ? 1 : 0;
         var occupied = OccupiedPortLanes(conn, rect, side);
-        if (occupied.Count == 0) return new(preferred, initial is not null);
+        if (loopSource is { } loop) occupied.Insert(0, new(Coord(loop, axis), 24));
+        if (occupied.Count == 0 && !findAlternates) return new(preferred, initial is not null);
         // On an alternate side, equally close slots should approach the other
         // node rather than pass its neighbours just because a coordinate is lower.
         // Keep the established spread order on the inferred side unchanged.
         var counterpart = Component(endpoint == "from" ? conn.Str("to") : conn.Str("from"))!;
         var preferredValue = Coord(preferred, axis);
         var toward = side == inferredSide ? preferredValue : (axis == 1 ? counterpart.Cy : counterpart.Cx);
+        var origin = axis != 0 ? rect.Y : rect.X;
+        var size = axis != 0 ? rect.Height : rect.Width;
+        var inset = Math.Min(AUTOMATIC_PORT_CORNER_GUTTER, size / 2);
         var candidates = new List<double> { preferredValue };
         foreach (var (value, spacing) in occupied) { candidates.Add(value - spacing); candidates.Add(value + spacing); }
+        if (findAlternates) { candidates.Add(origin + inset); candidates.Add(origin + size - inset); }
         Js.Sort(candidates, (a, b) => FirstNonZero(
             Math.Abs(a - preferredValue) - Math.Abs(b - preferredValue),
             Math.Abs(a - toward) - Math.Abs(b - toward),
             a - b));
+        var alternates = new List<Pt>();
         foreach (var value in candidates)
         {
             var point = WithCoordinate(preferred, axis, value);
             if (Geometry.PortHasCornerClearance(rect, side, point)
                 && occupied.All(other => Math.Abs(value - other.Value) >= other.Spacing - portSlotTolerancePx))
-                return new(point, true);
+            {
+                if (!findAlternates) return new(point, true);
+                alternates.Add(point);
+            }
         }
+        if (findAlternates) return new(preferred, true, Alternates: alternates);
         return new(preferred, true, true);
     }
 
@@ -836,13 +970,36 @@ public sealed partial class Router
         var source = ReserveAutomaticPorts
             ? AutomaticEndpoint(conn, "from", from, fromSide, inferred.FromSide)
             : new EndpointChoice(legacyPorts?.From ?? Geometry.Anchor(from, fromSide), legacyPorts?.From is not null);
-        // ponytail: loopSource (`repairAutomaticPorts && from === to && fromSide === toSide`), the alternate loop slots and
-        // contiguousLoopPorts are C13.
+        Pt? loopSource = repairAutomaticPorts && ReferenceEquals(from, to) && fromSide == toSide ? source.Point : null;
         var target = ReserveAutomaticPorts
-            ? AutomaticEndpoint(conn, "to", to, toSide, inferred.ToSide)
+            ? AutomaticEndpoint(conn, "to", to, toSide, inferred.ToSide, loopSource)
             : new EndpointChoice(legacyPorts?.To ?? Geometry.Anchor(to, toSide), legacyPorts?.To is not null);
-        // ponytail: preserveFanOutOrder needs compactFanOutChannels (C13), so the facing ports are always aligned.
-        var (start, end) = AlignFacingPorts(conn, from, to, source.Point, target.Point, fromSide, toSide, source.Spread, target.Spread);
+        if (loopSource is not null && target.Crowded)
+        {
+            foreach (var point in AutomaticEndpoint(conn, "from", from, fromSide, inferred.FromSide, null, true).Alternates ?? [])
+            {
+                var options = AutomaticEndpoint(conn, "to", to, toSide, inferred.ToSide, point, true);
+                if (options.Alternates is not { Count: > 0 } alternates) continue;
+                source = new(point, true);
+                target = new(alternates[0], true);
+                break;
+            }
+        }
+        if (loopSource is not null && !HasAuthoredRouteGeometry(conn) && !PinnedLabel(conn))
+        {
+            var axis = fromSide is "left" or "right" ? 1 : 0;
+            var occupied = OccupiedPortLanes(conn, from, fromSide, true);
+            var low = Math.Min(Coord(source.Point, axis), Coord(target.Point, axis));
+            var high = Math.Max(Coord(source.Point, axis), Coord(target.Point, axis));
+            if (target.Crowded || occupied.Any(lane => lane.Value > low && lane.Value < high))
+            {
+                if (ContiguousLoopPorts(from, fromSide, occupied) is { } contiguous) (source, target) = (contiguous[0], contiguous[1]);
+            }
+        }
+        var preserveFanOutOrder = compactFanOutChannels && source.Spread && MatchesRowFanOut(conn, fromSide, toSide);
+        var (start, end) = preserveFanOutOrder
+            ? (source.Point, target.Point)
+            : AlignFacingPorts(conn, from, to, source.Point, target.Point, fromSide, toSide, source.Spread, target.Spread);
         return new(from, to, start, end, fromSide, toSide, source.Crowded || target.Crowded);
     }
 
@@ -887,18 +1044,26 @@ public sealed partial class Router
         return pairs;
     }
 
-    bool RouteIsClear(JsonObject conn, List<Pt> points, ConnGeometry geometry, IEnumerable<RouteEntry> resolvedRoutes, List<ReservedLabel>? labels = null) =>
+    bool RouteIsClear(JsonObject conn, List<Pt> points, ConnGeometry geometry, IEnumerable<RouteEntry> resolvedRoutes, List<ReservedLabel>? labels = null,
+        IEnumerable<Box>? obstacles = null) =>
         !geometry.Crowded && points.Count >= 2
         && Geometry.RouteHonorsEndpointSides(points, geometry.FromSide, geometry.ToSide)
         && RouteClearsEndpointComponents(points, geometry.From, geometry.To)
-        && RouteClearsComponents(conn, points, 2, labels)
+        && RouteClearsComponents(conn, points, 2, labels, obstacles)
         && RouteMeetsCompositionFloors(points)
         && !RouteOverlapsResolved(conn, points, resolvedRoutes);
 
     CrossingPath CrossingPath(List<Pt> points) =>
         crossingPaths.GetValue(points, key => RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(key, 8)));
 
-    // ponytail: roundedPathClearsComponents serves planIsClear, pinnedLabelRouteCandidates and the incident repairs (C13).
+    bool RoundedPathClearsComponents(JsonObject conn, List<Pt> points)
+    {
+        var path = CrossingPath(points);
+        var clearance = Math.Max(2, RouteStrokeWidth(conn) / 2);
+        foreach (var box in components.Values)
+            if (box.Id != conn.Str("from") && box.Id != conn.Str("to") && RouteCrossings.DrawnPathViolatesClearance(path, box, clearance)) return false;
+        return true;
+    }
 
     int CrossingPoints(List<Pt> points, RouteEntry other, double limit = double.PositiveInfinity)
     {
@@ -949,13 +1114,15 @@ public sealed partial class Router
         }
 
         RouteChoice? firstFallback = null;
-        RouteChoice? ClearRoute()
+        RouteChoice? ClearRoute(double endpointStubPx = 24)
         {
             foreach (var sides in CandidateSidePairs(conn))
             {
                 var geometry = ConnectionGeometry(conn, sides);
-                // ponytail: `if (repairAutomaticPorts && firstFallback && geometry.crowded) continue;` is C13.
-                var routed = RoutedForGeometry(conn, resolvedRoutes, geometry);
+                // This pair cannot pass the port-spacing check. Keep the original
+                // fallback, but save the shared grid budget for viable ports.
+                if (repairAutomaticPorts && firstFallback is not null && geometry.Crowded) continue;
+                var routed = RoutedForGeometry(conn, resolvedRoutes, geometry, endpointStubPx);
                 firstFallback ??= new(routed, sides);
                 if (RouteIsClear(conn, routed.Points, geometry, resolvedRoutes)) return new(routed, sides);
             }
@@ -986,7 +1153,20 @@ public sealed partial class Router
             }
             honourReservedLabels = true;
         }
-        // ponytail: the 16 / 32 px stub retry (`!chosen && repairAutomaticPorts`) is C13.
+        // A default grid stub can land on an occupied track and strand the
+        // endpoint even when a shorter or longer departure reaches the corridor.
+        // Retry only after every ordinary alternative has failed.
+        if (chosen is null && repairAutomaticPorts)
+        {
+            honourReservedLabels = false;
+            foreach (var stub in new double[] { 16, 32 })
+            {
+                if (gridSearchCount >= maximumGridSearchCount) break;
+                chosen = ClearRoute(stub);
+                if (chosen is not null) break;
+            }
+            honourReservedLabels = true;
+        }
         if (chosen is not null) return CachePath(conn, chosen.Routed, chosen.Sides);
         return CachePath(conn, firstFallback!.Routed, firstFallback.Sides);
     }
@@ -1025,11 +1205,25 @@ public sealed partial class Router
         routesPlanned = true;
     }
 
-    public RoutedPath PathFor(JsonObject conn)
+    public RoutedPath PathFor(JsonObject conn) => pathOverride is not null ? pathOverride(conn) : PlannedPath(conn);
+
+    // The router's own pathFor; the router's methods call this one, never an override.
+    RoutedPath PlannedPath(JsonObject conn)
     {
         PlanRoutes();
         if (pathCache.Has(conn)) return pathCache.Get(conn)!;
         return ComputePath(conn, []);
+    }
+
+    // `{ ...router, pathFor }` (route-refinement:308): the same router with pathFor replaced. The spread copies the closures,
+    // which share one closure state; the copy shares the maps and lists, and is only read after planning, so its scalar
+    // state never diverges from this router's.
+    Func<JsonObject, RoutedPath>? pathOverride;
+    public Router WithPathFor(Func<JsonObject, RoutedPath> pathFor)
+    {
+        var copy = (Router)MemberwiseClone();
+        copy.pathOverride = pathFor;
+        return copy;
     }
 
     // `[...pathCache].map(([conn, routed]) => ({ conn, ...routed }))`: new entries on every call.
@@ -1039,23 +1233,96 @@ public sealed partial class Router
         return pathCache.Entries.Select(entry => new RouteEntry(entry.Key, entry.Value.Points)).ToList();
     }
 
-    // The router API the automatic-layout passes call (routing.mjs:1338-1447, routing-finished.mjs:493-558). Signatures
-    // shaped after their upstream call sites; the bodies are task C of PORT-031. routingMetrics has no caller: left out.
-    public List<(JsonObject Conn, JsonObject Other)> CrossingPairs() => throw new NotImplementedException("PORT-031 task C");
+    // The router API the automatic-layout passes call (routing.mjs:1338-1447; repairMaskedApproach is in RoutingFinished.cs).
+    // routingMetrics has no caller: left out.
+    public List<(JsonObject Conn, JsonObject Other)> CrossingPairs()
+    {
+        var entries = RoutedEntries();
+        var pairs = new List<(JsonObject Conn, JsonObject Other)>();
+        for (var index = 0; index < entries.Count; index++)
+            for (var other = index + 1; other < entries.Count; other++)
+                if (CrossingCount(entries[index].Conn, entries[index].Points, [entries[other]]) != 0) pairs.Add((entries[index].Conn, entries[other].Conn));
+        return pairs;
+    }
 
-    public List<LoopSpineConflict> LoopSpineConflicts() => throw new NotImplementedException("PORT-031 task C");
+    public List<LoopSpineConflict> LoopSpineConflicts()
+    {
+        var entries = RoutedEntries();
+        var byConnection = new JsMap<JsonObject, RouteEntry>();
+        foreach (var entry in entries) byConnection.Set(entry.Conn, entry);
+        var conflicts = new List<LoopSpineConflict>();
+        foreach (var loop in entries)
+        {
+            if (FreeLoopSide(loop.Conn) is not { Length: > 0 }) continue;
+            var sides = selectedSides.Get(loop.Conn)!;
+            foreach (var (conn, field, sideField) in incidentEndpoints.Get(loop.Conn.Str("from")!) ?? [])
+            {
+                if (conn.Str("from") == conn.Str("to") || HasAuthoredRouteGeometry(conn) || Geometry.HasAuthoredLabelPlacement(conn)) continue;
+                var endpoint = field == "from" ? "source" : "target";
+                if (InferredConnectionSides(conn).Of(sideField) != "top") continue;
+                var route = byConnection.Get(conn)!;
+                if (CrossingPoints(loop.Points, route, 1) != 0
+                    || ((sides.FromSide == "top" || sides.ToSide == "top")
+                        && selectedSides.Get(conn)!.Of(sideField) != "top" && route.Points.Count > 2))
+                    conflicts.Add(new(conn, endpoint, loop.Conn));
+            }
+        }
+        return conflicts;
+    }
 
     // `planIsClear([right, bottom], { checkProvisionalLabels, checkRoundedComponents })`.
-    public bool PlanIsClear(double[] viewBox, bool checkProvisionalLabels = true, bool checkRoundedComponents = false) =>
-        throw new NotImplementedException("PORT-031 task C");
+    public bool PlanIsClear(double[] viewBox, bool checkProvisionalLabels = true, bool checkRoundedComponents = false)
+    {
+        var entries = RoutedEntries();
+        var labels = checkProvisionalLabels ? reservedLabels : new List<ReservedLabel>();
+        const double boundsTolerancePx = 0.0001;
+        var (right, bottom) = (viewBox[0], viewBox[1]);
+        bool Fits(Pt point) => point.X >= 0 && point.Y >= 0 && point.X <= right + boundsTolerancePx && point.Y <= bottom + boundsTolerancePx;
+        return entries.All(entry =>
+        {
+            var (conn, points) = (entry.Conn, entry.Points);
+            var sides = selectedSides.Get(conn)!;
+            var geometry = new ConnGeometry(Component(conn.Str("from"))!, Component(conn.Str("to"))!, default, default, sides.FromSide, sides.ToSide);
+            var others = entries.Where(other => !ReferenceEquals(other, entry)).ToList();
+            if (!points.All(Fits) || !RouteIsClear(conn, points, geometry, others, labels)) return false;
+            if (checkRoundedComponents && !RoundedPathClearsComponents(conn, points)) return false;
+            if (!checkProvisionalLabels || !conn["label"].Truthy()) return true;
+            var rect = reservedLabels.FirstOrDefault(label => ReferenceEquals(label.Conn, conn))?.Rect;
+            return rect is not null && Fits(new(rect.X, rect.Y)) && Fits(new(rect.X + rect.Width, rect.Y + rect.Height))
+                && LabelFollowsRoute(rect, points, others.Select(other => other.Points))
+                && !reservedLabels.Any(label => !ReferenceEquals(label.Conn, conn) && Geometry.RectsOverlap(label.Rect, rect))
+                && !components.Values.Any(box => Geometry.RectsOverlap(box, rect, -2));
+        });
+    }
 
     // A generator: `function* pinnedLabelRouteCandidates(conn, pins, viewBox, routeFor = pathFor)` yields `{ points, d }`.
     public IEnumerable<RoutedPath> PinnedLabelRouteCandidates(JsonObject conn, IReadOnlyList<Rect> pins, double[] viewBox,
-        Func<JsonObject, RoutedPath>? routeFor = null) => throw new NotImplementedException("PORT-031 task C");
-
-    // `repairMaskedApproach(conn, [width, height], accept(next, sides, shorter), blockedLabel = false)`.
-    public bool RepairMaskedApproach(JsonObject conn, double[] viewBox, Func<RoutedPath, Sides, bool, bool> accept, bool blockedLabel = false) =>
-        throw new NotImplementedException("PORT-031 task C");
+        Func<JsonObject, RoutedPath>? routeFor = null)
+    {
+        routeFor ??= PlannedPath;
+        var before = routeFor(conn).Points;
+        var sides = ConnectionSides(conn);
+        var from = Component(conn.Str("from"))!;
+        var to = Component(conn.Str("to"))!;
+        var others = RoutedEntries().Where(other => !ReferenceEquals(other.Conn, conn))
+            .Select(other => new RouteEntry(other.Conn, routeFor(other.Conn).Points)).ToList();
+        foreach (var (index, axis, low, high, clearance) in PinnedLabelLaneObstacles(conn, before, pins))
+        {
+            foreach (var lane in new[] { low - clearance - 1, high + clearance + 1 })
+            {
+                var points = Geometry.NormalizeRoutePoints(before.Select((point, i) => i == index || i == index + 1
+                    ? WithCoordinate(point, axis, lane) : point));
+                var next = new RouteEntry(conn, points);
+                if (!points.All(point => point.X >= 0 && point.Y >= 0 && point.X <= viewBox[0] && point.Y <= viewBox[1])
+                    || !Geometry.PortHasCornerClearance(from, sides.FromSide, points[0])
+                    || !Geometry.PortHasCornerClearance(to, sides.ToSide, points[^1])
+                    || !EndpointSlotsClear([next], others, other => ConnectionSides(other), (before, sides))
+                    || !RouteIsClear(conn, points, new ConnGeometry(from, to, default, default, sides.FromSide, sides.ToSide), others, [])
+                    || !RoundedPathClearsComponents(conn, points)) continue;
+                yield return new RoutedPath(Geometry.RoundedPath(points, 8), points);
+            }
+        }
+    }
 
     bool EndpointSlotsClear(IReadOnlyList<RouteEntry> candidateRoutes, IEnumerable<RouteEntry> others, Func<JsonObject, Sides?> sidesOf,
         (List<Pt> Points, Sides Sides)? previous = null)
