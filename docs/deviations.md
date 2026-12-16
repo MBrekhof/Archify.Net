@@ -451,6 +451,11 @@ In flight on the integration branch `repin-335`; rows are added card by card.
   explainer card of the chain (C12). No upstream issue.
 - *`--no-update-notice` has no effect:* `deliver` and `finalize` accept the option; the port never polls `archify.si`
   (decision 4), so there is no notice to leave out.
+- *No `codeAnalysisOffer` after an architecture finalize (PORT-029 decision 2):* upstream adds `codeAnalysisOffer` to the
+  receipt and its summary, and the human line `Architecture Diagnosis available (not run)…`, when an architecture finalize
+  with `--repo-root` passes on a repository with analysable source files (`bin/finalize.mjs:1413-1425`,
+  `bin/cli/finalize-command.mjs:204-209`). The offer starts `archify start` (`modules/code-analysis`), a command the re-pin
+  leaves out, so the port emits neither. `repositoryReferences` is ported. No upstream issue.
 - *Rows above that upstream fixed at v3.3.5 (their tests compare against Node again; the rows themselves go at the close of
   the re-pin, C15):* the treeView redirect (archify#1070), the two pie error lines `pie-show-data-next-line` and
   `pie-legend-blank-after-slice` of the error-line remap (archify#1074; the other rows stay), the branch lane label on a page

@@ -72,9 +72,12 @@ static class Args
         return (rest, repoRoot is null ? null : Paths.NodePath.Resolve(cwd, repoRoot));
     }
 
-    // extractOutDirArgs (A:2370-2389): a missing value is fail(), plain stderr and exit 2, never a receipt.
-    public static (string[] Remaining, string? OutDir) OutDir(string[] args) =>
-        Extract(args, "--out-dir", () => new CliFailException("--out-dir requires a directory path."));
+    // extractOutDirArgs (runtime.mjs:223-251): a missing value is fail(), plain stderr and exit 2, except for finalize, which asks for the
+    // structured cli/missing-option-value refusal.
+    public static (string[] Remaining, string? OutDir) OutDir(string[] args, bool structured = false) =>
+        Extract(args, "--out-dir", () => structured
+            ? (Exception)MissingValue("--out-dir", "--out-dir requires a directory path.", "provide a directory path after --out-dir")
+            : new CliFailException("--out-dir requires a directory path."));
 
     // extractFinalizeReceiptArgs (A:5706-5733)
     public static (string[] Remaining, string? ReceiptPath) Receipt(string[] args) =>

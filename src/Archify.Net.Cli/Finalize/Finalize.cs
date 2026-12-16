@@ -106,8 +106,9 @@ internal sealed record FinalizeRequest(string Type, string Input, string Output,
     public string? WritingMode { get; init; }
     // --browser-check: only an explainer can leave the browser gate out (finalize.mjs:746).
     public bool BrowserCheck { get; init; }
-    // The explainer's prepared bundle (commandFinalize A:5925).
-    public JsonObject? Prepared { get; init; }
+    // prepareCandidate (finalize-command.mjs:126-135): the explainer's prepared bundle from the candidate bytes read once and its path,
+    // run inside the finalize run after the first receipt is written (finalize.mjs:1103-1125).
+    public Func<byte[], string, JsonObject>? Prepare { get; init; }
     public string? CandidateSha256 { get; init; }
     public string? OutDir { get; init; }
     public string? ReceiptPath { get; init; }
@@ -341,9 +342,11 @@ internal static partial class FinalizeGate
                     new JsonObject { ["stage"] = "deliver", ["artifact"] = output }, evidence,
                     "rerun finalize with a delivery command for the requested diagram type");
             }
-            if (!IdentitiesMatch(P(receipt, "specification"), specification))
+            // the receipt must echo the frozen input spelling (finalize.mjs:307-324)
+            if (!JsonNode.DeepEquals(P(receipt, "input"), specification["path"]) || !Has(receipt, "input") || !IdentitiesMatch(P(receipt, "specification"), specification))
             {
-                var evidence = new JsonObject();
+                var evidence = new JsonObject { ["expectedInput"] = specification["path"]!.DeepClone() };
+                CopyIfPresent(evidence, "actualInput", receipt, "input");
                 CopyIfPresent(evidence, "expectedSha256", specification, "sha256");
                 CopyIfPresent(evidence, "actualSha256", P(receipt, "specification"), "sha256");
                 CopyIfPresent(evidence, "expectedBytes", specification, "bytes");
@@ -558,7 +561,12 @@ internal static partial class FinalizeGate
         var resolvedInput = NodePath.Resolve(cwd, request.Input);
         var resolvedOutput = Paths.ResolveOutputPath(new OutputRequest(cwd, request.Output, null) { InputPaths = [resolvedInput] }).OutputPath;
         var resolvedOutDir = request.OutDir is null ? null : OutputPaths.ResolveNativeOutputDirectory(request.OutDir, cwd);
-        var specification = Identity(resolvedInput);
+        // readFileIdentity (finalize.mjs:33-45): the candidate read once; its bytes feed the preparation and the repair's capture.
+        byte[]? candidateBytes = null;
+        try { candidateBytes = request.ReadFile(resolvedInput); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        var specification = candidateBytes is null ? new JsonObject { ["path"] = resolvedInput }
+            : new JsonObject { ["path"] = resolvedInput, ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(candidateBytes)), ["bytes"] = candidateBytes.Length };
         if (request.CandidateSha256 is { Length: > 0 } candidate && Text(specification["sha256"]) != candidate)
         {
             var evidence = new JsonObject { ["candidate"] = resolvedInput, ["expectedSha256"] = candidate };
@@ -566,6 +574,8 @@ internal static partial class FinalizeGate
             throw new FinalizeException(
                 $"The candidate changed after validation: expected sha256 {candidate}, found {Text(specification["sha256"]) ?? "unreadable"}.", "finalize/candidate-changed", evidence);
         }
+        // an explainer reads its declared inputs here (finalize.mjs:1035-1037): an unreadable draft cannot start
+        if (request.Prepare is not null) candidateBytes ??= request.ReadFile(resolvedInput);
         // Raw native CLI paths are validated before any directory is created.
         if (request.ReceiptPath is not null)
             Paths.ResolveOutputPath(new OutputRequest(cwd, request.ReceiptPath, null) { InputPaths = [resolvedInput], RequiredExtension = ".json" });
@@ -601,138 +611,237 @@ internal static partial class FinalizeGate
             ["evidence"] = new JsonObject { ["receipt"] = resolvedReceipt, ["summaryReceipt"] = resolvedSummary }, ["visualReview"] = "not-requested",
         };
         var stages = receipt["stages"]!.AsObject();
+        JsonObject? prepared = null;
         void PersistReceipts()
         {
-            if (type == "explainer") receipt["diagnostics"] = Located(receipt["diagnostics"], request.Prepared, resolvedInput);
+            if (type == "explainer") receipt["diagnostics"] = Located(receipt["diagnostics"], prepared, resolvedInput);
             AssertReceiptPaths();
             DeliveryStore.PublishFile(resolvedReceipt, Utf8.GetBytes(Js.Stringify(receipt, 2) + "\n"), null);
             DeliveryStore.PublishFile(resolvedSummary, Utf8.GetBytes(Js.Stringify(Compact(receipt), 2) + "\n"), null);
         }
         PersistReceipts();
+        if (request.Prepare is not null)
+        {
+            try { prepared = request.Prepare(candidateBytes!, resolvedInput); }
+            catch (Exception error)
+            {
+                // a failed preparation is the validate gate's failure, with the full receipt and summary (finalize.mjs:1108-1123)
+                var diagnostics = error is ArchifyDiagnosticException { Diagnostics.Count: > 0 } diagnosed
+                    ? Consolidate(diagnosed.Diagnostics.Select(d => (JsonNode?)d.ToJson()))
+                    : new JsonArray(ErrorDiagnostic(error));
+                receipt["status"] = "fail";
+                receipt["failedStage"] = "validate";
+                receipt["diagnostics"] = diagnostics;
+                stages["validate"] = new JsonObject { ["status"] = "fail", ["exitCode"] = 1, ["execution"] = "prepare", ["diagnostics"] = diagnostics.DeepClone() };
+                receipt["artifact"] = Identity(resolvedOutput);
+                receipt["finishedAt"] = Iso(services.Now());
+                receipt["durationMs"] = Elapsed(started);
+                PersistReceipts();
+                return new FinalizeResult(1, receipt, Compact(receipt));
+            }
+        }
 
         var exitCode = 0;
-        foreach (var stage in Stages.Skip(1).Where(stage => needsBrowser || stage != "browser-check"))
+        Repair? repair = null;
+        void RestoreRepair()
         {
-            var stageStarted = Stopwatch.GetTimestamp();
-            var args = StageArguments(stage, type, resolvedInput, resolvedOutput, quality, request.RepoRoot, resolvedOutDir, request.WritingMode);
-            // The original resources must be unchanged before each gate and after a passing one (finalize.mjs:849-856, :898-905).
-            var result = DependenciesChanged(request.Prepared, stage)
-                ?? await services.StageRunner.RunAsync(stage, args, new StageContext(cwd, services, resolvedOutput, resolvedOutDir) { Prepared = request.Prepared });
-            if (result.Status == 0 && DependenciesChanged(request.Prepared, stage) is { } changed) result = changed;
-            var stageReceipt = ParsedReceipt(result.Stdout);
-            if (stage == "browser-check") receipt["browserCheck"]!["ran"] = P(P(stageReceipt, "containment"), "viewports") is JsonArray { Count: > 0 };
-            var code = result.Status;
-            var status = StageStatus(stage, code, stageReceipt, quality);
-            List<JsonNode?>? stageDiagnostics = null;
-            var command = new JsonArray(["archify", .. args.Select(arg => (JsonNode?)arg)]);   // D8
-            var elapsed = Elapsed(stageStarted);
-            if (status == "pass")
+            if (repair is null || Text(P(P(receipt, "autoRepair"), "outcome")) is "reverted" or "restore-failed") return;
+            try
             {
-                var deliveryReceipt = stage == "deliver" ? stageReceipt : P(stages["deliver"], "receipt");
-                if (StageBindingDiagnostic(stage, stageReceipt, P(deliveryReceipt, "artifact"), P(deliveryReceipt, "receiptId"), resolvedOutput, specification, type,
-                        P(deliveryReceipt, "validation"), Identity) is { } binding)
-                    stageDiagnostics = [binding];
+                InvalidateRepairedDelivery(resolvedOutput, P(stages["deliver"], "receipt"), request.DeliveryPaths);
+                ReplaceCandidate(resolvedInput, repair.OriginalBytes, repair.RepairedBytes);
+                receipt["autoRepair"] = repair.Outcome("reverted");
             }
-            else if (stage == "deliver" && code == 0 && quality == "showcase" && Number(P(P(stageReceipt, "validation"), "warnings")) is { } warnings
-                && IsSafeInteger(warnings) && warnings > 0 && ValidStageReceipt(stage, stageReceipt, quality, allowShowcaseWarnings: true))
+            catch (Exception error)
             {
-                stageDiagnostics = StageBindingDiagnostic(stage, stageReceipt, null, null, resolvedOutput, specification, type, null, Identity) is { } binding
-                    ? [binding] : ShowcaseWarningDiagnostics(stageReceipt!);
+                var record = repair.Outcome("restore-failed");
+                record["reason"] = error.Message;
+                receipt["autoRepair"] = record;
             }
-            if (stageDiagnostics is not null) status = "fail";
-            var stageEntry = new JsonObject { ["status"] = status, ["exitCode"] = code, ["durationMs"] = elapsed, ["command"] = command };
-            if (result.InProcess) stageEntry["execution"] = "in-process";
-            if (stageReceipt.Truthy()) stageEntry["receipt"] = stageReceipt!.DeepClone();
-            else if (Js.Trim(result.Stdout) is { Length: > 0 } stdout) stageEntry["stdout"] = stdout;
-            if (Js.Trim(result.Stderr) is { Length: > 0 } stderr) stageEntry["stderr"] = stderr;
+        }
+        try
+        {
+            for (var attempt = 0; attempt < 2; attempt++)
+            {
+                foreach (var stage in Stages.Skip(1).Where(stage => needsBrowser || stage != "browser-check"))
+                {
+                    var stageStarted = Stopwatch.GetTimestamp();
+                    var args = StageArguments(stage, type, resolvedInput, resolvedOutput, quality, request.RepoRoot, resolvedOutDir, request.WritingMode);
+                    // The original resources must be unchanged before each gate and after a passing one (finalize.mjs:849-856, :898-905).
+                    var result = DependenciesChanged(prepared, stage)
+                        ?? await services.StageRunner.RunAsync(stage, args, new StageContext(cwd, services, resolvedOutput, resolvedOutDir) { Prepared = prepared });
+                    if (result.Status == 0 && DependenciesChanged(prepared, stage) is { } changed) result = changed;
+                    var stageReceipt = ParsedReceipt(result.Stdout);
+                    if (stage == "browser-check") receipt["browserCheck"]!["ran"] = P(P(stageReceipt, "containment"), "viewports") is JsonArray { Count: > 0 };
+                    var code = result.Status;
+                    var status = StageStatus(stage, code, stageReceipt, quality);
+                    List<JsonNode?>? stageDiagnostics = null;
+                    var command = new JsonArray(["archify", .. args.Select(arg => (JsonNode?)arg)]);   // D8
+                    var elapsed = Elapsed(stageStarted);
+                    if (status == "pass")
+                    {
+                        var deliveryReceipt = stage == "deliver" ? stageReceipt : P(stages["deliver"], "receipt");
+                        if (StageBindingDiagnostic(stage, stageReceipt, P(deliveryReceipt, "artifact"), P(deliveryReceipt, "receiptId"), resolvedOutput, specification, type,
+                                P(deliveryReceipt, "validation"), Identity) is { } binding)
+                            stageDiagnostics = [binding];
+                    }
+                    else if (stage == "deliver" && code == 0 && quality == "showcase" && Number(P(P(stageReceipt, "validation"), "warnings")) is { } warnings
+                        && IsSafeInteger(warnings) && warnings > 0 && ValidStageReceipt(stage, stageReceipt, quality, allowShowcaseWarnings: true))
+                    {
+                        stageDiagnostics = StageBindingDiagnostic(stage, stageReceipt, null, null, resolvedOutput, specification, type, null, Identity) is { } binding
+                            ? [binding] : ShowcaseWarningDiagnostics(stageReceipt!);
+                    }
+                    if (stageDiagnostics is not null) status = "fail";
+                    var stageEntry = new JsonObject { ["status"] = status, ["exitCode"] = code, ["durationMs"] = elapsed, ["command"] = command };
+                    if (result.InProcess) stageEntry["execution"] = "in-process";
+                    if (stageReceipt.Truthy()) stageEntry["receipt"] = stageReceipt!.DeepClone();
+                    else if (Js.Trim(result.Stdout) is { Length: > 0 } stdout) stageEntry["stdout"] = stdout;
+                    if (Js.Trim(result.Stderr) is { Length: > 0 } stderr) stageEntry["stderr"] = stderr;
 
-            if (stage == "deliver" && status == "pass")
-            {
-                // non-blocking warnings (locale fallbacks) stay visible in a passing receipt; a later failing gate replaces them
-                receipt["diagnostics"] = Items((P(stageReceipt, "diagnostics") as JsonArray ?? []).Where(entry => Is(P(entry, "severity"), "warning")));
-                var validate = new JsonObject { ["schemaVersion"] = 1, ["ok"] = true, ["command"] = "validate" };
-                CopyIfPresent(validate, "specification", stageReceipt);
-                CopyIfPresent(validate, "validation", stageReceipt);
-                stages["validate"] = new JsonObject
+                    if (stage == "deliver" && status == "pass")
+                    {
+                        // non-blocking warnings (locale fallbacks) stay visible in a passing receipt; a later failing gate replaces them
+                        receipt["diagnostics"] = Items((P(stageReceipt, "diagnostics") as JsonArray ?? []).Where(entry => Is(P(entry, "severity"), "warning")));
+                        var validate = new JsonObject { ["schemaVersion"] = 1, ["ok"] = true, ["command"] = "validate" };
+                        CopyIfPresent(validate, "specification", stageReceipt);
+                        CopyIfPresent(validate, "validation", stageReceipt);
+                        stages["validate"] = new JsonObject
+                        {
+                            ["status"] = "pass", ["exitCode"] = 0, ["durationMs"] = null, ["execution"] = "embedded-in-deliver", ["command"] = command.DeepClone(), ["receipt"] = validate,
+                        };
+                        stages["deliver"] = stageEntry;
+                    }
+                    else if (stage == "deliver")
+                    {
+                        var validationFailed = stageDiagnostics?.Any(d => Is(P(d, "code"), "finalize/candidate-changed-during-delivery")) == true
+                            || Text(P(stageReceipt, "stage")) is "input" or "render" or "check";
+                        if (validationFailed)
+                        {
+                            var validate = Spread(new JsonObject(), stageEntry);
+                            validate["status"] = "fail";
+                            validate["durationMs"] = null;
+                            validate["execution"] = "embedded-in-deliver";
+                            stages["validate"] = validate;
+                            stages["deliver"] = new JsonObject { ["status"] = "not-run", ["execution"] = "blocked-by-validate" };
+                        }
+                        else
+                        {
+                            stages["validate"] = new JsonObject { ["status"] = "not-run", ["execution"] = "embedded-in-deliver" };
+                            stages["deliver"] = stageEntry;
+                        }
+                    }
+                    else stages[stage] = stageEntry;
+
+                    if (stage == "deliver" && P(stageReceipt, "artifact").Truthy())
+                        receipt["artifact"] = Spread(new JsonObject { ["path"] = resolvedOutput }, P(stageReceipt, "artifact"));
+                    if (stage == "browser-check")
+                    {
+                        var evidence = new JsonObject { ["receipt"] = resolvedReceipt, ["summaryReceipt"] = resolvedSummary };
+                        if (stageReceipt.Truthy() && P(P(stageReceipt, "sidecars"), "receipt").Truthy())
+                        {
+                            var directory = P(P(stageReceipt, "sidecars"), "directory").Truthy()
+                                ? NodePath.Resolve(cwd, Text(P(P(stageReceipt, "sidecars"), "directory")) ?? "")
+                                : Path.GetDirectoryName(resolvedOutput)!;
+                            evidence["browserCheckReceipt"] = NodePath.Resolve(directory, Text(P(P(stageReceipt, "sidecars"), "receipt")) ?? "");
+                        }
+                        receipt["evidence"] = evidence;
+                    }
+
+                    if (status != "pass")
+                    {
+                        exitCode = status == "skipped" ? 2 : code != 0 ? code : 1;
+                        receipt["status"] = status;
+                        receipt["diagnostics"] = Consolidate(stageDiagnostics ?? FailureDiagnostics(stage, result, stageReceipt, quality));
+                        receipt["failedStage"] = stage == "deliver" && Is(P(stages["validate"], "status"), "fail") ? "validate" : stage;
+                        break;
+                    }
+                    PersistReceipts();
+                }
+                // autoRepair (finalize.mjs:1344-1361): a validate failure made only of past-EOF end lines is narrowed in place and rerun once
+                if (attempt == 0 && exitCode != 0 && Is(receipt["failedStage"], "validate")
+                    && RepairSourceRanges(resolvedInput, receipt["diagnostics"], specification, candidateBytes, request.ReadFile) is { } repaired)
                 {
-                    ["status"] = "pass", ["exitCode"] = 0, ["durationMs"] = null, ["execution"] = "embedded-in-deliver", ["command"] = command.DeepClone(), ["receipt"] = validate,
-                };
-                stages["deliver"] = stageEntry;
+                    repair = repaired;
+                    specification = new JsonObject
+                    {
+                        ["path"] = resolvedInput, ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(repaired.RepairedBytes)), ["bytes"] = repaired.RepairedBytes.Length,
+                    };
+                    stages = needsBrowser ? new JsonObject() : new JsonObject { ["browser-check"] = new JsonObject { ["status"] = "not-run", ["execution"] = "not-requested" } };
+                    receipt["status"] = "running";
+                    receipt["specification"] = specification.DeepClone();
+                    receipt["stages"] = stages;
+                    receipt["diagnostics"] = new JsonArray();
+                    receipt["artifact"] = new JsonObject { ["path"] = resolvedOutput };
+                    receipt["autoRepair"] = repair.Outcome("retrying");
+                    receipt.Remove("failedStage");
+                    exitCode = 0;
+                    PersistReceipts();
+                    continue;
+                }
+                break;
             }
-            else if (stage == "deliver")
+
+            var ok = exitCode == 0;
+            receipt["ok"] = ok;
+            if (ok) receipt["status"] = "pass";
+            else if (Is(receipt["status"], "running")) receipt["status"] = "fail";
+            void Fail(JsonNode diagnostic)
             {
-                var validationFailed = stageDiagnostics?.Any(d => Is(P(d, "code"), "finalize/candidate-changed-during-delivery")) == true
-                    || Text(P(stageReceipt, "stage")) is "input" or "render" or "check";
-                if (validationFailed)
+                (exitCode, ok) = (1, false);
+                receipt["ok"] = false;
+                receipt["status"] = "fail";
+                receipt["failedStage"] = "finalize";
+                receipt["diagnostics"] = new JsonArray(diagnostic);
+            }
+            if (ok)
+            {
+                var deliveryReceipt = P(stages["deliver"], "receipt");
+                if (FinalArtifactDiagnostic(request, resolvedOutput, deliveryReceipt, Identity) is { } diagnostic)
+                    Fail(diagnostic);
+            }
+            if (ok && !IdentitiesMatch(specification, Identity(resolvedInput)))
+                Fail(Diagnostic("finalize/candidate-changed", "The frozen candidate changed before the final handoff.", new JsonObject { ["candidate"] = resolvedInput },
+                    new JsonObject { ["expected"] = specification.DeepClone(), ["actual"] = Identity(resolvedInput) },
+                    "restore the frozen candidate, or finalize the edited candidate as a new attempt"));
+            if (repair is not null)
+            {
+                if (ok) receipt["autoRepair"] = repair.Outcome("applied");
+                else RestoreRepair();
+            }
+            // finalize.mjs:1407-1412; codeAnalysisOffer (:1413-1425) is not emitted (docs/deviations.md)
+            if (ok && request.RepoRoot is { Length: > 0 } && type != "explainer")
+            {
+                var source = P(P(stages["deliver"], "receipt"), "evidence");
+                var references = new JsonObject();
+                if (P(source, "verified").Truthy())
                 {
-                    var validate = Spread(new JsonObject(), stageEntry);
-                    validate["status"] = "fail";
-                    validate["durationMs"] = null;
-                    validate["execution"] = "embedded-in-deliver";
-                    stages["validate"] = validate;
-                    stages["deliver"] = new JsonObject { ["status"] = "not-run", ["execution"] = "blocked-by-validate" };
+                    references["status"] = "verified";
+                    CopyIfPresent(references, "revision", source);
+                    CopyIfPresent(references, "count", source, "references");
                 }
                 else
                 {
-                    stages["validate"] = new JsonObject { ["status"] = "not-run", ["execution"] = "embedded-in-deliver" };
-                    stages["deliver"] = stageEntry;
+                    references["status"] = "not-declared";
+                    references["count"] = 0;
+                    references["guidance"] = "For a repository diagram, pin meta.repository and cite the source ranges on its primary elements, then rerun finalize.";
                 }
+                receipt["repositoryReferences"] = references;
             }
-            else stages[stage] = stageEntry;
-
-            if (stage == "deliver" && P(stageReceipt, "artifact").Truthy())
-                receipt["artifact"] = Spread(new JsonObject { ["path"] = resolvedOutput }, P(stageReceipt, "artifact"));
-            if (stage == "browser-check")
-            {
-                var evidence = new JsonObject { ["receipt"] = resolvedReceipt, ["summaryReceipt"] = resolvedSummary };
-                if (stageReceipt.Truthy() && P(P(stageReceipt, "sidecars"), "receipt").Truthy())
-                {
-                    var directory = P(P(stageReceipt, "sidecars"), "directory").Truthy()
-                        ? NodePath.Resolve(cwd, Text(P(P(stageReceipt, "sidecars"), "directory")) ?? "")
-                        : Path.GetDirectoryName(resolvedOutput)!;
-                    evidence["browserCheckReceipt"] = NodePath.Resolve(directory, Text(P(P(stageReceipt, "sidecars"), "receipt")) ?? "");
-                }
-                receipt["evidence"] = evidence;
-            }
-
-            if (status != "pass")
-            {
-                exitCode = status == "skipped" ? 2 : code != 0 ? code : 1;
-                receipt["status"] = status;
-                receipt["diagnostics"] = Consolidate(stageDiagnostics ?? FailureDiagnostics(stage, result, stageReceipt, quality));
-                receipt["failedStage"] = stage == "deliver" && Is(P(stages["validate"], "status"), "fail") ? "validate" : stage;
-                break;
-            }
+            receipt["artifact"] = ok ? Spread(new JsonObject { ["path"] = resolvedOutput }, P(P(stages["deliver"], "receipt"), "artifact")) : Identity(resolvedOutput);
+            receipt["finishedAt"] = Iso(services.Now());
+            receipt["durationMs"] = Elapsed(started);
             PersistReceipts();
+            return new FinalizeResult(exitCode, receipt, Compact(receipt));
         }
-
-        var ok = exitCode == 0;
-        receipt["ok"] = ok;
-        if (ok) receipt["status"] = "pass";
-        else if (Is(receipt["status"], "running")) receipt["status"] = "fail";
-        void Fail(JsonNode diagnostic)
+        catch (Exception error)
         {
-            (exitCode, ok) = (1, false);
-            receipt["ok"] = false;
-            receipt["status"] = "fail";
-            receipt["failedStage"] = "finalize";
-            receipt["diagnostics"] = new JsonArray(diagnostic);
+            RestoreRepair();
+            if (repair is null || error is ArchifyDiagnosticException) throw;
+            // error.finalizeEvidence = {...error.finalizeEvidence, autoRepair} (finalize.mjs:1437)
+            var evidence = (error as FinalizeException)?.Evidence.DeepClone().AsObject() ?? [];
+            evidence["autoRepair"] = receipt["autoRepair"]?.DeepClone();
+            throw new FinalizeException(error.Message, (error as FinalizeException)?.Code ?? "finalize/runtime", evidence);
         }
-        if (ok)
-        {
-            var deliveryReceipt = P(stages["deliver"], "receipt");
-            if (FinalArtifactDiagnostic(request, resolvedOutput, P(deliveryReceipt, "artifact"), P(deliveryReceipt, "receiptId"), Identity) is { } diagnostic)
-                Fail(diagnostic);
-        }
-        if (ok && !IdentitiesMatch(specification, Identity(resolvedInput)))
-            Fail(Diagnostic("finalize/candidate-changed", "The frozen candidate changed before the final handoff.", new JsonObject { ["candidate"] = resolvedInput },
-                new JsonObject { ["expected"] = specification.DeepClone(), ["actual"] = Identity(resolvedInput) },
-                "restore the frozen candidate, or finalize the edited candidate as a new attempt"));
-        receipt["artifact"] = ok ? Spread(new JsonObject { ["path"] = resolvedOutput }, P(P(stages["deliver"], "receipt"), "artifact")) : Identity(resolvedOutput);
-        receipt["finishedAt"] = Iso(services.Now());
-        receipt["durationMs"] = Elapsed(started);
-        PersistReceipts();
-        return new FinalizeResult(exitCode, receipt, Compact(receipt));
     }
 
     // assertPreparedDependencies as a failed stage: {ok:false, status:'fail', command, stage:'prepare', diagnostics}.
@@ -758,6 +867,8 @@ internal static partial class FinalizeGate
     // {reason: code, example: the first fix, ...evidence}.
     static JsonArray Located(JsonNode? diagnostics, JsonObject? prepared, string input) => new([.. diagnostics.AsArrayOrEmpty().Select(entry =>
     {
+        // finalize's own codes stay as they are (finalize.mjs:1089)
+        if (Text(P(entry, "code"))?.StartsWith("finalize/", StringComparison.Ordinal) == true) return entry?.DeepClone();
         var path = P(P(entry, "subject"), "path");
         var location = path is null ? null : P(P(prepared, "sourceMap"), Js.String(path));
         var subject = new JsonObject
@@ -778,9 +889,9 @@ internal static partial class FinalizeGate
 
     // The final barrier (finalize.mjs:327-367): the delivery barriers (journal, locks, provenance) once more, then the artifact and its
     // provenance record re-read against the delivery receipt.
-    static JsonObject? FinalArtifactDiagnostic(FinalizeRequest request, string output, JsonNode? expectedArtifact, JsonNode? expectedReceiptId,
-        Func<string, JsonObject> identity)
+    static JsonObject? FinalArtifactDiagnostic(FinalizeRequest request, string output, JsonNode? deliveryReceipt, Func<string, JsonObject> identity)
     {
+        var (expectedArtifact, expectedReceiptId) = (P(deliveryReceipt, "artifact"), P(deliveryReceipt, "receiptId"));
         if (request.InspectDelivery?.Invoke(output) is { } provenance && (!provenance.Ok || provenance.ReceiptId != Text(expectedReceiptId)))
         {
             return provenance.Diagnostics.Count > 0 ? provenance.Diagnostics[0].ToJson()
@@ -790,14 +901,19 @@ internal static partial class FinalizeGate
         JsonNode? delivery;
         try { delivery = DiagramLoader.ParseNode(Utf8.GetString(request.ReadFile(request.DeliveryPaths(output).Provenance))); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { delivery = null; }
+        var preparedEvidenceMatches = JsonNode.DeepEquals(P(delivery, "explainer"), P(deliveryReceipt, "explainer"));
         if (IdentitiesMatch(currentArtifact, expectedArtifact) && Is(P(delivery, "schemaVersion"), 1) && Is(P(delivery, "command"), "deliver")
             && Is(P(delivery, "status"), "current") && Text(P(delivery, "receiptId")) == Text(expectedReceiptId) && Is(P(delivery, "type"), request.Type)
+            && JsonNode.DeepEquals(P(delivery, "input"), P(deliveryReceipt, "input"))
+            && IdentitiesMatch(P(delivery, "specification"), P(deliveryReceipt, "specification")) && preparedEvidenceMatches
             && Text(P(delivery, "output")) is { } recorded && Paths.PathsAlias(recorded, output) && IdentitiesMatch(P(delivery, "artifact"), expectedArtifact))
             return null;
         var evidence = new JsonObject
         {
             ["expectedArtifact"] = expectedArtifact?.DeepClone(), ["currentArtifact"] = currentArtifact, ["expectedDeliveryReceiptId"] = expectedReceiptId?.DeepClone(),
-            ["expectedType"] = request.Type,
+            ["expectedType"] = request.Type, ["expectedInput"] = P(deliveryReceipt, "input")?.DeepClone(), ["currentInput"] = P(delivery, "input")?.DeepClone(),
+            ["expectedSpecification"] = P(deliveryReceipt, "specification")?.DeepClone(), ["currentSpecification"] = P(delivery, "specification")?.DeepClone(),
+            ["preparedEvidenceMatches"] = preparedEvidenceMatches,
         };
         foreach (var (key, source) in new[] { ("currentDeliveryReceiptId", "receiptId"), ("currentType", "type"), ("currentDeliveryArtifact", "artifact") })
             if (P(delivery, source).Truthy()) evidence[key] = P(delivery, source)!.DeepClone();
@@ -825,9 +941,16 @@ internal static partial class FinalizeGate
         {
             var shared = P(crossing, "sharedNode");
             var (left, right) = (P(crossing, "left"), P(crossing, "right"));
-            hints.Add(shared.Truthy()
-                ? $"{Name(left)} and {Name(right)} cross next to {Template(shared)}: move node {Other(left, shared!)} or {Other(right, shared!)} so the two reach {Template(shared)} from different sides (for example one level with it, one directly above or below it)."
-                : $"{Name(left)} crosses {Name(right)}: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.");
+            if (!shared.Truthy())
+            {
+                hints.Add($"{Name(left)} crosses {Name(right)}: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.");
+                continue;
+            }
+            var (leftNeighbour, rightNeighbour) = (Other(left, shared!), Other(right, shared!));
+            var location = $"{Name(left)} and {Name(right)} cross next to {Template(shared)}";
+            hints.Add(leftNeighbour == rightNeighbour
+                ? $"{location}: trace both routes near {Template(shared)} and check whether each has room for a separate approach."
+                : $"{location}: move node {leftNeighbour} or {rightNeighbour} so the two reach {Template(shared)} from different sides (for example one level with it, one directly above or below it).");
         }
         foreach (var detour in P(routeReview, "detours").AsArrayOrEmpty())
         {
@@ -895,6 +1018,7 @@ internal static partial class FinalizeGate
         foreach (var key in new[] { "status", "type", "quality", "specification", "artifact" }) CopyIfPresent(compact, key, receipt);
         compact["gates"] = gates;
         if (P(receipt, "failedStage").Truthy()) compact["failedStage"] = P(receipt, "failedStage")!.DeepClone();
+        if (P(receipt, "autoRepair").Truthy()) compact["autoRepair"] = P(receipt, "autoRepair")!.DeepClone();
         compact["diagnostics"] = selected;
         var summary = new JsonObject { ["total"] = all.Count, ["shown"] = selected.Count, ["truncated"] = truncated };
         if (truncated)
@@ -915,6 +1039,7 @@ internal static partial class FinalizeGate
         }
         compact["diagnosticSummary"] = summary;
         CopyIfPresent(compact, "evidence", receipt);
+        if (P(receipt, "repositoryReferences").Truthy()) compact["repositoryReferences"] = P(receipt, "repositoryReferences")!.DeepClone();
         compact["visualReview"] = P(receipt, "visualReview").Truthy() ? P(receipt, "visualReview")!.DeepClone() : "not-requested";
         CopyIfPresent(compact, "durationMs", receipt);
         if (P(receipt, "browserCheck").Truthy()) compact["browserCheck"] = P(receipt, "browserCheck")!.DeepClone();
@@ -923,7 +1048,7 @@ internal static partial class FinalizeGate
         var type = P(receipt, "type");
         var composition = P(P(P(P(receipt, "stages"), "check"), "receipt"), "composition");
         var signals = new JsonObject();
-        foreach (var key in new[] { "resolvedCrossovers", "routesOverSuggestedBends", "routesOverSuggestedStretch" })
+        foreach (var key in new[] { "resolvedCrossovers", "routesOverSuggestedBends", "routesOverSuggestedStretch", "coincidentCardinalityPorts" })
             if (Number(P(P(composition, "metrics"), key)) is { } value && double.IsFinite(value) && value > 0) signals[key] = value;
         if (ok && signals.Count > 0)
         {
@@ -931,23 +1056,34 @@ internal static partial class FinalizeGate
             var hints = routeReview.Truthy() ? PlacementHints(routeReview!) : [];
             // modes without free node placement cannot act on node-move hints
             var advisoryOnly = type.Truthy() && !Is(type, "architecture");
+            var cardinalityPorts = P(routeReview, "coincidentCardinalityPorts").AsArrayOrEmpty().ToList();
             var recommendation = new JsonObject
             {
                 ["action"] = "inspect-route-readability", ["signals"] = signals,
-                ["reason"] = "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+                ["reason"] = cardinalityPorts.Count > 0 ? "Separate ERD relationships draw cardinality glyphs at the same table port."
+                    : "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
             };
             if (routeReview.Truthy())
             {
                 var crossings = P(routeReview, "crossings").AsArrayOrEmpty().ToList();
                 var detours = P(routeReview, "detours").AsArrayOrEmpty().ToList();
-                recommendation["affectedRoutes"] = new JsonObject
-                {
-                    ["crossings"] = Items(crossings.Take(8)), ["detours"] = Items(detours.Take(8)), ["truncated"] = crossings.Count > 8 || detours.Count > 8,
-                };
+                var affected = new JsonObject { ["crossings"] = Items(crossings.Take(8)), ["detours"] = Items(detours.Take(8)) };
+                if (cardinalityPorts.Count > 0)
+                    affected["coincidentCardinalityPorts"] = new JsonArray([.. cardinalityPorts.Take(8).Select(port =>
+                    {
+                        var copy = Spread(new JsonObject(), port);
+                        copy["ends"] = Items(P(port, "ends").AsArrayOrEmpty().Take(8));
+                        return (JsonNode?)copy;
+                    })]);
+                affected["truncated"] = crossings.Count > 8 || detours.Count > 8 || cardinalityPorts.Count > 8
+                    || cardinalityPorts.Any(port => P(port, "ends").AsArrayOrEmpty().Count() > 8);
+                recommendation["affectedRoutes"] = affected;
                 if (hints.Count > 0 && !advisoryOnly) recommendation["hints"] = new JsonArray([.. hints.Select(h => (JsonNode?)h)]);
                 recommendation["repair"] = !advisoryOnly
                     ? "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
-                    : "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings.";
+                    : cardinalityPorts.Count > 0
+                        ? "Trace the named relationships. If a free side has a clear route, set the named fromSide or toSide on one relationship to use it and check both ends. If that would tangle the routes, move the adjacent tables to open a clear corridor. Keep the relationships and cardinalities, then rerun finalize."
+                        : "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings.";
             }
             compact["visualReviewRecommendation"] = recommendation;
         }

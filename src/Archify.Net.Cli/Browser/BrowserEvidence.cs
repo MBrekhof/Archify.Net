@@ -505,7 +505,9 @@ internal static class BrowserEvidence
             if (explainer) return ExplainerReceipt(artifact, receipt, outputs, ownership, capture, explained, captured);
             var light = observations.Take(VisualCheckViewports.Count).ToList();
             receipt["containment"]!["viewports"] = new JsonArray([.. light.Select(entry => (JsonNode)entry.ToJson())]);
-            receipt["readability"]!["viewports"] = new JsonArray([.. light.Select(entry => (JsonNode)entry.ToJson())]);
+            // VR:266-268: dark showcase readability failures join the light viewports
+            var readable = light.Concat(observations.Where(entry => entry.Theme == "dark" && entry.Showcase && !entry.ReadabilityOk)).ToList();
+            receipt["readability"]!["viewports"] = new JsonArray([.. readable.Select(entry => (JsonNode)entry.ToJson())]);
             receipt["viewerChrome"]!["viewports"] = new JsonArray([.. light.Select(entry => (JsonNode)entry.ToJson())]);
             var screenshots = outputs.Screenshots
                 .Select(s => (Entry: observations.First(o => (o.Width, o.Height, o.Theme) == (s.Width, s.Height, s.Theme)), File: Path.GetFileName(s.Path))).ToList();
@@ -518,9 +520,9 @@ internal static class BrowserEvidence
             })]);
             var themeStatePass = observations.All(entry => entry.ResolvedTheme == entry.Theme);
             var containmentPass = observations.All(entry => entry.Ok);
-            var readabilityPass = light.All(entry => entry.ReadabilityOk);
+            var readabilityPass = readable.All(entry => entry.ReadabilityOk);
             var viewerChromePass = observations.All(entry => entry.ViewerChromeOk);
-            receipt["diagnostics"] = BrowserReceipt.Json(BrowserReceipt.ObservationDiagnostics(artifact, observations, light, command));
+            receipt["diagnostics"] = BrowserReceipt.Json(BrowserReceipt.ObservationDiagnostics(artifact, observations, readable, command));
             receipt["themeStates"]!["status"] = themeStatePass ? "pass" : "fail";
             receipt["containment"]!["status"] = containmentPass ? "pass" : "fail";
             receipt["readability"]!["status"] = readabilityPass ? "pass" : "fail";
