@@ -1,6 +1,142 @@
 {
   "rows": [
     {
+      "input": "tests/fixtures/diagrams/class-bus-change-marker.class.json",
+      "routers": [
+        {
+          "kind": "class",
+          "components": [
+            {
+              "id": "processor",
+              "x": 460,
+              "y": 40,
+              "width": 300,
+              "height": 114,
+              "cx": 610,
+              "cy": 97
+            },
+            {
+              "id": "stripe",
+              "x": 32,
+              "y": 238,
+              "width": 300,
+              "height": 104,
+              "cx": 182,
+              "cy": 290
+            },
+            {
+              "id": "adyen",
+              "x": 888,
+              "y": 238,
+              "width": 300,
+              "height": 104,
+              "cx": 1038,
+              "cy": 290
+            }
+          ],
+          "connections": [],
+          "options": {
+            "maxPortSpacing": 26,
+            "distinctAutomaticPorts": false,
+            "preferReadableRoutes": true,
+            "crossingFreeGridFirst": true,
+            "componentGapPx": 10
+          },
+          "callbacks": [
+            "sideFor"
+          ],
+          "table": [],
+          "log": [
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  1212,
+                  400
+                ],
+                [],
+                "function",
+                null,
+                "function"
+              ],
+              "result": null
+            },
+            {
+              "sweep": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/class-legend-all-markers.class.json",
+      "routers": [
+        {
+          "kind": "class",
+          "components": [
+            {
+              "id": "processor",
+              "x": 460,
+              "y": 40,
+              "width": 300,
+              "height": 114,
+              "cx": 610,
+              "cy": 97
+            },
+            {
+              "id": "stripe",
+              "x": 32,
+              "y": 238,
+              "width": 300,
+              "height": 104,
+              "cx": 182,
+              "cy": 290
+            },
+            {
+              "id": "adyen",
+              "x": 888,
+              "y": 238,
+              "width": 300,
+              "height": 104,
+              "cx": 1038,
+              "cy": 290
+            }
+          ],
+          "connections": [],
+          "options": {
+            "maxPortSpacing": 26,
+            "distinctAutomaticPorts": false,
+            "preferReadableRoutes": true,
+            "crossingFreeGridFirst": true,
+            "componentGapPx": 10
+          },
+          "callbacks": [
+            "sideFor"
+          ],
+          "table": [],
+          "log": [
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  1212,
+                  400
+                ],
+                [],
+                "function",
+                null,
+                "function"
+              ],
+              "result": null
+            },
+            {
+              "sweep": true
+            }
+          ]
+        }
+      ]
+    },
+    {
       "input": "tests/fixtures/diagrams/duplicate-type-id.class.json",
       "routers": [
         {
