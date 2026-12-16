@@ -10,12 +10,14 @@ internal sealed partial class WorkflowCompilation
     internal sealed record ContentBounds(double Left, double Top, double Right, double Bottom, List<string> Contributors);
 
     // ---------------------------------------------------------------- L
-    ContentBounds MeasuredContentBounds()
+    // measuredContentBounds (workflow-compiler.mjs:650-731). `fitOccupiedRanks` measures from the lane's left edge and, without
+    // a legend, from the last lane's bottom.
+    ContentBounds MeasuredContentBounds(bool fitOccupiedRanks = false)
     {
         var left = layout.LaneX;
         double top = 27;
-        var right = layout.LaneX + layout.LaneW;
-        var bottom = lanes.LegendY() + 18;
+        var right = fitOccupiedRanks ? layout.LaneX : layout.LaneX + layout.LaneW;
+        var bottom = fitOccupiedRanks && workflowLegendEntries.Count == 0 ? lanes.LastLaneBottom() + 18 : lanes.LegendY() + 18;
         // `owners` keeps its insertion order (left, top, right, bottom) for the contributor list.
         var owners = new JsMap<string, string>();
         owners.Set("left", "workflow lanes");
@@ -73,13 +75,40 @@ internal sealed partial class WorkflowCompilation
         return new(left, top, right, bottom, [.. contributors]);
     }
 
-    (ContentBounds Bounds, double[] RequiredViewBox) MeasuredPlanFootprint()
+    // canFitOccupiedRanks (workflow-compiler.mjs:733-741)
+    bool CanFitOccupiedRanks()
     {
+        if (workflow.SchemaVersion != 2 || workflow.Lanes.Count < 2 || WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow)
+            || HasVerticalStack(workflow)) return false;
+        double lastRank = layout.ColXs.Length - 1;
+        // ponytail: `new Set(nodes.map(col))`; the schema makes every col an integer, so an absent col (undefined) is not kept apart from NaN.
+        var occupiedRanks = new JsSet<double>();
+        foreach (var node in workflow.Nodes) occupiedRanks.Add(WorkflowModel.Col(node));
+        return occupiedRanks.Count > 1 && !occupiedRanks.Has(lastRank)
+            && (workflow.Phases ?? []).All(phase => phase.Num("toCol") < lastRank)
+            && (workflow.Groups ?? []).All(group => group.Num("toCol") < lastRank);
+    }
+
+    // measuredPlanFootprint (workflow-compiler.mjs:743-766)
+    (ContentBounds Bounds, double[] RequiredViewBox, double? LaneWidth) MeasuredPlanFootprint()
+    {
+        if (CanFitOccupiedRanks())
+        {
+            // Route within the full rank plan first. A route using the outer right
+            // corridor already reaches past the frame and prevents it from shrinking.
+            var fitted = MeasuredContentBounds(true);
+            var laneWidth = Math.Ceiling(Math.Max(layout.LaneLabelWidth ?? double.NaN, fitted.Right - layout.LaneX + 8));
+            if (laneWidth < layout.LaneW)
+            {
+                fitted = fitted with { Right = layout.LaneX + laneWidth };
+                return (fitted, [fitted.Right + 16, Math.Ceiling(fitted.Bottom + 18)], laneWidth);
+            }
+        }
         var bounds = MeasuredContentBounds();
         return (bounds, [
             Math.Max(minimumCanvasWidth, Math.Ceiling(bounds.Right + 16)),
             Math.Max(lanes.AutoHeight, Math.Ceiling(bounds.Bottom + 18)),
-        ]);
+        ], null);
     }
 
     void FinalizeReadableViewBox()
@@ -89,7 +118,7 @@ internal sealed partial class WorkflowCompilation
             requiredViewBox = [.. viewBox];
             return;
         }
-        var (bounds, required) = MeasuredPlanFootprint();
+        var (bounds, required, fittedLaneWidth) = MeasuredPlanFootprint();
         requiredViewBox = required;
         var outsideOrigin = bounds.Left < 0 || bounds.Top < 0;
         // Only the explicit-pin-conflict arm is reachable (t4-viewbox-origin: a relative labelDy on a pinned edge, which the pinned checks
@@ -107,6 +136,7 @@ internal sealed partial class WorkflowCompilation
         }
         if (!workflow.Meta["viewBox"].Truthy())
         {
+            renderedLaneWidth = fittedLaneWidth ?? layout.LaneW;
             viewBox = [.. requiredViewBox];
             return;
         }
@@ -132,16 +162,18 @@ internal sealed partial class WorkflowCompilation
     };
 
     // ---------------------------------------------------------------- M
+    // renderLane (workflow-svg.mjs:80-97): the frames take the rendered (occupied-rank) width; the frame and obstacle checks keep
+    // layout.LaneW. ponytail: C8 (PORT-026) adds changeFrameAttrs and the change badge here; both are empty without `change`.
     string RenderLane(JsonObject lane, int index)
     {
         var y = lanes.LaneTop(lane["id"]);
         var height = lanes.LaneHeight(index);
         var exception = lane.Str("variant") == "exception"
-            ? $"\n        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"exception-lane\" data-composition-frame-id=\"lane-{N(index)}-exception\" x=\"{N(layout.LaneX + 6)}\" y=\"{N(y + 6)}\" width=\"{N(layout.LaneW - 12)}\" height=\"{N(height - 12)}\" rx=\"8\" class=\"c-security-group\" stroke-width=\"1\"/>"
+            ? $"\n        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"exception-lane\" data-composition-frame-id=\"lane-{N(index)}-exception\" x=\"{N(layout.LaneX + 6)}\" y=\"{N(y + 6)}\" width=\"{N(renderedLaneWidth - 12)}\" height=\"{N(height - 12)}\" rx=\"8\" class=\"c-security-group\" stroke-width=\"1\"/>"
             : "";
         var labelClass = lane.Str("variant") == "exception" ? "t-security" : "t-muted";
         var prefix = lane.Str("variant") == "exception" ? "EX" : N(index + 1).PadLeft(2, '0');
-        return $"        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"lane\" data-composition-frame-id=\"lane-{N(index)}\" x=\"{N(layout.LaneX)}\" y=\"{N(y)}\" width=\"{N(layout.LaneW)}\" height=\"{N(height)}\" rx=\"10\" class=\"c-lane\" stroke-width=\"1\"/>{exception}\n"
+        return $"        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"lane\" data-composition-frame-id=\"lane-{N(index)}\" x=\"{N(layout.LaneX)}\" y=\"{N(y)}\" width=\"{N(renderedLaneWidth)}\" height=\"{N(height)}\" rx=\"10\" class=\"c-lane\" stroke-width=\"1\"/>{exception}\n"
             + $"        <text x=\"{N(layout.LaneX + 14)}\" y=\"{N(y + 22)}\" class=\"{labelClass}\" font-size=\"10\" font-weight=\"600\">{prefix} / {Utils.Esc(lane.Str("label"))}</text>";
     }
 
@@ -536,7 +568,7 @@ internal sealed partial class WorkflowCompilation
             {
                 try
                 {
-                    var (_, required) = MeasuredPlanFootprint();
+                    var (_, required, _) = MeasuredPlanFootprint();
                     if (required.All(double.IsFinite))
                     {
                         var receipt = MeasuredPlanReceipt(required);

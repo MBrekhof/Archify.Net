@@ -61,6 +61,8 @@ internal sealed partial class WorkflowCompilation
     readonly WorkflowLaneGeometry lanes;
     double[] viewBox;
     double[] requiredViewBox;
+    // scene.renderedLaneWidth (workflow-compiler.mjs:479, :795): the lane frames' painted width; renderLane reads it.
+    double renderedLaneWidth;
     bool measuredPlanReady;
     readonly JsMap<string, Box> nodes;
     readonly SpatialGrid<ObstacleItem> obstacleGrid = SpatialGrid<ObstacleItem>.Create(OBSTACLE_CELL);
@@ -180,6 +182,7 @@ internal sealed partial class WorkflowCompilation
         lanes = WorkflowScene.CreateWorkflowLaneGeometry(ctx, workflow, layout, footprint.LegendExtraHeight, minimumCanvasWidth);
         viewBox = lanes.InitialViewBox;
         requiredViewBox = [.. viewBox];
+        renderedLaneWidth = layout.LaneW;
         measuredPlanReady = false;
 
         nodes = WorkflowScene.MeasureWorkflowNodes(ctx, workflow, layout, lanes, widths);
@@ -194,14 +197,56 @@ internal sealed partial class WorkflowCompilation
         steps = WorkflowScene.CreateWorkflowStepIndexes(workflow);
         for (var index = 0; index < workflow.Edges.Count; index++) edgeIndexByEdge.Set(workflow.Edges[index], index);
 
-        // :4466 — runs during construction: edgeSides for every edge (for v2 that fills readableSideCache before any route exists).
-        automaticPorts = Geometry.AutomaticPortSpread(workflow.Edges, nodes,
-            sideFor: (edge, endpoint) => endpoint == "source" ? EdgeSides(edge).FromSide : EdgeSides(edge).ToSide);
+        // workflow-routing.mjs:629-661 — runs during construction: edgeSides for every edge (for v2 that fills readableSideCache
+        // before any route exists). Drop is a relative family, not an absolute endpoint coordinate: on the fork retry
+        // (layoutFeedback.reverseSourcePorts) its edges join port allocation as `{ ...edge, route: 'auto' }` copies, mapped back
+        // to their source edge through `portOriginals` (identity keyed), without changing the authored edge.
+        var reverseSourcePorts = layoutFeedback["reverseSourcePorts"];
+        var portOriginals = new JsMap<JsonObject, JsonObject>();
+        var portRelations = workflow.Edges.Select(edge =>
+        {
+            if (!reverseSourcePorts.Truthy() || workflow.SchemaVersion != 2 || edge.Str("route") != "drop" || HasAbsoluteRoutePins(edge)
+                || edge["labelAt"].Truthy()) return edge;
+            var relative = edge.DeepClone().AsObject();
+            relative["route"] = "auto";
+            portOriginals.Set(relative, edge);
+            return relative;
+        }).ToList();
+        JsonObject Original(JsonObject relation) => portOriginals.Get(relation) ?? relation;
+        var spread = Geometry.AutomaticPortSpread(portRelations, nodes,
+            spacingFor: (left, right) => portOriginals.Has(left) || portOriginals.Has(right)
+                ? Math.Max(HardRouteRhythm.Interior, (WorkflowLabelWidth(left.Str("label")) + WorkflowLabelWidth(right.Str("label"))) / 2 + 8) : 14,
+            sideFor: (edge, endpoint) => endpoint == "source" ? AllocatedPortSides(Original(edge)).FromSide : AllocatedPortSides(Original(edge)).ToSide);
+        automaticPorts = new();
+        foreach (var (edge, ports) in spread.Entries) automaticPorts.Set(Original(edge), ports);
+        if (reverseSourcePorts.Truthy())
+        {
+            // The fork retry mirrors the source ports of the chosen fork across its centre.
+            foreach (var (edge, ports) in automaticPorts.Entries)
+            {
+                if (!StrictEquals(edge["from"], reverseSourcePorts) || ports.From is not { } port) continue;
+                var node = NodeOf(edge["from"])!;
+                var side = AllocatedPortSides(edge).FromSide;
+                ports.From = side is "left" or "right" ? port with { Y = 2 * node.Cy - port.Y } : port with { X = 2 * node.Cx - port.X };
+            }
+        }
+    }
+
+    // allocatedPortSides (workflow-routing.mjs:637-644): a relative drop edge allocates its ports on the sides its preset faces.
+    Sides AllocatedPortSides(JsonObject edge)
+    {
+        if (V2 && edge.Str("route") == "drop" && !HasAbsoluteRoutePins(edge))
+        {
+            var down = NodeOf(edge["to"])!.Cy >= NodeOf(edge["from"])!.Cy;
+            return new(Geometry.ChosenSide(edge.Str("fromSide"), down ? "bottom" : "top"), Geometry.ChosenSide(edge.Str("toSide"), down ? "top" : "bottom"));
+        }
+        return EdgeSides(edge);
     }
 
     // ---------------------------------------------------------------- G: legend rects, frames, scene obstacles (:1454-1575)
+    // workflowLegendLayout (workflow-compiler.mjs:356-369): a compact first column moves the legend to the lane's left edge.
     LegendLayout WorkflowLegendLayout(IReadOnlyList<LegendObstacle>? obstacles = null) => new(
-        X: 20,
+        X: layout.CompactFirstColumn ? layout.LaneX : 20,
         BaselineY: lanes.LegendY(),
         Width: V2 ? legendPackingWidth : viewBox[0] - 40,
         FontSize: 7,
@@ -211,13 +256,20 @@ internal sealed partial class WorkflowCompilation
         Unfit: workflow.Meta.ContainsKey("legend") ? "error" : "hide",
         DiagramType: "workflow");
 
+    // workflowLegendRects (workflow-compiler.mjs:371-393), cached per legend layout for this compilation. Routing callers only
+    // read these rectangles; final legend placement uses its own obstacles.
+    readonly JsMap<string, List<(string Kind, Rect Rect)>> legendRectsByLayout = new();
     List<(string Kind, Rect Rect)> WorkflowLegendRects()
     {
         if (workflowLegendEntries.Count == 0) return [];
-        var measured = Legend.MeasureLegend(ctx.Diagnostics, workflowLegendEntries, WorkflowLegendLayout());
-        if (measured is null) return [];
-        return [("title", new Rect(20, measured.TitleY!.Value - 10, 48, 14)),
+        var legendLayout = WorkflowLegendLayout();
+        var key = $"{N(legendLayout.X)}:{N(legendLayout.BaselineY)}:{N(legendLayout.Width)}:{N(legendLayout.MinTitleY)}";
+        if (legendRectsByLayout.Get(key) is { } cached) return cached;
+        var measured = Legend.MeasureLegend(ctx.Diagnostics, workflowLegendEntries, legendLayout);
+        List<(string Kind, Rect Rect)> rects = measured is null ? [] : [("title", new Rect(legendLayout.X, measured.TitleY!.Value - 10, 48, 14)),
             .. measured.Entries.Select(entry => (entry.Kind, new Rect(entry.X, entry.Baseline - 10, entry.Width, 14)))];
+        legendRectsByLayout.Set(key, rects);
+        return rects;
     }
 
     double GroupFrameHeight(JsonObject group) => V2

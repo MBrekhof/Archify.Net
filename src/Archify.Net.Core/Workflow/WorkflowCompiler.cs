@@ -7,7 +7,9 @@ namespace Archify.Net;
 // (a C# Diagnostic has no JSON form); `Diagnostics` is that key.
 internal sealed record WorkflowCompileResult(bool Ok, string? Svg, JsonObject Receipt, string? Error, IReadOnlyList<Diagnostic> Diagnostics);
 
-// compileWorkflowInternal's options bag (:1362-1369) plus the per-top-level-compile width table (R8).
+// compileWorkflowInternal's options bag (workflow-compiler.mjs:262-272) plus the per-top-level-compile width table (R8). The retries
+// forward it whole (`{ ...options, … }` is a `with` copy): LayoutFeedback carries keepLaneTitleShift and reverseSourcePorts.
+// ponytail: verifyRenderedSvg, fixResults and baselineRouting are repair plumbing (C14, PORT-032).
 internal sealed record WorkflowCompileOptions(WorkflowDoc Workflow, string? QualityProfile, JsonObject? SourceEvidence, WorkflowWidths Widths,
     bool DiscoverFixes = true, JsonObject? LayoutFeedback = null, JsMap<string, double>? WidthOverrides = null);
 
@@ -178,11 +180,43 @@ internal static class WorkflowCompiler
         return copy;
     }
 
-    // compileWithRouteOrderFeedback (:5715-5742)
+    // compileWithRouteOrderFeedback (workflow-compiler.mjs:1068-1118)
     static WorkflowCompileResult CompileWithRouteOrderFeedback(RenderContext ctx, WorkflowCompileOptions options)
     {
         var first = WorkflowCompilation.CompileWorkflowInternal(ctx, options);
         if (options.Workflow.SchemaVersion != 2) return first;
+        // A relative drop preset leaves endpoint positions to the renderer. When
+        // ordinary routing fails, test the other ordering at at most four forks.
+        // Keep an alternative only after the complete compile passes unchanged
+        // validation; successful scenes and absolute authored geometry stay intact.
+        var firstErrors = first.Ok ? [] : first.Diagnostics.Where(diagnostic => diagnostic.Severity != Severity.Warning).ToList();
+        if (firstErrors.Count > 0 && firstErrors.All(diagnostic => RouteOrderCodes.Contains(diagnostic.Code)
+                || diagnostic.Code is "workflow/explicit-pin-conflict" or "workflow/route-preset-conflict")
+            && !WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(options.Workflow))
+        {
+            var forks = options.Workflow.Nodes.Where(node =>
+            {
+                var outgoing = options.Workflow.Edges.Where(edge => StrictEquals(edge["from"], node["id"])).ToList();
+                return outgoing.Count > 1 && outgoing.Any(edge => edge.Str("route") == "drop"
+                    && !edge["via"].Truthy() && !edge.ContainsKey("channelX") && !edge.ContainsKey("channelY") && !edge["labelAt"].Truthy());
+            }).ToList();
+            Js.Sort(forks, (left, right) => StableCompare(left["id"], right["id"]));
+            foreach (var node in forks.Take(4))
+            {
+                try
+                {
+                    var candidate = WorkflowCompilation.CompileWorkflowInternal(ctx, options with
+                    {
+                        DiscoverFixes = false,
+                        LayoutFeedback = Spread(options.LayoutFeedback ?? [], ("reverseSourcePorts", node["id"]?.DeepClone())),
+                    });
+                    if (candidate.Ok) return candidate;
+                }
+                catch (WorkflowLayoutFeedback)
+                {
+                }
+            }
+        }
         var best = first;
         var current = first;
         var layoutFeedback = options.LayoutFeedback ?? [];
@@ -207,10 +241,10 @@ internal static class WorkflowCompiler
         return best;
     }
 
-    // compileWithLayoutFeedback (:5744-5800)
+    // compileWithLayoutFeedback (workflow-compiler.mjs:1120-1169): seeded from options.layoutFeedback, so keepLaneTitleShift survives.
     static WorkflowCompileResult CompileWithLayoutFeedback(RenderContext ctx, WorkflowCompileOptions options)
     {
-        var layoutFeedback = new JsonObject();
+        var layoutFeedback = (JsonObject?)options.LayoutFeedback?.DeepClone() ?? [];
         for (var attempt = 0; attempt <= MaxReadableLayoutFeedbackRounds; attempt++)
         {
             try
@@ -250,16 +284,27 @@ internal static class WorkflowCompiler
         throw new InvalidOperationException("unreachable readable-v2 layout feedback state");
     }
 
-    // compileWorkflowWithFeedback (:5802-5848). Its options bag drops layoutFeedback and widthOverrides: every call starts fresh.
+    // acceptInwardGapOrRestore (workflow-compiler.mjs:1171-1182)
+    static WorkflowCompileResult AcceptInwardGapOrRestore(RenderContext ctx, WorkflowCompileResult result, WorkflowCompileOptions options)
+    {
+        // An inward gap skips lane-title clearance. Keep that narrow plan only when
+        // its compile passes. One retry puts the clearance back and is used only
+        // when the restored document passes, so a label or a neighboring route that
+        // needed the old columns gets them back.
+        if (result.Ok || !DocumentExemptsInwardGap(options.Workflow, options.LayoutFeedback)) return result;
+        var restored = CompileWorkflowWithFeedback(ctx, options with { LayoutFeedback = Spread(options.LayoutFeedback ?? [], ("keepLaneTitleShift", true)) });
+        return restored.Ok ? restored : result;
+    }
+
+    // compileWorkflowWithFeedback (workflow-compiler.mjs:1184-1229). The options bag passes through whole (layoutFeedback included).
     public static WorkflowCompileResult CompileWorkflowWithFeedback(RenderContext ctx, WorkflowCompileOptions options)
     {
-        options = options with { LayoutFeedback = null, WidthOverrides = null };
         var workflow = options.Workflow;
         var result = CompileWithLayoutFeedback(ctx, options);
-        // Keep successful output and authored geometry exactly as before. Check the
-        // original migration policy before cloning, since its Symbol is not JSON.
+        // Keep successful output and authored geometry exactly as before.
         var profile = !string.IsNullOrEmpty(options.QualityProfile) ? options.QualityProfile : workflow.Meta.Str("quality_profile");
-        if (result.Ok || workflow.SchemaVersion != 2 || profile != "showcase" || WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow)) return result;
+        if (result.Ok || workflow.SchemaVersion != 2 || profile != "showcase" || WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow))
+            return AcceptInwardGapOrRestore(ctx, result, options);
 
         WorkflowDoc? repairWorkflow = null;
         var widthOverrides = new JsMap<string, double>();
@@ -296,9 +341,11 @@ internal static class WorkflowCompiler
                 changed = true;
             }
             if (!changed) break;
+            // cloneWorkflowForRepair (compiler:1225) also copies the absolute-geometry Symbol; Clone() does not. That is safe only
+            // because a workflow that preserves absolute geometry returned above (compiler:1199) and never reaches this loop.
             repairWorkflow ??= workflow.Clone();
             result = CompileWithLayoutFeedback(ctx, options with { Workflow = repairWorkflow, WidthOverrides = widthOverrides });
         }
-        return result;
+        return AcceptInwardGapOrRestore(ctx, result, options);
     }
 }
