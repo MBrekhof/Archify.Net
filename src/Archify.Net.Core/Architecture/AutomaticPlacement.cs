@@ -370,9 +370,9 @@ public static class AutomaticPlacement
                 if (sources.Count == 1)
                 {
                     var sourceIndex = column.IndexOf(sources[0]);
+                    var spineIndex = column.FindIndex(spine.Contains);
                     var source = column[sourceIndex];
                     column.RemoveAt(sourceIndex);
-                    var spineIndex = column.FindIndex(spine.Contains);
                     column.Insert(sourceIndex < spineIndex ? spineIndex - 1 : spineIndex + 1, source);
                 }
             }

@@ -137,6 +137,24 @@ order); generators stay lazy (`IEnumerable` + `yield return`; candidate generato
 new objects; `Js.Stringify` for JSON keys. New here: `new Map(boxes).set(id, moved)` keeps the key's position (every
 candidate move); closures over `state` in `createPlacementPasses` are fields of the C# class.
 
+## Outcome (2026-12-16)
+
+- Commits on `repin-335`: `6dc0761` (fixtures), `271c318` (plan, review), `0b0261d` (Task P); the merges `6571625`
+  (D2), `b635b50` (B, with `BoundaryInsets` made internal), `80a0f5c` (D1), `6b8fb6b` (C); `c3255ee` (merge wiring:
+  `tryIncidentRepairs` passed to `RepairFinishedRoutes`, scene routes keep the router's `labelAt`); the review fix and
+  these docs follow.
+- All 21 auto rows are byte-identical: the three `v335-auto*` and the 18 `v335-c13-*` (9 SVG, 9 diagnostics).
+- Red after C13: Core 265 of 7,144 (268 at C9; the three `v335-auto*` rows turned green, the 18 new rows went in green),
+  Cli 82, Mcp 2. No test turned red.
+- Task B also compared `automaticComponentPositions` and `directedColumns` with upstream on 342 inputs × 5 option sets
+  (every upstream architecture fixture and example, as written, unpinned, and without geometry): 2,052 of 2,052
+  identical (scratch harness, not committed).
+- Deviations kept (review: unobservable): `balanceFanOutPlacement` and `harmonizeColumnWidths` re-measure a scene instead
+  of carrying measures; two group keys are joined strings instead of `JSON.stringify`; `pinnedLabelTranslations` is
+  built eagerly; `Router.WithPathFor` stands in for `{ ...previous, pathFor }`.
+- Reviews: `docs/reviews/2026-12-16-PORT-031/`: plan, Vibe 0/3/1 (all taken); implementation, Vibe 1/1/3 (the blocking
+  one not reproduced, the should-fix fixed).
+
 ## Assumptions
 
 - A1. `shared/automatic-labels.mjs` has no auto-only branch beyond the options C4 ported (the plan review found no
