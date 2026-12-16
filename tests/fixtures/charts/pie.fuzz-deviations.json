@@ -176,10 +176,6 @@
     "output": "{\n  \"error\": \"Lexical error on line 4. Unrecognized text.\",\n  \"line\": 4,\n  \"example\": \"pie title Share\\n  \\\"A\\\" : 60\\n  \\\"B\\\" : 40\"\n}"
   },
   {
-    "index": 544,
-    "output": "{\n  \"error\": \"Parse error on line 4:\",\n  \"line\": 4,\n  \"example\": \"pie title Share\\n  \\\"A\\\" : 60\\n  \\\"B\\\" : 40\"\n}"
-  },
-  {
     "index": 552,
     "output": "{\n  \"error\": \"Lexical error on line 5. Unrecognized text.\",\n  \"line\": 5,\n  \"example\": \"pie title Share\\n  \\\"A\\\" : 60\\n  \\\"B\\\" : 40\"\n}"
   },
@@ -278,10 +274,6 @@
   {
     "index": 853,
     "output": "{\n  \"error\": \"Parse error on line 7:\",\n  \"line\": 7,\n  \"example\": \"pie title Share\\n  \\\"A\\\" : 60\\n  \\\"B\\\" : 40\"\n}"
-  },
-  {
-    "index": 856,
-    "output": "{\n  \"error\": \"Lexical error on line 4. Unrecognized text.\",\n  \"line\": 4,\n  \"example\": \"pie title Share\\n  \\\"A\\\" : 60\\n  \\\"B\\\" : 40\"\n}"
   },
   {
     "index": 880,

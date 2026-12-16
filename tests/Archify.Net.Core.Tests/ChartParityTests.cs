@@ -36,10 +36,10 @@ public class ChartParityTests
             [169] = "L1", [177] = "L1", [178] = "L1", [182] = "L1", [189] = "L1", [195] = "L1", [232] = "L1", [233] = "L1",
             [265] = "L1", [279] = "L1", [303] = "L1", [315] = "L1", [321] = "L1", [327] = "L1", [329] = "L1", [338] = "L1",
             [355] = "L1", [367] = "L1", [413] = "L1", [417] = "L1", [450] = "L1", [457] = "L1", [492] = "L1", [504] = "L1",
-            [509] = "L1", [525] = "L1", [538] = "L1", [544] = "L1", [552] = "L1", [556] = "L1", [563] = "L1", [567] = "L1",
+            [509] = "L1", [525] = "L1", [538] = "L1", [552] = "L1", [556] = "L1", [563] = "L1", [567] = "L1",
             [584] = "L1", [602] = "L1", [608] = "L1", [621] = "L1", [639] = "L1", [687] = "L1", [697] = "L1", [702] = "PL", [705] = "L1",
             [712] = "L1", [713] = "L1", [720] = "L1", [739] = "L1", [742] = "L1", [744] = "L1", [770] = "L1", [777] = "L1",
-            [818] = "L1", [827] = "L1", [841] = "L1", [853] = "L1", [856] = "L1", [880] = "L1", [883] = "L1", [908] = "L1",
+            [818] = "L1", [827] = "L1", [841] = "L1", [853] = "L1", [880] = "L1", [883] = "L1", [908] = "L1",
             [914] = "L1", [916] = "L1", [943] = "L1", [962] = "L1", [989] = "L1",
         },
         ["quadrantChart"] = new() {
@@ -683,8 +683,8 @@ public class ChartParityTests
 
     // UPSTREAM-007 (mermaid#8537, pele#61; Martin 2026-10-23): upstream counts an error's line in the text the diagram parsed,
     // after front matter, `%%` comment lines, directives and leading blank lines (and in sankey blank lines and, with S1,
-    // rows of blanks) are gone, and archify's pie legend drops a `showData` written on a later line than `pie` with the line
-    // breaks before it. The port counts lines as written in the fence: `\r\n`, `\n` and a lone `\r` each end one, and an
+    // rows of blanks) are gone (archify's pie legend also dropped line breaks until v3.3.5; pieInput keeps them). The port
+    // counts lines as written in the fence: `\r\n`, `\n` and a lone `\r` each end one, and an
     // error at the end of the text is on the last content line (the line of the last kept character that is not blank), not
     // on a blank or comment line after it, nor on the line after the "\n" Pele appends.
     // Each row's port output is Node's (for the row, or for its reference) with the line, in `line` and in the message, set
@@ -1360,14 +1360,15 @@ public class ChartParityTests
     static JsonArray SeedsOf(string group) => (JsonArray)DiagramLoader.ParseNode(Fixtures.Lf(SeedFile($"{group}.json")))!;
     static JsonObject Seed(string group, string name) => SeedsOf(group).Cast<JsonObject>().Single(seed => seed["name"]!.GetValue<string>() == name);
 
-    // {name, text} → compileExplainerChart(text); {name, file, bytes, spec} → chartFromData(bytes, file, spec).
+    // {name, text} → compileExplainerChart(text); {name, file, bytes, spec, quality?} → chartFromData(bytes, file, spec, {quality}).
     static string Run(JsonObject seed)
     {
         if (seed["text"] is { } text) return RunText(text.GetValue<string>());
         var spec = seed["spec"]!;
         var y = spec["y"]!.AsArray().Select(column => column!.GetValue<string>()).ToList();
         return ExplainerCharts.FromData(Convert.FromBase64String(seed["bytes"]!.GetValue<string>()), seed["file"]!.GetValue<string>(),
-            new ChartDataSpec(spec["kind"]!.GetValue<string>(), spec["x"]!.GetValue<string>(), y, spec["unit"]?.GetValue<string>())).ToJson();
+            new ChartDataSpec(spec["kind"]!.GetValue<string>(), spec["x"]!.GetValue<string>(), y, spec["unit"]?.GetValue<string>()),
+            seed["quality"]?.GetValue<string>()).ToJson();
     }
 
     static string RunText(string text)

@@ -962,5 +962,70 @@
         "v"
       ]
     }
+  },
+  {
+    "name": "showcase-json-precision",
+    "file": "a.json",
+    "bytes": "W3siayI6IkEiLCJ2IjoxLCJuIjp7InYiOjV9fSx7ImsiOiJCIiwidiI6MTIzNDU2Nzg5MDEyMzQ1Njc4OTF9XQ==",
+    "spec": {
+      "kind": "bar",
+      "x": "k",
+      "y": [
+        "v"
+      ]
+    },
+    "quality": "showcase"
+  },
+  {
+    "name": "showcase-csv-precision",
+    "file": "a.csv",
+    "bytes": "ayx2CkEsOTAwNzE5OTI1NDc0MDk5Mwo=",
+    "spec": {
+      "kind": "line",
+      "x": "k",
+      "y": [
+        "v"
+      ]
+    },
+    "quality": "showcase"
+  },
+  {
+    "name": "showcase-csv-ambiguous-comma",
+    "file": "a.csv",
+    "bytes": "ayx2CkEsMgpCLCIxLDUiCg==",
+    "spec": {
+      "kind": "bar",
+      "x": "k",
+      "y": [
+        "v"
+      ]
+    },
+    "quality": "showcase"
+  },
+  {
+    "name": "showcase-pie-duplicate-label",
+    "file": "a.csv",
+    "bytes": "ayx2Ck5vcnRoICBFYXN0LDEKU291dGgsMgoiIE5vcnRoIEVhc3QgIiwzCg==",
+    "spec": {
+      "kind": "pie",
+      "x": "k",
+      "y": [
+        "v"
+      ]
+    },
+    "quality": "showcase"
+  },
+  {
+    "name": "showcase-json-exact",
+    "file": "a.json",
+    "bytes": "W3siayI6IkEiLCJ2IjoiMSwyMDAifSx7ImsiOiJCIiwidiI6MC4yNX0seyJrIjoiQyIsInYiOjFlMjF9LHsiayI6IkQiLCJ2IjoxLjUwMH1d",
+    "spec": {
+      "kind": "bar",
+      "x": "k",
+      "y": [
+        "v"
+      ]
+    },
+    "quality": "showcase"
   }
 ]

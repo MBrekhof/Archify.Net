@@ -12,7 +12,7 @@ internal sealed record Preprocessed(string Text, string? Title, JsonObject Confi
 
 // Deviation (PORT-008 Task 11, UPSTREAM-007: mermaid#8537, pele#61; Martin 2026-10-23): upstream counts an error's line in
 // the text the diagram parsed, so every line that preparation removes before the error (front matter, `%%` comment lines,
-// `%%{...}%%` directives, leading blank lines, sankey's blank lines, and archify's pie legend before Pele) moves the number
+// `%%{...}%%` directives, leading blank lines, sankey's blank lines) moves the number
 // up. The port reports the line as written in the fence. `origin[i]` is the source offset of the prepared text's
 // character i: a kept character's own, a replaced run's first (no replacement holds a line break but CRLF's, which takes
 // the CR's). An error past the last character (EOF, and the "\n" Pele.Render appends) is on the last content line: the

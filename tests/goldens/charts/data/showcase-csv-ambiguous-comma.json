@@ -1,0 +1,4 @@
+{
+  "error": "Column \"v\" in data row 2 needs a single numeric value with unambiguous decimal and grouping separators.",
+  "fix": "Confirm the recorded number in the source and write it as a decimal scalar."
+}
