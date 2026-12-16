@@ -23,9 +23,6 @@ public sealed record PatchResult(JsonObject Bundle, string SourceText, string So
 // Not ported (C14): addVerifiedStepEdgeDeduplication on a failed replacement (patch.mjs:105-115), with its prepareCandidate re-run.
 internal static partial class ExplainerPatch
 {
-    const string Word = "[A-Za-z0-9_]";
-    static string Ci(string literal) => ExplainerSources.Ci(literal);
-    static readonly Regex Prepared = new($"<{Ci("script")}(?!{Word})[^>]*(?<!{Word}){Ci("id")}=[\"']{Ci("archify-explainer-prepared")}[\"'][^>]*>([\\s\\S]*?)</{Ci("script")}>");
     [GeneratedRegex(@"\A/blocks/[0-9]+\z")] private static partial Regex BlockPointer();
 
     // fail (:13-16); an undefined panelId leaves the key out
@@ -39,13 +36,14 @@ internal static partial class ExplainerPatch
             new JsonObject { ["reason"] = reason, ["example"] = example }, [example], null))]);
     }
 
-    // embedded (:17-27)
-    // TODO(PORT-030 task D): read the script through findExplainerMarkup's DOM view (exactly one <script id=…>, type application/json).
-    static JsonNode? Embedded(string html, string input)
+    // embedded (:17-27): exactly one <script id=…> of type application/json in the page's DOM view. Not ported (decision 2): the
+    // selected-content clone budget the view does not keep.
+    static JsonNode? Embedded(string html, string id, string input)
     {
-        var matches = Prepared.Matches(html);
-        if (matches.Count != 1) throw Fail("payload", "The artifact must contain one original draft and prepared resource payload.", input, null, "Use an artifact produced by the formal explainer CLI.");
-        var parsed = ExplainerJson.Parse(matches[0].Groups[1].Value, out string? error);
+        var matches = (ExplainerCheck.FindExplainerMarkup(html)?.Scripts ?? []).Where(script => script.Attrs.GetValueOrDefault("id") == id).ToList();
+        if (matches.Count != 1 || matches[0].Attrs.GetValueOrDefault("type") != "application/json")
+            throw Fail("payload", "The artifact must contain one original draft and prepared resource payload.", input, null, "Use an artifact produced by the formal explainer CLI.");
+        var parsed = ExplainerJson.Parse(matches[0].Text, out string? error);
         if (error is not null) throw Fail("payload", "Embedded draft payload is invalid.", input, null, "Rebuild the artifact from its original draft.");
         return parsed;
     }
@@ -84,7 +82,7 @@ internal static partial class ExplainerPatch
             || expected.Str("sha256") != ExplainerSources.Sha256(artifactBytes)))
             throw Fail("artifact-changed", "The original artifact changed after validation.", artifactPath, panelId, "Finish other writes to the artifact and retry the panel patch.");
         var html = Encoding.UTF8.GetString(artifactBytes);
-        var embedded = Embedded(html, artifactPath);
+        var embedded = Embedded(html, "archify-explainer-prepared", artifactPath);
         JsonNode? previousNode;
         try { previousNode = embedded is JsonObject packed ? ExplainerBundle.Unpack(packed) : embedded; }
         catch (Exception) { throw Fail("payload", "Embedded native diagram payload cannot be inflated.", artifactPath, panelId, "Rebuild the original artifact before patching."); }
