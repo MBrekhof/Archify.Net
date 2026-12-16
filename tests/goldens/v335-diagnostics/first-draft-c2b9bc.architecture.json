@@ -36,13 +36,40 @@
           255,
           55
         ]
+      },
+      "verifiedRepair": {
+        "kind": "optional-boundary-component-placement",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/4/pos",
+            "value": [
+              407,
+              440
+            ]
+          },
+          {
+            "op": "replace",
+            "path": "/components/10/pos",
+            "value": [
+              748,
+              55
+            ]
+          }
+        ]
       }
-    }
+    },
+    "supportedFixes": [
+      "move \"review-declaration\" outside the boundary frame",
+      "reposition the wrapped members into one compact axis-aligned cluster (no empty bay) that leaves non-members outside",
+      "If the listed positions, label anchors, and loop sides are flexible, apply these edits together: set /components/4/pos to [407,440], set /components/10/pos to [748,55]"
+    ]
   },
   {
     "code": "architecture/connection-label-overlap",
     "severity": "error",
-    "message": "Label \"queryAuditLog(tenantId, part)\" overlaps component \"execution\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "message": "Label \"queryAuditLog(tenantId, part)\" overlaps component \"execution\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [678, 429, 149, 14]\n  component \"execution\" rect: [510, 440, 205, 74]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
     "subject": {
       "diagramType": "architecture",
       "collection": "connections",
@@ -72,12 +99,13 @@
           440
         ]
       }
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "architecture/connection-label-overlap",
     "severity": "error",
-    "message": "Label \"queryAuditLog(tenantId, part)\" overlaps component \"query-stub\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "message": "Label \"queryAuditLog(tenantId, part)\" overlaps component \"query-stub\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [678, 429, 149, 14]\n  component \"query-stub\" rect: [790, 385, 195, 72]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
     "subject": {
       "diagramType": "architecture",
       "collection": "connections",
@@ -107,6 +135,7 @@
           385
         ]
       }
-    }
+    },
+    "supportedFixes": []
   }
 ]

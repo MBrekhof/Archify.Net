@@ -12,6 +12,9 @@
     "evidence": {
       "from": "user",
       "to": "web"
-    }
+    },
+    "supportedFixes": [
+      "set /messages/0/id to a stable, unique relationship id"
+    ]
   }
 ]

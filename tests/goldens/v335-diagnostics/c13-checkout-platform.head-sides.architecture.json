@@ -27,7 +27,10 @@
       ],
       "expectedAxis": "horizontal",
       "expectedDirection": "rightward"
-    }
+    },
+    "supportedFixes": [
+      "keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments"
+    ]
   },
   {
     "code": "clean-flow/endpoint-side-direction",
@@ -57,6 +60,9 @@
       ],
       "expectedAxis": "vertical",
       "expectedDirection": "downward from above"
-    }
+    },
+    "supportedFixes": [
+      "keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments"
+    ]
   }
 ]

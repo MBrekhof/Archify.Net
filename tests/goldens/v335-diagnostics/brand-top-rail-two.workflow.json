@@ -10,8 +10,27 @@
     },
     "evidence": {
       "widthPx": 92,
-      "minimumWidthPx": 146
-    }
+      "minimumWidthPx": 146,
+      "verifiedRepair": {
+        "kind": "optional-node-width",
+        "scope": "complete-workflow-compile",
+        "changes": [
+          {
+            "op": "add",
+            "path": "/nodes/0/width",
+            "value": 146
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/2/width",
+            "value": 146
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored node widths are flexible, apply these edits together: add 146 at /nodes/0/width, set /nodes/2/width to 146."
+    ]
   },
   {
     "code": "layout/brand-top-rail",
@@ -24,7 +43,11 @@
     },
     "evidence": {
       "widthPx": 80,
-      "minimumWidthPx": 146
-    }
+      "minimumWidthPx": 146,
+      "verifiedRepairAt": "/nodes/0/width"
+    },
+    "supportedFixes": [
+      "If the authored node widths are flexible, apply the verifiedRepair bundle on /nodes/0/width together."
+    ]
   }
 ]

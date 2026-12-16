@@ -19,6 +19,9 @@
           "path": "/edges/1"
         }
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check the source for the intended mainPath steps and direct relationships."
+    ]
   }
 ]

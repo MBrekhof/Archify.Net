@@ -68,6 +68,10 @@
         }
       ],
       "searchStates": 2048
-    }
+    },
+    "supportedFixes": [
+      "Move node \"r\" to a stage with a free row and at least 10px of node clearance.",
+      "Set row to 2 and yOffset to 68 on node \"r\"."
+    ]
   }
 ]

@@ -5,7 +5,8 @@
     "message": "Component \"right\" falls outside the viewBox 640x360 — adjust pos/size or set a larger meta.viewBox.",
     "subject": {
       "diagramType": "architecture",
-      "nodeId": "right"
+      "nodeId": "right",
+      "path": "/components/0"
     },
     "evidence": {
       "bounds": {
@@ -30,8 +31,26 @@
         "top": 0,
         "right": 30,
         "bottom": 0
+      },
+      "verifiedRepair": {
+        "kind": "optional-viewbox-size",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/meta/viewBox",
+            "value": [
+              670,
+              391
+            ]
+          }
+        ]
       }
-    }
+    },
+    "supportedFixes": [
+      "If the canvas can grow, apply these edits together: set /meta/viewBox to [670,391].",
+      "set meta.viewBox to at least [670, 360]"
+    ]
   },
   {
     "code": "layout/component-out-of-bounds",
@@ -39,7 +58,8 @@
     "message": "Component \"bottom\" falls outside the viewBox 640x360 — adjust pos/size or set a larger meta.viewBox.",
     "subject": {
       "diagramType": "architecture",
-      "nodeId": "bottom"
+      "nodeId": "bottom",
+      "path": "/components/1"
     },
     "evidence": {
       "bounds": {
@@ -64,7 +84,12 @@
         "top": 0,
         "right": 0,
         "bottom": 30.5
-      }
-    }
+      },
+      "verifiedRepairAt": "/components/0"
+    },
+    "supportedFixes": [
+      "If the canvas can grow, apply the verifiedRepair bundle on /components/0 together.",
+      "set meta.viewBox to at least [640, 391]"
+    ]
   }
 ]

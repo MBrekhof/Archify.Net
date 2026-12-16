@@ -6,7 +6,8 @@
     "subject": {
       "diagramType": "architecture"
     },
-    "evidence": {}
+    "evidence": {},
+    "supportedFixes": []
   },
   {
     "code": "layout/boundary-out-of-bounds",
@@ -69,6 +70,9 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": [
+      "move the wrapped components right by at least 10px and down by at least 0px, then revalidate connected routes and the opposite canvas sides; enlarging meta.viewBox cannot fix left/top overflow"
+    ]
   }
 ]

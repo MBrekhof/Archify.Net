@@ -19,7 +19,11 @@
         "c"
       ],
       "fixVerification": "Returned suggestions were verified by applying all repoints for each suggested ID together and recompiling."
-    }
+    },
+    "supportedFixes": [
+      "set /edges/0/to to verified node id \"b\"",
+      "set /mainPath/1 to verified node id \"b\""
+    ]
   },
   {
     "code": "workflow/unknown-endpoint",
@@ -35,6 +39,9 @@
       "fixVerification": "Returned suggestions were verified by applying all repoints for each suggested ID together and recompiling.",
       "availableNodeIdsAt": "/edges/0/to",
       "availableNodeCount": 3
-    }
+    },
+    "supportedFixes": [
+      "See the complete replacement list on /edges/0/to."
+    ]
   }
 ]

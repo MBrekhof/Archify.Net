@@ -2,10 +2,11 @@
   {
     "code": "layout/component-overlap",
     "severity": "error",
-    "message": "Components \"n0\" and \"n1\" are less than 8px apart. \"n0\" [280, 168, 120, 60]; \"n1\" [272, 152, 120, 80]. Review the component positions and any pinned routes before moving either component.",
+    "message": "Components \"n0\" and \"n1\" are less than 8px apart. \"n0\" [280, 168, 120, 60]; \"n1\" [272, 152, 120, 80].\n  Suggested fix: move \"n1\" pos to [424, 152] (right of \"n0\") or move \"n1\" pos to [272, 252] (below). Revalidate routes and boundaries.",
     "subject": {
       "diagramType": "architecture",
-      "nodeId": "n0"
+      "nodeId": "n0",
+      "path": "/components/0/pos"
     },
     "evidence": {
       "otherId": "n1",
@@ -37,7 +38,26 @@
             152
           ]
         }
-      ]
-    }
+      ],
+      "verifiedRepair": {
+        "kind": "optional-component-position",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/1/pos",
+            "value": [
+              424,
+              152
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the component positions are flexible, apply these edits together: set /components/1/pos to [424,152].",
+      "move component \"n1\" pos to [424, 152] (right of \"n0\")",
+      "move component \"n1\" pos to [272, 252] (below)"
+    ]
   }
 ]

@@ -14,6 +14,9 @@
       "minimumLegendWidthPx": 5344,
       "candidateAxisWidthPx": 5344,
       "legendWidthProbes": 0
-    }
+    },
+    "supportedFixes": [
+      "Shorten /meta/translations/legend.change.added while preserving its meaning. Widening the axis enough to fit the full legend would make event text too small."
+    ]
   }
 ]

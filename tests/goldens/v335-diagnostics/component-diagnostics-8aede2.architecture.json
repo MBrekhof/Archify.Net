@@ -31,6 +31,9 @@
         "right": 15,
         "bottom": 0
       }
-    }
+    },
+    "supportedFixes": [
+      "move component \"worker\" right by 5px and shrink its width by at least 20px"
+    ]
   }
 ]

@@ -10,7 +10,13 @@
     },
     "evidence": {
       "unknownComponentId": "aip",
-      "candidates": []
-    }
+      "candidates": [
+        "api"
+      ],
+      "verifiedComponentId": "api"
+    },
+    "supportedFixes": [
+      "if \"api\" belongs in boundary \"sg-api :443/:8000\" in the source, set /boundaries/1/wraps/1 to \"api\""
+    ]
   }
 ]

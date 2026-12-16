@@ -17,6 +17,9 @@
       "wrappedLines": 5,
       "lastLineBottomY": 115,
       "firstNodeY": 106
-    }
+    },
+    "supportedFixes": [
+      "Shorten /stages/0/label while preserving its meaning, or leave vertical room above the topmost node in stage 1 so the wrapped heading fits."
+    ]
   }
 ]

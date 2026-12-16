@@ -10,8 +10,22 @@
     },
     "evidence": {
       "widthPx": 64,
-      "requiredWidthPx": 131
-    }
+      "requiredWidthPx": 131,
+      "verifiedRepair": {
+        "kind": "optional-node-width",
+        "scope": "complete-dataflow-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/0/width",
+            "value": 131
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored node widths are flexible, apply these edits together: set /nodes/0/width to 131."
+    ]
   },
   {
     "code": "dataflow/node-tag-overflow",
@@ -24,7 +38,11 @@
     },
     "evidence": {
       "widthPx": 64,
-      "requiredWidthPx": 95
-    }
+      "requiredWidthPx": 95,
+      "verifiedRepairAt": "/nodes/0/sublabel"
+    },
+    "supportedFixes": [
+      "If the authored node widths are flexible, apply the verifiedRepair bundle on /nodes/0/sublabel together."
+    ]
   }
 ]

@@ -1,6 +1,3197 @@
 {
   "rows": [
     {
+      "input": "tests/fixtures/diagrams/c14-canvas-growth.class.json",
+      "routers": [
+        {
+          "kind": "class",
+          "components": [
+            {
+              "id": "service",
+              "x": 1020,
+              "y": 100,
+              "width": 249,
+              "height": 34,
+              "cx": 1144.5,
+              "cy": 117
+            },
+            {
+              "id": "store",
+              "x": 100,
+              "y": 480,
+              "width": 249,
+              "height": 34,
+              "cx": 224.5,
+              "cy": 497
+            }
+          ],
+          "connections": [],
+          "options": {
+            "maxPortSpacing": 26,
+            "distinctAutomaticPorts": false,
+            "preferReadableRoutes": true,
+            "crossingFreeGridFirst": true,
+            "componentGapPx": 10
+          },
+          "callbacks": [
+            "sideFor"
+          ],
+          "table": [],
+          "log": [
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  960,
+                  480
+                ],
+                [],
+                "function",
+                null,
+                "function"
+              ],
+              "result": null
+            },
+            {
+              "sweep": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/c14-canvas-growth.erd.json",
+      "routers": [
+        {
+          "kind": "erd",
+          "components": [
+            {
+              "id": "account",
+              "x": 1020,
+              "y": 100,
+              "width": 240,
+              "height": 56,
+              "cx": 1140,
+              "cy": 128
+            },
+            {
+              "id": "audit",
+              "x": 100,
+              "y": 480,
+              "width": 240,
+              "height": 56,
+              "cx": 220,
+              "cy": 508
+            }
+          ],
+          "connections": [],
+          "options": {
+            "portOrderFor": null,
+            "compositionFloors": false,
+            "maxPortSpacing": 24,
+            "minimumPortSpacing": 16,
+            "preferReadableRoutes": true,
+            "crossingFreeGridFirst": true,
+            "componentGapPx": 10,
+            "minimumTerminalSegmentPx": 14
+          },
+          "callbacks": [
+            "preferredCandidates",
+            "sideFor"
+          ],
+          "table": [],
+          "log": [
+            {
+              "sweep": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/c14-endpoint-pair.class.json",
+      "routers": [
+        {
+          "kind": "class",
+          "components": [
+            {
+              "id": "invoice",
+              "x": 40,
+              "y": 90,
+              "width": 180,
+              "height": 34,
+              "cx": 130,
+              "cy": 107
+            },
+            {
+              "id": "store",
+              "x": 420,
+              "y": 90,
+              "width": 180,
+              "height": 34,
+              "cx": 510,
+              "cy": 107
+            }
+          ],
+          "connections": [],
+          "options": {
+            "maxPortSpacing": 26,
+            "distinctAutomaticPorts": false,
+            "preferReadableRoutes": true,
+            "crossingFreeGridFirst": true,
+            "componentGapPx": 10
+          },
+          "callbacks": [
+            "sideFor"
+          ],
+          "table": [],
+          "log": [
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  624,
+                  240
+                ],
+                [],
+                "function",
+                null,
+                "function"
+              ],
+              "result": null
+            },
+            {
+              "sweep": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/c14-endpoint-typo.erd.json",
+      "routers": [
+        {
+          "kind": "erd",
+          "components": [
+            {
+              "id": "invoice",
+              "x": 45,
+              "y": 90,
+              "width": 175,
+              "height": 56,
+              "cx": 132.5,
+              "cy": 118
+            },
+            {
+              "id": "customer",
+              "x": 430,
+              "y": 90,
+              "width": 175,
+              "height": 56,
+              "cx": 517.5,
+              "cy": 118
+            }
+          ],
+          "connections": [
+            {
+              "from": "invoice",
+              "to": "custome",
+              "fromCardinality": "many",
+              "toCardinality": "one"
+            }
+          ],
+          "options": {
+            "portOrderFor": null,
+            "compositionFloors": false,
+            "maxPortSpacing": 24,
+            "minimumPortSpacing": 16,
+            "preferReadableRoutes": true,
+            "crossingFreeGridFirst": true,
+            "componentGapPx": 10,
+            "minimumTerminalSegmentPx": 14
+          },
+          "callbacks": [
+            "preferredCandidates",
+            "sideFor"
+          ],
+          "table": [],
+          "log": [
+            {
+              "sweep": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/c14-marker-capacity-width.erd.json",
+      "routers": [
+        {
+          "kind": "erd",
+          "components": [
+            {
+              "id": "hub",
+              "x": 500,
+              "y": 520,
+              "width": 80,
+              "height": 76,
+              "cx": 540,
+              "cy": 558
+            },
+            {
+              "id": "leaf",
+              "x": 500,
+              "y": 100,
+              "width": 290,
+              "height": 56,
+              "cx": 645,
+              "cy": 128
+            }
+          ],
+          "connections": [
+            {
+              "id": "link0",
+              "from": "leaf",
+              "to": "hub",
+              "fromCardinality": "many",
+              "toCardinality": "one",
+              "fromSide": "bottom",
+              "toSide": "top"
+            },
+            {
+              "id": "link1",
+              "from": "leaf",
+              "to": "hub",
+              "fromCardinality": "many",
+              "toCardinality": "one",
+              "fromSide": "bottom",
+              "toSide": "top"
+            },
+            {
+              "id": "link2",
+              "from": "leaf",
+              "to": "hub",
+              "fromCardinality": "many",
+              "toCardinality": "one",
+              "fromSide": "bottom",
+              "toSide": "top"
+            },
+            {
+              "id": "link3",
+              "from": "leaf",
+              "to": "hub",
+              "fromCardinality": "many",
+              "toCardinality": "one",
+              "fromSide": "bottom",
+              "toSide": "top"
+            },
+            {
+              "id": "link4",
+              "from": "leaf",
+              "to": "hub",
+              "fromCardinality": "many",
+              "toCardinality": "one",
+              "fromSide": "bottom",
+              "toSide": "top"
+            }
+          ],
+          "options": {
+            "portOrderFor": null,
+            "compositionFloors": false,
+            "maxPortSpacing": 24,
+            "minimumPortSpacing": 16,
+            "preferReadableRoutes": true,
+            "crossingFreeGridFirst": true,
+            "componentGapPx": 10,
+            "minimumTerminalSegmentPx": 14
+          },
+          "callbacks": [
+            "preferredCandidates",
+            "sideFor"
+          ],
+          "table": [
+            {
+              "kind": "sideFor",
+              "key": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "value": "left"
+            },
+            {
+              "kind": "sideFor",
+              "key": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "value": "right"
+            },
+            {
+              "kind": "sideFor",
+              "key": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "value": "left"
+            },
+            {
+              "kind": "sideFor",
+              "key": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "value": "right"
+            },
+            {
+              "kind": "sideFor",
+              "key": [
+                {
+                  "conn": 2
+                },
+                "source"
+              ],
+              "value": "left"
+            },
+            {
+              "kind": "sideFor",
+              "key": [
+                {
+                  "conn": 2
+                },
+                "target"
+              ],
+              "value": "right"
+            },
+            {
+              "kind": "sideFor",
+              "key": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "value": "left"
+            },
+            {
+              "kind": "sideFor",
+              "key": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "value": "right"
+            },
+            {
+              "kind": "sideFor",
+              "key": [
+                {
+                  "conn": 4
+                },
+                "source"
+              ],
+              "value": "left"
+            },
+            {
+              "kind": "sideFor",
+              "key": [
+                {
+                  "conn": 4
+                },
+                "target"
+              ],
+              "value": "right"
+            },
+            {
+              "kind": "preferredCandidates",
+              "key": [
+                {
+                  "conn": 0
+                },
+                [
+                  597,
+                  156
+                ],
+                [
+                  516,
+                  520
+                ],
+                "bottom",
+                "top"
+              ],
+              "value": [
+                [
+                  [
+                    597,
+                    504
+                  ],
+                  [
+                    516,
+                    504
+                  ]
+                ],
+                [
+                  [
+                    597,
+                    314
+                  ],
+                  [
+                    516,
+                    314
+                  ]
+                ]
+              ]
+            },
+            {
+              "kind": "preferredCandidates",
+              "key": [
+                {
+                  "conn": 1
+                },
+                [
+                  621,
+                  156
+                ],
+                [
+                  528,
+                  520
+                ],
+                "bottom",
+                "top"
+              ],
+              "value": [
+                [
+                  [
+                    621,
+                    504
+                  ],
+                  [
+                    528,
+                    504
+                  ]
+                ],
+                [
+                  [
+                    621,
+                    326
+                  ],
+                  [
+                    528,
+                    326
+                  ]
+                ]
+              ]
+            },
+            {
+              "kind": "preferredCandidates",
+              "key": [
+                {
+                  "conn": 2
+                },
+                [
+                  645,
+                  156
+                ],
+                [
+                  540,
+                  520
+                ],
+                "bottom",
+                "top"
+              ],
+              "value": [
+                [
+                  [
+                    645,
+                    504
+                  ],
+                  [
+                    540,
+                    504
+                  ]
+                ],
+                [
+                  [
+                    645,
+                    338
+                  ],
+                  [
+                    540,
+                    338
+                  ]
+                ]
+              ]
+            },
+            {
+              "kind": "preferredCandidates",
+              "key": [
+                {
+                  "conn": 3
+                },
+                [
+                  669,
+                  156
+                ],
+                [
+                  552,
+                  520
+                ],
+                "bottom",
+                "top"
+              ],
+              "value": [
+                [
+                  [
+                    669,
+                    504
+                  ],
+                  [
+                    552,
+                    504
+                  ]
+                ],
+                [
+                  [
+                    669,
+                    350
+                  ],
+                  [
+                    552,
+                    350
+                  ]
+                ]
+              ]
+            },
+            {
+              "kind": "preferredCandidates",
+              "key": [
+                {
+                  "conn": 4
+                },
+                [
+                  693,
+                  156
+                ],
+                [
+                  564,
+                  520
+                ],
+                "bottom",
+                "top"
+              ],
+              "value": [
+                [
+                  [
+                    693,
+                    504
+                  ],
+                  [
+                    564,
+                    504
+                  ]
+                ],
+                [
+                  [
+                    693,
+                    362
+                  ],
+                  [
+                    564,
+                    362
+                  ]
+                ]
+              ]
+            }
+          ],
+          "log": [
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  597,
+                  156
+                ],
+                [
+                  597,
+                  504
+                ],
+                [
+                  516,
+                  504
+                ],
+                [
+                  516,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  621,
+                  156
+                ],
+                [
+                  621,
+                  504
+                ],
+                [
+                  528,
+                  504
+                ],
+                [
+                  528,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  645,
+                  156
+                ],
+                [
+                  645,
+                  504
+                ],
+                [
+                  540,
+                  504
+                ],
+                [
+                  540,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  669,
+                  156
+                ],
+                [
+                  669,
+                  504
+                ],
+                [
+                  552,
+                  504
+                ],
+                [
+                  552,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  693,
+                  156
+                ],
+                [
+                  693,
+                  504
+                ],
+                [
+                  564,
+                  504
+                ],
+                [
+                  564,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  597,
+                  156
+                ],
+                [
+                  597,
+                  504
+                ],
+                [
+                  516,
+                  504
+                ],
+                [
+                  516,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  621,
+                  156
+                ],
+                [
+                  621,
+                  504
+                ],
+                [
+                  528,
+                  504
+                ],
+                [
+                  528,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  645,
+                  156
+                ],
+                [
+                  645,
+                  504
+                ],
+                [
+                  540,
+                  504
+                ],
+                [
+                  540,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  669,
+                  156
+                ],
+                [
+                  669,
+                  504
+                ],
+                [
+                  552,
+                  504
+                ],
+                [
+                  552,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  693,
+                  156
+                ],
+                [
+                  693,
+                  504
+                ],
+                [
+                  564,
+                  504
+                ],
+                [
+                  564,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  597,
+                  156
+                ],
+                [
+                  597,
+                  504
+                ],
+                [
+                  516,
+                  504
+                ],
+                [
+                  516,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  621,
+                  156
+                ],
+                [
+                  621,
+                  504
+                ],
+                [
+                  528,
+                  504
+                ],
+                [
+                  528,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  645,
+                  156
+                ],
+                [
+                  645,
+                  504
+                ],
+                [
+                  540,
+                  504
+                ],
+                [
+                  540,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  669,
+                  156
+                ],
+                [
+                  669,
+                  504
+                ],
+                [
+                  552,
+                  504
+                ],
+                [
+                  552,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  693,
+                  156
+                ],
+                [
+                  693,
+                  504
+                ],
+                [
+                  564,
+                  504
+                ],
+                [
+                  564,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  597,
+                  156
+                ],
+                [
+                  597,
+                  504
+                ],
+                [
+                  516,
+                  504
+                ],
+                [
+                  516,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  621,
+                  156
+                ],
+                [
+                  621,
+                  504
+                ],
+                [
+                  528,
+                  504
+                ],
+                [
+                  528,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  645,
+                  156
+                ],
+                [
+                  645,
+                  504
+                ],
+                [
+                  540,
+                  504
+                ],
+                [
+                  540,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  669,
+                  156
+                ],
+                [
+                  669,
+                  504
+                ],
+                [
+                  552,
+                  504
+                ],
+                [
+                  552,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  693,
+                  156
+                ],
+                [
+                  693,
+                  504
+                ],
+                [
+                  564,
+                  504
+                ],
+                [
+                  564,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  597,
+                  156
+                ],
+                [
+                  597,
+                  504
+                ],
+                [
+                  516,
+                  504
+                ],
+                [
+                  516,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  621,
+                  156
+                ],
+                [
+                  621,
+                  504
+                ],
+                [
+                  528,
+                  504
+                ],
+                [
+                  528,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  645,
+                  156
+                ],
+                [
+                  645,
+                  504
+                ],
+                [
+                  540,
+                  504
+                ],
+                [
+                  540,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  669,
+                  156
+                ],
+                [
+                  669,
+                  504
+                ],
+                [
+                  552,
+                  504
+                ],
+                [
+                  552,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  693,
+                  156
+                ],
+                [
+                  693,
+                  504
+                ],
+                [
+                  564,
+                  504
+                ],
+                [
+                  564,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  597,
+                  156
+                ],
+                [
+                  597,
+                  504
+                ],
+                [
+                  516,
+                  504
+                ],
+                [
+                  516,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  621,
+                  156
+                ],
+                [
+                  621,
+                  504
+                ],
+                [
+                  528,
+                  504
+                ],
+                [
+                  528,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  645,
+                  156
+                ],
+                [
+                  645,
+                  504
+                ],
+                [
+                  540,
+                  504
+                ],
+                [
+                  540,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  669,
+                  156
+                ],
+                [
+                  669,
+                  504
+                ],
+                [
+                  552,
+                  504
+                ],
+                [
+                  552,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  693,
+                  156
+                ],
+                [
+                  693,
+                  504
+                ],
+                [
+                  564,
+                  504
+                ],
+                [
+                  564,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  597,
+                  156
+                ],
+                [
+                  597,
+                  504
+                ],
+                [
+                  516,
+                  504
+                ],
+                [
+                  516,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  621,
+                  156
+                ],
+                [
+                  621,
+                  504
+                ],
+                [
+                  528,
+                  504
+                ],
+                [
+                  528,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  645,
+                  156
+                ],
+                [
+                  645,
+                  504
+                ],
+                [
+                  540,
+                  504
+                ],
+                [
+                  540,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  669,
+                  156
+                ],
+                [
+                  669,
+                  504
+                ],
+                [
+                  552,
+                  504
+                ],
+                [
+                  552,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  693,
+                  156
+                ],
+                [
+                  693,
+                  504
+                ],
+                [
+                  564,
+                  504
+                ],
+                [
+                  564,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  597,
+                  156
+                ],
+                [
+                  597,
+                  504
+                ],
+                [
+                  516,
+                  504
+                ],
+                [
+                  516,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  621,
+                  156
+                ],
+                [
+                  621,
+                  504
+                ],
+                [
+                  528,
+                  504
+                ],
+                [
+                  528,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  645,
+                  156
+                ],
+                [
+                  645,
+                  504
+                ],
+                [
+                  540,
+                  504
+                ],
+                [
+                  540,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  669,
+                  156
+                ],
+                [
+                  669,
+                  504
+                ],
+                [
+                  552,
+                  504
+                ],
+                [
+                  552,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  693,
+                  156
+                ],
+                [
+                  693,
+                  504
+                ],
+                [
+                  564,
+                  504
+                ],
+                [
+                  564,
+                  520
+                ]
+              ]
+            },
+            {
+              "sweep": true
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  597,
+                  156
+                ],
+                [
+                  597,
+                  504
+                ],
+                [
+                  516,
+                  504
+                ],
+                [
+                  516,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  621,
+                  156
+                ],
+                [
+                  621,
+                  504
+                ],
+                [
+                  528,
+                  504
+                ],
+                [
+                  528,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 2
+                }
+              ],
+              "result": [
+                [
+                  645,
+                  156
+                ],
+                [
+                  645,
+                  504
+                ],
+                [
+                  540,
+                  504
+                ],
+                [
+                  540,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 2
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 3
+                }
+              ],
+              "result": [
+                [
+                  669,
+                  156
+                ],
+                [
+                  669,
+                  504
+                ],
+                [
+                  552,
+                  504
+                ],
+                [
+                  552,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 3
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 4
+                }
+              ],
+              "result": [
+                [
+                  693,
+                  156
+                ],
+                [
+                  693,
+                  504
+                ],
+                [
+                  564,
+                  504
+                ],
+                [
+                  564,
+                  520
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 4
+                },
+                "target"
+              ],
+              "result": "top"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/c14-position-clamp.class.json",
+      "routers": [
+        {
+          "kind": "class",
+          "components": [
+            {
+              "id": "service",
+              "x": -64,
+              "y": 32,
+              "width": 140,
+              "height": 34,
+              "cx": 6,
+              "cy": 49
+            }
+          ],
+          "connections": [],
+          "options": {
+            "maxPortSpacing": 26,
+            "distinctAutomaticPorts": false,
+            "preferReadableRoutes": true,
+            "crossingFreeGridFirst": true,
+            "componentGapPx": 10
+          },
+          "callbacks": [
+            "sideFor"
+          ],
+          "table": [],
+          "log": [
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  320,
+                  240
+                ],
+                [],
+                "function",
+                null,
+                "function"
+              ],
+              "result": null
+            },
+            {
+              "sweep": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/c14-position-clamp.erd.json",
+      "routers": [
+        {
+          "kind": "erd",
+          "components": [
+            {
+              "id": "account",
+              "x": -64,
+              "y": 32,
+              "width": 120,
+              "height": 56,
+              "cx": -4,
+              "cy": 60
+            }
+          ],
+          "connections": [],
+          "options": {
+            "portOrderFor": null,
+            "compositionFloors": false,
+            "maxPortSpacing": 24,
+            "minimumPortSpacing": 16,
+            "preferReadableRoutes": true,
+            "crossingFreeGridFirst": true,
+            "componentGapPx": 10,
+            "minimumTerminalSegmentPx": 14
+          },
+          "callbacks": [
+            "preferredCandidates",
+            "sideFor"
+          ],
+          "table": [],
+          "log": [
+            {
+              "sweep": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/c14-reference-bundle.erd.json",
+      "routers": [
+        {
+          "kind": "erd",
+          "components": [
+            {
+              "id": "invoice",
+              "x": 45,
+              "y": 90,
+              "width": 175,
+              "height": 76,
+              "cx": 132.5,
+              "cy": 128
+            },
+            {
+              "id": "customer",
+              "x": 430,
+              "y": 90,
+              "width": 175,
+              "height": 56,
+              "cx": 517.5,
+              "cy": 118
+            }
+          ],
+          "connections": [
+            {
+              "from": "invoice",
+              "to": "custome",
+              "fromCardinality": "many",
+              "toCardinality": "one"
+            }
+          ],
+          "options": {
+            "portOrderFor": null,
+            "compositionFloors": false,
+            "maxPortSpacing": 24,
+            "minimumPortSpacing": 16,
+            "preferReadableRoutes": true,
+            "crossingFreeGridFirst": true,
+            "componentGapPx": 10,
+            "minimumTerminalSegmentPx": 14
+          },
+          "callbacks": [
+            "preferredCandidates",
+            "sideFor"
+          ],
+          "table": [],
+          "log": [
+            {
+              "sweep": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/c14-shared-grid-cell.class.json",
+      "routers": [
+        {
+          "kind": "class",
+          "components": [
+            {
+              "id": "service",
+              "x": 62,
+              "y": 40,
+              "width": 180,
+              "height": 34,
+              "cx": 152,
+              "cy": 57
+            },
+            {
+              "id": "store",
+              "x": 182,
+              "y": 40,
+              "width": 180,
+              "height": 34,
+              "cx": 272,
+              "cy": 57
+            },
+            {
+              "id": "audit",
+              "x": 182,
+              "y": 158,
+              "width": 180,
+              "height": 34,
+              "cx": 272,
+              "cy": 175
+            }
+          ],
+          "connections": [],
+          "options": {
+            "maxPortSpacing": 26,
+            "distinctAutomaticPorts": false,
+            "preferReadableRoutes": true,
+            "crossingFreeGridFirst": true,
+            "componentGapPx": 10
+          },
+          "callbacks": [
+            "sideFor"
+          ],
+          "table": [],
+          "log": [
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  386,
+                  240
+                ],
+                [],
+                "function",
+                null,
+                "function"
+              ],
+              "result": null
+            },
+            {
+              "sweep": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "input": "tests/fixtures/diagrams/c14-type-overlap.class.json",
+      "routers": [
+        {
+          "kind": "class",
+          "components": [
+            {
+              "id": "invoice",
+              "x": 40,
+              "y": 90,
+              "width": 180,
+              "height": 64,
+              "cx": 130,
+              "cy": 122
+            },
+            {
+              "id": "store",
+              "x": 150,
+              "y": 120,
+              "width": 180,
+              "height": 64,
+              "cx": 240,
+              "cy": 152
+            },
+            {
+              "id": "audit",
+              "x": 480,
+              "y": 90,
+              "width": 180,
+              "height": 34,
+              "cx": 570,
+              "cy": 107
+            }
+          ],
+          "connections": [
+            {
+              "from": "invoice",
+              "to": "store",
+              "kind": "association",
+              "label": "kept in"
+            },
+            {
+              "from": "audit",
+              "to": "invoice",
+              "kind": "dependency"
+            }
+          ],
+          "options": {
+            "maxPortSpacing": 26,
+            "distinctAutomaticPorts": false,
+            "preferReadableRoutes": true,
+            "crossingFreeGridFirst": true,
+            "componentGapPx": 10
+          },
+          "callbacks": [
+            "sideFor"
+          ],
+          "table": [
+            {
+              "kind": "sideFor",
+              "key": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "value": "bottom"
+            },
+            {
+              "kind": "sideFor",
+              "key": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "value": "top"
+            },
+            {
+              "kind": "sideFor",
+              "key": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "value": "left"
+            },
+            {
+              "kind": "sideFor",
+              "key": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "value": "right"
+            }
+          ],
+          "log": [
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  130,
+                  154
+                ],
+                [
+                  130,
+                  178
+                ],
+                [
+                  37,
+                  178
+                ],
+                [
+                  37,
+                  77
+                ],
+                [
+                  240,
+                  77
+                ],
+                [
+                  240,
+                  120
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  130,
+                  154
+                ],
+                [
+                  130,
+                  178
+                ],
+                [
+                  37,
+                  178
+                ],
+                [
+                  37,
+                  77
+                ],
+                [
+                  240,
+                  77
+                ],
+                [
+                  240,
+                  120
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "top"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  480,
+                  107
+                ],
+                [
+                  220,
+                  107
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  130,
+                  154
+                ],
+                [
+                  130,
+                  178
+                ],
+                [
+                  37,
+                  178
+                ],
+                [
+                  37,
+                  77
+                ],
+                [
+                  240,
+                  77
+                ],
+                [
+                  240,
+                  120
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  480,
+                  107
+                ],
+                [
+                  220,
+                  107
+                ]
+              ]
+            },
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  684,
+                  242
+                ],
+                [],
+                "function",
+                null,
+                "function"
+              ],
+              "result": null
+            },
+            {
+              "answer": "shouldConsider",
+              "args": "32aa4ead335ba85f",
+              "value": true
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  130,
+                  154
+                ],
+                [
+                  130,
+                  178
+                ],
+                [
+                  37,
+                  178
+                ],
+                [
+                  37,
+                  77
+                ],
+                [
+                  240,
+                  77
+                ],
+                [
+                  240,
+                  120
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  480,
+                  107
+                ],
+                [
+                  220,
+                  107
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  480,
+                  107
+                ],
+                [
+                  220,
+                  107
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  480,
+                  107
+                ],
+                [
+                  220,
+                  107
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  480,
+                  107
+                ],
+                [
+                  220,
+                  107
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  480,
+                  107
+                ],
+                [
+                  220,
+                  107
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  480,
+                  107
+                ],
+                [
+                  220,
+                  107
+                ]
+              ]
+            },
+            {
+              "answer": "simplifyFinishedRoutes",
+              "args": "da4ea882b0740aa0",
+              "value": true
+            },
+            {
+              "answer": "shouldConsider",
+              "args": "be6f7f126d140fd4",
+              "value": false
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  130,
+                  154
+                ],
+                [
+                  130,
+                  168
+                ],
+                [
+                  150,
+                  168
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  480,
+                  107
+                ],
+                [
+                  220,
+                  107
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  130,
+                  154
+                ],
+                [
+                  130,
+                  168
+                ],
+                [
+                  150,
+                  168
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  480,
+                  107
+                ],
+                [
+                  220,
+                  107
+                ]
+              ]
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": {
+                "fromSide": "left",
+                "toSide": "right"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": {
+                "fromSide": "left",
+                "toSide": "right"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": {
+                "fromSide": "bottom",
+                "toSide": "top"
+              }
+            },
+            {
+              "call": "inferredSides",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": {
+                "fromSide": "left",
+                "toSide": "right"
+              }
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  130,
+                  154
+                ],
+                [
+                  130,
+                  168
+                ],
+                [
+                  150,
+                  168
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  480,
+                  107
+                ],
+                [
+                  220,
+                  107
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  130,
+                  154
+                ],
+                [
+                  130,
+                  168
+                ],
+                [
+                  150,
+                  168
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  480,
+                  107
+                ],
+                [
+                  220,
+                  107
+                ]
+              ]
+            },
+            {
+              "sweep": true
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  130,
+                  154
+                ],
+                [
+                  130,
+                  168
+                ],
+                [
+                  150,
+                  168
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "bottom"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  480,
+                  107
+                ],
+                [
+                  220,
+                  107
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "right"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "input": "tests/fixtures/diagrams/class-bus-change-marker.class.json",
       "routers": [
         {

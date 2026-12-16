@@ -19,6 +19,9 @@
         "f",
         "g"
       ]
-    }
+    },
+    "supportedFixes": [
+      "set /nodes/6/lane to verified lane id \"g\""
+    ]
   }
 ]

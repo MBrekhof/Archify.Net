@@ -2,7 +2,7 @@
   {
     "code": "erd/header-text-capacity",
     "severity": "error",
-    "message": "Entity \"subscription\" title does not fit the header at a readable size. Widen the entity to at least 156px and revalidate the layout, or shorten a display-only title.",
+    "message": "Entity \"subscription\" title does not fit the header at a readable size — widen the entity to at least 156px or shorten the title.",
     "subject": {
       "diagramType": "erd",
       "entityId": "subscription",
@@ -13,8 +13,25 @@
       "availableWidth": 38,
       "requiredEntityWidth": 156,
       "combinedWidthFloor": 156,
-      "headerHeight": 30
-    }
+      "verifiedEntityWidth": 156,
+      "headerHeight": 30,
+      "verifiedRepair": {
+        "kind": "optional-entity-width",
+        "scope": "complete-erd-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/entities/0/width",
+            "value": 156
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored entity widths are flexible, apply these edits together: set /entities/0/width to 156.",
+      "set /entities/0/width to 156",
+      "For a display-only title, consider shortening it."
+    ]
   },
   {
     "code": "erd/attribute-text-capacity",
@@ -31,12 +48,18 @@
       "entityWidth": 80,
       "requiredEntityWidth": 95,
       "combinedWidthFloor": 156,
+      "verifiedEntityWidth": 156,
       "availableTextWidth": 26,
       "requiredTextWidth": 40.099999999999994,
       "paddingWidth": 24,
       "keyColumnWidth": 30,
       "nameFontSize": 11,
-      "typeFontSize": 10.5
-    }
+      "typeFontSize": 10.5,
+      "verifiedRepairAt": "/entities/0/label"
+    },
+    "supportedFixes": [
+      "If the authored entity widths are flexible, apply the verifiedRepair bundle on /entities/0/label together.",
+      "For this attribute row's text capacity, set entities[0].width to 156px, preserving the attribute name, type and key roles. This width passed the scene check."
+    ]
   }
 ]

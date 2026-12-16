@@ -434,8 +434,7 @@
     "type": "dataflow",
     "input": "tests/fixtures/diagrams/v335-width-label-clamped.dataflow.json",
     "diagnostics": "tests/goldens/v335-diagnostics/width-label-clamped.dataflow.json",
-    "card": "C7",
-    "c14": true
+    "card": "C7"
   },
   {
     "name": "v335-stage-row-search-limit.dataflow",
@@ -470,8 +469,7 @@
     "type": "dataflow",
     "input": "tests/fixtures/diagrams/v335-node-sublabel-tag-overflow.dataflow.json",
     "diagnostics": "tests/goldens/v335-diagnostics/node-sublabel-tag-overflow.dataflow.json",
-    "card": "C7",
-    "c14": true
+    "card": "C7"
   },
   {
     "name": "v335-brand-top-rail.dataflow",
@@ -485,8 +483,7 @@
     "type": "dataflow",
     "input": "tests/fixtures/diagrams/v335-node-overlap-pair.dataflow.json",
     "diagnostics": "tests/goldens/v335-diagnostics/node-overlap-pair.dataflow.json",
-    "card": "C7",
-    "c14": true
+    "card": "C7"
   },
   {
     "name": "v335-node-overlap-summary.dataflow",
@@ -507,8 +504,7 @@
     "type": "dataflow",
     "input": "tests/fixtures/diagrams/v335-horizontal-bounds.dataflow.json",
     "diagnostics": "tests/goldens/v335-diagnostics/horizontal-bounds.dataflow.json",
-    "card": "C7",
-    "c14": true
+    "card": "C7"
   },
   {
     "name": "v335-duplicate-node-id.dataflow",
@@ -522,8 +518,7 @@
     "type": "dataflow",
     "input": "tests/fixtures/diagrams/v335-unknown-endpoint.dataflow.json",
     "diagnostics": "tests/goldens/v335-diagnostics/unknown-endpoint.dataflow.json",
-    "card": "C7",
-    "c14": true
+    "card": "C7"
   },
   {
     "name": "v335-c8-legend-overflow.dataflow",

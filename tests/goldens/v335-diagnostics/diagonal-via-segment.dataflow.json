@@ -23,7 +23,10 @@
         200,
         200
       ]
-    }
+    },
+    "supportedFixes": [
+      "Align the waypoint in via with its adjacent route point so they share the same x or y coordinate."
+    ]
   },
   {
     "code": "dataflow/diagonal-via-segment",
@@ -49,6 +52,9 @@
         259,
         271
       ]
-    }
+    },
+    "supportedFixes": [
+      "Align the waypoint in via with its adjacent route point so they share the same x or y coordinate."
+    ]
   }
 ]

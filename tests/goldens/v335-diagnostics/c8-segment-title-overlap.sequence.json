@@ -33,6 +33,11 @@
           "height": 18
         }
       }
-    }
+    },
+    "supportedFixes": [
+      "Leave more room between the segments near their shared border.",
+      "Shorten /segments/0/label while preserving its phase meaning.",
+      "Shorten /segments/1/label while preserving its phase meaning."
+    ]
   }
 ]

@@ -11,6 +11,9 @@
       "rowCount": 2,
       "requiredTopY": 432,
       "availableTopY": 454
-    }
+    },
+    "supportedFixes": [
+      "shorten legend labels, hide nonessential entries, or use a wider viewBox"
+    ]
   }
 ]

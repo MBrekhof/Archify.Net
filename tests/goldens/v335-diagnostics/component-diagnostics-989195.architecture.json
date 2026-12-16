@@ -5,7 +5,8 @@
     "message": "Component \"left\" falls outside the viewBox 461x229 — adjust pos/size or set a larger meta.viewBox.",
     "subject": {
       "diagramType": "architecture",
-      "nodeId": "left"
+      "nodeId": "left",
+      "path": "/components/0/pos"
     },
     "evidence": {
       "bounds": {
@@ -30,8 +31,34 @@
         "top": 0,
         "right": 0,
         "bottom": 0
+      },
+      "verifiedRepair": {
+        "kind": "optional-component-position",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/0/pos",
+            "value": [
+              0,
+              100.25
+            ]
+          },
+          {
+            "op": "replace",
+            "path": "/components/1/pos",
+            "value": [
+              300.75,
+              0
+            ]
+          }
+        ]
       }
-    }
+    },
+    "supportedFixes": [
+      "If the component positions are flexible, apply these edits together: set /components/0/pos to [0,100.25], set /components/1/pos to [300.75,0].",
+      "move component \"left\" right by 32.5px"
+    ]
   },
   {
     "code": "layout/component-out-of-bounds",
@@ -39,7 +66,8 @@
     "message": "Component \"top\" falls outside the viewBox 461x229 — adjust pos/size or set a larger meta.viewBox.",
     "subject": {
       "diagramType": "architecture",
-      "nodeId": "top"
+      "nodeId": "top",
+      "path": "/components/1/pos"
     },
     "evidence": {
       "bounds": {
@@ -64,7 +92,12 @@
         "top": 12.5,
         "right": 0,
         "bottom": 0
-      }
-    }
+      },
+      "verifiedRepairAt": "/components/0/pos"
+    },
+    "supportedFixes": [
+      "If the component positions are flexible, apply the verifiedRepair bundle on /components/0/pos together.",
+      "move component \"top\" down by 12.5px"
+    ]
   }
 ]

@@ -12,6 +12,9 @@
     "evidence": {
       "from": "web",
       "to": "edge"
-    }
+    },
+    "supportedFixes": [
+      "set /flows/0/id to a stable, unique relationship id"
+    ]
   }
 ]

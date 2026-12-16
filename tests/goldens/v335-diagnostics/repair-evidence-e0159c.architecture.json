@@ -44,6 +44,9 @@
           70
         ]
       ]
-    }
+    },
+    "supportedFixes": [
+      "move negative route coordinates inside the canvas; for right/bottom overflow, enlarge meta.viewBox or reroute inward; preserve endpoints, direction and labels, then revalidate"
+    ]
   }
 ]

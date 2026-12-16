@@ -23,22 +23,28 @@
         157
       ],
       "clearancePx": 2
-    }
+    },
+    "supportedFixes": [
+      "if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row"
+    ]
   },
   {
     "code": "dataflow/node-overlap",
     "severity": "error",
-    "message": "Nodes \"a\" and \"b\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "message": "Nodes \"a\" and \"b\" are less than 10px apart. Node \"a\" can move to row 1 in its current stage.",
     "subject": {
       "diagramType": "dataflow",
-      "node": "b",
-      "path": "/nodes/1/row"
+      "node": "a",
+      "path": "/nodes/0/row"
     },
     "evidence": {
-      "otherId": "a",
+      "otherId": "b",
       "minimumGapPx": 10,
       "stage": 0,
       "row": 0
-    }
+    },
+    "supportedFixes": [
+      "set /nodes/0/row to verified row 1"
+    ]
   }
 ]

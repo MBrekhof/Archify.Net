@@ -222,6 +222,248 @@
     }
   },
   {
+    "name": "c14-stage-row-swap#0",
+    "input": {
+      "labels": [
+        {
+          "relationIndex": 0,
+          "label": "records",
+          "x": 184.35,
+          "y": 136,
+          "width": 46.3,
+          "height": 16,
+          "lx": 207.5,
+          "ly": 147,
+          "relation": {
+            "from": "a",
+            "to": "c",
+            "pins": {
+              "route": "straight"
+            }
+          }
+        },
+        {
+          "relationIndex": 1,
+          "label": "events",
+          "x": 186.8,
+          "y": 250,
+          "width": 41.4,
+          "height": 16,
+          "lx": 207.5,
+          "ly": 261,
+          "relation": {
+            "from": "b",
+            "to": "d",
+            "pins": {
+              "route": "straight"
+            }
+          }
+        }
+      ],
+      "routes": [
+        {
+          "relationIndex": 0,
+          "relation": {
+            "from": "a",
+            "to": "c",
+            "pins": {
+              "route": "straight"
+            }
+          },
+          "points": [
+            [
+              156,
+              157
+            ],
+            [
+              259,
+              271
+            ]
+          ]
+        },
+        {
+          "relationIndex": 1,
+          "relation": {
+            "from": "b",
+            "to": "d",
+            "pins": {
+              "route": "straight"
+            }
+          },
+          "points": [
+            [
+              156,
+              271
+            ],
+            [
+              259,
+              157
+            ]
+          ]
+        }
+      ],
+      "nodes": [
+        {
+          "id": "a",
+          "x": 44,
+          "y": 128,
+          "width": 112,
+          "height": 58
+        },
+        {
+          "id": "b",
+          "x": 44,
+          "y": 242,
+          "width": 112,
+          "height": 58
+        },
+        {
+          "id": "d",
+          "x": 259,
+          "y": 128,
+          "width": 112,
+          "height": 58
+        },
+        {
+          "id": "c",
+          "x": 259,
+          "y": 242,
+          "width": 112,
+          "height": 58
+        }
+      ],
+      "titles": [
+        {
+          "x": 16,
+          "y": 46,
+          "width": 168,
+          "height": 36
+        },
+        {
+          "x": 231,
+          "y": 46,
+          "width": 168,
+          "height": 36
+        }
+      ],
+      "frames": [
+        {
+          "id": 0,
+          "label": "Sources",
+          "kind": "stage",
+          "x": 16,
+          "y": 46,
+          "width": 168,
+          "height": 278,
+          "radius": 10
+        },
+        {
+          "id": 1,
+          "label": "Processing",
+          "kind": "stage",
+          "x": 231,
+          "y": 46,
+          "width": 168,
+          "height": 278,
+          "radius": 10
+        }
+      ],
+      "viewBox": [
+        480,
+        398
+      ],
+      "placementBottom": 324,
+      "sides": {
+        "0": {
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        "1": {
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      }
+    },
+    "output": {
+      "labelsSame": true,
+      "routesSame": true,
+      "metrics": {
+        "searches": 0,
+        "maximumSearches": 32,
+        "changedLabels": 0,
+        "changedRoutes": 0
+      },
+      "labels": [
+        {
+          "same": true,
+          "relationIndex": 0,
+          "label": "records",
+          "x": 184.35,
+          "y": 136,
+          "width": 46.3,
+          "height": 16,
+          "lx": 207.5,
+          "ly": 147,
+          "relation": {
+            "from": "a",
+            "to": "c",
+            "pins": {
+              "route": "straight"
+            }
+          }
+        },
+        {
+          "same": true,
+          "relationIndex": 1,
+          "label": "events",
+          "x": 186.8,
+          "y": 250,
+          "width": 41.4,
+          "height": 16,
+          "lx": 207.5,
+          "ly": 261,
+          "relation": {
+            "from": "b",
+            "to": "d",
+            "pins": {
+              "route": "straight"
+            }
+          }
+        }
+      ],
+      "routes": [
+        {
+          "same": true,
+          "relationIndex": 0,
+          "points": [
+            [
+              156,
+              157
+            ],
+            [
+              259,
+              271
+            ]
+          ]
+        },
+        {
+          "same": true,
+          "relationIndex": 1,
+          "points": [
+            [
+              156,
+              271
+            ],
+            [
+              259,
+              157
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
     "name": "first-draft.joint-label-routing#0",
     "input": {
       "labels": [

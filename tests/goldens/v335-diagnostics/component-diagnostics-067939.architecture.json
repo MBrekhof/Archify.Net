@@ -38,7 +38,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -79,7 +80,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -120,7 +122,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -161,7 +164,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -202,7 +206,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -243,7 +248,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -284,7 +290,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -325,7 +332,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -366,7 +374,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -407,7 +416,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -448,7 +458,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -489,7 +500,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -530,7 +542,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -571,7 +584,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -612,7 +626,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -653,7 +668,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -694,7 +710,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -735,7 +752,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -776,7 +794,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -817,7 +836,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -858,7 +878,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -899,7 +920,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -940,7 +962,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -981,7 +1004,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1022,7 +1046,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1063,7 +1088,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1104,7 +1130,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1145,7 +1172,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1186,7 +1214,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1227,7 +1256,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1268,7 +1298,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1309,7 +1340,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1350,7 +1382,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1391,7 +1424,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1432,7 +1466,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1473,7 +1508,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1514,7 +1550,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1555,7 +1592,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1596,7 +1634,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1637,7 +1676,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1678,7 +1718,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1719,7 +1760,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1760,7 +1802,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1801,7 +1844,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1842,7 +1886,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1883,7 +1928,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1924,7 +1970,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -1965,7 +2012,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2006,7 +2054,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2047,7 +2096,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2088,7 +2138,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2129,7 +2180,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2170,7 +2222,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2211,7 +2264,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2252,7 +2306,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2293,7 +2348,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2334,7 +2390,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2375,7 +2432,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2416,7 +2474,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2457,7 +2516,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2498,7 +2558,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2539,7 +2600,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2580,7 +2642,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2621,7 +2684,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2662,7 +2726,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2703,7 +2768,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2744,7 +2810,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2785,7 +2852,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2826,7 +2894,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2867,7 +2936,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2908,7 +2978,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2949,7 +3020,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -2990,7 +3062,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3031,7 +3104,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3072,7 +3146,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3113,7 +3188,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3154,7 +3230,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3195,7 +3272,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3236,7 +3314,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3277,7 +3356,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3318,7 +3398,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3359,7 +3440,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3400,7 +3482,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3441,7 +3524,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3482,7 +3566,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3523,7 +3608,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3564,7 +3650,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3605,7 +3692,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3646,7 +3734,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3687,7 +3776,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3728,7 +3818,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3769,7 +3860,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3810,7 +3902,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3851,7 +3944,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3892,7 +3986,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3933,7 +4028,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -3974,7 +4070,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4015,7 +4112,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4056,7 +4154,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4097,7 +4196,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4138,7 +4238,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4179,7 +4280,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4220,7 +4322,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4261,7 +4364,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4302,7 +4406,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4343,7 +4448,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4384,7 +4490,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4425,7 +4532,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4466,7 +4574,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4507,7 +4616,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4548,7 +4658,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4589,7 +4700,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4630,7 +4742,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4671,7 +4784,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4712,7 +4826,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4753,7 +4868,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4794,7 +4910,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4835,7 +4952,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4876,7 +4994,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4917,7 +5036,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4958,7 +5078,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -4999,7 +5120,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5040,7 +5162,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5081,7 +5204,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5122,7 +5246,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5163,7 +5288,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5204,7 +5330,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5245,7 +5372,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5286,7 +5414,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5327,7 +5456,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5368,7 +5498,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5409,7 +5540,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5450,7 +5582,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5491,7 +5624,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5532,7 +5666,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5573,7 +5708,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5614,7 +5750,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5655,7 +5792,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5696,7 +5834,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5737,7 +5876,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5778,7 +5918,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5819,7 +5960,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5860,7 +6002,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5901,7 +6044,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5942,7 +6086,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -5983,7 +6128,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6024,7 +6170,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6065,7 +6212,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6106,7 +6254,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6147,7 +6296,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6188,7 +6338,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6229,7 +6380,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6270,7 +6422,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6311,7 +6464,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6352,7 +6506,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6393,7 +6548,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6434,7 +6590,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6475,7 +6632,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6516,7 +6674,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6557,7 +6716,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6598,7 +6758,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6639,7 +6800,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6680,7 +6842,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6721,7 +6884,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6762,7 +6926,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6803,7 +6968,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6844,7 +7010,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6885,7 +7052,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6926,7 +7094,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -6967,7 +7136,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7008,7 +7178,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7049,7 +7220,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7090,7 +7262,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7131,7 +7304,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7172,7 +7346,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7213,7 +7388,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7254,7 +7430,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7295,7 +7472,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7336,7 +7514,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7377,7 +7556,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7418,7 +7598,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7459,7 +7640,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7500,7 +7682,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7541,7 +7724,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7582,7 +7766,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7623,7 +7808,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7664,7 +7850,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7705,7 +7892,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7746,7 +7934,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7787,7 +7976,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7828,7 +8018,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7869,7 +8060,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7910,7 +8102,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7951,7 +8144,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -7992,7 +8186,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8033,7 +8228,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8074,7 +8270,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8115,7 +8312,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8156,7 +8354,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8197,7 +8396,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8238,7 +8438,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8279,7 +8480,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8320,7 +8522,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8361,7 +8564,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8402,7 +8606,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8443,7 +8648,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8484,7 +8690,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8525,7 +8732,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8566,7 +8774,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8607,7 +8816,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8648,7 +8858,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8689,7 +8900,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8730,7 +8942,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8771,7 +8984,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8812,7 +9026,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8853,7 +9068,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8894,7 +9110,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8935,7 +9152,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -8976,7 +9194,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9017,7 +9236,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9058,7 +9278,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9099,7 +9320,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9140,7 +9362,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9181,7 +9404,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9222,7 +9446,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9263,7 +9488,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9304,7 +9530,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9345,7 +9572,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9386,7 +9614,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9427,7 +9656,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9468,7 +9698,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9509,7 +9740,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9550,7 +9782,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9591,7 +9824,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9632,7 +9866,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9673,7 +9908,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9714,7 +9950,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9755,7 +9992,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9796,7 +10034,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9837,7 +10076,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9878,7 +10118,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9919,7 +10160,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -9960,7 +10202,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -10001,7 +10244,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -10042,7 +10286,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -10083,7 +10328,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -10124,7 +10370,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -10165,7 +10412,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -10206,7 +10454,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -10247,7 +10496,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -10288,7 +10538,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -10329,7 +10580,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -10370,7 +10622,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -10411,7 +10664,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -10452,7 +10706,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap",
@@ -10493,7 +10748,8 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/component-overlap-summary",
@@ -10505,6 +10761,7 @@
     "evidence": {
       "totalOverlaps": 276,
       "omittedOverlapPairs": 20
-    }
+    },
+    "supportedFixes": []
   }
 ]

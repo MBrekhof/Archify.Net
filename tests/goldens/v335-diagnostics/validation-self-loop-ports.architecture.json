@@ -8,7 +8,8 @@
       "collection": "connections",
       "index": 0,
       "from": "a",
-      "to": "a"
+      "to": "a",
+      "path": "/connections/0/toSide"
     },
     "evidence": {
       "distancePx": 14,
@@ -32,7 +33,22 @@
           167,
           100
         ]
-      ]
-    }
+      ],
+      "verifiedRepair": {
+        "kind": "optional-endpoint-sides",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "remove",
+            "path": "/connections/0/toSide"
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored endpoint sides are flexible, apply these edits together: remove /connections/0/toSide.",
+      "remove fromSide/toSide from the self-loop",
+      "set fromSide and toSide to different sides of the component"
+    ]
   }
 ]

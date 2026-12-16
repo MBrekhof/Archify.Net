@@ -31,6 +31,9 @@
         "right": 0,
         "bottom": 420
       }
-    }
+    },
+    "supportedFixes": [
+      "move component \"tall\" down by 20px and shrink its height by at least 440px"
+    ]
   }
 ]

@@ -6,7 +6,8 @@
     "subject": {
       "diagramType": "architecture"
     },
-    "evidence": {}
+    "evidence": {},
+    "supportedFixes": []
   },
   {
     "code": "architecture/non-finite-component-geometry",
@@ -23,6 +24,9 @@
         120,
         60
       ]
-    }
+    },
+    "supportedFixes": [
+      "Set row and col or a finite [x, y] pos array on component \"x\"."
+    ]
   }
 ]

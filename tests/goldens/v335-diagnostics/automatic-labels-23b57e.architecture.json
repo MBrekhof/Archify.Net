@@ -9,7 +9,8 @@
       "index": 0,
       "id": "login",
       "from": "client",
-      "to": "gateway"
+      "to": "gateway",
+      "path": "/connections/0/label"
     },
     "evidence": {
       "clearGapPx": 85,
@@ -18,7 +19,26 @@
       "obstacles": [
         "client",
         "gateway"
-      ]
-    }
+      ],
+      "verifiedRepair": {
+        "kind": "optional-component-position",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/1/pos",
+            "value": [
+              347,
+              55
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the component positions are flexible, apply these edits together: set /components/1/pos to [347,55].",
+      "increase the clear gap between the connected nodes to at least 122px",
+      "reposition the connected nodes together while preserving the full relationship label"
+    ]
   }
 ]

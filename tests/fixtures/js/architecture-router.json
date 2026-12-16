@@ -1204,6 +1204,228 @@
       ]
     },
     {
+      "input": "tests/fixtures/diagrams/c14-legend-height.architecture.json",
+      "connections": [
+        {
+          "from": "web",
+          "to": "api",
+          "label": "REST"
+        },
+        {
+          "from": "api",
+          "to": "db",
+          "label": "SQL"
+        }
+      ],
+      "routers": [
+        {
+          "components": [
+            {
+              "id": "web",
+              "type": "frontend",
+              "label": "Storefront",
+              "pos": [
+                60,
+                110
+              ],
+              "x": 60,
+              "y": 110,
+              "width": 120,
+              "height": 60,
+              "cx": 120,
+              "cy": 140
+            },
+            {
+              "id": "api",
+              "type": "backend",
+              "label": "Catalog API",
+              "pos": [
+                320,
+                110
+              ],
+              "x": 320,
+              "y": 110,
+              "width": 120,
+              "height": 60,
+              "cx": 380,
+              "cy": 140
+            },
+            {
+              "id": "db",
+              "type": "database",
+              "label": "Catalog DB",
+              "pos": [
+                580,
+                110
+              ],
+              "x": 580,
+              "y": 110,
+              "width": 120,
+              "height": 60,
+              "cx": 640,
+              "cy": 140
+            }
+          ],
+          "connections": 2,
+          "options": {
+            "frames": [],
+            "fixedCanvas": true,
+            "automaticPlacement": false,
+            "keys": [
+              "acceptSimplification",
+              "automaticPlacement",
+              "fixedCanvas",
+              "frames"
+            ]
+          },
+          "log": [
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  180,
+                  140
+                ],
+                [
+                  320,
+                  140
+                ]
+              ]
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  440,
+                  140
+                ],
+                [
+                  580,
+                  140
+                ]
+              ]
+            },
+            {
+              "call": "simplifyFinishedRoutes",
+              "args": [
+                [
+                  760,
+                  240
+                ],
+                [],
+                null
+              ],
+              "result": null
+            },
+            {
+              "call": "repairFinishedRoutes",
+              "args": [
+                [
+                  760,
+                  170
+                ],
+                [],
+                null,
+                {
+                  "tryIncidentRepairs": false
+                }
+              ],
+              "result": null
+            },
+            {
+              "sweep": true
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 0
+                }
+              ],
+              "result": [
+                [
+                  180,
+                  140
+                ],
+                [
+                  320,
+                  140
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "source"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 0
+                },
+                "target"
+              ],
+              "result": "left"
+            },
+            {
+              "call": "pathFor",
+              "args": [
+                {
+                  "conn": 1
+                }
+              ],
+              "result": [
+                [
+                  440,
+                  140
+                ],
+                [
+                  580,
+                  140
+                ]
+              ]
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "source"
+              ],
+              "result": "right"
+            },
+            {
+              "call": "connectionEndpointSide",
+              "args": [
+                {
+                  "conn": 1
+                },
+                "target"
+              ],
+              "result": "left"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "input": "tests/fixtures/diagrams/grid-layout.architecture.json",
       "connections": [
         {

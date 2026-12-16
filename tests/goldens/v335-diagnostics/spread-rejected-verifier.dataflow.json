@@ -32,6 +32,9 @@
       ],
       "segmentIndex": 1,
       "otherSegmentIndex": 1
-    }
+    },
+    "supportedFixes": [
+      "adjust route/via or channelX/channelY so unrelated flows do not visually merge"
+    ]
   }
 ]

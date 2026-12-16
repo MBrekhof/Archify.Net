@@ -5,13 +5,33 @@
     "message": "Sublabel \"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS\" needs ~170px at the 6px legible minimum, but component \"approval\" provides 72px — shorten the sublabel or widen size.",
     "subject": {
       "diagramType": "architecture",
-      "nodeId": "approval"
+      "nodeId": "approval",
+      "path": "/components/0/sublabel"
     },
     "evidence": {
       "text": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
       "minimumFontPx": 6,
       "requiredWidthPx": 170,
-      "availableWidthPx": 72
-    }
+      "availableWidthPx": 72,
+      "verifiedRepair": {
+        "kind": "optional-component-size",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/0/size",
+            "value": [
+              178,
+              76
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored component sizes are flexible, apply these edits together: set /components/0/size to [178,76].",
+      "shorten component \"approval\" sublabel \"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS\" while preserving its meaning",
+      "or widen component \"approval\" so the sublabel keeps at least 170px of text width at the 6px legible minimum"
+    ]
   }
 ]

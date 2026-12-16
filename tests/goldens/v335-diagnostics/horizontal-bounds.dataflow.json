@@ -9,8 +9,12 @@
       "path": "/nodes/4/width"
     },
     "evidence": {
-      "requiredViewBoxWidthPx": 1040
-    }
+      "requiredViewBoxWidthPx": 1040,
+      "verifiedRepairAt": "/meta/viewBox"
+    },
+    "supportedFixes": [
+      "If the authored canvas width is flexible, apply the verifiedRepair bundle on /meta/viewBox together."
+    ]
   },
   {
     "code": "dataflow/stage-canvas-width",
@@ -22,7 +26,24 @@
     },
     "evidence": {
       "widthPx": 940,
-      "requiredWidthPx": 1068
-    }
+      "requiredWidthPx": 1068,
+      "verifiedRepair": {
+        "kind": "optional-viewbox-width",
+        "scope": "complete-dataflow-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/meta/viewBox",
+            "value": [
+              1116,
+              720
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored canvas width is flexible, apply these edits together: set /meta/viewBox to [1116,720]."
+    ]
   }
 ]

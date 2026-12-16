@@ -2,7 +2,7 @@
   {
     "code": "architecture/connection-label-overlap",
     "severity": "error",
-    "message": "Label \"read-through\" overlaps component \"lb\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "message": "Label \"read-through\" overlaps component \"lb\". To keep the label beside its connection, set /connections/5/labelAt to [156, 757].\n  label rect: [163, 654, 68, 14]\n  component \"lb\" rect: [54, 622, 142, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
     "subject": {
       "diagramType": "architecture",
       "collection": "connections",
@@ -28,12 +28,15 @@
         "width": 142,
         "height": 60
       }
-    }
+    },
+    "supportedFixes": [
+      "set /connections/5/labelAt to [156, 757]"
+    ]
   },
   {
     "code": "architecture/connection-label-overlap",
     "severity": "error",
-    "message": "Label \"read-through\" overlaps component \"api\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "message": "Label \"read-through\" overlaps component \"api\". To keep the label beside its connection, set /connections/5/labelAt to [156, 757].\n  label rect: [163, 654, 68, 14]\n  component \"api\" rect: [220, 622, 120, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
     "subject": {
       "diagramType": "architecture",
       "collection": "connections",
@@ -59,7 +62,10 @@
         "width": 120,
         "height": 60
       }
-    }
+    },
+    "supportedFixes": [
+      "set /connections/5/labelAt to [156, 757]"
+    ]
   },
   {
     "code": "composition/label-route-clearance",
@@ -111,6 +117,9 @@
         220,
         652
       ]
-    }
+    },
+    "supportedFixes": [
+      "if the authored labelDy are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+    ]
   }
 ]

@@ -23,6 +23,10 @@
           "requiredGapPx": 28
         }
       ]
-    }
+    },
+    "supportedFixes": [
+      "If spacing is flexible, omit yOffset from every node so the compiler places the steps in edge order with room for straight arrows.",
+      "To control the spacing yourself, increase each reported border-to-border gap to its requiredGapPx (build -> review: 38px; review -> publish: 28px) and revalidate."
+    ]
   }
 ]

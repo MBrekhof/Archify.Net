@@ -19,7 +19,8 @@
         "c"
       ],
       "fixVerification": "Returned suggestions were verified by applying all repoints for each suggested ID together and recompiling."
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "workflow/unknown-edge-endpoint",
@@ -38,7 +39,8 @@
       "fixVerification": "Returned suggestions were verified by applying all repoints for each suggested ID together and recompiling.",
       "availableNodeIdsAt": "/edges/0/to",
       "availableNodeCount": 3
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "workflow/unknown-endpoint",
@@ -54,6 +56,7 @@
       "fixVerification": "Returned suggestions were verified by applying all repoints for each suggested ID together and recompiling.",
       "availableNodeIdsAt": "/edges/0/to",
       "availableNodeCount": 3
-    }
+    },
+    "supportedFixes": []
   }
 ]

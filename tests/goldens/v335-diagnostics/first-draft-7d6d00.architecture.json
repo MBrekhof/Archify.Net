@@ -2,7 +2,7 @@
   {
     "code": "layout/component-overlap",
     "severity": "error",
-    "message": "Components \"scheduler\" and \"redactor\" are less than 8px apart. \"scheduler\" [510, 330, 190, 66]; \"redactor\" [637, 390, 205, 70]. Review the component positions and any pinned routes before moving either component.",
+    "message": "Components \"scheduler\" and \"redactor\" are less than 8px apart. \"scheduler\" [510, 330, 190, 66]; \"redactor\" [637, 390, 205, 70].\n  Suggested fix: move \"redactor\" pos to [637, 404] (below). Revalidate routes and boundaries.",
     "subject": {
       "diagramType": "architecture",
       "nodeId": "scheduler"
@@ -38,6 +38,9 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": [
+      "move component \"redactor\" pos to [637, 404] (below)"
+    ]
   }
 ]

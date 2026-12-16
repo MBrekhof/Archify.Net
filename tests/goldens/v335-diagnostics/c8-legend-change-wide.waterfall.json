@@ -17,6 +17,9 @@
       "minimumLegendWidthPx": 5344,
       "candidateAxisWidthPx": 5152,
       "legendWidthProbes": 0
-    }
+    },
+    "supportedFixes": [
+      "Shorten /meta/translations/legend.change.modified while preserving its meaning. Widening the axis enough to fit the full legend would make span text too small."
+    ]
   }
 ]

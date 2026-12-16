@@ -12,7 +12,18 @@
     },
     "evidence": {
       "endpoint": "target",
-      "unknownNodeId": "ordres"
-    }
+      "unknownNodeId": "ordres",
+      "availableNodeIds": [
+        "source",
+        "orders"
+      ],
+      "candidates": [
+        "orders"
+      ],
+      "verifiedNodeId": "orders"
+    },
+    "supportedFixes": [
+      "if \"orders\" is the intended target in the source, set /flows/0/to to verified node id \"orders\""
+    ]
   }
 ]

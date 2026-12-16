@@ -2,7 +2,7 @@
   {
     "code": "architecture/connection-label-overlap",
     "severity": "error",
-    "message": "Label \"Call Service\" overlaps component \"n0\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "message": "Label \"Call Service\" overlaps component \"n0\". To keep the label beside its connection, set /connections/0/labelAt to [300, 148].\n  label rect: [106, 115, 68, 14]\n  component \"n0\" rect: [80, 100, 120, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
     "subject": {
       "diagramType": "architecture",
       "collection": "connections",
@@ -31,6 +31,9 @@
           100
         ]
       }
-    }
+    },
+    "supportedFixes": [
+      "set /connections/0/labelAt to [300, 148]"
+    ]
   }
 ]

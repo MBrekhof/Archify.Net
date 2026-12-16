@@ -12,7 +12,8 @@
       "candidates": [
         "customer"
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/constraint",
@@ -29,7 +30,8 @@
       "candidates": [
         "customer.id"
       ]
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/constraint",
@@ -46,6 +48,7 @@
       "candidates": [
         "customer.id"
       ]
-    }
+    },
+    "supportedFixes": []
   }
 ]

@@ -23,7 +23,10 @@
         380
       ],
       "clearancePx": 2
-    }
+    },
+    "supportedFixes": [
+      "if the authored via are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component"
+    ]
   },
   {
     "code": "composition/proper-crossing",
@@ -50,6 +53,9 @@
       ],
       "segmentIndex": 2,
       "otherSegmentIndex": 0
-    }
+    },
+    "supportedFixes": [
+      "if the authored via are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
+    ]
   }
 ]

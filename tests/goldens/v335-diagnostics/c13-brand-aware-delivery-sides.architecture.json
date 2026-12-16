@@ -27,7 +27,10 @@
       ],
       "expectedAxis": "vertical",
       "expectedDirection": "downward"
-    }
+    },
+    "supportedFixes": [
+      "keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments"
+    ]
   },
   {
     "code": "clean-flow/endpoint-side-direction",
@@ -57,12 +60,15 @@
       ],
       "expectedAxis": "vertical",
       "expectedDirection": "downward from above"
-    }
+    },
+    "supportedFixes": [
+      "keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments"
+    ]
   },
   {
     "code": "architecture/connection-label-overlap",
     "severity": "error",
-    "message": "Label \"change set\" overlaps component \"claude\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "message": "Label \"change set\" overlaps component \"claude\". To keep the label beside its connection, set /connections/1/labelAt to [164, 274].\n  label rect: [98, 188, 58, 14]\n  component \"claude\" rect: [67, 176, 120, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
     "subject": {
       "diagramType": "architecture",
       "collection": "connections",
@@ -88,12 +94,15 @@
         "width": 120,
         "height": 60
       }
-    }
+    },
+    "supportedFixes": [
+      "set /connections/1/labelAt to [164, 274]"
+    ]
   },
   {
     "code": "architecture/connection-label-overlap",
     "severity": "error",
-    "message": "Label \"approved build\" overlaps component \"github\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "message": "Label \"approved build\" overlaps component \"github\". To keep the label beside its connection, set /connections/2/labelAt to [174, 402].\n  label rect: [88, 316, 77, 14]\n  component \"github\" rect: [67, 304, 120, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
     "subject": {
       "diagramType": "architecture",
       "collection": "connections",
@@ -119,7 +128,10 @@
         "width": 120,
         "height": 60
       }
-    }
+    },
+    "supportedFixes": [
+      "set /connections/2/labelAt to [174, 402]"
+    ]
   },
   {
     "code": "composition/label-route-clearance",
@@ -176,6 +188,10 @@
         653,
         374
       ]
-    }
+    },
+    "supportedFixes": [
+      "If the label position is optional, remove labelAt from connections[5] and validate again.",
+      "if the authored fromSide/toSide/labelAt/via are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+    ]
   }
 ]

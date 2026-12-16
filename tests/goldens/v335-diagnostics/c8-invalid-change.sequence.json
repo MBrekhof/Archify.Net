@@ -16,6 +16,9 @@
         "removed",
         "unchanged"
       ]
-    }
+    },
+    "supportedFixes": [
+      "choose one of the allowed values"
+    ]
   }
 ]

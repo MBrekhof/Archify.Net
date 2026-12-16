@@ -11,7 +11,8 @@
       "duplicateId": "source",
       "firstPath": "/nodes/0/id",
       "duplicatePath": "/nodes/2/id"
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "dataflow/node-overlap",
@@ -27,6 +28,7 @@
       "minimumGapPx": 10,
       "stage": 0,
       "row": 2
-    }
+    },
+    "supportedFixes": []
   }
 ]

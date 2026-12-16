@@ -27,7 +27,10 @@
       ],
       "expectedAxis": "vertical",
       "expectedDirection": "upward"
-    }
+    },
+    "supportedFixes": [
+      "keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments"
+    ]
   },
   {
     "code": "clean-flow/endpoint-side-direction",
@@ -57,12 +60,15 @@
       ],
       "expectedAxis": "vertical",
       "expectedDirection": "upward from below"
-    }
+    },
+    "supportedFixes": [
+      "keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments"
+    ]
   },
   {
     "code": "architecture/connection-label-overlap",
     "severity": "error",
-    "message": "Label \"caught error → retry attempt 2\" overlaps component \"worker\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "message": "Label \"caught error → retry attempt 2\" overlaps component \"worker\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [497, 422, 154, 14]\n  component \"worker\" rect: [470, 408, 180, 68]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
     "subject": {
       "diagramType": "architecture",
       "collection": "connections",
@@ -92,7 +98,8 @@
           408
         ]
       }
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "composition/label-route-clearance",
@@ -144,6 +151,9 @@
         800,
         428
       ]
-    }
+    },
+    "supportedFixes": [
+      "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+    ]
   }
 ]

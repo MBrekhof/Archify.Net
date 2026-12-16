@@ -6,10 +6,24 @@
     "subject": {
       "diagramType": "architecture",
       "collection": "connections",
-      "index": 0
+      "index": 0,
+      "path": "/connections/0/labelAt"
     },
     "evidence": {
-      "boundaryLabel": "Zone one"
-    }
+      "boundaryLabel": "Zone one",
+      "verifiedRepair": {
+        "kind": "optional-release-conflicting-label-anchors",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "remove",
+            "path": "/connections/0/labelAt"
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "if those connection label anchors are flexible, apply evidence.verifiedRepair together (remove /connections/0/labelAt) to allow automatic label placement while preserving nodes, route settings, sides, and remaining anchors"
+    ]
   }
 ]

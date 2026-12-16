@@ -37,7 +37,34 @@
           710,
           110
         ]
+      },
+      "verifiedRepair": {
+        "kind": "optional-boundary-component-placement",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/3/pos",
+            "value": [
+              470,
+              228
+            ]
+          },
+          {
+            "op": "add",
+            "path": "/connections/2/labelAt",
+            "value": [
+              616.6099337748311,
+              311
+            ]
+          }
+        ]
       }
-    }
+    },
+    "supportedFixes": [
+      "move \"auth\" outside the boundary frame",
+      "reposition the wrapped members into one compact axis-aligned cluster (no empty bay) that leaves non-members outside",
+      "If the listed positions, label anchors, and loop sides are flexible, apply these edits together: set /components/3/pos to [470,228], set /connections/2/labelAt to [616.6099337748311,311]"
+    ]
   }
 ]

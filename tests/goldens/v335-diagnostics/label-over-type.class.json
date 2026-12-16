@@ -6,6 +6,7 @@
     "subject": {
       "diagramType": "class"
     },
-    "evidence": {}
+    "evidence": {},
+    "supportedFixes": []
   }
 ]

@@ -2,7 +2,7 @@
   {
     "code": "architecture/connection-label-overlap",
     "severity": "error",
-    "message": "Label \"static\" overlaps component \"api\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "message": "Label \"static\" overlaps component \"api\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [617, 411, 39, 14]\n  component \"api\" rect: [563, 376, 120, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
     "subject": {
       "diagramType": "architecture",
       "collection": "connections",
@@ -28,6 +28,7 @@
         "width": 120,
         "height": 60
       }
-    }
+    },
+    "supportedFixes": []
   }
 ]

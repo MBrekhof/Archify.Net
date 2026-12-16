@@ -30,7 +30,11 @@
         "c",
         "d"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match.",
+      "To keep the shared steps in \"release\", end \"plan\" at col 0 or earlier."
+    ]
   },
   {
     "code": "workflow/main-path-missing-edge",
@@ -57,6 +61,9 @@
           "path": "/edges/1"
         }
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check the source for the intended mainPath steps and direct relationships."
+    ]
   }
 ]

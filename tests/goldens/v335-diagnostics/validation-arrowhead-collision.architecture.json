@@ -30,7 +30,10 @@
       ],
       "segmentIndex": 2,
       "otherSegmentIndex": 2
-    }
+    },
+    "supportedFixes": [
+      "if the authored toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so distinct connections do not visually merge"
+    ]
   },
   {
     "code": "composition/ambiguous-corridor",
@@ -63,7 +66,10 @@
       ],
       "segmentIndex": 2,
       "otherSegmentIndex": 2
-    }
+    },
+    "supportedFixes": [
+      "if the authored toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so distinct connections do not visually merge"
+    ]
   },
   {
     "code": "composition/ambiguous-corridor",
@@ -96,7 +102,10 @@
       ],
       "segmentIndex": 2,
       "otherSegmentIndex": 2
-    }
+    },
+    "supportedFixes": [
+      "if the authored toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so distinct connections do not visually merge"
+    ]
   },
   {
     "code": "composition/arrowhead-collision",
@@ -121,7 +130,11 @@
           212
         ]
       ]
-    }
+    },
+    "supportedFixes": [
+      "enlarge or reposition the destination",
+      "choose separate toSide ports"
+    ]
   },
   {
     "code": "composition/arrowhead-collision",
@@ -146,7 +159,11 @@
           212
         ]
       ]
-    }
+    },
+    "supportedFixes": [
+      "enlarge or reposition the destination",
+      "choose separate toSide ports"
+    ]
   },
   {
     "code": "composition/arrowhead-collision",
@@ -171,6 +188,10 @@
           212
         ]
       ]
-    }
+    },
+    "supportedFixes": [
+      "enlarge or reposition the destination",
+      "choose separate toSide ports"
+    ]
   }
 ]

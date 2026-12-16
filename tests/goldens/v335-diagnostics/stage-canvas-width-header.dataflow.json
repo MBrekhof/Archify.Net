@@ -17,7 +17,10 @@
       "wrappedLines": 5,
       "lastLineBottomY": 115,
       "firstNodeY": 106
-    }
+    },
+    "supportedFixes": [
+      "Shorten /stages/0/label while preserving its meaning, or leave vertical room above the topmost node in stage 1 so the wrapped heading fits."
+    ]
   },
   {
     "code": "dataflow/node-label-overflow",
@@ -31,7 +34,8 @@
     "evidence": {
       "widthPx": 70,
       "requiredWidthPx": 137
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "dataflow/stage-canvas-width",
@@ -44,6 +48,7 @@
     "evidence": {
       "widthPx": 410,
       "requiredWidthPx": 423
-    }
+    },
+    "supportedFixes": []
   }
 ]

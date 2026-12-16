@@ -5,13 +5,33 @@
     "message": "Tag \"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT\" needs ~242px at the 6px legible minimum, but component \"approval\" provides 72px — shorten the tag or widen size.",
     "subject": {
       "diagramType": "architecture",
-      "nodeId": "approval"
+      "nodeId": "approval",
+      "path": "/components/0/tag"
     },
     "evidence": {
       "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
       "minimumFontPx": 6,
       "requiredWidthPx": 242,
-      "availableWidthPx": 72
-    }
+      "availableWidthPx": 72,
+      "verifiedRepair": {
+        "kind": "optional-component-size",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/0/size",
+            "value": [
+              250,
+              76
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored component sizes are flexible, apply these edits together: set /components/0/size to [250,76].",
+      "shorten component \"approval\" tag \"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT\" while preserving its meaning",
+      "or widen component \"approval\" so the tag keeps at least 242px of text width at the 6px legible minimum"
+    ]
   }
 ]

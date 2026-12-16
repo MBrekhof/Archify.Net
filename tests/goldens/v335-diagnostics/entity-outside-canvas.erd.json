@@ -21,7 +21,10 @@
         "right": 180,
         "bottom": 0
       }
-    }
+    },
+    "supportedFixes": [
+      "Place the full entity inside the canvas and revalidate its relationships and domain."
+    ]
   },
   {
     "code": "layout/constraint",
@@ -30,6 +33,7 @@
     "subject": {
       "diagramType": "erd"
     },
-    "evidence": {}
+    "evidence": {},
+    "supportedFixes": []
   }
 ]

@@ -10,8 +10,22 @@
     },
     "evidence": {
       "widthPx": 64,
-      "requiredWidthPx": 110
-    }
+      "requiredWidthPx": 110,
+      "verifiedRepair": {
+        "kind": "optional-node-width",
+        "scope": "complete-workflow-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/0/width",
+            "value": 113
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored node widths are flexible, apply these edits together: set /nodes/0/width to 113."
+    ]
   },
   {
     "code": "workflow/node-tag-overflow",
@@ -24,7 +38,11 @@
     },
     "evidence": {
       "widthPx": 64,
-      "requiredWidthPx": 113
-    }
+      "requiredWidthPx": 113,
+      "verifiedRepairAt": "/nodes/0/label"
+    },
+    "supportedFixes": [
+      "If the authored node widths are flexible, apply the verifiedRepair bundle on /nodes/0/label together."
+    ]
   }
 ]

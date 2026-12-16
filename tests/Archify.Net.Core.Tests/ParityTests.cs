@@ -429,9 +429,8 @@ public class ParityTests
         if (expected != drawn) Assert.Fail(FirstDifference(expected, drawn));
     }
 
-    // PORT-022: architecture inputs v3.3.5 rejects (tools/v335-seeds/C4.json, fails: true). The goldens are upstream's
-    // diagnostics from compileArchitecture(…, { discoverFixes: false }).validateArchitecture() without supportedFixes: code,
-    // severity, message, subject, evidence and order. The repair edits and fixes are PORT-032's (C14).
+    // PORT-022 to PORT-026: inputs v3.3.5 rejects (tools/v335-seeds/C4-C8, fails: true). Since PORT-032 (decision 10) the
+    // goldens are the real CLI's JSON receipts, repair content and supportedFixes included, compared as the fault receipts are.
     // PORT-024: a row with "ok": true (C6 workflow warnings) renders, and its diagnostics are the receipt's warnings.
     public static IEnumerable<object[]> V335DiagnosticTargets() =>
         JsonNode.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/v335-diagnostics-manifest.json")))!.AsArray().Select(row => new object[]
@@ -446,16 +445,7 @@ public class ParityTests
         var r = ArchifyNet.Render(DiagramTypes.Parse(type), DiagramLoader.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/" + input))));
         if (ok) Assert.DoesNotContain(r.Diagnostics, d => d.Severity == Severity.Error);
         Assert.Equal(ok, r.Html != "");
-        var upstream = JsonNode.Parse(Fixtures.Lf(Path.Combine(Fixtures.RepoRoot, diagnostics)))!.AsArray();
-        Assert.Equal(upstream.Select(x => x!["code"]!.GetValue<string>()), r.Diagnostics.Select(x => x.Code));
-        for (var i = 0; i < upstream.Count; i++)
-        {
-            var (e, a) = (upstream[i]!, r.Diagnostics[i]);
-            Assert.Equal(e["message"]!.GetValue<string>(), a.Message);
-            Assert.Equal(e["severity"]!.GetValue<string>(), a.Severity == Severity.Error ? "error" : "warning");
-            Assert.Equal(Js.Stringify(e["subject"]), Js.Stringify(a.Subject));
-            Assert.Equal(Js.Stringify(e["evidence"]), Js.Stringify(a.Evidence));
-        }
+        AssertReceipt(new JsonObject { ["diagnostics"] = JsonNode.Parse(Fixtures.Lf(Path.Combine(Fixtures.RepoRoot, diagnostics))) }, r.Diagnostics);
     }
 
     // Phase 4, task 6: each type's T/repository-evidence-types.test.mjs example with meta.repository and sources on its first node,

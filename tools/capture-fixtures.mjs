@@ -3937,209 +3937,40 @@ write('fixtures/js/pele-tokens.json', {
     fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
     svgRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, svg, card: 'C3' });
   }
-  // PORT-022 (C4): tools/v335-seeds/C4.json, architecture inputs without layout.mode "auto" picked by V8 coverage of the
-  // non-auto modules. A seed that renders joins the SVG rows above. A seed with `fails: true` is compiled in process with
-  // discoverFixes: false and validated, and its diagnostics without supportedFixes (C14) are kept:
-  // ParityTests.V335_architecture_diagnostics_match_upstream. `reach` is then the diagnostic code.
-  const { compileArchitecture: compileArchitectureC4 } = await imp('renderers/architecture/architecture-compiler.mjs');
+  // PORT-022 (C4) to PORT-026 (C8): the v335 seeds. A rendering seed joins the SVG rows. A rejected seed (`fails`, or C8's
+  // `loadFails`) gets the real CLI's JSON receipt as its golden (ARCHIFY_DIAGNOSTIC_FORMAT=json under the scrubbed
+  // environment), repair content and supportedFixes included (PORT-032 decision 10):
+  // ParityTests.V335_architecture_diagnostics_match_upstream. `reach` is then a diagnostic code.
+  // - C4: tools/v335-seeds/C4.json, architecture inputs without layout.mode "auto", picked by V8 coverage of the non-auto
+  //   modules. PORT-031 (C13): tools/v335-seeds/C13.json (written by make-c13.mjs), the upstream examples as
+  //   layout.mode "auto" first drafts; upstream rejects half of them.
+  // - C5 (ERD, class), C6 (workflow), C7 (dataflow): picked by V8 coverage of the type's modules or taken from upstream's
+  //   tests. A C6 seed with `warns: true` renders and keeps its receipt's warnings, compiled in process the way
+  //   render-workflow.mjs does; its row is marked `ok: true`.
+  // - C8: change marks, emphasis, drilldowns, explanations, payloads and legend modes in the ten renderers; an `evidence`
+  //   seed rendered above.
   const diagnosticRows = [];
   fs.mkdirSync(out('goldens/v335-diagnostics'), { recursive: true });
-  // PORT-031 (C13): tools/v335-seeds/C13.json (written by make-c13.mjs), the upstream examples as layout.mode "auto" first
-  // drafts, go through the same loop; upstream rejects half of them, which become diagnostics rows.
-  for (const seed of ['C4', 'C13'].flatMap(card => JSON.parse(fs.readFileSync(path.join(ROOT, `tools/v335-seeds/${card}.json`), 'utf8'))
-    .map(entry => ({ ...entry, card })))) {
-    const input = `tests/fixtures/diagrams/v335-${seed.name}.${seed.type}.json`;
-    write(`fixtures/diagrams/v335-${seed.name}.${seed.type}.json`, seed.doc);
-    if (!seed.fails) {
-      const svg = `tests/goldens/v335-svg/${seed.name}.${seed.type}.svg`;
-      const page = path.join(seedDir, 'page.html');
-      render(seed.type, path.join(ROOT, input), page);
-      const drawn = svgOf(fs.readFileSync(page, 'utf8'));
-      if (!drawn.startsWith('<svg viewBox=') || (seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`v335-${seed.name}.${seed.type}: branch not reached (${seed.source})`);
-      fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
-      svgRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, svg, card: seed.card });
-      continue;
-    }
-    const { diagram } = await loadArchitecture({ rendererDir: path.join(UP, 'renderers/architecture'), diagramType: 'architecture', defaultExample: 'web-app.architecture.json',
-      argv: [process.execPath, 'render-architecture.mjs', path.join(ROOT, input), path.join(seedDir, 'page.html')] });
-    let diagnostics = null;
-    // Inside a capturing recording, as upstream's validateWithRepairs runs it: outside one, the shared gates' recorded
-    // diagnostics are dropped and throwDiagnosticProblems falls back to layout/constraint.
-    try { diag.withIsolatedDiagnosticRecording(() => compileArchitectureC4(diagram, { discoverFixes: false }).validateArchitecture(), { capture: true }); } catch (error) {
-      if (!error.archifyDiagnostics?.length) throw error;
-      diagnostics = error.archifyDiagnostics.map(({ supportedFixes, ...diagnostic }) => diagnostic);
-    }
-    if (!diagnostics || (seed.reach && !diagnostics.some(({ code }) => new RegExp(seed.reach).test(code)))) throw new Error(`v335-${seed.name}.${seed.type}: expected failure not reached (${seed.source})`);
-    const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
-    write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
-    diagnosticRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, diagnostics: golden, card: seed.card });
-  }
-  // PORT-023 (C5): tools/v335-seeds/C5.json, ERD and class inputs picked by V8 coverage of erd/*.mjs and the class routing
-  // functions (or taken from upstream's tests). A rendering seed joins the SVG rows; a seed with `fails: true` is compiled in
-  // process with discoverFixes: false inside a capturing recording, as the C4 seeds are.
-  for (const seed of c5Seeds) {
-    const input = `tests/fixtures/diagrams/v335-${seed.name}.${seed.type}.json`;
-    write(`fixtures/diagrams/v335-${seed.name}.${seed.type}.json`, seed.doc);
-    if (!seed.fails) {
-      const svg = `tests/goldens/v335-svg/${seed.name}.${seed.type}.svg`;
-      const page = path.join(seedDir, 'page.html');
-      render(seed.type, path.join(ROOT, input), page);
-      const drawn = svgOf(fs.readFileSync(page, 'utf8'));
-      if (!drawn.startsWith('<svg viewBox=') || (seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`v335-${seed.name}.${seed.type}: branch not reached (${seed.source})`);
-      fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
-      svgRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, svg, card: 'C5' });
-      continue;
-    }
-    const { diagram, template, sourceEvidence } = loadDiagramPlain({ rendererDir: path.join(UP, `renderers/${seed.type}`), diagramType: seed.type,
-      defaultExample: 'x.json', installProcessBoundary: false, argv: [process.execPath, `render-${seed.type}.mjs`, path.join(ROOT, input), path.join(seedDir, 'page.html')] });
-    let diagnostics = null;
-    try {
-      diag.withIsolatedDiagnosticRecording(() => (seed.type === 'erd'
-        ? compileErdLogged(diagram, { template, sourceEvidence, discoverFixes: false }).validate()
-        : compileClassLogged(diagram, { template, sourceEvidence, discoverFixes: false }).validateClassDiagram()), { capture: true });
-    } catch (error) {
-      if (!error.archifyDiagnostics?.length) throw error;
-      diagnostics = error.archifyDiagnostics.map(({ supportedFixes, ...diagnostic }) => diagnostic);
-    }
-    if (!diagnostics || (seed.reach && !diagnostics.some(({ code }) => new RegExp(seed.reach).test(code)))) throw new Error(`v335-${seed.name}.${seed.type}: expected failure not reached (${seed.source})`);
-    const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
-    write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
-    diagnosticRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, diagnostics: golden, card: 'C5' });
-  }
-  // PORT-024 (C6): tools/v335-seeds/C6.json, workflow inputs picked by V8 coverage of renderers/workflow/*.mjs (or taken from
-  // upstream's tests). A rendering seed joins the SVG rows. A seed with `fails: true` is compiled in process the way
-  // render-workflow.mjs loads it, through compileWorkflowWithFeedback with discoverFixes: false inside a capturing recording
-  // (a `?c6` copy exports it); a seed with `warns: true` renders and keeps its receipt's warnings, its row marked `ok: true`.
-  // Both also run compileWorkflow, the CLI path, which probes: a seed whose code, message, subject or evidence depends on a
-  // probe is a C14 input (plan decision 2), so the capture fails on it. Gate codes the port's v3.2.0 repair wrappers decorate
-  // are C14 inputs too (review F3).
-  const [{ compileWorkflow: compileWorkflowC6, compileWorkflowWithFeedback: compileWorkflowFeedbackC6 }] = await taggedImport('c6', ['renderers/workflow/workflow-compiler.mjs'], {
-    'workflow-compiler.mjs': [['function compileWorkflowWithFeedback(', 'export function compileWorkflowWithFeedback(']],
-  });
-  const { loadDiagramWithBrandMarks: loadWorkflowC6 } = await imp('renderers/shared/cli.mjs');
-  const c6Excluded = /^(composition\/proper-crossing|composition\/ambiguous-corridor|workflow\/node-overlap|workflow\/explicit-pin-conflict)$/;
-  const c6Fields = (list) => JSON.stringify(list.map(({ code, message, subject, evidence }) => ({ code, message, subject, evidence })));
-  for (const seed of JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/v335-seeds/C6.json'), 'utf8'))) {
-    const id = `v335-${seed.name}.${seed.type}`, input = `tests/fixtures/diagrams/${id}.json`;
-    write(`fixtures/diagrams/${id}.json`, seed.doc);
-    if (!seed.fails) {
-      const svg = `tests/goldens/v335-svg/${seed.name}.${seed.type}.svg`;
-      const page = path.join(seedDir, 'page.html');
-      render(seed.type, path.join(ROOT, input), page);
-      const drawn = svgOf(fs.readFileSync(page, 'utf8'));
-      if (!drawn.startsWith('<svg viewBox=') || (!seed.warns && seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`${id}: branch not reached (${seed.source})`);
-      fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
-      svgRows.push({ name: id, type: seed.type, input, svg, card: 'C6' });
-      if (!seed.warns) continue;
-    }
-    // Loaded afresh per path: brand marks hang on the node objects, so a clone would lose them.
-    const load = async () => (await loadWorkflowC6({ rendererDir: path.join(UP, 'renderers/workflow'), diagramType: 'workflow', defaultExample: 'x.json',
-      installProcessBoundary: false, argv: [process.execPath, 'render-workflow.mjs', path.join(ROOT, input), path.join(seedDir, 'page.html')] })).diagram;
-    // render-workflow.mjs:25, under the spawns' scrubbed environment.
-    const profile = (workflow) => cleanEnv.ARCHIFY_QUALITY_PROFILE || workflow.meta?.quality_profile;
-    let workflow = await load();
-    const result = diag.withIsolatedDiagnosticRecording(() => compileWorkflowFeedbackC6({ workflow, qualityProfile: profile(workflow), discoverFixes: false, fixResults: new Map() }), { capture: true });
-    workflow = await load();
-    const cli = diag.withIsolatedDiagnosticRecording(() => compileWorkflowC6({ workflow, qualityProfile: profile(workflow) }));
-    if (result.ok !== Boolean(seed.warns) || cli.ok !== result.ok) throw new Error(`${id}: ok ${result.ok}, CLI path ok ${cli.ok} (${seed.source})`);
-    const [diagnostics, cliDiagnostics] = [result, cli].map((compiled) => (compiled.ok ? compiled.receipt.diagnostics : compiled.diagnostics).map(({ supportedFixes, ...diagnostic }) => diagnostic));
-    if (c6Fields(diagnostics) !== c6Fields(cliDiagnostics)) throw new Error(`${id}: the CLI path's diagnostics differ, a probe decides them (C14)`);
-    if (!diagnostics.length || (seed.reach && !diagnostics.some(({ code }) => new RegExp(seed.reach).test(code)))) throw new Error(`${id}: expected diagnostic not reached (${seed.source})`);
-    if (diagnostics.some(({ code, severity }) => c6Excluded.test(code) || (seed.warns && severity !== 'warning'))) throw new Error(`${id}: a C14 code or a non-warning in the golden`);
-    const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
-    write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
-    diagnosticRows.push({ name: id, type: seed.type, input, diagnostics: golden, card: 'C6', ...(seed.warns ? { ok: true } : {}) });
-  }
-  // PORT-025 (C7): tools/v335-seeds/C7.json (read above, for the model capture), dataflow inputs picked by V8 coverage of
-  // renderers/dataflow/*.mjs or taken from upstream's tests. A rendering seed goes through the real renderer, whose verifier
-  // runs the spread-rows fallback. A seed with `fails: true` is compiled in process the way render-dataflow.mjs loads it,
-  // with discoverFixes: false inside a capturing recording, supportedFixes stripped (plan decision 2). It also runs the CLI
-  // path (template and the CLI's verifier, discoverFixes defaulting to true): the two may differ only by repair content
-  // (review F4), which C14 ports; such a seed keeps its discoverFixes: false golden and its row is marked `c14: true`.
-  const { compileDataflow: compileDataflowC7 } = await imp('renderers/dataflow/dataflow-compiler.mjs');
-  const c7Profile = (dataflow) => cleanEnv.ARCHIFY_QUALITY_PROFILE || dataflow.meta?.quality_profile;   // render-dataflow.mjs:22
-  const c7Failure = (compile) => {
-    try { compile(); } catch (error) {
-      if (!error.archifyDiagnostics?.length) throw error;
-      return error.archifyDiagnostics.map(({ supportedFixes, ...diagnostic }) => diagnostic);
-    }
-    return null;
-  };
-  // The repair layer's additions (reference-repair.mjs, dataflow-repairs.mjs) and the node-overlap row the verifier proves
-  // (dataflow-validation.mjs:240-271: it names the moved node, so subject and evidence follow the message).
-  const c7RepairField = (code, field, cliMessage) => /^evidence\.(candidates|availableNodeIds|verifiedNodeId|verifiedRepair.*)$/.test(field)
-    || (code === 'dataflow/node-overlap' && / can move to row \d+ in its current stage\.$/.test(cliMessage)
-      && /^(message|subject|evidence\.(otherId|stage|row))$/.test(field));
-  for (const seed of c7Seeds) {
-    const id = `v335-${seed.name}.${seed.type}`, input = `tests/fixtures/diagrams/${id}.json`;
-    write(`fixtures/diagrams/${id}.json`, seed.doc);
-    if (!seed.fails) {
-      const svg = `tests/goldens/v335-svg/${seed.name}.${seed.type}.svg`;
-      const page = path.join(seedDir, 'page.html');
-      render(seed.type, path.join(ROOT, input), page);
-      const drawn = svgOf(fs.readFileSync(page, 'utf8'));
-      if (!drawn.startsWith('<svg viewBox=') || (seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`${id}: branch not reached (${seed.source})`);
-      fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
-      svgRows.push({ name: id, type: seed.type, input, svg, card: 'C7' });
-      continue;
-    }
-    // Loaded afresh per path: brand marks hang on the node objects, so a clone would lose them.
-    const load = async () => loadDataflow({ rendererDir: path.join(UP, 'renderers/dataflow'), diagramType: 'dataflow', defaultExample: 'x.json',
-      installProcessBoundary: false, argv: [process.execPath, 'render-dataflow.mjs', path.join(ROOT, input), path.join(seedDir, 'page.html')] });
-    let loaded = await load();
-    const diagnostics = c7Failure(() => diag.withIsolatedDiagnosticRecording(() => compileDataflowC7({ dataflow: loaded.diagram,
-      qualityProfile: c7Profile(loaded.diagram), discoverFixes: false }), { capture: true }));
-    loaded = await load();
-    const cli = c7Failure(() => diag.withIsolatedDiagnosticRecording(() => compileDataflowC7({ dataflow: loaded.diagram, template: loaded.template,
-      sourceEvidence: loaded.sourceEvidence, qualityProfile: c7Profile(loaded.diagram), verifyRenderedSvg: dataflowVerifier(loaded, c7Profile(loaded.diagram)) })));
-    if (!diagnostics || !cli) throw new Error(`${id}: ok ${!diagnostics}, CLI path ok ${!cli} (${seed.source})`);
-    if (!diagnostics.some(({ code }) => new RegExp(seed.reach).test(code))) throw new Error(`${id}: expected diagnostic not reached (${seed.source})`);
-    if (cli.length !== diagnostics.length) throw new Error(`${id}: the CLI path reports ${cli.length} diagnostics, discoverFixes: false ${diagnostics.length}`);
-    const repairFields = new Set();
-    diagnostics.forEach((ours, index) => {
-      const theirs = cli[index];
-      const fields = [...new Set([...Object.keys(ours), ...Object.keys(theirs)])].flatMap((field) => (field === 'evidence'
-        ? [...new Set([...Object.keys(ours.evidence ?? {}), ...Object.keys(theirs.evidence ?? {})])]
-          .filter((key) => JSON.stringify(ours.evidence?.[key]) !== JSON.stringify(theirs.evidence?.[key])).map((key) => `evidence.${key}`)
-        : JSON.stringify(ours[field]) === JSON.stringify(theirs[field]) ? [] : [field]));
-      for (const field of fields) {
-        if (!c7RepairField(ours.code, field, theirs.message)) throw new Error(`${id}: the CLI path's ${ours.code} differs in ${field}, not repair content`);
-        repairFields.add(`${ours.code} ${field}`);
-      }
-    });
-    if (repairFields.size) console.log(`${id}: CLI repair content (C14): ${[...repairFields].join(', ')}`);
-    const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
-    write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
-    diagnosticRows.push({ name: id, type: seed.type, input, diagnostics: golden, card: 'C7', ...(repairFields.size ? { c14: true } : {}) });
-  }
-  // PORT-026 (C8): tools/v335-seeds/C8.json (read above, for the evidence goldens), change marks, emphasis, drilldowns,
-  // explanations, payloads and legend modes in the ten renderers, picked by V8 coverage of change-marks.mjs and the renderers'
-  // C8 sites (or taken from upstream's tests). A rendering seed joins the SVG rows; an `evidence` seed rendered above.
-  // `loadFails`: the loader rejects it (schema, payload identity), before any compile (review F4), so the real CLI's JSON
-  // receipt is the golden. `fails`: compiled in process the way the type's CLI loads it, discoverFixes: false inside a
-  // capturing recording, then checked against the CLI's receipt (discoverFixes on): the two may differ only by repair content,
-  // which C14 ports; such a row is marked `c14: true`.
-  const { withScopedLocale: c8Locale } = await imp('renderers/shared/i18n.mjs');
-  const [{ compileTimeline: c8Timeline }, { compileWaterfall: c8Waterfall }, { renderSequence: c8Sequence }] = await Promise.all(
-    ['timeline/render-timeline.mjs', 'waterfall/render-waterfall.mjs', 'sequence/render-sequence.mjs'].map((rel) => imp(`renderers/${rel}`)));
-  const c8Compile = {
-    timeline: ({ diagram, template, sourceEvidence }, qualityProfile) => c8Timeline(diagram, { template, sourceEvidence, qualityProfile, discoverFixes: false }).renderSvg(),
-    waterfall: ({ diagram, template, sourceEvidence }, qualityProfile) => c8Waterfall(diagram, { template, sourceEvidence, qualityProfile, discoverFixes: false }).renderSvg(),
-    sequence: ({ diagram, template, sourceEvidence }, qualityProfile) => c8Sequence(diagram, { template, sourceEvidence, qualityProfile, discoverFixes: false }),
-    dataflow: ({ diagram }, qualityProfile) => compileDataflowC7({ dataflow: diagram, qualityProfile, discoverFixes: false }),
-  };
-  const c8Receipt = (seed, input) => {
+  const cliReceipt = (seed, input) => {
     try {
       execFileSync(process.execPath, [path.join(UP, `renderers/${seed.type}/render-${seed.type}.mjs`), path.join(ROOT, input), path.join(seedDir, 'page.html')],
         { env: { ...cleanEnv, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' }, stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (e) {
       if (e.status !== 1 || !e.stderr) throw e;
-      return JSON.parse(String(e.stderr)).diagnostics.map(({ supportedFixes, ...diagnostic }) => diagnostic);
+      return JSON.parse(String(e.stderr)).diagnostics;
     }
     throw new Error(`${input}: the CLI rendered it (${seed.source})`);
   };
-  for (const seed of c8Seeds) {
-    if (seed.evidence) continue;
+  const { compileWorkflow: compileWorkflowC6 } = await imp('renderers/workflow/workflow-compiler.mjs');
+  const { loadDiagramWithBrandMarks: loadWorkflowC6 } = await imp('renderers/shared/cli.mjs');
+  const v335Seeds = [
+    ...['C4', 'C13'].flatMap(card => JSON.parse(fs.readFileSync(path.join(ROOT, `tools/v335-seeds/${card}.json`), 'utf8')).map(seed => ({ ...seed, card }))),
+    ...c5Seeds.map(seed => ({ ...seed, card: 'C5' })),
+    ...JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/v335-seeds/C6.json'), 'utf8')).map(seed => ({ ...seed, card: 'C6' })),
+    ...c7Seeds.map(seed => ({ ...seed, card: 'C7' })),
+    ...c8Seeds.filter(seed => !seed.evidence).map(seed => ({ ...seed, card: 'C8' })),
+  ];
+  for (const seed of v335Seeds) {
     const id = `v335-${seed.name}.${seed.type}`, input = `tests/fixtures/diagrams/${id}.json`;
     write(`fixtures/diagrams/${id}.json`, seed.doc);
     if (!seed.fails && !seed.loadFails) {
@@ -4147,40 +3978,25 @@ write('fixtures/js/pele-tokens.json', {
       const page = path.join(seedDir, 'page.html');
       render(seed.type, path.join(ROOT, input), page);
       const drawn = svgOf(fs.readFileSync(page, 'utf8'));
-      if (!drawn.startsWith('<svg viewBox=') || !new RegExp(seed.reach).test(drawn)) throw new Error(`${id}: branch not reached (${seed.source})`);
+      if (!drawn.startsWith('<svg viewBox=') || (!seed.warns && seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`${id}: branch not reached (${seed.source})`);
       fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
-      svgRows.push({ name: id, type: seed.type, input, svg, card: 'C8' });
-      continue;
+      svgRows.push({ name: id, type: seed.type, input, svg, card: seed.card });
+      if (!seed.warns) continue;
     }
-    const cli = c8Receipt(seed, input);
-    let diagnostics = cli;
-    const repairFields = new Set();
-    if (seed.fails) {
-      const qualityProfile = seed.doc.meta?.quality_profile;   // render-<type>.mjs, under the scrubbed environment
-      diagnostics = c8Locale(seed.doc.meta?.locale, () => {
-        const loaded = loadDiagramPlain({ rendererDir: path.join(UP, `renderers/${seed.type}`), diagramType: seed.type, defaultExample: 'x.json',
-          installProcessBoundary: false, argv: [process.execPath, `render-${seed.type}.mjs`, path.join(ROOT, input), path.join(seedDir, 'page.html')] });
-        return c7Failure(() => diag.withIsolatedDiagnosticRecording(() => c8Compile[seed.type](loaded, qualityProfile), { capture: true }));
-      });
-      if (!diagnostics) throw new Error(`${id}: renders at discoverFixes: false (${seed.source})`);
-      if (cli.length !== diagnostics.length) throw new Error(`${id}: the CLI path reports ${cli.length} diagnostics, discoverFixes: false ${diagnostics.length}`);
-      diagnostics.forEach((ours, index) => {
-        const theirs = cli[index];
-        const fields = [...new Set([...Object.keys(ours), ...Object.keys(theirs)])].flatMap((field) => (field === 'evidence'
-          ? [...new Set([...Object.keys(ours.evidence ?? {}), ...Object.keys(theirs.evidence ?? {})])]
-            .filter((key) => JSON.stringify(ours.evidence?.[key]) !== JSON.stringify(theirs.evidence?.[key])).map((key) => `evidence.${key}`)
-          : JSON.stringify(ours[field]) === JSON.stringify(theirs[field]) ? [] : [field]));
-        for (const field of fields) {
-          if (!/^evidence\.verifiedRepair$/.test(field)) throw new Error(`${id}: the CLI path's ${ours.code} differs in ${field}, not repair content`);
-          repairFields.add(`${ours.code} ${field}`);
-        }
-      });
-      if (repairFields.size) console.log(`${id}: CLI repair content (C14): ${[...repairFields].join(', ')}`);
-    }
-    if (!diagnostics.some(({ code }) => new RegExp(seed.reach).test(code))) throw new Error(`${id}: expected diagnostic not reached (${seed.source})`);
+    let diagnostics;
+    if (seed.warns) {
+      // Loaded with its brand marks and compiled as render-workflow.mjs:25 does, under the scrubbed environment.
+      const { diagram: workflow } = await loadWorkflowC6({ rendererDir: path.join(UP, 'renderers/workflow'), diagramType: 'workflow', defaultExample: 'x.json',
+        installProcessBoundary: false, argv: [process.execPath, 'render-workflow.mjs', path.join(ROOT, input), path.join(seedDir, 'page.html')] });
+      const compiled = diag.withIsolatedDiagnosticRecording(() => compileWorkflowC6({ workflow, qualityProfile: cleanEnv.ARCHIFY_QUALITY_PROFILE || workflow.meta?.quality_profile }));
+      if (!compiled.ok) throw new Error(`${id}: the CLI path rejects it (${seed.source})`);
+      diagnostics = compiled.receipt.diagnostics;
+      if (!diagnostics.length || diagnostics.some(({ severity }) => severity !== 'warning')) throw new Error(`${id}: no warning, or a non-warning (${seed.source})`);
+    } else diagnostics = cliReceipt(seed, input);
+    if (seed.reach && !diagnostics.some(({ code }) => new RegExp(seed.reach).test(code))) throw new Error(`${id}: expected diagnostic not reached (${seed.source})`);
     const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
     write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
-    diagnosticRows.push({ name: id, type: seed.type, input, diagnostics: golden, card: 'C8', ...(repairFields.size ? { c14: true } : {}) });
+    diagnosticRows.push({ name: id, type: seed.type, input, diagnostics: golden, card: seed.card, ...(seed.warns ? { ok: true } : {}) });
   }
   write('fixtures/diagrams/v335-diagnostics-manifest.json', diagnosticRows);
   fs.rmSync(seedDir, { recursive: true });

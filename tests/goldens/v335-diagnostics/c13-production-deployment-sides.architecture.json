@@ -26,7 +26,10 @@
       ],
       "expectedAxis": "vertical",
       "expectedDirection": "upward"
-    }
+    },
+    "supportedFixes": [
+      "keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments"
+    ]
   },
   {
     "code": "clean-flow/endpoint-side-direction",
@@ -55,7 +58,10 @@
       ],
       "expectedAxis": "vertical",
       "expectedDirection": "downward from above"
-    }
+    },
+    "supportedFixes": [
+      "keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments"
+    ]
   },
   {
     "code": "clean-flow/endpoint-side-direction",
@@ -84,7 +90,10 @@
       ],
       "expectedAxis": "vertical",
       "expectedDirection": "upward"
-    }
+    },
+    "supportedFixes": [
+      "keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments"
+    ]
   },
   {
     "code": "clean-flow/endpoint-side-direction",
@@ -113,7 +122,10 @@
       ],
       "expectedAxis": "vertical",
       "expectedDirection": "upward from below"
-    }
+    },
+    "supportedFixes": [
+      "keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments"
+    ]
   },
   {
     "code": "clean-flow/edge-through-node",
@@ -139,7 +151,10 @@
         170
       ],
       "clearancePx": 2
-    }
+    },
+    "supportedFixes": [
+      "if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component"
+    ]
   },
   {
     "code": "clean-flow/edge-through-node",
@@ -165,7 +180,10 @@
         170
       ],
       "clearancePx": 2
-    }
+    },
+    "supportedFixes": [
+      "if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component"
+    ]
   },
   {
     "code": "clean-flow/edge-through-node",
@@ -191,7 +209,10 @@
         1081
       ],
       "clearancePx": 2
-    }
+    },
+    "supportedFixes": [
+      "if the authored route/labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component"
+    ]
   },
   {
     "code": "composition/proper-crossing",
@@ -218,7 +239,10 @@
       ],
       "segmentIndex": 1,
       "otherSegmentIndex": 0
-    }
+    },
+    "supportedFixes": [
+      "if the authored route/labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
+    ]
   },
   {
     "code": "composition/proper-crossing",
@@ -245,7 +269,10 @@
       ],
       "segmentIndex": 1,
       "otherSegmentIndex": 0
-    }
+    },
+    "supportedFixes": [
+      "if the authored route/labelAt/via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
+    ]
   },
   {
     "code": "composition/proper-crossing",
@@ -272,7 +299,10 @@
       ],
       "segmentIndex": 1,
       "otherSegmentIndex": 0
-    }
+    },
+    "supportedFixes": [
+      "if the authored route/labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
+    ]
   },
   {
     "code": "composition/proper-crossing",
@@ -299,7 +329,10 @@
       ],
       "segmentIndex": 1,
       "otherSegmentIndex": 0
-    }
+    },
+    "supportedFixes": [
+      "if the authored route/labelAt/via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
+    ]
   },
   {
     "code": "composition/proper-crossing",
@@ -326,7 +359,10 @@
       ],
       "segmentIndex": 1,
       "otherSegmentIndex": 0
-    }
+    },
+    "supportedFixes": [
+      "if the authored route/labelAt/via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
+    ]
   },
   {
     "code": "composition/proper-crossing",
@@ -353,7 +389,10 @@
       ],
       "segmentIndex": 2,
       "otherSegmentIndex": 1
-    }
+    },
+    "supportedFixes": [
+      "if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
+    ]
   },
   {
     "code": "composition/proper-crossing",
@@ -380,7 +419,10 @@
       ],
       "segmentIndex": 2,
       "otherSegmentIndex": 0
-    }
+    },
+    "supportedFixes": [
+      "if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
+    ]
   },
   {
     "code": "composition/proper-crossing",
@@ -407,7 +449,10 @@
       ],
       "segmentIndex": 0,
       "otherSegmentIndex": 1
-    }
+    },
+    "supportedFixes": [
+      "if the authored route/labelAt/fromSide/toSide/labelDy are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
+    ]
   },
   {
     "code": "composition/proper-crossing",
@@ -434,7 +479,10 @@
       ],
       "segmentIndex": 0,
       "otherSegmentIndex": 1
-    }
+    },
+    "supportedFixes": [
+      "if the authored fromSide/toSide/labelDy/route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
+    ]
   },
   {
     "code": "composition/micro-segment",
@@ -460,7 +508,10 @@
         609.1,
         1002
       ]
-    }
+    },
+    "supportedFixes": [
+      "if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and move route/via points into a wider corridor or move the component so every turn has room to read"
+    ]
   },
   {
     "code": "composition/label-route-clearance",
@@ -514,6 +565,10 @@
         698,
         170
       ]
-    }
+    },
+    "supportedFixes": [
+      "If the label position is optional, remove labelAt from connections[2] and validate again.",
+      "if the authored route/labelAt/via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+    ]
   }
 ]

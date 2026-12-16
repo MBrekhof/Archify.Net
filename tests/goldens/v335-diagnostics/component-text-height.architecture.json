@@ -5,7 +5,8 @@
     "message": "Component \"short\" cannot fit its text legibly in its 84 × 16px card — increase its height to 60px and leave room around its routes.",
     "subject": {
       "diagramType": "architecture",
-      "nodeId": "short"
+      "nodeId": "short",
+      "path": "/components/0/size"
     },
     "evidence": {
       "bounds": {
@@ -21,7 +22,25 @@
           70
         ]
       },
-      "recommendedHeightPx": 60
-    }
+      "recommendedHeightPx": 60,
+      "verifiedRepair": {
+        "kind": "optional-component-size",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/0/size",
+            "value": [
+              84,
+              23
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored component sizes are flexible, apply these edits together: set /components/0/size to [84,23].",
+      "set component \"short\" size to [84, 60]"
+    ]
   }
 ]

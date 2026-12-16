@@ -2,7 +2,7 @@
   {
     "code": "architecture/connection-label-overlap",
     "severity": "error",
-    "message": "Label \"change set\" overlaps component \"claude\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "message": "Label \"change set\" overlaps component \"claude\". To keep the label beside its connection, set /connections/1/labelAt to [164, 274].\n  label rect: [98, 188, 58, 14]\n  component \"claude\" rect: [67, 176, 120, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
     "subject": {
       "diagramType": "architecture",
       "collection": "connections",
@@ -28,12 +28,15 @@
         "width": 120,
         "height": 60
       }
-    }
+    },
+    "supportedFixes": [
+      "set /connections/1/labelAt to [164, 274]"
+    ]
   },
   {
     "code": "architecture/connection-label-overlap",
     "severity": "error",
-    "message": "Label \"approved build\" overlaps component \"github\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "message": "Label \"approved build\" overlaps component \"github\". To keep the label beside its connection, set /connections/2/labelAt to [174, 402].\n  label rect: [88, 316, 77, 14]\n  component \"github\" rect: [67, 304, 120, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
     "subject": {
       "diagramType": "architecture",
       "collection": "connections",
@@ -59,6 +62,9 @@
         "width": 120,
         "height": 60
       }
-    }
+    },
+    "supportedFixes": [
+      "set /connections/2/labelAt to [174, 402]"
+    ]
   }
 ]

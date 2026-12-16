@@ -2,7 +2,7 @@
   {
     "code": "architecture/connection-label-overlap",
     "severity": "error",
-    "message": "Label \"audit\" overlaps component \"b\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "message": "Label \"audit\" overlaps component \"b\". To keep the label beside its connection, set /connections/0/labelAt to [325, 234].\n  label rect: [433, 310, 34, 14]\n  component \"b\" rect: [400, 280, 100, 80]\n  Suggested fix: no placement directly above or below \"b\" stays clear inside the 800x480 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
     "subject": {
       "diagramType": "architecture",
       "collection": "connections",
@@ -31,6 +31,9 @@
           280
         ]
       }
-    }
+    },
+    "supportedFixes": [
+      "set /connections/0/labelAt to [325, 234]"
+    ]
   }
 ]

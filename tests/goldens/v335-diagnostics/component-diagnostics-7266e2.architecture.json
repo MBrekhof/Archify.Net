@@ -2,7 +2,7 @@
   {
     "code": "architecture/connection-label-overlap",
     "severity": "error",
-    "message": "Label \"ac\" overlaps component \"a\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "message": "Label \"ac\" overlaps component \"a\". To keep the label beside its connection, set /connections/0/labelAt to [102, 139].\n  label rect: [105, 69, 30, 14]\n  component \"a\" rect: [70, 56, 110, 54]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
     "subject": {
       "diagramType": "architecture",
       "collection": "connections",
@@ -31,6 +31,9 @@
           56
         ]
       }
-    }
+    },
+    "supportedFixes": [
+      "set /connections/0/labelAt to [102, 139]"
+    ]
   }
 ]

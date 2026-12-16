@@ -10,7 +10,21 @@
     },
     "evidence": {
       "widthPx": 64,
-      "requiredWidthPx": 110
-    }
+      "requiredWidthPx": 110,
+      "verifiedRepair": {
+        "kind": "optional-node-width",
+        "scope": "complete-workflow-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/0/width",
+            "value": 110
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored node widths are flexible, apply these edits together: set /nodes/0/width to 110."
+    ]
   }
 ]

@@ -25,7 +25,10 @@
         }
       ],
       "coordinateUnit": "svg"
-    }
+    },
+    "supportedFixes": [
+      "If the group and its steps allow it, shift the group's fromCol/toCol or adjust lane or column placement so the caption clears the node cards."
+    ]
   },
   {
     "code": "workflow/group-caption-obscured",
@@ -53,6 +56,9 @@
         }
       ],
       "coordinateUnit": "svg"
-    }
+    },
+    "supportedFixes": [
+      "If the group and its steps allow it, shift the group's fromCol/toCol or adjust lane or column placement so the caption clears the node cards."
+    ]
   }
 ]

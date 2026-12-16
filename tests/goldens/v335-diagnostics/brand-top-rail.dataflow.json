@@ -11,7 +11,8 @@
     "evidence": {
       "widthPx": 80,
       "requiredWidthPx": 106
-    }
+    },
+    "supportedFixes": []
   },
   {
     "code": "layout/brand-top-rail",
@@ -25,6 +26,7 @@
     "evidence": {
       "widthPx": 80,
       "minimumWidthPx": 135
-    }
+    },
+    "supportedFixes": []
   }
 ]

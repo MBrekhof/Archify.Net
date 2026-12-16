@@ -2,7 +2,7 @@
   {
     "code": "layout/component-overlap",
     "severity": "error",
-    "message": "Components \"a\" and \"b\" are less than 8px apart. \"a\" [80, 100, 120, 80]; \"b\" [90, 100, 120, 80]. Review the component positions and any pinned routes before moving either component.",
+    "message": "Components \"a\" and \"b\" are less than 8px apart. \"a\" [80, 100, 120, 80]; \"b\" [90, 100, 120, 80].\n  Suggested fix: move \"b\" pos to [90, 188] (below). Revalidate routes and boundaries.",
     "subject": {
       "diagramType": "architecture",
       "nodeId": "a"
@@ -38,6 +38,9 @@
           ]
         }
       ]
-    }
+    },
+    "supportedFixes": [
+      "move component \"b\" pos to [90, 188] (below)"
+    ]
   }
 ]

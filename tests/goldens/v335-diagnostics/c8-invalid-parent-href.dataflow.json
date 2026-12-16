@@ -10,6 +10,9 @@
     "evidence": {
       "keyword": "pattern",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.html(?:\\?[A-Za-z0-9._~/=&%+!?$-]*)?(?:#[A-Za-z0-9._~/=&%+!?$-]*)?$"
-    }
+    },
+    "supportedFixes": [
+      "match the required pattern \"^[A-Za-z0-9][A-Za-z0-9._-]*\\\\.html(?:\\\\?[A-Za-z0-9._~/=&%+!?$-]*)?(?:#[A-Za-z0-9._~/=&%+!?$-]*)?$\""
+    ]
   }
 ]

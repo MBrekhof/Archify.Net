@@ -31,7 +31,10 @@
         "s1"
       ],
       "omittedConflictPairs": 4
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -64,7 +67,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -97,7 +103,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -130,7 +139,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -163,7 +175,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -196,7 +211,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -229,7 +247,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -262,7 +283,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -295,7 +319,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -328,7 +355,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -361,7 +391,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -394,7 +427,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -427,7 +463,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -460,7 +499,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -493,7 +535,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -526,7 +571,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -559,7 +607,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -592,7 +643,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -625,7 +679,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -658,7 +715,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -691,7 +751,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -724,7 +787,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -757,7 +823,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -790,7 +859,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -823,7 +895,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -856,7 +931,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -889,7 +967,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -922,7 +1003,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -955,7 +1039,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -988,7 +1075,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -1021,7 +1111,10 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   },
   {
     "code": "workflow/phase-overlap",
@@ -1054,6 +1147,9 @@
         "s0",
         "s1"
       ]
-    }
+    },
+    "supportedFixes": [
+      "Check which phase owns the shared steps and update the authored phase ranges to match."
+    ]
   }
 ]
