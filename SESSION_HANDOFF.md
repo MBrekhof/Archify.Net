@@ -149,10 +149,14 @@ PORT-028 (C10).
   `docs/reviews/2026-12-16-PORT-027/`: plan, Vibe 0/2/0; implementation, Vibe 0/0/1.
 - **Red after C9: Core 268 of 7,126, Cli 82, Mcp 2.** No test turned red. The validate rows still red are C11 (checker
   issues) and C14 (repair content); `Unclassified_render_failure_names_the_input` is stale since C5 (noted on PORT-033).
-- **Next card:** C10 (PORT-028, the HTML5 parser spike). It ends in decision D4 for Martin, so the chain stops there
-  for his answer; C11 needs C10.
+- **C10 (PORT-028, the HTML5 parser spike) is done** (2026-12-16): `b3339a3`,
+  `docs/superpowers/plans/2026-12-16-port028-html-parser-spike.md`; scripts in `.superpowers/sdd/2026-12-16-port028/`.
+  parse5 and AngleSharp 1.11.1 agree on tree shape and element start offsets on all 262 repository pages, but
+  AngleSharp gives no position for `<svg>` and no end offsets, which `explainer/check.mjs` needs. Claude recommends
+  D4 (c): port parse5 7.3.0 into Core. C11 and C12 wait for Martin's D4.
+- **Next card:** C13 (PORT-031, architecture `layout.mode: "auto"`), which needs only C4.
 - **Open with Martin:** (1) settled 2026-12-15: follow decision 3, the port emits its own notices
-  block (PORT-034, CARD-3588, Todo; today it still embeds Archify's four files). (2) D4 after the C10 spike. (3) TZ-001 (decides the Monrovia
+  block (PORT-034, CARD-3588, Todo; today it still embeds Archify's four files). (2) D4 (PORT-028): (a) AngleSharp in Core, (b) checker out of Core, (c) port parse5; Claude recommends (c). (3) TZ-001 (decides the Monrovia
   C3 row too). (4) UPSTREAM-018/019: Martin 2026-12-16 "not now"; one issue for both when he says so. (5) PORT-035
   stays parked (Martin 2026-12-16).
 
