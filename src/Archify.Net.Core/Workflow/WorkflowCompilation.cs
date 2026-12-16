@@ -53,6 +53,7 @@ internal sealed partial class WorkflowCompilation
     readonly JsMap<JsonObject, int> sourceNodes = new();
     readonly JsMap<JsonObject, int> sourceEdges = new();
     readonly ReadableLayout layout;
+    readonly ChangeReview changeReview;
     readonly List<LegendEntry> workflowLegendEntries;
     readonly double legendPackingWidth;
     readonly double minimumCanvasWidth;
@@ -169,7 +170,8 @@ internal sealed partial class WorkflowCompilation
         for (var index = 0; index < qualityResolvedWorkflow.Edges.Count; index++) sourceEdges.Set(qualityResolvedWorkflow.Edges[index], index);
         layout = workflow.SchemaVersion == 2 ? CreateReadableLayout(workflow, layoutFeedback, widths) : CreateLegacyLayout();
 
-        var footprint = WorkflowScene.ResolveWorkflowLegendFootprint(ctx, workflow, layout);
+        changeReview = WorkflowScene.WorkflowChangeReview(workflow);
+        var footprint = WorkflowScene.ResolveWorkflowLegendFootprint(ctx, workflow, layout, changeReview);
         workflowLegendEntries = footprint.WorkflowLegendEntries;
         legendPackingWidth = footprint.LegendPackingWidth;
         minimumCanvasWidth = footprint.MinimumCanvasWidth;
@@ -215,7 +217,7 @@ internal sealed partial class WorkflowCompilation
         JsonObject Original(JsonObject relation) => portOriginals.Get(relation) ?? relation;
         var spread = Geometry.AutomaticPortSpread(portRelations, nodes,
             spacingFor: (left, right) => portOriginals.Has(left) || portOriginals.Has(right)
-                ? Math.Max(HardRouteRhythm.Interior, (WorkflowLabelWidth(left.Str("label")) + WorkflowLabelWidth(right.Str("label"))) / 2 + 8) : 14,
+                ? Math.Max(HardRouteRhythm.Interior, (WorkflowLabelWidth(left.Str("label"), left) + WorkflowLabelWidth(right.Str("label"), right)) / 2 + 8) : 14,
             sideFor: (edge, endpoint) => endpoint == "source" ? AllocatedPortSides(Original(edge)).FromSide : AllocatedPortSides(Original(edge)).ToSide);
         automaticPorts = new();
         foreach (var (edge, ports) in spread.Entries) automaticPorts.Set(Original(edge), ports);
@@ -748,7 +750,7 @@ internal sealed partial class WorkflowCompilation
                 if (incoming.Count > 0 && incoming.All(value => value < x)) labelSide = 1;
                 else if (incoming.Count > 0 && incoming.All(value => value > x)) labelSide = -1;
             }
-            return new(x + labelSide * (WorkflowLabelWidth(edge.Str("label")) / 2 + 8), (points[0].Y + points[1].Y) / 2);
+            return new(x + labelSide * (WorkflowLabelWidth(edge.Str("label"), edge) / 2 + 8), (points[0].Y + points[1].Y) / 2);
         }
         if (edge["labelAt"].Truthy() || IsInteger(edge.Num("labelSegment")) || points.Count <= 2) return Geometry.LabelPoint(edge, points);
         var segments = Enumerable.Range(0, points.Count - 1).Select(index => (
@@ -767,7 +769,7 @@ internal sealed partial class WorkflowCompilation
         // whole edge to manufacture a longer run. When the preferred run is that
         // short, use the next run that keeps the label clear of every node and
         // inside one lane, off the lane dividers, before giving up on it.
-        var width = WorkflowLabelWidth(edge.Str("label"));
+        var width = WorkflowLabelWidth(edge.Str("label"), edge);
         bool ClearOfNodes(Pt p)
         {
             var rect = new Rect(p.X - width / 2, p.Y - 10, width, 14);
@@ -869,7 +871,7 @@ internal sealed partial class WorkflowCompilation
         var routed = PathFor(edge);
         if (labelRectCache.Get(routed) is { } cached) return cached;
         var (lx, ly) = WorkflowEdgeLabelPoint(edge, routed.Points);
-        var width = WorkflowLabelWidth(edge.Str("label"));
+        var width = WorkflowLabelWidth(edge.Str("label"), edge);
         var rect = new LabelRect
         {
             Relation = edge, RelationIndex = relationIndex, Label = edge.Str("label"),

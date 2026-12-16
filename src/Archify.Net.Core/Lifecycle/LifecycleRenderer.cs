@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 namespace Archify.Net;
 
 // render-lifecycle.mjs at v3.3.5. compileLifecycle becomes one Scene built per compile (the compactSpine retry builds a
-// second); its inner functions are the Scene's methods. No layout report (C9), no change marks or drilldowns (C8), no
+// second); its inner functions are the Scene's methods. No layout report (C9), no
 // repair discovery (C14).
 //
 // Lifecycle v3 draws one shape: the main path as a left-to-right row, loops
@@ -222,6 +222,8 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         Geometry2 geometry = null!;
         readonly JsSet<Transition> spacingWideners = new();
         readonly List<LegendEntry> legendEntries;
+        readonly ChangeReview changeReview;
+        readonly JsMap<string, double> transitionMarkerScales;
         double[] viewBox = [];
         readonly JsMap<string, int> stateSteps = new();
         // `{ renderSvg: () => svg }`: a recovered render keeps the SVG that passed its checks.
@@ -266,7 +268,9 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             foreach (var state in authoredStates) states.Set(state.Id, state);
             for (var index = 0; index < mainPath.Count; index++) spineIndex.Set(mainPath[index], index);
             foreach (var transition in transitions) outgoing.Add(transition.From);
+            changeReview = ChangeMarks.ChangeReviewFor(lifecycle["states"].AsArrayOrEmpty(), lifecycle["transitions"].AsArrayOrEmpty());
             legendEntries = LegendCatalog();
+            transitionMarkerScales = Arrowhead.FixedArrowheadScales(ChangeMarks.ChangeMarkerDefinitions(changeReview));
 
             ValidateStructure();
 
@@ -597,7 +601,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             var width = Math.Ceiling(Math.Max(
                 text.Length > 0 ? Utils.TextUnits(text) * Layout.LABEL_FONT * 0.6 : 0,
                 note.Length > 0 ? Utils.TextUnits(note) * Layout.NOTE_FONT * 0.6 : 0) + 12
-                + 0);   // ponytail: C8 — changeEdgeLabelExtraWidth(transition) is 0 without change marks
+                + ChangeMarks.ChangeEdgeLabelExtraWidth(transition.Source));
             return (width, text.Length > 0 && note.Length > 0 ? 28 : 16);
         }
 
@@ -848,9 +852,9 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         RouteInk DrawnTransition(Transition transition, List<Pt> points)
         {
             var stroke = TransitionStrokeWidth(transition);
-            // ponytail: `transitionMarkerScales.get(changeMarkerFor(...)) ?? stroke`. The fixed-size change and emphasis markers
-            // arrive with PORT-026; without them the map is empty and the marker scale is the stroke width.
-            var markerScale = stroke;
+            var (_, marker) = Geometry.ArrowClassMap.TryGetValue(VariantOf(transition), out var arrow) ? arrow : Geometry.ArrowClassMap["default"];
+            var markerId = ChangeMarks.ChangeMarkerFor(transition.Source, marker, changeReview)!;
+            var markerScale = transitionMarkerScales.Has(markerId) ? transitionMarkerScales.Get(markerId) : stroke;
             return RouteProposalClearance.PrepareRouteInk(Geometry.RoundedPathSegments(points, Layout.CORNER), stroke + 4, markerScale);
         }
 
@@ -1990,19 +1994,20 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             foreach (var state in states.Values) if (state.Type is { } type) presentKinds.Add(type);
             presentKinds.Add("start");
             var config = meta.Obj("legend");
-            // ponytail: C8 — reviewLegendEntries(changeReview, ...) returns the entries unchanged and changeLegendEntries
-            // returns [] while the change review is inactive.
-            var entries = Legend.ResolveLegend(config, catalog, presentKinds);
+            // The start marker and final ring remain meaningful in a change review.
+            var entries = ChangeMarks.ReviewLegendEntries(changeReview, Legend.ResolveLegend(config, catalog, presentKinds), config,
+                LegendKinds.Where(kind => kind != "start")).ToList();
+            var changeEntries = ChangeMarks.ChangeLegendEntries(changeReview, config, ctx.Locale, locale);
             // By default the final ring only joins other entries; an explicit visible: true keeps it alone.
             var final = config.Obj("entries").Obj("final");
             var finalVisible = final.Bool("visible");
-            if ((entries.Count > 0 || finalVisible == true) && config.Str("mode") != "hidden"
+            if ((entries.Count > 0 || changeEntries.Count > 0 || finalVisible == true) && config.Str("mode") != "hidden"
                 && finalVisible != false && states.Values.Any(IsFinal))
             {
                 var label = Truthy(final.Str("label")) ? final.Str("label")! : ctx.Locale.Translate(locale, "legend.lifecycle.final");
                 entries.Add(new LegendEntry("final", label, Present: true, Interactive: false, SwatchWidth: 16));
             }
-            return entries;
+            return [.. entries, .. changeEntries];
         }
 
         // ---------------------------------------------------------------- render
@@ -2038,21 +2043,27 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             var finalBorder = IsFinal(state)
                 ? $"\n          <rect x=\"{N(state.X + 3)}\" y=\"{N(state.Y + 3)}\" width=\"{N(state.Width - 6)}\" height=\"{N(state.Height - 6)}\" rx=\"5\" class=\"{fill}\" style=\"fill: none\" stroke-width=\"1\"/>"
                 : "";
-            var passport = new JsonObject();
+            var drilldowns = SvgAttrs.ResolveNodeDrilldowns(state.Source["drilldowns"], state.Source["href"], state.Source["label"]);
+            var passport = new JsonObject { ["drilldowns"] = drilldowns.DeepClone() };
+            if (state.Source["href"] is { } href) passport["href"] = href.DeepClone();
             if (state.Source["type"] is { } kind) passport["kind"] = kind.DeepClone();
             if (state.Source["sublabel"] is { } sublabelNode) passport["sublabel"] = sublabelNode.DeepClone();
             if (state.Source["tag"] is { } tagNode) passport["tag"] = tagNode.DeepClone();
             passport["context"] = ctx.Locale.Translate(locale, "node.context.lifecycle");
             if (BrandMarks.BrandMetadataFor(state.Brand) is { } brandMetadata)
                 foreach (var (key, value) in brandMetadata) passport[key] = value?.DeepClone();
+            var drilldownMark = drilldowns.Count > 0 ? $"\n          {SvgAttrs.RenderDrilldownMark(state.X, state.Y, state.Width, state.Height)}" : "";
+            var badgePos = ChangeMarks.NodeChangeBadgePos(new Rect(state.X, state.Y, state.Width, state.Height), rx: 8, rightInset: brand.Length > 0 ? 26 : 0);
+            var changeBadge = ChangeMarks.RenderChangeBadge(state.Source, badgePos.X, badgePos.Y);
+            var badge = changeBadge.Length > 0 ? $"\n          {changeBadge}" : "";
             var label = state.Label ?? "";
-            return $"        <g {SvgAttrs.FocusNodeAttrs(state.Id, label, passport, locale, ctx)}>\n"
+            return SvgAttrs.WrapSingleChildAnchor($"        <g {SvgAttrs.FocusNodeAttrs(state.Id, label, passport, locale, ctx)}{ChangeMarks.ChangeNodeAttrs(changeReview, state.Source)}>\n"
                 + $"          {SvgAttrs.FocusNodeTitle(label, passport)}\n"
                 + $"          <rect x=\"{N(state.X)}\" y=\"{N(state.Y)}\" width=\"{N(state.Width)}\" height=\"{N(state.Height)}\" rx=\"8\" class=\"c-mask\"/>\n"
                 + $"          <rect x=\"{N(state.X)}\" y=\"{N(state.Y)}\" width=\"{N(state.Width)}\" height=\"{N(state.Height)}\" rx=\"8\" class=\"{fill}\"{SvgAttrs.AnimateAttr(meta, "node", stateSteps.Has(state.Id) ? stateSteps.Get(state.Id) : null)} stroke-width=\"1.5\"/>{finalBorder}{initial}\n"
                 + $"          {Utils.RenderSemanticSigil(state.Type ?? "", state.X + 6, state.Y + labelLayout.SigilY, labelLayout.SigilSize, icon)}{(brand.Length > 0 ? $"\n          {brand}" : "")}{step}\n"
-                + $"          <text data-node-label=\"\"{(hasSub ? " data-detail-anchor=\"\"" : "")} x=\"{N(state.X + labelLayout.X)}\" y=\"{N(state.Y + labelLayout.Ys[0])}\" class=\"t-primary\" font-size=\"{N(labelFont)}\" font-weight=\"600\" text-anchor=\"middle\">{Utils.Esc(state.Label)}</text>{sub}{tag}\n"
-                + "        </g>";
+                + $"          <text data-node-label=\"\"{(hasSub ? " data-detail-anchor=\"\"" : "")} x=\"{N(state.X + labelLayout.X)}\" y=\"{N(state.Y + labelLayout.Ys[0])}\" class=\"t-primary\" font-size=\"{N(labelFont)}\" font-weight=\"600\" text-anchor=\"middle\">{Utils.Esc(state.Label)}</text>{sub}{tag}{drilldownMark}{badge}\n"
+                + "        </g>", drilldowns);
         }
 
         string VariantOf(Transition transition)
@@ -2071,7 +2082,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             var strokeWidth = TransitionStrokeWidth(transition);
             var d = Geometry.RoundedPath(route.Points, Layout.CORNER);
             var junction = route.Bracket is not null ? $" data-composition-junction=\"{Utils.Esc(route.Bracket.Key.Replace(NUL, '+'))}\"" : "";
-            var edge = $"          <path {SvgAttrs.FocusEdgeAttrs(transition.From, transition.To, LabelOrNote(transition), N(index), transition.Id)} data-composition-points=\"{Geometry.RoutePointsValue(route.Points)}\" data-composition-crossover=\"halo\" data-composition-independent=\"true\"{junction} d=\"{d}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"{N(strokeWidth)}\" marker-end=\"url(#{marker})\"/>";
+            var edge = $"          <path {SvgAttrs.FocusEdgeAttrs(transition.From, transition.To, LabelOrNote(transition), N(index), transition.Id)}{ChangeMarks.ChangeEdgeAttrs(changeReview, transition.Source)} data-composition-points=\"{Geometry.RoutePointsValue(route.Points)}\" data-composition-crossover=\"halo\" data-composition-independent=\"true\"{junction} d=\"{d}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"{N(strokeWidth)}\" marker-end=\"url(#{ChangeMarks.ChangeMarkerFor(transition.Source, marker, changeReview)})\"/>";
             var underlay = $"          <path data-graph-role=\"automatic-crossover-underlay\" d=\"{d}\" fill=\"none\" stroke=\"var(--mask)\" stroke-width=\"{N(strokeWidth + 4)}\" stroke-linecap=\"round\" stroke-linejoin=\"round\" pointer-events=\"none\"/>";
             return $"        <g data-graph-role=\"automatic-crossover\" style=\"--step:{N(index)}\">\n{underlay}\n{edge}\n        </g>";
         }
@@ -2083,13 +2094,14 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             var variant = VariantOf(transition);
             var accent = variant == "default" ? "t-muted" : Geometry.EdgeLabelAccent(variant);
             var baseline = rect.Y + (Truthy(transition.Label) ? 11.5 : 11);
+            var prefix = ChangeMarks.RenderChangeEdgePrefix(transition.Source);
             var label = Truthy(transition.Label)
-                ? $"\n          <text x=\"{N(rect.Cx)}\" y=\"{N(baseline)}\" class=\"{accent}\" font-size=\"{N(Layout.LABEL_FONT)}\" text-anchor=\"middle\">{Utils.Esc(transition.Label)}</text>"
+                ? $"\n          <text x=\"{N(rect.Cx)}\" y=\"{N(baseline)}\" class=\"{accent}\" font-size=\"{N(Layout.LABEL_FONT)}\" text-anchor=\"middle\">{prefix}{Utils.Esc(transition.Label)}</text>"
                 : "";
             var note = Truthy(transition.Note)
-                ? $"\n          <text data-detail=\"fine\" x=\"{N(rect.Cx)}\" y=\"{N(baseline + (Truthy(transition.Label) ? 12 : 0))}\" class=\"t-muted\" font-size=\"{N(Layout.NOTE_FONT)}\" text-anchor=\"middle\">{Utils.Esc(transition.Note)}</text>"
+                ? $"\n          <text data-detail=\"fine\" x=\"{N(rect.Cx)}\" y=\"{N(baseline + (Truthy(transition.Label) ? 12 : 0))}\" class=\"t-muted\" font-size=\"{N(Layout.NOTE_FONT)}\" text-anchor=\"middle\">{(!Truthy(transition.Label) ? prefix : "")}{Utils.Esc(transition.Note)}</text>"
                 : "";
-            return $"        <g data-detail=\"{(Truthy(transition.Label) ? "context" : "fine")}\" {SvgAttrs.FocusEdgeAttrs(transition.From, transition.To, LabelOrNote(transition), N(index), transition.Id)}>\n"
+            return $"        <g data-detail=\"{(Truthy(transition.Label) ? "context" : "fine")}\" {SvgAttrs.FocusEdgeAttrs(transition.From, transition.To, LabelOrNote(transition), N(index), transition.Id)}{ChangeMarks.ChangeEdgeAttrs(changeReview, transition.Source)}>\n"
                 + $"          <rect x=\"{N(rect.X)}\" y=\"{N(rect.Y)}\" width=\"{N(rect.Width)}\" height=\"{N(rect.Height)}\" rx=\"4\" class=\"c-mask\"/>{label}{note}\n"
                 + "        </g>";
         }
@@ -2099,6 +2111,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
 
         static string RenderSwatch(LegendEntry entry)
         {
+            if (ChangeMarks.RenderChangeLegendSwatch(entry) is { } changeSwatch) return changeSwatch;
             if (entry.Kind == "start") return InitialMarkerShape(entry.X + 4.5, entry.X + 24, entry.Baseline - 3.5);
             if (entry.Kind == "final")
             {
@@ -2126,8 +2139,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             var sb = new StringBuilder();
             sb.Append($"      <svg viewBox=\"0 0 {N(viewBox[0])} {N(viewBox[1])}\" data-reader-fit=\"intrinsic-height\"{fitCards} data-lifecycle-layout=\"main-path-v3\" {SvgAttrs.SvgRootAttrs(ctx)} data-motion-choreography=\"walk\">\n");
             sb.Append(SvgAttrs.SvgAccessibleText(ctx, "lifecycle")).Append('\n');
-            // ponytail: C8 — renderDefinitions(changeMarkerDefinitions(changeReview)) adds no marker while the review is inactive.
-            sb.Append(Utils.RenderDefinitions()).Append('\n');
+            sb.Append(Utils.RenderDefinitions(ChangeMarks.ChangeMarkerDefinitions(changeReview))).Append('\n');
             sb.Append('\n');
             sb.Append("        <!-- Background Grid -->\n");
             sb.Append("        <rect width=\"100%\" height=\"100%\" fill=\"url(#grid)\" />\n");

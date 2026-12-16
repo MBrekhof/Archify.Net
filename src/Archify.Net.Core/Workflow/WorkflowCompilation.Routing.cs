@@ -508,12 +508,11 @@ internal sealed partial class WorkflowCompilation
         return true;
     }
 
-    // ponytail: workflowLabelWidth(label, edge) adds the change-mark width only for change-marked edges (C8, PORT-026).
     Rect? CandidateLabelRect(JsonObject edge, IReadOnlyList<Pt> points)
     {
         if (!edge["label"].Truthy()) return null;
         var (lx, ly) = WorkflowEdgeLabelPoint(edge, points);
-        var width = WorkflowLabelWidth(edge.Str("label"));
+        var width = WorkflowLabelWidth(edge.Str("label"), edge);
         return new Rect(lx - width / 2, ly - 10, width, 14);
     }
 

@@ -90,15 +90,18 @@ public sealed class SequenceRenderer : IDiagramRenderer
         public required List<string> Lines;
     }
 
-    // segmentLabelPlacement's `{ label, rects }` (render-sequence.mjs:533-543).
-    // ponytail: `badgePos` / `badge` and the second rect arrive with PORT-026 (change marks); a plain segment has only its label.
-    sealed record SegmentPlacement(Rect Label)
+    // segmentLabelPlacement's `{ label, badgePos, badge, rects }` (render-sequence.mjs:533-543): a change-marked segment adds
+    // its badge as a second rect.
+    sealed record SegmentPlacement(Rect Label, Pt? BadgePos = null, Rect? Badge = null)
     {
-        public bool Overlaps(Rect rect, double gap) => Geometry.RectsOverlap(Label, rect, gap);
-        public double Right => Label.X + Label.Width;
+        public IEnumerable<Rect> Rects => Badge is { } badge ? [Label, badge] : [Label];
+        // segmentLabelOverlaps (:545)
+        public bool Overlaps(Rect rect, double gap) => Rects.Any(box => Geometry.RectsOverlap(box, rect, gap));
+        public double Right => Rects.Max(rect => rect.X + rect.Width);
     }
 
-    sealed record Occupant(string Kind, string Path, JsonObject Message, Rect Rect);
+    // A message occupant has its Message; a participant header occupant (:517-519) has its Participant name instead.
+    sealed record Occupant(string Kind, string Path, JsonObject? Message, Rect Rect, string? Participant = null);
     sealed record Blocker(JsonObject Message, int Index, string Kind, Rect Rect);
 
     sealed class Scene
@@ -112,6 +115,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
         readonly List<JsonObject> messages;
         readonly List<JsonObject> segments;
         readonly List<JsonObject> activations;
+        readonly ChangeReview changeReview;
         readonly double readableCanvasWidth;
         readonly double? automaticWidth;
         readonly double canvasWidth;
@@ -124,6 +128,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
         readonly JsMap<JsonObject, SegmentPlacement> legacySegmentLabels = new();
         readonly JsMap<JsonObject, SegmentPlacement> segmentLabels = new();
         List<Rect>? headers;
+        List<Occupant>? headerOccupants;
         List<Occupant>? cachedOccupants;
         readonly double readableSublabelMinimum;
         readonly double readableSublabelPreferred;
@@ -187,6 +192,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
             messages = Objects(sequence["messages"]);
             segments = Objects(sequence["segments"]);
             activations = Objects(sequence["activations"]);
+            changeReview = ChangeMarks.ChangeReviewFor(participantList, messages, segments.Select(SegmentFrame));
 
             participantCount = Math.Max(1, participantList.Count);
             for (var index = 0; index < participantList.Count; index++) participantIndexById.Set(participantList[index].Str("id") ?? "undefined", index);
@@ -269,13 +275,27 @@ public sealed class SequenceRenderer : IDiagramRenderer
                 Radius: 10, Kind: "segment", Label: segment.Str("label"), Id: JsonValue.Create((double)index))).ToList();
         }
 
+        // A segment frames the messages inside its time range; its 1-hop context is
+        // the participants those messages connect.
+        JsonObject SegmentFrame(JsonObject segment)
+        {
+            var frame = segment.DeepClone().AsObject();
+            frame["members"] = new JsonArray([.. messages.Where(message => Y(message) >= From(segment) && Y(message) <= To(segment))
+                .SelectMany(message => new[] { message["from"]?.DeepClone(), message["to"]?.DeepClone() })]);
+            return frame;
+        }
+
         // ---- Legend ------------------------------------------------------------------
         List<LegendEntry> LegendEntries()
         {
             var catalog = LegendCatalog.Select(entry => new LegendEntry(entry.Kind, ctx.Locale.Translate(locale, $"legend.sequence.{entry.Kind}"),
-                Interactive: false, SwatchWidth: 34, SwatchGap: 9)).ToList();
+                Interactive: false, SwatchWidth: 34, SwatchGap: 9, ClassName: entry.ClassName, Marker: entry.Marker, Dash: entry.Dash)).ToList();
             var presentKinds = messages.Select(message => Truthy(message.Str("variant")) ? message.Str("variant")! : "default");
-            return Legend.ResolveLegend(meta.Obj("legend"), catalog, presentKinds);
+            return
+            [
+                .. ChangeMarks.ReviewLegendEntries(changeReview, Legend.ResolveLegend(meta.Obj("legend"), catalog, presentKinds), meta.Obj("legend")),
+                .. ChangeMarks.ChangeLegendEntries(changeReview, meta.Obj("legend"), ctx.Locale, locale),
+            ];
         }
 
         double LegendRequiredHeight(double width)
@@ -306,8 +326,8 @@ public sealed class SequenceRenderer : IDiagramRenderer
             ? Math.Max(ParticipantTextFit.SublabelMinimum, Math.Ceiling(DesktopReadability.MinimumReadableSourceTextPx(canvas) * 10) / 10)
             : ParticipantTextFit.SublabelMinimum;
 
-        // ponytail: `+ changeEdgeLabelExtraWidth(message)` arrives with PORT-026 (change marks); 0 without them.
-        double MessageLabelWidth(JsonObject message) => Math.Max(34, Utils.TextUnits(message.Str("label")) * messageUnitWidth + 12);
+        double MessageLabelWidth(JsonObject message) =>
+            Math.Max(34, Utils.TextUnits(message.Str("label")) * messageUnitWidth + 12) + ChangeMarks.ChangeEdgeLabelExtraWidth(message);
         static double SegmentLabelWidth(JsonObject segment) => Math.Max(42, Utils.TextUnits(segment.Str("label")) * 5.2 + 14);
 
         (List<(double Column, double HalfWidth)> Messages, double MinimumSegmentWidth) TimelineLabelWidths()
@@ -630,8 +650,9 @@ public sealed class SequenceRenderer : IDiagramRenderer
         Rect? LabelRectOf(JsonObject message) => MessageLabelBox(message) is { } box ? (Rect?)(Rect)box : null;
         List<Rect> MessageRects(JsonObject message) => new Rect?[] { LabelRectOf(message), MessageRouteBox(message), NoteRect(message) }.OfType<Rect>().ToList();
 
-        // ponytail: `headerOccupants` (a change pill over a participant header) arrives with PORT-026; the rects are all a plain title needs.
-        List<Rect> Headers => headers ??= participants.Values.Select(p => (Rect)p).ToList();
+        List<Occupant> HeaderOccupants => headerOccupants ??= participants.Entries.Select(entry => new Occupant("participant header",
+            $"/participants/{N(entry.Value.Index)}", null, entry.Value, participantList[entry.Value.Index].Str("label") ?? entry.Key)).ToList();
+        List<Rect> Headers => headers ??= HeaderOccupants.Select(occupant => occupant.Rect).ToList();
 
         // Message labels, routes and notes a segment label must not cover, with the
         // source path of each so a failure can name what it hides.
@@ -649,8 +670,15 @@ public sealed class SequenceRenderer : IDiagramRenderer
             return cachedOccupants = occupants;
         }
 
-        // ponytail: `isChangeMarked(segment)` is false until PORT-026, so the placement is the label alone.
-        static SegmentPlacement SegmentLabelPlacement(JsonObject segment, Rect label) => new(label);
+        SegmentPlacement SegmentLabelPlacement(JsonObject segment, Rect label)
+        {
+            if (!ChangeMarks.IsChangeMarked(segment)) return new(label);
+            var frame = new Rect(48, From(segment), viewBox[0] - 96, To(segment) - From(segment));
+            var badgePos = ChangeMarks.FrameChangeBadgePos(label, maxRight: frame.X + frame.Width - 8,
+                fallback: ChangeMarks.NodeChangeBadgePos(frame, rx: 10));
+            // The node-sized mask in renderChangeBadge is centred on this point.
+            return new(label, badgePos, new Rect(badgePos.X - 9, badgePos.Y - 6.5, 18, 13));
+        }
 
         SegmentPlacement LegacySegmentLabelBox(JsonObject segment)
         {
@@ -681,7 +709,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
             // Another segment's title normally sits on that segment's own top border,
             // so its strip is taken too.
             var otherTitles = segments.Where(other => !ReferenceEquals(other, sourceSegment))
-                .Select(other => SegmentLabelPlacement(other, new Rect(56, From(other) - 22, SegmentLabelWidth(other), 18)).Label);
+                .SelectMany(other => SegmentLabelPlacement(other, new Rect(56, From(other) - 22, SegmentLabelWidth(other), 18)).Rects);
             var obstacles = occupied.Select(occupant => occupant.Rect).Concat(otherTitles).Concat(Headers).ToList();
             for (var attempt = 0; attempt < 4; attempt += 1)
             {
@@ -727,7 +755,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
             obstacles.AddRange(Headers);
             // Use actual legacy placements: another title may have climbed above its
             // nominal slot. Using legacy placements keeps this non-recursive.
-            obstacles.AddRange(others.Select(other => LegacySegmentLabelBox(other).Label));
+            obstacles.AddRange(others.SelectMany(other => LegacySegmentLabelBox(other).Rects));
             var placement = SegmentLabelPlacement(segment, candidate);
             if (!obstacles.Any(rect => placement.Overlaps(rect, 2))) return placement;
 
@@ -794,10 +822,10 @@ public sealed class SequenceRenderer : IDiagramRenderer
         {
             var sourceSegment = source ?? segment;
             var placement = ReferenceEquals(sourceSegment, segment) ? SegmentLabelBox(segment) : PlaceSegmentLabel(segment, sourceSegment);
-            // ponytail: the change pill (`placement.badge`, and its participant-header hit) arrives with PORT-026; without it
-            // an unchecked title has no box to test.
-            if (!(checkTitle ?? readableMessages)) return null;
-            return SegmentLabelOccupants().FirstOrDefault(occupant => placement.Overlaps(occupant.Rect, 2));
+            List<Rect> boxes = (checkTitle ?? readableMessages) ? [.. placement.Rects] : placement.Badge is { } pill ? [pill] : [];
+            if (boxes.Count == 0) return null;
+            return SegmentLabelOccupants().FirstOrDefault(occupant => boxes.Any(box => Geometry.RectsOverlap(box, occupant.Rect, 2)))
+                ?? (placement.Badge is { } badge ? HeaderOccupants.FirstOrDefault(occupant => Geometry.RectsOverlap(badge, occupant.Rect, 0)) : null);
         }
 
         // A badge on its frame's top border is the intended title. It stops naming
@@ -1136,15 +1164,29 @@ public sealed class SequenceRenderer : IDiagramRenderer
                 }
                 var placement = SegmentLabelBox(segment);
                 var labelBox = placement.Label;
-                // ponytail: the 'change badge' part of a title (own and other) arrives with PORT-026; a plain title is its label.
+                var badge = placement.Badge;
+                static List<(string Kind, Rect Rect)> Parts(SegmentPlacement p) =>
+                    p.Badge is { } pill ? [("label", p.Label), ("change badge", pill)] : [("label", p.Label)];
+                var ownParts = Parts(placement);
                 for (var index = segmentIndex + 1; index < segments.Count; index += 1)
                 {
                     var other = segments[index];
-                    var otherBox = SegmentLabelBox(other).Label;
-                    if (!Geometry.RectsOverlap(labelBox, otherBox, 0)) continue;
-                    var ownPath = $"/segments/{N(segmentIndex)}/label";
-                    var otherPath = $"/segments/{N(index)}/label";
-                    Report($"Segment labels \"{S(label)}\" and \"{S(other.Str("label"))}\" overlap — leave more room between the segments' messages near their shared border, or shorten a label.",
+                    var otherParts = Parts(SegmentLabelBox(other));
+                    (string OwnKind, Rect OwnRect, string OtherKind, Rect OtherRect)? collision = null;
+                    foreach (var (ownKind, ownRect) in ownParts)
+                    {
+                        var hit = otherParts.FindIndex(part => Geometry.RectsOverlap(ownRect, part.Rect, 0));
+                        if (hit < 0) continue;
+                        collision = (ownKind, ownRect, otherParts[hit].Kind, otherParts[hit].Rect);
+                        break;
+                    }
+                    if (collision is not { } c) continue;
+                    var ownPath = c.OwnKind == "change badge" ? $"/segments/{N(segmentIndex)}/change" : $"/segments/{N(segmentIndex)}/label";
+                    var otherPath = c.OtherKind == "change badge" ? $"/segments/{N(index)}/change" : $"/segments/{N(index)}/label";
+                    var overlapMessage = c.OwnKind == "label" && c.OtherKind == "label"
+                        ? $"Segment labels \"{S(label)}\" and \"{S(other.Str("label"))}\" overlap — leave more room between the segments' messages near their shared border, or shorten a label."
+                        : $"Segment \"{S(label)}\" {c.OwnKind} and segment \"{S(other.Str("label"))}\" {c.OtherKind} overlap — leave more room between the segments near their shared border, or shorten a label.";
+                    Report(overlapMessage,
                         "sequence/segment-title-overlap",
                         new JsonObject
                         {
@@ -1153,14 +1195,14 @@ public sealed class SequenceRenderer : IDiagramRenderer
                         },
                         new JsonObject
                         {
-                            ["part"] = "label",
+                            ["part"] = c.OwnKind,
                             ["path"] = ownPath,
                             ["segmentPath"] = $"/segments/{N(segmentIndex)}",
-                            ["bounds"] = Bounds(labelBox),
+                            ["bounds"] = Bounds(c.OwnRect),
                             ["other"] = new JsonObject
                             {
-                                ["segment"] = other["label"]?.DeepClone(), ["index"] = index, ["part"] = "label", ["path"] = otherPath,
-                                ["segmentPath"] = $"/segments/{N(index)}", ["bounds"] = Bounds(otherBox),
+                                ["segment"] = other["label"]?.DeepClone(), ["index"] = index, ["part"] = c.OtherKind, ["path"] = otherPath,
+                                ["segmentPath"] = $"/segments/{N(index)}", ["bounds"] = Bounds(c.OtherRect),
                             },
                         },
                         [
@@ -1178,7 +1220,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
                 }
                 // Segment labels are drawn above messages and notes and step up to stay
                 // clear of them. Showcase checks all titles; change pills also need clearance.
-                var covered = readableMessages ? SegmentLabelBlocker(segment) : null;   // ponytail: `|| badge` arrives with PORT-026
+                var covered = readableMessages || badge is not null ? SegmentLabelBlocker(segment) : null;
                 if (covered is not null)
                 {
                     // Offer candidate starts whose label and badge land clear inside the segment.
@@ -1196,7 +1238,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
                             var movedPlacement = PlaceSegmentLabel(moved, segment);
                             if (movedPlacement.Right > viewBox[0] - 48) continue;
                             if (segments.Where((_, index) => index != segmentIndex)
-                                .Any(other => movedPlacement.Overlaps(SegmentLabelBox(other).Label, 0))) continue;
+                                .Any(other => SegmentLabelBox(other).Rects.Any(rect => movedPlacement.Overlaps(rect, 0)))) continue;
                             clearCandidates.Add(candidate);
                             if (clearCandidates.Count >= 4) break;
                         }
@@ -1204,18 +1246,25 @@ public sealed class SequenceRenderer : IDiagramRenderer
                     var fromPath = $"/segments/{N(segmentIndex)}/from";
                     // ponytail: renderSequence keeps only a candidate whose re-render passes repairOutputIsClean (render-sequence.mjs:1646-1665);
                     // that probe arrives with PORT-032, until then the first geometric candidate is offered.
-                    Report($"Segment \"{S(label)}\" label would cover the {covered.Kind} of message \"{S(covered.Message.Str("label"))}\" — move the segment start (from: {T(segment["from"])}) or that message so they are further apart{(covered.Kind == "note" ? ", or shorten the note" : "")}.",
+                    var blocker = covered.Message is { } coveredMessage
+                        ? $"the {covered.Kind} of message \"{S(coveredMessage.Str("label"))}\""
+                        : $"participant header \"{covered.Participant}\"";
+                    var fix = covered.Message is not null
+                        ? $" or that message so they are further apart{(covered.Kind == "note" ? ", or shorten the note" : "")}"
+                        : " or shorten its label";
+                    var coveredEvidence = new JsonObject { ["kind"] = covered.Kind };
+                    if (covered.Message is not null) coveredEvidence["message"] = covered.Message["label"]?.DeepClone();
+                    else coveredEvidence["participant"] = covered.Participant;
+                    coveredEvidence["path"] = covered.Path;
+                    coveredEvidence["bounds"] = Bounds(covered.Rect);
+                    var labelEvidence = new JsonObject { ["label"] = Bounds(labelBox) };
+                    if (badge is { } badgeRect) labelEvidence["badge"] = Bounds(badgeRect);
+                    labelEvidence["attempts"] = 4;
+                    labelEvidence["covered"] = coveredEvidence;
+                    Report($"Segment \"{S(label)}\" {(badge is not null ? "label or change badge" : "label")} would cover {blocker} — move the segment start (from: {T(segment["from"])}){fix}.",
                         "sequence/segment-label-overlap",
                         new JsonObject { ["diagramType"] = "sequence", ["segment"] = segment["label"]?.DeepClone(), ["path"] = fromPath },
-                        new JsonObject
-                        {
-                            ["label"] = Bounds(labelBox),
-                            ["attempts"] = 4,
-                            ["covered"] = new JsonObject
-                            {
-                                ["kind"] = covered.Kind, ["message"] = covered.Message["label"]?.DeepClone(), ["path"] = covered.Path, ["bounds"] = Bounds(covered.Rect),
-                            },
-                        },
+                        labelEvidence,
                         clearCandidates.Count > 0 ? [$"set {fromPath} to {N(clearCandidates[0])}"] : []);
                 }
             }
@@ -1318,20 +1367,34 @@ public sealed class SequenceRenderer : IDiagramRenderer
                 : "";
             var brand = participant.Brand is { } mark ? BrandMarks.RenderBrandMark(mark, participant.X + participantW - 22, TopY + 6) : "";
             var label = participant.Label ?? "";
-            // ponytail: drilldowns / href (passport keys, the corner mark, the <a> wrapper) and the change badge arrive with PORT-026.
+            // drilldowns / href 简写一并解析：单目标会包 <a> + 角标，多目标只写 Passport 属性
+            var source = participant.Source;
+            var drilldowns = SvgAttrs.ResolveNodeDrilldowns(source["drilldowns"], source["href"], source["label"]);
             var passport = new JsonObject();
-            if (participant.Source["type"] is { } kind) passport["kind"] = kind.DeepClone();
-            if (participant.Source["sublabel"] is { } sublabelNode) passport["sublabel"] = sublabelNode.DeepClone();
+            if (source["type"] is { } kind) passport["kind"] = kind.DeepClone();
+            if (source["sublabel"] is { } sublabelNode) passport["sublabel"] = sublabelNode.DeepClone();
             passport["context"] = ctx.Locale.Translate(locale, "node.context.sequence");
+            passport["drilldowns"] = drilldowns.DeepClone();
+            if (source["href"] is { } href) passport["href"] = href.DeepClone();
             if (BrandMarks.BrandMetadataFor(participant.Brand) is { } brandMetadata)
                 foreach (var (key, value) in brandMetadata) passport[key] = value?.DeepClone();
-            return $"        <g {SvgAttrs.FocusNodeAttrs(participant.Id, label, passport, locale, ctx)}>\n"
+            var drilldownMark = drilldowns.Count > 0 ? $"\n          {SvgAttrs.RenderDrilldownMark(participant.X, TopY, participantW, ParticipantH)}" : "";
+            Rect?[] avoid =
+            [
+                ChangeMarks.CentredTextBox(participant.Cx, labelY, labelFontSize, participant.Label),
+                hasSub ? (Rect?)ChangeMarks.CentredTextBox(participant.Cx, sublabelY, sublabelFontSize, participant.Sublabel) : null,
+            ];
+            var badgePos = ChangeMarks.NodeChangeBadgePos(new Rect(participant.X, TopY, participantW, ParticipantH), rx: 6,
+                rightInset: brand.Length > 0 ? 26 : 0, avoid: avoid);
+            var changeBadge = ChangeMarks.RenderChangeBadge(source, badgePos.X, badgePos.Y);
+            var badge = changeBadge.Length > 0 ? $"\n          {changeBadge}" : "";
+            return SvgAttrs.WrapSingleChildAnchor($"        <g {SvgAttrs.FocusNodeAttrs(participant.Id, label, passport, locale, ctx)}{ChangeMarks.ChangeNodeAttrs(changeReview, source)}>\n"
                 + $"          {SvgAttrs.FocusNodeTitle(label, passport)}\n"
                 + $"          <rect x=\"{N(participant.X)}\" y=\"{N(TopY)}\" width=\"{N(participantW)}\" height=\"{N(ParticipantH)}\" rx=\"6\" class=\"c-mask\"/>\n"
                 + $"          <rect x=\"{N(participant.X)}\" y=\"{N(TopY)}\" width=\"{N(participantW)}\" height=\"{N(ParticipantH)}\" rx=\"6\" class=\"{fill}\"{SvgAttrs.AnimateAttr(meta, "node", participant.Index)} stroke-width=\"1.5\"/>\n"
                 + $"          {Utils.RenderSemanticSigil(type, participant.X + 6, TopY + 6, icon: participant.Source.Str("icon"))}{(brand.Length > 0 ? $"\n          {brand}" : "")}\n"
-                + $"          <text data-node-label=\"\"{(hasSub ? " data-detail-anchor=\"\"" : "")} x=\"{N(participant.Cx)}\" y=\"{N(labelY)}\" class=\"t-primary\" font-size=\"{N(labelFontSize)}\" font-weight=\"600\" text-anchor=\"middle\">{Utils.Esc(participant.Label)}</text>{sub}\n"
-                + "        </g>";
+                + $"          <text data-node-label=\"\"{(hasSub ? " data-detail-anchor=\"\"" : "")} x=\"{N(participant.Cx)}\" y=\"{N(labelY)}\" class=\"t-primary\" font-size=\"{N(labelFontSize)}\" font-weight=\"600\" text-anchor=\"middle\">{Utils.Esc(participant.Label)}</text>{sub}{drilldownMark}{badge}\n"
+                + "        </g>", drilldowns);
         }
 
         // Lifelines never enter the legend band. The legend is placed below all
@@ -1346,21 +1409,25 @@ public sealed class SequenceRenderer : IDiagramRenderer
             $"        <path d=\"M {N(participant.Cx)} {N(LifelineTop)} L {N(participant.Cx)} {N(end)}\" class=\"a-default\" stroke-width=\"0.8\" stroke-dasharray=\"3,7\"/>";
 
         string RenderSegment(JsonObject segment, int index) =>
-            $"        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"segment\" data-composition-frame-id=\"{N(index)}\" x=\"48\" y=\"{T(segment["from"])}\" width=\"{N(viewBox[0] - 96)}\" height=\"{N(To(segment) - From(segment))}\" rx=\"10\" class=\"c-lane\" stroke-width=\"1\"/>";
+            $"        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"segment\" data-composition-frame-id=\"{N(index)}\"{ChangeMarks.ChangeFrameAttrs(changeReview, SegmentFrame(segment))} x=\"48\" y=\"{T(segment["from"])}\" width=\"{N(viewBox[0] - 96)}\" height=\"{N(To(segment) - From(segment))}\" rx=\"10\" class=\"c-lane\" stroke-width=\"1\"/>";
 
         string RenderSegmentLabel(JsonObject segment, int index)
         {
-            var label = SegmentLabelBox(segment).Label;
-            return $"        <g data-graph-role=\"segment-label\" data-segment-id=\"{N(index)}\">\n"
+            var placement = SegmentLabelBox(segment);
+            var label = placement.Label;
+            var badge = placement.BadgePos is { } badgePos ? ChangeMarks.RenderChangeBadge(segment, badgePos.X, badgePos.Y) : "";
+            return $"        <g data-graph-role=\"segment-label\" data-segment-id=\"{N(index)}\"{ChangeMarks.ChangeFrameAttrs(changeReview, SegmentFrame(segment))}>\n"
                 + $"          <rect x=\"{N(label.X)}\" y=\"{N(label.Y)}\" width=\"{N(label.Width)}\" height=\"{N(label.Height)}\" rx=\"3\" class=\"c-mask\"/>\n"
-                + $"          <text x=\"{N(label.X + 6)}\" y=\"{N(label.Y + 13)}\" class=\"t-muted\" font-size=\"9\" font-weight=\"600\">{Utils.Esc(segment.Str("label"))}</text>\n"
+                + $"          <text x=\"{N(label.X + 6)}\" y=\"{N(label.Y + 13)}\" class=\"t-muted\" font-size=\"9\" font-weight=\"600\">{Utils.Esc(segment.Str("label"))}</text>{(badge.Length > 0 ? $"\n          {badge}" : "")}\n"
                 + "        </g>";
         }
 
         string RenderActivation(JsonObject activation)
         {
             var participant = Get(activation.Str("participant"))!;
-            var fill = Geometry.ComponentFill.TryGetValue(activation.Str("type") ?? "", out var activationFill) ? activationFill
+            // In a change review colour means change, so activation bars stay neutral.
+            var fill = changeReview.Active ? "c-activation-review"
+                : Geometry.ComponentFill.TryGetValue(activation.Str("type") ?? "", out var activationFill) ? activationFill
                 : Geometry.ComponentFill.TryGetValue(participant.Type ?? "", out var participantFill) ? participantFill : "c-external";
             var x = participant.Cx - 5;
             var height = To(activation) - From(activation);
@@ -1380,7 +1447,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
             var accent = variant is "emphasis" or "security" or "dashed" ? Geometry.EdgeLabelAccent(variant) : "t-muted";
             return "        <g data-detail=\"context\">\n"
                 + $"          <rect x=\"{N(center - labelW / 2)}\" y=\"{N(y - 10)}\" width=\"{N(labelW)}\" height=\"{N(labelH)}\" rx=\"3\" class=\"c-mask\"/>\n"
-                + $"          <text x=\"{N(center)}\" y=\"{N(y)}\" class=\"{accent}\" font-size=\"{N(messageFontSize)}\" text-anchor=\"middle\">{Utils.Esc(message.Str("label"))}</text>\n"
+                + $"          <text x=\"{N(center)}\" y=\"{N(y)}\" class=\"{accent}\" font-size=\"{N(messageFontSize)}\" text-anchor=\"middle\">{ChangeMarks.RenderChangeEdgePrefix(message)}{Utils.Esc(message.Str("label"))}</text>\n"
                 + "        </g>";
         }
 
@@ -1417,8 +1484,8 @@ public sealed class SequenceRenderer : IDiagramRenderer
                 ? $"\n        <text data-detail=\"context\" x=\"{N(noteBox.X)}\" y=\"{N(noteBox.Baseline)}\" class=\"t-muted\" font-size=\"{N(noteBox.FontSize)}\">{noteContent}</text>"
                 : "";
             var y = T(message["y"]);
-            return $"        <g {SvgAttrs.FocusEdgeAttrs(S(message.Str("from")), S(message.Str("to")), message.Str("label"), N(index), message.Str("id"))}>\n"
-                + $"          <path data-composition-edge-from=\"{Utils.Esc(message.Str("from"))}\" data-composition-edge-to=\"{Utils.Esc(message.Str("to"))}\"{(message["id"].Truthy() ? $" data-composition-edge-id=\"{Utils.Esc(T(message["id"]))}\"" : "")} data-composition-points=\"{Geometry.RoutePointsValue([new Pt(start, Y(message)), new Pt(end, Y(message))])}\" d=\"M {N(start)} {y} L {N(end)} {y}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"{N(strokeWidth)}\"{dash} marker-end=\"url(#{marker})\"/>\n"
+            return $"        <g {SvgAttrs.FocusEdgeAttrs(S(message.Str("from")), S(message.Str("to")), message.Str("label"), N(index), message.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, message)}>\n"
+                + $"          <path data-composition-edge-from=\"{Utils.Esc(message.Str("from"))}\" data-composition-edge-to=\"{Utils.Esc(message.Str("to"))}\"{(message["id"].Truthy() ? $" data-composition-edge-id=\"{Utils.Esc(T(message["id"]))}\"" : "")} data-composition-points=\"{Geometry.RoutePointsValue([new Pt(start, Y(message)), new Pt(end, Y(message))])}\" d=\"M {N(start)} {y} L {N(end)} {y}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"{N(strokeWidth)}\"{dash} marker-end=\"url(#{ChangeMarks.ChangeMarkerFor(message, marker, changeReview)})\"/>\n"
                 + $"{MessageLabel(message, start, end)}{NoteBackdrop(message)}{note}\n"
                 + "        </g>";
         }
@@ -1436,8 +1503,10 @@ public sealed class SequenceRenderer : IDiagramRenderer
         string RenderLegend() => Legend.RenderLegend(ctx, LegendEntries(), LegendLayoutFor(),
             renderSwatch: entry =>
             {
-                var catalog = LegendCatalog.First(c => c.Kind == entry.Kind);
-                return $"<path d=\"M {N(entry.X)} {N(entry.Baseline - 3)} L {N(entry.X + 34)} {N(entry.Baseline - 3)}\" class=\"{catalog.ClassName}\" stroke-width=\"{N(catalog.StrokeWidth ?? 1.4)}\"{(catalog.Dash is not null ? $" stroke-dasharray=\"{catalog.Dash}\"" : "")} marker-end=\"url(#{catalog.Marker})\"/>";
+                if (ChangeMarks.RenderChangeLegendSwatch(entry) is { } changeSwatch) return changeSwatch;
+                // strokeWidth survives reviewLegendEntries' spread, so it stays keyed by kind.
+                var strokeWidth = LegendCatalog.First(c => c.Kind == entry.Kind).StrokeWidth;
+                return $"<path d=\"M {N(entry.X)} {N(entry.Baseline - 3)} L {N(entry.X + 34)} {N(entry.Baseline - 3)}\" class=\"{entry.ClassName}\" stroke-width=\"{N(strokeWidth ?? 1.4)}\"{(!string.IsNullOrEmpty(entry.Dash) ? $" stroke-dasharray=\"{entry.Dash}\"" : "")} marker-end=\"url(#{entry.Marker})\"/>";
             },
             locale: locale);
 
@@ -1453,7 +1522,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
             var sb = new StringBuilder();
             sb.Append($"      <svg viewBox=\"0 0 {N(viewBox[0])} {N(viewBox[1])}\" data-sequence-column-fit=\"{columnFit}\"{readerFit} {SvgAttrs.SvgRootAttrs(ctx)} data-motion-choreography=\"sequence\">\n");
             sb.Append(SvgAttrs.SvgAccessibleText(ctx, "sequence")).Append('\n');
-            sb.Append(Utils.RenderDefinitions()).Append('\n');
+            sb.Append(Utils.RenderDefinitions(ChangeMarks.ChangeMarkerDefinitions(changeReview))).Append('\n');
             sb.Append('\n');
             sb.Append("        <!-- Background Grid -->\n");
             sb.Append("        <rect width=\"100%\" height=\"100%\" fill=\"url(#grid)\" />\n");

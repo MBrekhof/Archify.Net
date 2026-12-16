@@ -121,7 +121,7 @@ public class WorkflowModelTests
         ctx.Locale.Register(authored.Obj("meta").Str("locale"), authored.Obj("meta").Obj("translations"));
         var (c, widths) = Canonical(authored);
         var layout = c.SchemaVersion == 2 ? WorkflowModel.CreateReadableLayout(c, null, widths) : WorkflowModel.CreateLegacyLayout();
-        var legend = WorkflowScene.ResolveWorkflowLegendFootprint(ctx, c, layout);   // mutates a compact single-column layout
+        var legend = WorkflowScene.ResolveWorkflowLegendFootprint(ctx, c, layout, WorkflowScene.WorkflowChangeReview(c));   // mutates a compact single-column layout
         var lanes = WorkflowScene.CreateWorkflowLaneGeometry(ctx, c, layout, legend.LegendExtraHeight, legend.MinimumCanvasWidth);
         var nodes = WorkflowScene.MeasureWorkflowNodes(ctx, c, layout, lanes, widths);
         var actual = new JsonObject

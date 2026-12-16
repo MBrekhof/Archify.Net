@@ -3,11 +3,12 @@ using System.Text.Json.Nodes;
 namespace Archify.Net;
 
 // dataflow-svg.mjs at v3.3.5, createDataflowOutput.
-// ponytail: change review (changeReviewFor, change badges/attrs/markers/legend entries, renderChangeEdgePrefix), node
-// drilldowns and href are C8 (PORT-026); without them the output is upstream's for a diagram with no change marks.
 internal sealed partial class DataflowCompilation
 {
     readonly List<LegendEntry> legendCatalog;
+    // :166-167
+    readonly ChangeReview changeReview;
+    readonly string changeMarkers;
 
     // :25-54 measureStageHeader. Include the ordinal in the measured heading and wrap at the legible floor.
     internal sealed record StageHeader(string Text, double Font, double Available, List<string> Lines, double FirstNodeY,
@@ -99,26 +100,34 @@ internal sealed partial class DataflowCompilation
             ? $"{Pad2((int)stageIndex!.Value + 1)} / {stage.Str("label") ?? "undefined"}"
             : ctx.Locale.Translate(locale, "node.context.dataflow");
         var brand = node.Brand is { } mark ? BrandMarks.RenderBrandMark(mark, node.X + node.Width - 22, node.Y + 6) : "";
-        var passport = new JsonObject { ["kind"] = type.Length > 0 ? type : null };
+        var drilldowns = SvgAttrs.ResolveNodeDrilldowns(source["drilldowns"], source["href"], source["label"]);
+        var passport = new JsonObject { ["drilldowns"] = drilldowns.DeepClone() };
+        if (source["href"] is { } href) passport["href"] = href.DeepClone();
+        passport["kind"] = type.Length > 0 ? type : null;
         if (sublabel is not null) passport["sublabel"] = sublabel;
         if (tag is not null) passport["tag"] = tag;
         passport["context"] = context;
         foreach (var (key, value) in BrandMarks.BrandMetadataFor(node.Brand) ?? new JsonObject()) passport[key] = value?.DeepClone();
+        var drilldownMark = drilldowns.Count > 0 ? $"\n          {SvgAttrs.RenderDrilldownMark(node.X, node.Y, node.Width, node.Height)}" : "";
+        var badgePos = ChangeMarks.NodeChangeBadgePos(new Rect(node.X, node.Y, node.Width, node.Height), rx: 6, rightInset: brand.Length > 0 ? 26 : 0);
+        var changeBadge = ChangeMarks.RenderChangeBadge(source, badgePos.X, badgePos.Y);
+        var badge = changeBadge.Length > 0 ? $"\n          {changeBadge}" : "";
         var step = nodeSteps.Has(node.Id) ? nodeSteps.Get(node.Id) : (double?)null;
-        return $"        <g {SvgAttrs.FocusNodeAttrs(node.Id, label, passport, locale, ctx)}>\n"
+        return SvgAttrs.WrapSingleChildAnchor($"        <g {SvgAttrs.FocusNodeAttrs(node.Id, label, passport, locale, ctx)}{ChangeMarks.ChangeNodeAttrs(changeReview, source)}>\n"
             + $"          {SvgAttrs.FocusNodeTitle(label, passport)}\n"
             + $"          <rect x=\"{N(node.X)}\" y=\"{N(node.Y)}\" width=\"{N(node.Width)}\" height=\"{N(node.Height)}\" rx=\"6\" class=\"c-mask\"/>\n"
             + $"          <rect x=\"{N(node.X)}\" y=\"{N(node.Y)}\" width=\"{N(node.Width)}\" height=\"{N(node.Height)}\" rx=\"6\" class=\"{fill}\"{SvgAttrs.AnimateAttr(meta, "node", step)} stroke-width=\"1.5\"/>\n"
             + $"          {Utils.RenderSemanticSigil(type, node.X + 6, node.Y + labelLayout.SigilY, labelLayout.SigilSize, source.Str("icon"))}{(brand.Length > 0 ? $"\n          {brand}" : "")}\n"
-            + $"          <text data-node-label=\"\"{(hasSub ? " data-detail-anchor=\"\"" : "")} x=\"{N(node.X + labelLayout.X)}\" y=\"{N(node.Y + labelLayout.Ys[0])}\" class=\"t-primary\" font-size=\"{N(labelFontSize)}\" font-weight=\"600\" text-anchor=\"middle\">{Utils.Esc(label)}</text>{sub}{tagText}\n"
-            + "        </g>";
+            + $"          <text data-node-label=\"\"{(hasSub ? " data-detail-anchor=\"\"" : "")} x=\"{N(node.X + labelLayout.X)}\" y=\"{N(node.Y + labelLayout.Ys[0])}\" class=\"t-primary\" font-size=\"{N(labelFontSize)}\" font-weight=\"600\" text-anchor=\"middle\">{Utils.Esc(label)}</text>{sub}{tagText}{drilldownMark}{badge}\n"
+            + "        </g>", drilldowns);
     }
 
-    // :114-117 flowMarkerId (changeMarkerFor is C8).
-    static string FlowMarkerId(JsonObject flow)
+    // :114-117 flowMarkerId
+    string FlowMarkerId(JsonObject flow)
     {
         var variant = Truthy(flow.Str("variant")) ? flow.Str("variant")! : "default";
-        return (Geometry.ArrowClassMap.TryGetValue(variant, out var entry) ? entry : Geometry.ArrowClassMap["default"]).Item2;
+        var marker = (Geometry.ArrowClassMap.TryGetValue(variant, out var entry) ? entry : Geometry.ArrowClassMap["default"]).Item2;
+        return ChangeMarks.ChangeMarkerFor(flow, marker, changeReview)!;
     }
 
     // :119-130 renderFlowPath.
@@ -129,7 +138,7 @@ internal sealed partial class DataflowCompilation
         var routed = PathFor(flow);
         var strokeWidth = FlowStrokeWidth(flow);
         var automatic = resolvedCrossoverFlows.Has(flow);
-        var edge = $"        <path {SvgAttrs.FocusEdgeAttrs(flow.Str("from") ?? "undefined", flow.Str("to") ?? "undefined", flow.Str("label"), N(index), flow.Str("id"))} data-composition-points=\"{Geometry.RoutePointsValue(routed.Points)}\"{(automatic ? " data-composition-crossover=\"halo\"" : "")}{Geometry.AuthoredStraightRouteAttrs(flow, routed.Points)} d=\"{routed.D}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"{N(strokeWidth)}\" marker-end=\"url(#{FlowMarkerId(flow)})\"/>";
+        var edge = $"        <path {SvgAttrs.FocusEdgeAttrs(flow.Str("from") ?? "undefined", flow.Str("to") ?? "undefined", flow.Str("label"), N(index), flow.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, flow)} data-composition-points=\"{Geometry.RoutePointsValue(routed.Points)}\"{(automatic ? " data-composition-crossover=\"halo\"" : "")}{Geometry.AuthoredStraightRouteAttrs(flow, routed.Points)} d=\"{routed.D}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"{N(strokeWidth)}\" marker-end=\"url(#{FlowMarkerId(flow)})\"/>";
         if (!automatic) return edge;
         return $"        <g data-graph-role=\"automatic-crossover\" style=\"--step:{N(index)}\">\n"
             + $"          <path data-graph-role=\"automatic-crossover-underlay\" d=\"{routed.D}\" fill=\"none\" stroke=\"var(--mask)\" stroke-width=\"{N(strokeWidth + 4)}\" stroke-linecap=\"round\" stroke-linejoin=\"round\" pointer-events=\"none\"/>\n"
@@ -151,44 +160,43 @@ internal sealed partial class DataflowCompilation
         var rect = resolvedLabelRects.FirstOrDefault(r => ReferenceEquals(r.Relation, flow));
         var (x, y, width, height, lx, ly) = FlowLabelMask(flow, rect);
         var lines = rect?.Lines;
+        var prefix = ChangeMarks.RenderChangeEdgePrefix(flow);
         var text = lines is not null
-            ? string.Concat(lines.Select((line, i) => $"<tspan x=\"{N(lx)}\" dy=\"{(i > 0 ? "11" : "0")}\">{Utils.Esc(line)}</tspan>"))
-            : Utils.Esc(flow.Str("label"));
+            ? string.Concat(lines.Select((line, i) => $"<tspan x=\"{N(lx)}\" dy=\"{(i > 0 ? "11" : "0")}\">{(i == 0 ? prefix : "")}{Utils.Esc(line)}</tspan>"))
+            : $"{prefix}{Utils.Esc(flow.Str("label"))}";
         var classification = Truthy(flow.Str("classification"))
             ? $"\n        <text data-detail=\"fine\" x=\"{N(lx)}\" y=\"{N(ly + 11 * (lines is { Count: > 0 } ? lines.Count : 1))}\" class=\"t-dim\" font-size=\"7\" text-anchor=\"middle\">{Utils.Esc(flow.Str("classification"))}</text>"
             : "";
-        return $"        <g data-detail=\"context\" {SvgAttrs.FocusEdgeAttrs(flow.Str("from") ?? "undefined", flow.Str("to") ?? "undefined", flow.Str("label"), N(index), flow.Str("id"))}>\n"
+        return $"        <g data-detail=\"context\" {SvgAttrs.FocusEdgeAttrs(flow.Str("from") ?? "undefined", flow.Str("to") ?? "undefined", flow.Str("label"), N(index), flow.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, flow)}>\n"
             + $"          <rect x=\"{N(x)}\" y=\"{N(y)}\" width=\"{N(width)}\" height=\"{N(height)}\" rx=\"4\" class=\"c-mask\"/>\n"
             + $"          <text x=\"{N(lx)}\" y=\"{N(ly)}\" class=\"{Geometry.EdgeLabelAccent(flow.Str("variant"))}\" font-size=\"8\" text-anchor=\"middle\">{text}</text>{classification}\n"
             + "        </g>";
     }
 
-    // :155-164 LEGEND_CATALOG; className/marker/strokeWidth live in Swatches beside the shared LegendEntry.
+    // :155-164 LEGEND_CATALOG; strokeWidth lives in SwatchStrokeWidth beside the shared LegendEntry (reviewLegendEntries
+    // keeps it through its spread, so it stays keyed by kind).
     List<LegendEntry> LegendCatalog() =>
     [
-        new("emphasis", ctx.Locale.Translate(locale, "legend.dataflow.emphasis"), Interactive: false, SwatchWidth: 34, SwatchGap: 9),
-        new("security", ctx.Locale.Translate(locale, "legend.dataflow.security"), Interactive: false, SwatchWidth: 34, SwatchGap: 9),
-        new("dashed", ctx.Locale.Translate(locale, "legend.dataflow.dashed"), Interactive: false, SwatchWidth: 34, SwatchGap: 9),
+        new("emphasis", ctx.Locale.Translate(locale, "legend.dataflow.emphasis"), Interactive: false, SwatchWidth: 34, SwatchGap: 9, ClassName: "a-emphasis", Marker: "arrowhead-emphasis"),
+        new("security", ctx.Locale.Translate(locale, "legend.dataflow.security"), Interactive: false, SwatchWidth: 34, SwatchGap: 9, ClassName: "a-security", Marker: "arrowhead-security"),
+        new("dashed", ctx.Locale.Translate(locale, "legend.dataflow.dashed"), Interactive: false, SwatchWidth: 34, SwatchGap: 9, ClassName: "a-dashed", Marker: "arrowhead-dashed"),
         new("database", ctx.Locale.Translate(locale, "legend.dataflow.database")),
-        new("default", ctx.Locale.Translate(locale, "legend.dataflow.default"), Interactive: false, SwatchWidth: 34, SwatchGap: 9),
+        new("default", ctx.Locale.Translate(locale, "legend.dataflow.default"), Interactive: false, SwatchWidth: 34, SwatchGap: 9, ClassName: "a-default", Marker: "arrowhead"),
     ];
 
-    static readonly IReadOnlyDictionary<string, (string ClassName, string Marker, double? StrokeWidth)> Swatches =
-        new Dictionary<string, (string, string, double?)>(StringComparer.Ordinal)   // lookup only
-        {
-            ["emphasis"] = ("a-emphasis", "arrowhead-emphasis", 1.8),
-            ["security"] = ("a-security", "arrowhead-security", null),
-            ["dashed"] = ("a-dashed", "arrowhead-dashed", null),
-            ["default"] = ("a-default", "arrowhead", null),
-        };
+    static double? SwatchStrokeWidth(string kind) => kind == "emphasis" ? 1.8 : null;
 
-    // :169-176 legendEntries (review and change entries are C8).
+    // :169-176 legendEntries
     List<LegendEntry> LegendEntries()
     {
         var presentKinds = new JsSet<string>();
         foreach (var flow in flows) presentKinds.Add(Truthy(flow.Str("variant")) ? flow.Str("variant")! : "default");
         if (nodes.Values.Any(node => node.Source.Str("type") == "database")) presentKinds.Add("database");
-        return Legend.ResolveLegend(meta.Obj("legend"), legendCatalog, presentKinds);
+        return
+        [
+            .. ChangeMarks.ReviewLegendEntries(changeReview, Legend.ResolveLegend(meta.Obj("legend"), legendCatalog, presentKinds), meta.Obj("legend"), ["database"]),
+            .. ChangeMarks.ChangeLegendEntries(changeReview, meta.Obj("legend"), ctx.Locale, locale),
+        ];
     }
 
     // :178-187 legendLayout.
@@ -202,10 +210,11 @@ internal sealed partial class DataflowCompilation
 
     static string RenderSwatch(LegendEntry entry)
     {
+        if (ChangeMarks.RenderChangeLegendSwatch(entry) is { } change) return change;
         if (entry.Kind == "database")
             return $"<rect x=\"{N(entry.X)}\" y=\"{N(entry.Baseline - 8)}\" width=\"14\" height=\"9\" rx=\"2\" class=\"c-database\" stroke-width=\"1\"/>";
-        var (className, marker, strokeWidth) = Swatches[entry.Kind];
-        return $"<path d=\"M {N(entry.X)} {N(entry.Baseline - 3)} L {N(entry.X + 34)} {N(entry.Baseline - 3)}\" class=\"{className}\" stroke-width=\"{N(Js.Or(strokeWidth, 1.4))}\" marker-end=\"url(#{marker})\"/>";
+        var dash = !string.IsNullOrEmpty(entry.Dash) ? $" stroke-dasharray=\"{entry.Dash}\"" : "";
+        return $"<path d=\"M {N(entry.X)} {N(entry.Baseline - 3)} L {N(entry.X + 34)} {N(entry.Baseline - 3)}\" class=\"{entry.ClassName}\" stroke-width=\"{N(Js.Or(SwatchStrokeWidth(entry.Kind), 1.4))}\"{dash} marker-end=\"url(#{entry.Marker})\"/>";
     }
 
     // :189-198
@@ -236,7 +245,7 @@ internal sealed partial class DataflowCompilation
         var readerFit = meta["viewBox"].Truthy() ? "" : " data-reader-fit=\"intrinsic-height\"";
         return $"      <svg viewBox=\"0 0 {N(viewBox[0])} {N(viewBox[1])}\"{readerFit} {SvgAttrs.SvgRootAttrs(ctx)} data-motion-choreography=\"stream\">\n"
             + $"{SvgAttrs.SvgAccessibleText(ctx, "dataflow")}\n"
-            + $"{Utils.RenderDefinitions()}\n"
+            + $"{Utils.RenderDefinitions(changeMarkers)}\n"
             + "\n"
             + "        <!-- Background Grid -->\n"
             + "        <rect width=\"100%\" height=\"100%\" fill=\"url(#grid)\" />\n"

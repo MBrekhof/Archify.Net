@@ -159,8 +159,8 @@ internal static class WorkflowModel
         node.Num("height") is { } height && double.IsFinite(height) ? height : node["tag"].Truthy() ? 68 : 52;
 
     // workflow-layout.mjs:184 `workflowLabelWidth(label, edge)`.
-    // ponytail: C8 (PORT-026) adds changeEdgeLabelExtraWidth(edge), 0 unless the edge is change-marked.
-    public static double WorkflowLabelWidth(string? label) => Math.Max(30, Utils.TextUnits(label) * 4.8 + 10);
+    public static double WorkflowLabelWidth(string? label, JsonObject? edge = null) =>
+        Math.Max(30, Utils.TextUnits(label) * 4.8 + 10) + ChangeMarks.ChangeEdgeLabelExtraWidth(edge);
 
     public static (double X, double Width, double Cx) ReadableGroupBounds(WorkflowDoc w, JsonObject group, IReadOnlyList<double> colXs, WorkflowWidths widths)
     {
@@ -500,7 +500,7 @@ internal static class WorkflowModel
             var earlier = Col(fromNode) < Col(toNode) ? fromNode : toNode;
             var later = ReferenceEquals(earlier, fromNode) ? toNode : fromNode;
             var labeled = edge["label"].Truthy() && !edge["labelAt"].Truthy();
-            var labeledDirectClearance = labeled ? Math.Max(28, WorkflowLabelWidth(edge.Str("label")) + 8) : 28;
+            var labeledDirectClearance = labeled ? Math.Max(28, WorkflowLabelWidth(edge.Str("label"), edge) + 8) : 28;
             var directLabelExpansionCost = Math.Max(0, labeledDirectClearance - 28);
             var canUseAutomaticLabelChannel = labeled && route == "auto" && !edge["fromSide"].Truthy() && !edge["toSide"].Truthy()
                 && !edge.ContainsKey("channelX") && !edge.ContainsKey("channelY");
@@ -652,7 +652,7 @@ internal static class WorkflowModel
             var toNode = nodesById.Get(IdKey(edge["to"]));
             if (fromNode is null || toNode is null) continue;
             var labelCenter = (ColAt(colXs, fromNode.Num("col")) + ColAt(colXs, toNode.Num("col"))) / 2;
-            var labelLeft = labelCenter - WorkflowLabelWidth(edge.Str("label")) / 2;
+            var labelLeft = labelCenter - WorkflowLabelWidth(edge.Str("label"), edge) / 2;
             measuredContentLeftShift = Math.Max(measuredContentLeftShift, 16 - labelLeft);
         }
         foreach (var phase in w.Phases ?? [])
@@ -730,7 +730,7 @@ internal static class WorkflowModel
         if (canPackFirstColumn)
         {
             foreach (var edge in w.Edges)
-                if (edge["label"].Truthy()) compactHalfWidth = Math.Max(compactHalfWidth, WorkflowLabelWidth(edge.Str("label")) / 2);
+                if (edge["label"].Truthy()) compactHalfWidth = Math.Max(compactHalfWidth, WorkflowLabelWidth(edge.Str("label"), edge) / 2);
         }
         // Allow room on both sides for an automatic route around a short stack gap.
         var stackLaneWidth = Math.Ceiling(2 * (compactHalfWidth + 2 * HardRouteRhythm.Interior));

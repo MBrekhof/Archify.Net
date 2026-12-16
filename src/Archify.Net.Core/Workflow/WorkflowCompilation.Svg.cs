@@ -163,7 +163,7 @@ internal sealed partial class WorkflowCompilation
 
     // ---------------------------------------------------------------- M
     // renderLane (workflow-svg.mjs:80-97): the frames take the rendered (occupied-rank) width; the frame and obstacle checks keep
-    // layout.LaneW. ponytail: C8 (PORT-026) adds changeFrameAttrs and the change badge here; both are empty without `change`.
+    // layout.LaneW.
     string RenderLane(JsonObject lane, int index)
     {
         var y = lanes.LaneTop(lane["id"]);
@@ -173,8 +173,14 @@ internal sealed partial class WorkflowCompilation
             : "";
         var labelClass = lane.Str("variant") == "exception" ? "t-security" : "t-muted";
         var prefix = lane.Str("variant") == "exception" ? "EX" : N(index + 1).PadLeft(2, '0');
-        return $"        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"lane\" data-composition-frame-id=\"lane-{N(index)}\" x=\"{N(layout.LaneX)}\" y=\"{N(y)}\" width=\"{N(renderedLaneWidth)}\" height=\"{N(height)}\" rx=\"10\" class=\"c-lane\" stroke-width=\"1\"/>{exception}\n"
-            + $"        <text x=\"{N(layout.LaneX + 14)}\" y=\"{N(y + 22)}\" class=\"{labelClass}\" font-size=\"10\" font-weight=\"600\">{prefix} / {Utils.Esc(lane.Str("label"))}</text>";
+        var changeAttrs = ChangeMarks.ChangeFrameAttrs(changeReview, WorkflowScene.LaneFrame(workflow, lane));
+        var laneRect = new Rect(layout.LaneX, y, renderedLaneWidth, height);
+        var badgePos = ChangeMarks.FrameChangeBadgePos(
+            ChangeMarks.FrameTitleBox(layout.LaneX + 14, y + 22, 10, $"{prefix} / {Tpl(lane, "label")}"),
+            maxRight: laneRect.X + laneRect.Width - 8, fallback: ChangeMarks.NodeChangeBadgePos(laneRect, rx: 10));
+        var badge = ChangeMarks.RenderChangeBadge(lane, badgePos.X, badgePos.Y);
+        return $"        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"lane\" data-composition-frame-id=\"lane-{N(index)}\"{changeAttrs} x=\"{N(layout.LaneX)}\" y=\"{N(y)}\" width=\"{N(renderedLaneWidth)}\" height=\"{N(height)}\" rx=\"10\" class=\"c-lane\" stroke-width=\"1\"/>{exception}\n"
+            + $"        <text{changeAttrs} x=\"{N(layout.LaneX + 14)}\" y=\"{N(y + 22)}\" class=\"{labelClass}\" font-size=\"10\" font-weight=\"600\">{prefix} / {Utils.Esc(lane.Str("label"))}</text>{(badge.Length > 0 ? $"\n        {badge}" : "")}";
     }
 
     static (string Path, string Marker) ArrowClass(string? variant) =>
@@ -195,7 +201,6 @@ internal sealed partial class WorkflowCompilation
     }
 
     // workflow-svg.mjs:113-131: the caption sits at its packed x.
-    // ponytail: C8 (PORT-026) adds changeFrameAttrs and the change badge here; both are empty without `change`.
     string RenderGroup(JsonObject group, int index)
     {
         var span = GroupSpan(group);
@@ -205,8 +210,12 @@ internal sealed partial class WorkflowCompilation
         var textClass = Geometry.VariantAccent(group.Str("variant"));
         var labelY = V2 ? y + GroupLabelBaselineOffset : y + 14;
         var labelX = GroupCaptionBox(group, span, labelY).X;
-        return $"        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"group\" data-composition-frame-id=\"group-{N(index)}\" x=\"{N(span.X)}\" y=\"{N(y)}\" width=\"{N(span.Width)}\" height=\"{N(height)}\" rx=\"9\" class=\"{cls}\" stroke-width=\"1\"/>\n"
-            + $"        <text x=\"{N(labelX)}\" y=\"{N(labelY)}\" class=\"{textClass}\" font-size=\"7\" font-weight=\"600\">{Utils.Esc(group.Str("label"))}</text>";
+        var changeAttrs = ChangeMarks.ChangeFrameAttrs(changeReview, WorkflowScene.GroupFrame(workflow, group));
+        var badgePos = ChangeMarks.FrameChangeBadgePos(ChangeMarks.FrameTitleBox(labelX, labelY, 7, group.Str("label")),
+            maxRight: span.X + span.Width - 6, fallback: ChangeMarks.NodeChangeBadgePos(new Rect(span.X, y, span.Width, height), rx: 9));
+        var badge = ChangeMarks.RenderChangeBadge(group, badgePos.X, badgePos.Y);
+        return $"        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"group\" data-composition-frame-id=\"group-{N(index)}\"{changeAttrs} x=\"{N(span.X)}\" y=\"{N(y)}\" width=\"{N(span.Width)}\" height=\"{N(height)}\" rx=\"9\" class=\"{cls}\" stroke-width=\"1\"/>\n"
+            + $"        <text{changeAttrs} x=\"{N(labelX)}\" y=\"{N(labelY)}\" class=\"{textClass}\" font-size=\"7\" font-weight=\"600\">{Utils.Esc(group.Str("label"))}</text>{(badge.Length > 0 ? $"\n        {badge}" : "")}";
     }
 
     // groupCaptionAdvisories (workflow-svg.mjs:40-70): node cards are painted after group captions, so a caption they cover
@@ -328,15 +337,29 @@ internal sealed partial class WorkflowCompilation
         if (source["sublabel"] is { } sublabelNode) passport["sublabel"] = sublabelNode.DeepClone();
         if (source["tag"] is { } tagNode) passport["tag"] = tagNode.DeepClone();
         passport["context"] = lanes.NodeContext(source);
+        // drilldowns / href 简写一并解析：单目标会包 <a> + 角标，多目标只写 Passport 属性
+        var drilldowns = SvgAttrs.ResolveNodeDrilldowns(source["drilldowns"], source["href"], source["label"]);
+        passport["drilldowns"] = drilldowns.DeepClone();
+        if (source["href"] is { } href) passport["href"] = href.DeepClone();
         foreach (var (key, value) in BrandMarks.BrandMetadataFor(node.Brand) ?? []) passport[key] = value?.DeepClone();
+        var drilldownMark = drilldowns.Count > 0 ? $"\n          {SvgAttrs.RenderDrilldownMark(node.X, node.Y, node.Width, node.Height)}" : "";
+        Rect?[] textBoxes =
+        [
+            ChangeMarks.CentredTextBox(node.X + labelLayout.X, node.Y + labelLayout.Ys[0], labelFontSize, label),
+            hasSub ? (Rect?)ChangeMarks.CentredTextBox(node.Cx, node.Y + labelLayout.Ys[1], sublabelFontSize, sublabel) : null,
+            source["tag"].Truthy() ? (Rect?)ChangeMarks.CentredTextBox(node.Cx, node.Y + labelLayout.Ys[hasSub ? 2 : 1], tagFontSize, tag) : null,
+        ];
+        var badgePos = ChangeMarks.NodeChangeBadgePos(new Rect(node.X, node.Y, node.Width, node.Height), rx: 8, rightInset: brand.Length > 0 ? 26 : 0, avoid: textBoxes);
+        var changeBadge = ChangeMarks.RenderChangeBadge(source, badgePos.X, badgePos.Y);
+        var badge = changeBadge.Length > 0 ? $"\n          {changeBadge}" : "";
         var locale = workflow.Meta.Str("locale");
-        return $"        <g {SvgAttrs.FocusNodeAttrs(node.Id, label, passport, locale, ctx)}>\n"
+        return SvgAttrs.WrapSingleChildAnchor($"        <g {SvgAttrs.FocusNodeAttrs(node.Id, label, passport, locale, ctx)}{ChangeMarks.ChangeNodeAttrs(changeReview, source)}>\n"
             + $"          {SvgAttrs.FocusNodeTitle(label, passport)}\n"
             + $"          <rect x=\"{N(node.X)}\" y=\"{N(node.Y)}\" width=\"{N(node.Width)}\" height=\"{N(node.Height)}\" rx=\"8\" class=\"c-mask\"/>\n"
             + $"          <rect x=\"{N(node.X)}\" y=\"{N(node.Y)}\" width=\"{N(node.Width)}\" height=\"{N(node.Height)}\" rx=\"8\" class=\"{fill}\"{SvgAttrs.AnimateAttr(workflow.Meta, "node", steps.NodeStep(source))} stroke-width=\"1.5\"/>\n"
             + $"          {Utils.RenderSemanticSigil(type, node.X + 6, node.Y + labelLayout.SigilY, labelLayout.SigilSize, source.Str("icon"))}{(brand.Length > 0 ? $"\n          {brand}" : "")}\n"
-            + $"          <text data-node-label=\"\"{(hasSub ? " data-detail-anchor=\"\"" : "")} x=\"{N(node.X + labelLayout.X)}\" y=\"{N(node.Y + labelLayout.Ys[0])}\" class=\"t-primary\" font-size=\"{N(labelFontSize)}\" font-weight=\"600\" text-anchor=\"middle\">{Utils.Esc(label)}</text>{sub}{tagText}\n"
-            + "        </g>";
+            + $"          <text data-node-label=\"\"{(hasSub ? " data-detail-anchor=\"\"" : "")} x=\"{N(node.X + labelLayout.X)}\" y=\"{N(node.Y + labelLayout.Ys[0])}\" class=\"t-primary\" font-size=\"{N(labelFontSize)}\" font-weight=\"600\" text-anchor=\"middle\">{Utils.Esc(label)}</text>{sub}{tagText}{drilldownMark}{badge}\n"
+            + "        </g>", drilldowns);
     }
 
     // Rounded corners must leave every visible straight segment above the artifact check's 8px floor, including short stubs.
@@ -360,7 +383,7 @@ internal sealed partial class WorkflowCompilation
         var routing = IndependentAutomaticRoute(edge) ? " data-composition-routing=\"workflow-v2-auto\"" : "";
         var role = V2 ? $" data-edge-role=\"{Utils.Esc(edge["role"].Truthy() ? Js.PrimitiveString(edge["role"]) : "")}\"" : "";
         double? step = steps.EdgeSteps.Has(edge) ? steps.EdgeSteps.Get(edge) : null;
-        return $"        <path {SvgAttrs.FocusEdgeAttrs(Tpl(edge, "from"), Tpl(edge, "to"), edge.Str("label"), N(index), edge.Str("id"))}{routing}{role} data-composition-points=\"{Geometry.RoutePointsValue(routed.Points)}\" d=\"{RoundedWorkflowPath(routed.Points)}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(workflow.Meta, "edge", step)} stroke-width=\"{N(strokeWidth)}\" marker-end=\"url(#{marker})\"/>";
+        return $"        <path {SvgAttrs.FocusEdgeAttrs(Tpl(edge, "from"), Tpl(edge, "to"), edge.Str("label"), N(index), edge.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, edge)}{routing}{role} data-composition-points=\"{Geometry.RoutePointsValue(routed.Points)}\" d=\"{RoundedWorkflowPath(routed.Points)}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(workflow.Meta, "edge", step)} stroke-width=\"{N(strokeWidth)}\" marker-end=\"url(#{ChangeMarks.ChangeMarkerFor(edge, marker, changeReview)})\"/>";
     }
 
     string RenderEdgeLabel(JsonObject edge, int index)
@@ -368,12 +391,12 @@ internal sealed partial class WorkflowCompilation
         if (!edge["label"].Truthy()) return "";
         var routed = PathFor(edge);
         var (lx, ly) = WorkflowEdgeLabelPoint(edge, routed.Points);
-        var labelW = WorkflowLabelWidth(edge.Str("label"));
+        var labelW = WorkflowLabelWidth(edge.Str("label"), edge);
         var variant = edge.Str("variant");
         var cls = !edge["variant"].Truthy() || variant == "default" ? "t-muted" : Geometry.EdgeLabelAccent(variant);
-        return $"        <g data-detail=\"context\" {SvgAttrs.FocusEdgeAttrs(Tpl(edge, "from"), Tpl(edge, "to"), edge.Str("label"), N(index), edge.Str("id"))}>\n"
+        return $"        <g data-detail=\"context\" {SvgAttrs.FocusEdgeAttrs(Tpl(edge, "from"), Tpl(edge, "to"), edge.Str("label"), N(index), edge.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, edge)}>\n"
             + $"          <rect x=\"{N(lx - labelW / 2)}\" y=\"{N(ly - 10)}\" width=\"{N(labelW)}\" height=\"14\" rx=\"3\" class=\"c-mask\"/>\n"
-            + $"          <text x=\"{N(lx)}\" y=\"{N(ly)}\" class=\"{cls}\" font-size=\"8\" text-anchor=\"middle\">{Utils.Esc(edge.Str("label"))}</text>\n"
+            + $"          <text x=\"{N(lx)}\" y=\"{N(ly)}\" class=\"{cls}\" font-size=\"8\" text-anchor=\"middle\">{ChangeMarks.RenderChangeEdgePrefix(edge)}{Utils.Esc(edge.Str("label"))}</text>\n"
             + "        </g>";
     }
 
@@ -383,7 +406,7 @@ internal sealed partial class WorkflowCompilation
             ? Legend.RelationshipLegendObstacles(workflow.Edges, (edge, _) => PathFor(edge).Points, (edge, index) => LabelRectFor(edge, index) is { } rect ? (Rect?)(Rect)rect : null)
             : [];
         return Legend.RenderLegend(ctx, workflowLegendEntries, WorkflowLegendLayout(obstacles),
-            entry => $"<rect x=\"{N(entry.X)}\" y=\"{N(entry.Baseline - 8)}\" width=\"14\" height=\"9\" rx=\"2\" class=\"{Geometry.ComponentFill.GetValueOrDefault(entry.Kind) ?? "c-external"}\" stroke-width=\"1\"/>",
+            entry => ChangeMarks.RenderChangeLegendSwatch(entry) ?? $"<rect x=\"{N(entry.X)}\" y=\"{N(entry.Baseline - 8)}\" width=\"14\" height=\"9\" rx=\"2\" class=\"{Geometry.ComponentFill.GetValueOrDefault(entry.Kind) ?? "c-external"}\" stroke-width=\"1\"/>",
             workflow.Meta.Str("locale"));
     }
 
@@ -401,7 +424,7 @@ internal sealed partial class WorkflowCompilation
         // effective profile, RenderOptions.Quality or meta.quality_profile (decision 6); nested compiles' SVG is discarded.
         return $"      <svg viewBox=\"0 0 {N(viewBox[0])} {N(viewBox[1])}\"{readerFit}{contract} {SvgAttrs.SvgRootAttrs(ctx)} {NodeCardStyle.NODE_CARD_ATTR}>\n"
             + $"{SvgAttrs.SvgAccessibleText(ctx, "workflow")}\n"
-            + $"{Utils.RenderDefinitions()}\n"
+            + $"{Utils.RenderDefinitions(ChangeMarks.ChangeMarkerDefinitions(changeReview))}\n"
             + $"{NodeCardStyle.Style()}\n"
             + "\n"
             + "        <!-- Background Grid -->\n"
@@ -485,7 +508,7 @@ internal sealed partial class WorkflowCompilation
             labels.Add(new JsonObject
             {
                 ["edge"] = edge["id"]?.DeepClone(), ["label"] = edge["label"]!.DeepClone(), ["x"] = rect.Lx, ["y"] = rect.Ly,
-                ["width"] = WorkflowLabelWidth(edge.Str("label")), ["height"] = 14,
+                ["width"] = WorkflowLabelWidth(edge.Str("label"), edge), ["height"] = 14,
             });
         }
         return new JsonObject

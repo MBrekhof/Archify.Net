@@ -33,7 +33,7 @@ sealed record ShaftSlot(Pt Start, Pt End, int Axis, double Low, double High);
 // architecture-composition.mjs at v3.3.5. measureCandidateScene and the measures only the automatic passes read
 // (spacingDebt, corridorMeasures, placementOrigin, refitBoxesToMargin, sceneBudget, addsCrossings, exceedsRouteBudget,
 // betterScore) are C13 (PORT-031); drawnLabelProblems and pinnedLabelsPreserved have only repair and automatic callers
-// (C13, C14). Change markers are inactive until C8.
+// (C13, C14).
 public sealed partial class ArchitectureCompiler
 {
     static class ComponentTextFit
@@ -398,8 +398,8 @@ public sealed partial class ArchitectureCompiler
     {
         var stroke = RoutingGeometry.RouteStrokeWidth(route.Relation);
         var scale = stroke;
-        // ponytail: the fixed change/emphasis marker scales (fixedArrowheadScales(changeMarkerDefinitions(changeReview)))
-        // are empty until change marks land (C8), so a rendered scale is routeMarkerScale alone.
+        // ponytail: C14 (PORT-032). The fixed change/emphasis marker scales (fixedArrowheadScales(changeMarkerDefinitions(
+        // changeReview)), composition:448-456) feed only the rendered-scale callers, all repair probes; nothing here passes true.
         if (useRenderedScale) scale = RouteMarkerScale(route.Points, stroke);
         return new LabelArrowhead(route.RelationIndex,
             Arrowhead.ArrowheadTriangle(route.Points[^1], DistinctNeighbor(route.Points, "end"), scale, Arrowhead.StandardArrowhead));
