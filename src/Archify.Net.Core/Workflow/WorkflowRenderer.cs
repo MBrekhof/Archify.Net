@@ -47,10 +47,12 @@ public sealed class WorkflowRenderer : IDiagramRenderer
 
     // Upstream's receipt holds the result's diagnostics array by reference and the repair wrappers edit it in place, so the
     // port fills `diagnostics` from the final result here. A failed measured receipt already has the key (before `ok`).
-    // ponytail: C9 (PORT-027) puts layoutReport's leading `ok` and `diagram_type: "workflow"` keys (render-workflow.mjs:46) here.
+    // layoutReport (render-workflow.mjs:46): `{ ok, diagram_type: 'workflow', ...compiled.receipt }`; a receipt key of the same
+    // name overwrites in place, as the spread does.
     static JsonObject Receipt(WorkflowCompileResult compiled)
     {
-        var report = compiled.Receipt.DeepClone().AsObject();
+        var report = new JsonObject { ["ok"] = compiled.Ok, ["diagram_type"] = "workflow" };
+        foreach (var (key, value) in compiled.Receipt) report[key] = value?.DeepClone();
         report["diagnostics"] = new JsonArray([.. compiled.Diagnostics.Select(d => (JsonNode?)d.ToJson())]);
         return report;
     }

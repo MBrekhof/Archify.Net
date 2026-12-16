@@ -56,16 +56,7 @@ public sealed class ArchitectureRenderer : IDiagramRenderer
         }
         catch (ArchifyDiagnosticException error) when (error.Diagnostics.Count > 0)
         {
-            // { ...buildLayoutReport(), ...rendererFailure(error), contract }: `ok` keeps its slot at index 0.
-            var (message, diagnostics, _) = ctx.Diagnostics.RendererFailure(error);
-            var report = compiled.BuildLayoutReport();
-            report["schemaVersion"] = 1;
-            report["ok"] = false;
-            report["source"] = "renderer";
-            report["error"] = message;
-            report["diagnostics"] = new JsonArray([.. diagnostics.Select(d => (JsonNode?)d.ToJson())]);
-            report["contract"] = "archify-architecture-layout-v1";
-            return new(false, report, message, diagnostics);
+            return LayoutReport.Failed(ctx, compiled.BuildLayoutReport(), error, "archify-architecture-layout-v1");
         }
         return new(true, compiled.BuildLayoutReport(), null, ctx.Diagnostics.Recorded);
     }

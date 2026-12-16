@@ -60,7 +60,9 @@ public static class Cli
                         var subject = new JsonObject { ["command"] = "inspect" };
                         if (args.Length > 0) subject["type"] = args[0];
                         throw new CliArgumentException("inspect is currently supported for architecture diagrams only.", "cli/unsupported-option",
-                            subject, supportedFixes: ["use an architecture diagram", "use validate <type> <input.json> --layout-json for workflow diagrams"]);
+                            subject, supportedFixes: ["use an architecture diagram", args.ElementAtOrDefault(0) == "explainer"
+                                ? "use validate explainer <input> --json to validate an explainer document"
+                                : "use validate <type> <input.json> --layout-json for other diagram types"]);
                     }
                     return Commands.ValidateCommand.Run([.. args, "--layout-json"], io, "inspect");
                 case "check": return Commands.CheckCommand.Run(args, io);

@@ -25,9 +25,9 @@ public sealed class ErdRenderer : IDiagramRenderer
 
 sealed partial class ErdCompiler
 {
-    // ponytail: the report's leading `ok: true` is C9 (PORT-027).
     public JsonObject BuildLayoutReport() => new()
     {
+        ["ok"] = true,
         ["diagram_type"] = "erd",
         ["viewBox"] = ViewBoxJson(viewBox),
         ["layout"] = Layout.ToJson(),

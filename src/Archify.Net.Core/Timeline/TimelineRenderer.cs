@@ -14,6 +14,9 @@ public sealed class TimelineRenderer : IDiagramRenderer
         return (svg, ctx.Diagram.Arr("cards"), new LayoutReport(scene.BuildLayoutReport()));
     }
 
+    // layoutJsonMode (render-timeline.mjs:1087-1090): the report from the compiled scene, without renderSvg.
+    internal static JsonObject LayoutJson(RenderContext ctx) => new Scene(ctx).BuildLayoutReport();
+
     static class Layout
     {
         public const double Margin = 28;
@@ -1013,6 +1016,7 @@ public sealed class TimelineRenderer : IDiagramRenderer
 
         public JsonObject BuildLayoutReport() => new()
         {
+            ["ok"] = true,
             ["diagram_type"] = "timeline",
             ["viewBox"] = new JsonArray(width, height),
             ["timezone"] = timezone,

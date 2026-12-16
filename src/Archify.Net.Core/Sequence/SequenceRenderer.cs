@@ -12,8 +12,10 @@ public sealed class SequenceRenderer : IDiagramRenderer
         var scene = new Scene(ctx);
         // evaluateSequence (render-sequence.mjs:1495-1500) runs inside an isolated recording; renderSequence republishes the
         // thrown diagnostics once, in `problems` order (:1687). Recording straight into ctx put geometry problems first.
-        try { return (ctx.Diagnostics.WithIsolatedRecording(() => { scene.ValidateSequence(); return scene.RenderSvg(); }), ctx.Diagram.Arr("cards"), null); }
+        string svg;
+        try { svg = ctx.Diagnostics.WithIsolatedRecording(() => { scene.ValidateSequence(); return scene.RenderSvg(); }); }
         catch (ArchifyDiagnosticException e) { throw ctx.Diagnostics.ThrowDiagnosticError(e.Message, e.Diagnostics); }
+        return (svg, ctx.Diagram.Arr("cards"), new LayoutReport(LayoutReport.FromSvg(svg, "sequence")));   // :1906-1912
     }
 
     static class ParticipantTextFit

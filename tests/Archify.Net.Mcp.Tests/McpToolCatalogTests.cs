@@ -155,10 +155,10 @@ public sealed class McpToolCatalogTests
             Assert.Equal("validate", failDoc.RootElement.GetProperty("command").GetString());
             Assert.Equal("input/json-parse", failDoc.RootElement.GetProperty("diagnostics")[0].GetProperty("code").GetString());
 
-            // Exit 2: CLI argument refusal (--layout-json on sequence diagram)
+            // Exit 2: CLI argument refusal (--layout-json on an explainer; every native type has a layout report at v3.3.5)
             var exit2Result = await host.Client.CallToolAsync("archify_validate", new Dictionary<string, object?>
             {
-                ["type"] = "sequence",
+                ["type"] = "explainer",
                 ["input"] = "web-app.architecture.json",
                 ["layoutJson"] = true,
             });

@@ -15,8 +15,8 @@ public sealed class LifecycleRenderer : IDiagramRenderer
 {
     public (string Svg, JsonArray? Cards, LayoutReport? Layout) Render(RenderContext ctx)
     {
-        var scene = new Scene(ctx);
-        return (scene.RenderSvg(), ctx.Diagram.Arr("cards"), null);
+        var svg = new Scene(ctx).RenderSvg();
+        return (svg, ctx.Diagram.Arr("cards"), new LayoutReport(LayoutReport.FromSvg(svg, "lifecycle")));   // :1720-1734
     }
 
     static class Layout

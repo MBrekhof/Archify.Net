@@ -15,6 +15,9 @@ public sealed class TreeRenderer : IDiagramRenderer
         return (svg, ctx.Diagram.Arr("cards"), new LayoutReport(scene.BuildLayoutReport()));
     }
 
+    // layoutJsonMode (render-tree.mjs:861-864): the report from the compiled scene, without renderSvg.
+    internal static JsonObject LayoutJson(RenderContext ctx) => Scene.Compile(ctx, ctx.Diagram["layout"] as JsonObject, StackLeafPairs.None).BuildLayoutReport();
+
     static class Layout
     {
         public const double Margin = 32;
@@ -812,6 +815,7 @@ public sealed class TreeRenderer : IDiagramRenderer
 
         public JsonObject BuildLayoutReport() => new()
         {
+            ["ok"] = true,
             ["diagram_type"] = "tree",
             ["direction"] = direction,
             ["viewBox"] = meta["viewBox"] is JsonArray authored ? authored.DeepClone() : new JsonArray(viewBox[0], viewBox[1]),

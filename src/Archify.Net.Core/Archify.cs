@@ -44,7 +44,7 @@ public static class ArchifyNet
     /// syllable) while the port splits across clusters V8 joins (a ZWJ before a pictograph after a letter, UAX #29 WB3c; a Format/Prepend-led
     /// cluster after a letter), and a non-POSIX host locale is assumed (under <c>LANG=C</c> V8 splits <c>api.example.com</c>
     /// at the dots). Every other text path, zh-CN included, is byte-exact.
-    /// A workflow render returns the compiler receipt (upstream's <c>--layout-json</c>) as <c>Layout</c>; dataflow returns null.
+    /// <c>Layout</c> is the report upstream's <c>--layout-json</c> prints (for workflow the compiler receipt).
     /// Time zones use the operating system's zone table, not Node's tzdata: before a zone's first transition the port shows the base
     /// offset (an <c>Asia/Shanghai</c> event at <c>0001-01-01T00:00:00Z</c> is <c>UTC+08:06</c> upstream, <c>UTC+08:00</c> here), and before
     /// the table's first adjustment rule that rule is extrapolated backwards (<c>Pacific/Chatham</c> and <c>Australia/Lord_Howe</c> in 1970
@@ -89,16 +89,24 @@ public static class ArchifyNet
     }
 
     /// <summary><c>validate &lt;type&gt; &lt;input&gt; --layout-json</c>: the same gates as <see cref="Render"/>, then the layout
-    /// report without SVG or HTML. Architecture and workflow only, as upstream (A:6849-6855).</summary>
-    public static LayoutOutcome Layout(DiagramType type, JsonNode diagram, RenderOptions? options = null)
-    {
-        NativeOnly(type);
-        if (type is not (DiagramType.Architecture or DiagramType.Workflow))
-            throw new ArgumentOutOfRangeException(nameof(type), type, "--layout-json supports architecture and workflow only");
-        return Run(type, diagram, options, null,
-            (ctx, _) => type == DiagramType.Architecture ? ArchitectureRenderer.LayoutMode(ctx) : WorkflowRenderer.LayoutMode(ctx),
-            (error, diagnostics, _) => new LayoutOutcome(false, null, error, diagnostics));
-    }
+    /// report each renderer's `--layout-json` branch prints (v3.3.5): tree, timeline and waterfall without rendering the SVG,
+    /// dataflow, lifecycle and sequence read back from the rendered SVG.</summary>
+    public static LayoutOutcome Layout(DiagramType type, JsonNode diagram, RenderOptions? options = null) =>
+        Run(type, diagram, options, null, (ctx, _) =>
+        {
+            LayoutOutcome Report(JsonObject report) => new(true, report, null, ctx.Diagnostics.Recorded);
+            return type switch
+            {
+                DiagramType.Architecture => ArchitectureRenderer.LayoutMode(ctx),
+                DiagramType.Workflow => WorkflowRenderer.LayoutMode(ctx),
+                DiagramType.Class => ClassRenderer.LayoutMode(ctx),
+                DiagramType.Erd => Report(ErdRenderer.BuildLayoutReport(ctx)),
+                DiagramType.Tree => Report(TreeRenderer.LayoutJson(ctx)),
+                DiagramType.Timeline => Report(TimelineRenderer.LayoutJson(ctx)),
+                DiagramType.Waterfall => Report(WaterfallRenderer.LayoutJson(ctx)),
+                _ => Report(Renderers.For(type).Render(ctx).Layout!.Report),
+            };
+        }, (error, diagnostics, _) => new LayoutOutcome(false, null, error, diagnostics));
 
     // cli.mjs loadDiagramWithBrandMarks, then `body`; anything thrown becomes `failure(error, diagnostics, thrown)` as
     // installRendererDiagnosticBoundary's rendererFailure does (an unclassified error becomes internal/unclassified).

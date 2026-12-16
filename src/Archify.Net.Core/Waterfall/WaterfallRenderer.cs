@@ -14,6 +14,9 @@ public sealed class WaterfallRenderer : IDiagramRenderer
         return (svg, ctx.Diagram.Arr("cards"), new LayoutReport(scene.BuildLayoutReport()));
     }
 
+    // layoutJsonMode (render-waterfall.mjs:776-779): the report from the compiled scene, without renderSvg.
+    internal static JsonObject LayoutJson(RenderContext ctx) => new Scene(ctx).BuildLayoutReport();
+
     static class Layout
     {
         public const double Margin = 28;
@@ -753,6 +756,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
 
         public JsonObject BuildLayoutReport() => new()
         {
+            ["ok"] = true,
             ["diagram_type"] = "waterfall",
             ["unit"] = unit,
             ["viewBox"] = new JsonArray(width, height),

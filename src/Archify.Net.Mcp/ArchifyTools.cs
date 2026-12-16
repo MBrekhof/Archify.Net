@@ -69,8 +69,10 @@ public sealed class ArchifyTools : IDisposable
         string type,
         [Description("Path to the input JSON specification file, or the explainer draft (.md or .json) (resolved relative to cwd when not absolute).")]
         string input,
-        [Description("When true, emit the resolved layout geometry report (--layout-json, supported for architecture and workflow) instead of the validation receipt.")]
+        [Description("When true, emit the resolved layout geometry report (--layout-json, every type except explainer) instead of the validation receipt.")]
         bool layoutJson = false,
+        [Description("When true, add the layout geometry report to a passing validation receipt as its `layout` key (--with-layout). Not with layoutJson or explainer.")]
+        bool withLayout = false,
         [Description("Optional quality profile override: 'standard' or 'showcase'.")]
         string? quality = null,
         [Description("Optional repository root path (--repo-root) for verifying source references.")]
@@ -85,6 +87,11 @@ public sealed class ArchifyTools : IDisposable
         if (layoutJson)
         {
             argv.Add("--layout-json");
+        }
+
+        if (withLayout)
+        {
+            argv.Add("--with-layout");
         }
 
         if (!string.IsNullOrWhiteSpace(quality))

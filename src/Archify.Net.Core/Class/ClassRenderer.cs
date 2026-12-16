@@ -17,6 +17,18 @@ public sealed class ClassRenderer : IDiagramRenderer
         return (svg, ctx.Diagram.Arr("cards"), new LayoutReport(scene.BuildLayoutReport()));
     }
 
+    // layoutJsonMode (render-class.mjs:1897-1909): validation, then the report; a diagnostic rejection prints the partial report.
+    internal static LayoutOutcome LayoutMode(RenderContext ctx)
+    {
+        var scene = new Scene(ctx);
+        try { scene.ValidateClassDiagram(); }
+        catch (ArchifyDiagnosticException error) when (error.Diagnostics.Count > 0)
+        {
+            return LayoutReport.Failed(ctx, scene.BuildLayoutReport(), error, "archify-class-layout-v1");
+        }
+        return new(true, scene.BuildLayoutReport(), null, ctx.Diagnostics.Recorded);
+    }
+
     static class Layout
     {
         public const double Margin = 24;
@@ -1210,8 +1222,12 @@ public sealed class ClassRenderer : IDiagramRenderer
 
         public JsonObject BuildLayoutReport() => new()
         {
+            ["ok"] = true,
             ["diagram_type"] = "class",
             ["viewBox"] = meta["viewBox"] is JsonArray authored ? authored.DeepClone() : new JsonArray(viewBox[0], viewBox[1]),
+            // ponytail: C14 (PORT-032). The repair-probe counters (render-class.mjs:917-920) count probes the port does not run yet.
+            ["routedOverlapProbes"] = 0,
+            ["boxSeparationPairs"] = 0,
             ["types"] = new JsonArray([.. types.Values.Select(type =>
             {
                 var box = new JsonObject();

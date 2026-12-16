@@ -91,7 +91,7 @@ return 0;
 - `Check(html, options)` runs the artifact checker. Its `Report` JSON equals upstream's
   `scripts/check-render-output.mjs` minus `file`; `Ok` mirrors the report's `ok`.
 - `Validate(type, diagram, options)` renders, checks, and returns the render diagnostics followed by the checker's.
-- `Layout(type, diagram, options)` runs the load gates and returns the layout report (`--layout-json`) without SVG or HTML (`Architecture` and `Workflow` only, as upstream).
+- `Layout(type, diagram, options)` runs the load gates and returns the layout report (`--layout-json`) without HTML, for every native type.
 - `RenderExplainer(sourceText, options)` prepares and renders a Markdown or JSON explainer draft into a standalone HTML page.
 
 `RenderOptions(Quality, RepoRoot)` selects the quality profile (`Standard` or `Showcase`, upstream's environment-driven
@@ -258,7 +258,7 @@ Tools exposed by `archify-mcp`:
 | Tool | Parameters | Description |
 |---|---|---|
 | `archify_guide` | `query?`, `lang?` (`"en"` \| `"zh"`) | Recommend a diagram type and scenario recipe for a plain-language scenario or question, or list all scenario recipes when `query` is omitted. |
-| `archify_validate` | `type`, `input`, `layoutJson?`, `quality?`, `repoRoot?`, `writing?`, `cwd?` | Validate a JSON specification against schema, layout and composition rules, or emit the resolved layout geometry report (`--layout-json`) when `layoutJson` is `true`. |
+| `archify_validate` | `type`, `input`, `layoutJson?`, `withLayout?`, `quality?`, `repoRoot?`, `writing?`, `cwd?` | Validate a JSON specification against schema, layout and composition rules, or emit the resolved layout geometry report (`--layout-json`) when `layoutJson` is `true`; `withLayout` adds that report to a passing receipt (`--with-layout`). |
 | `archify_render` | `type`, `input`, `output?`, `quality?`, `repoRoot?`, `cwd?` | Render a JSON specification directly to a standalone HTML file and return the resolved output HTML path written by the CLI. |
 | `archify_finalize` | `type`, `input`, `output`, `receipt?`, `outDir?`, `quality?`, `repoRoot?`, `candidateSha256?`, `writing?`, `browserCheck?`, `cwd?` | Run `validate`, `deliver`, strict `check` and headless Chromium `browser-check`, returning the compact JSON finalize receipt. For an `explainer`, the browser check runs only when `browserCheck` is `true`. |
 | `archify_patch` | `artifact`, `panelId`, `replacement`, `output`, `quality?`, `repoRoot?`, `writing?`, `cwd?` | Replace one panel of a delivered explainer page with a Markdown panel of the same stable id, and return the JSON patch receipt. |

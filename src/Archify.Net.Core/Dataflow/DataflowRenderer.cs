@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// render-dataflow.mjs at v3.3.5. No layout report: --layout-json is C9 (PORT-027).
+// render-dataflow.mjs at v3.3.5. The layout report is read back from the SVG (layoutReportFromSvg, :44-47).
 public sealed class DataflowRenderer : IDiagramRenderer
 {
     public (string Svg, JsonArray? Cards, LayoutReport? Layout) Render(RenderContext ctx)
@@ -30,6 +30,6 @@ public sealed class DataflowRenderer : IDiagramRenderer
             foreach (var diagnostic in error.Diagnostics) ctx.Diagnostics.Record(diagnostic);
             throw;
         }
-        return (svg, ctx.Diagram.Arr("cards"), null);
+        return (svg, ctx.Diagram.Arr("cards"), new LayoutReport(LayoutReport.FromSvg(svg, "dataflow")));
     }
 }
