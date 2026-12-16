@@ -1,0 +1,579 @@
+[
+ {
+  "type": "waterfall",
+  "name": "wf-typo-parent",
+  "source": "upstream test/waterfall-rendering.test.mjs \"a transposed parent can be verified\" (checkout-request.waterfall)",
+  "reach": "source-confirmed-reference",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "waterfall",
+   "meta": {
+    "title": "Checkout request execution",
+    "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+    "output": "c14-wf-typo-parent.html",
+    "evidence": "illustrative",
+    "unit": "ms",
+    "quality_profile": "showcase"
+   },
+   "spans": [
+    {
+     "id": "request",
+     "name": "POST /checkout",
+     "service": "checkout-api",
+     "start": 0,
+     "end": 1200,
+     "detail": "Parent of every step below; its duration is not added to theirs."
+    },
+    {
+     "id": "auth",
+     "name": "Authenticate caller",
+     "service": "identity",
+     "start": 0,
+     "duration": 100,
+     "parent": "requset"
+    },
+    {
+     "id": "inventory",
+     "name": "Look up inventory",
+     "service": "inventory",
+     "start": 100,
+     "duration": 300,
+     "parent": "request"
+    },
+    {
+     "id": "discount",
+     "name": "Calculate discount",
+     "service": "checkout-api",
+     "start": 100,
+     "duration": 200,
+     "parent": "request"
+    },
+    {
+     "id": "payment",
+     "name": "Charge payment",
+     "service": "payments",
+     "start": 400,
+     "duration": 650,
+     "parent": "request"
+    },
+    {
+     "id": "save",
+     "name": "Write order",
+     "service": "checkout-api",
+     "start": 1050,
+     "duration": 150,
+     "parent": "request"
+    }
+   ]
+  }
+ },
+ {
+  "type": "waterfall",
+  "name": "wf-parent-bundle",
+  "source": "upstream test/joint-repairs.test.mjs (checkout-request.waterfall, requset x2)",
+  "reach": "optional-reference-bundle",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "waterfall",
+   "meta": {
+    "title": "Checkout request execution",
+    "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+    "output": "c14-wf-parent-bundle.html",
+    "evidence": "illustrative",
+    "unit": "ms",
+    "quality_profile": "showcase"
+   },
+   "spans": [
+    {
+     "id": "request",
+     "name": "POST /checkout",
+     "service": "checkout-api",
+     "start": 0,
+     "end": 1200,
+     "detail": "Parent of every step below; its duration is not added to theirs."
+    },
+    {
+     "id": "auth",
+     "name": "Authenticate caller",
+     "service": "identity",
+     "start": 0,
+     "duration": 100,
+     "parent": "requset"
+    },
+    {
+     "id": "inventory",
+     "name": "Look up inventory",
+     "service": "inventory",
+     "start": 100,
+     "duration": 300,
+     "parent": "requset"
+    },
+    {
+     "id": "discount",
+     "name": "Calculate discount",
+     "service": "checkout-api",
+     "start": 100,
+     "duration": 200,
+     "parent": "request"
+    },
+    {
+     "id": "payment",
+     "name": "Charge payment",
+     "service": "payments",
+     "start": 400,
+     "duration": 650,
+     "parent": "request"
+    },
+    {
+     "id": "save",
+     "name": "Write order",
+     "service": "checkout-api",
+     "start": 1050,
+     "duration": 150,
+     "parent": "request"
+    }
+   ]
+  }
+ },
+ {
+  "type": "waterfall",
+  "name": "wf-header-width",
+  "source": "upstream test/waterfall-rendering.test.mjs \"a localized header needs a verified readable canvas width\"",
+  "reach": "This fits the full waterfall header.",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "waterfall",
+   "meta": {
+    "title": "Checkout request execution",
+    "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+    "output": "c14-wf-header-width.html",
+    "evidence": "illustrative",
+    "unit": "ms",
+    "quality_profile": "showcase",
+    "locale": "zh-TW",
+    "translations": {
+     "waterfall.wall": "完整請求的實際經過時間完整請求的實際經過時間完整請求的實際經過時間完整請求的實際經過時間完整請求的實際經過時間 {duration}",
+     "waterfall.evidence.illustrative": "示意",
+     "waterfall.unit.ms": "完整請求的實際經過時間完整請求的實際經過時間完整請求的實際經過時間完整請求的實際經過時間完整請求的實際經過時間完整請求的實際經過時間完整請求的實際經過時間完整請求的實際經過時間"
+    }
+   },
+   "spans": [
+    {
+     "id": "request",
+     "name": "POST /checkout",
+     "service": "checkout-api",
+     "start": 0,
+     "end": 1200,
+     "detail": "Parent of every step below; its duration is not added to theirs."
+    },
+    {
+     "id": "auth",
+     "name": "Authenticate caller",
+     "service": "identity",
+     "start": 0,
+     "duration": 100,
+     "parent": "request"
+    },
+    {
+     "id": "inventory",
+     "name": "Look up inventory",
+     "service": "inventory",
+     "start": 100,
+     "duration": 300,
+     "parent": "request"
+    },
+    {
+     "id": "discount",
+     "name": "Calculate discount",
+     "service": "checkout-api",
+     "start": 100,
+     "duration": 200,
+     "parent": "request"
+    },
+    {
+     "id": "payment",
+     "name": "Charge payment",
+     "service": "payments",
+     "start": 400,
+     "duration": 650,
+     "parent": "request"
+    },
+    {
+     "id": "save",
+     "name": "Write order",
+     "service": "checkout-api",
+     "start": 1050,
+     "duration": 150,
+     "parent": "request"
+    }
+   ],
+   "layout": {
+    "width": 480
+   }
+  }
+ },
+ {
+  "type": "waterfall",
+  "name": "wf-legend-width",
+  "source": "upstream test/waterfall-rendering.test.mjs \"widen a service legend while preserving its full service identifiers\"",
+  "reach": "optional-layout-width",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "waterfall",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "c14-wf-legend-width.html",
+    "quality_profile": "showcase",
+    "evidence": "measured"
+   },
+   "layout": {
+    "width": 360
+   },
+   "spans": [
+    {
+     "id": "order-0",
+     "name": "Process order",
+     "service": "production-edge-order-management-admission-gateway",
+     "start": 0,
+     "duration": 80
+    },
+    {
+     "id": "order-1",
+     "name": "Process order",
+     "service": "auth",
+     "start": 60,
+     "duration": 80
+    },
+    {
+     "id": "order-2",
+     "name": "Process order",
+     "service": "pricing",
+     "start": 120,
+     "duration": 80
+    },
+    {
+     "id": "order-3",
+     "name": "Process order",
+     "service": "inventory",
+     "start": 180,
+     "duration": 80
+    },
+    {
+     "id": "order-4",
+     "name": "Process order",
+     "service": "orders",
+     "start": 240,
+     "duration": 80
+    },
+    {
+     "id": "order-5",
+     "name": "Process order",
+     "service": "production-regional-order-store-and-event-ledger",
+     "start": 300,
+     "duration": 80
+    }
+   ]
+  }
+ },
+ {
+  "type": "waterfall",
+  "name": "wf-hidden-legend",
+  "source": "upstream test/waterfall-rendering.test.mjs \"an unreadably wide 40-service legend can be hidden\"",
+  "reach": "optional-hidden-legend",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "waterfall",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "c14-wf-hidden-legend.html",
+    "quality_profile": "showcase",
+    "evidence": "measured"
+   },
+   "layout": {
+    "width": 360
+   },
+   "spans": [
+    {
+     "id": "s0",
+     "name": "request",
+     "start": 0,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-00"
+    },
+    {
+     "id": "s1",
+     "name": "request",
+     "start": 10,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-01"
+    },
+    {
+     "id": "s2",
+     "name": "request",
+     "start": 20,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-02"
+    },
+    {
+     "id": "s3",
+     "name": "request",
+     "start": 30,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-03"
+    },
+    {
+     "id": "s4",
+     "name": "request",
+     "start": 40,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-04"
+    },
+    {
+     "id": "s5",
+     "name": "request",
+     "start": 50,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-05"
+    },
+    {
+     "id": "s6",
+     "name": "request",
+     "start": 60,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-06"
+    },
+    {
+     "id": "s7",
+     "name": "request",
+     "start": 70,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-07"
+    },
+    {
+     "id": "s8",
+     "name": "request",
+     "start": 80,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-08"
+    },
+    {
+     "id": "s9",
+     "name": "request",
+     "start": 90,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-09"
+    },
+    {
+     "id": "s10",
+     "name": "request",
+     "start": 100,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-10"
+    },
+    {
+     "id": "s11",
+     "name": "request",
+     "start": 110,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-11"
+    },
+    {
+     "id": "s12",
+     "name": "request",
+     "start": 120,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-12"
+    },
+    {
+     "id": "s13",
+     "name": "request",
+     "start": 130,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-13"
+    },
+    {
+     "id": "s14",
+     "name": "request",
+     "start": 140,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-14"
+    },
+    {
+     "id": "s15",
+     "name": "request",
+     "start": 150,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-15"
+    },
+    {
+     "id": "s16",
+     "name": "request",
+     "start": 160,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-16"
+    },
+    {
+     "id": "s17",
+     "name": "request",
+     "start": 170,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-17"
+    },
+    {
+     "id": "s18",
+     "name": "request",
+     "start": 180,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-18"
+    },
+    {
+     "id": "s19",
+     "name": "request",
+     "start": 190,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-19"
+    },
+    {
+     "id": "s20",
+     "name": "request",
+     "start": 200,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-20"
+    },
+    {
+     "id": "s21",
+     "name": "request",
+     "start": 210,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-21"
+    },
+    {
+     "id": "s22",
+     "name": "request",
+     "start": 220,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-22"
+    },
+    {
+     "id": "s23",
+     "name": "request",
+     "start": 230,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-23"
+    },
+    {
+     "id": "s24",
+     "name": "request",
+     "start": 240,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-24"
+    },
+    {
+     "id": "s25",
+     "name": "request",
+     "start": 250,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-25"
+    },
+    {
+     "id": "s26",
+     "name": "request",
+     "start": 260,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-26"
+    },
+    {
+     "id": "s27",
+     "name": "request",
+     "start": 270,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-27"
+    },
+    {
+     "id": "s28",
+     "name": "request",
+     "start": 280,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-28"
+    },
+    {
+     "id": "s29",
+     "name": "request",
+     "start": 290,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-29"
+    },
+    {
+     "id": "s30",
+     "name": "request",
+     "start": 300,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-30"
+    },
+    {
+     "id": "s31",
+     "name": "request",
+     "start": 310,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-31"
+    },
+    {
+     "id": "s32",
+     "name": "request",
+     "start": 320,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-32"
+    },
+    {
+     "id": "s33",
+     "name": "request",
+     "start": 330,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-33"
+    },
+    {
+     "id": "s34",
+     "name": "request",
+     "start": 340,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-34"
+    },
+    {
+     "id": "s35",
+     "name": "request",
+     "start": 350,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-35"
+    },
+    {
+     "id": "s36",
+     "name": "request",
+     "start": 360,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-36"
+    },
+    {
+     "id": "s37",
+     "name": "request",
+     "start": 370,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-37"
+    },
+    {
+     "id": "s38",
+     "name": "request",
+     "start": 380,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-38"
+    },
+    {
+     "id": "s39",
+     "name": "request",
+     "start": 390,
+     "duration": 15,
+     "service": "production-fulfillment-inventory-reconciliation-worker-39"
+    }
+   ]
+  }
+ }
+]

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "[legend/label-too-wide] timeline legend label for \"recovery\" needs 1248px but only 960px is available.",
+  "diagnostics": [
+    {
+      "code": "legend/label-too-wide",
+      "severity": "error",
+      "message": "[legend/label-too-wide] timeline legend label for \"recovery\" needs 1248px but only 960px is available.",
+      "subject": {
+        "diagramType": "timeline",
+        "path": "/meta/translations/legend.timeline.recovery"
+      },
+      "evidence": {
+        "kind": "recovery",
+        "measuredWidthPx": 1248,
+        "availableWidthPx": 960,
+        "minimumLegendWidthPx": 1248,
+        "candidateAxisWidthPx": 1248,
+        "legendWidthProbes": 1,
+        "verifiedRepair": {
+          "kind": "optional-layout-width",
+          "scope": "complete-timeline-compile",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/layout",
+              "value": {
+                "width": 1248
+              }
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the time axis can grow, apply these edits together: add {\"width\":1248} at /layout.",
+        "Set /layout/width to 1248 if the time axis can grow. This fits every legend entry."
+      ]
+    }
+  ]
+}

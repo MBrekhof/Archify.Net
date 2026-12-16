@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Waterfall validation failed:\n- The waterfall header reaches at least x=886 beyond the 809px canvas.",
+  "diagnostics": [
+    {
+      "code": "i18n/invalid-translation",
+      "severity": "warning",
+      "message": "meta.translations for locale \"zh-TW\" has 1 unusable entry (1 unknown, 0 placeholder mismatch); each keeps its bundled zh-TW message.",
+      "subject": {
+        "diagramType": "waterfall",
+        "path": "/meta/translations"
+      },
+      "evidence": {
+        "locale": "zh-TW",
+        "unknownKeys": [
+          "waterfall.unit.ms"
+        ],
+        "unknownKeysTotal": 1,
+        "placeholderMismatches": [],
+        "placeholderMismatchesTotal": 0
+      },
+      "supportedFixes": [
+        "Remove each unknown key or rename it to a canonical message key.",
+        "Use exactly the {placeholders} of the English source string for each mismatched key."
+      ]
+    },
+    {
+      "code": "waterfall/header-overflow",
+      "severity": "error",
+      "message": "The waterfall header reaches at least x=886 beyond the 809px canvas.",
+      "subject": {
+        "diagramType": "waterfall",
+        "path": "/meta/translations/waterfall.wall"
+      },
+      "evidence": {
+        "minimumRenderedRightPx": 886,
+        "headerRightPx": 998,
+        "canvasWidthPx": 809,
+        "requiredCanvasWidthPx": 1026,
+        "candidateAxisWidthPx": 697,
+        "verifiedRepair": {
+          "kind": "optional-layout-width",
+          "scope": "complete-waterfall-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/layout/width",
+              "value": 697
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the time axis can grow, apply these edits together: set /layout/width to 697.",
+        "Set /layout/width to 697 if the time axis can grow. This fits the full waterfall header."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Timeline validation failed:\n- Event \"deploy\" names lane \"relese\", which is not declared.",
+  "diagnostics": [
+    {
+      "code": "timeline/unknown-lane",
+      "severity": "error",
+      "message": "Event \"deploy\" names lane \"relese\", which is not declared.",
+      "subject": {
+        "diagramType": "timeline",
+        "path": "/events/0/lane",
+        "nodeId": "deploy"
+      },
+      "evidence": {
+        "lane": "relese",
+        "lanes": [
+          "release",
+          "monitoring",
+          "response"
+        ],
+        "candidates": [
+          "release"
+        ],
+        "verifiedLaneId": "release",
+        "verifiedRepair": {
+          "kind": "source-confirmed-reference",
+          "scope": "complete-timeline-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/events/0/lane",
+              "value": "release"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If event \"deploy\" belongs to lane \"release\" in the source timeline, apply these edits together: set /events/0/lane to \"release\".",
+        "Set lane to one of the declared lane ids.",
+        "Declare the missing lane."
+      ]
+    }
+  ]
+}

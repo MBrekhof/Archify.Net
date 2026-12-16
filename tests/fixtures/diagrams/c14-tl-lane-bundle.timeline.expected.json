@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Timeline validation failed:\n- Event \"alert\" names lane \"monitroing\", which is not declared.\n- Event \"recovered\" names lane \"monitroing\", which is not declared.",
+  "diagnostics": [
+    {
+      "code": "timeline/unknown-lane",
+      "severity": "error",
+      "message": "Event \"alert\" names lane \"monitroing\", which is not declared.",
+      "subject": {
+        "diagramType": "timeline",
+        "path": "/events/1/lane",
+        "nodeId": "alert"
+      },
+      "evidence": {
+        "lane": "monitroing",
+        "lanes": [
+          "release",
+          "monitoring",
+          "response"
+        ],
+        "candidates": [
+          "monitoring"
+        ],
+        "verifiedLaneId": "monitoring",
+        "verifiedRepair": {
+          "kind": "optional-reference-bundle",
+          "scope": "complete-timeline-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/events/1/lane",
+              "value": "monitoring"
+            },
+            {
+              "op": "replace",
+              "path": "/events/3/lane",
+              "value": "monitoring"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If \"monitoring\" is the intended lane in the source, apply these edits together: set /events/1/lane to \"monitoring\", set /events/3/lane to \"monitoring\".",
+        "Set lane to one of the declared lane ids.",
+        "Declare the missing lane."
+      ]
+    },
+    {
+      "code": "timeline/unknown-lane",
+      "severity": "error",
+      "message": "Event \"recovered\" names lane \"monitroing\", which is not declared.",
+      "subject": {
+        "diagramType": "timeline",
+        "path": "/events/3/lane",
+        "nodeId": "recovered"
+      },
+      "evidence": {
+        "lane": "monitroing",
+        "lanes": [
+          "release",
+          "monitoring",
+          "response"
+        ],
+        "candidates": [
+          "monitoring"
+        ],
+        "verifiedLaneId": "monitoring",
+        "verifiedRepairAt": "/events/1/lane"
+      },
+      "supportedFixes": [
+        "If \"monitoring\" is the intended lane in the source, apply the verifiedRepair bundle on /events/1/lane together.",
+        "Set lane to one of the declared lane ids.",
+        "Declare the missing lane."
+      ]
+    }
+  ]
+}

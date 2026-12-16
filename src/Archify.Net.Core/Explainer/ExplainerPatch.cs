@@ -20,7 +20,6 @@ public sealed record PatchResult(JsonObject Bundle, string SourceText, string So
 }
 
 // archify 3.3.5 explainer/patch.mjs: one authored stable panel replaced, every immutable resource outside it retained.
-// Not ported (C14): addVerifiedStepEdgeDeduplication on a failed replacement (patch.mjs:105-115), with its prepareCandidate re-run.
 internal static partial class ExplainerPatch
 {
     [GeneratedRegex(@"\A/blocks/[0-9]+\z")] private static partial Regex BlockPointer();
@@ -74,7 +73,11 @@ internal static partial class ExplainerPatch
     static string Lower(JsonNode? value) => Js.ToLowerCase(value.Truthy() ? Js.String(value) : "");   // String(x || '').toLowerCase()
 
     /// <summary>preparePanelPatch (:45-277).</summary>
-    public static PatchResult Prepare(PatchRequest r)
+    public static PatchResult Prepare(PatchRequest r) => PrepareCandidate(r, null);
+
+    // preparePanelPatchCandidate (:49-277): replacementOverride replaces the replacement file's bytes (Buffer.from: a lone surrogate
+    // becomes U+FFFD).
+    static PatchResult PrepareCandidate(PatchRequest r, string? replacementOverride)
     {
         var (artifactPath, panelId) = (r.ArtifactPath, r.PanelId);
         var artifactBytes = File.ReadAllBytes(artifactPath);
@@ -109,7 +112,7 @@ internal static partial class ExplainerPatch
         static bool Integer(JsonNode? n) => n is JsonValue v && v.GetValueKind() == System.Text.Json.JsonValueKind.Number && double.IsInteger(v.D());   // Number.isInteger
         if (!Integer(range?["start"]) || !Integer(range?["end"]))
             throw Fail("range", "The original draft has no replaceable panel range.", artifactPath, panelId, "Rebuild the artifact using the current parser.");
-        var replacementBytes = File.ReadAllBytes(r.ReplacementPath);
+        var replacementBytes = replacementOverride is null ? File.ReadAllBytes(r.ReplacementPath) : ExplainerPrepare.Utf8(replacementOverride);
         var replacement = Encoding.UTF8.GetString(replacementBytes);
         if (!Encoding.UTF8.GetBytes(replacement).AsSpan().SequenceEqual(replacementBytes))
             throw Fail("source-encoding", "Panel replacement must contain valid UTF-8 bytes.", r.ReplacementPath, panelId, "Save the replacement panel as UTF-8 text.");
@@ -136,7 +139,15 @@ internal static partial class ExplainerPatch
             if (BlockPointer().IsMatch(pointer)) diagramOrigins[span.PointerPrefix + pointer] = new(pointer, r.ReplacementPath, replacementMap);
         var selectedQuality = !string.IsNullOrEmpty(r.Quality) ? r.Quality : previous["quality"].Truthy() ? Js.String(previous["quality"]) : "standard";
         var writingMode = !string.IsNullOrEmpty(r.WritingMode) ? r.WritingMode : previous["writingMode"].Truthy() ? Js.String(previous["writingMode"]) : "warn";
-        var parsed = ExplainerPrepare.ParseValidated(patchedText, sourcePath, null, writingMode, selectedQuality, new Dictionary<string, DiagramOrigin>(diagramOrigins), span);
+        ExplainerParse parsed;
+        try { parsed = ExplainerPrepare.ParseValidated(patchedText, sourcePath, null, writingMode, selectedQuality, new Dictionary<string, DiagramOrigin>(diagramOrigins), span); }
+        catch (ArchifyDiagnosticException error) when (replacementOverride is null && error.Diagnostics.Count > 0)
+        {
+            ExplainerPrepare.AddVerifiedStepEdgeDeduplication(patchedText, error.Diagnostics, sourcePath, null, span, candidate =>
+                !candidate.StartsWith(prefix, StringComparison.Ordinal) || !candidate.EndsWith(suffix, StringComparison.Ordinal) || candidate.Length < prefix.Length + suffix.Length
+                    ? null : PrepareCandidate(r, candidate[prefix.Length..^suffix.Length]).Bundle);
+            throw;
+        }
         var document = parsed.Document!.AsObject();
         var panels = document["panels"]!.AsArray();
         if (panels.Count != oldPanels.Count || panels[index].Str("id") != panelId)
@@ -261,7 +272,7 @@ internal static partial class ExplainerPatch
                     p["blocks"] = new JsonArray([.. originals[pi]!["blocks"].AsArrayOrEmpty().OfType<JsonObject>().Select(FrozenDiagramInput)]);
         }
         else diagramDocument = partial;
-        var newDiagrams = ExplainerDiagrams.Prepare(diagramDocument, common, qualityChanged ? null : blockPointers, diagramOrigins, reusedDiagramSources);
+        var newDiagrams = ExplainerDiagrams.Prepare(diagramDocument, common, qualityChanged ? null : blockPointers, diagramOrigins, reusedDiagramSources, document);
         if (selectedQuality == "showcase")
         {
             var diagnostics = new List<Diagnostic>();

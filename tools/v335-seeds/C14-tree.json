@@ -1,0 +1,313 @@
+[
+ {
+  "type": "tree",
+  "name": "tree-typo-parent",
+  "source": "upstream test/tree-rendering.test.mjs \"a unique single-edit parent repair\" (payment-platform.tree)",
+  "reach": "source-confirmed-reference",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "tree",
+   "meta": {
+    "title": "Payment platform capabilities",
+    "subtitle": "Illustrative decomposition: each capability belongs to exactly one parent. Links show containment, not calls.",
+    "output": "c14-tree-typo-parent.html",
+    "quality_profile": "showcase"
+   },
+   "nodes": [
+    {
+     "id": "platform",
+     "label": "Payment platform",
+     "sublabel": "Decomposed by capability"
+    },
+    {
+     "id": "orders",
+     "label": "Orders",
+     "parent": "platform",
+     "sublabel": "Order lifecycle"
+    },
+    {
+     "id": "payments",
+     "label": "Payments",
+     "parent": "platform",
+     "sublabel": "Money movement"
+    },
+    {
+     "id": "operations",
+     "label": "Operations",
+     "parent": "platform",
+     "sublabel": "Back-office work"
+    },
+    {
+     "id": "create_order",
+     "label": "Create order",
+     "parent": "ordres"
+    },
+    {
+     "id": "cancel_order",
+     "label": "Cancel order",
+     "parent": "orders"
+    },
+    {
+     "id": "card_payment",
+     "label": "Card payment",
+     "parent": "payments"
+    },
+    {
+     "id": "wallet_payment",
+     "label": "Wallet payment",
+     "parent": "payments"
+    },
+    {
+     "id": "refunds",
+     "label": "Refund handling",
+     "parent": "operations"
+    },
+    {
+     "id": "reconciliation",
+     "label": "Transaction reconciliation",
+     "parent": "operations"
+    }
+   ]
+  }
+ },
+ {
+  "type": "tree",
+  "name": "tree-parent-bundle",
+  "source": "upstream test/joint-repairs.test.mjs (payment-platform.tree, ordres x2)",
+  "reach": "optional-reference-bundle",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "tree",
+   "meta": {
+    "title": "Payment platform capabilities",
+    "subtitle": "Illustrative decomposition: each capability belongs to exactly one parent. Links show containment, not calls.",
+    "output": "c14-tree-parent-bundle.html",
+    "quality_profile": "showcase"
+   },
+   "nodes": [
+    {
+     "id": "platform",
+     "label": "Payment platform",
+     "sublabel": "Decomposed by capability"
+    },
+    {
+     "id": "orders",
+     "label": "Orders",
+     "parent": "platform",
+     "sublabel": "Order lifecycle"
+    },
+    {
+     "id": "payments",
+     "label": "Payments",
+     "parent": "platform",
+     "sublabel": "Money movement"
+    },
+    {
+     "id": "operations",
+     "label": "Operations",
+     "parent": "platform",
+     "sublabel": "Back-office work"
+    },
+    {
+     "id": "create_order",
+     "label": "Create order",
+     "parent": "ordres"
+    },
+    {
+     "id": "cancel_order",
+     "label": "Cancel order",
+     "parent": "ordres"
+    },
+    {
+     "id": "card_payment",
+     "label": "Card payment",
+     "parent": "payments"
+    },
+    {
+     "id": "wallet_payment",
+     "label": "Wallet payment",
+     "parent": "payments"
+    },
+    {
+     "id": "refunds",
+     "label": "Refund handling",
+     "parent": "operations"
+    },
+    {
+     "id": "reconciliation",
+     "label": "Transaction reconciliation",
+     "parent": "operations"
+    }
+   ]
+  }
+ },
+ {
+  "type": "tree",
+  "name": "tree-distinct-parent-bundle",
+  "source": "payment-platform.tree, two independent parent misspellings",
+  "reach": "If the source confirms all of these references",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "tree",
+   "meta": {
+    "title": "Payment platform capabilities",
+    "subtitle": "Illustrative decomposition: each capability belongs to exactly one parent. Links show containment, not calls.",
+    "output": "c14-tree-distinct-parent-bundle.html",
+    "quality_profile": "showcase"
+   },
+   "nodes": [
+    {
+     "id": "platform",
+     "label": "Payment platform",
+     "sublabel": "Decomposed by capability"
+    },
+    {
+     "id": "orders",
+     "label": "Orders",
+     "parent": "platform",
+     "sublabel": "Order lifecycle"
+    },
+    {
+     "id": "payments",
+     "label": "Payments",
+     "parent": "platform",
+     "sublabel": "Money movement"
+    },
+    {
+     "id": "operations",
+     "label": "Operations",
+     "parent": "platform",
+     "sublabel": "Back-office work"
+    },
+    {
+     "id": "create_order",
+     "label": "Create order",
+     "parent": "ordres"
+    },
+    {
+     "id": "cancel_order",
+     "label": "Cancel order",
+     "parent": "orders"
+    },
+    {
+     "id": "card_payment",
+     "label": "Card payment",
+     "parent": "paymnts"
+    },
+    {
+     "id": "wallet_payment",
+     "label": "Wallet payment",
+     "parent": "payments"
+    },
+    {
+     "id": "refunds",
+     "label": "Refund handling",
+     "parent": "operations"
+    },
+    {
+     "id": "reconciliation",
+     "label": "Transaction reconciliation",
+     "parent": "operations"
+    }
+   ]
+  }
+ },
+ {
+  "type": "tree",
+  "name": "tree-viewbox-removal",
+  "source": "upstream test/tree-rendering.test.mjs \"canvas removal is verified when a containing resize is too tall\"",
+  "reach": "optional-viewbox-removal",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "tree",
+   "meta": {
+    "title": "Tall release tree",
+    "output": "c14-viewbox-removal.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+     400,
+     240
+    ]
+   },
+   "layout": {
+    "direction": "right"
+   },
+   "nodes": [
+    {
+     "id": "release",
+     "label": "Release"
+    },
+    {
+     "id": "s0",
+     "label": "Child 0",
+     "parent": "release"
+    },
+    {
+     "id": "s1",
+     "label": "Child 1",
+     "parent": "release"
+    },
+    {
+     "id": "s2",
+     "label": "Child 2",
+     "parent": "release"
+    },
+    {
+     "id": "s3",
+     "label": "Child 3",
+     "parent": "release"
+    },
+    {
+     "id": "s4",
+     "label": "Child 4",
+     "parent": "release"
+    },
+    {
+     "id": "s5",
+     "label": "Child 5",
+     "parent": "release"
+    },
+    {
+     "id": "s6",
+     "label": "Child 6",
+     "parent": "release"
+    },
+    {
+     "id": "s7",
+     "label": "Child 7",
+     "parent": "release"
+    },
+    {
+     "id": "s8",
+     "label": "Child 8",
+     "parent": "release"
+    },
+    {
+     "id": "s9",
+     "label": "Child 9",
+     "parent": "release"
+    },
+    {
+     "id": "s10",
+     "label": "Child 10",
+     "parent": "release"
+    },
+    {
+     "id": "s11",
+     "label": "Child 11",
+     "parent": "release"
+    },
+    {
+     "id": "s12",
+     "label": "Child 12",
+     "parent": "release"
+    },
+    {
+     "id": "s13",
+     "label": "Child 13",
+     "parent": "release"
+    }
+   ]
+  }
+ }
+]

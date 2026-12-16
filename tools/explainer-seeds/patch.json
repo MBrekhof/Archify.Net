@@ -1168,5 +1168,27 @@
         "text": "## Why? {#first}\n\nNew paragraph.\n\n@architecture id=map\n| ui | Editor | frontend |\n| api | API | backend |\n| ui > api | saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state |\n\n"
       }
     }
+  },
+  {
+    "name": "c14-step-edge-dedup",
+    "call": "preparePanelPatch",
+    "args": [
+      {
+        "artifactPath": "<DIR>/page.html",
+        "panelId": "second",
+        "replacementPath": "<DIR>/replacement.json"
+      }
+    ],
+    "page": {
+      "draft": {
+        "text": "{\n  \"schema_version\": 1,\n  \"diagram_type\": \"explainer\",\n  \"meta\": {\n    \"id\": \"patch-document\",\n    \"title\": \"What can change?\",\n    \"locale\": \"en\"\n  },\n  \"answer\": {\n    \"summary\": \"One stable panel can be replaced.\"\n  },\n  \"panels\": [\n    {\n      \"id\": \"first\",\n      \"title\": \"What changes?\",\n      \"blocks\": [\n        {\n          \"id\": \"first-text\",\n          \"type\": \"prose\",\n          \"text\": \"This text may change.\"\n        },\n        {\n          \"id\": \"flow\",\n          \"type\": \"diagram\",\n          \"diagramType\": \"dataflow\",\n          \"spec\": {\n            \"schema_version\": 1,\n            \"diagram_type\": \"dataflow\",\n            \"meta\": {\n              \"title\": \"Record flow\",\n              \"output\": \"flow.html\"\n            },\n            \"stages\": [\n              {\n                \"label\": \"Source\"\n              },\n              {\n                \"label\": \"Transform\"\n              },\n              {\n                \"label\": \"Store\"\n              }\n            ],\n            \"nodes\": [\n              {\n                \"id\": \"source\",\n                \"label\": \"source\",\n                \"type\": \"backend\",\n                \"stage\": 0,\n                \"row\": 1\n              },\n              {\n                \"id\": \"transform\",\n                \"label\": \"transform\",\n                \"type\": \"backend\",\n                \"stage\": 1,\n                \"row\": 1\n              },\n              {\n                \"id\": \"store\",\n                \"label\": \"store\",\n                \"type\": \"backend\",\n                \"stage\": 2,\n                \"row\": 1\n              }\n            ],\n            \"flows\": [\n              {\n                \"id\": \"load\",\n                \"from\": \"source\",\n                \"to\": \"transform\",\n                \"label\": \"Load\"\n              },\n              {\n                \"id\": \"save\",\n                \"from\": \"transform\",\n                \"to\": \"store\",\n                \"label\": \"Save\"\n              }\n            ]\n          }\n        }\n      ]\n    },\n    {\n      \"id\": \"second\",\n      \"title\": \"What stays?\",\n      \"blocks\": [\n        {\n          \"id\": \"second-text\",\n          \"type\": \"prose\",\n          \"text\": \"This text remains exactly the same.\"\n        }\n      ]\n    }\n  ],\n  \"sources\": []\n}\n",
+        "file": "author.json"
+      }
+    },
+    "files": {
+      "replacement.json": {
+        "text": "{\n  \"id\": \"second\",\n  \"title\": \"What stays?\",\n  \"blocks\": [\n    {\n      \"id\": \"second-text\",\n      \"type\": \"prose\",\n      \"text\": \"This text remains exactly the same.\"\n    },\n    {\n      \"id\": \"steps\",\n      \"type\": \"steps\",\n      \"items\": [\n        {\n          \"id\": \"read\",\n          \"text\": \"Follow the selected flows.\",\n          \"target\": {\n            \"diagram\": \"flow\",\n            \"edges\": [\n              \"save\",\n              \"load\",\n              \"save\"\n            ]\n          }\n        },\n        {\n          \"id\": \"store\",\n          \"text\": \"Follow the selected flows.\",\n          \"target\": {\n            \"diagram\": \"flow\",\n            \"edges\": [\n              \"load\",\n              \"save\",\n              \"load\"\n            ]\n          }\n        }\n      ]\n    }\n  ]\n}"
+      }
+    }
   }
 ]

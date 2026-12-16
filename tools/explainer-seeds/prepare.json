@@ -6578,5 +6578,218 @@
         }
       ]
     }
+  },
+  {
+    "name": "c14-step-edge-dedup-json",
+    "call": "prepareExplainer",
+    "args": [
+      "{\n  \"schema_version\": 1,\n  \"diagram_type\": \"explainer\",\n  \"meta\": {\n    \"id\": \"artifact\",\n    \"title\": \"Cache explanation\"\n  },\n  \"answer\": {\n    \"summary\": \"Read the cache first.\"\n  },\n  \"panels\": [\n    {\n      \"id\": \"reasoning\",\n      \"title\": \"Why does it work?\",\n      \"blocks\": [\n        {\n          \"id\": \"claim\",\n          \"type\": \"prose\",\n          \"text\": \"A cache stores a temporary copy.\"\n        },\n        {\n          \"id\": \"record-flow\",\n          \"type\": \"diagram\",\n          \"diagramType\": \"dataflow\",\n          \"spec\": {\n            \"schema_version\": 1,\n            \"diagram_type\": \"dataflow\",\n            \"meta\": {\n              \"title\": \"Record flow\",\n              \"output\": \"record-flow.html\"\n            },\n            \"stages\": [\n              {\n                \"label\": \"Source\"\n              },\n              {\n                \"label\": \"Transform\"\n              },\n              {\n                \"label\": \"Store\"\n              }\n            ],\n            \"nodes\": [\n              {\n                \"id\": \"source\",\n                \"label\": \"source\",\n                \"type\": \"backend\",\n                \"stage\": 0,\n                \"row\": 1\n              },\n              {\n                \"id\": \"transform\",\n                \"label\": \"transform\",\n                \"type\": \"backend\",\n                \"stage\": 1,\n                \"row\": 1\n              },\n              {\n                \"id\": \"store\",\n                \"label\": \"store\",\n                \"type\": \"backend\",\n                \"stage\": 2,\n                \"row\": 1\n              }\n            ],\n            \"flows\": [\n              {\n                \"id\": \"load\",\n                \"from\": \"source\",\n                \"to\": \"transform\",\n                \"label\": \"Load\"\n              },\n              {\n                \"id\": \"save\",\n                \"from\": \"transform\",\n                \"to\": \"store\",\n                \"label\": \"Save\"\n              }\n            ]\n          }\n        },\n        {\n          \"id\": \"steps\",\n          \"type\": \"steps\",\n          \"items\": [\n            {\n              \"id\": \"first\",\n              \"text\": \"Follow the selected flows.\",\n              \"target\": {\n                \"diagram\": \"record-flow\",\n                \"edges\": [\n                  \"save\",\n                  \"load\",\n                  \"save\",\n                  \"load\"\n                ]\n              }\n            },\n            {\n              \"id\": \"second\",\n              \"text\": \"Follow the selected flows.\",\n              \"target\": {\n                \"diagram\": \"record-flow\",\n                \"edges\": [\n                  \"load\",\n                  \"save\",\n                  \"load\"\n                ]\n              }\n            }\n          ]\n        }\n      ]\n    }\n  ],\n  \"sources\": [\n    {\n      \"id\": \"evidence\",\n      \"title\": \"Stated facts\"\n    }\n  ]\n}",
+      {
+        "inputPath": "<DIR>/record.explainer.json",
+        "quality": "standard"
+      }
+    ]
+  },
+  {
+    "name": "c14-step-edge-dedup-md",
+    "call": "prepareExplainer",
+    "args": [
+      "# Which flows does a record take? {#record}\n\nA record is loaded, then saved.\n\n- The loader reads the source.\n\n## What happens to a record? {#flow}\n\n@diagram dataflow id=record-flow source=record.dataflow.json\n\n@steps id=steps\n| selected-flow | Follow the selected flows. | | record-flow | | | save, load, save, load |\n",
+      {
+        "inputPath": "<DIR>/record.archify.md",
+        "quality": "standard"
+      }
+    ],
+    "files": {
+      "record.dataflow.json": {
+        "text": "{\n  \"schema_version\": 1,\n  \"diagram_type\": \"dataflow\",\n  \"meta\": {\n    \"title\": \"Record flow\",\n    \"output\": \"record-flow.html\"\n  },\n  \"stages\": [\n    {\n      \"label\": \"Source\"\n    },\n    {\n      \"label\": \"Transform\"\n    },\n    {\n      \"label\": \"Store\"\n    }\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"source\",\n      \"label\": \"source\",\n      \"type\": \"backend\",\n      \"stage\": 0,\n      \"row\": 1\n    },\n    {\n      \"id\": \"transform\",\n      \"label\": \"transform\",\n      \"type\": \"backend\",\n      \"stage\": 1,\n      \"row\": 1\n    },\n    {\n      \"id\": \"store\",\n      \"label\": \"store\",\n      \"type\": \"backend\",\n      \"stage\": 2,\n      \"row\": 1\n    }\n  ],\n  \"flows\": [\n    {\n      \"id\": \"load\",\n      \"from\": \"source\",\n      \"to\": \"transform\",\n      \"label\": \"Load\"\n    },\n    {\n      \"id\": \"save\",\n      \"from\": \"transform\",\n      \"to\": \"store\",\n      \"label\": \"Save\"\n    }\n  ]\n}"
+      }
+    }
+  },
+  {
+    "name": "c14-tree-parent-bundle-inline",
+    "call": "prepareExplainerDiagrams",
+    "args": [
+      {
+        "panels": [
+          {
+            "id": "structure",
+            "blocks": [
+              {
+                "id": "capabilities",
+                "type": "diagram",
+                "diagramType": "tree",
+                "spec": {
+                  "schema_version": 1,
+                  "diagram_type": "tree",
+                  "meta": {
+                    "title": "Payment platform capabilities",
+                    "subtitle": "Illustrative decomposition: each capability belongs to exactly one parent. Links show containment, not calls.",
+                    "output": "diagram.html",
+                    "quality_profile": "showcase"
+                  },
+                  "nodes": [
+                    {
+                      "id": "platform",
+                      "label": "Payment platform",
+                      "sublabel": "Decomposed by capability"
+                    },
+                    {
+                      "id": "orders",
+                      "label": "Orders",
+                      "parent": "platform",
+                      "sublabel": "Order lifecycle"
+                    },
+                    {
+                      "id": "payments",
+                      "label": "Payments",
+                      "parent": "platform",
+                      "sublabel": "Money movement"
+                    },
+                    {
+                      "id": "operations",
+                      "label": "Operations",
+                      "parent": "platform",
+                      "sublabel": "Back-office work"
+                    },
+                    {
+                      "id": "create_order",
+                      "label": "Create order",
+                      "parent": "ordres"
+                    },
+                    {
+                      "id": "cancel_order",
+                      "label": "Cancel order",
+                      "parent": "ordres"
+                    },
+                    {
+                      "id": "card_payment",
+                      "label": "Card payment",
+                      "parent": "payments"
+                    },
+                    {
+                      "id": "wallet_payment",
+                      "label": "Wallet payment",
+                      "parent": "payments"
+                    },
+                    {
+                      "id": "refunds",
+                      "label": "Refund handling",
+                      "parent": "operations"
+                    },
+                    {
+                      "id": "reconciliation",
+                      "label": "Transaction reconciliation",
+                      "parent": "operations"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "sourceMap": {
+          "/panels/0/blocks/0": {
+            "line": 12
+          }
+        },
+        "sourcePath": "/draft.md"
+      }
+    ]
+  },
+  {
+    "name": "c14-tree-typo-parent-inline",
+    "call": "prepareExplainerDiagrams",
+    "args": [
+      {
+        "panels": [
+          {
+            "id": "structure",
+            "blocks": [
+              {
+                "id": "capabilities",
+                "type": "diagram",
+                "diagramType": "tree",
+                "spec": {
+                  "schema_version": 1,
+                  "diagram_type": "tree",
+                  "meta": {
+                    "title": "Payment platform capabilities",
+                    "subtitle": "Illustrative decomposition: each capability belongs to exactly one parent. Links show containment, not calls.",
+                    "output": "diagram.html",
+                    "quality_profile": "showcase"
+                  },
+                  "nodes": [
+                    {
+                      "id": "platform",
+                      "label": "Payment platform",
+                      "sublabel": "Decomposed by capability"
+                    },
+                    {
+                      "id": "orders",
+                      "label": "Orders",
+                      "parent": "platform",
+                      "sublabel": "Order lifecycle"
+                    },
+                    {
+                      "id": "payments",
+                      "label": "Payments",
+                      "parent": "platform",
+                      "sublabel": "Money movement"
+                    },
+                    {
+                      "id": "operations",
+                      "label": "Operations",
+                      "parent": "platform",
+                      "sublabel": "Back-office work"
+                    },
+                    {
+                      "id": "create_order",
+                      "label": "Create order",
+                      "parent": "ordres"
+                    },
+                    {
+                      "id": "cancel_order",
+                      "label": "Cancel order",
+                      "parent": "orders"
+                    },
+                    {
+                      "id": "card_payment",
+                      "label": "Card payment",
+                      "parent": "payments"
+                    },
+                    {
+                      "id": "wallet_payment",
+                      "label": "Wallet payment",
+                      "parent": "payments"
+                    },
+                    {
+                      "id": "refunds",
+                      "label": "Refund handling",
+                      "parent": "operations"
+                    },
+                    {
+                      "id": "reconciliation",
+                      "label": "Transaction reconciliation",
+                      "parent": "operations"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "sourceMap": {
+          "/panels/0/blocks/0": {
+            "line": 12
+          }
+        },
+        "sourcePath": "/draft.md"
+      }
+    ]
   }
 ]

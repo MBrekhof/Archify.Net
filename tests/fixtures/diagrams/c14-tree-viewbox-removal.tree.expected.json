@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Tree nodes \"release\", \"s3\", \"s4\", \"s5\", \"s6\", \"s7\", \"s8\", \"s9\", \"s10\", \"s11\", \"s12\", \"s13\" lie outside the authored meta.viewBox 400x240.",
+  "diagnostics": [
+    {
+      "code": "tree/canvas-overflow",
+      "severity": "error",
+      "message": "Tree nodes \"release\", \"s3\", \"s4\", \"s5\", \"s6\", \"s7\", \"s8\", \"s9\", \"s10\", \"s11\", \"s12\", \"s13\" lie outside the authored meta.viewBox 400x240.",
+      "subject": {
+        "diagramType": "tree",
+        "path": "/meta/viewBox"
+      },
+      "evidence": {
+        "nodes": [
+          "release",
+          "s3",
+          "s4",
+          "s5",
+          "s6",
+          "s7",
+          "s8",
+          "s9",
+          "s10",
+          "s11",
+          "s12",
+          "s13"
+        ],
+        "viewBox": [
+          400,
+          240
+        ],
+        "containingViewBox": [
+          400,
+          888
+        ],
+        "verifiedRepair": {
+          "kind": "optional-viewbox-removal",
+          "scope": "complete-tree-compile",
+          "changes": [
+            {
+              "op": "remove",
+              "path": "/meta/viewBox"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the canvas dimensions can change, apply these edits together: remove /meta/viewBox.",
+        "Remove /meta/viewBox to let the renderer fit the tree if the canvas dimensions may change."
+      ]
+    }
+  ]
+}

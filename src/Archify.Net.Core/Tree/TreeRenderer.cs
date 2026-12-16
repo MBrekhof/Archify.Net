@@ -70,9 +70,10 @@ public sealed class TreeRenderer : IDiagramRenderer
 
     sealed record Edge(string From, string To, int Index, List<Pt> Points);
 
-    sealed class Scene
+    sealed class Scene : IRepairCompiled
     {
         readonly RenderContext ctx;
+        readonly bool discoverFixes;
         readonly JsonObject tree;
         readonly JsonObject meta;
         readonly string? locale;
@@ -111,11 +112,20 @@ public sealed class TreeRenderer : IDiagramRenderer
         static string N(double v) => Js.Num(v);
 
         // compileTree. `layout` stands for `tree.layout`: the Showcase outline fallback compiles `{ ...tree, layout: { direction: 'right' } }`.
-        public static Scene Compile(RenderContext ctx, JsonObject? layout, StackLeafPairs stackLeafPairs)
+        public static Scene Compile(RenderContext ctx, JsonObject? layout, StackLeafPairs stackLeafPairs, bool discoverFixes = true)
         {
-            var scene = new Scene(ctx, layout, stackLeafPairs);
+            var scene = new Scene(ctx, layout, stackLeafPairs, discoverFixes);
             return scene.ShowcaseFallback() ?? scene;
         }
+
+        // compileTree's return `hasVisibleLegend` (:846).
+        public bool HasVisibleLegend => legendEntries.Count > 0 && meta.Obj("legend").Str("mode") != "hidden";
+
+        // `referenceProbe(tree, 'nodes', compileTree, { template, sourceEvidence, qualityProfile, discoverFixes, ... })`
+        // (:30, :646): the candidate compiles with its own layout and discoverFixes off.
+        ReferenceProbe Probe(bool? hasVisibleLegend = null) => ReferenceRepair.ReferenceProbe(tree, "nodes",
+            candidate => Compile(candidate, candidate.Diagram["layout"] as JsonObject, StackLeafPairs.None, discoverFixes: false),
+            new ProbeOptions(ctx, qualityProfile) { DiscoverFixes = discoverFixes, HasVisibleLegend = hasVisibleLegend });
 
         // The block between chooseTreePlacement and the edges. It runs here, after the constructor, because the only step
         // in between that can fail is the canvas check, which needs an authored viewBox, and this block needs none.
@@ -138,12 +148,12 @@ public sealed class TreeRenderer : IDiagramRenderer
             // pairs only if still unreadable.
             if (hasPureLeafPair)
             {
-                var candidate = Compile(ctx, layout, StackLeafPairs.Pure);
+                var candidate = Compile(ctx, layout, StackLeafPairs.Pure, discoverFixes);
                 if (Readable(candidate)) return candidate;
             }
             if (hasMixedLeafPair)
             {
-                var candidate = Compile(ctx, layout, StackLeafPairs.Mixed);
+                var candidate = Compile(ctx, layout, StackLeafPairs.Mixed, discoverFixes);
                 if (Readable(candidate)) return candidate;
             }
 
@@ -153,7 +163,7 @@ public sealed class TreeRenderer : IDiagramRenderer
             {
                 try
                 {
-                    var candidate = Compile(ctx, new JsonObject { ["direction"] = "right" }, StackLeafPairs.None);
+                    var candidate = Compile(ctx, new JsonObject { ["direction"] = "right" }, StackLeafPairs.None, discoverFixes);
                     if (Readable(candidate)) return candidate;
                 }
                 catch (ArchifyDiagnosticException)
@@ -166,11 +176,12 @@ public sealed class TreeRenderer : IDiagramRenderer
 
         static double MinimumFont(List<TreeNode> all) => Js.MinOf(all.Select(node => node.SublabelLines.Count > 0 ? Layout.SublabelFont : node.LabelFont));
 
-        Scene(RenderContext ctx, JsonObject? layout, StackLeafPairs stackLeafPairs)
+        Scene(RenderContext ctx, JsonObject? layout, StackLeafPairs stackLeafPairs, bool discoverFixes)
         {
             this.ctx = ctx;
             this.layout = layout;
             this.stackLeafPairs = stackLeafPairs;
+            this.discoverFixes = discoverFixes;
             tree = ctx.Diagram;
             meta = ctx.Meta!;
             locale = meta.Str("locale");
@@ -333,9 +344,20 @@ public sealed class TreeRenderer : IDiagramRenderer
                         ["viewBox"] = authoredBox.DeepClone(),
                     };
                     if (fitsResize) evidence["containingViewBox"] = new JsonArray(newWidth, newHeight);
-                    // ponytail: the verified /meta/viewBox repair (referenceProbe, addVerifiedSceneRepair) arrives with C14 (PORT-032)
-                    throw ctx.Diagnostics.ThrowDiagnosticError(message, [new Diagnostic("tree/canvas-overflow", Severity.Error, message,
-                        new JsonObject { ["diagramType"] = "tree", ["path"] = "/meta/viewBox" }, evidence, fixes, null)]);
+                    List<Diagnostic> diagnostics = [new Diagnostic("tree/canvas-overflow", Severity.Error, message,
+                        new JsonObject { ["diagramType"] = "tree", ["path"] = "/meta/viewBox" }, evidence, fixes, null)];
+                    // :645-656, the verified /meta/viewBox repair.
+                    if (discoverFixes)
+                    {
+                        var probe = Probe(legendEntries.Count > 0);
+                        IReadOnlyList<RepairChange> resize = [RepairChange.Replace("/meta/viewBox", new JsonArray(newWidth, newHeight))];
+                        IReadOnlyList<RepairChange> remove = [RepairChange.Remove("/meta/viewBox")];
+                        if (fitsResize && probe.Verify(resize))
+                            ReferenceRepair.AddVerifiedSceneRepair(tree, diagnostics, "optional-viewbox-size", resize, "If the canvas can grow, ");
+                        else if (fitsAuto && probe.Verify(remove))
+                            ReferenceRepair.AddVerifiedSceneRepair(tree, diagnostics, "optional-viewbox-removal", remove, "If the canvas dimensions can change, ");
+                    }
+                    throw ctx.Diagnostics.ThrowDiagnosticError(message, diagnostics);
                 }
             }
 
@@ -433,8 +455,28 @@ public sealed class TreeRenderer : IDiagramRenderer
             }
             if (problems.Count > 0)
             {
-                // ponytail: the reference bundles and the verified parent repair (addReferenceBundles, verifyReference,
-                // addVerifiedSceneRepair) arrive with C14 (PORT-032)
+                // :123-143, one probe budget (verifyReference, :30) for the bundles and the single-parent repairs.
+                if (discoverFixes)
+                {
+                    var verifyReference = Probe();
+                    var missingParents = details.Where(detail => detail.Code == "tree/missing-parent").ToList();
+                    var repeated = ReferenceRepair.AddReferenceBundles(tree, "nodes", missingParents,
+                        detail => new ReferenceRepair.ReferenceSite(detail.Evidence.Str("parent")), "parent", "verifiedParentId",
+                        (changes, mutate) => verifyReference.Verify(changes, mutate));
+                    foreach (var diagnostic in missingParents)
+                    {
+                        if (repeated.Contains(diagnostic)) continue;
+                        var path = diagnostic.Path!;
+                        var index = (int)Js.ToNumber(path.Split('/')[2]);
+                        List<string> candidates = [.. diagnostic.Evidence["candidates"].AsArrayOrEmpty().Select(id => id.Str0()!)];
+                        if (!verifyReference.Verify(candidates, index, "parent")) continue;
+                        var id = candidates[0];
+                        diagnostic.Evidence["verifiedParentId"] = id;
+                        ReferenceRepair.AddVerifiedSceneRepair(tree, [diagnostic], "source-confirmed-reference",
+                            [new RepairChange(nodes[index].ContainsKey("parent") ? "replace" : "add", path, id)],
+                            $"If {Js.Stringify(id)} is the intended parent in the source hierarchy, ");
+                    }
+                }
                 throw ctx.Diagnostics.ThrowDiagnosticProblems("Tree structure validation failed", problems, "tree/structure",
                     new JsonObject { ["diagramType"] = "tree" }, details);
             }

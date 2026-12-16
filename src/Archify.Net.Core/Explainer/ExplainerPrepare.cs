@@ -5,7 +5,7 @@ namespace Archify.Net;
 
 // prepareExplainer's options. WritingMode is `options.writingMode || 'warn'`.
 public sealed record PrepareOptions(string InputPath, string? BaseDir = null, string? RepoRoot = null, string? Quality = null,
-    string WritingMode = "warn", string? Output = null);
+    string WritingMode = "warn", string? Output = null, bool DiscoverFixes = true);
 
 // readPreparedBundle's options; ExpectedInputPath is the caller's input path unless it names another.
 public sealed record ReadPreparedOptions(string ExpectedInputPath, bool CheckDependencies = true, string? Quality = null, string? WritingMode = null);
@@ -16,7 +16,7 @@ internal sealed record ReplacementSpan(int StartLine, int EndLine, int FirstLine
 // archify 3.3.5 explainer/prepare.mjs: the prepared bundle, a draft frozen with its resolved sources and native diagrams, and
 // the checks that bind a bundle to the draft it came from. The bundle file itself (writePreparedBundle, readPreparedBundle's
 // read) is the CLI's: here a bundle is an in-memory JsonObject. The CLI's too: declaredExplainerInputPaths and
-// explainerDeliveryEvidence (called only from bin/). Not ported (C14): addVerifiedStepEdgeDeduplication.
+// explainerDeliveryEvidence (called only from bin/).
 internal static partial class ExplainerPrepare
 {
     const int MaxBundleBytes = 64 * 1024 * 1024, MaxSourceBytes = 16 * 1024 * 1024;
@@ -117,11 +117,19 @@ internal static partial class ExplainerPrepare
     }
 
     /// <summary>prepareExplainer (:85-112): the draft parsed and validated, its sources resolved and its native diagrams
-    /// rendered, bound by a digest. Returns the bundle. Not ported (C14): addVerifiedStepEdgeDeduplication on a failed parse.</summary>
+    /// rendered, bound by a digest. Returns the bundle. A failed parse first gets its verified step-edge deduplication.</summary>
     public static JsonObject Prepare(string sourceText, PrepareOptions o)
     {
         var inputPath = Path.GetFullPath(o.InputPath);
-        var parsed = ParseValidated(sourceText, inputPath, o.Output, o.WritingMode, o.Quality);
+        ExplainerParse parsed;
+        try { parsed = ParseValidated(sourceText, inputPath, o.Output, o.WritingMode, o.Quality); }
+        catch (ArchifyDiagnosticException error) when (error.Diagnostics.Count > 0)
+        {
+            if (o.DiscoverFixes)
+                AddVerifiedStepEdgeDeduplication(sourceText, error.Diagnostics, inputPath, o.Output, null,
+                    candidate => Prepare(candidate, o with { InputPath = inputPath, DiscoverFixes = false }));
+            throw Throw(error.Message, error.Diagnostics);
+        }
         var document = parsed.Document!.AsObject();   // validated: an object
         var baseDir = string.IsNullOrEmpty(o.BaseDir) ? Path.GetDirectoryName(inputPath)! : o.BaseDir;
         var quality = !string.IsNullOrEmpty(o.Quality) ? o.Quality : document["meta"].Str("quality_profile") is { Length: > 0 } authored ? authored : "standard";
@@ -154,6 +162,119 @@ internal static partial class ExplainerPrepare
         bundle["digest"] = Digest(bundle);
         AssertDependencies(bundle);
         return bundle;
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\A(/panels/[0-9]+/blocks/[0-9]+/items/[0-9]+/target/edges)/[0-9]+\z")]
+    private static partial System.Text.RegularExpressions.Regex StepEdgePointer();
+    // The step row's final cell; `$` without the m flag is the end of the row.
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<prefix>\|[ \t]*)(?<edges>[^|\r\n]*?)(?<suffix>[ \t]*\|?[ \t]*(?:\r?\n)?\z)")]
+    private static partial System.Text.RegularExpressions.Regex LastCell();
+
+    // Array.prototype.join's parts: null becomes "".
+    static string JoinPart(JsonNode? value) => value is null ? "" : Js.String(value);
+
+    /// <summary>addVerifiedStepEdgeDeduplication (:114-189): when every error is a repeated step edge, one edit per edge list keeps
+    /// each edge once in its first order, verified by preparing, rendering and checking the whole corrected draft. Edits the
+    /// diagnostics in place. <paramref name="prepareCandidate"/> is prepareExplainer at discoverFixes: false, or the patch's
+    /// candidate; withAsyncDiagnosticSuppression has no counterpart (the explainer path records nothing).</summary>
+    internal static void AddVerifiedStepEdgeDeduplication(string sourceText, IReadOnlyList<Diagnostic> diagnostics, string inputPath, string? output,
+        ReplacementSpan? replacementSpan, Func<string, JsonObject?> prepareCandidate)
+    {
+        var errors = diagnostics.Where(entry => entry.Severity == Severity.Error).ToList();
+        string? EdgesPath(Diagnostic entry)
+        {
+            var pointer = replacementSpan is not null ? entry.Evidence.Str("assembledPath") : entry.Subject.Str("path");
+            if (replacementSpan is not null && (entry.Subject.Str("input") != replacementSpan.SourcePath
+                || pointer?.StartsWith(replacementSpan.PointerPrefix + "/", StringComparison.Ordinal) != true)) return null;
+            return pointer is not null && StepEdgePointer().Match(pointer) is { Success: true } match ? match.Groups[1].Value : null;
+        }
+        if (errors.Count == 0 || !errors.All(entry => entry.Code == "explainer/duplicate-reference" && EdgesPath(entry) is not null)) return;
+        var uniquePaths = errors.Select(entry => EdgesPath(entry)!).Distinct(StringComparer.Ordinal).ToList();
+        if (uniquePaths.Count > 8) return;
+
+        var parsed = ExplainerParser.Parse(sourceText, inputPath, output);
+        var (document, format, sourceMap) = (parsed.Document, parsed.Format, parsed.SourceMap);
+        if (format == "markdown" && uniquePaths.Count != 1) return;
+        if (uniquePaths.Any(pointer => !sourceMap[pointer].Truthy())) return;
+        var changes = uniquePaths.Select(path =>
+        {
+            var edges = path[1..].Split('/').Aggregate(document, (value, key) => value is JsonArray list ? list[int.Parse(key, System.Globalization.CultureInfo.InvariantCulture)] : value![key]);
+            // [...new Set(edges)]: primitives by value, objects never equal another.
+            var seen = new HashSet<string>(StringComparer.Ordinal);   // lookup only
+            var unique = edges.AsArrayOrEmpty().Where(edge => edge is not JsonValue && edge is not null || seen.Add(Js.Stringify(edge))).Select(edge => edge?.DeepClone());
+            return RepairChange.Replace(path, new JsonArray([.. unique]));
+        }).ToList();
+        var candidate = sourceText;
+        if (format == "markdown")
+        {
+            var (path, value) = (changes[0].Path, changes[0].Value!.AsArray());
+            var (start, end) = ((int)sourceMap[path]!["start"]!.D(), (int)sourceMap[path]!["end"]!.D());
+            // The source map covers the step row. Edge IDs occupy its final cell.
+            var row = sourceText[start..end];
+            if (LastCell().Match(row) is not { Success: true } cell) return;
+            var replacement = row[..cell.Index] + cell.Groups["prefix"].Value + string.Join(", ", value.Select(JoinPart)) + cell.Groups["suffix"].Value
+                + row[(cell.Index + cell.Length)..];
+            candidate = sourceText[..start] + replacement + sourceText[end..];
+        }
+        else
+        {
+            var replacements = changes.Select(change => (Start: (int)sourceMap[change.Path]!["start"]!.D(), End: (int)sourceMap[change.Path]!["end"]!.D(), change.Value)).ToList();
+            Js.Sort(replacements, (a, b) => b.Start - a.Start);
+            var boundary = sourceText.Length;
+            foreach (var (start, end, value) in replacements)
+            {
+                if (end > boundary) return;
+                candidate = candidate[..start] + Js.Stringify(value) + candidate[end..];
+                boundary = start;
+            }
+        }
+        bool verified;
+        try
+        {
+            var prepared = prepareCandidate(candidate);
+            verified = prepared is not null && Encoding.UTF8.GetByteCount(Js.Stringify(prepared)) <= MaxBundleBytes
+                && prepared.Obj("preparedDiagrams").Obj("diagrams")?.All(entry => CleanChild(entry.Value, prepared["quality"])) != false
+                && ExplainerCheck.Check(Utf8(ExplainerRender.Render(prepared["document"] as JsonObject ?? [], RenderExplainerOptions.FromBundle(prepared, null))),
+                    checkNative: false)["ok"].Truthy();
+        }
+        catch (ArchifyDiagnosticException error) when (error.Diagnostics.Count > 0)
+        {
+            verified = false;
+        }
+        if (!verified) return;
+        var panelPrefix = replacementSpan?.PointerPrefix;
+        JsonObject repairRoot;
+        if (panelPrefix is null) repairRoot = document!.AsObject();
+        else
+        {
+            repairRoot = document!["panels"]![int.Parse(panelPrefix.Split('/')[^1], System.Globalization.CultureInfo.InvariantCulture)]!.DeepClone().AsObject();
+            if (document["diagram_type"] is { } diagramType) repairRoot["diagram_type"] = diagramType.DeepClone();   // undefined stays absent
+        }
+        List<RepairChange> authoredChanges = panelPrefix is null ? changes : [.. changes.Select(change => change with { Path = change.Path[panelPrefix.Length..] })];
+        ReferenceRepair.AddVerifiedSceneRepair(repairRoot, diagnostics, "optional-step-edge-dedup", authoredChanges,
+            "To keep each selected edge once in its original order, ", errors);
+        // `({path, ...change}) => ({...change, path})` moves path after value in each panel-local change.
+        if (panelPrefix is not null)
+            foreach (var change in errors.SelectMany(entry => entry.Evidence.Obj("verifiedRepair")?["changes"].AsArrayOrEmpty() ?? []).OfType<JsonObject>())
+                if (change.Remove("path", out var moved)) change["path"] = moved;
+        if (format == "markdown")
+        {
+            var primary = errors.First(entry => entry.Evidence["verifiedRepair"].Truthy());
+            primary.SupportedFixes.Add($"Set the edge IDs cell on line {Js.String(primary.Subject["line"])} to {string.Join(", ", changes[0].Value!.AsArray().Select(JoinPart))}.");
+        }
+    }
+
+    // A prepared child whose native receipt is clean for the bundle's quality (:159-168).
+    static bool CleanChild(JsonNode? child, JsonNode? quality)
+    {
+        var receipt = child?["checks"]?["check"];
+        var composition = receipt?["composition"];
+        var (issues, metrics) = (composition?["issues"], composition?["metrics"]);
+        static bool Zero(JsonNode? value) => value is JsonValue v && v.GetValueKind() == System.Text.Json.JsonValueKind.Number && v.D() == 0;
+        return receipt?["ok"].Truthy() == true && JsonNode.DeepEquals(receipt["artifact"]?["sha256"], child!["sha256"])
+            && JsonNode.DeepEquals(composition?["profile"], quality)
+            && !(Js.String(quality) == "showcase"
+                && (issues is not JsonArray { Count: 0 } || !Zero(metrics?["desktopReadabilityIssues"]) || !Zero(metrics?["viewportHeightIssues"])));
     }
 
     // An fs error's code. ponytail: the four a frozen file meets in practice; anything else reads as read-failed.
@@ -262,15 +383,20 @@ internal static partial class ExplainerPrepare
     /// <summary>validatePreparedTargets (:254-259) over visitExplainerDiagramTargets (diagrams.mjs:852-897): every node and route
     /// link in the document's text, every node source or block, and every step target, resolved against the native diagrams.
     /// Throws on the first that does not resolve.</summary>
-    public static void ValidatePreparedTargets(JsonObject document, JsonObject diagrams, ResourceOptions o)
-    {
-        void OnTarget(JsonObject? target, string pointer, string prefix, string? linePointer = null, string? fallbackPointer = null)
+    public static void ValidatePreparedTargets(JsonObject document, JsonObject diagrams, ResourceOptions o) =>
+        VisitDiagramTargets(document, (target, pointer, prefix, linePointer, fallbackPointer) =>
         {
             var own = o.SourceMap?[linePointer ?? pointer]?["line"];
             var fallback = fallbackPointer is null ? null : o.SourceMap?[fallbackPointer]?["line"];
             var line = (own.Truthy() ? (int)own!.D() : fallback.Truthy() ? (int)fallback!.D() : 1) + prefix.Count(c => c == '\n');
             ExplainerDiagrams.ValidateTarget(diagrams, target, new TargetOptions(o.SourceMap, o.SourcePath, pointer, line));
-        }
+        });
+
+    /// <summary>visitExplainerDiagramTargets (diagrams.mjs:852-897): `onTarget(target, pointer, prefix, linePointer?, fallbackPointer?)`.</summary>
+    internal static void VisitDiagramTargets(JsonObject document, Action<JsonObject?, string, string, string?, string?> onTarget)
+    {
+        void OnTarget(JsonObject? target, string pointer, string prefix, string? linePointer = null, string? fallbackPointer = null) =>
+            onTarget(target, pointer, prefix, linePointer, fallbackPointer);
         void Visit(JsonNode? value, string pointer, string? component)
         {
             switch (value)

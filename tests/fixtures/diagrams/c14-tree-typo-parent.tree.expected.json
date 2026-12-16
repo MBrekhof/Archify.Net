@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Tree structure validation failed:\n- Node \"create_order\" names parent \"ordres\", which is not declared.",
+  "diagnostics": [
+    {
+      "code": "tree/missing-parent",
+      "severity": "error",
+      "message": "Node \"create_order\" names parent \"ordres\", which is not declared.",
+      "subject": {
+        "diagramType": "tree",
+        "path": "/nodes/4/parent",
+        "nodeId": "create_order"
+      },
+      "evidence": {
+        "parent": "ordres",
+        "candidates": [
+          "orders"
+        ],
+        "verifiedParentId": "orders",
+        "verifiedRepair": {
+          "kind": "source-confirmed-reference",
+          "scope": "complete-tree-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/nodes/4/parent",
+              "value": "orders"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If \"orders\" is the intended parent in the source hierarchy, apply these edits together: set /nodes/4/parent to \"orders\".",
+        "Check the source hierarchy and name its declared parent."
+      ]
+    }
+  ]
+}

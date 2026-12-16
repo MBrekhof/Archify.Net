@@ -87,6 +87,8 @@ internal static partial class ExplainerShorthand
         public string? AssembledPointer { get; init; }
         public string? FrozenPanel { get; init; }
         public int LineOffset { get; init; }
+        // prepareExplainerDiagrams' `referencedTargetIds: () => referencedTargetIds(block)` (diagrams.mjs:1018).
+        public Func<IReadOnlySet<string>>? ReferencedTargetIds { get; init; }
     }
 
     // diagramInputContext (:57-64): the context re-pointed at where the author wrote the block.
@@ -805,8 +807,75 @@ internal static partial class ExplainerShorthand
         return rewritten.Append(fix, cursor, fix.Length - cursor).ToString();
     }
 
+    [GeneratedRegex($@"\AIf (?:""(?:[^""\\]|\\{Dot})*"" is the intended [^,]+ in the source|the source confirms all of these references), ")]
+    private static partial Regex ReferenceBundleCondition();
+    [GeneratedRegex(@"\AIf the authored row offsets are flexible, ")] private static partial Regex NodePlacementCondition();
+    [GeneratedRegex(@"\AIf (?:the authored rows|the listed positions, label anchors, and loop sides) are flexible, apply these edits together: ")]
+    private static partial Regex EditsTogetherPrefix();
+    [GeneratedRegex(@"\Aif message and region y coordinates are flexible, set ")] private static partial Regex MessageRegionPrefix();
+    [GeneratedRegex(@"\Aif (?:these endpoint sides and route presets are optional, remove |those connection label anchors are flexible, apply evidence\.verifiedRepair together \(remove )")]
+    private static partial Regex RemovePathsPrefix();
+
+    static string ChangeValue(JsonNode? change) => change is JsonObject o && o.ContainsKey("value") ? Js.Stringify(o["value"]) : "undefined";
+    static List<RepairChange> RepairChanges(JsonArray changes) =>
+        [.. changes.Select(change => new RepairChange(change.Str("op") ?? "undefined", change.Str("path") ?? "undefined", change?["value"]))];
+
+    static readonly (Func<Regex> Prefix, Func<JsonArray, string> Operands)[] RepairFormats =
+    [
+        (EditsTogetherPrefix, list => string.Join(", ", list.Select(change => change.Str("op") == "remove"
+            ? $"remove {change.Str("path") ?? "undefined"}" : $"set {change.Str("path") ?? "undefined"} to {ChangeValue(change)}"))),
+        (MessageRegionPrefix, list => string.Join(", ", list.Select(change => $"{change.Str("path") ?? "undefined"} to {ChangeValue(change)}"))),
+        (RemovePathsPrefix, list => string.Join(", ", list.Select(change => change.Str("path") ?? "undefined"))),
+    ];
+
+    static readonly (string Condition, string Instruction)[] LongRepairs =
+    [
+        ("if message and region y coordinates are flexible, ", "run validate sequence <input> --json and apply all changes in evidence.verifiedRepair together"),
+        ("If the listed positions, label anchors, and loop sides are flexible, ", "run `validate architecture <input> --quality showcase --json` and apply the edits in evidence.verifiedRepair together"),
+        ("if node columns and row offsets are flexible, ", "apply the complete optional-node-placement changes in evidence.verifiedRepair together"),
+    ];
+
+    // repairInstruction (diagrams.mjs:557-597): a native fix spelling out the verified repair's whole edit list, rewritten onto the
+    // rebased changes. Matched with a null text drops the fix (no editable rebased repair); not matched leaves it to the other rules.
+    static (bool Matched, string? Text) RepairInstruction(string fix, string? kind, JsonArray changes, JsonArray? rebased)
+    {
+        // Match the entire generated operand list, including values and separators. This preserves the original condition and
+        // prose after the list.
+        var jointCondition = kind switch
+        {
+            null => null,
+            _ when PresentationRepairConditions.TryGetValue(kind, out var presentation) => presentation,
+            "optional-reference-bundle" => ReferenceBundleCondition(),
+            "optional-card-backed-label" => CardBackedLabel(),
+            "optional-node-placement" => NodePlacementCondition(),
+            _ => null,
+        };
+        var condition = jointCondition?.Match(fix) is { Success: true, Length: > 0 } matched ? matched.Value : null;
+        if (condition is not null)
+        {
+            var list = condition + ReferenceRepair.JointEditList(RepairChanges(changes));
+            if (fix.StartsWith(list, StringComparison.Ordinal))
+                return (true, rebased is null ? null : condition + ReferenceRepair.JointEditList(RepairChanges(rebased)) + fix[list.Length..]);
+        }
+        foreach (var (prefix, operands) in RepairFormats)
+        {
+            if (prefix().Match(fix) is not { Success: true, Length: > 0 } start) continue;
+            var list = start.Value + operands(changes);
+            if (fix.StartsWith(list, StringComparison.Ordinal))
+                return (true, rebased is null ? null : start.Value + operands(rebased) + fix[list.Length..]);
+        }
+        var longRepairs = condition is null ? LongRepairs : [(condition, "apply all changes in evidence.verifiedRepair together."), .. LongRepairs];
+        foreach (var (longCondition, instruction) in longRepairs)
+        {
+            if (!fix.StartsWith(longCondition + instruction, StringComparison.Ordinal)) continue;
+            return (true, rebased is null ? null
+                : longCondition + "apply all changes in evidence.verifiedRepair from this Explainer diagnostic receipt together, then rerun Explainer validation or delivery.");
+        }
+        return (false, null);
+    }
+
     /// <summary>inlineDiagramDiagnostic (diagrams.mjs:599-635): a native diagnostic of an inline spec, its pointer and fixes rebased
-    /// onto the explainer block. Skipped: repairInstruction's joint edit lists (verified repair, C14).</summary>
+    /// onto the explainer block.</summary>
     internal static (string Pointer, JsonObject? VerifiedRepair, string? VerifiedRepairAt, List<string> SupportedFixes) InlineDiagramDiagnostic(
         JsonObject entry, string blockPointer, JsonNode? original, JsonNode? rendered = null)
     {
@@ -831,6 +900,12 @@ internal static partial class ExplainerShorthand
         var fixes = new List<string>();
         foreach (var fix in (entry["supportedFixes"] as JsonArray ?? []).Select(Js.String))
         {
+            if (repair?["changes"] is JsonArray { Count: > 0 } repairChanges
+                && RepairInstruction(fix, repair.Str("kind"), repairChanges, verifiedRepair?["changes"] as JsonArray) is (true, var list))
+            {
+                if (list is not null) fixes.Add(ExplainerCardCondition(list));
+                continue;
+            }
             if (siblingSuffix is not null && fix.EndsWith(siblingSuffix, StringComparison.Ordinal))
             {
                 if (verifiedRepairAt is not null) fixes.Add(ExplainerCardCondition(fix[..^siblingSuffix.Length] + $", apply the verifiedRepair bundle on {verifiedRepairAt} together."));
@@ -855,7 +930,7 @@ internal static partial class ExplainerShorthand
     }
 
     /// <summary>authoredDiagnostic (diagrams.mjs:637-702): a native diagnostic pointed at the author's own shorthand row, inline
-    /// spec path or source file, or the frozen panel of a patched page. Not ported: the duplicate-id rename (C14).</summary>
+    /// spec path or source file, or the frozen panel of a patched page.</summary>
     internal static Diagnostic AuthoredDiagnostic(Context context, JsonObject entry, string reason)
     {
         var blockPointer = string.IsNullOrEmpty(context.Pointer) ? "/" : context.Pointer;
@@ -939,6 +1014,13 @@ internal static partial class ExplainerShorthand
             if (inline.VerifiedRepairAt is not null) evidence["verifiedRepairAt"] = inline.VerifiedRepairAt;
             if (nativeEvidence?["verifiedRepairIndex"] is JsonValue ri && ri.GetValueKind() == System.Text.Json.JsonValueKind.Number && ri.D() == Math.Floor(ri.D())) evidence["verifiedRepairIndex"] = ri.DeepClone();
             supportedFixes = inline.SupportedFixes;
+        }
+        // A rename onto an id the page's text or steps already reference would retarget them (:693-697).
+        if (repairKind == "source-confirmed-duplicate-id-rename" && context.ReferencedTargetIds is { } referenced
+            && repair!["changes"].AsArrayOrEmpty().Any(change => change?["value"] is JsonValue v && v.TryGetValue<string>(out var value) && referenced().Contains(value)))
+        {
+            evidence.Remove("verifiedRepair");
+            supportedFixes = supportedFixes?.Where(fix => !PresentationRepairConditions[repairKind].IsMatch(fix)).ToList();
         }
         if ((context.BlockContext?.AssembledPointer ?? context.AssembledPointer) is { Length: > 0 } assembledPointer)
             evidence["assembledPath"] = assembledPointer + (evidence.ContainsKey("origin") ? "/source" : Js.String(target["path"]) is var targetPath && targetPath.Length > blockPointer.Length ? targetPath[blockPointer.Length..] : "");

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Tree structure validation failed:\n- Node \"create_order\" names parent \"ordres\", which is not declared.\n- Node \"card_payment\" names parent \"paymnts\", which is not declared.",
+  "diagnostics": [
+    {
+      "code": "tree/missing-parent",
+      "severity": "error",
+      "message": "Node \"create_order\" names parent \"ordres\", which is not declared.",
+      "subject": {
+        "diagramType": "tree",
+        "path": "/nodes/4/parent",
+        "nodeId": "create_order"
+      },
+      "evidence": {
+        "parent": "ordres",
+        "candidates": [
+          "orders"
+        ],
+        "verifiedParentId": "orders",
+        "verifiedRepair": {
+          "kind": "optional-reference-bundle",
+          "scope": "complete-tree-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/nodes/4/parent",
+              "value": "orders"
+            },
+            {
+              "op": "replace",
+              "path": "/nodes/6/parent",
+              "value": "payments"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the source confirms all of these references, apply these edits together: set /nodes/4/parent to \"orders\", set /nodes/6/parent to \"payments\".",
+        "Check the source hierarchy and name its declared parent."
+      ]
+    },
+    {
+      "code": "tree/missing-parent",
+      "severity": "error",
+      "message": "Node \"card_payment\" names parent \"paymnts\", which is not declared.",
+      "subject": {
+        "diagramType": "tree",
+        "path": "/nodes/6/parent",
+        "nodeId": "card_payment"
+      },
+      "evidence": {
+        "parent": "paymnts",
+        "candidates": [
+          "payments"
+        ],
+        "verifiedParentId": "payments",
+        "verifiedRepairAt": "/nodes/4/parent"
+      },
+      "supportedFixes": [
+        "If the source confirms all of these references, apply the verifiedRepair bundle on /nodes/4/parent together.",
+        "Check the source hierarchy and name its declared parent."
+      ]
+    }
+  ]
+}

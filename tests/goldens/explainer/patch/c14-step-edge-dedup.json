@@ -1,0 +1,75 @@
+{
+  "thrown": {
+    "name": "Error",
+    "message": "Explainer draft is invalid.",
+    "code": [
+      {
+        "code": "explainer/duplicate-reference",
+        "severity": "error",
+        "message": "Each reference may occur only once.",
+        "subject": {
+          "line": 22,
+          "column": 15,
+          "component": "steps",
+          "path": "/blocks/1/items/0/target/edges/2",
+          "panelId": "second",
+          "input": "<DIR>/replacement.json"
+        },
+        "evidence": {
+          "reason": "Each reference may occur only once.",
+          "example": "Use each ID once.",
+          "assembledPath": "/panels/1/blocks/1/items/0/target/edges/2",
+          "verifiedRepair": {
+            "kind": "optional-step-edge-dedup",
+            "scope": "complete-explainer-compile",
+            "changes": [
+              {
+                "op": "replace",
+                "value": [
+                  "save",
+                  "load"
+                ],
+                "path": "/blocks/1/items/0/target/edges"
+              },
+              {
+                "op": "replace",
+                "value": [
+                  "load",
+                  "save"
+                ],
+                "path": "/blocks/1/items/1/target/edges"
+              }
+            ]
+          }
+        },
+        "supportedFixes": [
+          "To keep each selected edge once in its original order, apply these edits together: set /blocks/1/items/0/target/edges to [\"save\",\"load\"], set /blocks/1/items/1/target/edges to [\"load\",\"save\"].",
+          "Use a valid form, for example: Use each ID once."
+        ]
+      },
+      {
+        "code": "explainer/duplicate-reference",
+        "severity": "error",
+        "message": "Each reference may occur only once.",
+        "subject": {
+          "line": 34,
+          "column": 15,
+          "component": "steps",
+          "path": "/blocks/1/items/1/target/edges/2",
+          "panelId": "second",
+          "input": "<DIR>/replacement.json"
+        },
+        "evidence": {
+          "reason": "Each reference may occur only once.",
+          "example": "Use each ID once.",
+          "assembledPath": "/panels/1/blocks/1/items/1/target/edges/2",
+          "verifiedRepairAt": "/blocks/1/items/0/target/edges/2"
+        },
+        "supportedFixes": [
+          "To keep each selected edge once in its original order, apply the verifiedRepair bundle on /blocks/1/items/0/target/edges/2 together.",
+          "Use a valid form, for example: Use each ID once."
+        ]
+      }
+    ]
+  }
+}
