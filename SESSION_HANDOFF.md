@@ -11,10 +11,10 @@ PORT-020 (C2, the shared layer), PORT-021 (C3, six renderers) and PORT-022 (C4, 
 same day; the chain continues with PORT-023 to PORT-033. See "State: the re-pin to v3.3.5" directly below. `master`
 stays on v3.2.0 parity until that branch is green.
 
-Updated 2026-12-16: PORT-023 (C5, ERD and class relationships) and PORT-024 (C6, workflow) are done on `repin-335`; the
-chain continues with PORT-025.
+Updated 2026-12-16: PORT-023 (C5, ERD and class relationships), PORT-024 (C6, workflow) and PORT-025 (C7, dataflow)
+are done on `repin-335`; the chain continues with PORT-026 (C8).
 
-## State: the re-pin to v3.3.5 (PORT-014, PORT-020 to PORT-022 done 2026-12-15, PORT-023 and PORT-024 2026-12-16; PORT-025 to PORT-033 open)
+## State: the re-pin to v3.3.5 (PORT-014, PORT-020 to PORT-022 done 2026-12-15, PORT-023 to PORT-025 2026-12-16; PORT-026 to PORT-033 open)
 
 - The re-pin to archify v3.3.5 (commit `9045d283`) is a chain of fifteen cards, C1 to C15, on the integration branch
   `repin-335`. Plan with the chain: `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`; its last section maps
@@ -108,8 +108,29 @@ chain continues with PORT-025.
   - Reviews in `docs/reviews/2026-12-16-PORT-024/`: plan, Vibe 1/5/1; implementation, Vibe 0/0/0; final, Fable 0/0/1.
 - **Red after C6: Core 390 of 6,934, Cli 134, Mcp 2.** No test turned red. The workflow rows still red are C9 (`ok`,
   `diagram_type`), C14 (`supportedFixes`, `verifiedRepair`) and C8.
-- **Next card:** C7 (PORT-025, dataflow); C10 = PORT-028 (the HTML5 parser spike, which ends in decision D4 for Martin)
-  can run beside it.
+- **C7 (PORT-025, dataflow) is done on `repin-335`** (2026-12-16).
+  - Commits:
+    - `5c0cb65`: plan and plan review;
+    - `79d5470`: the re-port, made in the hand-made worktree `c7-dataflow`;
+    - `b9151ed`: Task 1, 37 seeds `tools/v335-seeds/C7.json`, the C7 capture loop with its two-path check, and
+      `tests/fixtures/js/dataflow-model.json` (the stage-row results and every bypass decision);
+    - `da6edf5`: merge;
+    - `fbe9434`: `DataflowModelTests` (53 rows).
+    - `repin-335` was fast-forwarded to `fbe9434`.
+  - Re-ported module by module, as the ERD was: one `partial class` per build, a file per upstream module. The bypass
+    search recompiles the whole build per candidate. `DataflowCompiler.Automatic.cs` is gone.
+  - No probe or repair code: gates at `discoverFixes: false`, everything else C14.
+  - The spread-rows fallback verifies with the port's v3.2.0 `ArtifactChecker` (plan decision 3; noted on PORT-029).
+  - `DataflowModelRecorder` is a test-only hook, null in every render.
+  - Plan with its outcome: `docs/superpowers/plans/2026-12-16-port025-dataflow-335.md`. Function map, minimal inputs
+    and the `Js.Sort` patch: `.superpowers/sdd/2026-12-16-port025/`.
+  - Reviews in `docs/reviews/2026-12-16-PORT-025/`: plan, Vibe 0/4/2; implementation, Vibe 0/0/0; final, Fable 1/0/0,
+    with 7,470 differential inputs. Its one finding is parked on PORT-035 (CARD-3592, Backlog): `Js.Sort` orders a
+    NaN comparator result differently from V8. It is the same family as PORT-023 R4-1.
+- **Red after C7: Core 380 of 7,024, Cli 134, Mcp 2.** No test turned red. The dataflow rows still red are C14
+  (`df-unknown-endpoint`, `df-duplicate-node`: repair content) and C8 (`v335-change`, `v335-emphasis`).
+- **Next card:** C8 (PORT-026, change marks across all ten renderers); C10 = PORT-028 (the HTML5 parser spike, which
+  ends in decision D4 for Martin) can run beside it.
 - **Open with Martin:** (1) settled 2026-12-15: follow decision 3, the port emits its own notices
   block (PORT-034, CARD-3588, Todo; today it still embeds Archify's four files). (2) D4 after the C10 spike. (3) TZ-001 (decides the Monrovia
   C3 row too).
