@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "[legend/label-too-wide] waterfall legend label for \"service:production-edge-order-management-admission-gateway\" needs 837px but only 572px is available.",
+  "diagnostics": [
+    {
+      "code": "legend/label-too-wide",
+      "severity": "error",
+      "message": "[legend/label-too-wide] waterfall legend label for \"service:production-edge-order-management-admission-gateway\" needs 837px but only 572px is available.",
+      "subject": {
+        "diagramType": "waterfall",
+        "path": "/spans/0/service"
+      },
+      "evidence": {
+        "kind": "service:production-edge-order-management-admission-gateway",
+        "measuredWidthPx": 837,
+        "availableWidthPx": 572,
+        "sourcePaths": [
+          "/spans/0/service",
+          "/spans/5/service"
+        ],
+        "minimumLegendWidthPx": 837,
+        "candidateAxisWidthPx": 625,
+        "legendWidthProbes": 1,
+        "verifiedRepair": {
+          "kind": "optional-layout-width",
+          "scope": "complete-waterfall-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/layout/width",
+              "value": 625
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the time axis can grow, apply these edits together: set /layout/width to 625.",
+        "Set /layout/width to 625 if the time axis can grow. This fits every legend entry."
+      ]
+    }
+  ]
+}

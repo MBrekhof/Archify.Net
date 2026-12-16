@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Waterfall validation failed:\n- Span \"auth\" names parent \"requset\", which is not declared.\n- Span \"inventory\" names parent \"requset\", which is not declared.",
+  "diagnostics": [
+    {
+      "code": "waterfall/missing-parent",
+      "severity": "error",
+      "message": "Span \"auth\" names parent \"requset\", which is not declared.",
+      "subject": {
+        "diagramType": "waterfall",
+        "path": "/spans/1/parent",
+        "nodeId": "auth"
+      },
+      "evidence": {
+        "parent": "requset",
+        "candidates": [
+          "request"
+        ],
+        "verifiedParentId": "request",
+        "verifiedRepair": {
+          "kind": "optional-reference-bundle",
+          "scope": "complete-waterfall-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/spans/1/parent",
+              "value": "request"
+            },
+            {
+              "op": "replace",
+              "path": "/spans/2/parent",
+              "value": "request"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If \"request\" is the intended parent span in the source, apply these edits together: set /spans/1/parent to \"request\", set /spans/2/parent to \"request\".",
+        "Check the trace and name its declared parent span."
+      ]
+    },
+    {
+      "code": "waterfall/missing-parent",
+      "severity": "error",
+      "message": "Span \"inventory\" names parent \"requset\", which is not declared.",
+      "subject": {
+        "diagramType": "waterfall",
+        "path": "/spans/2/parent",
+        "nodeId": "inventory"
+      },
+      "evidence": {
+        "parent": "requset",
+        "candidates": [
+          "request"
+        ],
+        "verifiedParentId": "request",
+        "verifiedRepairAt": "/spans/1/parent"
+      },
+      "supportedFixes": [
+        "If \"request\" is the intended parent span in the source, apply the verifiedRepair bundle on /spans/1/parent together.",
+        "Check the trace and name its declared parent span."
+      ]
+    }
+  ]
+}

@@ -95,9 +95,10 @@ public sealed class WaterfallRenderer : IDiagramRenderer
         public bool Visible;
     }
 
-    sealed class Scene
+    sealed class Scene : IRepairCompiled
     {
         readonly RenderContext ctx;
+        readonly bool discoverFixes;
         readonly JsonObject wf;
         readonly JsonObject meta;
         readonly string? locale;
@@ -130,9 +131,23 @@ public sealed class WaterfallRenderer : IDiagramRenderer
 
         static string N(double v) => Js.Num(v);
 
-        public Scene(RenderContext ctx)
+        // compileWaterfall's return `hasVisibleLegend` (:761).
+        public bool HasVisibleLegend => legendEntries.Count > 0 && meta.Obj("legend").Str("mode") != "hidden";
+
+        // `referenceProbe(wf, 'spans', compileWaterfall, { template, sourceEvidence, qualityProfile, discoverFixes, ... })`.
+        ReferenceProbe Probe(bool? hasVisibleLegend = null) => ReferenceRepair.ReferenceProbe(wf, "spans",
+            candidate => new Scene(candidate, discoverFixes: false),
+            new ProbeOptions(ctx, qualityProfile) { DiscoverFixes = discoverFixes, HasVisibleLegend = hasVisibleLegend });
+
+        // `!wf.layout ? add /layout { width } : add-or-replace /layout/width` (:396-397, :669-670).
+        RepairChange LayoutWidthChange(double width) => wf["layout"] is not JsonObject layout
+            ? RepairChange.Add("/layout", new JsonObject { ["width"] = width })
+            : new RepairChange(layout.ContainsKey("width") ? "replace" : "add", "/layout/width", width);
+
+        public Scene(RenderContext ctx, bool discoverFixes = true)
         {
             this.ctx = ctx;
+            this.discoverFixes = discoverFixes;
             wf = ctx.Diagram;
             meta = ctx.Meta!;
             locale = meta.Str("locale");
@@ -423,7 +438,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
         static bool IsSafeInteger(double value) => double.IsFinite(value) && value == Math.Floor(value) && Math.Abs(value) <= 9007199254740991;
 
         // legendLayout's widthRepair (:610-688). It runs on every legend/label-too-wide; only its verified-repair probe needs
-        // discoverFixes. ponytail: that probe (:666-686, referenceProbe and addVerifiedSceneRepair) is C14 (PORT-032).
+        // discoverFixes.
         LegendWidthRepair WidthRepair(LegendWidthOverflow overflow)
         {
             var minimumWidth = overflow.MinimumWidth;
@@ -480,16 +495,35 @@ public sealed class WaterfallRenderer : IDiagramRenderer
                 ["candidateAxisWidthPx"] = readableWidth ?? axisW,
             };
             if (probes is { } probeCount) evidence["legendWidthProbes"] = probeCount;
-            return new LegendWidthRepair(limitingEntry, new JsonObject { ["path"] = sourcePaths.Count > 0 ? sourcePaths[0] : "/layout/width" }, evidence,
-                hasWidth
-                    ? [$"Set /layout/width to {N(readableWidth!.Value)} if the time axis can grow. This fits every legend entry."]
-                    : sourcePaths.Count > 0 && sourcePaths[0].StartsWith("/meta/translations/", StringComparison.Ordinal)
-                        ? [$"Shorten {sourcePaths[0]} while preserving its meaning." + (showcase ? " Widening the axis enough to fit the full legend would make span text too small." : "")]
-                        : canHideServiceLegend
-                            ? ["Set /meta/legend/mode to \"hidden\" if a visible color key is optional; each span still exposes its service."] : []);
+            var subject = new JsonObject { ["path"] = sourcePaths.Count > 0 ? sourcePaths[0] : "/layout/width" };
+            List<string> fixes = hasWidth
+                ? [$"Set /layout/width to {N(readableWidth!.Value)} if the time axis can grow. This fits every legend entry."]
+                : sourcePaths.Count > 0 && sourcePaths[0].StartsWith("/meta/translations/", StringComparison.Ordinal)
+                    ? [$"Shorten {sourcePaths[0]} while preserving its meaning." + (showcase ? " Widening the axis enough to fit the full legend would make span text too small." : "")]
+                    : canHideServiceLegend
+                        ? ["Set /meta/legend/mode to \"hidden\" if a visible color key is optional; each span still exposes its service."] : [];
+            if (discoverFixes && (hasWidth || canHideServiceLegend))
+            {
+                RepairChange edit;
+                if (hasWidth) edit = LayoutWidthChange(readableWidth!.Value);
+                else
+                {
+                    edit = meta["legend"] is not JsonObject legend ? RepairChange.Add("/meta/legend", new JsonObject { ["mode"] = "hidden" })
+                        : new RepairChange(legend.ContainsKey("mode") ? "replace" : "add", "/meta/legend/mode", "hidden");
+                }
+                List<RepairChange> changes = [edit];
+                // addVerifiedSceneRepair edits upstream's `result` in place: a carrier over the same subject, evidence and fixes.
+                if (Probe(hasVisibleLegend: hasWidth).Verify(changes))
+                {
+                    ReferenceRepair.AddVerifiedSceneRepair(wf, [new Diagnostic("", Severity.Error, "", subject, evidence, fixes, null)],
+                        hasWidth ? "optional-layout-width" : "optional-hidden-legend", changes,
+                        hasWidth ? "If the time axis can grow, " : "If a visible service key is optional, ");
+                }
+            }
+            return new LegendWidthRepair(limitingEntry, subject, evidence, fixes);
         }
 
-        // The Showcase gate of :363-407. ponytail: the verified /layout/width repair (:395-405, referenceProbe) is PORT-032.
+        // The Showcase gate of :363-407, with its verified /layout/width repair (:395-405).
         Exception HeaderOverflow()
         {
             var headerRightPx = Math.Ceiling(header.HeaderRight);
@@ -525,6 +559,16 @@ public sealed class WaterfallRenderer : IDiagramRenderer
                 key is not null ? [$"Shorten {path} while preserving its meaning."]
                     : canWidenReadably ? ["Widen /layout/width so the full header fits within the canvas while keeping span text readable."] : [],
                 null);
+            if (discoverFixes && canWidenReadably)
+            {
+                List<RepairChange> changes = [LayoutWidthChange(candidateAxisWidth)];
+                if (Probe(legendEntries.Count > 0).Verify(changes))
+                {
+                    diag.SupportedFixes.Clear();
+                    diag.SupportedFixes.Add($"Set /layout/width to {N(candidateAxisWidth)} if the time axis can grow. This fits the full waterfall header.");
+                    ReferenceRepair.AddVerifiedSceneRepair(wf, [diag], "optional-layout-width", changes, "If the time axis can grow, ");
+                }
+            }
             return ctx.Diagnostics.ThrowDiagnosticProblems("Waterfall validation failed", [message],
                 subject: new JsonObject { ["diagramType"] = "waterfall" }, details: [diag]);
         }
@@ -711,7 +755,28 @@ public sealed class WaterfallRenderer : IDiagramRenderer
             }
             if (problems.Count > 0)
             {
-                // ponytail: addReferenceBundles / addVerifiedSceneRepair (:140-160, verifiedParentId) arrive with PORT-032.
+                // :140-160, one probe budget (verifyReference, :39) for the bundles and the single-parent repairs.
+                if (discoverFixes)
+                {
+                    var verifyReference = Probe();
+                    var missingParents = details.Where(detail => detail.Code == "waterfall/missing-parent").ToList();
+                    var repeated = ReferenceRepair.AddReferenceBundles(wf, "spans", missingParents,
+                        detail => new ReferenceRepair.ReferenceSite(detail.Evidence.Str("parent")), "parent span", "verifiedParentId",
+                        (changes, mutate) => verifyReference.Verify(changes, mutate));
+                    foreach (var diagnostic in missingParents)
+                    {
+                        if (repeated.Contains(diagnostic)) continue;
+                        var path = diagnostic.Path!;
+                        var index = (int)Js.ToNumber(path.Split('/')[2]);
+                        List<string> candidates = [.. diagnostic.Evidence["candidates"].AsArrayOrEmpty().Select(id => id.Str0()!)];
+                        if (!verifyReference.Verify(candidates, index, "parent")) continue;
+                        var id = candidates[0];
+                        diagnostic.Evidence["verifiedParentId"] = id;
+                        ReferenceRepair.AddVerifiedSceneRepair(wf, [diagnostic], "source-confirmed-reference",
+                            [new RepairChange(raw[index].ContainsKey("parent") ? "replace" : "add", path, id)],
+                            $"If span {Js.Stringify(id)} is the recorded parent in the trace, ");
+                    }
+                }
                 throw ctx.Diagnostics.ThrowDiagnosticProblems("Waterfall validation failed", problems, "waterfall/input",
                     new JsonObject { ["diagramType"] = "waterfall" }, details);
             }
