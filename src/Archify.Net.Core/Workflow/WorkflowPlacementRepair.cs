@@ -3,19 +3,197 @@ using static Archify.Net.WorkflowModel;
 
 namespace Archify.Net;
 
-internal sealed record PlacementChange(string Op, string Path, double Value);
 internal sealed record PlacementComponent(List<string> Ids, bool Cyclic);
-// `{ eligible: false, reason }` or `{ eligible: true, proposed, changes, components, rails: { left, right } }`.
-internal sealed record PlacementProposal(bool Eligible, string? Reason, WorkflowDoc? Proposed = null, List<PlacementChange>? Changes = null,
+// `{ eligible: false, reason }` or `{ eligible: true, proposed, changes, components, rails: { left, right } }`; rankedWorkflowPlacement's
+// has no reason, components or rails.
+internal sealed record PlacementProposal(bool Eligible, string? Reason, WorkflowDoc? Proposed = null, List<RepairChange>? Changes = null,
     List<PlacementComponent>? Components = null, bool LeftRail = false, bool RightRail = false);
 
-// workflow-placement-repair.mjs: one optional placement proposal for a failed readable workflow. Never applied to the authored
+// workflow-placement-repair.mjs: optional placement proposals for a failed readable workflow. Never applied to the authored
 // input; the compiler verifies the complete result.
 internal static class WorkflowPlacementRepair
 {
     static readonly string[] PinKeys = ["via", "channelX", "channelY", "labelAt"];
 
-    public static PlacementProposal ProposeWorkflowPlacement(WorkflowDoc input)
+    // cloneWorkflowForRepair (:100-113): structuredClone (From(ToJson()) keeps -0) plus the own Symbols: the geometry policy and
+    // the nodes' resolved brand marks (BrandMarkResolver.CopyMark, the primitive of CloneDiagramWithBrandMarks).
+    public static WorkflowDoc CloneWorkflowForRepair(RenderContext ctx, WorkflowDoc input) => WithRepairSymbols(ctx, input, input.ToJson());
+
+    // A clone already serialised (and possibly patched by applyRepairChanges) gets the input's Symbols back.
+    public static WorkflowDoc WithRepairSymbols(RenderContext ctx, WorkflowDoc input, JsonObject clone)
+    {
+        var copy = WorkflowDoc.From(clone);
+        copy.AbsoluteGeometryPolicy = input.AbsoluteGeometryPolicy;
+        for (var index = 0; index < input.Nodes.Count && index < copy.Nodes.Count; index++) ctx.Brands.CopyMark(input.Nodes[index], copy.Nodes[index]);
+        return copy;
+    }
+
+    // separateWorkflowCellPeers (:115-156): null is upstream's bare `return`.
+    public static (WorkflowDoc Proposed, List<RepairChange> Changes)? SeparateWorkflowCellPeers(RenderContext ctx, WorkflowDoc input, IReadOnlyList<Diagnostic> overlaps)
+    {
+        var nodes = input.Nodes;
+        var edges = input.Edges;
+        var phases = input.Phases ?? [];
+        var groups = input.Groups ?? [];
+        var mainPath = input.MainPath.AsArrayOrEmpty().ToList();
+        if (nodes.Count > 40 || edges.Count > 64 || edges.Any(Geometry.HasAuthoredLabelPlacement)) return null;
+        static double Number(JsonObject item, string key) => item.Num(key) ?? double.NaN;
+        // The overlap receipt already covers intersecting phases and missing links.
+        // Check the remaining region and main-path constraints before moving peers.
+        bool DuplicateOrInverted(List<JsonObject> regions)
+        {
+            var ids = new JsSet<string>();
+            foreach (var region in regions) ids.Add(IdKey(region["id"]));
+            return ids.Count != regions.Count || regions.Any(region => Number(region, "fromCol") > Number(region, "toCol"));
+        }
+        if (DuplicateOrInverted(phases) || DuplicateOrInverted(groups)
+            || groups.Any(group => !nodes.Any(node => StrictEquals(node["lane"], group["lane"])
+                && Number(node, "col") >= Number(group, "fromCol") && Number(node, "col") <= Number(group, "toCol")))) return null;
+        var byId = new JsMap<string, (JsonObject Node, int Index)>();
+        for (var index = 0; index < nodes.Count; index++) byId.Set(IdKey(nodes[index]["id"]), (nodes[index], index));
+        var spine = mainPath.Select(id => byId.Has(IdKey(id)) ? byId.Get(IdKey(id)).Node : null).ToList();
+        for (var index = 0; index < spine.Count; index++)
+        {
+            if (spine[index] is not { } node || (index > 0 && Number(node, "col") < Number(spine[index - 1]!, "col"))) return null;
+        }
+
+        var cells = new JsMap<string, JsMap<string, double>>();
+        foreach (var overlap in overlaps)
+        {
+            var evidenceNodes = overlap.Evidence["nodes"].AsArrayOrEmpty().ToList();
+            var first = byId.Get(IdKey(evidenceNodes[0]!["id"])).Node;
+            if (!StrictEquals(first["col"], byId.Get(IdKey(evidenceNodes[1]!["id"])).Node["col"])) return null;
+            var key = Js.Stringify(new JsonArray(first["lane"]?.DeepClone(), first["col"]?.DeepClone()));
+            if (!cells.Has(key)) cells.Set(key, new());
+            foreach (var entry in evidenceNodes) cells.Get(key)!.Set(IdKey(entry!["id"]), entry["rect"]?["height"]?.D() ?? double.NaN);
+        }
+
+        var proposed = CloneWorkflowForRepair(ctx, input);
+        const double gap = 40;
+        foreach (var cell in cells.Values)
+        {
+            var peers = cell.Entries.Select(entry => (byId.Get(entry.Key).Node, byId.Get(entry.Key).Index, Height: entry.Value)).ToList();
+            Js.Sort(peers, (a, b) => Js.Or((a.Node.Num("yOffset") ?? 0) - (b.Node.Num("yOffset") ?? 0), a.Index - b.Index));
+            var height = gap * (peers.Count - 1);
+            foreach (var peer in peers) height += peer.Height;
+            var top = -height / 2;
+            foreach (var peer in peers)
+            {
+                proposed.Nodes[peer.Index]["yOffset"] = top + peer.Height / 2;
+                top += peer.Height + gap;
+            }
+        }
+        var changes = new List<RepairChange>();
+        for (var index = 0; index < proposed.Nodes.Count; index++)
+        {
+            var yOffset = proposed.Nodes[index]["yOffset"];
+            if (StrictEquals(yOffset, nodes[index]["yOffset"])) continue;
+            changes.Add(new(nodes[index].ContainsKey("yOffset") ? "replace" : "add", $"/nodes/{index}/yOffset", yOffset?.DeepClone()));
+        }
+        return (proposed, changes);
+    }
+
+    // rankedWorkflowPlacement (:158-228)
+    public static PlacementProposal RankedWorkflowPlacement(RenderContext ctx, WorkflowDoc input, bool resetMovedOffsets = false)
+    {
+        if (input.SchemaVersion != 2 || input.Nodes.Count > 64 || input.Meta["viewBox"].Truthy()
+            || input.Groups is { Count: > 0 } || input.Phases is { Count: > 0 }
+            || input.Edges.Any(edge => PinKeys.Any(edge.ContainsKey)))
+        {
+            return new(false, null);
+        }
+
+        var proposed = CloneWorkflowForRepair(ctx, input);
+        static string Id(JsonObject node) => IdKey(node["id"]);
+        var nodeById = new JsMap<string, JsonObject>();
+        foreach (var node in proposed.Nodes) nodeById.Set(Id(node), node);
+        var laneIndex = new JsMap<string, int>();
+        for (var index = 0; index < proposed.Lanes.Count; index++) laneIndex.Set(IdKey(proposed.Lanes[index]["id"]), index);
+        double LaneIndexOf(JsonNode? lane) => laneIndex.Has(IdKey(lane)) ? laneIndex.Get(IdKey(lane)) : double.NaN;
+        var successors = new JsMap<string, List<string>>();
+        var remainingParents = new JsMap<string, double>();
+        foreach (var node in proposed.Nodes)
+        {
+            successors.Set(Id(node), []);
+            remainingParents.Set(Id(node), 0);
+        }
+        foreach (var edge in proposed.Edges)
+        {
+            var (from, to) = (IdKey(edge["from"]), IdKey(edge["to"]));
+            if (!nodeById.Has(from) || !nodeById.Has(to)) return new(false, null);
+            successors.Get(from)!.Add(to);
+            remainingParents.Set(to, remainingParents.Get(to) + 1);
+        }
+
+        var ordered = proposed.Nodes.Where(node => remainingParents.Get(Id(node)) == 0).ToList();
+        var ranks = new JsMap<string, double>();
+        foreach (var node in proposed.Nodes) ranks.Set(Id(node), 0);
+        var laneRanks = ranks.Clone();
+        for (var at = 0; at < ordered.Count; at++)
+        {
+            var node = ordered[at];
+            foreach (var child in successors.Get(Id(node))!)
+            {
+                ranks.Set(child, Math.Max(ranks.Get(child), ranks.Get(Id(node)) + 1));
+                var lowerLane = LaneIndexOf(nodeById.Get(child)!["lane"]) > LaneIndexOf(node["lane"]);
+                laneRanks.Set(child, Math.Max(laneRanks.Get(child), laneRanks.Get(Id(node)) + (lowerLane ? 0 : 1)));
+                remainingParents.Set(child, remainingParents.Get(child) - 1);
+                if (remainingParents.Get(child) == 0) ordered.Add(nodeById.Get(child)!);
+            }
+        }
+        if (ordered.Count != proposed.Nodes.Count) return new(false, null);
+        // Only downward lane changes may share a column with their predecessors.
+        var columns = Js.MaxOf(ranks.Values, double.NegativeInfinity) <= 5 ? ranks : laneRanks;
+        if (Js.MaxOf(columns.Values, double.NegativeInfinity) > 5) return new(false, null);
+
+        var groups = new JsMap<string, List<(JsonObject Node, JsonObject Original)>>();
+        for (var index = 0; index < proposed.Nodes.Count; index++)
+        {
+            var node = proposed.Nodes[index];
+            node["col"] = columns.Get(Id(node));
+            var key = $"{Tpl(node, "lane")}:{Tpl(node, "col")}";
+            if (!groups.Has(key)) groups.Set(key, []);
+            groups.Get(key)!.Add((node, input.Nodes[index]));
+        }
+        var resetOffset = false;
+        foreach (var peers in groups.Values)
+        {
+            if (peers.Count == 1)
+            {
+                var (node, original) = peers[0];
+                if (resetMovedOffsets && !StrictEquals(node["col"], original["col"]) && Truthy(Js.Or(original.Num("yOffset"), 0)))
+                {
+                    node["yOffset"] = 0;
+                    resetOffset = true;
+                }
+                continue;
+            }
+            var total = 40.0 * (peers.Count - 1);
+            foreach (var (node, _) in peers) total += Js.Or(node.Num("height"), 52);
+            var top = -total / 2;
+            foreach (var (node, _) in peers)
+            {
+                var height = Js.Or(node.Num("height"), 52);
+                node["yOffset"] = top + height / 2;
+                top += height + 40;
+            }
+        }
+        if (resetMovedOffsets && !resetOffset) return new(false, null);
+        var changes = new List<RepairChange>();
+        for (var index = 0; index < proposed.Nodes.Count; index++)
+        {
+            foreach (var field in (string[])["col", "yOffset"])
+            {
+                var original = input.Nodes[index];
+                var value = proposed.Nodes[index][field];
+                if (StrictEquals(original[field], value)) continue;
+                changes.Add(new(original.ContainsKey(field) ? "replace" : "add", $"/nodes/{index}/{field}", value?.DeepClone()));
+            }
+        }
+        return new(true, null, proposed, changes);
+    }
+
+    public static PlacementProposal ProposeWorkflowPlacement(RenderContext ctx, WorkflowDoc input)
     {
         if (input.SchemaVersion != 2 || input.Meta["viewBox"].Truthy()
             || input.Groups is { Count: > 0 } || input.Phases is { Count: > 0 }
@@ -84,11 +262,7 @@ internal static class WorkflowPlacementRepair
             return new(false, "No branch connected to the main path.");
         var rightRail = components.Any(c => !c.Cyclic && c.Ids.Count > 1);
         double start = leftRail ? 1 : 0, end = rightRail ? 4 : 5;
-        // cloneWorkflowForRepair (:100-113): structuredClone plus the own Symbols, i.e. the geometry policy and the nodes' resolved
-        // brand marks. ponytail: C14 (PORT-032) — the port resolves brand marks per authored node object (BrandMarks.BrandMarkFor),
-        // so the cloned nodes have none, as with v3.2.0's structuredClone.
-        var proposed = WorkflowDoc.From(input.ToJson());   // structuredClone: keeps -0
-        proposed.AbsoluteGeometryPolicy = input.AbsoluteGeometryPolicy;
+        var proposed = CloneWorkflowForRepair(ctx, input);
         var moved = new JsMap<string, JsonObject>();
         foreach (var n in proposed.Nodes) moved.Set(Id(n), n);
         int? LaneOf(JsonObject n) => laneIndex.Has(IdKey(n["lane"])) ? laneIndex.Get(IdKey(n["lane"])) : null;
@@ -143,7 +317,7 @@ internal static class WorkflowPlacementRepair
                 top += Height(n) + 40;
             }
         }
-        var changes = new List<PlacementChange>();
+        var changes = new List<RepairChange>();
         for (var i = 0; i < input.Nodes.Count; i++)
         {
             foreach (var field in (string[])["col", "yOffset"])
@@ -151,7 +325,7 @@ internal static class WorkflowPlacementRepair
                 var before = input.Nodes[i];
                 var after = proposed.Nodes[i];
                 if (before.ContainsKey(field) == after.ContainsKey(field) && StrictEquals(before[field], after[field])) continue;
-                changes.Add(new(before.ContainsKey(field) ? "replace" : "add", $"/nodes/{i}/{field}", after[field]!.D()));
+                changes.Add(new(before.ContainsKey(field) ? "replace" : "add", $"/nodes/{i}/{field}", after[field]?.DeepClone()));
             }
         }
         return new(true, null, proposed, changes, components, leftRail, rightRail);

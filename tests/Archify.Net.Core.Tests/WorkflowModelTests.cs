@@ -221,7 +221,7 @@ public class WorkflowModelTests
     {
         var expected = Fx["placement"]!.AsArray().Single(r => r!["name"]!.GetValue<string>() == name)!["result"];
         var input = WorkflowDoc.From(Document(name));
-        var result = WorkflowPlacementRepair.ProposeWorkflowPlacement(input);
+        var result = WorkflowPlacementRepair.ProposeWorkflowPlacement(new RenderContext(DiagramType.Workflow, Document(name), new RenderOptions()), input);
         var actual = !result.Eligible
             ? new JsonObject { ["eligible"] = false, ["reason"] = result.Reason }
             : new JsonObject

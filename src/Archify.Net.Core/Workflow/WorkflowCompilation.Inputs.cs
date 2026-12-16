@@ -4,11 +4,13 @@ using static Archify.Net.WorkflowModel;
 namespace Archify.Net;
 
 // workflow-validation.mjs (v3.3.5) validateReadableInputsBeforeRouting (:653-875), the v2-only typed input diagnostics. Every
-// supported fix is verified by recompiling the candidate (AcceptsFix, the port's v3.2.0 probe until C14).
+// supported fix is verified by recompiling the candidate (AcceptsFix, workflow-compiler.mjs:485).
 internal sealed partial class WorkflowCompilation
 {
+    string UnusedWorkflowId(string collection, string @base) => UnusedWorkflowId(workflow, collection, @base);
+
     // unusedWorkflowId (workflow-validation.mjs:21-38): unresolved references are reserved too, so the rename cannot take them over.
-    string UnusedWorkflowId(string collection, string @base)
+    internal static string UnusedWorkflowId(WorkflowDoc workflow, string collection, string @base)
     {
         var used = new JsSet<string>();
         foreach (var item in collection == "lanes" ? workflow.Lanes : workflow.Nodes) used.Add(IdKey(item["id"]));

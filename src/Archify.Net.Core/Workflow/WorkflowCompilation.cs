@@ -73,8 +73,11 @@ internal sealed partial class WorkflowCompilation
     readonly JsMap<string, JsMap<JsonObject, RoutedPath>> nodeRoutes = new();
     readonly WorkflowStepIndexes steps;
     readonly JsMap<JsonObject, int> edgeIndexByEdge = new();
-    // Several rejected routes can propose the same document edit; its verification is cached per compile, capped at 128.
-    readonly JsMap<string, bool> fixResults = new();
+    // Verified candidate geometry, shared by every retry of one top-level compileWorkflow (workflow-compiler.mjs:483-484, :1460).
+    readonly JsMap<string, WorkflowRepairGeometry?> fixResults;
+    readonly WorkflowSvgVerifier? verifyRenderedSvg;
+    readonly WorkflowBaselineRouting? baselineRouting;
+    readonly JsMap<string, double>? widthOverrides;
     readonly JsMap<JsonObject, RoutedPath> pathCache = new();
     // Stores null entries (:1350): `has` and `get` both matter.
     readonly JsMap<JsonObject, Sides?> readableSideCache = new();
@@ -165,6 +168,10 @@ internal sealed partial class WorkflowCompilation
         discoverFixes = options.DiscoverFixes;
         layoutFeedback = options.LayoutFeedback ?? [];
         widths = options.Widths;
+        fixResults = options.FixResults ?? new();
+        verifyRenderedSvg = options.VerifyRenderedSvg;
+        baselineRouting = options.BaselineRouting;
+        widthOverrides = options.WidthOverrides;
         for (var index = 0; index < qualityResolvedWorkflow.Lanes.Count; index++) sourceLanes.Set(qualityResolvedWorkflow.Lanes[index], index);
         for (var index = 0; index < qualityResolvedWorkflow.Nodes.Count; index++) sourceNodes.Set(qualityResolvedWorkflow.Nodes[index], index);
         for (var index = 0; index < qualityResolvedWorkflow.Edges.Count; index++) sourceEdges.Set(qualityResolvedWorkflow.Edges[index], index);
@@ -335,20 +342,109 @@ internal sealed partial class WorkflowCompilation
         return obstacles;
     }
 
-    // ---------------------------------------------------------------- G: fix discovery (:1582-1628)
+    // ---------------------------------------------------------------- G: fix discovery (workflow-compiler.mjs:483-511)
+    // Cache verified candidate geometry across layout and routing retries. The
+    // baseline can move between retries, so compare it with the candidate here.
     bool AcceptsFix(Action<WorkflowDoc> mutator)
     {
         if (!discoverFixes) return false;
-        var candidate = workflow.Clone();
-        // Migration projections carry geometry provenance outside their JSON (the Symbol, :1588-1590).
-        candidate.AbsoluteGeometryPolicy = workflow.AbsoluteGeometryPolicy;
+        var candidate = WorkflowPlacementRepair.CloneWorkflowForRepair(ctx, workflow);
         mutator(candidate);
+        // Mutators address the canonical order. Restore source indexes so an
+        // edit that changes the sort order still compares the same edge pairs.
+        var authoredEdges = new JsonObject[workflow.Edges.Count];
+        for (var index = 0; index < workflow.Edges.Count; index++) authoredEdges[sourceEdges.Get(workflow.Edges[index])] = candidate.Edges[index];
+        candidate.Edges = [.. authoredEdges];
         var key = Js.Stringify(candidate.ToJson());
-        if (fixResults.Has(key)) return fixResults.Get(key);
-        var accepted = ctx.Diagnostics.WithRecordingSuppressed(() => WorkflowCompiler.CompileWorkflowWithFeedback(ctx,
-            new WorkflowCompileOptions(candidate, resolvedQualityProfile, null, widths, DiscoverFixes: false)).Ok);
-        if (fixResults.Count < 128) fixResults.Set(key, accepted);
-        return accepted;
+        if (!fixResults.Has(key))
+        {
+            if (fixResults.Count >= WorkflowCompiler.MaxFixProbes) return false;
+            var geometry = ctx.Diagnostics.WithRecordingSuppressed(() =>
+            {
+                var result = WorkflowCompiler.CompileWorkflowWithFeedback(ctx,
+                    new WorkflowCompileOptions(candidate, resolvedQualityProfile, sourceEvidence, widths, DiscoverFixes: false));
+                return WorkflowCompiler.VerifiedCandidateGeometry(result, verifyRenderedSvg is null ? null : svg => verifyRenderedSvg(svg));
+            });
+            fixResults.Set(key, geometry);
+        }
+        return WorkflowCompiler.PreservesRepairGeometry(fixResults.Get(key), MeasureBaselineRepairGeometry);
+    }
+
+    // routedRepairGeometry (workflow-compiler.mjs:829-858): label masks over arrowheads and the pinned labels' route distances,
+    // keyed by authored edge index.
+    WorkflowRepairGeometry RoutedRepairGeometry()
+    {
+        var labels = new List<LabelRect>();
+        var pinnedLabels = new JsMap<int, WorkflowPinnedLabel>();
+        var paths = new JsMap<int, CrossingPath>();
+        foreach (var (edge, routed) in pathCache.Entries)
+        {
+            var rect = labelRectCache.Get(routed);
+            if (rect is null) continue;
+            var index = sourceEdges.Get(edge);
+            var label = rect.Clone();
+            label.RelationIndex = index;
+            labels.Add(label);
+            if (edge["labelAt"] is JsonArray)
+                pinnedLabels.Set(index, new(rect, RouteProposalClearance.PaintedRouteStrokeWidth(edge, WorkflowEdgeStrokeWidth(edge)) / 2));
+        }
+        var geometry = new WorkflowRepairGeometry(pinnedLabels, paths);
+        if (labels.Count == 0) return geometry;
+        var markerScales = Arrowhead.FixedArrowheadScales(ChangeMarks.ChangeMarkerDefinitions(changeReview));
+        var arrowheads = pathCache.Entries.Select(entry =>
+        {
+            var (edge, routed) = entry;
+            var index = sourceEdges.Get(edge);
+            var segments = Geometry.RoundedPathSegments(routed.Points, WorkflowCornerRadius(routed.Points));
+            if (pinnedLabels.Count > 0) paths.Set(index, RouteCrossings.PrepareCrossingPath(segments));
+            var (_, fallback) = ArrowClass(edge.Str("variant"));
+            var marker = ChangeMarks.ChangeMarkerFor(edge, fallback, changeReview);
+            var scale = marker is not null && markerScales.Has(marker) ? markerScales.Get(marker) : WorkflowEdgeStrokeWidth(edge);
+            return (Arrowhead.ArrowheadForPath(segments, scale), index);
+        }).ToList();
+        foreach (var (index, label) in pinnedLabels.Entries) label.Distance = RouteCrossings.DrawnPathRectClearance(paths.Get(index)!, label.Rect);
+        geometry.ArrowheadMasks = new(Arrowhead.LabelArrowheadMaskPairs(labels, arrowheads), StringComparer.Ordinal);
+        return geometry;
+    }
+
+    // measureBaselineRepairGeometry (workflow-compiler.mjs:860-875): an attempt that failed before routing every edge measures the
+    // remaining routes in an isolated compile seeded with the routes it already chose.
+    (int RouteCount, WorkflowRepairGeometry? Geometry)? baselineRepairGeometry;
+    WorkflowRepairGeometry? MeasureBaselineRepairGeometry()
+    {
+        if (baselineRepairGeometry is not { } cached || cached.RouteCount != pathCache.Count)
+        {
+            var geometry = pathCache.Count == workflow.Edges.Count ? RoutedRepairGeometry()
+                : ctx.Diagnostics.WithRecordingSuppressed(() => CompileWorkflowInternal(ctx, new WorkflowCompileOptions(qualityResolvedWorkflow, null,
+                    sourceEvidence, widths, DiscoverFixes: false, LayoutFeedback: layoutFeedback, WidthOverrides: widthOverrides,
+                    BaselineRouting: new(pathCache, readableSideCache))).RepairGeometry);
+            baselineRepairGeometry = (pathCache.Count, geometry);
+        }
+        return baselineRepairGeometry.Value.Geometry;
+    }
+
+    // The baselineRouting branch (workflow-compiler.mjs:942-957). Early diagnostics can precede routing. Measure the remaining
+    // routable edges in isolation, preserving routes already chosen by this attempt.
+    WorkflowCompileResult BaselineRepairGeometry(WorkflowBaselineRouting baseline)
+    {
+        foreach (var (edge, sides) in baseline.ReadableSideCache.Entries) readableSideCache.Set(edge, sides);
+        foreach (var (edge, routed) in baseline.PathCache.Entries) RegisterRouted(edge, routed);
+        bool Routable(Box? node) => node is not null && lanes.LaneIndex.Has(IdKey(Lane(node))) && Geometry.IsFinitePoint(node.X, node.Y, node.Cx, node.Cy);
+        foreach (var edge in workflow.Edges)
+        {
+            if (pathCache.Has(edge) || !Routable(NodeOf(edge["from"])) || !Routable(NodeOf(edge["to"]))) continue;
+            try
+            {
+                PathFor(edge);
+            }
+            catch (WorkflowLayoutFeedback)
+            {
+            }
+            catch (ArchifyDiagnosticException)
+            {
+            }
+        }
+        return new(false, null, [], null, []) { RepairGeometry = RoutedRepairGeometry() };
     }
 
     static void RepointReferences(WorkflowDoc document, JsonNode? unknownId, string nodeId)

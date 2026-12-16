@@ -21,12 +21,70 @@ internal sealed partial class WorkflowCompilation
 
     static JsonArray StringArray(IEnumerable<string> values) => new([.. values.Select(value => (JsonNode?)value)]);
 
-    // verifiedEndpointFixes (workflow-compiler.mjs:540): `[]` without fix discovery.
-    // ponytail: C14 (PORT-032) ports its candidate ranking, the 8-probe cap and the verifier; the port keeps its v3.2.0 probe
-    // (every candidate recompiled, the first three verified kept), decision 2.
-    List<string> VerifiedEndpointFixes(JsonNode? unknownId, List<string> candidates) =>
-        [.. candidates.Where(nodeId => AcceptsFix(document => RepointReferences(document, unknownId, nodeId))).ToList()
-            .Take(3).SelectMany(nodeId => UnknownIdReferenceFixes(unknownId, nodeId))];
+    // verifiedEndpointFixes (workflow-compiler.mjs:540-591): the candidates ranked, at most six probed, three suggested.
+    List<string> VerifiedEndpointFixes(JsonNode? unknownId, List<string> candidates)
+    {
+        if (!discoverFixes) return [];
+        bool IsUnknown(JsonNode? id) => StrictEquals(id, unknownId);
+        var affectedEdges = workflow.Edges.Where(edge => IsUnknown(edge["from"]) || IsUnknown(edge["to"])).ToList();
+        var invalidSelfLoopEndpoints = new JsSet<string>();
+        foreach (var edge in affectedEdges)
+        {
+            if (workflow.SchemaVersion != 1 || edge.Str("route") != "return-left")
+                invalidSelfLoopEndpoints.Add(IdKey(IsUnknown(edge["from"]) ? edge["to"] : edge["from"]));
+        }
+        if (workflow.SchemaVersion != 1 && invalidSelfLoopEndpoints.Has(IdKey(unknownId))) return [];
+
+        var mainPath = workflow.MainPath.AsArrayOrEmpty().ToList();
+        var onMainPath = steps.MainPathSteps.Has(IdKey(unknownId));
+        var pathPairs = onMainPath
+            ? Enumerable.Range(0, Math.Max(0, mainPath.Count - 1)).Select(index => (From: mainPath[index], To: mainPath[index + 1]))
+                .Where(pair => IsUnknown(pair.From) || IsUnknown(pair.To)).ToList()
+            : [];
+        static string EdgeKey(string from, string to) => $"{from}\0{to}";
+        var edgePairs = new JsSet<string>();
+        if (onMainPath) foreach (var edge in workflow.Edges) edgePairs.Add(EdgeKey(IdKey(edge["from"]), IdKey(edge["to"])));
+        var directions = affectedEdges.Select(edge => (
+            Other: NodeOf(IsUnknown(edge["from"]) ? edge["to"] : edge["from"]),
+            Direction: (IsUnknown(edge["from"]) ? 1 : -1) * (edge.Str("route") == "return-left" ? -1 : 1))).ToList();
+        static double Sign(double value) => double.IsNaN(value) ? double.NaN : Math.Sign(value);
+        var unknownText = unknownId is JsonValue value && value.TryGetValue<string>(out var text) ? text : "";
+
+        var ranked = candidates.Select(id =>
+        {
+            var col = Col(nodes.Get(id)!);
+            var pathConflicts = pathPairs.Count(pair =>
+            {
+                var source = IsUnknown(pair.From) ? id : IdKey(pair.From);
+                var target = IsUnknown(pair.To) ? id : IdKey(pair.To);
+                double? sourceCol = NodeOf(source) is { } s ? Col(s) : null;
+                double? targetCol = NodeOf(target) is { } t ? Col(t) : null;
+                return sourceCol > targetCol
+                    || (!edgePairs.Has(EdgeKey(IdKey(pair.From), IdKey(pair.To))) && !edgePairs.Has(EdgeKey(source, target)));
+            });
+            // Same-column routes are plausible, but a route with room to run in
+            // its expected direction should reach the verifier first.
+            var directionScore = directions.Aggregate(0.0, (score, entry) => score + (entry.Other is not null ? Sign(Col(entry.Other) - col) * entry.Direction : 0));
+            var prefix = 0;
+            while (prefix < unknownText.Length && prefix < id.Length && id[prefix] == unknownText[prefix]) prefix += 1;
+            return (Id: id, PathConflicts: pathConflicts, RepeatsStep: onMainPath && steps.MainPathSteps.Has(id), DirectionScore: directionScore, Prefix: prefix);
+        }).ToList();
+        static int Flag(bool value) => value ? 1 : 0;
+        Js.Sort(ranked, (a, b) => Js.Or(a.PathConflicts - b.PathConflicts,
+            Js.Or(Flag(a.RepeatsStep) - Flag(b.RepeatsStep),
+            Js.Or(Flag(invalidSelfLoopEndpoints.Has(a.Id)) - Flag(invalidSelfLoopEndpoints.Has(b.Id)),
+            Js.Or(b.DirectionScore - a.DirectionScore,
+            Js.Or(b.Prefix - a.Prefix, StableCompare(a.Id, b.Id)))))));
+
+        var verified = new List<string>();
+        foreach (var candidate in ranked.Take(WorkflowCompiler.MaxEndpointFixProbes))
+        {
+            if (!AcceptsFix(document => RepointReferences(document, unknownId, candidate.Id))) continue;
+            verified.Add(candidate.Id);
+            if (verified.Count == WorkflowCompiler.MaxEndpointSuggestions) break;
+        }
+        return [.. verified.SelectMany(nodeId => UnknownIdReferenceFixes(unknownId, nodeId))];
+    }
 
     // phaseIntervalConflicts (workflow-validation.mjs:167-216): one `workflow/phase-overlap` per overlapping pair of valid phase
     // ranges, at most 32; the first carries the number of pairs left out.
@@ -472,7 +530,6 @@ internal sealed partial class WorkflowCompilation
             var path = $"/nodes/{N(sourceNodes.Get(workflow.Nodes[index]))}/width";
             // The 48px brand reserve already exceeds the Workflow schema's 32px
             // minimum, and the schema sets no upper bound. Verify the resulting layout.
-            // ponytail: C14 (PORT-032) brings acceptsFix's v3.3.5 verifier; the port's probe decides the fix here (decision 2).
             var repair = brandRailFailures.Count == 1 && AcceptsFix(document => document.Nodes[index]["width"] = requiredWidthPx);
             var evidence = new JsonObject { ["widthPx"] = rail.WidthPx, ["minimumWidthPx"] = requiredWidthPx };
             if (textFitProblems.Count > 0) evidence["textFitProblems"] = new JsonArray([.. textFitProblems.Select(problem => (JsonNode?)problem)]);
