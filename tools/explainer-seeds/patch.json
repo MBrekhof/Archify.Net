@@ -1058,5 +1058,51 @@
         "text": "## Why? {#first}\n\nOld paragraph.\n\n@image id=pixel path=tiny.png alt=\"Pixel\"\n\n@chart id=latency type=bar data=latency.csv x=day y=p50,p99 unit=ms title=\"Latency\"\n\n@diagram tree id=layout source=tree.json changes=\"api:added\"\n\n"
       }
     }
+  },
+  {
+    "name": "md-replacement-diagram-json",
+    "call": "preparePanelPatch",
+    "args": [
+      {
+        "artifactPath": "<DIR>/page.html",
+        "panelId": "first",
+        "replacementPath": "<DIR>/replacement.md"
+      }
+    ],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#patch-document}\n\nOne panel changes.\n\n@meta locale=en\n\n## Why? {#first}\n\nOld paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n"
+      }
+    },
+    "files": {
+      "replacement.md": {
+        "text": "## Why? {#first}\n\nNew paragraph.\n\n@architecture id=map source=map.architecture.json\n\n"
+      },
+      "map.architecture.json": {
+        "text": "{\"schema_version\": 1,\n"
+      }
+    }
+  },
+  {
+    "name": "json-replacement-native-schema",
+    "call": "preparePanelPatch",
+    "args": [
+      {
+        "artifactPath": "<DIR>/page.html",
+        "panelId": "first",
+        "replacementPath": "<DIR>/replacement.json"
+      }
+    ],
+    "page": {
+      "draft": {
+        "text": "{\n  \"schema_version\": 1,\n  \"diagram_type\": \"explainer\",\n  \"meta\": {\n    \"id\": \"patch-document\",\n    \"title\": \"What can change?\",\n    \"locale\": \"en\"\n  },\n  \"answer\": {\n    \"summary\": \"One stable panel can be replaced.\"\n  },\n  \"panels\": [\n    {\n      \"id\": \"first\",\n      \"title\": \"What changes?\",\n      \"blocks\": [\n        {\n          \"id\": \"first-text\",\n          \"type\": \"prose\",\n          \"text\": \"This text may change.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"second\",\n      \"title\": \"What stays?\",\n      \"blocks\": [\n        {\n          \"id\": \"second-text\",\n          \"type\": \"prose\",\n          \"text\": \"This text remains exactly the same.\"\n        }\n      ]\n    }\n  ],\n  \"sources\": []\n}\n",
+        "file": "author.json"
+      }
+    },
+    "files": {
+      "replacement.json": {
+        "text": "{\n  \"id\": \"first\",\n  \"title\": \"What changes?\",\n  \"blocks\": [\n    {\n      \"id\": \"first-text\",\n      \"type\": \"prose\",\n      \"text\": \"This text may change.\"\n    },\n    {\n      \"id\": \"first-diagram\",\n      \"type\": \"diagram\",\n      \"diagramType\": \"architecture\",\n      \"spec\": {\n        \"schema_version\": 1,\n        \"diagram_type\": \"architecture\",\n        \"meta\": {\n          \"title\": \"native\"\n        },\n        \"layout\": {\n          \"mode\": \"grid\",\n          \"cols\": \"two\"\n        },\n        \"components\": [\n          {\n            \"id\": \"api\",\n            \"label\": \"API\",\n            \"type\": \"backend\",\n            \"row\": 0,\n            \"col\": 0\n          }\n        ],\n        \"connections\": []\n      }\n    }\n  ]\n}\n"
+      }
+    }
   }
 ]

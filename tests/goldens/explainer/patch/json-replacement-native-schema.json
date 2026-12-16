@@ -1,0 +1,86 @@
+{
+  "thrown": {
+    "name": "Error",
+    "message": "Explainer draft is invalid.",
+    "code": [
+      {
+        "code": "explainer/native-schema/required",
+        "severity": "error",
+        "message": "/meta must have required property 'output'",
+        "subject": {
+          "line": 17,
+          "column": 17,
+          "component": "diagram",
+          "path": "/blocks/1/spec/meta",
+          "panelId": "first",
+          "input": "<DIR>/replacement.json"
+        },
+        "evidence": {
+          "keyword": "required",
+          "missingProperty": "output",
+          "reason": "/meta must have required property 'output'",
+          "example": "Use valid native architecture JSON.",
+          "native": {
+            "code": "schema/required",
+            "severity": "error",
+            "message": "/meta must have required property 'output'",
+            "subject": {
+              "diagramType": "architecture",
+              "path": "/meta"
+            },
+            "evidence": {
+              "keyword": "required",
+              "missingProperty": "output"
+            },
+            "supportedFixes": [
+              "add required property \"output\""
+            ]
+          },
+          "assembledPath": "/panels/0/blocks/1/spec/meta"
+        },
+        "supportedFixes": [
+          "add required property \"output\""
+        ]
+      },
+      {
+        "code": "explainer/native-schema/type",
+        "severity": "error",
+        "message": "/layout/cols must be integer",
+        "subject": {
+          "line": 22,
+          "column": 19,
+          "component": "diagram",
+          "path": "/blocks/1/spec/layout/cols",
+          "panelId": "first",
+          "input": "<DIR>/replacement.json"
+        },
+        "evidence": {
+          "keyword": "type",
+          "type": "integer",
+          "reason": "/layout/cols must be integer",
+          "example": "Use valid native architecture JSON.",
+          "native": {
+            "code": "schema/type",
+            "severity": "error",
+            "message": "/layout/cols must be integer",
+            "subject": {
+              "diagramType": "architecture",
+              "path": "/layout/cols"
+            },
+            "evidence": {
+              "keyword": "type",
+              "type": "integer"
+            },
+            "supportedFixes": [
+              "use \"integer\" at /layout/cols"
+            ]
+          },
+          "assembledPath": "/panels/0/blocks/1/spec/layout/cols"
+        },
+        "supportedFixes": [
+          "use \"integer\" at /blocks/1/spec/layout/cols"
+        ]
+      }
+    ]
+  }
+}
