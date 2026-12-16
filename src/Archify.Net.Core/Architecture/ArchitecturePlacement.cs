@@ -12,64 +12,16 @@ public sealed record RouteSource(Func<JsonObject, RoutedPath> PathFor, Func<Json
 // `{ next, candidate }`: a placed scene and the router that drew it.
 sealed record Placed(ArchScene Next, Router Candidate);
 
-// architecture-placement.mjs (and the architecture-route-refinement.mjs passes) at v3.3.5: the passes a diagram without
-// `layout.mode: "auto"` reaches. fixedCanvasComposition runs its `!automaticPositions` arm, repairFixedCanvasLabels its guard,
-// simplifyFinishedComposition in full; every other pass returns its input on its first line when `auto`, `whollyInferred`,
-// `state.automaticComposition`, `automaticPositions` or `inferredStructure` is false, and is that guard here.
+// architecture-placement.mjs at v3.3.5: simplifyFinishedComposition. The other passes of createPlacementPasses are split
+// by owner: ArchitectureInitialPlacement.cs (chooseAutomaticPlacement, fixedCanvasComposition, repairFixedCanvasLabels,
+// refineStructuredPlacement, harmonizeColumnWidths), ArchitecturePasses.cs (the local refinement passes),
+// ArchitectureRouteRefinement.cs (architecture-route-refinement.mjs); evaluateCandidateScene and candidateLabelCheck are in
+// ArchitectureSceneEvaluation.cs. A pass not yet ported returns its input.
 public sealed partial class ArchitectureCompiler
 {
-    // ponytail: chooseAutomaticPlacement returns null unless `auto` (placement:56); its search is C13 (PORT-031).
-    ArchScene? ChooseAutomaticPlacement() => null;
-
-    ArchScene FixedCanvasComposition(ArchScene initial)
-    {
-        // ponytail: the `automaticPositions && arch.meta?.viewBox` recovery (placement:240-333) is C13 (PORT-031).
-        return FinishAutomaticLabels(initial);
-    }
-
-    ArchScene RepairFixedCanvasLabels(ArchScene scene)
-    {
-        if (!auto || !meta["viewBox"].Truthy() || connections.Any(relation => relation["labelAt"].Truthy())) return scene;
-        // ponytail: the masked-approach repair (placement:338-377, router.repairMaskedApproach) is C13 (PORT-031).
-        return scene;
-    }
-
-    // ponytail: placement:512, C13 (PORT-031).
-    ArchScene AlignNearlyFacingCards(ArchScene initial) => initial;
-    // ponytail: placement:546 (`!state.automaticComposition`), C13 (PORT-031).
-    ArchScene ImproveFrameLanes(ArchScene initial) => initial;
-    // ponytail: placement:632 (`!whollyInferred`), C13 (PORT-031).
-    ArchScene ReserveFacingLabelSpace(ArchScene initial) => initial;
-    // ponytail: placement:665 (`!state.automaticComposition`), C13 (PORT-031).
-    ArchScene CompactJunctions(ArchScene initial) => initial;
-    // ponytail: placement:714 (`!state.automaticComposition`), both calls, C13 (PORT-031).
-    ArchScene ReflowSmallDiagrams(ArchScene initial, bool direct = false) => initial;
-    // ponytail: placement:775 (`!state.automaticComposition`), C13 (PORT-031).
-    Placed ReduceDenseCrossings(ArchScene initial, ArchScene? beforeDirect, Router? initialRouter = null) => new(initial, initialRouter ?? router);
-    // ponytail: placement:864 (`!state.automaticComposition`) returns `ordinary`, C13 (PORT-031).
-    Placed BalanceFanOutPlacement(ArchScene initial, Placed ordinary) => ordinary;
-    // ponytail: placement:899 (`!state.automaticComposition`), C13 (PORT-031).
-    Placed HarmonizeColumnWidths(Placed finished) => finished;
-    // ponytail: placement:1032 (`!state.automaticComposition`), C13 (PORT-031).
-    ArchScene CompactLateralSubtrees(ArchScene initial) => initial;
-    // ponytail: placement:822 (`!inferredStructure`), C13 (PORT-031).
-    Placed RefineStructuredPlacement(Placed finished) => finished;
-    // ponytail: route-refinement:58 (`!automaticPositions`), C13 (PORT-031).
-    Placed FreeLoopSpine(Placed finished) => finished;
-    // ponytail: route-refinement:40 (`!state.automaticComposition`), C13 (PORT-031).
-    Placed RetryCompactFanOut(Placed finished) => finished;
-    // ponytail: route-refinement:92 (`!whollyInferred`), C13 (PORT-031).
-    Placed RefineAuthoredSidePlacement(ArchScene initial, Router initialRouter) => new(initial, initialRouter);
-    // ponytail: route-refinement:160 (`!auto`), C13 (PORT-031).
-    Placed ReducePinnedLabelCrossings(ArchScene initial, Router initialRouter) => new(initial, initialRouter);
-    // ponytail: route-refinement:196 (`!whollyInferred`), C13 (PORT-031).
-    Placed RefineAuthoredFaceOrder(Placed finished) => finished;
-    // ponytail: route-refinement:270 (`!whollyInferred`), C13 (PORT-031).
-    Placed ClearPinnedLabelRoutes(Placed finished) => finished;
-
-    // ponytail: `{ tryIncidentRepairs: true }` (compiler:293, after automatic placement) is C13 (PORT-031): every call here
-    // is the default `false`, so the blocked-straight-label pass and both simplification sweeps always run.
-    ArchScene SimplifyFinishedComposition(ArchScene initial, Router sceneRouter)
+    // ponytail: `tryIncidentRepairs` (placement:380, :386, :460, :484; compiler:293 and evaluateCandidateScene pass it) is
+    // accepted but not yet read: PORT-031 task D1 wires it with the router's incident repairs (task C).
+    ArchScene SimplifyFinishedComposition(ArchScene initial, Router sceneRouter, bool tryIncidentRepairs = false)
     {
         const double reattachmentGapTolerance = 0.0001;
         var straight = new JsSet<JsonObject>();

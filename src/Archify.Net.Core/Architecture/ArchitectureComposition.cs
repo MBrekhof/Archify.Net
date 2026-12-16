@@ -15,8 +15,11 @@ public sealed class SceneRoute(JsonObject relation, int relationIndex, RoutedPat
 
 // `{ routes, labels, titles, viewBox, boxes, protectedEndpoints, arrowheads }` (resolveConnectionComposition). A record for
 // `{ ...scene, labels }` (`with`); scenes are compared by identity (ReferenceEquals), never by the record's value equality.
+// `routingOptions` rides on an automatic composition (chooseAutomaticPlacement, evaluateCandidateScene) and `with` keeps it,
+// as the spread does; a freshly resolved scene has none.
 public sealed record ArchScene(List<SceneRoute> Routes, List<LabelRect> Labels, BoundaryTitles Titles, double[] ViewBox,
-    JsMap<string, Box> Boxes, JsMap<int, IReadOnlyList<Rect>> ProtectedEndpoints, List<LabelArrowhead> Arrowheads);
+    JsMap<string, Box> Boxes, JsMap<int, IReadOnlyList<Rect>> ProtectedEndpoints, List<LabelArrowhead> Arrowheads,
+    RouterOptions? RoutingOptions = null);
 
 // One text row of a component card (componentTextRows): x and y are relative to the card.
 public sealed record ComponentTextRow(string Key, string? Text, double Y, double Font, double Minimum, double X = 0, double Width = 0);
@@ -30,10 +33,8 @@ public sealed record ComponentTextLayout(JsMap<string, ComponentTextRow> Rows, b
 // A straight shaft a label may sit beside (labelShaftSlots).
 sealed record ShaftSlot(Pt Start, Pt End, int Axis, double Low, double High);
 
-// architecture-composition.mjs at v3.3.5. measureCandidateScene and the measures only the automatic passes read
-// (spacingDebt, corridorMeasures, placementOrigin, refitBoxesToMargin, sceneBudget, addsCrossings, exceedsRouteBudget,
-// betterScore) are C13 (PORT-031); drawnLabelProblems and pinnedLabelsPreserved have only repair and automatic callers
-// (C13, C14).
+// architecture-composition.mjs at v3.3.5. The measures only the automatic passes read (spacingDebt .. betterScore,
+// measureCandidateScene, pinnedLabelsPreserved) and drawnLabelProblems are in ArchitectureMeasures.cs.
 public sealed partial class ArchitectureCompiler
 {
     static class ComponentTextFit
@@ -488,11 +489,9 @@ public sealed partial class ArchitectureCompiler
         }
         var boundaries = titles.Boundaries;
         var protectedEndpoints = new JsMap<int, IReadOnlyList<Rect>>();
-        // ponytail: whollyInferred scenes protect labelled automatic endpoints (C13, PORT-031); whollyInferred is false here.
         if (whollyInferred)
             foreach (var route in routes.Where(route => route.Relation["label"].Truthy() && HasAutomaticRouteGeometry(route.Relation)))
                 protectedEndpoints.Set(route.RelationIndex, EndpointLabelZones(route));
-        // ponytail: `auto && !arch.meta?.viewBox ? routeArrowheads(routes) : []`; auto is C13 (PORT-031).
         List<LabelArrowhead> arrowheads = auto && !meta["viewBox"].Truthy() ? RouteArrowheads(routes) : [];
         var showcase = meta.Str("quality_profile") == "showcase";
         var hitEndpoint = !showcase && labels.Any(label =>
@@ -524,7 +523,6 @@ public sealed partial class ArchitectureCompiler
         // A standard diagram with authored layout and canvas keeps its default
         // label, so a collision still reaches the placement diagnostic.
         if (sideOnly && !auto && meta["viewBox"].Truthy() && qualityProfile == "standard") return scene;
-        // ponytail: clearanceBorders are the frame borders of a whollyInferred scene (C13, PORT-031); empty here.
         var clearanceBorders = whollyInferred
             ? ForRouting(scene.Titles.Boundaries).SelectMany(frame => Geometry.FrameBorderSegments(frame)).Select(border => new Segment(border.Start, border.End)).ToList()
             : [];

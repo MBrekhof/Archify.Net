@@ -37,9 +37,13 @@ public sealed record Sides(string FromSide, string ToSide, int? DeviationCount =
 public sealed record PreferredCandidateContext(JsonObject Conn, Box? From, Box? To, Pt Start, Pt End, string FromSide, string ToSide);
 public delegate IReadOnlyList<List<Pt>>? PreferredCandidates(PreferredCandidateContext context);
 
-// createRouter's options that the architecture, class and erd routers set (routing.mjs:160-180), with their defaults.
-// Left out until their card: repairAutomaticPorts, readablePorts, spreadLanes, frameClearance, separateRuns,
-// compactFanOutChannels, moveLoopsFromSpine (C13, PORT-031). interiorSegmentPx / microSegmentPx: no caller sets them.
+// `{ conn, endpoint, loop }`: an endpoint a self-loop crowds off its top face (loopSpineConflicts).
+public sealed record LoopSpineConflict(JsonObject Conn, string Endpoint, JsonObject Loop);
+
+// createRouter's options that the architecture, class and erd routers set (routing.mjs:160-185), with their defaults.
+// The automatic-layout options (repairAutomaticPorts .. moveLoopsFromSpine) are carried but not yet read: their behaviour
+// is task C of PORT-031. The architecture passes also use this record as `routingOptions` (`{ separateRuns, sideFor, ... }`,
+// merged with `with`). interiorSegmentPx / microSegmentPx: no caller sets them.
 public sealed record RouterOptions(
     IReadOnlyList<Frame>? Frames = null,
     LabelRectResolver? LabelRectFor = null,
@@ -56,19 +60,36 @@ public sealed record RouterOptions(
     bool CompositionFloors = true,
     bool CrossingFreeGridFirst = false,
     double ComponentGapPx = 0,
-    double MinimumTerminalSegmentPx = 0);
+    double MinimumTerminalSegmentPx = 0,
+    bool RepairAutomaticPorts = false,
+    bool ReadablePorts = false,
+    bool SpreadLanes = false,
+    double FrameClearance = 0,
+    bool SeparateRuns = false,
+    bool CompactFanOutChannels = false,
+    bool MoveLoopsFromSpine = false);
 
 public static class Routing
 {
-    // Use the same architecture route preferences for rendering and placement checks.
-    // ponytail: automaticPlacement (repairAutomaticPorts), readablePorts, spreadLanes, frameClearance, separateRuns, sideFor,
-    // portOrderFor, compactFanOutChannels and moveLoopsFromSpine are C13 (PORT-031): left at their defaults.
+    // Use the same architecture route preferences for rendering and placement checks. `routingOptions` carries
+    // readablePorts, spreadLanes, frameClearance, separateRuns, sideFor, portOrderFor, compactFanOutChannels and
+    // moveLoopsFromSpine; `automaticPlacement` becomes repairAutomaticPorts.
     public static Router CreateArchitectureRouter(JsMap<string, Box> components, IReadOnlyList<JsonObject> connections,
-        IReadOnlyList<Frame>? frames = null, bool fixedCanvas = false, AcceptSimplification? acceptSimplification = null) =>
+        IReadOnlyList<Frame>? frames = null, bool fixedCanvas = false, AcceptSimplification? acceptSimplification = null,
+        bool automaticPlacement = false, RouterOptions? routingOptions = null) =>
         CreateRouter(components, connections, new RouterOptions(
             DistinctAutomaticPorts: true,
             CountSharedEndpointCrossings: true,
             PreferReadableRoutes: true,
+            RepairAutomaticPorts: automaticPlacement,
+            ReadablePorts: routingOptions?.ReadablePorts ?? false,
+            SpreadLanes: routingOptions?.SpreadLanes ?? false,
+            FrameClearance: routingOptions?.FrameClearance ?? 0,
+            SeparateRuns: routingOptions?.SeparateRuns ?? false,
+            CompactFanOutChannels: routingOptions?.CompactFanOutChannels ?? false,
+            MoveLoopsFromSpine: routingOptions?.MoveLoopsFromSpine ?? false,
+            SideFor: routingOptions?.SideFor,
+            PortOrderFor: routingOptions?.PortOrderFor,
             AcceptSimplification: acceptSimplification,
             // Intrinsic canvases can use one outward stub without shrinking their text.
             ReadabilityBottomMargin: fixedCanvas ? 0 : 24,
@@ -1018,8 +1039,23 @@ public sealed partial class Router
         return pathCache.Entries.Select(entry => new RouteEntry(entry.Key, entry.Value.Points)).ToList();
     }
 
-    // ponytail: crossingPairs, loopSpineConflicts, planIsClear, pinnedLabelRouteCandidates, routingMetrics and
-    // repairMaskedApproach are called only by the automatic-layout passes (C13, PORT-031); routingMetrics by nothing.
+    // The router API the automatic-layout passes call (routing.mjs:1338-1447, routing-finished.mjs:493-558). Signatures
+    // shaped after their upstream call sites; the bodies are task C of PORT-031. routingMetrics has no caller: left out.
+    public List<(JsonObject Conn, JsonObject Other)> CrossingPairs() => throw new NotImplementedException("PORT-031 task C");
+
+    public List<LoopSpineConflict> LoopSpineConflicts() => throw new NotImplementedException("PORT-031 task C");
+
+    // `planIsClear([right, bottom], { checkProvisionalLabels, checkRoundedComponents })`.
+    public bool PlanIsClear(double[] viewBox, bool checkProvisionalLabels = true, bool checkRoundedComponents = false) =>
+        throw new NotImplementedException("PORT-031 task C");
+
+    // A generator: `function* pinnedLabelRouteCandidates(conn, pins, viewBox, routeFor = pathFor)` yields `{ points, d }`.
+    public IEnumerable<RoutedPath> PinnedLabelRouteCandidates(JsonObject conn, IReadOnlyList<Rect> pins, double[] viewBox,
+        Func<JsonObject, RoutedPath>? routeFor = null) => throw new NotImplementedException("PORT-031 task C");
+
+    // `repairMaskedApproach(conn, [width, height], accept(next, sides, shorter), blockedLabel = false)`.
+    public bool RepairMaskedApproach(JsonObject conn, double[] viewBox, Func<RoutedPath, Sides, bool, bool> accept, bool blockedLabel = false) =>
+        throw new NotImplementedException("PORT-031 task C");
 
     bool EndpointSlotsClear(IReadOnlyList<RouteEntry> candidateRoutes, IEnumerable<RouteEntry> others, Func<JsonObject, Sides?> sidesOf,
         (List<Pt> Points, Sides Sides)? previous = null)

@@ -7,8 +7,8 @@ namespace Archify.Net;
 // separation and label-anchor searches, validation:246-420 and 777-860, with their `compileArchitecture(…, { discoverFixes:
 // false })` re-compile), `repairReferences` / `repairOverlaps`, and every `supportedFixes` / `Suggested fix:` text. Each probe
 // sits inside a branch that has already failed (an overlapping pair, a label on a component), so a successful render never
-// reaches one; the messages here are the ones upstream writes with `discoverFixes: false`. `automaticComponentPositions`
-// (validation:323) runs only for automatic positions (C13, PORT-031).
+// reaches one; the messages here are the ones upstream writes with `discoverFixes: false`. The automatic re-placement inside
+// probeBoxSeparation (`reflowAutoPositions`, `automaticComponentPositions`, validation:244-329) is one of those probes: C14.
 public sealed partial class ArchitectureCompiler
 {
     const double MinimumConnectionDistance = 24;
@@ -95,9 +95,8 @@ public sealed partial class ArchitectureCompiler
             var label = c.Source.Str("label");
             if (!Geometry.IsFinitePoint(c.X, c.Y, c.Width, c.Height))
             {
-                // ponytail: `!automaticPositions` is always true here; automatic positions are C13 (PORT-031).
                 var pos = c.Source["pos"];
-                var needsFreePos = grid is null && pos is not JsonArray { Count: 2 };
+                var needsFreePos = grid is null && automaticPositions is null && pos is not JsonArray { Count: 2 };
                 var message = needsFreePos
                     ? $"Component \"{c.Id}\" must include pos [x, y] when layout.mode is omitted (free placement)."
                     : $"Component \"{c.Id}\" has non-finite pos/size — pos and size must be [number, number].";
@@ -144,15 +143,27 @@ public sealed partial class ArchitectureCompiler
                     [], null));
                 problems.Add(message);
             }
-            // ponytail: `inferredSize` (`auto && !c.size`) and its 8px-minimum message are C13 (PORT-031).
-            var estLabelW = Utils.TextUnits(label) * 6.6;
-            if (estLabelW > c.Width + 8)
+            var inferredSize = auto && !c.Source["size"].Truthy();
+            var estLabelW = inferredSize ? TextFit.MinimumNodeTextWidth(label, 8) : Utils.TextUnits(label) * 6.6;
+            var labelAvailableW = inferredSize ? TextFit.AvailableNodeTextWidth(BrandMarks.BrandLabelFitWidth(c.Brand, c.Width)) : c.Width + 8;
+            if (estLabelW > labelAvailableW)
             {
-                var message = $"Label \"{S(label)}\" (~{Js.Num(Js.Round(estLabelW))}px) is wider than component \"{c.Id}\" ({Js.Num(c.Width)}px) — shorten the label or widen size.";
+                var message = inferredSize
+                    ? $"Label \"{S(label)}\" needs ~{Js.Num(Math.Ceiling(estLabelW))}px at the 8px legible minimum, but component \"{c.Id}\" provides {Js.Num(labelAvailableW)}px — shorten the label or provide a wider size."
+                    : $"Label \"{S(label)}\" (~{Js.Num(Js.Round(estLabelW))}px) is wider than component \"{c.Id}\" ({Js.Num(c.Width)}px) — shorten the label or widen size.";
                 var evidence = new JsonObject();
                 CopyKey(evidence, "text", c.Source, "label");
-                evidence["estimatedWidthPx"] = Js.Round(estLabelW);
-                evidence["availableWidthPx"] = c.Width;
+                if (inferredSize)
+                {
+                    evidence["minimumFontPx"] = 8;
+                    evidence["requiredWidthPx"] = Math.Ceiling(estLabelW);
+                    evidence["availableWidthPx"] = labelAvailableW;
+                }
+                else
+                {
+                    evidence["estimatedWidthPx"] = Js.Round(estLabelW);
+                    evidence["availableWidthPx"] = c.Width;
+                }
                 diagnostics.Add(new("architecture/component-label-overflow", Severity.Error, message, Subject(c.Id), evidence, [], null));
                 problems.Add(message);
             }

@@ -8,6 +8,8 @@ public sealed class SvgSubpath
     public List<Pt> Points { get; } = [];
     public List<Segment> Segments { get; } = [];
     public List<Segment> StraightSegments { get; } = [];
+    // The drawn commands, lines and quadratics, unsampled (`subpath.commands`).
+    public List<PathCommand> Commands { get; } = [];
     public bool Closed { get; set; }
 }
 
@@ -102,7 +104,8 @@ public static class SvgPathAnalysis
         void Line(Pt point)
         {
             var segment = new Segment(current, point);
-            subpath!.Segments.Add(segment);
+            subpath!.Commands.Add(new PathCommand(current, point));
+            subpath.Segments.Add(segment);
             subpath.StraightSegments.Add(segment);
             subpath.Points.Add(point);
             current = point;
@@ -168,6 +171,7 @@ public static class SvgPathAnalysis
 
             var start = current;
             var ctl = control!.Value;
+            subpath!.Commands.Add(new PathCommand(start, end, ctl));
             var cross = (ctl.X - start.X) * (end.Y - start.Y) - (ctl.Y - start.Y) * (end.X - start.X);
             if (Math.Abs(cross) <= 1e-9) subpath!.StraightSegments.Add(new(start, end));
             // Keep the existing eight-step Q sampling; a non-collinear curve never poses as a frame's straight border.

@@ -126,8 +126,48 @@ public sealed partial class ArchitectureCompiler
         };
     }
 
-    // ponytail: containNestedBoundaryFrames runs only under fitInferredBoundaryNesting (`layout.mode: "auto"`), C13 (PORT-031).
-    static List<ArchBoundary> ContainNestedBoundaryFrames(List<ArchBoundary> boundaries) => boundaries;
+    sealed class NestedFrame(ArchBoundary boundary, JsSet<string> members)
+    {
+        public ArchBoundary Boundary = boundary;
+        public JsSet<string> Members { get; } = members;
+    }
+
+    List<ArchBoundary> ContainNestedBoundaryFrames(List<ArchBoundary> boundaries)
+    {
+        if (!fitInferredBoundaryNesting) return boundaries;
+        var entries = boundaries.Select(boundary =>
+        {
+            var members = new JsSet<string>();
+            foreach (var id in boundary.Wraps) members.Add(id);
+            return new NestedFrame(boundary, members);
+        }).ToList();
+        var innerFirst = entries.ToList();
+        Js.Sort(innerFirst, (a, b) => a.Members.Count - b.Members.Count);
+        foreach (var child in innerFirst)
+        {
+            foreach (var parent in entries)
+            {
+                if (child.Members.Count >= parent.Members.Count || RectContains(parent.Boundary, child.Boundary)) continue;
+                if (!child.Members.All(id => parent.Members.Has(id))) continue;
+                // The child may request more padding than its parent. Leave a visible
+                // gap between the frames without moving any inferred component.
+                const double gap = 8;
+                var outer = parent.Boundary;
+                var inner = child.Boundary;
+                var x = Math.Min(outer.X, inner.X - gap);
+                var y = Math.Min(outer.Y, inner.Y - gap);
+                var right = Math.Max(outer.X + outer.Width, inner.X + inner.Width + gap);
+                var bottom = Math.Max(outer.Y + outer.Height, inner.Y + inner.Height + gap);
+                var grown = outer.Clone();
+                grown.X = x;
+                grown.Y = y;
+                grown.Width = right - x;
+                grown.Height = bottom - y;
+                parent.Boundary = grown;
+            }
+        }
+        return entries.Select(entry => entry.Boundary).ToList();
+    }
 
     double[] AutoViewBoxFor(JsMap<string, Box> boxes, IEnumerable<Rect> candidateBoundaries, IEnumerable<Rect> extraRects)
     {

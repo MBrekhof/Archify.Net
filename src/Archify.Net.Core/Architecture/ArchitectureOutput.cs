@@ -3,7 +3,8 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// architecture-output.mjs at v3.3.5. The fixed-legend height probe of automatic layouts is C13 (PORT-031).
+// architecture-output.mjs at v3.3.5. The fixed-legend height probe of automatic layouts (verifyFixedHeight) is
+// discoverFixes-gated repair code: C14 (PORT-032).
 public sealed partial class ArchitectureCompiler
 {
     LabelRect? ConnectionLabelBox(JsonObject conn) => labelBoxes.Get(conn);
@@ -26,25 +27,26 @@ public sealed partial class ArchitectureCompiler
             ["height"] = 14,
             ["labelAt"] = new JsonArray(Js.Round(rect.Lx!.Value), Js.Round(rect.Ly!.Value)),
         })]);
-        // ponytail: `routedPlacementCandidates` and `mode: 'auto'` are reported for automatic positions only (C13, PORT-031).
-        return new JsonObject
+        var report = new JsonObject
         {
             ["ok"] = true,
             ["diagram_type"] = "architecture",
-            ["layout"] = grid is not null ? grid.Raw.DeepClone() : new JsonObject { ["mode"] = "free" },
-            ["viewBox"] = new JsonArray(viewBox[0], viewBox[1]),
-            ["components"] = new JsonArray([.. components.Values.Select(c => (JsonNode?)LayoutReport.ComponentBox(c))]),
-            ["boundaries"] = new JsonArray([.. composition.Titles.Boundaries.Select(b => (JsonNode?)LayoutReport.BoundaryBox(b.Source, b))]),
-            ["connections"] = new JsonArray([.. connections
-                .Where(conn => conn.Str("from") is { } from && components.Has(from) && conn.Str("to") is { } to && components.Has(to))
-                .Select(conn =>
-                {
-                    var routed = PathFor(conn);
-                    Pt? labelAt = ConnectionLabelBox(conn) is { } box ? new Pt(box.Lx!.Value, box.Ly!.Value) : null;
-                    return (JsonNode?)LayoutReport.ConnectionPath(conn, routed.Points, labelAt);
-                })]),
-            ["labels"] = labels,
+            ["layout"] = grid is not null ? grid.Raw.DeepClone() : new JsonObject { ["mode"] = automaticPositions is not null ? "auto" : "free" },
         };
+        if (automaticPositions is not null) report["routedPlacementCandidates"] = CountRoutedPlacementCandidates();
+        report["viewBox"] = new JsonArray(viewBox[0], viewBox[1]);
+        report["components"] = new JsonArray([.. components.Values.Select(c => (JsonNode?)LayoutReport.ComponentBox(c))]);
+        report["boundaries"] = new JsonArray([.. composition.Titles.Boundaries.Select(b => (JsonNode?)LayoutReport.BoundaryBox(b.Source, b))]);
+        report["connections"] = new JsonArray([.. connections
+            .Where(conn => conn.Str("from") is { } from && components.Has(from) && conn.Str("to") is { } to && components.Has(to))
+            .Select(conn =>
+            {
+                var routed = PathFor(conn);
+                Pt? labelAt = ConnectionLabelBox(conn) is { } box ? new Pt(box.Lx!.Value, box.Ly!.Value) : null;
+                return (JsonNode?)LayoutReport.ConnectionPath(conn, routed.Points, labelAt);
+            })]);
+        report["labels"] = labels;
+        return report;
     }
 
     static string FrameKind(ArchBoundary b) => string.IsNullOrEmpty(b.Kind) ? "boundary" : b.Kind;
@@ -173,14 +175,15 @@ public sealed partial class ArchitectureCompiler
             + "        </g>", drilldowns);
     }
 
-    // ponytail: onFixedLegendFailure (the fixed-legend height repair) is C14 (PORT-032); verifyFixedHeight runs only for
-    // automatic positions on a fixed canvas (C13, PORT-031).
+    // ponytail: onFixedLegendFailure (the fixed-legend height repair) and verifyFixedHeight (`discoverFixes && viewBox &&
+    // reflowAutoPositions`, a re-compile probe, output:208-224) are C14 (PORT-032).
     public string RenderLegend()
     {
         var obstacles = Legend.RelationshipLegendObstacles(connections,
             pointsFor: (connection, _) => PathFor(connection).Points,
             labelRectFor: (connection, _) => ConnectionLabelBox(connection) is { } box ? (Rect?)box : null);
-        var reflowAutoPositions = false;
+        // A taller fixed canvas can move inferred boxes and reroute their links.
+        var reflowAutoPositions = auto && arch["components"].AsArrayOrEmpty().Any(component => !((component as JsonObject)?["pos"]).Truthy());
         return Legend.RenderLegend(ctx, architectureLegendEntries,
             ArchitectureLegendLayout(composition, obstacles) with
             {
