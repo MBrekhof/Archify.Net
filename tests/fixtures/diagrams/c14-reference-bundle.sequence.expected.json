@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Sequence layout validation failed:\n- Message \"query profile + metrics\" references unknown target \"dbb\".\n- Activation references unknown participant \"rediz\".",
+  "diagnostics": [
+    {
+      "code": "sequence/unknown-endpoint",
+      "severity": "error",
+      "message": "Message \"query profile + metrics\" references unknown target \"dbb\".",
+      "subject": {
+        "diagramType": "sequence",
+        "message": "query profile + metrics",
+        "path": "/messages/6/to",
+        "from": "api",
+        "to": "dbb"
+      },
+      "evidence": {
+        "endpoint": "target",
+        "unknownNodeId": "dbb",
+        "availableNodeIds": [
+          "user",
+          "web",
+          "auth",
+          "redis",
+          "db",
+          "trace"
+        ],
+        "candidates": [
+          "db"
+        ],
+        "verifiedParticipantId": "db",
+        "verifiedNodeId": "db",
+        "verifiedRepair": {
+          "kind": "optional-reference-bundle",
+          "scope": "complete-sequence-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/messages/6/to",
+              "value": "db"
+            },
+            {
+              "op": "replace",
+              "path": "/activations/3/participant",
+              "value": "redis"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the source confirms all of these references, apply these edits together: set /messages/6/to to \"db\", set /activations/3/participant to \"redis\".",
+        "Check the source for the intended target and validate the diagram after correcting the reference."
+      ]
+    },
+    {
+      "code": "sequence/unknown-activation-participant",
+      "severity": "error",
+      "message": "Activation references unknown participant \"rediz\".",
+      "subject": {
+        "diagramType": "sequence",
+        "path": "/activations/3/participant"
+      },
+      "evidence": {
+        "unknownParticipantId": "rediz",
+        "candidates": [
+          "redis"
+        ],
+        "verifiedParticipantId": "redis",
+        "verifiedRepairAt": "/messages/6/to"
+      },
+      "supportedFixes": [
+        "If the source confirms all of these references, apply the verifiedRepair bundle on /messages/6/to together.",
+        "Check the source for the intended participant for this activation."
+      ]
+    }
+  ]
+}

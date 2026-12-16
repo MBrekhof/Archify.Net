@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Sequence layout validation failed:\n- Label \"API Gateway Service\" (~129px) is wider than component \"api\" (86px) — shorten the label or widen the participant box.",
+  "diagnostics": [
+    {
+      "code": "sequence/participant-label-overflow",
+      "severity": "error",
+      "message": "Label \"API Gateway Service\" (~129px) is wider than component \"api\" (86px) — shorten the label or widen the participant box.",
+      "subject": {
+        "diagramType": "sequence",
+        "nodeId": "api",
+        "path": "/participants/2/label"
+      },
+      "evidence": {
+        "viewBoxWidth": 1080,
+        "participantWidth": 86,
+        "text": "API Gateway Service",
+        "requiredWidth": 129.2,
+        "availableWidth": 92,
+        "verifiedRepair": {
+          "kind": "optional-card-backed-label",
+          "scope": "complete-sequence-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/participants/2/label",
+              "value": "api"
+            },
+            {
+              "op": "add",
+              "path": "/cards/3",
+              "value": {
+                "dot": "slate",
+                "title": "api",
+                "items": [
+                  "API Gateway Service"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If showing \"api\" on the participant with the full label in a detail card is acceptable, apply these edits together: set /participants/2/label to \"api\", add {\"dot\":\"slate\",\"title\":\"api\",\"items\":[\"API Gateway Service\"]} at /cards/3.",
+        "shorten the participant label while preserving its role",
+        "set meta.column_fit to \"spread\" if fixed coordinates are not required"
+      ]
+    }
+  ]
+}

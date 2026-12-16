@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Sequence layout validation failed:\n- Participants exceed viewBox width (720px) — set meta.viewBox[0] to at least 778.",
+  "diagnostics": [
+    {
+      "code": "sequence/participant-canvas-width",
+      "severity": "error",
+      "message": "Participants exceed viewBox width (720px) — set meta.viewBox[0] to at least 778.",
+      "subject": {
+        "diagramType": "sequence",
+        "path": "/meta/viewBox"
+      },
+      "evidence": {
+        "viewBoxWidth": 720,
+        "requiredViewBoxWidthPx": 778,
+        "columnFit": "spread",
+        "verifiedRepair": {
+          "kind": "optional-viewbox-width",
+          "scope": "complete-sequence-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/meta/viewBox",
+              "value": [
+                899,
+                580
+              ]
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the authored canvas width is flexible, apply these edits together: set /meta/viewBox to [899,580].",
+        "Grow /meta/viewBox width to fit every participant without dropping lifelines."
+      ]
+    }
+  ]
+}

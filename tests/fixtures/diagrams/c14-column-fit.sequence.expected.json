@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Sequence layout validation failed:\n- Label \"Request Handler\" (~102px) is wider than component \"api\" (86px) — shorten the label or widen the participant box.",
+  "diagnostics": [
+    {
+      "code": "sequence/participant-label-overflow",
+      "severity": "error",
+      "message": "Label \"Request Handler\" (~102px) is wider than component \"api\" (86px) — shorten the label or widen the participant box.",
+      "subject": {
+        "diagramType": "sequence",
+        "nodeId": "api",
+        "path": "/participants/2/label"
+      },
+      "evidence": {
+        "viewBoxWidth": 1080,
+        "participantWidth": 86,
+        "text": "Request Handler",
+        "requiredWidth": 102,
+        "availableWidth": 92,
+        "verifiedRepair": {
+          "kind": "optional-column-fit",
+          "scope": "complete-sequence-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/meta/column_fit",
+              "value": "spread"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the authored column fit is flexible, apply these edits together: set /meta/column_fit to \"spread\".",
+        "shorten the participant label while preserving its role",
+        "set meta.column_fit to \"spread\" if fixed coordinates are not required"
+      ]
+    }
+  ]
+}
