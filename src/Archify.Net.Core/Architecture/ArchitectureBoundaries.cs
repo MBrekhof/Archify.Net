@@ -58,7 +58,7 @@ public sealed partial class ArchitectureCompiler
     }
 
     // `boundaryInsets(pad = 30, composedTitle)`: the composed title rail needs 16px plus 4px on either side.
-    static (double Side, double Top, double Bottom) BoundaryInsets(double pad, bool composedTitle) =>
+    internal static (double Side, double Top, double Bottom) BoundaryInsets(double pad, bool composedTitle) =>
         (pad, Math.Max(pad, composedTitle ? 24 : 22), 20);
 
     static double BoundaryLabelWidth(string? label, double fontSize) => Math.Max(30, Utils.TextUnits(label) * fontSize * 0.6 + 10);
