@@ -49,9 +49,8 @@ public sealed class TimelineRenderer : IDiagramRenderer
     const double CardChromeHeight = 9 + 12 + 7;
     const double CardGap = 10;
     const double LegendFont = 11;
-    // ponytail: changeReview.active is false until PORT-026, so laneRowGap / laneStemGap (:572-573) are the plain gaps.
-    const double LaneRowGap = Layout.RowGap;
-    const double LaneStemGap = Layout.StemGap;
+    const double SOURCE_BADGE_INSET = 28;
+    const double CHANGE_BADGE_CLEARANCE = 22;
     static readonly double[] TICKS = [1000, 2000, 5000, 10_000, 15_000, 30_000, MINUTE, 2 * MINUTE, 5 * MINUTE, 10 * MINUTE, 15 * MINUTE, 30 * MINUTE,
         HOUR, 2 * HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY];
     static readonly (string Unit, double Size)[] UNITS = [("d", DAY), ("h", HOUR), ("min", MINUTE), ("s", 1000)];
@@ -72,7 +71,7 @@ public sealed class TimelineRenderer : IDiagramRenderer
         public required string Id, Title, At;
         public string? Lane;
         public int Index, Row;
-        public double T, Width, Height, X, Left, PadLeft, LineY, Top;
+        public double T, Width, Height, X, Left, PadLeft, LineY, Top, SourceBadgeInset;
         public string Time = "", Side = "";
         public List<string> Lines = [];
         public List<Pt>? Stem;   // routeTimelineStems' detour; null draws the straight <line>
@@ -111,8 +110,8 @@ public sealed class TimelineRenderer : IDiagramRenderer
         }
     }
 
-    // placeTimeline's result (:650). ponytail: legendFits is read only by the legend widthRepair, which arrives with PORT-032.
-    sealed record Placement(Axis Axis, List<Card> Cards, List<LaneBox> LaneLayout, double ContentBottom, double Width, double Height);
+    // placeTimeline's result (:650).
+    sealed record Placement(Axis Axis, List<Card> Cards, List<LaneBox> LaneLayout, double ContentBottom, double Width, double Height, bool LegendFits);
 
     // measureHeader's result (:919).
     sealed record Header(string Evidence, double EvidenceW, string Caption, string Tone, double CaptionX, double MinimumHeaderRight, double HeaderRight);
@@ -258,6 +257,10 @@ public sealed class TimelineRenderer : IDiagramRenderer
         readonly double axisX0;
         readonly bool hasLanes;
         readonly List<(string Id, string Label)> lanes;
+        // laneFrames (:564-570): `{ id, change, emphasis, members }` per authored lane.
+        readonly Dictionary<string, JsonObject> laneFrameById = new(StringComparer.Ordinal);   // lookup only
+        readonly ChangeReview changeReview;
+        readonly double laneRowGap, laneStemGap;
         readonly List<LegendEntry> legendEntries;
         readonly double legendBaseHeight;
         // chooseTimelinePlacement's pick (:739).
@@ -350,8 +353,10 @@ public sealed class TimelineRenderer : IDiagramRenderer
                 var disambiguated = showYear || showOffsets;
                 var timeWidth = Utils.TextUnits(card.Time) * Layout.TimeFont * (disambiguated ? DISAMBIGUATED_TIME_ADVANCE : ADVANCE);
                 var titleWidth = Utils.TextUnits(card.Title) * Layout.TitleFont * ADVANCE * 1.05;
-                // ponytail: badgeClearance (:547-548) is 0 without change marks; the source and change badges arrive with PORT-026.
-                const double badgeClearance = 0;
+                // `event.change` is truthy here (:547-548), so `unchanged` reserves the clearance too.
+                var changed = card.Source["change"].Truthy();
+                card.SourceBadgeInset = changed && (ctx.SourceEvidence.Obj("nodes").Arr(card.Id)?.Count ?? 0) > 0 ? SOURCE_BADGE_INSET : 0;
+                var badgeClearance = changed ? card.SourceBadgeInset + CHANGE_BADGE_CLEARANCE : 0;
                 // The title stays capped, but the timestamp and top-right badges must fit.
                 var minimumTimeCardWidth = disambiguated ? timeWidth + padding + badgeClearance : 0;
                 var naturalWidth = Math.Min(Layout.CardMaxW, Math.Max(titleWidth, timeWidth) + padding);
@@ -360,21 +365,34 @@ public sealed class TimelineRenderer : IDiagramRenderer
                 card.Height = CardChromeHeight + card.Lines.Count * Layout.TitleLine;
             }
 
+            // ---- Lane frames and the change review (:564-573) ----
+            var laneFrames = lanesSource.Select(lane =>
+            {
+                var frame = new JsonObject { ["id"] = lane["id"]?.DeepClone() };
+                if (lane.ContainsKey("change")) frame["change"] = lane["change"]?.DeepClone();
+                if (lane.ContainsKey("emphasis")) frame["emphasis"] = lane["emphasis"]?.DeepClone();
+                frame["members"] = new JsonArray([.. events.Where(card => LaneOf(card) == lane.Str("id")).Select(card => (JsonNode?)card.Id)]);
+                return frame;
+            }).ToList();
+            foreach (var frame in laneFrames) if (frame.Str("id") is { } frameId) laneFrameById[frameId] = frame;
+            changeReview = ChangeMarks.ChangeReviewFor(events.Select(card => (JsonNode?)card.Source), frames: laneFrames);
+            laneRowGap = changeReview.Active ? 12 : Layout.RowGap;
+            laneStemGap = changeReview.Active ? 18 : Layout.StemGap;
+
             // ---- Legend (:576-586) ----
             var present = new JsSet<string>();
             foreach (var card in events) present.Add(KindOf(card));
             var resolved = Legend.ResolveLegend(meta.Obj("legend"),
                 KIND_TONE.Select(entry => new LegendEntry(entry.Kind, ctx.Locale.Translate(locale, $"legend.timeline.{entry.Kind}"), Interactive: false)).ToList(),
                 present);
-            // ponytail: changeLegendEntries (:584) adds nothing without change marks; it arrives with PORT-026.
-            legendEntries = resolved.Count > 1 ? resolved : [];
+            legendEntries = [.. resolved.Count > 1 ? resolved : [], .. ChangeMarks.ChangeLegendEntries(changeReview, meta.Obj("legend"), ctx.Locale, locale)];
             legendBaseHeight = legendEntries.Count > 0 ? 34 : 0;
 
             var placement = ChooseTimelinePlacement();
             axis = placement.Axis;
             (breaks, segments, scale, axisX1) = (axis.Breaks, axis.Segments, axis.Scale, axis.AxisX1);
             (cards, laneLayout, contentBottom, width, height) = (placement.Cards, placement.LaneLayout, placement.ContentBottom, placement.Width, placement.Height);
-            if (automaticShowcase)   // ponytail: `&& !changeReview.active` (:740), false until PORT-026
+            if (automaticShowcase && !changeReview.Active)
             {
                 foreach (var (laneId, _) in lanes)
                 {
@@ -507,20 +525,19 @@ public sealed class TimelineRenderer : IDiagramRenderer
                     SetAt(side.Ends, card.Row, card.Left + card.Width);
                     SetAt(side.Heights, card.Row, Math.Max(card.Row < side.Heights.Count ? side.Heights[card.Row] : 0, card.Height));
                 }
-                // ponytail: `&& !changeReview.active` (:617), false until PORT-026
-                if (automaticShowcase && members.Count <= MAX_STEM_LANE_SIZE) ClearTimelineStems(members, axisX0, axis.AxisX1, CardGap);
-                static double Extent(List<double> heights) =>
-                    heights.Aggregate(0d, (sum, height) => sum + height + LaneRowGap) - (heights.Count > 0 ? LaneRowGap : 0);
+                if (automaticShowcase && !changeReview.Active && members.Count <= MAX_STEM_LANE_SIZE) ClearTimelineStems(members, axisX0, axis.AxisX1, CardGap);
+                double Extent(List<double> heights) =>
+                    heights.Aggregate(0d, (sum, height) => sum + height + laneRowGap) - (heights.Count > 0 ? laneRowGap : 0);
                 var aboveExtent = Extent(above.Heights);
-                var lineY = y + Layout.LanePad + (aboveExtent != 0 && !double.IsNaN(aboveExtent) ? aboveExtent + LaneStemGap : 10);
-                static List<double> Offsets(List<double> heights)
+                var lineY = y + Layout.LanePad + (aboveExtent != 0 && !double.IsNaN(aboveExtent) ? aboveExtent + laneStemGap : 10);
+                List<double> Offsets(List<double> heights)
                 {
                     var output = new List<double>();
-                    var offset = LaneStemGap;
+                    var offset = laneStemGap;
                     foreach (var height in heights)
                     {
                         output.Add(offset);
-                        offset = offset + height + LaneRowGap;
+                        offset = offset + height + laneRowGap;
                     }
                     return output;
                 }
@@ -540,9 +557,11 @@ public sealed class TimelineRenderer : IDiagramRenderer
 
             var contentBottom = laneLayout[^1].Y + laneLayout[^1].Height;
             var width = Math.Ceiling(axis.AxisX1 + Layout.Margin);
-            var footprint = Legend.LegendFootprint(legendEntries, width - Layout.Margin * 2, LegendFont);
+            var legendWidth = width - Layout.Margin * 2;
+            var footprint = Legend.LegendFootprint(legendEntries, legendWidth, LegendFont);
             var height = Math.Ceiling(contentBottom + Layout.Margin + legendBaseHeight + footprint.ExtraHeight);
-            return new Placement(axis, cards, laneLayout, contentBottom, width, height);
+            var legendFits = double.IsFinite(axis.Scale) && double.IsFinite(width) && double.IsFinite(height) && footprint.MinWidth <= legendWidth;
+            return new Placement(axis, cards, laneLayout, contentBottom, width, height, legendFits);
         }
 
         // chooseTimelinePlacement (:696-737).
@@ -598,6 +617,89 @@ public sealed class TimelineRenderer : IDiagramRenderer
                 if (Readable(candidate)) return candidate;
             }
             return initial;
+        }
+
+        // minimumTimelineCanvasHeight (:653-694).
+        double MinimumTimelineCanvasHeight(double maxAxisWidth)
+        {
+            var widestAxis = LayoutAxis(maxAxisWidth);
+            // A narrower axis can select different breaks. Within each interval between possible breaks, bound the scale using
+            // the most drawable space and least time any layout can leave uncompressed.
+            var possibleBreaks = widestAxis.Breaks.Count > 0 ? candidates.ToList() : [];
+            Js.Sort(possibleBreaks, (a, b) => a.From - b.From);
+            var minimumLinearTime = span - possibleBreaks.Aggregate(0d, (sum, gap) => sum + gap.Length);
+            var maxScale = minimumLinearTime > 0
+                ? (maxAxisWidth - Layout.EdgePad * 2 - SEGMENT_FLOOR) / minimumLinearTime : 0;
+            var minCardWidth = events.Aggregate(Layout.CardMaxW, (width, card) => Math.Min(width, card.Width));
+            var rowSeparation = minCardWidth + CardGap;
+            var windows = lanes.Select(_ => (Cards: new List<(double X, int Segment, double Height)>(), Left: 0, Height: 0d, MaxHeight: 0d)).ToArray();
+            var windowOf = new Dictionary<string, int>(StringComparer.Ordinal);   // lookup only
+            for (var index = lanes.Count - 1; index >= 0; index--) windowOf[lanes[index].Id] = index;
+            var segment = 0;
+            foreach (var card in events)
+            {
+                while (segment < possibleBreaks.Count && card.T >= possibleBreaks[segment].To) segment += 1;
+                var x = possibleBreaks.Count > 0
+                    ? (card.T - (segment > 0 ? possibleBreaks[segment - 1].To : first)) * maxScale : widestAxis.XOf(card.T);
+                ref var window = ref windows[windowOf[LaneOf(card)]];
+                var height = card.Height + laneRowGap;
+                // Each card contains the interval of a minimum-width card clamped at the same instant. Clamping those
+                // equal-width intervals only reduces their separation. Allow 0.02px for rounding at the widest and narrower widths.
+                while (window.Left < window.Cards.Count)
+                {
+                    var left = window.Cards[window.Left];
+                    if (left.Segment == segment && x - left.X + 0.02 < rowSeparation) break;
+                    window.Height -= left.Height;
+                    window.Left += 1;
+                }
+                window.Cards.Add((x, segment, height));
+                window.Height += height;
+                window.MaxHeight = Math.Max(window.MaxHeight, window.Height);
+            }
+            var total = Layout.Top + Layout.AxisH + Layout.Margin + legendBaseHeight + (lanes.Count - 1) * Layout.LaneGap;
+            foreach (var (_, _, _, maxHeight) in windows)
+            {
+                // Each side of the line can save one row gap. An occupied lane always has two pads, one stem gap, and at
+                // least 10px on the other side.
+                var cardHeight = maxHeight - 2 * laneRowGap + 2 * Layout.LanePad + laneStemGap + 10;
+                total += maxHeight != 0 && !double.IsNaN(maxHeight) ? Math.Max(MinimumLaneHeight, cardHeight) : MinimumLaneHeight;
+            }
+            return total;
+        }
+
+        // legendLayout's widthRepair (:823-861). It runs on every legend/label-too-wide; only its verified-repair probe needs
+        // discoverFixes. ponytail: that probe (:850-859, referenceProbe and addVerifiedSceneRepair) is C14 (PORT-032).
+        LegendWidthRepair WidthRepair(LegendWidthOverflow overflow)
+        {
+            var axisWidth = Math.Max(480, Math.Ceiling(overflow.MinimumWidth - laneLabelW));
+            var canvasOverhead = Layout.Margin * 2 + laneLabelW;
+            var maxAxisWidth = Math.Max(480, Math.Floor(DesktopReadability.MaxWideReaderCanvasWidth(Layout.TitleFont) - canvasOverhead));
+            double? readableWidth;
+            int? probes = null;
+            if (qualityProfile == "showcase")
+            {
+                var minimumCanvasHeight = MinimumTimelineCanvasHeight(maxAxisWidth);
+                (readableWidth, var count) = Legend.FindReadableLegendAxisWidth(axisWidth, canvasOverhead, candidateWidth =>
+                {
+                    var candidate = PlaceTimeline(candidateWidth);
+                    return ([candidate.Width, candidate.Height], candidate.LegendFits);
+                }, Layout.TitleFont, READER_MIN_TEXT, minimumCanvasHeight);
+                probes = count;
+            }
+            else readableWidth = PlaceTimeline(axisWidth).LegendFits ? axisWidth : null;
+            var hasWidth = readableWidth is not null;
+            var limitingEntry = hasWidth ? overflow.Entry : overflow.WidestEntry!;
+            var translationKey = limitingEntry.Kind.StartsWith("change-", StringComparison.Ordinal)
+                ? $"legend.change.{limitingEntry.Kind["change-".Length..]}" : $"legend.timeline.{limitingEntry.Kind}";
+            var hasTranslation = meta.Obj("translations")?[translationKey] is JsonValue translated
+                && translated.TryGetValue<string>(out var text) && text == limitingEntry.Label;
+            var path = hasTranslation ? $"/meta/translations/{translationKey}" : "/layout/width";
+            var evidence = new JsonObject { ["minimumLegendWidthPx"] = overflow.MinimumWidth, ["candidateAxisWidthPx"] = readableWidth ?? axisWidth };
+            if (probes is { } probeCount) evidence["legendWidthProbes"] = probeCount;
+            return new LegendWidthRepair(limitingEntry, new JsonObject { ["path"] = path }, evidence,
+                hasWidth
+                    ? [$"Set /layout/width to {N(readableWidth!.Value)} if the time axis can grow. This fits every legend entry."]
+                    : hasTranslation ? [$"Shorten {path} while preserving its meaning. Widening the axis enough to fit the full legend would make event text too small."] : []);
         }
 
         // validateHeaderOverflow (:748-786).
@@ -1014,13 +1116,23 @@ public sealed class TimelineRenderer : IDiagramRenderer
         }
 
         // A declared lane is a frame (laneFrameById, :570); the synthetic "__all" lane is not.
-        // ponytail: changeFrameAttrs, the lane change badge and the removed-label mark (:936-947) arrive with PORT-026.
         string RenderLanes() => string.Join("\n", laneLayout.Select((lane, index) =>
-            $"        <g data-timeline-lane=\"{Utils.Esc(lane.Id)}\">\n"
-            + $"          <rect x=\"{N(Layout.Margin - 8)}\" y=\"{N(lane.Y)}\" width=\"{N(axisX1 - Layout.Margin + 8)}\" height=\"{N(lane.Height)}\" rx=\"10\" class=\"tl-lane{(index % 2 != 0 ? " tl-lane-alt" : "")}\"{(hasLanes ? " data-graph-role=\"structural-frame\"" : "")}/>\n"
-            + $"          <line x1=\"{N(axisX0 + 8)}\" y1=\"{N(lane.LineY)}\" x2=\"{N(axisX1 - 8)}\" y2=\"{N(lane.LineY)}\" class=\"tl-lane-line\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>\n"
-            + $"          {(lane.Label.Length > 0 ? $"<text x=\"{N(Layout.Margin)}\" y=\"{N(lane.LineY + 4.5)}\" class=\"t-primary\" font-size=\"13\" font-weight=\"700\">{Utils.Esc(lane.Label)}</text>" : "")}\n"
-            + "        </g>"));
+        {
+            var frame = laneFrameById.GetValueOrDefault(lane.Id);
+            var rect = new Rect(Layout.Margin - 8, lane.Y, axisX1 - Layout.Margin + 8, lane.Height);
+            var frameAttrs = frame is not null ? $" data-graph-role=\"structural-frame\"{ChangeMarks.ChangeFrameAttrs(changeReview, frame)}" : "";
+            var badgePos = lane.Label.Length > 0
+                ? ChangeMarks.FrameChangeBadgePos(ChangeMarks.FrameTitleBox(Layout.Margin, lane.LineY + 4.5, 13, lane.Label),
+                    maxRight: axisX0 - 2, fallback: ChangeMarks.NodeChangeBadgePos(rect, rx: 10))
+                : ChangeMarks.NodeChangeBadgePos(rect, rx: 10);
+            // `frame?.change` is truthy (:943): `unchanged` keeps the newline and indent before an empty badge.
+            var badge = frame?["change"].Truthy() == true ? $"\n          {ChangeMarks.RenderChangeBadge(frame, badgePos.X, badgePos.Y)}" : "";
+            return $"        <g data-timeline-lane=\"{Utils.Esc(lane.Id)}\">\n"
+                + $"          <rect x=\"{N(rect.X)}\" y=\"{N(rect.Y)}\" width=\"{N(rect.Width)}\" height=\"{N(rect.Height)}\" rx=\"10\" class=\"tl-lane{(index % 2 != 0 ? " tl-lane-alt" : "")}\"{frameAttrs}/>\n"
+                + $"          <line x1=\"{N(axisX0 + 8)}\" y1=\"{N(lane.LineY)}\" x2=\"{N(axisX1 - 8)}\" y2=\"{N(lane.LineY)}\" class=\"tl-lane-line\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>\n"
+                + $"          {(lane.Label.Length > 0 ? $"<text x=\"{N(Layout.Margin)}\" y=\"{N(lane.LineY + 4.5)}\"{(frame.Str("change") == "removed" ? " data-change=\"removed\"" : "")} class=\"t-primary\" font-size=\"13\" font-weight=\"700\">{Utils.Esc(lane.Label)}</text>" : "")}{badge}\n"
+                + "        </g>";
+        }));
 
         string RenderEvent(Card card, int order)
         {
@@ -1043,18 +1155,21 @@ public sealed class TimelineRenderer : IDiagramRenderer
             }
             // A tone accent down the card's leading edge carries the event kind.
             var accent = $"<line x1=\"{N(card.Left + 6)}\" y1=\"{N(card.Top + 7)}\" x2=\"{N(card.Left + 6)}\" y2=\"{N(card.Top + card.Height - 7)}\" class=\"tl-accent tl-accent-{tone}\" stroke-width=\"3\" stroke-linecap=\"round\"/>";
-            return $"        <g {SvgAttrs.FocusNodeAttrs(card.Id, card.Title, passport, locale, ctx)} data-timeline-at=\"{Utils.Esc(card.At)}\" data-timeline-ms=\"{N(card.T)}\" data-timeline-x=\"{N(card.X)}\">\n"
+            // `card.change` is truthy (:969): `unchanged` keeps the newline and indent before an empty badge.
+            var badgeAt = ChangeMarks.NodeChangeBadgePos(new Rect(card.Left, card.Top, card.Width, card.Height), rx: 7, rightInset: card.SourceBadgeInset);
+            var badge = card.Source["change"].Truthy() ? $"\n          {ChangeMarks.RenderChangeBadge(card.Source, badgeAt.X, badgeAt.Y)}" : "";
+            return $"        <g {SvgAttrs.FocusNodeAttrs(card.Id, card.Title, passport, locale, ctx)}{ChangeMarks.ChangeNodeAttrs(changeReview, card.Source)} data-timeline-at=\"{Utils.Esc(card.At)}\" data-timeline-ms=\"{N(card.T)}\" data-timeline-x=\"{N(card.X)}\">\n"
                 + $"          {SvgAttrs.FocusNodeTitle(card.Title, passport)}\n"
                 + $"          <rect x=\"{N(card.Left)}\" y=\"{N(card.Top)}\" width=\"{N(card.Width)}\" height=\"{N(card.Height)}\" rx=\"7\" class=\"c-mask\"/>\n"
                 + $"          <rect x=\"{N(card.Left)}\" y=\"{N(card.Top)}\" width=\"{N(card.Width)}\" height=\"{N(card.Height)}\" rx=\"7\" class=\"c-{tone} tl-card\"{SvgAttrs.AnimateAttr(meta, "node", order)} stroke-width=\"1\"/>\n"
                 + $"          {accent}\n"
                 + $"          {time}\n"
                 + $"          <text data-node-label=\"\" class=\"t-primary\" font-size=\"{N(Layout.TitleFont)}\" font-weight=\"650\">{title}</text>\n"
-                + $"          <circle cx=\"{N(card.X)}\" cy=\"{N(card.LineY)}\" r=\"4.75\" class=\"t-{tone}\"/>\n"
+                + $"          <circle cx=\"{N(card.X)}\" cy=\"{N(card.LineY)}\" r=\"4.75\" class=\"t-{tone}\"/>{badge}\n"
                 + "        </g>";
         }
 
-        static string LegendSwatch(LegendEntry entry) =>
+        static string LegendSwatch(LegendEntry entry) => ChangeMarks.RenderChangeLegendSwatch(entry) ??
             $"<circle cx=\"{N(entry.X + 6)}\" cy=\"{N(entry.Baseline - 4)}\" r=\"4.5\" class=\"t-{ToneOf(entry.Kind)} tl-dot\" stroke-width=\"2\"/>";
 
         public string RenderSvg()
@@ -1084,8 +1199,19 @@ public sealed class TimelineRenderer : IDiagramRenderer
                 $"          svg[data-timeline-ui] .tl-accent-{entry.Tone} {{ stroke: var(--{entry.Tone}-stroke); }}\n"
                 + $"          svg[data-timeline-ui] .tl-stem-{entry.Tone} {{ stroke: color-mix(in srgb, var(--{entry.Tone}-stroke) 45%, var(--lane-stroke)); }}\n"
                 + $"          svg[data-timeline-ui] .tl-pin-{entry.Tone} {{ fill: var(--{entry.Tone}-fill); stroke: color-mix(in srgb, var(--{entry.Tone}-stroke) 35%, transparent); stroke-width: 1; }}"))).Append('\n');
-            // ponytail: the change-mark CSS block (:1018-1025) is empty without change marks; it arrives with PORT-026.
-            sb.Append("          svg[data-timeline-ui] .tl-tick, svg[data-timeline-ui] .tl-time { font-variant-numeric: tabular-nums; }\n");
+            // The change block (:1018-1025) continues the `.tl-tick` line.
+            sb.Append("          svg[data-timeline-ui] .tl-tick, svg[data-timeline-ui] .tl-time { font-variant-numeric: tabular-nums; }");
+            if (changeReview.Active)
+            {
+                sb.Append("\n          svg[data-timeline-ui] [data-node-id][data-change=\"added\"] > .tl-card { stroke: var(--backend-stroke); stroke-opacity: 1; stroke-width: 1.75; }");
+                sb.Append("\n          svg[data-timeline-ui] [data-node-id][data-change=\"modified\"] > .tl-card { stroke: var(--cloud-stroke); stroke-opacity: 1; stroke-width: 1.75; }");
+                sb.Append("\n          svg[data-timeline-ui] [data-node-id][data-change=\"removed\"] > .tl-card { stroke: var(--security-stroke); stroke-opacity: 1; stroke-width: 1.6; stroke-dasharray: 0.1,3.4; stroke-linecap: round; }");
+                sb.Append("\n          svg[data-timeline-ui] [data-timeline-lane] > .tl-lane[data-change=\"added\"] { opacity: 0.85; stroke: var(--backend-stroke); stroke-width: 1.25; }");
+                sb.Append("\n          svg[data-timeline-ui] [data-timeline-lane] > .tl-lane[data-change=\"modified\"] { opacity: 0.85; stroke: var(--cloud-stroke); stroke-width: 1.25; }");
+                sb.Append("\n          svg[data-timeline-ui] [data-timeline-lane] > .tl-lane[data-change=\"removed\"] { opacity: 0.62; stroke: var(--security-stroke); stroke-width: 1.4; stroke-dasharray: 0.1,3.4; stroke-linecap: round; }");
+                sb.Append("\n          svg[data-timeline-ui] [data-timeline-lane] > .tl-lane[data-change-context=\"subdued\"]:not(.tl-lane-alt) { opacity: 0.36; }");
+            }
+            sb.Append('\n');
             sb.Append("          svg[data-timeline-ui] [data-node-id][data-emphasis] > .tl-card { stroke-opacity: 1; stroke-width: 2.4; }\n");
             sb.Append("        </style>\n");
             sb.Append('\n');
@@ -1122,11 +1248,9 @@ public sealed class TimelineRenderer : IDiagramRenderer
             sb.Append(string.Join("\n", cards.Select(RenderEvent))).Append('\n');
             sb.Append('\n');
             sb.Append("        <!-- Legend -->\n");
-            // ponytail: legendLayout's widthRepair (:823-861, with minimumTimelineCanvasHeight and placeTimeline's legendFits) is
-            // repair advice on legend/label-too-wide and arrives with PORT-032.
             sb.Append(legendEntries.Count > 0
                 ? Legend.RenderLegend(ctx, legendEntries, new LegendLayout(Layout.Margin, height - 16, width - Layout.Margin * 2, FontSize: LegendFont,
-                    MinTitleY: contentBottom + 8, DiagramType: "timeline"), LegendSwatch, locale)
+                    MinTitleY: contentBottom + 8, DiagramType: "timeline") { WidthRepair = WidthRepair }, LegendSwatch, locale)
                 : "").Append('\n');
             sb.Append("      </svg>");
             return sb.ToString();

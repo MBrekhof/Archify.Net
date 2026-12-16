@@ -93,6 +93,10 @@ public sealed class TreeRenderer : IDiagramRenderer
         readonly double[] viewBox;
         readonly double contentBottom;
         readonly List<Edge> edges;
+        // The `{ from, to, index, change? }` edges of :387-392 as the change marks read them; Edge.Index indexes this list.
+        readonly List<JsonObject> reviewEdges;
+        readonly ChangeReview changeReview;
+        readonly List<LegendEntry> legendEntries;
         readonly JsMap<string, string> hueOf = new();
         readonly JsonObject? layout;
         readonly StackLeafPairs stackLeafPairs;
@@ -118,8 +122,7 @@ public sealed class TreeRenderer : IDiagramRenderer
                 && !(layout?.Any(entry => entry.Key != "direction") ?? false))) return null;
             var minimumFont = MinimumFont(all);
             if (DesktopReadability.MeetsDesktopReadabilityFloor(viewBox[0], viewBox[1], minimumFont, READER_MIN_TEXT)) return null;
-            // ponytail: legendEntries is empty until change marks arrive with C8 (PORT-026)
-            var legend = Legend.LegendFootprint([], double.PositiveInfinity, 11);
+            var legend = Legend.LegendFootprint(legendEntries, double.PositiveInfinity, 11);
             bool Readable(Scene candidate)
             {
                 var frame = candidate.viewBox;
@@ -258,6 +261,17 @@ public sealed class TreeRenderer : IDiagramRenderer
                 else node.Width = bandSize[node.Depth];
             }
 
+            // :387-394. Only an added or removed child marks its link.
+            // The same filter as `edges` below (ValidateStructure leaves only string parents), so the indexes agree.
+            reviewEdges = nodes.Where(node => node.Str("parent") is not null).Select((node, index) =>
+            {
+                var edge = new JsonObject { ["from"] = node.Str("parent"), ["to"] = Id(node), ["index"] = index };
+                if (node.Str("change") is "added" or "removed") edge["change"] = node.Str("change");
+                return edge;
+            }).ToList();
+            changeReview = ChangeMarks.ChangeReviewFor(nodes, reviewEdges);
+            legendEntries = ChangeMarks.ChangeLegendEntries(changeReview, meta.Obj("legend"), ctx.Locale, locale);
+
             (depthGap, bandStart, placed, all, contentBottom, viewBox) =
                 ChooseTreePlacement(authoredBox is null ? null : [Elem(authoredBox, 0), Elem(authoredBox, 1)]);
 
@@ -274,17 +288,23 @@ public sealed class TreeRenderer : IDiagramRenderer
                 var outside = all.Where(node => !FitsCanvas(node, width, height)).ToList();
                 if (outside.Count > 0)
                 {
-                    // ponytail: legendEntries is empty until change marks arrive with C8 (PORT-026), so the legend takes no room
-                    // (`if (legendEntries.length)` is skipped and measureLegend of no entries is not null).
-                    var legend = Legend.LegendFootprint([], double.PositiveInfinity, 11);
+                    var legend = Legend.LegendFootprint(legendEntries, double.PositiveInfinity, 11);
                     var minLegendWidth = legend.MinWidth + Layout.Margin * 2;
                     var requiredNodeWidth = Math.Ceiling(Js.MaxOf(all.Select(node => node.X + node.Width + inset), 0));
                     var newWidth = width >= minLegendWidth && all.All(node => FitsWidth(node, width))
                         ? width : Math.Max(Math.Max(width, requiredNodeWidth), minLegendWidth);
                     var newHeight = all.All(node => FitsCanvas(node, newWidth, height))
                         ? height : Math.Max(height, Math.Ceiling(contentBottom + inset));
+                    if (legendEntries.Count > 0)
+                    {
+                        var extraHeight = Legend.LegendFootprint(legendEntries, newWidth - Layout.Margin * 2, 11).ExtraHeight;
+                        // The legend's top is 46px plus its extra rows above the canvas bottom. Leave another 8px between the
+                        // content and the legend.
+                        newHeight = Math.Max(newHeight, Math.Ceiling(contentBottom + 54 + extraHeight));
+                    }
                     var fitsResize = double.IsFinite(newWidth) && double.IsFinite(newHeight)
-                        && all.All(node => FitsCanvas(node, newWidth, newHeight));
+                        && all.All(node => FitsCanvas(node, newWidth, newHeight))
+                        && Legend.MeasureLegend(ctx.Diagnostics, legendEntries, LegendLayoutFor([newWidth, newHeight]) with { Unfit = "hide" }) is not null;
                     var minimumFont = MinimumFont(all);
                     var showcase = qualityProfile == "showcase";
                     var fixes = new List<string>();
@@ -515,7 +535,12 @@ public sealed class TreeRenderer : IDiagramRenderer
             var labelAdvance = labelFont * ADVANCE * 1.06;
             // Text wraps between words, never inside one: the longest single word may widen a node past nodeMaxW.
             var longestWord = Js.MaxOf(Js.SplitOnSpaces(label).Select(word => Utils.TextUnits(word) * labelAdvance));
-            const double changeMinW = 0;   // ponytail: the change badge's minimum width arrives with C8 (PORT-026)
+            var stacked = stackOf.Has(id);
+            // Verified source badges occupy the top-right 18px of a card.
+            var evidenceHeader = (ctx.SourceEvidence.Obj("nodes").Arr(id)?.Count ?? 0) > 0 ? 18 : 0;
+            var changeMinW = ChangeMarks.IsChangeMarked(node) && down && node.ContainsKey("parent") && !stacked
+                ? (evidenceHeader > 0 ? 136 : 112)
+                : 0;
             var floor = Math.Max(Math.Max(nodeW, changeMinW), Math.Ceiling(longestWord + Layout.PadX * 2 + 2));
             var cap = Math.Ceiling(Math.Min(nodeMaxW * 1.5, Math.Max(floor, nodeMaxW)));
             (List<string> Label, List<string> Sublabel) LinesAt(double width) => (
@@ -523,7 +548,6 @@ public sealed class TreeRenderer : IDiagramRenderer
                 hasSublabel ? WrapText(sublabel!, Layout.SublabelFont, width - Layout.PadX * 2) : []);
             var natural = Math.Ceiling(Math.Max(Utils.TextUnits(label) * labelAdvance, hasSublabel ? Utils.TextUnits(sublabel) * Layout.SublabelFont * ADVANCE : 0) + Layout.PadX * 2 + 2);
             // A stacked list shares one width anyway, so its entries are not balanced.
-            var stacked = stackOf.Has(id);
             var width = Math.Min(cap, Math.Max(floor, natural));
             var target = LinesAt(width);
             for (var candidate = floor; !stacked && candidate < width; candidate += 4)
@@ -537,8 +561,6 @@ public sealed class TreeRenderer : IDiagramRenderer
             }
             var (labelLines, sublabelLines) = LinesAt(width);
             var contentHeight = labelLines.Count * Layout.LabelLine + (sublabelLines.Count > 0 ? 4 + sublabelLines.Count * Layout.SublabelLine : 0);
-            // Verified source badges occupy the top-right 18px of a card.
-            var evidenceHeader = (ctx.SourceEvidence.Obj("nodes").Arr(id)?.Count ?? 0) > 0 ? 18 : 0;
             return new TreeNode
             {
                 Source = node, Id = id, Parent = node.Str("parent"), Label = label, IsRoot = isRoot, LabelFont = labelFont,
@@ -606,8 +628,17 @@ public sealed class TreeRenderer : IDiagramRenderer
             return result;
         }
 
-        // ponytail: legendEntries is empty until change marks arrive with C8 (PORT-026), so legendHeight is 0
-        static double AutomaticCanvasHeight(double contentBottom) => Math.Max(240, Math.Ceiling(contentBottom + Layout.Margin));
+        double AutomaticCanvasHeight(double contentBottom, double width)
+        {
+            var legendHeight = legendEntries.Count > 0
+                ? 34 + Legend.LegendFootprint(legendEntries, Math.Max(1, width - Layout.Margin * 2), 11).ExtraHeight
+                : 0;
+            return Math.Max(240, Math.Ceiling(contentBottom + Layout.Margin + legendHeight));
+        }
+
+        // legendLayout (:539-544)
+        LegendLayout LegendLayoutFor(double[] box) =>
+            new(Layout.Margin, box[1] - 16, box[0] - Layout.Margin * 2, FontSize: 11, MinTitleY: contentBottom + 8, DiagramType: "tree");
 
         Placement PlaceTree(double depthGap, double[]? fixedViewBox, bool compactRows)
         {
@@ -704,7 +735,7 @@ public sealed class TreeRenderer : IDiagramRenderer
             const double toggleSpace = Layout.ToggleR + 4;
             var contentBottom = Math.Ceiling(Js.MaxOf(all.Select(node => node.Y + node.Height)) + (down ? toggleSpace : 0));
             var width = Math.Max(320, Math.Ceiling(Js.MaxOf(all.Select(node => node.X + node.Width)) + Layout.Margin + (down ? 0 : toggleSpace)));
-            var height = AutomaticCanvasHeight(contentBottom);
+            var height = AutomaticCanvasHeight(contentBottom, width);
             return new(depthGap, bandStart, placed, all, contentBottom, fixedViewBox ?? [width, height]);
         }
 
@@ -859,9 +890,10 @@ public sealed class TreeRenderer : IDiagramRenderer
             var sublabelText = sublabel.Length > 0
                 ? $"<text data-detail=\"context\" x=\"{N(cx)}\" class=\"t-muted tree-sublabel\" font-size=\"{N(Layout.SublabelFont)}\" text-anchor=\"{anchor}\">{sublabel}</text>"
                 : "";
-            // ponytail: C8 (PORT-026) adds changeNodeAttrs after the focus attrs and the change badge after the sublabel
+            var badgeAt = ChangeMarks.NodeChangeBadgePos(new Rect(node.X, node.Y, node.Width, node.Height), rx: 10, rightInset: node.EvidenceHeader > 0 ? 30 : 0);
+            var changeBadge = ChangeMarks.RenderChangeBadge(node.Source, badgeAt.X, badgeAt.Y);
             return StripTrailing(
-                $"        <g {SvgAttrs.FocusNodeAttrs(node.Id, node.Label, passport, locale, ctx)} data-tree-depth=\"{N(node.Depth)}\"{TreeAttrs(node.Id)} class=\"{HueClass(node.Id)}\">\n"
+                $"        <g {SvgAttrs.FocusNodeAttrs(node.Id, node.Label, passport, locale, ctx)}{ChangeMarks.ChangeNodeAttrs(changeReview, node.Source)} data-tree-depth=\"{N(node.Depth)}\"{TreeAttrs(node.Id)} class=\"{HueClass(node.Id)}\">\n"
                 + $"          {SvgAttrs.FocusNodeTitle(node.Label, passport)}\n"
                 + $"          {stack}\n"
                 + $"          <rect x=\"{N(node.X)}\" y=\"{N(node.Y)}\" width=\"{N(node.Width)}\" height=\"{N(node.Height)}\" rx=\"10\" class=\"c-mask\"/>\n"
@@ -869,7 +901,7 @@ public sealed class TreeRenderer : IDiagramRenderer
                 + $"          {accent}\n"
                 + $"          {socket}\n"
                 + $"          <text data-node-label=\"\" x=\"{N(cx)}\" class=\"t-primary tree-label\" font-size=\"{N(node.LabelFont)}\" font-weight=\"{N(node.IsRoot ? 750 : leaf ? 560 : 700)}\" text-anchor=\"{anchor}\">{label}</text>\n"
-                + $"          {sublabelText}\n"
+                + $"          {sublabelText}{(changeBadge.Length > 0 ? $"\n          {changeBadge}" : "")}\n"
                 + "        </g>");
         }
 
@@ -904,8 +936,7 @@ public sealed class TreeRenderer : IDiagramRenderer
             // Links out of the root share one trunk, so they stay neutral; inside a subtree every link shares its branch's hue.
             var hued = edge.From != rootId;
             var d = Geometry.RoundedPath(edge.Points, 10);
-            // ponytail: C8 (PORT-026) adds changeEdgeAttrs after the focus attrs
-            return $"        <path {SvgAttrs.FocusEdgeAttrs(edge.From, edge.To, null, N(edge.Index), null)}{TreeAttrs(edge.To)} data-composition-points=\"{Geometry.RoutePointsValue(edge.Points)}\" d=\"{d}\" class=\"a-default tree-edge{(hued ? $" tree-edge-hued {HueClass(edge.To)}" : " tree-edge-trunk")}\"{SvgAttrs.AnimateAttr(meta, "edge", placed.Get(edge.To)!.Depth)} stroke-width=\"{N(hued ? 1.5 : 1.8)}\"/>";
+            return $"        <path {SvgAttrs.FocusEdgeAttrs(edge.From, edge.To, null, N(edge.Index), null)}{ChangeMarks.ChangeEdgeAttrs(changeReview, reviewEdges[edge.Index])}{TreeAttrs(edge.To)} data-composition-points=\"{Geometry.RoutePointsValue(edge.Points)}\" d=\"{d}\" class=\"a-default tree-edge{(hued ? $" tree-edge-hued {HueClass(edge.To)}" : " tree-edge-trunk")}\"{SvgAttrs.AnimateAttr(meta, "edge", placed.Get(edge.To)!.Depth)} stroke-width=\"{N(hued ? 1.5 : 1.8)}\"/>";
         }
 
         public string RenderSvg()
@@ -952,7 +983,22 @@ public sealed class TreeRenderer : IDiagramRenderer
             sb.Append("          svg[data-tree-ui] [data-tree-expand-all] rect { fill: var(--mask); stroke: var(--lane-stroke); }\n");
             sb.Append("          svg[data-tree-ui] [data-tree-expand-all]:is(:hover, :focus-visible) rect { stroke: var(--arrow-emphasis); stroke-width: 2; }\n");
             sb.Append("          svg[data-tree-ui]:not([data-tree-any-collapsed]) [data-tree-expand-all] { display: none; }\n");
-            // ponytail: the change-review CSS block goes here with C8 (PORT-026) (changeReview.active is false until then)
+            if (changeReview.Active)
+            {
+                sb.Append("          svg[data-tree-ui] [class*=\"tree-hue-\"] { --tree-hue: var(--text-dim); --tree-wash: color-mix(in srgb, var(--text-dim) 6%, transparent); }\n");
+                sb.Append("          svg[data-tree-ui] [data-node-id][data-change=\"added\"] { --tree-hue: var(--backend-stroke); --tree-wash: color-mix(in srgb, var(--backend-stroke) 11%, var(--mask)); }\n");
+                sb.Append("          svg[data-tree-ui] [data-node-id][data-change=\"modified\"] { --tree-hue: var(--cloud-stroke); --tree-wash: color-mix(in srgb, var(--cloud-stroke) 12%, var(--mask)); }\n");
+                sb.Append("          svg[data-tree-ui] [data-node-id][data-change=\"removed\"] { --tree-hue: var(--security-stroke); --tree-wash: color-mix(in srgb, var(--security-stroke) 7%, var(--mask)); }\n");
+                sb.Append("          svg[data-tree-ui] [data-node-id][data-change] > :is(.tree-root, .tree-branch, .tree-leaf) { fill: var(--tree-wash); }\n");
+                sb.Append("          svg[data-tree-ui] [data-tree-depth=\"0\"][data-change] .tree-label { fill: var(--text); }\n");
+                sb.Append("          svg[data-tree-ui] [data-tree-depth=\"0\"][data-change] .tree-sublabel { fill: var(--text-muted); opacity: 1; }\n");
+                sb.Append("          svg[data-tree-ui] [data-node-id][data-change=\"added\"] > :is(.tree-root, .tree-branch, .tree-leaf) { stroke: var(--backend-stroke); stroke-width: 1.75; }\n");
+                sb.Append("          svg[data-tree-ui] [data-node-id][data-change=\"modified\"] > :is(.tree-root, .tree-branch, .tree-leaf) { stroke: var(--cloud-stroke); stroke-width: 1.75; }\n");
+                sb.Append("          svg[data-tree-ui] [data-node-id][data-change=\"removed\"] > :is(.tree-root, .tree-branch, .tree-leaf) { stroke: var(--security-stroke); stroke-width: 1.6; stroke-dasharray: 0.1,3.4; stroke-linecap: round; }\n");
+                sb.Append("          svg[data-tree-ui] path.tree-edge[data-edge-from][data-change=\"added\"] { stroke: var(--backend-stroke); stroke-width: 1.75; }\n");
+                sb.Append("          svg[data-tree-ui] path.tree-edge[data-edge-from][data-change=\"modified\"] { stroke: var(--cloud-stroke); stroke-width: 1.75; }\n");
+                sb.Append("          svg[data-tree-ui] path.tree-edge[data-edge-from][data-change=\"removed\"] { stroke: var(--security-stroke); stroke-width: 1.6; stroke-dasharray: 0.1,3.4; stroke-linecap: round; }\n");
+            }
             sb.Append("          svg[data-tree-ui] [data-node-id][data-emphasis] > :is(.tree-root, .tree-branch, .tree-leaf) { stroke-width: 2.4; }\n");
             sb.Append("        </style>\n");
             sb.Append("\n");
@@ -972,8 +1018,10 @@ public sealed class TreeRenderer : IDiagramRenderer
             sb.Append($"        <g data-tree-expand-all=\"\" role=\"button\" tabindex=\"0\" aria-label=\"{expandAll}\">\n");
             sb.Append($"          <rect x=\"{N(Layout.Margin)}\" y=\"18\" width=\"{N(Math.Ceiling(Utils.TextUnits(expandAll) * 10.5 * ADVANCE + 24))}\" height=\"24\" rx=\"12\" stroke-width=\"1.2\"/>\n");
             sb.Append($"          <text x=\"{N(Layout.Margin + 12)}\" y=\"34\" class=\"t-primary\" font-size=\"10.5\" font-weight=\"650\">{expandAll}</text>\n");
-            // ponytail: C8 (PORT-026) appends the change legend here (legendEntries is empty until then)
-            sb.Append("        </g>\n");
+            sb.Append("        </g>");
+            if (legendEntries.Count > 0)
+                sb.Append("\n\n        <!-- Legend -->\n").Append(Legend.RenderLegend(ctx, legendEntries, LegendLayoutFor(viewBox), entry => ChangeMarks.RenderChangeLegendSwatch(entry)!, locale));
+            sb.Append('\n');
             sb.Append("      </svg>");
             return sb.ToString();
         }

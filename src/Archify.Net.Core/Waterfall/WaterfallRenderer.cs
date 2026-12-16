@@ -33,8 +33,6 @@ public sealed class WaterfallRenderer : IDiagramRenderer
     const double NAME_DOT = 14;
     const double LABEL_GAP = 7;
     const double READER_MIN_TEXT = 7.5;
-    // ponytail: changeReview.active ? 20 : 0 (render-waterfall.mjs:232); change marks arrive with PORT-026.
-    const double DiffGutter = 0;
     static readonly double[] NICE = [1, 2, 2.5, 5];
     static readonly string[] SERVICE_TONES = ["frontend", "backend", "database", "cloud", "messagebus"];
     static readonly string[] SOLID_TONES = ["frontend", "backend", "database", "cloud", "messagebus", "security", "external"];
@@ -69,6 +67,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
     // `{ ...span, index, status, open, end, duration }` (:118) plus depth (:126) and the placed fields of :198-207.
     sealed class Row
     {
+        public required JsonObject Source;   // the authored span: change and emphasis
         public required string Id, Name, Status;
         public string? Parent, Service, Detail;
         public int Index, Depth;
@@ -113,7 +112,14 @@ public sealed class WaterfallRenderer : IDiagramRenderer
         readonly List<Tick> ticks = [];
         readonly double timeResolution;
         readonly List<AxisLabel> axisLabels;
+        readonly List<JsonObject> raw;
+        // guideEdges (:219-230), keyed by child id; a guide carries a change only when its row or its parent is marked.
+        readonly Dictionary<string, JsonObject> guideEdgeByChild = new(StringComparer.Ordinal);   // lookup only
+        readonly ChangeReview changeReview;
+        readonly double diffGutter;
         readonly List<LegendEntry> legendEntries;
+        // The service entries' `owners` (:257), keyed by entry kind: LegendEntry carries no owners.
+        readonly Dictionary<string, List<string>> ownersByKind = new(StringComparer.Ordinal);   // lookup only
         readonly double contentBottom, minimumCanvasOverhead, width, height;
         readonly Header header;
         readonly string operationCaption;
@@ -132,7 +138,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
             unitLabel = unit == "us" ? "µs" : unit;
             qualityProfile = ctx.Options.Quality?.Name() ?? meta.Str("quality_profile");
 
-            var raw = Geometry.AsArray(wf["spans"]).Select(node => (JsonObject)node!).ToList();
+            raw = Geometry.AsArray(wf["spans"]).Select(node => (JsonObject)node!).ToList();
             ValidateTiming(raw);
 
             // ---- Timing model (:164-186) ----
@@ -152,7 +158,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
                 // bound, never as a measured duration.
                 return new Row
                 {
-                    Id = span.Str("id")!, Name = span.Str("name")!, Parent = span.Str("parent"), Service = span.Str("service"), Detail = span.Str("detail"),
+                    Source = span, Id = span.Str("id")!, Name = span.Str("name")!, Parent = span.Str("parent"), Service = span.Str("service"), Detail = span.Str("detail"),
                     Status = span.Str("status") is { Length: > 0 } status ? status : "ok", Index = index, Open = open, Start = start,
                     End = open ? t1 : end!.Value, Duration = (open ? t1 : end!.Value) - start,
                 };
@@ -180,7 +186,21 @@ public sealed class WaterfallRenderer : IDiagramRenderer
             foreach (var row in rows) serviceOf.Set(row.Id, row.Service ?? (row.Parent is not null ? serviceOf.Get(row.Parent) : null));
 
             // ---- Geometry (:216-244) ----
-            // ponytail: guideEdges / changeReviewFor (:219-231) arrive with PORT-026; the inactive review is DiffGutter = 0.
+            // Name column: optional change gutter, tree indent, then a service dot, then the name.
+            var byRowId = new Dictionary<string, Row>(StringComparer.Ordinal);   // lookup only
+            foreach (var row in rows) byRowId[row.Id] = row;
+            var guideEdges = rows.Where(row => row.Parent is not null).Select(row =>
+            {
+                var parent = byRowId.GetValueOrDefault(row.Parent!);
+                var change = row.Source.Str("change") == "removed" || parent?.Source.Str("change") == "removed" ? "removed"
+                    : row.Source.Str("change") == "added" ? "added" : null;
+                var edge = new JsonObject { ["from"] = row.Parent, ["to"] = row.Id };
+                if (change is not null) edge["change"] = change;
+                return edge;
+            }).ToList();
+            foreach (var edge in guideEdges) guideEdgeByChild[edge.Str("to")!] = edge;
+            changeReview = ChangeMarks.ChangeReviewFor(rows.Select(row => (JsonNode?)row.Source), guideEdges);
+            diffGutter = changeReview.Active ? 20 : 0;
             labelW = Math.Ceiling(Js.MaxOf(rows.Select(NameWidth).Prepend(140)));
             foreach (var row in rows)
             {
@@ -204,6 +224,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
             }
             var serviceLegendEntries = byTone.Values
                 .Select(owners => new LegendEntry($"service:{owners[0]}", string.Join(" · ", owners), Interactive: false)).ToList();
+            foreach (var owners in byTone.Values) ownersByKind[$"service:{owners[0]}"] = owners;
             var legendConfig = meta.Obj("legend");
             legendEntries =
             [
@@ -211,7 +232,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
                 .. Legend.ResolveLegend(legendConfig,
                     LEGEND_STATUSES.Select(kind => new LegendEntry(kind, ctx.Locale.Translate(locale, $"legend.waterfall.{kind}"), Interactive: false)).ToList(),
                     presentStatuses),
-                // ponytail: changeLegendEntries(changeReview, ...) (:261) arrives with PORT-026; no entries without change marks.
+                .. ChangeMarks.ChangeLegendEntries(changeReview, legendConfig, ctx.Locale, locale),
             ];
 
             rowsTop = Layout.Top + Layout.AxisH;
@@ -308,8 +329,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
                 var conservativeOperationRight = Layout.Margin + ConservativeWaterfallCaptionWidth(operationCaption, 10, 0.06);
                 var firstTickLeft = firstVisible.X - RenderedWaterfallSvgWidth(firstVisible.Text, 10.5) / 2;
                 var captionCrowdsTick = Math.Ceiling(operationRight) > Math.Floor(firstTickLeft - 4);
-                // ponytail: `&& !changeReview.active` (:500) arrives with PORT-026; the review is inactive without change marks.
-                if (captionCrowdsTick && wf.Obj("layout").Num("width") is null
+                if (captionCrowdsTick && wf.Obj("layout").Num("width") is null && !changeReview.Active
                     && Math.Ceiling(conservativeOperationRight) <= width - Layout.Margin)
                 {
                     // Use the spare row above the tick labels without changing the time axis.
@@ -348,22 +368,22 @@ public sealed class WaterfallRenderer : IDiagramRenderer
             return Math.Ceiling(axisEnd + Math.Max(24, labelRoom) + Layout.Margin);
         }
 
-        Canvas MeasureCanvas(double axisW)
+        Canvas MeasureCanvas(double axisW, IReadOnlyList<LegendEntry>? entries = null)
         {
             var canvasW = CanvasWidthAt(axisW);
             var legendWidth = canvasW - Layout.Margin * 2;
-            var footprint = Legend.LegendFootprint(legendEntries, legendWidth, Layout.LegendFont);
-            var legendHeight = legendEntries.Count > 0 ? 34 + footprint.ExtraHeight : 0;
+            entries ??= legendEntries;
+            var footprint = Legend.LegendFootprint(entries, legendWidth, Layout.LegendFont);
+            var legendHeight = entries.Count > 0 ? 34 + footprint.ExtraHeight : 0;
             var canvasH = Math.Ceiling(contentBottom + Layout.Margin + legendHeight);
             return new(axisW, canvasW, canvasH, double.IsFinite(canvasW) && double.IsFinite(canvasH), footprint.MinWidth <= legendWidth);
         }
 
-        // ponytail: the `entries` parameter (:289) only differs from legendEntries inside widthRepair, which is PORT-032.
-        Canvas ChooseWaterfallPlacement()
+        Canvas ChooseWaterfallPlacement(IReadOnlyList<LegendEntry>? entries = null)
         {
             const double defaultWidth = 760;
             var authoredWidth = wf.Obj("layout").Num("width");
-            var initial = MeasureCanvas(authoredWidth ?? defaultWidth);
+            var initial = MeasureCanvas(authoredWidth ?? defaultWidth, entries);
             if (authoredWidth is not null) return initial;
             if (initial.CanvasFinite && (!initial.LegendFits
                 || DesktopReadability.MeetsDesktopReadabilityFloor(initial.Width, initial.Height, Layout.NameFont, READER_MIN_TEXT))) return initial;
@@ -390,11 +410,80 @@ public sealed class WaterfallRenderer : IDiagramRenderer
                     }
                 }
                 if (found is null) continue;
-                var candidate = MeasureCanvas(found.Value);
+                var candidate = MeasureCanvas(found.Value, entries);
                 if (candidate.CanvasFinite && candidate.LegendFits
                     && DesktopReadability.MeetsDesktopReadabilityFloor(candidate.Width, candidate.Height, Layout.NameFont, READER_MIN_TEXT)) return candidate;
             }
             return initial;
+        }
+
+        static bool IsSafeInteger(double value) => double.IsFinite(value) && value == Math.Floor(value) && Math.Abs(value) <= 9007199254740991;
+
+        // legendLayout's widthRepair (:610-688). It runs on every legend/label-too-wide; only its verified-repair probe needs
+        // discoverFixes. ponytail: that probe (:666-686, referenceProbe and addVerifiedSceneRepair) is C14 (PORT-032).
+        LegendWidthRepair WidthRepair(LegendWidthOverflow overflow)
+        {
+            var minimumWidth = overflow.MinimumWidth;
+            // Duration labels can add canvas width. Find the first axis that fits the legend using width alone before
+            // measuring the full canvas.
+            var targetCanvasW = minimumWidth + Layout.Margin * 2;
+            var guaranteedAxisWidth = Math.Max(360, Math.Ceiling(targetCanvasW - minimumCanvasOverhead));
+            var maxReadableCanvasW = DesktopReadability.MaxWideReaderCanvasWidth(Layout.NameFont);
+            var showcase = qualityProfile == "showcase";
+            double lower = 360;
+            var upper = showcase ? Math.Min(guaranteedAxisWidth, maxReadableCanvasW - minimumCanvasOverhead) : guaranteedAxisWidth;
+            while (lower < upper && IsSafeInteger(upper))
+            {
+                var mid = lower + Math.Floor((upper - lower) / 2);
+                if (CanvasWidthAt(mid) >= targetCanvasW) upper = mid;
+                else lower = mid + 1;
+            }
+            var axisW = !IsSafeInteger(upper) || (showcase && (targetCanvasW > maxReadableCanvasW
+                || lower > upper || CanvasWidthAt(lower) < targetCanvasW)) ? guaranteedAxisWidth : lower;
+            double? readableWidth;
+            int? probes = null;
+            if (showcase)
+            {
+                (readableWidth, var count) = Legend.FindReadableLegendAxisWidth(axisW, minimumCanvasOverhead, candidateWidth =>
+                {
+                    var candidate = MeasureCanvas(candidateWidth);
+                    return ([candidate.Width, candidate.Height], candidate.LegendFits);
+                }, Layout.NameFont, READER_MIN_TEXT, contentBottom + Layout.Margin + 34);
+                probes = count;
+            }
+            else
+            {
+                var candidate = MeasureCanvas(axisW);
+                readableWidth = candidate.CanvasFinite && candidate.LegendFits ? axisW : null;
+            }
+            var hasWidth = readableWidth is not null;
+            var limitingEntry = hasWidth ? overflow.Entry : overflow.WidestEntry!;
+            var translationKey = limitingEntry.Kind.StartsWith("change-", StringComparison.Ordinal)
+                ? $"legend.change.{limitingEntry.Kind["change-".Length..]}" : $"legend.waterfall.{limitingEntry.Kind}";
+            var owners = ownersByKind.GetValueOrDefault(limitingEntry.Kind);
+            var sourcePaths = owners is not null
+                ? raw.Select((span, index) => (span, index)).Where(entry => owners.Contains(entry.span.Str("service")!)).Select(entry => $"/spans/{entry.index}/service").ToList()
+                : meta.Obj("translations")?[translationKey] is JsonValue translated && translated.TryGetValue<string>(out var text) && text == limitingEntry.Label
+                    ? [$"/meta/translations/{translationKey}"] : [];
+            var serviceOnlyLegend = legendEntries.All(item => ownersByKind.ContainsKey(item.Kind));
+            var hiddenPlacement = !hasWidth && serviceOnlyLegend && owners is not null && meta.Obj("legend").Str("mode") != "hidden"
+                ? ChooseWaterfallPlacement([]) : null;
+            var canHideServiceLegend = hiddenPlacement is not null && hiddenPlacement.CanvasFinite && double.IsFinite(ScaleFor(hiddenPlacement.AxisWidth))
+                && (!showcase || DesktopReadability.MeetsDesktopReadabilityFloor(hiddenPlacement.Width, hiddenPlacement.Height, Layout.NameFont, READER_MIN_TEXT));
+            var evidence = new JsonObject
+            {
+                ["sourcePaths"] = new JsonArray([.. sourcePaths.Select(path => (JsonNode?)path)]),
+                ["minimumLegendWidthPx"] = minimumWidth,
+                ["candidateAxisWidthPx"] = readableWidth ?? axisW,
+            };
+            if (probes is { } probeCount) evidence["legendWidthProbes"] = probeCount;
+            return new LegendWidthRepair(limitingEntry, new JsonObject { ["path"] = sourcePaths.Count > 0 ? sourcePaths[0] : "/layout/width" }, evidence,
+                hasWidth
+                    ? [$"Set /layout/width to {N(readableWidth!.Value)} if the time axis can grow. This fits every legend entry."]
+                    : sourcePaths.Count > 0 && sourcePaths[0].StartsWith("/meta/translations/", StringComparison.Ordinal)
+                        ? [$"Shorten {sourcePaths[0]} while preserving its meaning." + (showcase ? " Widening the axis enough to fit the full legend would make span text too small." : "")]
+                        : canHideServiceLegend
+                            ? ["Set /meta/legend/mode to \"hidden\" if a visible color key is optional; each span still exposes its service."] : []);
         }
 
         // The Showcase gate of :363-407. ponytail: the verified /layout/width repair (:395-405, referenceProbe) is PORT-032.
@@ -643,7 +732,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
 
         // ---- Geometry (:159-193) ----------------------------------------------------------------
         // Name column: tree indent, then a service dot, then the name.
-        static double NameWidth(Row row) => DiffGutter + row.Depth * Layout.Indent + NAME_DOT + Utils.TextUnits(row.Name) * Layout.NameFont * ADVANCE * 1.04;
+        double NameWidth(Row row) => diffGutter + row.Depth * Layout.Indent + NAME_DOT + Utils.TextUnits(row.Name) * Layout.NameFont * ADVANCE * 1.04;
 
         double XOf(double t) => TimeX(t, scale);
 
@@ -660,7 +749,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
         }
 
         // Tree guides in the name column state the parent/child structure; the bars themselves only ever state time.
-        static double DotX(Row row) => Layout.Margin + DiffGutter + row.Depth * Layout.Indent + 4;
+        double DotX(Row row) => Layout.Margin + diffGutter + row.Depth * Layout.Indent + 4;
 
         public JsonObject BuildLayoutReport() => new()
         {
@@ -737,7 +826,8 @@ public sealed class WaterfallRenderer : IDiagramRenderer
                 var parentY = parent.Y + Layout.RowH / 2 + 6;
                 var y = row.Y + Layout.RowH / 2;
                 var x = DotX(parent);
-                return $"        <path {SvgAttrs.FocusEdgeAttrs(row.Parent!, row.Id, null, Js.Num(row.Index), null)} d=\"M {N(x)} {N(parentY)} V {N(y - 4)} Q {N(x)} {N(y)} {N(x + 4)} {N(y)} H {N(DotX(row) - 7)}\" class=\"wf-guide\" stroke-width=\"1\" fill=\"none\"/>";
+                var guide = guideEdgeByChild.GetValueOrDefault(row.Id);
+                return $"        <path {SvgAttrs.FocusEdgeAttrs(row.Parent!, row.Id, null, Js.Num(row.Index), null)}{ChangeMarks.ChangeEdgeAttrs(changeReview, guide)} d=\"M {N(x)} {N(parentY)} V {N(y - 4)} Q {N(x)} {N(y)} {N(x + 4)} {N(y)} H {N(DotX(row) - 7)}\" class=\"wf-guide\" stroke-width=\"1\" fill=\"none\"/>";
             }));
         }
 
@@ -766,19 +856,22 @@ public sealed class WaterfallRenderer : IDiagramRenderer
                 ? $"<path d=\"M {N(row.X1 - 8)} {N(barY + 2)} L {N(row.X1 - 2)} {N(midY)} L {N(row.X1 - 8)} {N(barY + Layout.BarH - 2)}\" class=\"wf-open-edge t-{row.Tone}\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
                 : "";
             var serviceAttr = !string.IsNullOrEmpty(service) ? $" data-waterfall-service=\"{Utils.Esc(service)}\"" : "";
-            return $"        <g {SvgAttrs.FocusNodeAttrs(row.Id, row.Name, passport, locale, ctx)} data-waterfall-start=\"{N(row.Start)}\" data-waterfall-end=\"{(row.Open ? "" : N(row.End))}\" data-waterfall-duration=\"{N(row.Duration)}\" data-waterfall-depth=\"{N(row.Depth)}\" data-waterfall-status=\"{row.Status}\"{serviceAttr}>\n"
+            // `row.change` is truthy (:587): `unchanged` keeps the newline and indent before an empty badge.
+            var badge = row.Source["change"].Truthy() ? $"\n          {ChangeMarks.RenderChangeBadge(row.Source, Layout.Margin + 7, midY, "row")}" : "";
+            return $"        <g {SvgAttrs.FocusNodeAttrs(row.Id, row.Name, passport, locale, ctx)}{ChangeMarks.ChangeNodeAttrs(changeReview, row.Source)} data-waterfall-start=\"{N(row.Start)}\" data-waterfall-end=\"{(row.Open ? "" : N(row.End))}\" data-waterfall-duration=\"{N(row.Duration)}\" data-waterfall-depth=\"{N(row.Depth)}\" data-waterfall-status=\"{row.Status}\"{serviceAttr}>\n"
                 + $"          {SvgAttrs.FocusNodeTitle(row.Name, passport)}\n"
                 + $"          <rect x=\"{N(Layout.Margin - 8)}\" y=\"{N(row.Y + 1)}\" width=\"{N(width - Layout.Margin * 2 + 16)}\" height=\"{N(Layout.RowH - 2)}\" rx=\"6\" class=\"c-mask wf-row{(order % 2 != 0 ? " wf-row-alt" : "")}\"/>\n"
                 + $"          <rect x=\"{N(row.X0)}\" y=\"{N(barY)}\" width=\"{N(row.Width)}\" height=\"{N(Layout.BarH)}\" rx=\"{N(Math.Min(4, row.Width / 2))}\" class=\"c-{row.Tone} {paint}\"{SvgAttrs.AnimateAttr(meta, "node", order)} stroke-width=\"1.2\"/>\n"
                 + $"          {openTail}\n"
                 + $"          <circle cx=\"{N(DotX(row))}\" cy=\"{N(midY)}\" r=\"{(row.Depth != 0 ? "3.5" : "4.5")}\" class=\"t-{row.Tone} wf-dot\"/>\n"
                 + $"          <text data-node-label=\"\" x=\"{N(nameX)}\" y=\"{N(midY + 4.3)}\" class=\"t-primary\" font-size=\"{N(Layout.NameFont)}\" font-weight=\"{(row.Depth != 0 ? (row.ParentBar ? "650" : "500") : "750")}\">{Utils.Esc(row.Name)}</text>\n"
-                + $"          <text x=\"{N(row.X1 + LABEL_GAP)}\" y=\"{N(midY + 3.8)}\" class=\"{(row.ParentBar ? "t-primary" : "t-muted")} wf-num\" font-size=\"{N(Layout.DurationFont)}\" font-weight=\"{(row.ParentBar ? "700" : "600")}\">{Utils.Esc(row.Label)}</text>\n"
+                + $"          <text x=\"{N(row.X1 + LABEL_GAP)}\" y=\"{N(midY + 3.8)}\" class=\"{(row.ParentBar ? "t-primary" : "t-muted")} wf-num\" font-size=\"{N(Layout.DurationFont)}\" font-weight=\"{(row.ParentBar ? "700" : "600")}\">{Utils.Esc(row.Label)}</text>{badge}\n"
                 + "        </g>";
         }
 
         string LegendSwatch(LegendEntry entry)
         {
+            if (ChangeMarks.RenderChangeLegendSwatch(entry) is { Length: > 0 } changeSwatch) return changeSwatch;
             var paint = entry.Kind == "incomplete" ? "wf-open" : "wf-solid";
             return $"<rect x=\"{N(entry.X)}\" y=\"{N(entry.Baseline - 10)}\" width=\"14\" height=\"10\" rx=\"2.5\" class=\"c-{EntryTone(entry.Kind)} {paint}\" stroke-width=\"1.2\"/>";
         }
@@ -807,7 +900,18 @@ public sealed class WaterfallRenderer : IDiagramRenderer
             sb.Append(string.Join("\n", SOLID_TONES.Select(tone =>
                 $"          svg[data-waterfall-ui] .wf-solid.c-{tone} {{ fill: var(--{tone}-stroke); }}\n"
                 + $"          svg[data-waterfall-ui] .wf-open-edge.t-{tone} {{ stroke: var(--{tone}-stroke); }}"))).Append('\n');
-            // ponytail: the change CSS block (:714-723) arrives with PORT-026; the emphasis line is always on.
+            if (changeReview.Active)
+            {
+                sb.Append("          svg[data-waterfall-ui] [data-node-id][data-change=\"added\"] > .wf-row { fill: color-mix(in srgb, var(--backend-fill) 32%, transparent); opacity: 1; }\n");
+                sb.Append("          svg[data-waterfall-ui] [data-node-id][data-change=\"modified\"] > .wf-row { fill: color-mix(in srgb, var(--cloud-fill) 32%, transparent); opacity: 1; }\n");
+                sb.Append("          svg[data-waterfall-ui] [data-node-id][data-change=\"removed\"] > .wf-row { fill: color-mix(in srgb, var(--security-fill) 32%, transparent); opacity: 1; }\n");
+                sb.Append("          svg[data-waterfall-ui] [data-node-id][data-change=\"added\"] > :is(.wf-solid, .wf-span, .wf-open) { stroke: var(--backend-stroke); stroke-width: 1.75; }\n");
+                sb.Append("          svg[data-waterfall-ui] [data-node-id][data-change=\"modified\"] > :is(.wf-solid, .wf-span, .wf-open) { stroke: var(--cloud-stroke); stroke-width: 1.75; }\n");
+                sb.Append("          svg[data-waterfall-ui] [data-node-id][data-change=\"removed\"] > :is(.wf-solid, .wf-span, .wf-open) { stroke: var(--security-stroke); stroke-width: 1.6; stroke-dasharray: 0.1,3.4; stroke-linecap: round; }\n");
+                sb.Append("          svg[data-waterfall-ui] path.wf-guide[data-edge-from][data-change=\"added\"] { stroke: var(--backend-stroke); stroke-width: 1.75; }\n");
+                sb.Append("          svg[data-waterfall-ui] path.wf-guide[data-edge-from][data-change=\"modified\"] { stroke: var(--cloud-stroke); stroke-width: 1.75; }\n");
+                sb.Append("          svg[data-waterfall-ui] path.wf-guide[data-edge-from][data-change=\"removed\"] { stroke: var(--security-stroke); stroke-width: 1.6; stroke-dasharray: 0.1,3.4; stroke-linecap: round; }\n");
+            }
             sb.Append("          svg[data-waterfall-ui] [data-node-id][data-emphasis] > :is(.wf-solid, .wf-span, .wf-open) { stroke-width: 2.4; }\n");
             sb.Append("        </style>\n");
             sb.Append('\n');
@@ -828,7 +932,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
             sb.Append("        <!-- Legend -->\n");
             sb.Append(legendEntries.Count > 0
                 ? Legend.RenderLegend(ctx, legendEntries, new LegendLayout(Layout.Margin, height - 16, width - Layout.Margin * 2, FontSize: Layout.LegendFont,
-                    MinTitleY: contentBottom + 8, DiagramType: "waterfall"), LegendSwatch, locale)   // ponytail: widthRepair (:610-688) arrives with PORT-032
+                    MinTitleY: contentBottom + 8, DiagramType: "waterfall") { WidthRepair = WidthRepair }, LegendSwatch, locale)
                 : "").Append('\n');
             sb.Append("      </svg>");
             return sb.ToString();
