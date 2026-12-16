@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Class diagram validation failed:\n- Types \"service\" and \"store\" share grid cell row 0 col 1. Choose an open cell and preserve the relationship layout.\n- Type \"service\" overlaps type \"store\". Separate the boxes while preserving any authored route coordinates.",
+  "diagnostics": [
+    {
+      "code": "class/shared-grid-cell",
+      "severity": "error",
+      "message": "Types \"service\" and \"store\" share grid cell row 0 col 1. Choose an open cell and preserve the relationship layout.",
+      "subject": {
+        "diagramType": "class",
+        "path": "/types/1/col",
+        "typeId": "store"
+      },
+      "evidence": {
+        "sharedCells": [
+          {
+            "row": 0,
+            "col": 1,
+            "occupiedBy": "service"
+          }
+        ],
+        "verifiedRepair": {
+          "kind": "optional-type-grid-cell",
+          "scope": "complete-class-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/types/1/col",
+              "value": 2
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the authored grid cell placement is flexible, apply these edits together: set /types/1/col to 2.",
+        "set /types/1/row to 0 and set /types/1/col to 2"
+      ]
+    },
+    {
+      "code": "class/type-overlap",
+      "severity": "error",
+      "message": "Type \"service\" overlaps type \"store\". Separate the boxes while preserving any authored route coordinates.",
+      "subject": {
+        "diagramType": "class",
+        "path": "/types/1/row",
+        "typeId": "store"
+      },
+      "evidence": {
+        "blockedBy": "service",
+        "bounds": [
+          182,
+          40,
+          180,
+          34
+        ],
+        "minimumGap": 8
+      },
+      "supportedFixes": []
+    }
+  ]
+}

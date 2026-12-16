@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Class diagram validation failed:\n- Type \"service\" is clipped by the canvas.",
+  "diagnostics": [
+    {
+      "code": "class/type-outside-canvas",
+      "severity": "error",
+      "message": "Type \"service\" is clipped by the canvas.",
+      "subject": {
+        "diagramType": "class",
+        "typeId": "service",
+        "path": "/types/0/pos"
+      },
+      "evidence": {
+        "bounds": {
+          "x": -64,
+          "y": 32,
+          "width": 140,
+          "height": 34
+        },
+        "overflow": {
+          "left": 64,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "verifiedRepair": {
+          "kind": "optional-position-clamp",
+          "scope": "complete-class-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/types/0/pos",
+              "value": [
+                2,
+                32
+              ]
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the negative positions are flexible, apply these edits together: set /types/0/pos to [2,32].",
+        "Place the full type inside the canvas and revalidate its relationships."
+      ]
+    }
+  ]
+}
