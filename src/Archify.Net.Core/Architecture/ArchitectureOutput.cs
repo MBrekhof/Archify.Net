@@ -3,8 +3,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// architecture-output.mjs at v3.3.5. Change marks (data-change* attributes, badges, edge prefixes, change markers and legend
-// swatches) and the fixed-legend height probe of automatic layouts are inactive: C8 and C13 (PORT-031).
+// architecture-output.mjs at v3.3.5. The fixed-legend height probe of automatic layouts is C13 (PORT-031).
 public sealed partial class ArchitectureCompiler
 {
     LabelRect? ConnectionLabelBox(JsonObject conn) => labelBoxes.Get(conn);
@@ -50,22 +49,25 @@ public sealed partial class ArchitectureCompiler
 
     static string FrameKind(ArchBoundary b) => string.IsNullOrEmpty(b.Kind) ? "boundary" : b.Kind;
 
-    // ponytail: changeFrameAttrs(changeReview, b) is empty until change marks land (C8).
-    static string RenderBoundaryFrame(ArchBoundary b, int index)
+    string RenderBoundaryFrame(ArchBoundary b, int index)
     {
         var cls = b.Kind == "security-group" ? "c-security-group" : "c-region";
         var rx = b.Kind == "security-group" ? 8 : 12;
-        return $"        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"{Utils.Esc(FrameKind(b))}\" data-composition-frame-id=\"{Js.Num(index)}\" data-composition-frame-label=\"{Utils.Esc(b.Label)}\" x=\"{Js.Num(b.X)}\" y=\"{Js.Num(b.Y)}\" width=\"{Js.Num(b.Width)}\" height=\"{Js.Num(b.Height)}\" rx=\"{Js.Num(rx)}\" class=\"{cls}\" stroke-width=\"1\"/>";
+        return $"        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"{Utils.Esc(FrameKind(b))}\" data-composition-frame-id=\"{Js.Num(index)}\" data-composition-frame-label=\"{Utils.Esc(b.Label)}\"{ChangeMarks.ChangeFrameAttrs(changeReview, b.Source)} x=\"{Js.Num(b.X)}\" y=\"{Js.Num(b.Y)}\" width=\"{Js.Num(b.Width)}\" height=\"{Js.Num(b.Height)}\" rx=\"{Js.Num(rx)}\" class=\"{cls}\" stroke-width=\"1\"/>";
     }
 
-    // ponytail: the frame change badge (renderChangeBadge) and changeFrameAttrs are empty until change marks land (C8).
-    static string RenderBoundaryLabel(ArchBoundary b, int index)
+    string RenderBoundaryLabel(ArchBoundary b, int index)
     {
         var labelCls = b.Kind == "security-group" ? "t-security" : "t-cloud";
+        var rx = b.Kind == "security-group" ? 8 : 12;
         var title = b.Title!;
-        return $"        <g data-graph-role=\"structural-frame-label\" data-composition-frame-id=\"{Js.Num(index)}\" data-composition-frame-kind=\"{Utils.Esc(FrameKind(b))}\" data-composition-frame-label=\"{Utils.Esc(b.Label)}\">\n"
+        var badgePos = ChangeMarks.FrameChangeBadgePos(title,
+            maxRight: b.X + b.Width - Layout.BoundaryLabelFrameInset,
+            fallback: ChangeMarks.NodeChangeBadgePos(b, rx: rx));
+        var badge = ChangeMarks.RenderChangeBadge(b.Source, badgePos.X, badgePos.Y);
+        return $"        <g data-graph-role=\"structural-frame-label\" data-composition-frame-id=\"{Js.Num(index)}\" data-composition-frame-kind=\"{Utils.Esc(FrameKind(b))}\" data-composition-frame-label=\"{Utils.Esc(b.Label)}\"{ChangeMarks.ChangeFrameAttrs(changeReview, b.Source)}>\n"
             + $"          <rect data-graph-role=\"structural-frame-label-mask\" x=\"{Js.Num(title.X)}\" y=\"{Js.Num(title.Y)}\" width=\"{Js.Num(title.Width)}\" height=\"{Js.Num(title.Height)}\" rx=\"3\" class=\"c-mask\"/>\n"
-            + $"          <text data-boundary-label=\"\" x=\"{Js.Num(title.X + 4)}\" y=\"{Js.Num(title.Y + title.BaselineOffset)}\" class=\"{labelCls}\" font-size=\"{Js.Num(title.FontSize)}\" font-weight=\"600\">{Utils.Esc(b.Label)}</text>\n"
+            + $"          <text data-boundary-label=\"\" x=\"{Js.Num(title.X + 4)}\" y=\"{Js.Num(title.Y + title.BaselineOffset)}\" class=\"{labelCls}\" font-size=\"{Js.Num(title.FontSize)}\" font-weight=\"600\">{Utils.Esc(b.Label)}</text>{(badge.Length > 0 ? $"\n          {badge}" : "")}\n"
             + "        </g>";
     }
 
@@ -74,8 +76,7 @@ public sealed partial class ArchitectureCompiler
 
     string ConnectionMarker(JsonObject conn, int index, List<string> definitions)
     {
-        // ponytail: changeMarkerFor(conn, fallback, changeReview) is the fallback until change marks and emphasis markers land (C8).
-        var marker = ArrowClass(conn).Marker;
+        var marker = ChangeMarks.ChangeMarkerFor(conn, ArrowClass(conn).Marker, changeReview)!;
         var stroke = RoutingGeometry.RouteStrokeWidth(conn);
         var scale = RouteMarkerScale(PathFor(conn).Points, stroke);
         if (scale == stroke) return marker;
@@ -100,8 +101,7 @@ public sealed partial class ArchitectureCompiler
             : "";
         var crossover = automaticRoute
             ? $" data-composition-crossover=\"halo\"{(conn["labelAt"].Truthy() ? "" : " data-composition-independent=\"true\"")}" : "";
-        // ponytail: changeEdgeAttrs(changeReview, conn) is empty until change marks land (C8).
-        var edge = $"        <path {SvgAttrs.FocusEdgeAttrs(S(conn.Str("from")), S(conn.Str("to")), conn.Str("label"), Js.Num(index), conn.Str("id"))} data-composition-points=\"{Geometry.RoutePointsValue(routed.Points)}\"{crossover}{Geometry.AuthoredStraightRouteAttrs(conn, routed.Points)} d=\"{routed.D}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"{Js.Num(strokeWidth)}\" marker-end=\"url(#{marker})\"/>";
+        var edge = $"        <path {SvgAttrs.FocusEdgeAttrs(S(conn.Str("from")), S(conn.Str("to")), conn.Str("label"), Js.Num(index), conn.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, conn)} data-composition-points=\"{Geometry.RoutePointsValue(routed.Points)}\"{crossover}{Geometry.AuthoredStraightRouteAttrs(conn, routed.Points)} d=\"{routed.D}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"{Js.Num(strokeWidth)}\" marker-end=\"url(#{marker})\"/>";
         if (!automaticRoute) return edge;
         // The wrapper is presentation-only: viewer state remains on the one semantic
         // edge, while CSS can keep its preceding mask underlay at the same opacity.
@@ -114,10 +114,9 @@ public sealed partial class ArchitectureCompiler
         if (box is null) return "";
         var (fontSize, fit) = ConnectionLabelTextFit(conn, box.Width);
         var weight = fontSize > 8 ? " font-weight=\"500\"" : "";
-        // ponytail: changeEdgeAttrs and renderChangeEdgePrefix are empty until change marks land (C8).
-        return $"        <g data-detail=\"context\" {SvgAttrs.FocusEdgeAttrs(S(conn.Str("from")), S(conn.Str("to")), conn.Str("label"), Js.Num(index), conn.Str("id"))}>\n"
+        return $"        <g data-detail=\"context\" {SvgAttrs.FocusEdgeAttrs(S(conn.Str("from")), S(conn.Str("to")), conn.Str("label"), Js.Num(index), conn.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, conn)}>\n"
             + $"          <rect x=\"{Js.Num(box.X)}\" y=\"{Js.Num(box.Y)}\" width=\"{Js.Num(box.Width)}\" height=\"{Js.Num(box.Height)}\" rx=\"3\" class=\"c-mask\"/>\n"
-            + $"          <text x=\"{Js.Num(box.Lx!.Value)}\" y=\"{Js.Num(box.Ly!.Value)}\" class=\"{Geometry.EdgeLabelAccent(conn.Str("variant"))}\" font-size=\"{Js.Num(fontSize)}\"{weight}{fit} text-anchor=\"middle\">{Utils.Esc(conn.Str("label"))}</text>\n"
+            + $"          <text x=\"{Js.Num(box.Lx!.Value)}\" y=\"{Js.Num(box.Ly!.Value)}\" class=\"{Geometry.EdgeLabelAccent(conn.Str("variant"))}\" font-size=\"{Js.Num(fontSize)}\"{weight}{fit} text-anchor=\"middle\">{ChangeMarks.RenderChangeEdgePrefix(conn)}{Utils.Esc(conn.Str("label"))}</text>\n"
             + "        </g>";
     }
 
@@ -150,14 +149,27 @@ public sealed partial class ArchitectureCompiler
         if (BrandMarks.BrandMetadataFor(c.Brand) is { } brandMetadata)
             foreach (var (key, value) in brandMetadata) passport[key] = value?.DeepClone();
         var drilldownMark = drilldowns.Count > 0 ? $"\n          {SvgAttrs.RenderDrilldownMark(c.X, c.Y, c.Width, c.Height)}" : "";
-        // ponytail: the node change badge (nodeChangeBadgePos, renderChangeBadge) and changeNodeAttrs are empty until change
-        // marks land (C8).
-        return SvgAttrs.WrapSingleChildAnchor($"        <g {SvgAttrs.FocusNodeAttrs(c.Id, label, passport, locale, ctx)}>\n"
+        // Compact rows can reach the top edge. Leave room for the badge outside
+        // the card, including the taller labeled version used in PR exports.
+        var badgeY = c.Y;
+        if (compact && c.Y >= 20) badgeY -= 9;
+        else if (compact && c.Y + c.Height + 20 <= viewBox[1]) badgeY += c.Height + 9;
+        Rect?[] textBoxes =
+        [
+            ChangeMarks.CentredTextBox(c.X + rows.Title.X, c.Y + rows.Title.Y, rows.Title.Font, label),
+            rows.Sublabel is { } subBox ? (Rect?)ChangeMarks.CentredTextBox(c.X + subBox.X, c.Y + subBox.Y, subBox.Font, c.Source.Str("sublabel")) : null,
+            rows.Tag is { } tagBox ? (Rect?)ChangeMarks.CentredTextBox(c.X + tagBox.X, c.Y + tagBox.Y, tagBox.Font, c.Source.Str("tag")) : null,
+        ];
+        var badgePosition = ChangeMarks.NodeChangeBadgePos(new Rect(c.X, badgeY, c.Width, c.Height), rx: 8,
+            rightInset: brand.Length > 0 ? 26 : 0, avoid: badgeY == c.Y ? textBoxes : null);
+        var changeBadge = ChangeMarks.RenderChangeBadge(c.Source, badgePosition.X, badgePosition.Y);
+        var badge = changeBadge.Length > 0 ? $"\n          {changeBadge}" : "";
+        return SvgAttrs.WrapSingleChildAnchor($"        <g {SvgAttrs.FocusNodeAttrs(c.Id, label, passport, locale, ctx)}{ChangeMarks.ChangeNodeAttrs(changeReview, c.Source)}>\n"
             + $"          {SvgAttrs.FocusNodeTitle(label, passport)}\n"
             + $"          <rect x=\"{Js.Num(c.X)}\" y=\"{Js.Num(c.Y)}\" width=\"{Js.Num(c.Width)}\" height=\"{Js.Num(c.Height)}\" rx=\"8\" class=\"c-mask\"/>\n"
             + $"          <rect x=\"{Js.Num(c.X)}\" y=\"{Js.Num(c.Y)}\" width=\"{Js.Num(c.Width)}\" height=\"{Js.Num(c.Height)}\" rx=\"8\" class=\"{fill}\"{SvgAttrs.AnimateAttr(meta, "node", componentSteps.Has(c.Id) ? componentSteps.Get(c.Id) : null)} stroke-width=\"1.5\"/>\n"
             + $"          {Utils.RenderSemanticSigil(type, c.X + 6, c.Y + 6, icon: c.Source.Str("icon"))}{(brand.Length > 0 ? $"\n          {brand}" : "")}\n"
-            + $"          <text data-node-label=\"\"{(hasSub && !compact ? " data-detail-anchor=\"\"" : "")} x=\"{Js.Num(c.X + rows.Title.X)}\" y=\"{Js.Num(c.Y + rows.Title.Y)}\" class=\"t-primary\" font-size=\"{Js.Num(rows.Title.Font)}\" font-weight=\"600\" text-anchor=\"middle\">{Utils.Esc(label)}</text>{sub}{tag}{drilldownMark}\n"
+            + $"          <text data-node-label=\"\"{(hasSub && !compact ? " data-detail-anchor=\"\"" : "")} x=\"{Js.Num(c.X + rows.Title.X)}\" y=\"{Js.Num(c.Y + rows.Title.Y)}\" class=\"t-primary\" font-size=\"{Js.Num(rows.Title.Font)}\" font-weight=\"600\" text-anchor=\"middle\">{Utils.Esc(label)}</text>{sub}{tag}{drilldownMark}{badge}\n"
             + "        </g>", drilldowns);
     }
 
@@ -174,15 +186,13 @@ public sealed partial class ArchitectureCompiler
             {
                 FixedMinimumTextPx = meta["viewBox"].Truthy() && !reflowAutoPositions ? MinimumArchitectureSourceTextPx(composition) : null,
             },
-            // ponytail: renderChangeLegendSwatch(entry) returns null until change marks land (C8).
-            renderSwatch: entry => $"<rect x=\"{Js.Num(entry.X)}\" y=\"{Js.Num(entry.Baseline - 9)}\" width=\"16\" height=\"10\" rx=\"2.5\" class=\"{(Geometry.ComponentFill.TryGetValue(entry.Kind, out var swatch) ? swatch : "c-external")}\" stroke-width=\"1\"/>",
+            renderSwatch: entry => ChangeMarks.RenderChangeLegendSwatch(entry) ?? $"<rect x=\"{Js.Num(entry.X)}\" y=\"{Js.Num(entry.Baseline - 9)}\" width=\"16\" height=\"10\" rx=\"2.5\" class=\"{(Geometry.ComponentFill.TryGetValue(entry.Kind, out var swatch) ? swatch : "c-external")}\" stroke-width=\"1\"/>",
             locale: locale);
     }
 
     public string RenderSvg()
     {
-        // ponytail: changeMarkerDefinitions(changeReview) is empty until change marks land (C8).
-        var markerDefinitions = new List<string> { "" };
+        var markerDefinitions = new List<string> { ChangeMarks.ChangeMarkerDefinitions(changeReview) };
         var paths = connections.Select((conn, index) => RenderConnectionPath(conn, index, ConnectionMarker(conn, index, markerDefinitions))).ToList();
         // An automatic architecture canvas is compiler-measured geometry. Let the
         // Reader spend the real desktop height budget on it, including when an

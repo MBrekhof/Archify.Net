@@ -311,6 +311,8 @@ internal sealed partial class DataflowCompilation
         viewBox = [.. geometry.InitialViewBox];   // :153 `[...initialViewBox]`, a copy per build
         contextFontMinimum = geometry.ContextFontMinimum;
         legendCatalog = LegendCatalog();
+        changeReview = ChangeMarks.ChangeReviewFor(dataflow["nodes"].AsArrayOrEmpty(), dataflow["flows"].AsArrayOrEmpty());
+        changeMarkers = ChangeMarks.ChangeMarkerDefinitions(changeReview);
     }
 
     static string N(double v) => Js.Num(v);

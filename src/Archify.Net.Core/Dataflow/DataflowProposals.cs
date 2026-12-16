@@ -118,6 +118,7 @@ internal sealed partial class DataflowCompilation
         var crossedFlows = new JsSet<JsonObject>();
         var labels = new JsMap<JsonObject, LabelRect>();
         foreach (var rect in resolvedLabelRects) labels.Set(rect.Relation, rect);
+        var markerScales = Arrowhead.FixedArrowheadScales(changeMarkers);
         for (var index = 0; index < routable.Count; index++)
         {
             var flow = routable[index];
@@ -140,8 +141,7 @@ internal sealed partial class DataflowCompilation
             var direct = Length([points[0], points[^1]]);
             var distance = Length(points);
             var strokeWidth = FlowStrokeWidth(flow);
-            // ponytail: fixedArrowheadScales(changeMarkers) is empty without change marks (C8), so the scale is the stroke width.
-            var markerScale = strokeWidth;
+            var markerScale = markerScales.Has(FlowMarkerId(flow)) ? markerScales.Get(FlowMarkerId(flow)) : strokeWidth;
             var stroke = Math.Max(RouteProposalClearance.PaintedRouteStrokeWidth(flow, strokeWidth),
                 resolvedCrossoverFlows.Has(flow) ? strokeWidth + 4 : 0);
             routes.Set(flow, new(routed, FlowSides(flow), labels.Get(flow), distance, routeBends,

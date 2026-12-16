@@ -133,16 +133,39 @@ internal static class WorkflowScene
 
     static readonly string[] LegendKinds = ["frontend", "backend", "security", "messagebus", "database", "cloud", "external"];
 
+    // laneFrame / groupFrame (workflow-layout.mjs:858-867): `{ ...frame, members }`, a clone so the document keeps its keys.
+    public static JsonObject LaneFrame(WorkflowDoc w, JsonObject lane)
+    {
+        var frame = lane.DeepClone().AsObject();
+        frame["members"] = new JsonArray([.. w.Nodes.Where(node => WorkflowModel.StrictEquals(node["lane"], lane["id"])).Select(node => node["id"]?.DeepClone())]);
+        return frame;
+    }
+
+    public static JsonObject GroupFrame(WorkflowDoc w, JsonObject group)
+    {
+        var frame = group.DeepClone().AsObject();
+        frame["members"] = new JsonArray([.. w.Nodes
+            .Where(node => WorkflowModel.StrictEquals(node["lane"], group["lane"]) && node.Num("col") >= group.Num("fromCol") && node.Num("col") <= group.Num("toCol"))
+            .Select(node => node["id"]?.DeepClone())]);
+        return frame;
+    }
+
+    // workflowChangeReview (workflow-layout.mjs:869-878)
+    public static ChangeReview WorkflowChangeReview(WorkflowDoc w) => ChangeMarks.ChangeReviewFor(w.Nodes, w.Edges,
+        [.. w.Lanes.Select(lane => LaneFrame(w, lane)), .. (w.Groups ?? []).Select(group => GroupFrame(w, group))]);
+
     // workflow-layout.mjs:880-936. Mutates `layout` when the compact first column (:903-915) narrows the canvas.
-    // ponytail: C8 (PORT-026) passes workflowChangeReview(workflow) here; reviewLegendEntries / changeLegendEntries (:892-893)
-    // return the resolved legend unchanged and add nothing while the review is inactive.
-    public static WorkflowLegendFootprint ResolveWorkflowLegendFootprint(RenderContext ctx, WorkflowDoc w, ReadableLayout layout)
+    public static WorkflowLegendFootprint ResolveWorkflowLegendFootprint(RenderContext ctx, WorkflowDoc w, ReadableLayout layout, ChangeReview changeReview)
     {
         var locale = w.Meta.Str("locale");
         var catalog = LegendKinds.Select(kind => new LegendEntry(kind, ctx.Locale.Translate(locale, $"legend.workflow.{kind}"))).ToList();
         var presentLegendKinds = new JsSet<string>();
         foreach (var node in w.Nodes) if (node.Str("type") is { } type) presentLegendKinds.Add(type);   // a node without a type matches no kind
-        var workflowLegendEntries = Legend.ResolveLegend(w.Meta.Obj("legend"), catalog, presentLegendKinds);
+        List<LegendEntry> workflowLegendEntries =
+        [
+            .. ChangeMarks.ReviewLegendEntries(changeReview, Legend.ResolveLegend(w.Meta.Obj("legend"), catalog, presentLegendKinds), w.Meta.Obj("legend"), LegendKinds),
+            .. ChangeMarks.ChangeLegendEntries(changeReview, w.Meta.Obj("legend"), ctx.Locale, locale),
+        ];
         const double fontSize = 7, itemGap = 7;
         var oneRowLegendFootprint = Legend.LegendFootprint(workflowLegendEntries, 9007199254740991, fontSize, itemGap);
         var naturalCanvasWidth = w.SchemaVersion == 2

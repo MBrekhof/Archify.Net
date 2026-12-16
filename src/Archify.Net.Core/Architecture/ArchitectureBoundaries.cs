@@ -180,8 +180,7 @@ public sealed partial class ArchitectureCompiler
     {
         var bottomRailAllowed = allowBottomRail ?? (whollyInferred || changeMarkedDiagram);
         if (!enforcesBoundaryTitleComposition && !changeMarkedDiagram) return;
-        // ponytail: changeFrameBadgeWidth(boundary) is the inactive constant 0 until change marks land (C8).
-        var footprint = title.Width + 0;
+        var footprint = title.Width + ChangeMarks.ChangeFrameBadgeWidth(boundary.Source);
         var segments = scene.TitleRouteSegments;
         bool Clear(double x, double y)
         {

@@ -23,8 +23,10 @@ public sealed partial class ArchitectureCompiler
     const double automaticLabelOwnershipMargin = 4;
     readonly bool requiresNestedBoundaryMembership;
     readonly bool enforcesBoundaryTitleComposition;
-    // ponytail: isChangeMarked over components, connections and boundaries is false until change marks land (C8).
-    readonly bool changeMarkedDiagram = false;
+    // Change-marked reviews also keep routes off boundary titles (and their change
+    // badge) even without a quality profile; unmarked diagrams keep legacy titles.
+    readonly bool changeMarkedDiagram;
+    readonly ChangeReview changeReview;
     readonly JsMap<string, Box> components = new();
     readonly JsMap<string, double> componentSteps = new();
     readonly List<LegendEntry> architectureLegendEntries;
@@ -59,6 +61,8 @@ public sealed partial class ArchitectureCompiler
             components.Set(c.Str("id") ?? "undefined", MeasureComponent(c, w, h));
         }
         enforcesBoundaryTitleComposition = !string.IsNullOrEmpty(meta.Str("quality_profile"));
+        changeMarkedDiagram = arch["components"].AsArrayOrEmpty().Concat(arch["connections"].AsArrayOrEmpty())
+            .Concat(arch["boundaries"].AsArrayOrEmpty()).Any(item => ChangeMarks.IsChangeMarked(item as JsonObject));
 
         connections = arch["connections"].AsArrayOrEmpty().Select(node => (JsonObject)node!).ToList();
         for (var index = 0; index < connections.Count; index++)
@@ -74,9 +78,14 @@ public sealed partial class ArchitectureCompiler
             componentIndex++;
         }
 
-        // ponytail: reviewLegendEntries and changeLegendEntries return the resolved legend unchanged without a change review (C8).
-        architectureLegendEntries = Legend.ResolveLegend(meta.Obj("legend"), legendCatalog,
-            components.Values.Select(component => component.Source.Str("type")).OfType<string>());
+        changeReview = ChangeMarks.ChangeReviewFor(arch["components"].AsArrayOrEmpty(), arch["connections"].AsArrayOrEmpty(),
+            arch["boundaries"].AsArrayOrEmpty());
+        architectureLegendEntries = [
+            .. ChangeMarks.ReviewLegendEntries(changeReview, Legend.ResolveLegend(meta.Obj("legend"), legendCatalog,
+                components.Values.Select(component => component.Source.Str("type")).OfType<string>()), meta.Obj("legend"),
+                legendCatalog.Select(entry => entry.Kind)),
+            .. ChangeMarks.ChangeLegendEntries(changeReview, meta.Obj("legend"), ctx.Locale, locale),
+        ];
 
         rawBoundaries = BoundsFor(components);
 
