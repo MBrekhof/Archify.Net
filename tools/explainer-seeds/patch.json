@@ -1104,5 +1104,69 @@
         "text": "{\n  \"id\": \"first\",\n  \"title\": \"What changes?\",\n  \"blocks\": [\n    {\n      \"id\": \"first-text\",\n      \"type\": \"prose\",\n      \"text\": \"This text may change.\"\n    },\n    {\n      \"id\": \"first-diagram\",\n      \"type\": \"diagram\",\n      \"diagramType\": \"architecture\",\n      \"spec\": {\n        \"schema_version\": 1,\n        \"diagram_type\": \"architecture\",\n        \"meta\": {\n          \"title\": \"native\"\n        },\n        \"layout\": {\n          \"mode\": \"grid\",\n          \"cols\": \"two\"\n        },\n        \"components\": [\n          {\n            \"id\": \"api\",\n            \"label\": \"API\",\n            \"type\": \"backend\",\n            \"row\": 0,\n            \"col\": 0\n          }\n        ],\n        \"connections\": []\n      }\n    }\n  ]\n}\n"
       }
     }
+  },
+  {
+    "name": "md-replacement-shorthand-native-error",
+    "call": "preparePanelPatch",
+    "args": [
+      {
+        "artifactPath": "<DIR>/page.html",
+        "panelId": "first",
+        "replacementPath": "<DIR>/replacement.md"
+      }
+    ],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#patch-document}\n\nOne panel changes.\n\n@meta locale=en\n\n## Why? {#first}\n\nOld paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n"
+      }
+    },
+    "files": {
+      "replacement.md": {
+        "text": "## Why? {#first}\n\nNew paragraph.\n\n@sequence id=req title=\"Request\"\n| actor c | Client | frontend |\n| actor a | API | backend |\n| c | a | Request |\n| a | c | Reply | strange |\n\n"
+      }
+    }
+  },
+  {
+    "name": "md-replacement-shorthand-render",
+    "call": "preparePanelPatch",
+    "args": [
+      {
+        "artifactPath": "<DIR>/page.html",
+        "panelId": "first",
+        "replacementPath": "<DIR>/replacement.md"
+      }
+    ],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#patch-document}\n\nOne panel changes.\n\n@meta locale=en\n\n## Why? {#first}\n\nOld paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n"
+      }
+    },
+    "files": {
+      "replacement.md": {
+        "text": "## Why? {#first}\n\nNew paragraph.\n\n@sequence id=req title=\"Request\"\n| actor c | Client | frontend |\n| actor a | API | backend |\n| c | a | Request |\n| a | c | Reply | return |\n\n"
+      }
+    },
+    "render": true
+  },
+  {
+    "name": "md-replacement-shorthand-render-error",
+    "call": "preparePanelPatch",
+    "args": [
+      {
+        "artifactPath": "<DIR>/page.html",
+        "panelId": "first",
+        "replacementPath": "<DIR>/replacement.md"
+      }
+    ],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#patch-document}\n\nOne panel changes.\n\n@meta locale=en\n\n## Why? {#first}\n\nOld paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n"
+      }
+    },
+    "files": {
+      "replacement.md": {
+        "text": "## Why? {#first}\n\nNew paragraph.\n\n@architecture id=map\n| ui | Editor | frontend |\n| api | API | backend |\n| ui > api | saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state |\n\n"
+      }
+    }
   }
 ]

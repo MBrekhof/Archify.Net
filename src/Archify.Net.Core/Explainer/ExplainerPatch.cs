@@ -199,7 +199,10 @@ internal static partial class ExplainerPatch
                 frozen["spec"] = previousDiagrams[id]!["spec"]!.DeepClone();
                 return frozen;
             }
-            return block.DeepClone().AsObject();
+            // Upstream spreads the block, so its spec keeps the shorthand location and the automatic layout (diagrams.mjs:20-21).
+            var copy = block.DeepClone().AsObject();
+            if (block["spec"] is JsonObject spec && copy["spec"] is JsonObject copied) ExplainerShorthand.Rebind(spec, copied);
+            return copy;
         }
         var partialBlocks = changed.Where(block =>
             (block.Str("type") != "code" || changedCodeIds.Contains(block.Str("source") ?? ""))
@@ -252,8 +255,10 @@ internal static partial class ExplainerPatch
         if (qualityChanged)
         {
             diagramDocument = document.DeepClone().AsObject();
-            foreach (var p in diagramDocument["panels"]!.AsArray().OfType<JsonObject>())
-                p["blocks"] = new JsonArray([.. p["blocks"].AsArrayOrEmpty().OfType<JsonObject>().Select(FrozenDiagramInput)]);
+            var (copies, originals) = (diagramDocument["panels"]!.AsArray(), document["panels"]!.AsArray());
+            for (var pi = 0; pi < copies.Count; pi++)
+                if (copies[pi] is JsonObject p)   // from the original blocks, so FrozenDiagramInput can rebind their specs
+                    p["blocks"] = new JsonArray([.. originals[pi]!["blocks"].AsArrayOrEmpty().OfType<JsonObject>().Select(FrozenDiagramInput)]);
         }
         else diagramDocument = partial;
         var newDiagrams = ExplainerDiagrams.Prepare(diagramDocument, common, qualityChanged ? null : blockPointers, diagramOrigins, reusedDiagramSources);
