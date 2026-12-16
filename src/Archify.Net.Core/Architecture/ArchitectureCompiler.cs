@@ -419,6 +419,11 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
 
     public bool HasVisibleLegend => architectureLegendEntries.Count > 0 && LegendFits(composition, PathFor);
 
+    // referenceProbe's `hasVisibleLegend ?? compiled.hasVisibleLegend` (reference-repair.mjs): architecture's member is a
+    // function (architecture-compiler.mjs:432), so the fallback is always truthy. Every architecture call site passes the
+    // option (architecture-repairs.mjs:580, :658, :474), so this only applies to a caller that does not.
+    bool IRepairCompiled.HasVisibleLegend => true;
+
     static List<(ArrowheadMarker? Marker, int RelationIndex)> MaskArrowheads(List<LabelArrowhead> arrowheads) =>
         [.. arrowheads.Select(arrowhead => (arrowhead.Marker, arrowhead.RelationIndex!.Value))];
 
