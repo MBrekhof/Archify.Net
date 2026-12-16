@@ -1,0 +1,29 @@
+﻿Review of `git diff ddec50d..59c20c4 -- src tests` (PORT-027) against upstream v3.3.5. Read-only throughout: no file changes, no state-changing git commands, no processes.
+
+## Focus 1 ÔÇö `LayoutReport.FromSvg` vs `renderers/shared/layout-report.mjs:73-147`
+
+I compared the port line by line against upstream on the SVG the three renderers actually emit (verified via `SvgAttrs.FocusNodeAttrs/FocusEdgeAttrs` and the per-renderer call sites: sequence wraps messages in `<g data-edge-from/to data-edge-key=index ÔÇª>` containing `<path data-composition-edge-* data-composition-points=ÔÇª>`; dataflow/lifecycle emit the same attrs on the path directly or in a context group):
+
+- All seven regexes are identical in shape and flags (`/gi` Ôåö `RegexOptions.IgnoreCase`, `[\s\S]*?` lazy, `[^>]*`, self-closing guard `/\/\s*>$/` on the full tag).
+- Key order of node (`id, label, kind?, x/y/width/height?`), edge (`id, from, to, label?, points`), and report (`ok, diagram_type, contract, viewBox?, nodes, edges`) matches the JS object literals, including `viewBox` included whenever the match succeeds (empty array if fewer than 3 numbers, same as JS since `[]` is truthy).
+- `??` chains (from/to, pathId, edgeKey, label) map exactly to C# `??` on `Get(...)` (null Ôåö undefined; empty string stays empty in both). `filter(Boolean)` on split points Ôåö `Where(p => p.Length > 0)`. `decodeEntities` replacement order identical (`&amp;` last). Dedup sets use the raw (undecoded) key on both sides.
+- `Js.ToNumber` is a faithful `Number(string)` port (verified `Js/Js.cs:184-201`: trim, `0x/0b/0o`, whole-string decimal prefix, empty ÔåÆ 0), so rect/coordinate parsing matches.
+- The group-stack discipline (push on non-self-closing `<g>`, edge-group only when both `data-edge-from`/`data-edge-to` present, pop on `</g>`) is identical; every `FocusEdgeAttrs` call site passes a numeric index as key, so the port's unconditional `data-edge-key` emission never diverges from upstream's `key != null` guard. All ten renderers set `Layout` on successful `Render`, so the `--with-layout` "unavailable" branch is as unreachable here as in Node.
+- Empirical: the Cli `layout/*` rows (incl. `cache-miss-request.sequence`, `async-job-roundtrip.sequence`, `drilldown-api.dataflow/sequence`) are green byte-for-byte against Node captures, and the `--json --with-layout` spot check on seven upstream examples matched in the `layout` key.
+
+## Focus 2 ÔÇö per-type `ArchifyNet.Layout` dispatch and the class partial report
+
+`Archify.cs:96-108`: architecture/workflow keep `LayoutMode`; class gets `LayoutMode` (validate ÔåÆ report, diagnostic failure ÔåÆ `LayoutReport.Failed` with `archify-class-layout-v1`, matching `render-class.mjs:1897-1909` including the fresh `buildLayoutReport()` in the catch and the non-diagnostic rethrow); ERD compiles+validates then reports (failures propagate, matching `render-erd.mjs:73-80`); tree/timeline/waterfall report without `renderSvg` (matching the upstream layoutJsonMode branches); the `_` arm renders dataflow/lifecycle/sequence and reads `FromSvg`. `NativeOnly` in `Run` still rejects explainer, and the CLI gate rejects it earlier anyway. `LayoutReport.Failed` key order after the spread matches upstream exactly (`ok` stays at index 0, then `schemaVersion, source, error, diagnostics, contract`). Workflow `Receipt` spread semantics (`ok`, `diagram_type` leading; receipt keys overwrite in place; `diagnostics` filled from the final result) match `render-workflow.mjs:46`.
+
+## Focus 3 ÔÇö `Validate.cs` gate order and the `--with-layout` receipt
+
+Gate order matches `artifact-commands.mjs:284-560` exactly: quality/repo-root/writing extraction ÔåÆ unknown option (`--with-layout` known only for `validate`) ÔåÆ usage ÔåÆ type parse ÔåÆ explainer gate ÔåÆ `--with-layout` gates (messages, subjects, fix lists byte-match, verified against `:312-335`) ÔåÆ input pre-gate ÔåÆ `--layout-json` branch (print receipt + `Ok ? 0 : 1` when contract+diagnostics present, else artifact failure, matching `:364-399`) ÔåÆ render ÔåÆ artifact check ÔåÆ with-layout check ÔåÆ receipt. The with-layout check (`:484-513`) requires literal `true` for `ok`, `diagram_type == typeName`, `viewBox` array of exactly 2 ÔÇö same strictness as upstream's `recorded?.ok !== true || ÔÇª || length !== 2` ÔÇö placed after the check passes, producing stage `render`, exit 1, code `validate/layout-report-unavailable`, subject `{type}`, evidence `{reason: "Error"}` (the only reachable upstream reason for the thrown `Error`; the port's always-`"Error"` is equivalent on every reachable path). `layout` is appended as the receipt's last key, after `diagnostics` (`Validate.cs:162`). The `inspect` fix texts in `Cli.cs:60-66` match `bin/archify.mjs:264-275` verbatim, and MCP `withLayout` just appends `--with-layout`, so all rejections match Node.
+
+## Findings
+
+No BLOCKING or SHOULD-FIX findings. One accepted risk, owned by another card:
+
+- ACCEPTED-RISK ÔÇö `src/Archify.Net.Core/Class/ClassRenderer.cs:1228-1229` vs `renderers/class/render-class.mjs:1556-1557`: `routedOverlapProbes`/`boxSeparationPairs` are hardcoded `0`. VERIFIED (by reading upstream): in `--layout-json` mode `validateClassDiagram` never runs the repair probes (`repairSceneFits` is only reached from the render/repair path, `render-class.mjs:1085,1876`), so upstream also reports `0/0` there and `--layout-json` matches byte-for-byte. A divergence could only appear in `--json --with-layout` on a class input whose upstream render actually runs repair probes (nonzero counts) ÔÇö that is the repair-probe gap the code itself ponytails to C14 (PORT-032), same as the listed known-red C14 items, so it is not reported as a new defect.
+
+BLOCKING: 0, SHOULD-FIX: 0, ACCEPTED-RISK: 1
+exit code 0, 7.9 minutes, run dir C:\Users\marti\AppData\Local\Temp\vibe-runs\round-2-implementation-out-20261216-074029

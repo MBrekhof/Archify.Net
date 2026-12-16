@@ -64,3 +64,24 @@ Pragmatic mode (Martin 2026-12-16): realistic input only, one Vibe plan round, o
   `erd-unplaced-labelled`, now renders); a line on PORT-033.
 - The C6 side note (`fromSide: "auto"` schema rejection in `--layout-json`) is checked once with the fixture set; a card
   only if it reproduces.
+
+## Outcome (2026-12-16)
+
+- **Commit on `repin-335`:** `59c20c4` (plan, plan review and implementation; pushed).
+- **Red at `59c20c4`: Core 268 of 7,126 (C8: 351), Cli 82 (C8: 119), Mcp 2.** No test turned red. Green now: ERD 28,
+  workflow 28 + 1, timeline 9, waterfall 7, tree 3, class 2, CliSeam 5 of 7; Cli `Validate_and_inspect_match_node`
+  50 → 15, `DispatchTests` 2.
+- **Still red, owned elsewhere:** CliSeam `architecture-validate-failure-json` (`subject.path`) and
+  `workflow-measured-failure-json` (`verifiedRepair`), Cli `architecture-validate-failure*`, `inspect-overflow-label`,
+  `overflow-label-*`, `workflow-measured-failure*` (all C14); Cli architecture `validate/*-standard|json` (checker
+  issues, C11); `Unclassified_render_failure_names_the_input` (stale, PORT-033).
+- **Beyond the plan:**
+  - the class report carries `routedOverlapProbes` / `boxSeparationPairs` as 0 until C14 ports the class probes
+    (`ponytail: C14`); upstream also prints 0/0 under `--layout-json`;
+  - `LayoutReport.Failed` now builds the partial failure report for architecture and class;
+  - the MCP test that used sequence as the `--layout-json` refusal now uses explainer;
+  - `WorkflowReceiptTests` compares the compiler receipt to the golden without the two leading keys.
+- **Checks:** the C6 side note does not reproduce (same stdout, stderr and exit as Node). `--json --with-layout` on
+  seven upstream examples (dataflow, tree, class, lifecycle, timeline, waterfall, erd) gives Node's `layout` key and
+  receipt keys.
+- **Reviews** in `docs/reviews/2026-12-16-PORT-027/`: plan, Vibe 0/2/0 (both taken); implementation, Vibe 0/0/1. No Fable.

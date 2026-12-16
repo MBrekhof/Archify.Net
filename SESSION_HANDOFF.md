@@ -12,9 +12,10 @@ same day; the chain continues with PORT-023 to PORT-033. See "State: the re-pin 
 stays on v3.2.0 parity until that branch is green.
 
 Updated 2026-12-16: PORT-023 (C5, ERD and class relationships), PORT-024 (C6, workflow), PORT-025 (C7, dataflow)
-and PORT-026 (C8, change marks) are done on `repin-335`; the chain continues with PORT-027 (C9).
+PORT-026 (C8, change marks) and PORT-027 (C9, layout reports) are done on `repin-335`; the chain continues with
+PORT-028 (C10).
 
-## State: the re-pin to v3.3.5 (PORT-014, PORT-020 to PORT-022 done 2026-12-15, PORT-023 to PORT-026 2026-12-16; PORT-027 to PORT-033 open)
+## State: the re-pin to v3.3.5 (PORT-014, PORT-020 to PORT-022 done 2026-12-15, PORT-023 to PORT-027 2026-12-16; PORT-028 to PORT-033 open)
 
 - The re-pin to archify v3.3.5 (commit `9045d283`) is a chain of fifteen cards, C1 to C15, on the integration branch
   `repin-335`. Plan with the chain: `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`; its last section maps
@@ -141,8 +142,15 @@ and PORT-026 (C8, change marks) are done on `repin-335`; the chain continues wit
     `docs/reviews/2026-12-16-PORT-026/`: plan, Vibe 0/5/2; implementation, Vibe 0/0/2. No Fable.
 - **Red after C8: Core 351 of 7,126, Cli 119, Mcp 2.** No test turned red. The C8 rows still red: 3 render rows on
   auto layout (C13), 4 `layout/*` Cli rows (C9), 2 workflow `finalize --quality standard` Cli rows (C11).
-- **Next card:** C9 (PORT-027, layout reports); C10 = PORT-028 (the HTML5 parser spike, which ends in decision D4 for
-  Martin) can run beside it.
+- **C9 (PORT-027, layout reports) is done on `repin-335`** (2026-12-16): `59c20c4`. `--layout-json` for all ten native
+  types (each renderer's own branch; dataflow, lifecycle and sequence through the new `LayoutReport.FromSvg`), reports
+  lead with `ok` and `diagram_type`, `validate --json --with-layout`, the v3.3.5 explainer and `inspect` texts, MCP
+  `withLayout`. Plan with its outcome: `docs/superpowers/plans/2026-12-16-port027-layout-reports-335.md`. Reviews in
+  `docs/reviews/2026-12-16-PORT-027/`: plan, Vibe 0/2/0; implementation, Vibe 0/0/1.
+- **Red after C9: Core 268 of 7,126, Cli 82, Mcp 2.** No test turned red. The validate rows still red are C11 (checker
+  issues) and C14 (repair content); `Unclassified_render_failure_names_the_input` is stale since C5 (noted on PORT-033).
+- **Next card:** C10 (PORT-028, the HTML5 parser spike). It ends in decision D4 for Martin, so the chain stops there
+  for his answer; C11 needs C10.
 - **Open with Martin:** (1) settled 2026-12-15: follow decision 3, the port emits its own notices
   block (PORT-034, CARD-3588, Todo; today it still embeds Archify's four files). (2) D4 after the C10 spike. (3) TZ-001 (decides the Monrovia
   C3 row too). (4) UPSTREAM-018/019: Martin 2026-12-16 "not now"; one issue for both when he says so. (5) PORT-035
