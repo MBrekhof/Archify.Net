@@ -54,7 +54,7 @@ sealed partial class ErdCompiler
 
     static Rect RelationshipLabelBox(JsonObject relationship, Pt point)
     {
-        var width = RelationshipLabelWidth(relationship.Str("label"));
+        var width = RelationshipLabelWidth(relationship.Str("label"), relationship);
         return new Rect(point.X - width / 2, point.Y - 10, width, 14);
     }
 

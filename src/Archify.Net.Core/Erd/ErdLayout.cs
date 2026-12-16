@@ -4,8 +4,7 @@ using System.Text.Json.Nodes;
 namespace Archify.Net;
 
 // erd/erd-layout.mjs at v3.3.5: measure, place and size the scene. The module's shared locals are the compiler's fields; its
-// closures that later modules read are members. Change review (change marks, previousType, emphasis, the diff gutter, the
-// change-mark label widths, marker suffixes and legend entries) is C8 (PORT-026): every piece of it reads 0 or '' here.
+// closures that later modules read are members.
 sealed partial class ErdCompiler
 {
     // `layout` (:79-92); the report prints it in this key order.
@@ -42,6 +41,7 @@ sealed partial class ErdCompiler
     const double KEY_BADGE_GAP = 3;
     const double KEY_BADGE_INSET = 2;
     const double DOMAIN_CAPTION_FONT = 9;
+    const double ROW_CHANGE_BADGE_FONT = 9;
     const double KEY_ROLE_GAP = 5;
 
     // A role or a list of roles; a role named twice still draws once (`[...new Set(roles)]`).
@@ -73,8 +73,13 @@ sealed partial class ErdCompiler
         string.Concat(KeyRoles(attribute).Select((role, index) => RenderKeyBadge(role, x0 - KEY_BADGE_INSET + index * (KEY_BADGE_W + KEY_BADGE_GAP), baseline)));
 
     // ---- Rows (:17-71, :157-169) -----------------------------------------------------
-    // ponytail: `previousType → type` is C8 (PORT-026).
-    static string AttributeTypeText(JsonNode? attribute) => attribute?["type"].Truthy() == true ? attribute.Str("type") ?? "" : "";
+    static string AttributeTypeText(JsonNode? attribute)
+    {
+        if (!Field(attribute, "type").Truthy()) return "";
+        return Field(attribute, "previousType").Truthy() ? $"{attribute.Str("previousType")} → {attribute.Str("type")}" : attribute.Str("type") ?? "";
+    }
+
+    static JsonNode? Field(JsonNode? item, string key) => (item as JsonObject)?[key];
 
     static double RowTextWidth(JsonNode? attribute)
     {
@@ -83,10 +88,13 @@ sealed partial class ErdCompiler
         return nameWidth + (JsTruthy(typeWidth) ? typeWidth + 8 : 0);
     }
 
-    // ponytail: entityDiffGutter (18 for a change-marked row) is C8 (PORT-026); it is 0 here.
-    static double RowInsets(JsonObject entity) => Layout.PadX * 2 + 0 + KeyColumnWidth(entity);
+    static double EntityDiffGutter(JsonObject entity) =>
+        entity["attributes"].AsArrayOrEmpty().Any(attribute => ChangeMarks.IsChangeMarked(attribute as JsonObject)) ? 18 : 0;
 
-    static double AttributeNameX(Box entity) => entity.X + Layout.PadX + 0 + KeyColumnWidth(entity.Source);
+    static double RowInsets(JsonObject entity) => Layout.PadX * 2 + EntityDiffGutter(entity) + KeyColumnWidth(entity);
+
+    static double AttributeNameX(Box entity) => AttributeNameX(entity, EntityDiffGutter(entity.Source));
+    static double AttributeNameX(Box entity, double diffGutter) => entity.X + Layout.PadX + diffGutter + KeyColumnWidth(entity.Source);
 
     static double AttributeNameFont(Box entity, JsonNode? attribute, string typeText, double nameX)
     {
@@ -129,7 +137,7 @@ sealed partial class ErdCompiler
                 minimumFont = Math.Min(minimumFont, AttributeNameFont(table, attribute, typeText, nameX));
                 if (typeText != "") minimumFont = Math.Min(minimumFont, Layout.TypeFont);
                 if (KeyRoles(attribute).Count > 0) minimumFont = Math.Min(minimumFont, Layout.KeyFont);
-                // ponytail: ROW_CHANGE_BADGE_FONT for a change-marked row is C8 (PORT-026).
+                if (ChangeMarks.IsChangeMarked(attribute as JsonObject)) minimumFont = Math.Min(minimumFont, ROW_CHANGE_BADGE_FONT);
             }
         }
         return minimumFont;
@@ -138,8 +146,8 @@ sealed partial class ErdCompiler
     // ---- Relationship labels (:187-222) --------------------------------------------
     const double RELATIONSHIP_LABEL_FONT = 9;
     const double RELATIONSHIP_LABEL_ADVANCE = 0.62;
-    // ponytail: `+ changeEdgeLabelExtraWidth(relationship)` is C8 (PORT-026); 0 without change marks.
-    static double RelationshipLabelWidth(string? label) => Math.Max(30, Utils.TextUnits(label) * RELATIONSHIP_LABEL_FONT * RELATIONSHIP_LABEL_ADVANCE + 10);
+    static double RelationshipLabelWidth(string? label, JsonObject? relationship) =>
+        Math.Max(30, Utils.TextUnits(label) * RELATIONSHIP_LABEL_FONT * RELATIONSHIP_LABEL_ADVANCE + 10) + ChangeMarks.ChangeEdgeLabelExtraWidth(relationship);
     const double LABEL_GLYPH_CLEARANCE = 24 + 4;
 
     // ---- Domain bands (:236-372) ---------------------------------------------------
@@ -243,9 +251,9 @@ sealed partial class ErdCompiler
         return relationship.Str("variant") ?? "default";
     }
 
-    // ponytail: the `-change-<kind>` suffix is C8 (PORT-026).
     static string CardinalityMarkerId(JsonObject relationship, string endpoint) =>
-        $"er-{CardinalityOf(relationship, endpoint)}{(OptionalOf(relationship, endpoint) ? "-optional" : "")}-{(endpoint == "from" ? "start" : "end")}";
+        $"er-{CardinalityOf(relationship, endpoint)}{(OptionalOf(relationship, endpoint) ? "-optional" : "")}-{(endpoint == "from" ? "start" : "end")}"
+        + (ChangeMarks.ChangeStrokeVar(relationship) is not null ? $"-change-{relationship.Str("change")}" : "");
 
     static List<string> CardinalityGlyphParts(string? cardinality, bool optional, bool mirror = false)
     {
@@ -263,15 +271,14 @@ sealed partial class ErdCompiler
         return parts;
     }
 
-    static string CardinalityMarkerMarkup(string id, string cardinality, bool optional, bool mirror)
+    static string CardinalityMarkerMarkup(string id, string cardinality, bool optional, bool mirror, string strokeVar = "--text-muted")
     {
         var refX = mirror ? 0 : MARKER_TOE_X;
-        return $"          <marker id=\"{Utils.Esc(id)}\" markerWidth=\"{N(MARKER_GLYPH_WIDTH)}\" markerHeight=\"18\" refX=\"{N(refX)}\" refY=\"8\" orient=\"auto\" markerUnits=\"userSpaceOnUse\" class=\"a-default\" style=\"stroke: var(--text-muted)\" stroke-width=\"{N(MARKER_STROKE_WIDTH)}\">\n"
+        return $"          <marker id=\"{Utils.Esc(id)}\" markerWidth=\"{N(MARKER_GLYPH_WIDTH)}\" markerHeight=\"18\" refX=\"{N(refX)}\" refY=\"8\" orient=\"auto\" markerUnits=\"userSpaceOnUse\" class=\"a-default\" style=\"stroke: var({strokeVar})\" stroke-width=\"{N(MARKER_STROKE_WIDTH)}\">\n"
             + $"            {string.Join("\n            ", CardinalityGlyphParts(cardinality, optional, mirror))}\n"
             + "          </marker>";
     }
 
-    // ponytail: the changed-marker definitions (:480-495) are C8 (PORT-026).
     string RenderCardinalityDefs()
     {
         static string Flag(bool optional) => optional ? "true" : "false";
@@ -289,6 +296,19 @@ sealed partial class ErdCompiler
                     if (!used.Has($"{cardinality}|{Flag(optional)}|{end}")) continue;
                     markup.Add(CardinalityMarkerMarkup($"er-{cardinality}{(optional ? "-optional" : "")}-{end}", cardinality, optional, end == "start"));
                 }
+        // One recoloured marker per changed id, in first-use order (`new Map()`).
+        var changed = new JsMap<string, string>();
+        foreach (var relationship in relationships)
+        {
+            if (ChangeMarks.ChangeStrokeVar(relationship) is not { } strokeVar) continue;
+            foreach (var endpoint in new[] { "from", "to" })
+            {
+                var id = CardinalityMarkerId(relationship, endpoint);
+                if (changed.Has(id)) continue;
+                changed.Set(id, CardinalityMarkerMarkup(id, CardinalityOf(relationship, endpoint), OptionalOf(relationship, endpoint), endpoint == "from", strokeVar));
+            }
+        }
+        markup.AddRange(changed.Values);
         if (markup.Count == 0) return "";
         return $"\n          <!-- Cardinality symbols -->\n{string.Join("\n", markup)}";
     }
@@ -390,7 +410,7 @@ sealed partial class ErdCompiler
             var toCol = to?.Num("col");
             if (!IsInteger(fromCol) || !IsInteger(toCol) || Math.Abs(fromCol!.Value - toCol!.Value) != 1) continue;
             var gap = Math.Min(fromCol.Value, toCol.Value);
-            var demand = Math.Ceiling(RelationshipLabelWidth(relationship.Str("label")) + LABEL_GLYPH_CLEARANCE * 2);
+            var demand = Math.Ceiling(RelationshipLabelWidth(relationship.Str("label"), relationship) + LABEL_GLYPH_CLEARANCE * 2);
             gaps.Set(gap, Math.Max(gaps.Get(gap), demand));   // `gaps.get(gap) || 0`: a missing key reads 0
         }
         return gaps.Count > 0 ? gaps : null;
@@ -407,6 +427,21 @@ sealed partial class ErdCompiler
             placed.Set(S(entity.Id), new Box { Id = S(entity.Id), Source = rawEntities[index], X = x, Y = y, Width = entity.Width!.Value, Height = entity.Height });
         }
         return placed;
+    }
+
+    // entityChangeAttrs (:553-558): `!entity.change` tests the document's entity, never the review's synthetic clone.
+    string EntityChangeAttrs(Box entity)
+    {
+        if (!entity.Source["change"].Truthy() && entitiesWithChangedColumns.Contains(entity.Id))
+            return $"{(entity.Source.Bool("emphasis") == true ? " data-emphasis=\"\"" : "")} data-change-context=\"neighbour\"";
+        return ChangeMarks.ChangeNodeAttrs(changeReview, entity.Source);
+    }
+
+    static JsonObject WithChange(JsonObject item, string change)
+    {
+        var clone = item.DeepClone().AsObject();
+        clone["change"] = change;
+        return clone;
     }
 
     bool RenderableRelationship(JsonObject relationship) =>
@@ -436,6 +471,8 @@ sealed partial class ErdCompiler
     readonly JsMap<string, string> domainHue = new();
     readonly JsMap<string, double> entitySteps = new();
     readonly List<LegendEntry> legendEntries;
+    readonly HashSet<string> entitiesWithChangedColumns = new(StringComparer.Ordinal);
+    readonly ChangeReview changeReview;
     readonly ErdScene scene;
     readonly double[] viewBox;
     // render-erd.mjs's `relationshipPlan`, read late by the svg and validation stages.
@@ -536,7 +573,19 @@ sealed partial class ErdCompiler
             if (rawEntities[index].Str("id") is { } id && !entitySteps.Has(id)) entitySteps.Set(id, index);
         }
 
-        // ---- Legend ---- ponytail: changeLegendEntries is C8 (PORT-026).
+        // A table whose columns changed is itself part of the change, so the review treats it as modified for context
+        // purposes even without an authored mark. Here the test is `change && change !== 'unchanged'`, not isChangeMarked.
+        foreach (var entity in entities.Values)
+            if (entity.Source["attributes"].AsArrayOrEmpty().Any(attribute => Field(attribute, "change").Truthy() && attribute.Str("change") != "unchanged"))
+                entitiesWithChangedColumns.Add(entity.Id);
+        // `{ ...entity, change: 'modified' }`: a clone, so the document keeps its own (absent) mark.
+        changeReview = ChangeMarks.ChangeReviewFor(
+            entities.Values.Select(entity => entity.Source["change"].Truthy() || !entitiesWithChangedColumns.Contains(entity.Id)
+                ? entity.Source
+                : WithChange(entity.Source, "modified")),
+            relationships);
+
+        // ---- Legend ----
         var catalog = LEGEND_KINDS.Select(kind => new LegendEntry(kind, ctx.Locale.Translate(locale, $"legend.erd.{kind}"), Interactive: false)).ToList();
         var presentKinds = new JsSet<string>();
         foreach (var entity in entities.Values)
@@ -556,6 +605,8 @@ sealed partial class ErdCompiler
                 TrailingWidth = Math.Ceiling(Utils.TextUnits(entry.Label) * 2 * 0.62),
             };
         }).ToList();
+        legendEntries.AddRange(ChangeMarks.ChangeLegendEntries(changeReview, meta.Obj("legend"), ctx.Locale, locale)
+            .Select(entry => entry with { Lead = 0, TrailingWidth = Math.Ceiling(Utils.TextUnits(entry.Label) * 2 * 0.62) }));
 
         scene = LayoutScene(measuredEntities, bands, entities, domainGroups);
         viewBox = scene.ViewBox;
