@@ -612,7 +612,7 @@ public sealed class WaterfallRenderer : IDiagramRenderer
             problems.Add(message);
             var full = new JsonObject { ["diagramType"] = "waterfall" };
             foreach (var (key, value) in subject) full[key] = value?.DeepClone();
-            details.Add(new Diagnostic(code, Severity.Error, message, full, evidence, supportedFixes, null));
+            details.Add(new Diagnostic(code, Severity.Error, message, full, evidence, [.. supportedFixes], null));
         }
 
         void ValidateTiming(List<JsonObject> raw)

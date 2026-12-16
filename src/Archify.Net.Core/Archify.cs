@@ -251,7 +251,7 @@ public static class CheckerDiagnostics
                 ? new JsonObject { ["relationship"] = issue["relationship"]!.DeepClone() }
                 : new JsonObject { ["check"] = "composition" };
             if (!issue["relationship"].Truthy() && issue["nodeId"].Truthy()) subject["nodeId"] = issue["nodeId"]!.DeepClone();
-            diagnostics.Add(new(code, Severity.Error, $"Final artifact failed {code}.", subject, evidence, CompositionFixes(issue), null));
+            diagnostics.Add(new(code, Severity.Error, $"Final artifact failed {code}.", subject, evidence, [.. CompositionFixes(issue)], null));
         }
         foreach (var node in checker.Arr("checks").AsArrayOrEmpty())
         {
@@ -274,7 +274,7 @@ public static class CheckerDiagnostics
             diagnostics.Add(new($"artifact/{name.Replace('_', '-')}", Severity.Error,
                 firstDetail is not null ? Js.PrimitiveString(firstDetail) : $"Final artifact failed {name}.",
                 new JsonObject { ["check"] = name }, new JsonObject { ["details"] = details },
-                CHECK_FIXES.GetValueOrDefault(name) ?? [], null));
+                [.. CHECK_FIXES.GetValueOrDefault(name) ?? []], null));
         }
         return diagnostics.Count > 0 ? diagnostics : [new("artifact/check-failed", Severity.Error,
             "Final artifact check failed without a classified diagnostic.", new JsonObject { ["check"] = "unknown" }, new JsonObject(), [], null)];

@@ -1292,7 +1292,7 @@ public static class Geometry
                     ["from"] = PtJson(hit.Start),
                     ["to"] = PtJson(hit.End),
                 },
-                supportedFixes, null));
+                [.. supportedFixes], null));
             problems.Add(message);
         }
         return problems;

@@ -147,7 +147,7 @@ internal static partial class ExplainerShorthand
         if (cause is not null) evidence["native"] = cause;
         return Throw(message, [new Diagnostic($"explainer/{reason}", Severity.Error, message,
             SubjectOf(context, string.IsNullOrEmpty(context.Pointer) ? "/" : context.Pointer, context.Subject), evidence,
-            fixes is { Count: > 0 } ? fixes : [$"Use this form: {(string.IsNullOrEmpty(example) ? "native JSON" : example)}"], null)]);
+            fixes is { Count: > 0 } ? [.. fixes] : [$"Use this form: {(string.IsNullOrEmpty(example) ? "native JSON" : example)}"], null)]);
     }
 
     static string SafeId(string? value, Context context) => IsId(value) ? value!

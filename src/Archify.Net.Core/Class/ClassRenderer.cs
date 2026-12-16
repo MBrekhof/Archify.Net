@@ -870,7 +870,7 @@ public sealed class ClassRenderer : IDiagramRenderer
         {
             var full = new JsonObject { ["diagramType"] = "class" };
             foreach (var (key, value) in subject) full[key] = value?.DeepClone();
-            return new Diagnostic(code, Severity.Error, message, full, evidence, supportedFixes, null);
+            return new Diagnostic(code, Severity.Error, message, full, evidence, [.. supportedFixes], null);
         }
 
         List<string>? GeneralizationCycle()

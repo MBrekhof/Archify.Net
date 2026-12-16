@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace Archify.Net;
 
 // reference-repair.mjs:17-72 at v3.3.5: the pure candidate search behind the evidence of missing-parent and unknown-lane.
-// ponytail: the probing and the repair bundles of that file are PORT-032 (verified repair).
+// The probing and the repair bundles of that file are ReferenceRepair (PORT-032).
 public static class ReferenceCandidates
 {
     const int RepairLimit = 200;

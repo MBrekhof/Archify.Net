@@ -156,7 +156,7 @@ public static class Cli
     {
         var subject = new JsonObject { ["command"] = command };
         foreach (var (key, value) in error.Subject) subject[key] = value?.DeepClone();
-        var diagnostic = new Diagnostic(error.Code, Severity.Error, error.Message, subject, error.Evidence, error.SupportedFixes, null);
+        var diagnostic = new Diagnostic(error.Code, Severity.Error, error.Message, subject, error.Evidence, [.. error.SupportedFixes], null);
         return new ArtifactFailure(command, "arguments", error.Message, [diagnostic]) { Status = 2 }.ToReceipt();
     }
 }

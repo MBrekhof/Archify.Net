@@ -358,7 +358,7 @@ public sealed class TreeRenderer : IDiagramRenderer
                 problems.Add(message);
                 var full = new JsonObject { ["diagramType"] = "tree" };
                 foreach (var (key, value) in subject) full[key] = value?.DeepClone();
-                details.Add(new Diagnostic(code, Severity.Error, message, full, evidence, supportedFixes, null));
+                details.Add(new Diagnostic(code, Severity.Error, message, full, evidence, [.. supportedFixes], null));
             }
             var byId = new JsMap<string, JsonObject>();
             var duplicateIds = new HashSet<string>(StringComparer.Ordinal);   // lookup only

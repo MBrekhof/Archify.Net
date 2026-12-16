@@ -554,18 +554,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
 
         string RenderDiagramHtml(string svg) => ArchifyNet.RenderDiagramHtml(ctx, svg, Utils.RenderCards(lifecycle.Arr("cards")));
 
-        // reference-repair.mjs repairOutputIsClean / cleanRepairCheck (:73-82), on the port's checker (plan decision 2: it is
-        // still the v3.2.0 checker until chain card C11).
-        bool RepairOutputIsClean(string html)
-        {
-            var report = ArtifactChecker.Check(html);
-            var composition = report.Obj("composition")!;
-            var issues = composition["issues"].AsArrayOrEmpty();
-            var metrics = composition.Obj("metrics");
-            return report["ok"]!.GetValue<bool>() && (qualityProfile == "showcase"
-                ? !issues.Any() && metrics.Num("desktopReadabilityIssues") == 0 && metrics.Num("viewportHeightIssues") == 0
-                : issues.All(issue => issue.Str("severity") != "error"));
-        }
+        bool RepairOutputIsClean(string html) => ReferenceRepair.RepairOutputIsClean(html, qualityProfile);
 
         // [...new Set(values)]
         static List<string> DistinctOrdered(IEnumerable<string> values)
@@ -1834,7 +1823,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         {
             var fullSubject = new JsonObject { ["diagramType"] = "lifecycle" };
             foreach (var (key, value) in subject) fullSubject[key] = value?.DeepClone();
-            return new Diagnostic(code, Severity.Error, message, fullSubject, evidence ?? new JsonObject(), supportedFixes, null);
+            return new Diagnostic(code, Severity.Error, message, fullSubject, evidence ?? new JsonObject(), [.. supportedFixes], null);
         }
 
         // ponytail: C14 — upstream's `discoverFixes` branch (referenceProbe, addReferenceRepairs with the oneEditAway

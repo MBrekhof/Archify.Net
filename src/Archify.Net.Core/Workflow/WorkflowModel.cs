@@ -971,7 +971,7 @@ internal static class WorkflowModel
         {
             var full = new JsonObject { ["diagramType"] = "workflow" };
             foreach (var (key, value) in subject) full[key] = value?.DeepClone();
-            diagnostics.Add(new(code, Severity.Error, message, full, evidence, supportedFixes, null));
+            diagnostics.Add(new(code, Severity.Error, message, full, evidence, [.. supportedFixes], null));
         }
         static JsonArray Values(IEnumerable<JsonNode?> values) => new([.. values.Select(value => value?.DeepClone())]);
         var referencedNodes = new List<(JsonNode? Id, string Path)>();

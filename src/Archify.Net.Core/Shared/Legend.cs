@@ -217,7 +217,7 @@ public static class Legend
             var evidence = new JsonObject { ["kind"] = entry.Kind, ["measuredWidthPx"] = entry.Width, ["availableWidthPx"] = width };
             foreach (var (key, value) in repair?.Evidence ?? []) evidence[key] = value?.DeepClone();
             throw sink.ThrowDiagnosticError(message, [new Diagnostic("legend/label-too-wide", Severity.Error, message, subject, evidence,
-                repair?.SupportedFixes ?? ["shorten the legend label or use a wider viewBox"], null)]);
+                [.. repair?.SupportedFixes ?? ["shorten the legend label or use a wider viewBox"]], null)]);
         }
 
         var titleY = baselineY - footprint.ExtraHeight - 20;

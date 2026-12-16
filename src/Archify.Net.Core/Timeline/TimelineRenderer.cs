@@ -768,7 +768,7 @@ public sealed class TimelineRenderer : IDiagramRenderer
                 problems.Add(message);
                 var full = new JsonObject { ["diagramType"] = "timeline" };
                 foreach (var (key, value) in subject) full[key] = value?.DeepClone();
-                details.Add(new Diagnostic(code, Severity.Error, message, full, evidence, supportedFixes, null));
+                details.Add(new Diagnostic(code, Severity.Error, message, full, evidence, [.. supportedFixes], null));
             }
             if (!Js.IsIanaTimeZone(timezone))
             {

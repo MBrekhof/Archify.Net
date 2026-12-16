@@ -1242,6 +1242,154 @@ async function changeMarksGrid() {
   console.log(`change-marks: ${Object.entries(grid).filter(([key]) => key !== 'constants').map(([key, rows]) => `${key} ${rows.length}`).join(', ')}`);
   write('fixtures/js/change-marks.json', grid);
 }
+// PORT-032 (C14) Task 0: reference-repair.mjs's pure functions, with the probes stubbed (`accept` lists the change sets a
+// stub verifies, as JSON), replayed by SharedLayerTests.Reference_repair_*. A diagnostic without `supportedFixes` is a raw
+// detail object (upstream's `??=` assigns only there).
+{
+  const rr = await imp('renderers/shared/reference-repair.mjs');
+  const { jointEditList } = await imp('renderers/shared/repair-text.mjs');
+  const diagram = {
+    diagram_type: 'workflow', schema_version: 2, meta: { title: 'Repairs', viewBox: [800, 400] },
+    nodes: [{ id: 'api', label: 'API Gateway', sublabel: 'edge traffic' }, { id: 'db', label: 'Database' },
+      { id: 'queue', label: 'Job Queue', sublabel: 'async jobs' }, { id: 'web', label: 'Web' }, { id: 'auth', label: 'Auth' }],
+    edges: [{ from: 'api', to: 'dbx' }, { from: 'apl', to: 'db' }, { from: 'api', to: 'qeue' }, { from: 'web', to: 'qeue' }, { from: 'web', to: 'aut' }],
+  };
+  const withCards = { ...diagram, cards: [{ title: 'Existing', items: ['x'] }] };
+  const D = (code, path, evidence = {}, fixes = []) => ({ code, severity: 'error', message: `${code} at ${path}`,
+    subject: path === undefined ? {} : { path }, evidence, ...(fixes === null ? {} : { supportedFixes: fixes }) });
+  const out = (list) => list.map(({ subject, evidence, supportedFixes }) => ({ subject, evidence, supportedFixes: supportedFixes ?? null }));
+  const stub = (accept, calls) => (changes) => { calls.push(changes); return accept === true || (Array.isArray(accept) && accept.includes(JSON.stringify(changes))); };
+  const set = (path, value) => ({ op: 'replace', path, value });
+  const sceneCases = [
+    { name: 'single', diagnostics: [D('a', '/edges/0/to')], changes: [set('/edges/0/to', 'db')], condition: 'If so, ' },
+    { name: 'ordered', diagnostics: [D('a', '/nodes/2/label'), D('b', '/edges/0/to', { keep: 1 }), D('c', '/meta/viewBox')],
+      changes: [set('/meta/viewBox', [900, 400]), { op: 'remove', path: '/nodes/2/sublabel' }], condition: 'If the canvas can grow, ' },
+    { name: 'shared-pointer', diagnostics: [D('w', '/nodes/1/label'), D('a', '/nodes/1/label'), D('b', '/nodes/1/label', {}, ['keep me'])],
+      changes: [set('/nodes/1/label', 'DB')], condition: '', affected: [1, 2] },
+    { name: 'explicit-primary', diagnostics: [D('a', '/edges/0/to'), D('b', '/edges/3/to')], changes: [set('/edges/3/to', 'queue')],
+      condition: 'If so, ', primary: 1 },
+    { name: 'many-changes', diagnostics: [D('a', '/edges/0/to')], condition: 'If so, ',
+      changes: Array.from({ length: 9 }, (_, index) => ({ op: 'add', path: `/cards/${index}`, value: { title: `t${index}`, items: [index] } })) },
+    { name: 'raw-detail', diagnostics: [D('a', '/edges/4/to', {}, null), D('b', '/edges/2/to', {}, null)], changes: [set('/edges/4/to', 'auth')], condition: 'If so, ' },
+    { name: 'key-order', diagnostics: [D('a', '/edges/3/to'), D('b', '/edges/4/from'), D('c', '/edges/3/from')], changes: [set('/edges/3/to', 'x')], condition: 'If so, ' },
+  ];
+  const scene = sceneCases.map((c) => {
+    const diagnostics = structuredClone(c.diagnostics);
+    rr.addVerifiedSceneRepair(diagram, diagnostics, { kind: 'test-kind', changes: c.changes, condition: c.condition,
+      ...(c.affected ? { affected: c.affected.map((index) => diagnostics[index]) } : {}),
+      ...(c.primary !== undefined ? { primary: diagnostics[c.primary] } : {}) });
+    return { ...c, out: out(diagnostics) };
+  });
+  const applyCases = [
+    [diagram, [set('/nodes/0/label', 'Edge API'), { op: 'remove', path: '/nodes/1/label' }]],
+    [diagram, [{ op: 'add', path: '/nodes/1', value: { id: 'new' } }, { op: 'add', path: '/edges/-', value: { from: 'a', to: 'b' } }]],
+    [diagram, [{ op: 'remove', path: '/edges/0' }, set('/edges/0', { from: 'x', to: 'y' }), { op: 'add', path: '/cards', value: [{ title: 'c', items: [] }] }]],
+    [{ 'a/b': { '~k': 1 }, list: [1, 2, 3] }, [set('/a~1b/~0k', 2), { op: 'add', path: '/a~1b/new', value: [1, { x: 'y' }] }, { op: 'remove', path: '/list/1' }]],
+    [withCards, [{ op: 'add', path: '/cards/1', value: { dot: 'slate', title: 'Web', items: ['w'] } }, { op: 'remove', path: '/meta/viewBox' }]],
+  ];
+  const apply = applyCases.map(([doc, changes]) => { const copy = structuredClone(doc); rr.applyRepairChanges(copy, changes); return { doc, changes, out: copy }; });
+  const jointEdits = [
+    [set('/a', 'x')], [{ op: 'remove', path: '/b' }], [{ op: 'add', path: '/c/0', value: { title: 'T "q"', items: ['é', 1.5] } }],
+    [set('/meta/viewBox', [900, 412.5]), { op: 'remove', path: '/nodes/1/sublabel' }, { op: 'add', path: '/cards', value: [] }, set('/n', null), set('/t', true)],
+  ].map((changes) => [changes, jointEditList(changes)]);
+  const words = ['api', 'apl', 'ap', 'apii', 'pai', 'aip', 'db', 'dbx', 'bd', 'queue', 'qeue', 'quuee', '', 'a', 'b', 'ab', 'ba', 'abc', 'acb', 'é', 'é', '😀', '😁', 'x😀', 'web', 'wbe', 'auth', 'aut'];
+  const oneEdit = words.flatMap((left) => words.map((right) => [left, right, rr.oneEditAway(left, right)]));
+  const bundleCases = [
+    { name: 'one-id-two-sites', diagnostics: [D('x', '/edges/2/to', { id: 'qeue' }), D('x', '/edges/3/to', { id: 'qeue' })], accept: true },
+    { name: 'one-id-two-sites-rejected', diagnostics: [D('x', '/edges/2/to', { id: 'qeue' }, null), D('x', '/edges/3/to', { id: 'qeue' }, null)], accept: false },
+    { name: 'distinct-ids', diagnostics: [D('x', '/edges/0/to', { id: 'dbx' }), D('x', '/edges/1/from', { id: 'apl' }), D('x', '/edges/4/to', { id: 'aut' })], accept: true },
+    { name: 'distinct-ids-no-bundle', diagnostics: [D('x', '/edges/0/to', { id: 'dbx' }), D('x', '/edges/2/to', { id: 'qeue' }, null), D('x', '/edges/3/to', { id: 'qeue' }, null)],
+      accept: true, bundleDistinctIds: false },
+    { name: 'distinct-ids-rejected', diagnostics: [D('x', '/edges/0/to', { id: 'dbx' }), D('x', '/edges/2/to', { id: 'qeue' }), D('x', '/edges/3/to', { id: 'qeue' })], accept: false },
+    { name: 'ambiguous', diagnostics: [D('x', '/edges/0/to', { id: 'zz' }), D('x', '/edges/1/to', { id: 'zz' })], accept: true },
+    { name: 'declared-and-suffix', diagnostics: [D('x', '/edges/0/to', { id: 'db' }), D('x', '/edges/2/to', { id: 'qeue', suffix: '.port' }), D('x', '/edges/3/to', { id: 'qeue', suffix: '.port' })],
+      accept: true, verifiedEvidence: true },
+    { name: 'no-field', diagnostics: [D('x', '/edges/0/to', { id: 'dbx' }), D('x', '/edges/1/from', { id: 'apl' })], accept: true, verifiedField: null, verifiedEvidence: true },
+  ];
+  const bundles = bundleCases.map((c) => {
+    const diagnostics = structuredClone(c.diagnostics);
+    const calls = [];
+    const repeated = rr.addReferenceBundles(diagram, 'nodes', diagnostics, {
+      role: 'node', ...(c.verifiedField === null ? {} : { verifiedField: 'verifiedNodeId' }),
+      ...(c.bundleDistinctIds === undefined ? {} : { bundleDistinctIds: c.bundleDistinctIds }),
+      verifyReference: (changes, mutate) => { const copy = structuredClone(diagram); mutate(copy, changes); calls.push({ changes, edited: copy.edges }); return c.accept; },
+      reference: ({ evidence }) => ({ id: evidence.id, ...(evidence.suffix ? { suffix: evidence.suffix } : {}),
+        ...(c.verifiedEvidence ? { verifiedEvidence: (id) => ({ verifiedIds: [id], seen: true }) } : {}) }),
+    });
+    return { ...c, calls, repeated: diagnostics.flatMap((entry, index) => (repeated.has(entry) ? [index] : [])), out: out(diagnostics) };
+  });
+  const grouped = [
+    [D('x', '/edges/0/to', { id: 'dbx' })], [D('x', '/edges/0/to', { id: 'dbx' }), D('x', '/edges/0/to', { id: 'dbx' })],
+    [D('x', '/edges/0/to', { id: 'dbx' }), D('x', '/edges/1/to', { id: 'dbx' })], [D('x', '/edges/0/to', { id: 'dbx' }), D('x', '/edges/1/from', { id: 'apl' })],
+    [D('x', '/edges/0/to', { id: '' }), D('x', '/edges/1/from', { id: 'apl' }), D('x', '/edges/2/to', {})],
+  ].map((diagnostics) => { const result = rr.groupedReferenceDiagnostics(diagnostics, ({ evidence }) => evidence.id === undefined ? undefined : { id: evidence.id });
+    return { diagnostics, grouped: diagnostics.flatMap((entry, index) => (result.has(entry) ? [index] : [])) }; });
+  const E = (path, from, to, unknownNodeId, endpoint = 'target node') => ({ code: 'workflow/unknown-endpoint', severity: 'error', message: `unknown ${unknownNodeId}`,
+    subject: { path, from, to }, evidence: { endpoint, unknownNodeId, candidates: ['stale'] }, supportedFixes: ['old fix'] });
+  const manyIds = Array.from({ length: 30 }, (_, index) => `node${index}`);
+  const endpointCases = [
+    { name: 'spelling', ids: ['api', 'db', 'queue', 'web', 'auth'], diagnostics: [E('/edges/0/to', 'api', 'dbx', 'dbx'), E('/edges/1/from', 'apl', 'db', 'apl', 'source node')], accept: ['db', 'api'] },
+    { name: 'spelling-unverified', ids: ['api', 'db', 'queue', 'web', 'auth'], diagnostics: [E('/edges/0/to', 'api', 'dbx', 'dbx')], accept: [] },
+    { name: 'ambiguous', ids: ['ab', 'ac', 'ad'], diagnostics: [E('/edges/0/to', 'x', 'aa', 'aa')], accept: ['ab'] },
+    { name: 'ranked', ids: ['api', 'db', 'queue', 'web', 'auth'], diagnostics: [E('/edges/0/to', 'api', 'zzz', 'zzz')], accept: ['auth', 'web'] },
+    { name: 'self-edge', ids: ['api', 'apix'], diagnostics: [E('/edges/0/to', 'api', 'apx', 'apx')], accept: ['api', 'apix'], allowSelfEdges: true },
+    { name: 'skip-verify', ids: ['api', 'db'], diagnostics: [E('/edges/0/to', 'api', 'dbx', 'dbx')], accept: ['db'], skip: [0] },
+    { name: 'search-skipped', ids: manyIds, diagnostics: [E('/edges/0/to', 'node1', 'nodex', 'nodex')], accept: [], skipped: 'scene-size-limit' },
+    { name: 'many-ids', ids: manyIds, diagnostics: [E('/edges/0/to', 'node1', 'zzz', 'zzz')], accept: ['node29'] },
+    { name: 'other-code', ids: ['api'], diagnostics: [{ ...E('/edges/0/to', 'api', 'x', 'x'), code: 'tree/unknown-endpoint' }], accept: ['api'] },
+  ];
+  const endpoints = endpointCases.map((c) => {
+    const diagnostics = structuredClone(c.diagnostics);
+    const calls = [];
+    rr.addEndpointReferenceRepairs(diagnostics, {
+      diagramType: 'workflow', ids: c.ids, repairSearchSkipped: c.skipped,
+      verifyReference: (candidates, index, field) => { calls.push(['verify', candidates, index, field]); return c.accept.includes(candidates[0]); },
+      rank: (eligible, info) => { calls.push(['rank', eligible, info]); return [...eligible].reverse(); },
+      ...(c.allowSelfEdges ? { allowSelfEdges: true } : {}), ...(c.skip ? { skipVerify: new Set(c.skip.map((index) => diagnostics[index])) } : {}),
+    });
+    return { ...c, calls, out: out(diagnostics) };
+  });
+  const L = (path) => D('overflow', path, { text: 'x' });
+  const cardCases = [
+    { name: 'sublabel', kind: 'sublabel', diagram, diagnostics: [L('/nodes/2/sublabel'), L('/nodes/0/sublabel')], accept: true },
+    { name: 'sublabel-cards', kind: 'sublabel', diagram: withCards, diagnostics: [L('/nodes/0/sublabel')], accept: true },
+    { name: 'sublabel-rejected', kind: 'sublabel', diagram, diagnostics: [L('/nodes/0/sublabel')], accept: false },
+    { name: 'sublabel-affected', kind: 'sublabel', diagram, diagnostics: [L('/nodes/0/sublabel'), D('w', '/nodes/0/sublabel')], affected: [0], accept: true },
+    { name: 'sublabel-title-taken', kind: 'sublabel', diagram: { ...withCards, cards: [{ title: ' API   Gateway ', items: [] }] }, diagnostics: [L('/nodes/0/sublabel')], accept: true },
+    { name: 'label', kind: 'label', diagram, diagnostics: [L('/nodes/0/label'), L('/nodes/2/label')], accept: true },
+    { name: 'label-cards', kind: 'label', diagram: withCards, diagnostics: [L('/nodes/2/label')], accept: true },
+    { name: 'label-same-id', kind: 'label', diagram: { ...diagram, nodes: [{ id: 'Web', label: 'Web' }, ...diagram.nodes.slice(1)] }, diagnostics: [L('/nodes/0/label')], accept: true },
+    { name: 'label-no-fit', kind: 'label', diagram, diagnostics: [L('/nodes/0/label')], accept: true, fits: false },
+    { name: 'label-rejected', kind: 'label', diagram, diagnostics: [L('/nodes/0/label')], accept: false },
+  ];
+  const cards = cardCases.map((c) => {
+    const diagnostics = structuredClone(c.diagnostics);
+    const calls = [];
+    let result;
+    if (c.kind === 'sublabel') {
+      result = rr.addCardBackedSublabelRepair(c.diagram, 'nodes', diagnostics, { role: 'node', verifyReference: stub(c.accept, calls),
+        ...(c.affected ? { affected: c.affected.map((index) => diagnostics[index]) } : {}) });
+    } else {
+      rr.addCardBackedLabelRepair(c.diagram, 'nodes', diagnostics, { role: 'node', fits: () => c.fits ?? true, verifyReference: stub(c.accept, calls) });
+    }
+    return { ...c, calls, result: result ?? null, out: out(diagnostics) };
+  });
+  const legendCases = [[600, true], [600, ['[{"op":"remove","path":"/meta/viewBox"}]']], [600, false], [300, true], [Number.NaN, true], [400, true]];
+  const legends = legendCases.map(([height, accept]) => {
+    const diagnostics = [D('legend', '/meta/legend')];
+    const calls = [];
+    rr.addFixedLegendRepair(diagram, diagnostics[0], { height }, stub(accept, calls));
+    return { height: fin(height), accept, calls, out: out(diagnostics) };
+  });
+  const big = { ...diagram, nodes: manyIds.map((id) => ({ id })), edges: Array.from({ length: 171 }, (_, index) => ({ from: 'node0', to: `node${index % 30}` })) };
+  const wraps = { diagram_type: 'architecture', components: Array.from({ length: 150 }, (_, index) => ({ id: `c${index}` })), boundaries: [{ id: 'b', wraps: manyIds }, { id: 'c', wraps: manyIds.slice(0, 20) }] };
+  const dup = { ...diagram, nodes: [...diagram.nodes, { id: 'db' }] };
+  write('fixtures/js/reference-repair.json', {
+    diagram, withCards, scene, apply, jointEdits, oneEdit, bundles, grouped, endpoints, cards, legends,
+    search: [diagram, dup, big, wraps].map((doc) => ({ doc, size: rr.referenceSceneSize(doc), search: rr.endpointReferenceSearch(doc, doc.nodes ? 'nodes' : 'components'),
+      probe: [rr.canProbeSceneRepairs(doc, { template: 't' }), rr.canProbeSceneRepairs(doc, { template: 't', discoverFixes: false })] })),
+  });
+}
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);

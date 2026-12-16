@@ -17,7 +17,7 @@ internal static class BrowserReceipt
 
     // failureDiagnostic (VC:2033-2035)
     public static Diagnostic Failure(string code, string message, JsonObject subject, JsonObject evidence, IReadOnlyList<string> supportedFixes,
-        Severity severity = Severity.Error) => new(code, severity, message, subject, evidence, supportedFixes, null);
+        Severity severity = Severity.Error) => new(code, severity, message, subject, evidence, [.. supportedFixes], null);
 
     public static JsonArray Json(IEnumerable<Diagnostic> diagnostics) => [.. diagnostics.Select(d => (JsonNode)d.ToJson())];
 

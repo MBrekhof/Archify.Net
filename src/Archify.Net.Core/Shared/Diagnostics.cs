@@ -4,10 +4,26 @@ namespace Archify.Net;
 
 public enum Severity { Error, Warning }
 
+// Mutable the way upstream's are (PORT-032 decision 5): the repair layer edits a normalised diagnostic before it is recorded
+// and attached (`supportedFixes.unshift`, `subject.path = …`, `evidence.x = …`). Identity is ReferenceEquals, never record
+// equality (`diagnostics.indexOf(primary)`).
 public sealed record Diagnostic(string Code, Severity Severity, string Message, JsonObject Subject, JsonObject Evidence,
-    IReadOnlyList<string> SupportedFixes, IReadOnlyList<string>? Suppresses)
+    List<string> SupportedFixes, IReadOnlyList<string>? Suppresses)
 {
     public string? Path => Subject["path"]?.GetValue<string>();
+
+    // Upstream's raw detail objects may lack `supportedFixes`; `diagnostic.supportedFixes ??= [...]` then assigns where an
+    // explicit `[]` would stay empty. A raw diagnostic built where upstream omits the key sets this; Normalize clears it.
+    internal bool FixesOmitted { get; set; }
+
+    // `diagnostic.supportedFixes ??= fixes`.
+    internal void DefaultFixes(params string[] fixes)
+    {
+        if (!FixesOmitted) return;
+        FixesOmitted = false;
+        SupportedFixes.Clear();
+        SupportedFixes.AddRange(fixes);
+    }
 
     // {code, severity, message, subject, evidence, supportedFixes, [suppresses]}: the order of normalizedDiagnostic
     // (diagnostics.mjs:16-30) and the CLI's diagnostic() (A:2399-2408); `suppresses` only when present.
@@ -37,7 +53,7 @@ public sealed record Diagnostic(string Code, Severity Severity, string Message, 
     static JsonObject PlainObject(JsonObject? value) => value?.DeepClone().AsObject() ?? new JsonObject();
 
     // [...new Set(values.map((v) => String(v).trim()).filter(Boolean))]
-    static IReadOnlyList<string>? UniqueTrimmed(IReadOnlyList<string>? values)
+    static List<string>? UniqueTrimmed(IReadOnlyList<string>? values)
     {
         if (values is null) return null;
         var set = new JsSet<string>();
@@ -69,8 +85,7 @@ public sealed class DiagnosticSink
         if (recordingSuppressionDepth > 0) return;
         var normalized = Diagnostic.Normalize(diagnostic);
         // Identical messages can describe different subjects; only exact repeats dedupe.
-        var key = $"{normalized.Code} {normalized.Message} {Js.Stringify(normalized.Subject)}";
-        if (!recordedKeys.Add(key)) return;
+        if (!recordedKeys.Add(DiagnosticKey(normalized))) return;
         recorded.Add(normalized);
         recordedByMessage.TryAdd(normalized.Message, normalized);
     }
@@ -162,9 +177,37 @@ public sealed class DiagnosticSink
         IReadOnlyList<Diagnostic> attached = error is ArchifyDiagnosticException carrier ? [.. carrier.Diagnostics.Select(Diagnostic.Normalize)] : [];
         // Earlier diagnostics do not classify a later, unrelated implementation error.
         IReadOnlyList<Diagnostic> diagnostics = attached.Count > 0
-            ? (recorded.Count > 0 ? recorded : attached)
+            ? (recorded.Count > 0 ? [.. recorded.Select(diagnostic => RebaseRepairIndex(diagnostic, attached, recorded))] : attached)
             : [FallbackDiagnostic(error)];
         return (string.IsNullOrEmpty(error.Message) ? "Renderer failed without a diagnostic." : error.Message, diagnostics, attached.Count > 0 ? attached : diagnostics);
+    }
+
+    static string DiagnosticKey(Diagnostic diagnostic) => $"{diagnostic.Code}\0{diagnostic.Message}\0{Js.Stringify(diagnostic.Subject)}";
+
+    // diagnostics.mjs:154-169. Earlier warnings and deduplicated entries can shift the primary in the receipt.
+    static Diagnostic RebaseRepairIndex(Diagnostic diagnostic, IReadOnlyList<Diagnostic> attached, IReadOnlyList<Diagnostic> recorded)
+    {
+        // Number.isInteger: a JSON number with no fraction.
+        if (diagnostic.Evidence["verifiedRepairIndex"] is not JsonValue value || !value.TryGetValue<double>(out var number)
+            || !double.IsFinite(number) || Math.Floor(number) != number) return diagnostic;
+        var originalIndex = (int)number;
+        var primary = originalIndex >= 0 && originalIndex < attached.Count ? attached[originalIndex] : null;
+        if (primary is null || !primary.Evidence["verifiedRepair"].Truthy()) return diagnostic;
+        var key = DiagnosticKey(primary);
+        var index = -1;
+        for (var at = 0; at < recorded.Count && index < 0; at++) if (DiagnosticKey(recorded[at]) == key) index = at;
+        if (index < 0 || index == originalIndex) return diagnostic;
+        var evidence = diagnostic.Evidence.DeepClone().AsObject();
+        evidence["verifiedRepairIndex"] = (double)index;
+        var from = $"verifiedRepair bundle in diagnostics[{originalIndex}]";
+        var to = $"verifiedRepair bundle in diagnostics[{index}]";
+        // String.prototype.replace with a string pattern: the first occurrence only.
+        return diagnostic with
+        {
+            Evidence = evidence,
+            SupportedFixes = [.. diagnostic.SupportedFixes.Select(fix => fix.IndexOf(from, StringComparison.Ordinal) is var at and >= 0
+                ? string.Concat(fix.AsSpan(0, at), to, fix.AsSpan(at + from.Length)) : fix)],
+        };
     }
 
     static Diagnostic FallbackDiagnostic(Exception error) => Diagnostic.Normalize(new(

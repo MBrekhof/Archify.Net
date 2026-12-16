@@ -32,7 +32,7 @@ internal static class RepositoryEvidence
     {
         var full = new JsonObject { ["surface"] = "repository-evidence" };
         foreach (var (key, value) in subject ?? []) full[key] = value?.DeepClone();
-        return sink.ThrowDiagnosticError(message, [new(code, Severity.Error, message, full, evidence ?? new JsonObject(), supportedFixes ?? [], null)]);
+        return sink.ThrowDiagnosticError(message, [new(code, Severity.Error, message, full, evidence ?? new JsonObject(), [.. supportedFixes ?? []], null)]);
     }
 
     static GitRunner.Result RunGit(GitRunner git, DiagnosticSink sink, string root, params string[] args)

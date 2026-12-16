@@ -167,6 +167,21 @@ public sealed class BrandMarkResolver
 {
     readonly JsMap<JsonObject, ResolvedBrand> resolvedByNode = new();
 
+    // brand-marks.mjs:698 cloneDiagramWithBrandMarks: a deep clone whose nodes keep the marks resolved for the originals.
+    public JsonObject CloneDiagramWithBrandMarks(DiagramType type, JsonObject diagram)
+    {
+        var clone = diagram.DeepClone().AsObject();
+        var collection = Collection(type);
+        if (collection is not null && diagram[collection] is JsonArray nodes && clone[collection] is JsonArray copies)
+        {
+            for (var index = 0; index < nodes.Count; index++)
+            {
+                if (nodes[index] is JsonObject node && copies[index] is JsonObject copy) CopyMark(node, copy);
+            }
+        }
+        return clone;
+    }
+
     static string? Collection(DiagramType type) => type switch
     {
         DiagramType.Architecture => "components", DiagramType.Workflow => "nodes", DiagramType.Sequence => "participants",

@@ -264,15 +264,18 @@ public static class RouteCrossings
     }
 
     // `route === owner`: the architecture router keys the paths by route object, so the C# test is the reference, never a
-    // record's value equality.
-    public static bool HasNewPinnedLabelCompetitor<TRoute>(TRoute owner, PinnedLabelScene<TRoute> before, PinnedLabelScene<TRoute> after) where TRoute : class
+    // record's value equality. reference-repair.mjs keys them by relationship index (a value type, compared by value).
+    static bool SameRoute<TRoute>(TRoute route, TRoute owner) where TRoute : notnull =>
+        typeof(TRoute).IsValueType ? EqualityComparer<TRoute>.Default.Equals(route, owner) : ReferenceEquals(route, owner);
+
+    public static bool HasNewPinnedLabelCompetitor<TRoute>(TRoute owner, PinnedLabelScene<TRoute> before, PinnedLabelScene<TRoute> after) where TRoute : notnull
     {
         const double tolerance = 0.0001;
         var beforeLimit = before.Distance + tolerance;
         var afterLimit = after.Distance + tolerance;
         foreach (var (route, path) in after.Paths.Entries)
         {
-            if (ReferenceEquals(route, owner)) continue;
+            if (SameRoute(route, owner)) continue;
             var nextGap = DrawnPathRectClearance(path, after.Rect, afterLimit);
             if (nextGap > afterLimit) continue;
             var previous = before.Paths.Get(route);
@@ -283,13 +286,13 @@ public static class RouteCrossings
         return false;
     }
 
-    public static bool PinnedLabelFitsNewRoute<TRoute>(TRoute owner, PinnedLabelScene<TRoute> scene, double halfStroke, double maxDistance) where TRoute : class
+    public static bool PinnedLabelFitsNewRoute<TRoute>(TRoute owner, PinnedLabelScene<TRoute> scene, double halfStroke, double maxDistance) where TRoute : notnull
     {
         if (scene.Distance < halfStroke || scene.Distance > maxDistance) return false;
         var limit = scene.Distance + 0.0001;
         foreach (var (route, path) in scene.Paths.Entries)
         {
-            if (!ReferenceEquals(route, owner) && DrawnPathRectClearance(path, scene.Rect, limit) <= limit) return false;
+            if (!SameRoute(route, owner) && DrawnPathRectClearance(path, scene.Rect, limit) <= limit) return false;
         }
         return true;
     }

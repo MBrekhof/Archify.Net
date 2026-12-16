@@ -855,7 +855,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
             void Report(string problem, string code, JsonObject subject, JsonObject? evidence = null, IReadOnlyList<string>? supportedFixes = null)
             {
                 problems.Add(problem);
-                diagnostics.Add(new(code, Severity.Error, problem, subject, evidence ?? new JsonObject(), supportedFixes ?? [], null));
+                diagnostics.Add(new(code, Severity.Error, problem, subject, evidence ?? new JsonObject(), [.. supportedFixes ?? []], null));
             }
             void ReportHeight(string message) => Report(message, "sequence/timeline-height",
                 new JsonObject { ["diagramType"] = "sequence", ["path"] = "/meta/viewBox" });
@@ -883,7 +883,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
                     subject["path"] = $"/participants/{N(participantIndex)}/{field}";
                     var fullEvidence = new JsonObject { ["viewBoxWidth"] = viewBox[0], ["participantWidth"] = participantW };
                     foreach (var (key, value) in evidence) fullEvidence[key] = value?.DeepClone();
-                    diagnostics.Add(new($"sequence/participant-{field}-overflow", Severity.Error, message, subject, fullEvidence, supportedFixes, null));
+                    diagnostics.Add(new($"sequence/participant-{field}-overflow", Severity.Error, message, subject, fullEvidence, [.. supportedFixes], null));
                 }
                 IReadOnlyList<string> Fixes(string first) => columnFit == "fixed"
                     ? [first, "set meta.column_fit to \"spread\" if fixed coordinates are not required"]
