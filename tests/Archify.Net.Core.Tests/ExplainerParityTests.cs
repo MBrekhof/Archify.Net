@@ -751,7 +751,7 @@ public partial class ExplainerParityTests
     // --- Task 6 facts ---
     // check-render-output.mjs:44-48: an explainer page, by its marker or by its prepared payload alone, goes to the explainer
     // checker, and the facade returns that report without `file`. Each native child is checked in process; its receipt names
-    // an unwritten <tmp>\archify-explainer-check-XXXXXX\child.html (stated deviation, as prepare's children).
+    // `<explainer:ID>` (check.mjs:2189).
     [Fact] public void Check_routes_explainer_pages_to_the_explainer_checker()
     {
         var dir = Directory.CreateTempSubdirectory("axs-").FullName;
@@ -762,8 +762,7 @@ public partial class ExplainerParityTests
             var direct = ExplainerCheck.Check(bytes);
             Assert.Equal("<html>", direct.Str("file"));
             var child = direct["composition"]!["nativeDiagrams"]![0]!["receipt"]!.Str("file")!;
-            Assert.Matches(@"^" + Regex.Escape(Path.GetTempPath()) + @"archify-explainer-check-[A-Za-z0-9]{6}\\child\.html$", child);
-            Assert.False(Directory.Exists(Path.GetDirectoryName(child)));
+            Assert.Equal("<explainer:layout>", child);
             foreach (var html in new[] { page, page.Replace(" data-archify-artifact=\"explainer\"", "") })
             {
                 var check = ArchifyNet.Check(Encoding.UTF8.GetBytes(html));
@@ -771,11 +770,10 @@ public partial class ExplainerParityTests
                 Assert.False(check.Report.ContainsKey("file"));
                 Assert.Equal(html == page, check.Ok);
             }
-            static string Stable(JsonObject report) => Regex.Replace(Js.Stringify(report), "archify-explainer-check-[A-Za-z0-9]{6}", "<tmp>");
             var facade = ArchifyNet.Check(bytes).Report;
             direct.Remove("file");
-            Assert.Equal(Stable(direct), Stable(facade));
-            Assert.Equal(["ok", "family", "artifact", "checks", "composition", "diagnostics"], facade.Select(kv => kv.Key));
+            Assert.Equal(Js.Stringify(direct), Js.Stringify(facade));
+            Assert.Equal(["ok", "family", "artifact", "checks", "diagnostics", "composition"], facade.Select(kv => kv.Key));   // check.mjs:1836
             Assert.Null(ArchifyNet.Check(Fixtures.Bytes(Fixtures.Upstream("examples/erd-orders-rendered.html"))).Report["family"]);   // native pages unchanged
         }
         finally { Directory.Delete(dir, recursive: true); }

@@ -10,6 +10,33 @@ public static class ExplainerPipeline
     /// <summary>prepareExplainer: the draft parsed, validated, its sources resolved and native diagrams rendered, signed.</summary>
     public static JsonObject Prepare(string sourceText, PrepareOptions options) => ExplainerPrepare.Prepare(sourceText, options);
 
+    /// <summary>declaredExplainerInputPaths (prepare.mjs:61-81) on the draft's text, as delivery calls it: the draft and every chart
+    /// <c>data.path</c>, diagram <c>source</c> and image <c>path</c>, resolved against the draft's directory, before any is read. A draft
+    /// that does not parse throws.</summary>
+    /// <remarks>ponytail: the 16 MiB source budget is left to <see cref="Prepare"/>; a larger draft gets its pending journal.</remarks>
+    public static List<string> DeclaredInputPaths(string sourceText, string inputPath)
+    {
+        var parsed = ExplainerParser.Parse(sourceText, inputPath);
+        if (!parsed.Document.Truthy() || parsed.Diagnostics.Any(entry => entry.Severity != Severity.Warning))
+            throw new ArchifyDiagnosticException("Explainer inputs could not be inspected.", [.. parsed.Diagnostics.Select(Diagnostic.Normalize)]);
+        var full = Path.GetFullPath(inputPath);
+        List<string> inputs = [full];
+        foreach (var panel in ((parsed.Document as JsonObject)?["panels"] as JsonArray ?? []).OfType<JsonObject>())
+            foreach (var block in (panel["blocks"] as JsonArray ?? []).OfType<JsonObject>())
+            {
+                var reference = block.Str("type") switch
+                {
+                    "chart" => (block["data"] as JsonObject)?["path"],
+                    "diagram" => block["source"],
+                    "image" => block["path"],
+                    _ => null,
+                };
+                if (reference is JsonValue value && value.TryGetValue<string>(out var text))
+                    inputs.Add(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(full)!, text)));
+            }
+        return [.. inputs.Distinct()];
+    }
+
     /// <summary>readPreparedBundle on an in-memory bundle: a copy, checked against the draft it must belong to.</summary>
     public static JsonObject ReadPrepared(JsonObject bundle, string sourceText, string inputPath, ReadPreparedOptions options) =>
         ExplainerPrepare.ReadPrepared(bundle, sourceText, inputPath, options);
@@ -37,11 +64,13 @@ public static class ExplainerPipeline
     /// the artifact at <paramref name="file"/>; its diagnostics name that file.</summary>
     public static JsonObject Check(byte[] html, string file) => ExplainerCheck.Check(html, file);
 
-    /// <summary>scanHtml's ids and payload (browser-check.mjs:196-198): each element id's line (a repeated id takes its last line), and
-    /// the text of the first <c>archify-explainer-prepared</c> script, or null.</summary>
+    /// <summary>The ids and payload explainerObservationDiagnostics locates through (browser-check.mjs:263-266 at v3.3.5,
+    /// <c>findExplainerMarkup(raw) ?? scanHtml(raw)</c>): each element id's line (a repeated id takes its last line), and the text of
+    /// the first <c>archify-explainer-prepared</c> script, or null.</summary>
     public static (Dictionary<string, int> Lines, string? Prepared) ScanIds(string html)
     {
-        var (elements, scripts) = ExplainerCheck.Scan(html);
+        var view = ExplainerCheck.FindExplainerMarkup(html) ?? ExplainerDomView.Parse(html);
+        var (elements, scripts) = (view.Elements, view.Scripts);
         var lines = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var element in elements)
             if (element.Attrs.GetValueOrDefault("id") is { Length: > 0 } id) lines[id] = element.Line;

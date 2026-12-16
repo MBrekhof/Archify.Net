@@ -1,0 +1,85 @@
+{
+  "ok": false,
+  "file": "<html>",
+  "family": "explainer",
+  "artifact": "<artifact>",
+  "checks": [
+    {
+      "name": "explainer_structure",
+      "ok": true,
+      "details": [
+        "16 unique DOM IDs"
+      ]
+    },
+    {
+      "name": "explainer_payload_identity",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "explainer_dependencies",
+      "ok": true,
+      "details": [
+        "0 frozen dependencies"
+      ]
+    },
+    {
+      "name": "explainer_native_diagrams",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "explainer_caption_targets",
+      "ok": false,
+      "details": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "explainer/unresolved-idref",
+      "severity": "error",
+      "message": "aria-labelledby has a missing target: nowhere",
+      "subject": {
+        "input": "<html>",
+        "line": 532,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "aria-labelledby has a missing target: nowhere",
+        "example": "Restore the named caption or description."
+      },
+      "supportedFixes": [
+        "Restore the named caption or description."
+      ]
+    }
+  ],
+  "composition": {
+    "schemaVersion": 1,
+    "profile": "showcase",
+    "status": "fail",
+    "summary": {
+      "errors": 1,
+      "warnings": 0
+    },
+    "issues": [
+      {
+        "code": "explainer/unresolved-idref",
+        "severity": "error",
+        "message": "aria-labelledby has a missing target: nowhere",
+        "subject": {
+          "input": "<html>",
+          "line": 532,
+          "component": "document"
+        },
+        "evidence": {
+          "reason": "aria-labelledby has a missing target: nowhere",
+          "example": "Restore the named caption or description."
+        },
+        "supportedFixes": [
+          "Restore the named caption or description."
+        ]
+      }
+    ],
+    "nativeDiagrams": []
+  }
+}

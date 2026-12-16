@@ -1,0 +1,182 @@
+{
+  "ok": false,
+  "file": "<html>",
+  "family": "explainer",
+  "artifact": "<artifact>",
+  "checks": [
+    {
+      "name": "explainer_structure",
+      "ok": false,
+      "details": [
+        "16 unique DOM IDs"
+      ]
+    },
+    {
+      "name": "explainer_payload_identity",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "explainer_dependencies",
+      "ok": true,
+      "details": [
+        "0 frozen dependencies"
+      ]
+    },
+    {
+      "name": "explainer_native_diagrams",
+      "ok": true,
+      "details": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "explainer/external-style",
+      "severity": "error",
+      "message": "Styles must use embedded resources or same-document fragments.",
+      "subject": {
+        "input": "<html>",
+        "line": 532,
+        "component": "style"
+      },
+      "evidence": {
+        "reason": "Styles must use embedded resources or same-document fragments.",
+        "example": "Inline the stylesheet and embed its resources as data URLs."
+      },
+      "supportedFixes": [
+        "Inline the stylesheet and embed its resources as data URLs."
+      ]
+    },
+    {
+      "code": "explainer/external-style",
+      "severity": "error",
+      "message": "Styles must use embedded resources or same-document fragments.",
+      "subject": {
+        "input": "<html>",
+        "line": 533,
+        "component": "style"
+      },
+      "evidence": {
+        "reason": "Styles must use embedded resources or same-document fragments.",
+        "example": "Inline the stylesheet and embed its resources as data URLs."
+      },
+      "supportedFixes": [
+        "Inline the stylesheet and embed its resources as data URLs."
+      ]
+    },
+    {
+      "code": "explainer/external-style",
+      "severity": "error",
+      "message": "Styles must use embedded resources or same-document fragments.",
+      "subject": {
+        "input": "<html>",
+        "line": 534,
+        "component": "style"
+      },
+      "evidence": {
+        "reason": "Styles must use embedded resources or same-document fragments.",
+        "example": "Inline the stylesheet and embed its resources as data URLs."
+      },
+      "supportedFixes": [
+        "Inline the stylesheet and embed its resources as data URLs."
+      ]
+    },
+    {
+      "code": "explainer/external-style",
+      "severity": "error",
+      "message": "Styles must use embedded resources or same-document fragments.",
+      "subject": {
+        "input": "<html>",
+        "line": 535,
+        "component": "style"
+      },
+      "evidence": {
+        "reason": "Styles must use embedded resources or same-document fragments.",
+        "example": "Inline the stylesheet and embed its resources as data URLs."
+      },
+      "supportedFixes": [
+        "Inline the stylesheet and embed its resources as data URLs."
+      ]
+    }
+  ],
+  "composition": {
+    "schemaVersion": 1,
+    "profile": "standard",
+    "status": "fail",
+    "summary": {
+      "errors": 4,
+      "warnings": 0
+    },
+    "issues": [
+      {
+        "code": "explainer/external-style",
+        "severity": "error",
+        "message": "Styles must use embedded resources or same-document fragments.",
+        "subject": {
+          "input": "<html>",
+          "line": 532,
+          "component": "style"
+        },
+        "evidence": {
+          "reason": "Styles must use embedded resources or same-document fragments.",
+          "example": "Inline the stylesheet and embed its resources as data URLs."
+        },
+        "supportedFixes": [
+          "Inline the stylesheet and embed its resources as data URLs."
+        ]
+      },
+      {
+        "code": "explainer/external-style",
+        "severity": "error",
+        "message": "Styles must use embedded resources or same-document fragments.",
+        "subject": {
+          "input": "<html>",
+          "line": 533,
+          "component": "style"
+        },
+        "evidence": {
+          "reason": "Styles must use embedded resources or same-document fragments.",
+          "example": "Inline the stylesheet and embed its resources as data URLs."
+        },
+        "supportedFixes": [
+          "Inline the stylesheet and embed its resources as data URLs."
+        ]
+      },
+      {
+        "code": "explainer/external-style",
+        "severity": "error",
+        "message": "Styles must use embedded resources or same-document fragments.",
+        "subject": {
+          "input": "<html>",
+          "line": 534,
+          "component": "style"
+        },
+        "evidence": {
+          "reason": "Styles must use embedded resources or same-document fragments.",
+          "example": "Inline the stylesheet and embed its resources as data URLs."
+        },
+        "supportedFixes": [
+          "Inline the stylesheet and embed its resources as data URLs."
+        ]
+      },
+      {
+        "code": "explainer/external-style",
+        "severity": "error",
+        "message": "Styles must use embedded resources or same-document fragments.",
+        "subject": {
+          "input": "<html>",
+          "line": 535,
+          "component": "style"
+        },
+        "evidence": {
+          "reason": "Styles must use embedded resources or same-document fragments.",
+          "example": "Inline the stylesheet and embed its resources as data URLs."
+        },
+        "supportedFixes": [
+          "Inline the stylesheet and embed its resources as data URLs."
+        ]
+      }
+    ],
+    "nativeDiagrams": []
+  }
+}
