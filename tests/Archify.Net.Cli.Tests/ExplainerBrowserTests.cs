@@ -173,4 +173,22 @@ public sealed class ExplainerBrowserTests
         }
         Assert.Equal(4, fixedCount);
     }
+
+    // explainerObservationDiagnostics' readability message (browser-check.mjs:276 at v3.3.5): the text collapsed and cut at 48, the size
+    // rounded to two places unless that reaches 10. Hand-computed from upstream's expression; no fixture holds a small-text verdict.
+    [Fact]
+    public void Readability_names_the_text_and_its_rounded_size()
+    {
+        var entry = JsonNode.Parse("""
+            {"width":1280,"height":900,"theme":"light","resolvedTheme":"light","overflowX":false,"keyboardIssues":[],"consoleErrors":[],
+             "references":[],"duplicateIds":[],"occluded":[],"interactionFailures":[],"noJavaScript":[],"print":{"ok":true},
+             "smallText":[{"text":"  Step\n\tone ","fontSize":9.123456,"component":"a"},{"fontSize":9.996,"component":"b"},
+                          {"text":"0123456789012345678901234567890123456789012345678901234567","fontSize":8,"component":"c"}]}
+            """)!.AsObject();
+        var diagnostics = ExplainerBrowser.ObservationDiagnostics(Path.Join(Path.GetTempPath(), "absent-explainer-page.html"), [entry]);
+        Assert.Equal(["Rendered text \"Step one\" is 9.12px, below 10px.", "Rendered text is 9.996px, below 10px.",
+            "Rendered text \"012345678901234567890123456789012345678901234567\" is 8px, below 10px."],
+            diagnostics.Select(d => d!["message"]!.GetValue<string>()));
+        Assert.All(diagnostics, d => Assert.StartsWith("Give the diagram panel more columns", d!["supportedFixes"]![0]!.GetValue<string>()));
+    }
 }

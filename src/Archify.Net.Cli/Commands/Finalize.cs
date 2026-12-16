@@ -58,6 +58,7 @@ static class FinalizeCommand
             // upstream catches every error here (A:5826): an OutputPathError's diagnostics as spread, a finalize code, else finalize/runtime
             var diagnostics = error switch
             {
+                FinalizeInputsException declared => new JsonArray([.. declared.Diagnostics.Select(d => (JsonNode)d.ToJson())]),
                 // an OutputPathError's diagnostics are spread
                 ArchifyDiagnosticException diagnosed => new JsonArray([.. diagnosed.Diagnostics.Select(d => (JsonNode)ArtifactFailure.SpreadJson(d))]),
                 FinalizeException coded => new JsonArray(new JsonObject

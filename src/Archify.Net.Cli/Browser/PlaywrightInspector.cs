@@ -162,13 +162,14 @@ sealed class PlaywrightInspector(IPlaywright playwright, IBrowser browser) : IBr
         return metrics;
     }
 
-    // inspectNativeViewer (BC:129-143): the srcdoc frame whose parent is the main frame. ponytail: no CDP target id, and no errors of
-    // its own (the srcdoc console is outside the main page's as upstream's is); upstream records only those during this one evaluate.
+    // inspectNativeViewer (BC:194-208 at v3.3.5): the srcdoc frame whose parent is the main frame. ponytail: no CDP target id, and no
+    // errors of its own (the srcdoc console is outside the main page's as upstream's is); upstream records only those during this one
+    // evaluate. `preset` and `badges` are reported, no verdict reads them.
     public async Task<JsonObject> InspectNativeViewerAsync()
     {
         var frame = Page.Frames.FirstOrDefault(f => f.ParentFrame == Page.MainFrame && f.Url.StartsWith("about:srcdoc", StringComparison.Ordinal));
         if (frame is null) return new JsonObject { ["available"] = false, ["errors"] = new JsonArray() };
-        var json = await frame.EvaluateAsync<string>("JSON.stringify(({ready:document.readyState,visibility:document.visibilityState,href:location.href,active:document.querySelector('svg[data-focus-active]')?.dataset.focusActive||'',nodes:[...new Set(Array.from(document.querySelectorAll('[data-focus-selected]')).map(e=>e.dataset.nodeId).filter(Boolean))],edges:[...new Set(Array.from(document.querySelectorAll('[data-edge-id][data-focus-match]')).map(e=>e.dataset.edgeId))],hasViewer:Boolean(window.Archify?.focus)}))");
+        var json = await frame.EvaluateAsync<string>("JSON.stringify(({ready:document.readyState,visibility:document.visibilityState,href:location.href,active:document.querySelector('svg[data-focus-active]')?.dataset.focusActive||'',nodes:[...new Set(Array.from(document.querySelectorAll('[data-focus-selected]')).map(e=>e.dataset.nodeId).filter(Boolean))],edges:[...new Set(Array.from(document.querySelectorAll('[data-edge-id][data-focus-match]')).map(e=>e.dataset.edgeId))],hasViewer:Boolean(window.Archify?.focus),preset:document.documentElement.dataset.preset||'',badges:['.header-row','.diagram-container'].map(s=>{const e=document.querySelector(s);return e?getComputedStyle(e,'::after').display:'absent';})}))");
         var native = new JsonObject { ["available"] = true };
         foreach (var (key, value) in JsonNode.Parse(json)!.AsObject()) native[key] = value?.DeepClone();
         native["errors"] = new JsonArray();

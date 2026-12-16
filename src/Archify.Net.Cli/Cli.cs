@@ -163,7 +163,7 @@ public static class Cli
 
 // reportArtifactFailure's arguments (A:4251). A key left unset is JS undefined and drops out of the receipt; `Output`, once set,
 // is present even when null (`output === undefined ? {} : { output }`).
-internal sealed record ArtifactFailure(string Command, string Stage, string Error, IReadOnlyList<Diagnostic> Diagnostics)
+internal sealed record ArtifactFailure(string? Command, string Stage, string Error, IReadOnlyList<Diagnostic> Diagnostics)
 {
     public string? Type { get; init; }
     public string? Input { get; init; }
@@ -179,7 +179,8 @@ internal sealed record ArtifactFailure(string Command, string Stage, string Erro
 
     public JsonObject ToReceipt()
     {
-        var receipt = new JsonObject { ["schemaVersion"] = 1, ["ok"] = false, ["command"] = Command };
+        var receipt = new JsonObject { ["schemaVersion"] = 1, ["ok"] = false };
+        if (Command is not null) receipt["command"] = Command;
         if (!string.IsNullOrEmpty(ReceiptId)) receipt["receiptId"] = ReceiptId;
         receipt["stage"] = Stage;
         if (Type is not null) receipt["type"] = Type;
