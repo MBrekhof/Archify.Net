@@ -1422,6 +1422,17 @@ public sealed class ClassRenderer : IDiagramRenderer
             // is never defined. The port reads each bus relationship.
             foreach (var relationship in busPaths.Keys)
                 used.Add($"triangle-start{(ChangeMarks.IsChangeMarked(relationship) ? $"-{relationship.Str("change")}" : "")}");
+            // Fixed upstream defect (docs/deviations.md): a legend swatch draws its kind's plain marker (`cl-open`, ...), which
+            // upstream defines only when an unmarked relationship of that kind uses it. When every relationship of the kind is
+            // change-marked, or `legend.mode: all` shows a kind no relationship has, the swatch's marker is undefined. The port
+            // defines it.
+            // ponytail: covers every entry, also one the legend later drops as unfit (an unused definition, nothing drawn).
+            foreach (var entry in legendEntries)
+            {
+                if (NotationOf(entry.Kind) is not { } notation) continue;   // change entries draw their own swatch
+                if (notation.End is { } end) used.Add(end);
+                if (notation.Start is { } start) used.Add(start);
+            }
             var markup = GLYPH.SelectMany(glyph => new[] { "", "-added", "-modified", "-removed" }
                     .Where(suffix => used.Has($"{glyph.Id}{suffix}")).Select(suffix => (glyph, suffix))).Select(entry =>
                 $"          <marker id=\"cl-{entry.glyph.Id}{entry.suffix}\" markerWidth=\"{N(entry.glyph.Width)}\" markerHeight=\"{N(entry.glyph.Height)}\" refX=\"{N(entry.glyph.RefX)}\" refY=\"{N(entry.glyph.RefY)}\" orient=\"{entry.glyph.Orient ?? "auto"}\" markerUnits=\"userSpaceOnUse\" class=\"{(entry.suffix != "" ? $"cl-marker cl-marker{entry.suffix}" : "cl-marker")}\" stroke-width=\"1.5\" stroke-linejoin=\"round\">\n"
