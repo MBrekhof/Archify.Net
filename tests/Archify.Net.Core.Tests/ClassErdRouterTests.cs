@@ -115,7 +115,11 @@ public class ClassErdRouterTests
             if (entry["setPort"] is not null)
             {
                 var value = entry["value"]!;
-                router.Ports.Set(connections[(int)entry["setPort"]!.D()], new SpreadPorts { From = J.PtOf(value["from"]), To = J.PtOf(value["to"]) });
+                router.Ports.Set(connections[(int)entry["setPort"]!.D()], new SpreadPorts
+                {
+                    // erd-routing.mjs:239-241 may reserve one side only; the other stays absent.
+                    From = value["from"] is { } from ? J.PtOf(from) : null, To = value["to"] is { } to ? J.PtOf(to) : null,
+                });
                 continue;
             }
             Assert.True(entry["call"] is not null, $"{name}: upstream logged {entry.ToJsonString()} at {at - 1}, the router made no such callback");

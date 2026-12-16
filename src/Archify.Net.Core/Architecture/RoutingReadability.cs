@@ -7,7 +7,8 @@ namespace Archify.Net;
 //
 // ponytail: the repairAutomaticPorts passes are C13 (PORT-031): straightenParallelCorridors (:911), the endpoint
 // turn of improveComplexRoutes (:296), and uncrossEndpointPorts / simplifyResidualRoutes / separateNearbyLanes /
-// separateParallelRuns (:1027), the only callers of acceptSimplification.
+// separateParallelRuns (:1027), the only callers of acceptSimplification. Their `typeOwned.has(conn)` disjuncts
+// (:190, :416, :587, :665, :742, :831) come with them.
 public sealed partial class Router
 {
     // Improve against the complete set of routes, not only earlier edges.
