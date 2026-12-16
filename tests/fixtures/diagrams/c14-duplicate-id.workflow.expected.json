@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Workflow node id \"review\" is duplicated.",
+  "diagnostics": [
+    {
+      "code": "workflow/duplicate-node-id",
+      "severity": "error",
+      "message": "Workflow node id \"review\" is duplicated.",
+      "subject": {
+        "diagramType": "workflow",
+        "node": "review",
+        "path": "/nodes/2/id"
+      },
+      "evidence": {
+        "duplicateNodeId": "review",
+        "firstPath": "/nodes/1/id",
+        "duplicatePath": "/nodes/2/id",
+        "verifiedRepair": {
+          "kind": "source-confirmed-duplicate-id-rename",
+          "scope": "complete-workflow-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/nodes/2/id",
+              "value": "review-2"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the first declaration should keep the ID and its references, apply these edits together: set /nodes/2/id to \"review-2\"."
+      ]
+    }
+  ]
+}

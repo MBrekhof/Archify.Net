@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Workflow viewBox 1600×300 cannot contain the readable-v2 layout; minimum 1096×684.",
+  "diagnostics": [
+    {
+      "code": "workflow/viewbox-capacity",
+      "severity": "error",
+      "message": "Workflow viewBox 1600×300 cannot contain the readable-v2 layout; minimum 1096×684.",
+      "subject": {
+        "diagramType": "workflow",
+        "path": "/meta/viewBox"
+      },
+      "evidence": {
+        "actualViewBox": [
+          1600,
+          300
+        ],
+        "requiredViewBox": [
+          1096,
+          684
+        ],
+        "contentBounds": [
+          20,
+          27,
+          1080,
+          622
+        ],
+        "contributors": [
+          "legend title",
+          "phase header band",
+          "edge external-reply",
+          "legend",
+          "edge approval-denied label mask",
+          "edge write-trace-memory label mask",
+          "group exception_path label span",
+          "group tool_work label span",
+          "node approval width 132px",
+          "node blocked width 132px",
+          "node chat width 132px",
+          "node external width 132px",
+          "node planner width 132px",
+          "node retry width 132px",
+          "node router width 132px",
+          "node store width 132px",
+          "node tool width 132px",
+          "node trace width 132px",
+          "node user width 132px",
+          "rank 0→1 direct clearance",
+          "rank 0→1 node width clearance",
+          "rank 1→2 direct clearance",
+          "rank 2→3 direct clearance",
+          "rank 2→3 node width clearance",
+          "rank 3→4 direct clearance",
+          "rank 4→5 direct clearance",
+          "rank 4→5 node width clearance",
+          "lane agent group frame containment 1px",
+          "lane agent group label clearance 7px",
+          "lane policy group frame containment 1px",
+          "lane policy group label clearance 7px",
+          "lane tools group frame containment 1px",
+          "lane tools group label clearance 7px",
+          "node approval height 68px",
+          "node planner height 68px",
+          "node tool height 68px"
+        ],
+        "verifiedRepair": {
+          "kind": "optional-viewbox-removal",
+          "scope": "complete-workflow-compile",
+          "changes": [
+            {
+              "op": "remove",
+              "path": "/meta/viewBox"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the canvas dimensions can change, apply these edits together: remove /meta/viewBox.",
+        "set meta.viewBox to at least [1096, 684]",
+        "omit meta.viewBox so the compiler can use its measured intrinsic canvas"
+      ]
+    }
+  ]
+}

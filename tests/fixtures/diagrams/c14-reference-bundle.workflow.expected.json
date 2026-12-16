@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Workflow edge \"e1\" references unknown target \"reveiw\".\nWorkflow edge \"e2\" references unknown target \"pubish\".",
+  "diagnostics": [
+    {
+      "code": "workflow/unknown-edge-endpoint",
+      "severity": "error",
+      "message": "Workflow edge \"e1\" references unknown target \"reveiw\".",
+      "subject": {
+        "diagramType": "workflow",
+        "edge": "e1",
+        "path": "/edges/0/to",
+        "from": "intake",
+        "to": "reveiw"
+      },
+      "evidence": {
+        "endpoint": "target",
+        "unknownNodeId": "reveiw",
+        "availableNodeIds": [
+          "intake",
+          "publish",
+          "review"
+        ],
+        "fixVerification": "Returned suggestions were verified by applying all repoints for each suggested ID together and recompiling.",
+        "verifiedNodeId": "review",
+        "verifiedRepair": {
+          "kind": "optional-reference-bundle",
+          "scope": "complete-workflow-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/edges/0/to",
+              "value": "review"
+            },
+            {
+              "op": "replace",
+              "path": "/edges/1/to",
+              "value": "publish"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the source confirms all of these references, apply these edits together: set /edges/0/to to \"review\", set /edges/1/to to \"publish\"."
+      ]
+    },
+    {
+      "code": "workflow/unknown-edge-endpoint",
+      "severity": "error",
+      "message": "Workflow edge \"e2\" references unknown target \"pubish\".",
+      "subject": {
+        "diagramType": "workflow",
+        "edge": "e2",
+        "path": "/edges/1/to",
+        "from": "review",
+        "to": "pubish"
+      },
+      "evidence": {
+        "endpoint": "target",
+        "unknownNodeId": "pubish",
+        "fixVerification": "Returned suggestions were verified by applying all repoints for each suggested ID together and recompiling.",
+        "availableNodeIdsAt": "/edges/0/to",
+        "availableNodeCount": 3,
+        "verifiedNodeId": "publish",
+        "verifiedRepairAt": "/edges/0/to"
+      },
+      "supportedFixes": [
+        "If the source confirms all of these references, apply the verifiedRepair bundle on /edges/0/to together."
+      ]
+    }
+  ]
+}
