@@ -12,10 +12,10 @@ same day; the chain continues with PORT-023 to PORT-033. See "State: the re-pin 
 stays on v3.2.0 parity until that branch is green.
 
 Updated 2026-12-16: PORT-023 (C5, ERD and class relationships), PORT-024 (C6, workflow), PORT-025 (C7, dataflow)
-PORT-026 (C8, change marks) and PORT-027 (C9, layout reports) are done on `repin-335`; the chain continues with
-PORT-028 (C10).
+PORT-026 (C8, change marks) and PORT-027 (C9, layout reports) are done on `repin-335`, then PORT-028 (C10), PORT-031
+(C13), PORT-029 (C11) and PORT-030 (C12); the chain continues with PORT-032 (C14).
 
-## State: the re-pin to v3.3.5 (PORT-014, PORT-020 to PORT-022 done 2026-12-15, PORT-023 to PORT-027 2026-12-16; PORT-028 to PORT-033 open)
+## State: the re-pin to v3.3.5 (PORT-014, PORT-020 to PORT-022 done 2026-12-15, PORT-023 to PORT-031 2026-12-16; PORT-032 and PORT-033 open)
 
 - The re-pin to archify v3.3.5 (commit `9045d283`) is a chain of fifteen cards, C1 to C15, on the integration branch
   `repin-335`. Plan with the chain: `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`; its last section maps
@@ -167,10 +167,28 @@ PORT-028 (C10).
   - export-svg was split off to PORT-036 (CARD-3595, Backlog). `codeAnalysisOffer` is not emitted (a row in `docs/deviations.md`).
   - The not-ported checker branches are listed on PORT-033.
   - **Red after C11: Core 262 of 7,144, Cli 52, Mcp 2.** No test turned red.
-- **Next in the chain:** C12 (PORT-030, explainer; D4 (a): an AngleSharp DOM view plus a hand-written offset scanner), then C14, C15.
-  - For C12: the explainer branch of `ValidBrowserEvidence` lacks upstream's per-group checks (`finalize.mjs:161-186`).
+- **C12 (PORT-030, the explainer at v3.3.5) is done on `repin-335`** (2026-12-16).
+  - Commits:
+    - `41c18a6`: plan and plan review;
+    - six tasks, each in a hand-made worktree, merged: A charts `c8a2a90`, B document `35750ef`, C page `c12e11c`,
+      D checker `75be255`, F CLI and browser gate `5f8cf2c`, E prepare/sources/patch `5555d6a`;
+    - `8766e22` and `96060c0`: two stale test facts (gzip level 6, the routing receipt);
+    - `868bfb1`: showcase pages re-rendered, deviation rows;
+    - `44ec72a`: round-2 fix (patch keeps the shorthand side tables).
+  - The checker runs on an AngleSharp DOM view (`Explainer/ExplainerDomView.cs`). Offsets come from AngleSharp's
+    `OnToken` stream, not from a hand-written scanner.
+  - The four `showcase/explainer/*.html` pages are the port's render at the public default (no feedback footer). The
+    test `Showcase_pages_are_the_ports_render_of_their_drafts` checks this. Node parity of the drafts stays in the
+    `showcase` seed group. Re-translating the drafts is still PORT-033.
+  - Plan with its outcome: `docs/superpowers/plans/2026-12-16-port030-explainer-335.md`. Ledger (skips, decisions):
+    `.superpowers/sdd/2026-12-16-port030/ledger.md`. Reviews in `docs/reviews/2026-12-16-PORT-030/`: plan, Vibe
+    0/4/1; implementation, Vibe 1/0/0 (reproduced, fixed).
+  - Not-ported items (hostile input only) are on PORT-033; repair parts are on PORT-032.
+- **Red after C12: Core 36 of 7,194, Cli 12, Mcp 2.** No test turned red. Every row left is C14 (repair content,
+  including `prepare/dia-render-error` and the new `patch/md-replacement-shorthand-render-error`), the two C3 rows
+  (TZ-001, WB-001), the stale `Unclassified_render_failure_names_the_input` (PORT-033) or C15 (the 2 Mcp skill rows).
+- **Next in the chain:** C14 (PORT-032, verified repair), then C15 (PORT-033, close and merge to `master`).
   - For C14: `Finalize.Compact` lacks the repair-owner remapping (`finalize.mjs:691-760`).
-  - Both are pre-existing; see the C11 implementation review.
 - **Background agents stall silently** when waiting on their own background runs (task A: about 6 hours on 2026-12-16).
   - Run a 20-minute stall check on agent worktrees (a cron job running the scratchpad's `stallcheck.py`; memory `background-agent-stall-watch`).
   - Tell agents to run their tests in the foreground.
