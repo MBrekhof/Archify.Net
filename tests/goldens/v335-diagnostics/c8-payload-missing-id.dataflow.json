@@ -1,0 +1,17 @@
+[
+  {
+    "code": "payload/missing-id",
+    "severity": "error",
+    "message": "/flows/0/payload requires /flows/0/id so the Viewer can resolve it",
+    "subject": {
+      "diagramType": "dataflow",
+      "collection": "flows",
+      "index": 0,
+      "path": "/flows/0/payload"
+    },
+    "evidence": {
+      "from": "web",
+      "to": "edge"
+    }
+  }
+]

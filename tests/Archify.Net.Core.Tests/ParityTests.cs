@@ -474,6 +474,9 @@ public class ParityTests
     [InlineData("lifecycle", "lifecycle.evidence-narrow")]
     [InlineData("lifecycle", "lifecycle.evidence-width")]   // preferredWidth + SourceBadgeFootprint: 154px, 140 without
     [InlineData("workflow", "workflow.evidence-shift")]     // 92px node: compact leading under the badge (probed)
+    [InlineData("timeline", "v335-c8-evidence-timeline")]   // PORT-026: a change badge beside the source badge (C8.json `evidence`)
+    [InlineData("tree", "v335-c8-evidence-tree")]
+    [InlineData("class", "v335-c8-evidence-class")]
     public void Evidence_render_is_byte_identical_to_upstream(string type, string name)
     {
         var (repo, _) = EvidenceRepo.Create("git@github.com:example/evidence-repo.git");

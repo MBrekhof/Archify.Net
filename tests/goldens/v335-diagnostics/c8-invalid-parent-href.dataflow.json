@@ -1,0 +1,15 @@
+[
+  {
+    "code": "schema/pattern",
+    "severity": "error",
+    "message": "/meta/parentHref must match pattern \"^[A-Za-z0-9][A-Za-z0-9._-]*\\.html(?:\\?[A-Za-z0-9._~/=&%+!?$-]*)?(?:#[A-Za-z0-9._~/=&%+!?$-]*)?$\"",
+    "subject": {
+      "diagramType": "dataflow",
+      "path": "/meta/parentHref"
+    },
+    "evidence": {
+      "keyword": "pattern",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.html(?:\\?[A-Za-z0-9._~/=&%+!?$-]*)?(?:#[A-Za-z0-9._~/=&%+!?$-]*)?$"
+    }
+  }
+]

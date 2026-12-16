@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Segment title clearance probe",
+    "output": "diagram.html",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "column_fit": "fixed",
+    "viewBox": [
+      920,
+      760
+    ],
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "participants": [
+    {
+      "id": "a",
+      "type": "external",
+      "label": "甲方"
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "乙方"
+    },
+    {
+      "id": "c",
+      "type": "cloud",
+      "label": "丙方"
+    },
+    {
+      "id": "d",
+      "type": "backend",
+      "label": "丁方"
+    }
+  ],
+  "segments": [
+    {
+      "from": 200,
+      "to": 350,
+      "label": "AAAAAAAAAAAAAAAAAAAAAA",
+      "change": "modified"
+    }
+  ],
+  "messages": [
+    {
+      "from": "b",
+      "to": "c",
+      "y": 205,
+      "label": "Send"
+    }
+  ]
+}
