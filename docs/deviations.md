@@ -323,7 +323,7 @@ other CLI deviations, in the "Explainer documents" bullet of [CLI (phase 5)](#cl
 ### Stated deviations
 
 - *Gzip payload (Decision 1, platform difference):* a page embeds each native diagram as a gzip payload. The port writes
-  .NET's `GZipStream` at level 9; Node's zlib (Chromium's fork) writes a different, slightly smaller stream (`first-rental`'s
+  .NET's `GZipStream` at level 6 (upstream's level since v3.3.5, was 9); Node's zlib (Chromium's fork) writes a different, slightly smaller stream (`first-rental`'s
   child: 207,794 bytes against 206,599). Both inflate to the same bytes, no digest covers the payload, and `patch`, `check` and
   the reader all inflate it, so the difference is invisible to a reader. The tests compare the inflated payloads and the rest of
   the page byte for byte (`NormalizePage`). Pinned by `Gzip_payload_is_the_stated_deviation`. No upstream issue.
@@ -447,8 +447,18 @@ In flight on the integration branch `repin-335`; rows are added card by card.
   (`renderers/shared/cli.mjs:246`). The port reads an absent `meta.feedback_links` as `false`, so a page carries the footer
   only when its input sets `true`; with `true` the block equals upstream's byte for byte. The default is one field,
   `TemplateWriter.FeedbackLinksWhenAbsent`; the test assemblies switch it on (`UpstreamDefaults`) so that every golden stays
-  Node's unmodified output. Pinned by `FeedbackLinksDefaultTests`. The explainer's `@meta feedback_links` follows with the
-  explainer card of the chain (C12). No upstream issue.
+  Node's unmodified output. Pinned by `FeedbackLinksDefaultTests`. The explainer's `@meta feedback_links` reads the same
+  field for its colophon (star pill, feedback menu, e-mail address; `render.mjs:140`), while the reserved id
+  `colophon-star-tip` follows upstream's raw rule (`validate.mjs:81`) and the reader words keep their `feedback` entries.
+  The published `showcase/explainer` pages are rendered at the public default
+  (`Showcase_pages_are_the_ports_render_of_their_drafts`); their Node parity is pinned with upstream's default by the
+  `showcase` group of `ExplainerParityTests.Matches_node`. No upstream issue.
+- *Explainer checker on AngleSharp (PORT-030, D4 (a)):* `checkExplainerHtml` reads the page through AngleSharp 1.11.1 where
+  upstream uses parse5 7.3.0, with offsets from AngleSharp's token stream; `scanHtml` is built on that DOM view, not on
+  `svg-tags.mjs`'s tag walk; URLs resolve through `System.Uri`, not WHATWG `URL`, and `data:text/css` charsets through .NET
+  encoding names. Not ported, hostile pages only: Chrome's customizable-`<select>` cloning with `explainer/dom-budget`, the
+  `<meta>` CSP `base-uri` veto of `<base href>`, `@supports` preludes (scanned as ordinary CSS), the interpolating-reader
+  dictionary comparison. Same reports on every rendered page and on the `check` seeds. No upstream issue.
 - *`--no-update-notice` has no effect:* `deliver` and `finalize` accept the option; the port never polls `archify.si`
   (decision 4), so there is no notice to leave out.
 - *No `codeAnalysisOffer` after an architecture finalize (PORT-029 decision 2):* upstream adds `codeAnalysisOffer` to the
@@ -460,8 +470,11 @@ In flight on the integration branch `repin-335`; rows are added card by card.
   the re-pin, C15):* the treeView redirect (archify#1070), the two pie error lines `pie-show-data-next-line` and
   `pie-legend-blank-after-slice` of the error-line remap (archify#1074; the other rows stay), the branch lane label on a page
   with an explicit non-zh locale (archify#1082; a draft with no locale still differs), the heading with a lone CR or U+2028
-  (archify#1083) and the `patch` payload message (archify#1084). The indeterminate sidecar namespace (archify#1071) is
-  parity and its row is gone.
+  (archify#1083) and the `patch` payload message (archify#1084). Since C12 also: the page half of the patched-page binding
+  (archify#1085: `portableBundle` drops `inputPath`; the receipt still names the temporary draft upstream), the checker half of
+  "Native children in process" (the child receipt's `file` is `<explainer:ID>` upstream too; prepare's temporary page stays)
+  and the checker half of "non-object payload shapes" (v3.3.5 reports them as `payload-shape`, `dependency-shape` and the
+  table checks; patch's half stays). The indeterminate sidecar namespace (archify#1071) is parity and its row is gone.
 
 ### Fixed upstream defects
 

@@ -83,6 +83,28 @@ public sealed class FeedbackLinksDefaultTests : IDisposable
 
     [Fact] public void Explainer_false_means_no_feedback_links() => NoFeedback(Explainer(false));
 
+    // The pages committed under showcase/explainer (`archify deliver explainer <case>.archify.md <case>.html --quality standard`)
+    // are the port's render of their drafts at the public default, so the published pages carry no upstream e-mail address.
+    // Parity with Node for the same drafts is pinned by the `showcase` group of ExplainerParityTests.Matches_node (upstream's
+    // default there). PORT-030 (C12).
+    [Theory]
+    [InlineData("first-rental")]
+    [InlineData("p99-tail-latency")]
+    [InlineData("tls-first-visit")]
+    [InlineData("finalize-delivery")]
+    public void Showcase_pages_are_the_ports_render_of_their_drafts(string name)
+    {
+        var dir = Path.Combine(Fixtures.RepoRoot, "showcase", "explainer");
+        var draft = Path.Combine(dir, name + ".archify.md");
+        var rendered = ArchifyNet.RenderExplainer(File.ReadAllText(draft), new(draft, QualityProfile.Standard, PageDirectory: dir));
+        Assert.Null(rendered.Error);
+        var committed = Fixtures.Lf(Path.Combine(dir, name + ".html"));
+        foreach (var part in new[] { "mailto:", "2801884530@qq.com" }) Assert.DoesNotContain(part, committed);
+        foreach (var part in new[] { "colophon-star", "data-feedback-menu", "colophon-has-feedback" }) Assert.DoesNotContain(part, Footer(committed));
+        var (expected, actual) = (ExplainerParityTests.NormalizePage(rendered.Html), ExplainerParityTests.NormalizePage(committed));
+        if (expected != actual) Assert.Fail(ParityTests.FirstDifference(expected, actual));
+    }
+
     [Fact] public void Only_an_architecture_with_a_repository_keeps_the_diagnosis_blocks()
     {
         Assert.DoesNotContain("ARCHIFY:DIAGNOSIS", Page(null));
