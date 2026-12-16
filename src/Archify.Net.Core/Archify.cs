@@ -181,9 +181,9 @@ public static class ArchifyNet
         if (options?.RequireProvenance == true) throw new NotSupportedException("provenance checks are in the archify CLI (check --require-provenance)");
         ArgumentNullException.ThrowIfNull(html);
         JsonObject report;
-        if (ExplainerCheck.IsExplainerHtml(Encoding.UTF8.GetString(html)))
+        if (ExplainerCheck.FindExplainerMarkup(Encoding.UTF8.GetString(html)) is { } markup)
         {
-            report = ExplainerCheck.Check(html);
+            report = ExplainerCheck.Check(html, markup: markup);
             report.Remove("file");
         }
         else report = ArtifactChecker.Check(html);

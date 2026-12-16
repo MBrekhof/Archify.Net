@@ -1,0 +1,99 @@
+{
+  "ok": false,
+  "file": "<html>",
+  "family": "explainer",
+  "artifact": "<artifact>",
+  "checks": [
+    {
+      "name": "explainer_structure",
+      "ok": false,
+      "details": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "explainer/unsupported-shadow-dom",
+      "severity": "error",
+      "message": "Declarative Shadow DOM is unsupported in explainers.",
+      "subject": {
+        "input": "<html>",
+        "line": 533,
+        "column": 3,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "Declarative Shadow DOM is unsupported in explainers.",
+        "example": "Move the template contents into the host element’s light DOM and remove the template."
+      },
+      "supportedFixes": [
+        "Move the template contents into the host element’s light DOM and remove the template."
+      ]
+    },
+    {
+      "code": "explainer/unsupported-shadow-dom",
+      "severity": "error",
+      "message": "Declarative Shadow DOM is unsupported in explainers.",
+      "subject": {
+        "input": "<html>",
+        "line": 534,
+        "column": 11,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "Declarative Shadow DOM is unsupported in explainers.",
+        "example": "Move the template contents into the host element’s light DOM and remove the template."
+      },
+      "supportedFixes": [
+        "Move the template contents into the host element’s light DOM and remove the template."
+      ]
+    }
+  ],
+  "composition": {
+    "schemaVersion": 1,
+    "profile": "standard",
+    "status": "fail",
+    "summary": {
+      "errors": 2,
+      "warnings": 0
+    },
+    "issues": [
+      {
+        "code": "explainer/unsupported-shadow-dom",
+        "severity": "error",
+        "message": "Declarative Shadow DOM is unsupported in explainers.",
+        "subject": {
+          "input": "<html>",
+          "line": 533,
+          "column": 3,
+          "component": "document"
+        },
+        "evidence": {
+          "reason": "Declarative Shadow DOM is unsupported in explainers.",
+          "example": "Move the template contents into the host element’s light DOM and remove the template."
+        },
+        "supportedFixes": [
+          "Move the template contents into the host element’s light DOM and remove the template."
+        ]
+      },
+      {
+        "code": "explainer/unsupported-shadow-dom",
+        "severity": "error",
+        "message": "Declarative Shadow DOM is unsupported in explainers.",
+        "subject": {
+          "input": "<html>",
+          "line": 534,
+          "column": 11,
+          "component": "document"
+        },
+        "evidence": {
+          "reason": "Declarative Shadow DOM is unsupported in explainers.",
+          "example": "Move the template contents into the host element’s light DOM and remove the template."
+        },
+        "supportedFixes": [
+          "Move the template contents into the host element’s light DOM and remove the template."
+        ]
+      }
+    ],
+    "nativeDiagrams": []
+  }
+}
