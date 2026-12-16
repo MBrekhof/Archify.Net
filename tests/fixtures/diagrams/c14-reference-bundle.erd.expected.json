@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Entity-relationship layout validation failed:\n- Relationship 0 references unknown target entity \"custome\".\n- Entity \"invoice\" attribute 1 \"customer_id\" references unknown entity \"custome\" in \"custome.id\".",
+  "diagnostics": [
+    {
+      "code": "layout/constraint",
+      "severity": "error",
+      "message": "Relationship 0 references unknown target entity \"custome\".",
+      "subject": {
+        "diagramType": "erd",
+        "path": "/relationships/0/to"
+      },
+      "evidence": {
+        "value": "custome",
+        "candidates": [
+          "customer"
+        ],
+        "verifiedTarget": "customer",
+        "verifiedValue": "customer",
+        "verifiedRepairAt": "/entities/0/attributes/1/references"
+      },
+      "supportedFixes": [
+        "If \"customer\" is the intended entity in the source, apply the verifiedRepair bundle on /entities/0/attributes/1/references together."
+      ]
+    },
+    {
+      "code": "layout/constraint",
+      "severity": "error",
+      "message": "Entity \"invoice\" attribute 1 \"customer_id\" references unknown entity \"custome\" in \"custome.id\".",
+      "subject": {
+        "diagramType": "erd",
+        "path": "/entities/0/attributes/1/references",
+        "entityId": "invoice",
+        "attributeIndex": 1
+      },
+      "evidence": {
+        "value": "custome.id",
+        "candidates": [
+          "customer.id"
+        ],
+        "verifiedTarget": "customer",
+        "verifiedValue": "customer.id",
+        "verifiedRepair": {
+          "kind": "optional-reference-bundle",
+          "scope": "complete-erd-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/entities/0/attributes/1/references",
+              "value": "customer.id"
+            },
+            {
+              "op": "replace",
+              "path": "/relationships/0/to",
+              "value": "customer"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If \"customer\" is the intended entity in the source, apply these edits together: set /entities/0/attributes/1/references to \"customer.id\", set /relationships/0/to to \"customer\"."
+      ]
+    }
+  ]
+}

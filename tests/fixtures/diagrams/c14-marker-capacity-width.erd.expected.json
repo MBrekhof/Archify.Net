@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Entity-relationship layout validation failed:\n- Entity \"hub\" title does not fit the header at a readable size — widen the entity to at least 290px or shorten the title.\n- Entity \"hub\" attribute 1 \"external_reference_code\" needs 236px of text but only 26px is available — For this attribute row's text capacity, entities[0].width needs at least 290px. Preserve the attribute name, type and key roles and revalidate the layout.\n- Entity \"hub\" shares its top side with 5 relationship ends: their ports would sit 12px apart, under the 14px a cardinality glyph is tall, so the symbols overlap. The top side needs at least 88px of table width. Widen the table and revalidate the layout, or use other sides with room.",
+  "diagnostics": [
+    {
+      "code": "erd/header-text-capacity",
+      "severity": "error",
+      "message": "Entity \"hub\" title does not fit the header at a readable size — widen the entity to at least 290px or shorten the title.",
+      "subject": {
+        "diagramType": "erd",
+        "entityId": "hub",
+        "path": "/entities/0/label"
+      },
+      "evidence": {
+        "label": "Customer billing account",
+        "availableWidth": 38,
+        "requiredEntityWidth": 186,
+        "combinedWidthFloor": 290,
+        "verifiedEntityWidth": 290,
+        "headerHeight": 30,
+        "verifiedRepair": {
+          "kind": "optional-entity-width",
+          "scope": "complete-erd-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/entities/0/width",
+              "value": 290
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the authored entity widths are flexible, apply these edits together: set /entities/0/width to 290.",
+        "set /entities/0/width to 290",
+        "For a display-only title, consider shortening it."
+      ]
+    },
+    {
+      "code": "erd/attribute-text-capacity",
+      "severity": "error",
+      "message": "Entity \"hub\" attribute 1 \"external_reference_code\" needs 236px of text but only 26px is available — For this attribute row's text capacity, entities[0].width needs at least 290px. Preserve the attribute name, type and key roles and revalidate the layout.",
+      "subject": {
+        "diagramType": "erd",
+        "entityId": "hub",
+        "attributeIndex": 1,
+        "attributeName": "external_reference_code",
+        "path": "/entities/0/attributes/1"
+      },
+      "evidence": {
+        "entityWidth": 80,
+        "requiredEntityWidth": 290,
+        "combinedWidthFloor": 290,
+        "verifiedEntityWidth": 290,
+        "availableTextWidth": 26,
+        "requiredTextWidth": 235.39999999999998,
+        "paddingWidth": 24,
+        "keyColumnWidth": 30,
+        "nameFontSize": 11,
+        "typeFontSize": 10.5,
+        "verifiedRepairAt": "/entities/0/label"
+      },
+      "supportedFixes": [
+        "If the authored entity widths are flexible, apply the verifiedRepair bundle on /entities/0/label together.",
+        "For this attribute row's text capacity, set entities[0].width to 290px, preserving the attribute name, type and key roles. This width passed the scene check."
+      ]
+    },
+    {
+      "code": "layout/marker-capacity",
+      "severity": "error",
+      "message": "Entity \"hub\" shares its top side with 5 relationship ends: their ports would sit 12px apart, under the 14px a cardinality glyph is tall, so the symbols overlap. The top side needs at least 88px of table width. Widen the table and revalidate the layout, or use other sides with room.",
+      "subject": {
+        "diagramType": "erd",
+        "path": "/entities/0"
+      },
+      "evidence": {
+        "entity": "hub",
+        "side": "top",
+        "relationshipEnds": 5,
+        "spacingPx": 12,
+        "markerHeightPx": 14,
+        "sideExtentPx": 80,
+        "requiredEntityWidth": 88,
+        "combinedWidthFloor": 290,
+        "verifiedEntityWidth": 290,
+        "verifiedRepairAt": "/entities/0/label"
+      },
+      "supportedFixes": [
+        "If the authored entity widths are flexible, apply the verifiedRepair bundle on /entities/0/label together.",
+        "set /entities/0/width to 290",
+        "spread the relationships across the sides that have room or move related tables to change their approach"
+      ]
+    }
+  ]
+}

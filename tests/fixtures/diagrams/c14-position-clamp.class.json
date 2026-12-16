@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Service",
+    "quality_profile": "showcase"
+  },
+  "types": [
+    {
+      "id": "service",
+      "label": "service",
+      "kind": "class",
+      "pos": [
+        -64,
+        32
+      ],
+      "width": 140
+    }
+  ],
+  "relationships": []
+}

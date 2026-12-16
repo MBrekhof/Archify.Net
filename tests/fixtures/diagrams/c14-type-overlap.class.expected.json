@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Class diagram validation failed:\n- Type \"invoice\" overlaps type \"store\". Separate the boxes: set /types/1/pos to [248, 120] or set /types/1/pos to [150, 182].\n- Relationship 0 \"invoice\" -> \"store\" is too short (24px; minimum 28px) — place the types farther apart.",
+  "diagnostics": [
+    {
+      "code": "class/type-overlap",
+      "severity": "error",
+      "message": "Type \"invoice\" overlaps type \"store\". Separate the boxes: set /types/1/pos to [248, 120] or set /types/1/pos to [150, 182].",
+      "subject": {
+        "diagramType": "class",
+        "path": "/types/1/pos",
+        "typeId": "store"
+      },
+      "evidence": {
+        "blockedBy": "invoice",
+        "bounds": [
+          150,
+          120,
+          180,
+          64
+        ],
+        "minimumGap": 28
+      },
+      "supportedFixes": [
+        "set /types/1/pos to [248, 120]",
+        "set /types/1/pos to [150, 182]"
+      ]
+    },
+    {
+      "code": "layout/constraint",
+      "severity": "error",
+      "message": "Relationship 0 \"invoice\" -> \"store\" is too short (24px; minimum 28px) — place the types farther apart.",
+      "subject": {
+        "diagramType": "class"
+      },
+      "evidence": {},
+      "supportedFixes": []
+    }
+  ]
+}

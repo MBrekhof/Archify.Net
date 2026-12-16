@@ -3,7 +3,8 @@ using System.Text.Json.Nodes;
 namespace Archify.Net;
 
 // render-erd.mjs at v3.3.5: compileErd, then the CLI branch. `--layout-json` becomes the LayoutReport on the result and
-// writeDiagram's HTML is returned by the facade. compileErd runs here at `discoverFixes: false` (decision 2).
+// writeDiagram's HTML is returned by the facade. compileErd's `discoverFixes` defaults to true; a repair probe compiles its
+// candidate at false.
 public sealed class ErdRenderer : IDiagramRenderer
 {
     public (string Svg, JsonArray? Cards, LayoutReport? Layout) Render(RenderContext ctx)
@@ -23,8 +24,11 @@ public sealed class ErdRenderer : IDiagramRenderer
     }
 }
 
-sealed partial class ErdCompiler
+// compileErd's value as a repair probe reads it: `renderSvg` (sceneProbe passes `hasVisibleLegend` itself).
+sealed partial class ErdCompiler : IRepairCompiled
 {
+    public bool HasVisibleLegend => legendEntries.Count > 0;
+
     public JsonObject BuildLayoutReport() => new()
     {
         ["ok"] = true,

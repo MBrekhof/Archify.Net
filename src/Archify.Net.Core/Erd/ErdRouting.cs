@@ -959,8 +959,8 @@ sealed partial class ErdCompiler
         return false;
     }
 
-    // The conflicts as a lazy sequence: relationshipGeometryStaysClear stops at the first one. ponytail: each item is its
-    // kind alone; the payload upstream yields only feeds repair geometry (C14, PORT-032).
+    // The conflicts as a lazy sequence: relationshipGeometryStaysClear stops at the first one. Each item is the
+    // `JSON.stringify` of upstream's yielded array (Conflict), the form entityResizeResult compares.
     IEnumerable<string> RelationshipGeometryConflicts(ErdPlan plan, List<JsonObject> routable, ErdScene current, bool rejectCrossings = true)
     {
         var routes = routable.Select((relationship, index) =>
@@ -974,46 +974,56 @@ sealed partial class ErdCompiler
             Rect? label = relationship["label"].Truthy() ? RelationshipLabelBox(relationship, plan.ErLabelPoint(relationship)!.Value) : (Rect?)null;
             return (Index: index, Relationship: relationship, Points: points, Glyphs: glyphs, Ink: RelationshipInk(plan, relationship), Label: label);
         }).ToList();
-        var labelObstacles = routes.Where(route => route.Label is not null).Select(route => (route.Index, Rect: route.Label!.Value)).ToList();
+        var captions = current.DomainCaptions.Select((rect, index) => (Rect: rect, Key: (object?)new object?[] { "caption", index, RectGeometry(null, rect) })).ToList();
         var tables = current.Entities.Values.ToList();
+        var tableObstacles = tables.Select(table => (Rect: (Rect)table, Key: (object?)new object?[] { "table", RectGeometry(table) }, table.Id)).ToList();
+        var labelObstacles = routes.Where(route => route.Label is not null)
+            .Select(route => (route.Index, Rect: route.Label!.Value, Key: (object?)new object?[] { "label", route.Index, RectGeometry(null, route.Label!.Value) })).ToList();
         var canvas = current.ViewBox;
         foreach (var route in routes)
         {
             var halfStroke = RelationshipStrokeWidth(route.Relationship) / 2;
             var peers = routes.Where(peer => peer.Index != route.Index).ToList();
-            var foreignTables = tables.Where(table => table.Id != route.Relationship.Str("from") && table.Id != route.Relationship.Str("to")).ToList();
+            var foreignTables = tableObstacles.Where(table => table.Id != route.Relationship.Str("from") && table.Id != route.Relationship.Str("to")).ToList();
             if (route.Label is { } label)
             {
-                foreach (var caption in current.DomainCaptions) if (Geometry.RectsOverlap(label, caption)) yield return "label-overlap";
-                foreach (var table in tables) if (Geometry.RectsOverlap(label, table)) yield return "label-overlap";
-                foreach (var other in labelObstacles) if (other.Index != route.Index && Geometry.RectsOverlap(label, other.Rect)) yield return "label-overlap";
+                // `rect !== label`: only the route's own label is the same object.
+                foreach (var (rect, key) in captions.Concat(tableObstacles.Select(table => (table.Rect, table.Key)))
+                    .Concat(labelObstacles.Where(other => other.Index != route.Index).Select(other => (other.Rect, other.Key))))
+                    if (Geometry.RectsOverlap(label, rect)) yield return Conflict("label-overlap", route.Index, RectGeometry(null, label), key);
             }
-            foreach (var point in route.Points)
+            for (var pointIndex = 0; pointIndex < route.Points.Count; pointIndex++)
             {
+                var point = route.Points[pointIndex];
                 if (!(point.X >= halfStroke && point.X <= canvas[0] - halfStroke && point.Y >= halfStroke && point.Y <= canvas[1] - halfStroke))
-                    yield return "route-outside-canvas";
+                {
+                    var strokeBox = new Rect(point.X - halfStroke, point.Y - halfStroke, halfStroke * 2, halfStroke * 2);
+                    yield return Conflict("route-outside-canvas", route.Index, pointIndex, CanvasOverflowList(strokeBox, canvas));
+                }
             }
             var clearance = halfStroke + 2;
-            foreach (var rect in current.DomainCaptions.Concat(foreignTables.Select(table => (Rect)table)))
-                if (RouteCrossings.DrawnPathRectClearance(route.Ink, rect, clearance) < clearance) yield return "route-clearance";
+            foreach (var (rect, key) in captions.Concat(foreignTables.Select(table => (table.Rect, table.Key))))
+                if (RouteCrossings.DrawnPathRectClearance(route.Ink, rect, clearance) < clearance) yield return Conflict("route-clearance", route.Index, route.Points, key);
             if (rejectCrossings)
             {
                 foreach (var peer in routes.Skip(route.Index + 1))
-                    if (RouteCrossings.VisibleCrossings(route.Ink, peer.Ink, 1).Count > 0) yield return "route-crossing";
+                    if (RouteCrossings.VisibleCrossings(route.Ink, peer.Ink, 1).Count > 0) yield return Conflict("route-crossing", route.Index, route.Points, peer.Index, peer.Points);
             }
             foreach (var (table, rect) in route.Glyphs)
             {
                 // A caption or label rect has no id, so only the glyph's own table is skipped.
-                foreach (var obstacle in current.DomainCaptions.Concat(labelObstacles.Select(other => other.Rect)))
-                    if (Geometry.RectsOverlap(rect, obstacle)) yield return "glyph-overlap";
-                foreach (var obstacle in tables)
-                    if (obstacle.Id != table && Geometry.RectsOverlap(rect, obstacle)) yield return "glyph-overlap";
+                foreach (var (obstacle, key) in captions.Concat(labelObstacles.Select(other => (other.Rect, other.Key))))
+                    if (Geometry.RectsOverlap(rect, obstacle)) yield return Conflict("glyph-overlap", route.Index, table, RectGeometry(null, rect), key);
+                foreach (var obstacle in tableObstacles)
+                    if (obstacle.Id != table && Geometry.RectsOverlap(rect, obstacle.Rect)) yield return Conflict("glyph-overlap", route.Index, table, RectGeometry(null, rect), obstacle.Key);
                 foreach (var peer in peers)
                 {
                     foreach (var glyph in peer.Glyphs)
-                        if (Geometry.RectsOverlap(rect, glyph.Rect)) yield return "glyph-pair-overlap";
+                        if (Geometry.RectsOverlap(rect, glyph.Rect))
+                            yield return Conflict("glyph-pair-overlap", route.Index, table, RectGeometry(null, rect), peer.Index, glyph.Table, RectGeometry(null, glyph.Rect));
                     var peerHalfStroke = RelationshipStrokeWidth(peer.Relationship) / 2;
-                    if (RouteCrossings.DrawnPathRectClearance(peer.Ink, rect, peerHalfStroke) < peerHalfStroke) yield return "route-glyph-overlap";
+                    if (RouteCrossings.DrawnPathRectClearance(peer.Ink, rect, peerHalfStroke) < peerHalfStroke)
+                        yield return Conflict("route-glyph-overlap", route.Index, table, RectGeometry(null, rect), peer.Index, peer.Points);
                 }
             }
         }

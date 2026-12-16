@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Invoices",
+    "quality_profile": "showcase"
+  },
+  "types": [
+    {
+      "id": "invoice",
+      "label": "invoice",
+      "kind": "class",
+      "pos": [
+        40,
+        90
+      ]
+    },
+    {
+      "id": "store",
+      "label": "store",
+      "kind": "class",
+      "pos": [
+        420,
+        90
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "invoic",
+      "to": "strore",
+      "kind": "dependency",
+      "label": "stores"
+    }
+  ]
+}

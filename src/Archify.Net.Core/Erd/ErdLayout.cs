@@ -160,7 +160,7 @@ sealed partial class ErdCompiler
     sealed record DomainGroup(string Tag, List<Box> Members);
     sealed record UnlabelableDomain(string Tag, List<Box> Members, string Reason, List<string> OffGrid);
 
-    // `layoutScene`'s value (:634-644). rebuildScene builds others (C14); C5 holds one.
+    // `layoutScene`'s value (:634-644). rebuildScene builds the width-repair candidates.
     sealed record ErdScene(List<GridEntity> MeasuredEntities, Bands? Bands, JsMap<string, Box> Entities, List<DomainGroup> DomainGroups,
         List<Rect> DomainCaptions, double[] ViewBox);
 
@@ -331,14 +331,15 @@ sealed partial class ErdCompiler
         return [.. ends];
     }
 
-    // `legendLayout(width, height, { obstacles, unfit, contentBottom, canRemoveViewBox })`. ponytail: canRemoveViewBox answers
-    // false at `discoverFixes: false`; its probe is C14 (PORT-032), so it stays unset.
-    LegendLayout LegendLayoutFor(double width, double height, double contentBottom, IReadOnlyList<LegendObstacle>? obstacles = null, string unfit = "error") =>
+    // `legendLayout(width, height, { obstacles, unfit, contentBottom, canRemoveViewBox })`.
+    LegendLayout LegendLayoutFor(double width, double height, double contentBottom, IReadOnlyList<LegendObstacle>? obstacles = null, string unfit = "error",
+        Func<bool>? canRemoveViewBox = null) =>
         new(X: Layout.Margin, BaselineY: height - LEGEND_BASELINE_GAP, Width: width - Layout.Margin * 2, FontSize: LEGEND_FONT_SIZE,
             MinTitleY: contentBottom + 8, Obstacles: obstacles ?? [], Unfit: unfit, DiagramType: "erd")
         {
             FixedViewBox = meta["viewBox"] is JsonArray authored ? [Elem(authored, 0), Elem(authored, 1)] : null,
             QualityProfile = qualityProfile,
+            CanRemoveViewBox = canRemoveViewBox,
         };
 
     double[] SizeAutoCanvas(double initialWidth, double maxY)
@@ -451,6 +452,7 @@ sealed partial class ErdCompiler
 
     // ---- State ---------------------------------------------------------------------
     readonly RenderContext ctx;
+    readonly bool discoverFixes;
     readonly JsonObject er;
     readonly JsonObject meta;
     readonly string? locale;
@@ -479,9 +481,10 @@ sealed partial class ErdCompiler
     readonly ErdPlan relationshipPlan;
 
     // compileErd (render-erd.mjs:11-35): createErdLayout's module body, then the relationship plan.
-    public ErdCompiler(RenderContext ctx)
+    public ErdCompiler(RenderContext ctx, bool discoverFixes = true)
     {
         this.ctx = ctx;
+        this.discoverFixes = discoverFixes;
         er = ctx.Diagram;
         meta = ctx.Meta!;
         locale = meta.Str("locale");

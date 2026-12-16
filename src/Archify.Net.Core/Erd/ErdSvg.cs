@@ -130,14 +130,59 @@ sealed partial class ErdCompiler
         var relationshipObstacles = ErLegendObstacles(plan);
         double contentBottom = 0;   // Math.max(0, ...): NaN propagates
         foreach (var entity in current.Entities.Values) contentBottom = Math.Max(contentBottom, entity.Y + entity.Height);
-        return LegendLayoutFor(current.ViewBox[0], current.ViewBox[1], contentBottom, relationshipObstacles);
+        // :141-177. Removing the canvas can enable grid remeasurement. This probe uses the current table geometry, so only
+        // verify the edit when that geometry stays fixed.
+        bool CanRemoveViewBox() => ctx.Diagnostics.WithIsolatedRecording(() =>
+        {
+            if (!discoverFixes || gridOwnsGeometry) return false;
+            var autoCanvas = AutoViewBox([.. current.Entities.Values], [], []);
+            var autoScene = current with { ViewBox = autoCanvas };
+            var canvas = new Rect(0, 0, autoCanvas[0], autoCanvas[1]);
+            if (autoScene.DomainCaptions.Any(caption => !RectContains(canvas, caption))
+                || autoScene.DomainGroups.Any(group => !RectContains(canvas, DomainBandBox(group.Members)))) return false;
+            var autoPlan = BuildRelationshipPlan(autoScene);
+            if (autoPlan.CollapsedRoutes.Count > 0) return false;
+            var labelAndGlyphBoxes = new List<LabelRect>();
+            foreach (var relationship in relationships.Where(RenderableRelationship))
+            {
+                var points = autoPlan.PathFor(relationship).Points;
+                if (!RelationshipPathIsOrthogonal(autoPlan, relationship)) return false;
+                var trunkWidth = autoPlan.TrunkRunsFor(relationship).Count > 0 ? DEFAULT_RELATIONSHIP_STROKE_WIDTH : 0;
+                var halfStroke = Math.Max(RelationshipStrokeWidth(relationship), trunkWidth) / 2;
+                if (!points.All(point => point.X >= halfStroke && point.X <= autoCanvas[0] - halfStroke
+                    && point.Y >= halfStroke && point.Y <= autoCanvas[1] - halfStroke)) return false;
+                labelAndGlyphBoxes.Add(LabelBox(relationship, CardinalityGlyphBox(points[0], autoPlan.ConnectionEndpointSide(relationship, "source"))));
+                labelAndGlyphBoxes.Add(LabelBox(relationship, CardinalityGlyphBox(points[^1], autoPlan.ConnectionEndpointSide(relationship, "target"))));
+                if (relationship["label"].Truthy())
+                    labelAndGlyphBoxes.Add(LabelBox(relationship, RelationshipLabelBox(relationship, autoPlan.ErLabelPoint(relationship)!.Value)));
+            }
+            if (Geometry.CollectLabelCanvasOverflow(labelAndGlyphBoxes, autoCanvas, 0).Count > 0
+                || !ctx.Diagnostics.WithRecordingSuppressed(() => ValidateEr(autoPlan, autoScene, probe: true))
+                || DesktopReadability.PredictedFixedWidthOverflow(autoCanvas[0], autoCanvas[1], "intrinsic-height", "erd") is not null) return false;
+            return Legend.MeasureLegend(ctx.Diagnostics, legendEntries,
+                    LegendLayoutFor(autoCanvas[0], autoCanvas[1], contentBottom, ErLegendObstacles(autoPlan), "hide") with { FixedViewBox = null }) is not null
+                && (qualityProfile != "showcase"
+                    || DesktopReadability.MeetsDesktopReadabilityFloor(autoCanvas[0], autoCanvas[1],
+                        MinimumErSourceTextPx(autoScene.Entities, autoScene.DomainGroups), READER_MINIMUM_TEXT_PX));
+        });
+        return LegendLayoutFor(current.ViewBox[0], current.ViewBox[1], contentBottom, relationshipObstacles, canRemoveViewBox: CanRemoveViewBox);
     }
 
-    // ponytail: onFixedLegendFailure returns at once at `discoverFixes: false`; the fixed-legend repair is C14 (PORT-032).
+    // A glyph or label box as collectLabelCanvasOverflow reads it (only its rect counts).
+    static LabelRect LabelBox(JsonObject relationship, Rect rect) =>
+        new() { Relation = relationship, X = rect.X, Y = rect.Y, Width = rect.Width, Height = rect.Height };
+
     public string RenderLegend() =>
         Legend.RenderLegend(ctx, legendEntries, RelationshipLegendLayout(relationshipPlan, scene) with
         {
             FixedMinimumTextPx = meta["viewBox"].Truthy() ? MinimumErSourceTextPx(scene.Entities, scene.DomainGroups) : null,
+            OnFixedLegendFailure = (diagnostic, height, _) =>
+            {
+                if (!discoverFixes || !WithinSceneRepairBudget(scene)) return diagnostic;
+                var verify = SceneProbe(false);
+                ReferenceRepair.AddFixedLegendRepair(er, diagnostic, height, verify.Verify);
+                return diagnostic;
+            },
         }, LegendSwatch, locale, labelClass: "t-primary", labelWeight: 600);
 
     public string RenderSvg()

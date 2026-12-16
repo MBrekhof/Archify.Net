@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Grid",
+    "quality_profile": "showcase"
+  },
+  "types": [
+    {
+      "id": "service",
+      "label": "service",
+      "kind": "class",
+      "row": 0,
+      "col": 0.5
+    },
+    {
+      "id": "store",
+      "label": "store",
+      "kind": "class",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "audit",
+      "label": "audit",
+      "kind": "class",
+      "row": 1,
+      "col": 1
+    }
+  ],
+  "relationships": [],
+  "layout": {
+    "mode": "grid",
+    "gapX": 150
+  }
+}

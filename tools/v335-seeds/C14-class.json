@@ -1,0 +1,85 @@
+[
+  {
+    "type": "class",
+    "name": "canvas-growth",
+    "source": "upstream test/class-scene-repairs.test.mjs:10 and :28 (fixed canvas growth, two clipped types, Showcase)",
+    "reach": "optional-viewbox-size",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "class",
+      "meta": { "title": "Service store", "quality_profile": "showcase", "viewBox": [960, 480], "legend": { "mode": "hidden" } },
+      "types": [
+        { "id": "service", "label": "service", "kind": "class", "pos": [1020, 100], "width": 249 },
+        { "id": "store", "label": "store", "kind": "class", "pos": [100, 480], "width": 249 }
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "type": "class",
+    "name": "position-clamp",
+    "source": "upstream test/class-scene-repairs.test.mjs:55 (Showcase, a negative automatic-canvas position)",
+    "reach": "optional-position-clamp",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "class",
+      "meta": { "title": "Service", "quality_profile": "showcase" },
+      "types": [{ "id": "service", "label": "service", "kind": "class", "pos": [-64, 32], "width": 140 }],
+      "relationships": []
+    }
+  },
+  {
+    "type": "class",
+    "name": "shared-grid-cell",
+    "source": "upstream test/class-scene-repairs.test.mjs:122 (a half column shares its neighbour's cell)",
+    "reach": "optional-type-grid-cell",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "class",
+      "meta": { "title": "Grid", "quality_profile": "showcase" },
+      "types": [
+        { "id": "service", "label": "service", "kind": "class", "row": 0, "col": 0.5 },
+        { "id": "store", "label": "store", "kind": "class", "row": 0, "col": 1 },
+        { "id": "audit", "label": "audit", "kind": "class", "row": 1, "col": 1 }
+      ],
+      "relationships": [],
+      "layout": { "mode": "grid", "gapX": 150 }
+    }
+  },
+  {
+    "type": "class",
+    "name": "endpoint-pair",
+    "source": "upstream test/class-scene-repairs.test.mjs:167 (both endpoints misspelled, one joint pair)",
+    "reach": "source-confirmed-reference",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "class",
+      "meta": { "title": "Invoices", "quality_profile": "showcase" },
+      "types": [
+        { "id": "invoice", "label": "invoice", "kind": "class", "pos": [40, 90] },
+        { "id": "store", "label": "store", "kind": "class", "pos": [420, 90] }
+      ],
+      "relationships": [{ "from": "invoic", "to": "strore", "kind": "dependency", "label": "stores" }]
+    }
+  },
+  {
+    "type": "class",
+    "name": "type-overlap",
+    "source": "two linked absolute types placed on top of each other",
+    "reach": "Separate the boxes: set",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "class",
+      "meta": { "title": "Invoices" },
+      "types": [
+        { "id": "invoice", "label": "Invoice", "kind": "class", "pos": [40, 90], "attributes": [{ "name": "total", "type": "Money" }] },
+        { "id": "store", "label": "Store", "kind": "class", "pos": [150, 120], "attributes": [{ "name": "name", "type": "string" }] },
+        { "id": "audit", "label": "Audit", "kind": "class", "pos": [480, 90] }
+      ],
+      "relationships": [
+        { "from": "invoice", "to": "store", "kind": "association", "label": "kept in" },
+        { "from": "audit", "to": "invoice", "kind": "dependency" }
+      ]
+    }
+  }
+]
