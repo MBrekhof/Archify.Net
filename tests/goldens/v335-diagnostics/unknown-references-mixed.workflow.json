@@ -1,0 +1,59 @@
+[
+  {
+    "code": "workflow/unknown-edge-endpoint",
+    "severity": "error",
+    "message": "Workflow edge \"ab\" references unknown target \"ghost\".",
+    "subject": {
+      "diagramType": "workflow",
+      "edge": "ab",
+      "path": "/edges/0/to",
+      "from": "a",
+      "to": "ghost"
+    },
+    "evidence": {
+      "endpoint": "target",
+      "unknownNodeId": "ghost",
+      "availableNodeIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "fixVerification": "Returned suggestions were verified by applying all repoints for each suggested ID together and recompiling."
+    }
+  },
+  {
+    "code": "workflow/unknown-edge-endpoint",
+    "severity": "error",
+    "message": "Workflow edge \"bc\" references unknown source \"phantom\".",
+    "subject": {
+      "diagramType": "workflow",
+      "edge": "bc",
+      "path": "/edges/1/from",
+      "from": "phantom",
+      "to": "c"
+    },
+    "evidence": {
+      "endpoint": "source",
+      "unknownNodeId": "phantom",
+      "fixVerification": "Returned suggestions were verified by applying all repoints for each suggested ID together and recompiling.",
+      "availableNodeIdsAt": "/edges/0/to",
+      "availableNodeCount": 3
+    }
+  },
+  {
+    "code": "workflow/unknown-endpoint",
+    "severity": "error",
+    "message": "mainPath references unknown node \"spectre\".",
+    "subject": {
+      "diagramType": "workflow",
+      "mainPath": "spectre",
+      "path": "/mainPath/1"
+    },
+    "evidence": {
+      "unknownNodeId": "spectre",
+      "fixVerification": "Returned suggestions were verified by applying all repoints for each suggested ID together and recompiling.",
+      "availableNodeIdsAt": "/edges/0/to",
+      "availableNodeCount": 3
+    }
+  }
+]

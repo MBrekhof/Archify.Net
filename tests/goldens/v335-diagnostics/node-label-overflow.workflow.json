@@ -1,0 +1,16 @@
+[
+  {
+    "code": "workflow/node-label-overflow",
+    "severity": "error",
+    "message": "Label \"Request interface\" (~116px) is wider than component \"a\" (64px) — shorten the label or increase node.width.",
+    "subject": {
+      "diagramType": "workflow",
+      "node": "a",
+      "path": "/nodes/0/label"
+    },
+    "evidence": {
+      "widthPx": 64,
+      "requiredWidthPx": 110
+    }
+  }
+]

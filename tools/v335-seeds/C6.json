@@ -1,0 +1,3028 @@
+[
+ {
+  "type": "workflow",
+  "name": "stack-auto",
+  "source": "workflow-vertical-stack.test.mjs:5-22,46-71",
+  "reach": "data-reader-fit=\"width-first\"",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "release.html",
+    "title": "Release gates",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release pipeline"
+    }
+   ],
+   "groups": [
+    {
+     "id": "gates",
+     "label": "Review gates",
+     "lane": "release",
+     "fromCol": 0,
+     "toCol": 0
+    }
+   ],
+   "nodes": [
+    {
+     "id": "publish",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Publish",
+     "height": 60
+    },
+    {
+     "id": "build",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Build"
+    },
+    {
+     "id": "review",
+     "type": "external",
+     "lane": "release",
+     "col": 0,
+     "label": "Review",
+     "tag": "approval"
+    }
+   ],
+   "edges": [
+    {
+     "from": "review",
+     "to": "publish",
+     "variant": "emphasis"
+    },
+    {
+     "from": "build",
+     "to": "review",
+     "label": "review required"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "stack-wide-labels",
+  "source": "workflow-vertical-stack.test.mjs:143-157",
+  "reach": "data-reader-fit=\"width-first\"",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "release.html",
+    "title": "Release gates",
+    "quality_profile": "showcase",
+    "legend": {
+     "entries": {
+      "external": {
+       "label": "Independent review performed by the designated release manager"
+      }
+     }
+    }
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release pipeline"
+    }
+   ],
+   "groups": [
+    {
+     "id": "gates",
+     "label": "Review gates",
+     "lane": "release",
+     "fromCol": 0,
+     "toCol": 0
+    }
+   ],
+   "nodes": [
+    {
+     "id": "publish",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Publish",
+     "height": 60
+    },
+    {
+     "id": "build",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Build"
+    },
+    {
+     "id": "review",
+     "type": "external",
+     "lane": "release",
+     "col": 0,
+     "label": "Review",
+     "tag": "approval"
+    }
+   ],
+   "edges": [
+    {
+     "from": "review",
+     "to": "publish",
+     "variant": "emphasis"
+    },
+    {
+     "from": "build",
+     "to": "review",
+     "label": "approval, release window and publication record confirmed"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "stack-heading-dominates",
+  "source": "workflow-vertical-stack.test.mjs:206-226 (automatic edge)",
+  "reach": "data-reader-fit=\"width-first\"",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "release.html",
+    "title": "Release gates",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release pipeline"
+    }
+   ],
+   "groups": [
+    {
+     "id": "gates",
+     "label": "Confirm authorization and prepare promotion to the production release environment. Confirm authorization and prepare promotion to the production release environment.",
+     "lane": "release",
+     "fromCol": 0,
+     "toCol": 0
+    }
+   ],
+   "nodes": [
+    {
+     "id": "build",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Build",
+     "yOffset": -45
+    },
+    {
+     "id": "review",
+     "type": "external",
+     "lane": "release",
+     "col": 0,
+     "label": "Review",
+     "tag": "approval",
+     "yOffset": 45
+    }
+   ],
+   "edges": [
+    {
+     "from": "build",
+     "to": "review"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "stack-authored-column",
+  "source": "workflow-vertical-stack.test.mjs:159-164",
+  "reach": "data-reader-fit=\"width-first\"",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "release.html",
+    "title": "Release gates",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release pipeline"
+    }
+   ],
+   "groups": [
+    {
+     "id": "gates",
+     "label": "Review gates",
+     "lane": "release",
+     "fromCol": 3,
+     "toCol": 3
+    }
+   ],
+   "nodes": [
+    {
+     "id": "publish",
+     "type": "backend",
+     "lane": "release",
+     "col": 3,
+     "label": "Publish",
+     "height": 60
+    },
+    {
+     "id": "build",
+     "type": "backend",
+     "lane": "release",
+     "col": 3,
+     "label": "Build"
+    },
+    {
+     "id": "review",
+     "type": "external",
+     "lane": "release",
+     "col": 3,
+     "label": "Review",
+     "tag": "approval"
+    }
+   ],
+   "edges": [
+    {
+     "from": "review",
+     "to": "publish",
+     "variant": "emphasis"
+    },
+    {
+     "from": "build",
+     "to": "review",
+     "label": "review required"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "stack-side-pinned",
+  "source": "workflow-vertical-stack.test.mjs:206-226 (fromSide pins the edge)",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "release.html",
+    "title": "Release gates",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release pipeline"
+    }
+   ],
+   "groups": [
+    {
+     "id": "gates",
+     "label": "Confirm authorization and prepare promotion to the production release environment. Confirm authorization and prepare promotion to the production release environment.",
+     "lane": "release",
+     "fromCol": 0,
+     "toCol": 0
+    }
+   ],
+   "nodes": [
+    {
+     "id": "build",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Build",
+     "yOffset": -45
+    },
+    {
+     "id": "review",
+     "type": "external",
+     "lane": "release",
+     "col": 0,
+     "label": "Review",
+     "tag": "approval",
+     "yOffset": 45
+    }
+   ],
+   "edges": [
+    {
+     "from": "build",
+     "to": "review",
+     "fromSide": "bottom"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "stack-reversed-offsets",
+  "source": "hand-built (workflow-vertical-stack.test.mjs:5-22 with yOffsets against the edge order)",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "release.html",
+    "title": "Release gates",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release pipeline"
+    }
+   ],
+   "groups": [
+    {
+     "id": "gates",
+     "label": "Review gates",
+     "lane": "release",
+     "fromCol": 0,
+     "toCol": 0
+    }
+   ],
+   "nodes": [
+    {
+     "id": "publish",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Publish",
+     "height": 60,
+     "yOffset": 0
+    },
+    {
+     "id": "build",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Build",
+     "yOffset": 160
+    },
+    {
+     "id": "review",
+     "type": "external",
+     "lane": "release",
+     "col": 0,
+     "label": "Review",
+     "tag": "approval",
+     "yOffset": 80
+    }
+   ],
+   "edges": [
+    {
+     "from": "review",
+     "to": "publish",
+     "variant": "emphasis"
+    },
+    {
+     "from": "build",
+     "to": "review",
+     "label": "review required"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "stack-clearance",
+  "source": "workflow-vertical-stack.test.mjs:73-94",
+  "reach": "workflow/vertical-stack-clearance",
+  "warns": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "release.html",
+    "title": "Release gates",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release pipeline"
+    }
+   ],
+   "groups": [
+    {
+     "id": "gates",
+     "label": "Review gates",
+     "lane": "release",
+     "fromCol": 0,
+     "toCol": 0
+    }
+   ],
+   "nodes": [
+    {
+     "id": "publish",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Publish",
+     "height": 60,
+     "yOffset": 160
+    },
+    {
+     "id": "build",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Build",
+     "yOffset": 0
+    },
+    {
+     "id": "review",
+     "type": "external",
+     "lane": "release",
+     "col": 0,
+     "label": "Review",
+     "tag": "approval",
+     "yOffset": 80
+    }
+   ],
+   "edges": [
+    {
+     "from": "review",
+     "to": "publish",
+     "variant": "emphasis"
+    },
+    {
+     "from": "build",
+     "to": "review",
+     "label": "review required"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "inward-gap",
+  "source": "workflow-lane-title-clearance.test.mjs:28-63",
+  "reach": "data-edge-id=\"ab\"",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "stack.html",
+    "title": "Release flow",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "pipe",
+     "label": "Pipeline"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "pipe",
+     "col": 0,
+     "type": "backend",
+     "label": "Compile",
+     "sublabel": "build sources",
+     "yOffset": -90
+    },
+    {
+     "id": "b",
+     "lane": "pipe",
+     "col": 0,
+     "type": "backend",
+     "label": "Test",
+     "sublabel": "run the suite",
+     "yOffset": 0
+    },
+    {
+     "id": "c",
+     "lane": "pipe",
+     "col": 0,
+     "type": "backend",
+     "label": "Package",
+     "sublabel": "make artifacts",
+     "yOffset": 90
+    },
+    {
+     "id": "s1",
+     "lane": "pipe",
+     "col": 1,
+     "type": "backend",
+     "label": "Review",
+     "sublabel": "checks the change and its tests"
+    },
+    {
+     "id": "s2",
+     "lane": "pipe",
+     "col": 2,
+     "type": "backend",
+     "label": "Approve",
+     "sublabel": "signs off on the release scope"
+    },
+    {
+     "id": "s3",
+     "lane": "pipe",
+     "col": 3,
+     "type": "backend",
+     "label": "Deploy",
+     "sublabel": "rolls out to every environment"
+    },
+    {
+     "id": "s4",
+     "lane": "pipe",
+     "col": 4,
+     "type": "backend",
+     "label": "Verify",
+     "sublabel": "runs smoke tests in production"
+    },
+    {
+     "id": "s5",
+     "lane": "pipe",
+     "col": 5,
+     "type": "backend",
+     "label": "Announce",
+     "sublabel": "posts release notes to channel"
+    }
+   ],
+   "edges": [
+    {
+     "id": "ab",
+     "from": "a",
+     "to": "b",
+     "fromSide": "bottom",
+     "toSide": "top"
+    },
+    {
+     "id": "bc",
+     "from": "b",
+     "to": "c",
+     "fromSide": "bottom",
+     "toSide": "top"
+    },
+    {
+     "id": "c1",
+     "from": "c",
+     "to": "s1",
+     "label": "hand off"
+    },
+    {
+     "id": "e1",
+     "from": "s1",
+     "to": "s2",
+     "label": "next step"
+    },
+    {
+     "id": "e2",
+     "from": "s2",
+     "to": "s3",
+     "label": "next step"
+    },
+    {
+     "id": "e3",
+     "from": "s3",
+     "to": "s4",
+     "label": "next step"
+    },
+    {
+     "id": "e4",
+     "from": "s4",
+     "to": "s5",
+     "label": "next step"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "inward-gap-upward",
+  "source": "workflow-lane-title-clearance.test.mjs:65-77",
+  "reach": "data-edge-id=\"cb\"",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "stack.html",
+    "title": "Release flow",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "pipe",
+     "label": "Pipeline"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "pipe",
+     "col": 0,
+     "type": "backend",
+     "label": "Compile",
+     "sublabel": "build sources",
+     "yOffset": -90
+    },
+    {
+     "id": "b",
+     "lane": "pipe",
+     "col": 0,
+     "type": "backend",
+     "label": "Test",
+     "sublabel": "run the suite",
+     "yOffset": 0
+    },
+    {
+     "id": "c",
+     "lane": "pipe",
+     "col": 0,
+     "type": "backend",
+     "label": "Package",
+     "sublabel": "make artifacts",
+     "yOffset": 90
+    },
+    {
+     "id": "s1",
+     "lane": "pipe",
+     "col": 1,
+     "type": "backend",
+     "label": "Review",
+     "sublabel": "checks the change and its tests"
+    },
+    {
+     "id": "s2",
+     "lane": "pipe",
+     "col": 2,
+     "type": "backend",
+     "label": "Approve",
+     "sublabel": "signs off on the release scope"
+    },
+    {
+     "id": "s3",
+     "lane": "pipe",
+     "col": 3,
+     "type": "backend",
+     "label": "Deploy",
+     "sublabel": "rolls out to every environment"
+    },
+    {
+     "id": "s4",
+     "lane": "pipe",
+     "col": 4,
+     "type": "backend",
+     "label": "Verify",
+     "sublabel": "runs smoke tests in production"
+    },
+    {
+     "id": "s5",
+     "lane": "pipe",
+     "col": 5,
+     "type": "backend",
+     "label": "Announce",
+     "sublabel": "posts release notes to channel"
+    }
+   ],
+   "edges": [
+    {
+     "id": "cb",
+     "from": "c",
+     "to": "b",
+     "fromSide": "top",
+     "toSide": "bottom"
+    },
+    {
+     "id": "ba",
+     "from": "b",
+     "to": "a",
+     "fromSide": "top",
+     "toSide": "bottom"
+    },
+    {
+     "id": "c1",
+     "from": "c",
+     "to": "s1",
+     "label": "hand off"
+    },
+    {
+     "id": "e1",
+     "from": "s1",
+     "to": "s2",
+     "label": "next step"
+    },
+    {
+     "id": "e2",
+     "from": "s2",
+     "to": "s3",
+     "label": "next step"
+    },
+    {
+     "id": "e3",
+     "from": "s3",
+     "to": "s4",
+     "label": "next step"
+    },
+    {
+     "id": "e4",
+     "from": "s4",
+     "to": "s5",
+     "label": "next step"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "inward-gap-restored",
+  "source": "workflow-lane-title-clearance.test.mjs:194-216",
+  "reach": "data-edge-id=\"ret\"",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "cross.html",
+    "title": "Cross lane beside stack",
+    "legend": {
+     "mode": "hidden"
+    },
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "rp",
+     "label": "Release Pipeline"
+    },
+    {
+     "id": "pay",
+     "label": "Payments"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "review",
+     "lane": "rp",
+     "col": 0,
+     "type": "backend",
+     "label": "Review",
+     "yOffset": -60
+    },
+    {
+     "id": "approve",
+     "lane": "rp",
+     "col": 0,
+     "type": "backend",
+     "label": "Approve",
+     "yOffset": 42
+    },
+    {
+     "id": "notify",
+     "lane": "pay",
+     "col": 1,
+     "type": "backend",
+     "label": "Notify",
+     "yOffset": 0
+    },
+    {
+     "id": "reconcile",
+     "lane": "pay",
+     "col": 0,
+     "type": "backend",
+     "label": "Reconcile",
+     "yOffset": 70
+    }
+   ],
+   "edges": [
+    {
+     "id": "ab",
+     "from": "review",
+     "to": "approve",
+     "fromSide": "bottom",
+     "toSide": "top",
+     "label": "Transfer requested"
+    },
+    {
+     "id": "handoff",
+     "from": "review",
+     "to": "notify"
+    },
+    {
+     "id": "ret",
+     "from": "reconcile",
+     "to": "review",
+     "fromSide": "bottom"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "inward-gap-restored-straight",
+  "source": "workflow-lane-title-clearance.test.mjs:168-192",
+  "reach": "data-edge-id=\"ab\"",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "wide.html",
+    "title": "Wide label",
+    "legend": {
+     "mode": "hidden"
+    },
+    "quality_profile": "standard"
+   },
+   "lanes": [
+    {
+     "id": "pipe",
+     "label": "Release Pipeline"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "compile",
+     "lane": "pipe",
+     "col": 0,
+     "type": "backend",
+     "label": "Compile",
+     "yOffset": -80
+    },
+    {
+     "id": "test",
+     "lane": "pipe",
+     "col": 0,
+     "type": "backend",
+     "label": "Test",
+     "yOffset": 80
+    }
+   ],
+   "edges": [
+    {
+     "id": "ab",
+     "from": "compile",
+     "to": "test",
+     "fromSide": "bottom",
+     "toSide": "top",
+     "route": "straight",
+     "label": "Run integration tests and verify build artifacts"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "occupied-ranks-fit",
+  "source": "generated (seed search: V8 coverage of workflow-compiler.mjs:750 measuredPlanFootprint keeps the occupied-rank width)",
+  "reach": "data-edge-id=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Payments"
+    },
+    {
+     "id": "l1",
+     "label": "Security review"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l1",
+     "col": 4,
+     "type": "backend",
+     "label": "Plan"
+    },
+    {
+     "id": "n1",
+     "lane": "l1",
+     "col": 1,
+     "type": "external",
+     "label": "Review"
+    }
+   ],
+   "edges": [
+    {
+     "id": "e0",
+     "from": "n1",
+     "to": "n0"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "occupied-ranks-right-corridor",
+  "source": "generated (seed search: V8 coverage of workflow-compiler.mjs:748-749 a route in the outer right corridor keeps the full width)",
+  "reach": "data-edge-id=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Payments"
+    },
+    {
+     "id": "l1",
+     "label": "Security review"
+    },
+    {
+     "id": "l2",
+     "label": "Security review"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l1",
+     "col": 4,
+     "type": "frontend",
+     "label": "Check policy",
+     "yOffset": -40,
+     "sublabel": "checks the change"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "col": 4,
+     "type": "database",
+     "label": "Plan",
+     "sublabel": "checks the change"
+    },
+    {
+     "id": "n3",
+     "lane": "l1",
+     "col": 3,
+     "type": "backend",
+     "label": "Plan",
+     "yOffset": 40,
+     "sublabel": "checks the change"
+    },
+    {
+     "id": "n4",
+     "lane": "l1",
+     "col": 2,
+     "type": "external",
+     "label": "Build",
+     "sublabel": "checks the change"
+    },
+    {
+     "id": "n5",
+     "lane": "l2",
+     "col": 1,
+     "type": "external",
+     "label": "Approve"
+    },
+    {
+     "id": "n6",
+     "lane": "l2",
+     "col": 3,
+     "type": "database",
+     "label": "Plan"
+    }
+   ],
+   "edges": [
+    {
+     "id": "e0",
+     "from": "n4",
+     "to": "n0",
+     "label": "retry later"
+    },
+    {
+     "id": "e2",
+     "from": "n1",
+     "to": "n6"
+    },
+    {
+     "id": "e3",
+     "from": "n4",
+     "to": "n1",
+     "route": "drop"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "caption-pack",
+  "source": "generated (seed search: V8 coverage of workflow-layout.mjs:281-288 two peer captions packed in left-edge order, one moved)",
+  "reach": "data-composition-frame-kind=\"group\"",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Captions",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Release"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 0,
+     "type": "backend",
+     "label": "Check policy"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "col": 1,
+     "type": "backend",
+     "label": "Build"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "col": 2,
+     "type": "backend",
+     "label": "Deploy"
+    },
+    {
+     "id": "n3",
+     "lane": "l0",
+     "col": 3,
+     "type": "backend",
+     "label": "Approve"
+    },
+    {
+     "id": "n4",
+     "lane": "l0",
+     "col": 4,
+     "type": "backend",
+     "label": "Plan"
+    },
+    {
+     "id": "n5",
+     "lane": "l0",
+     "col": 5,
+     "type": "backend",
+     "label": "Check policy"
+    }
+   ],
+   "edges": [
+    {
+     "id": "e0",
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "id": "e1",
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "id": "e2",
+     "from": "n2",
+     "to": "n3"
+    },
+    {
+     "id": "e3",
+     "from": "n3",
+     "to": "n4"
+    },
+    {
+     "id": "e4",
+     "from": "n4",
+     "to": "n5"
+    }
+   ],
+   "groups": [
+    {
+     "id": "g0",
+     "lane": "l0",
+     "fromCol": 1,
+     "toCol": 2,
+     "label": "Ops"
+    },
+    {
+     "id": "g1",
+     "lane": "l0",
+     "fromCol": 1,
+     "toCol": 3,
+     "label": "QA"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "caption-search-8",
+  "source": "generated (seed search: V8 coverage of workflow-layout.mjs:284 searchGroupCaptionOrders over 8 peer captions)",
+  "reach": "data-composition-frame-kind=\"group\"",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Captions",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Release"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 0,
+     "type": "backend",
+     "label": "Review"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "col": 1,
+     "type": "backend",
+     "label": "Notify"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "col": 2,
+     "type": "backend",
+     "label": "Check policy"
+    },
+    {
+     "id": "n3",
+     "lane": "l0",
+     "col": 3,
+     "type": "backend",
+     "label": "Archive records"
+    },
+    {
+     "id": "n4",
+     "lane": "l0",
+     "col": 4,
+     "type": "backend",
+     "label": "Review"
+    },
+    {
+     "id": "n5",
+     "lane": "l0",
+     "col": 5,
+     "type": "backend",
+     "label": "Archive records"
+    }
+   ],
+   "edges": [
+    {
+     "id": "e0",
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "id": "e1",
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "id": "e2",
+     "from": "n2",
+     "to": "n3"
+    },
+    {
+     "id": "e3",
+     "from": "n3",
+     "to": "n4"
+    },
+    {
+     "id": "e4",
+     "from": "n4",
+     "to": "n5"
+    }
+   ],
+   "groups": [
+    {
+     "id": "g0",
+     "lane": "l0",
+     "fromCol": 2,
+     "toCol": 5,
+     "label": "Audit"
+    },
+    {
+     "id": "g1",
+     "lane": "l0",
+     "fromCol": 2,
+     "toCol": 2,
+     "label": "Audit"
+    },
+    {
+     "id": "g2",
+     "lane": "l0",
+     "fromCol": 1,
+     "toCol": 3,
+     "label": "Sign-off"
+    },
+    {
+     "id": "g3",
+     "lane": "l0",
+     "fromCol": 0,
+     "toCol": 1,
+     "label": "Audit"
+    },
+    {
+     "id": "g4",
+     "lane": "l0",
+     "fromCol": 1,
+     "toCol": 4,
+     "label": "Blocking checks before release"
+    },
+    {
+     "id": "g5",
+     "lane": "l0",
+     "fromCol": 4,
+     "toCol": 5,
+     "label": "QA"
+    },
+    {
+     "id": "g6",
+     "lane": "l0",
+     "fromCol": 5,
+     "toCol": 5,
+     "label": "Audit"
+    },
+    {
+     "id": "g7",
+     "lane": "l0",
+     "fromCol": 1,
+     "toCol": 1,
+     "label": "Sign-off"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "caption-search-9",
+  "source": "generated (seed search: V8 coverage of workflow-layout.mjs:284 9 peer captions fall back to packing in order and keep their positions)",
+  "reach": "data-composition-frame-kind=\"group\"",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Captions",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Release"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 0,
+     "type": "backend",
+     "label": "Approve"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "col": 1,
+     "type": "backend",
+     "label": "Deploy"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "col": 2,
+     "type": "backend",
+     "label": "Notify"
+    },
+    {
+     "id": "n3",
+     "lane": "l0",
+     "col": 3,
+     "type": "backend",
+     "label": "Review"
+    },
+    {
+     "id": "n4",
+     "lane": "l0",
+     "col": 4,
+     "type": "backend",
+     "label": "Plan"
+    },
+    {
+     "id": "n5",
+     "lane": "l0",
+     "col": 5,
+     "type": "backend",
+     "label": "Archive records"
+    }
+   ],
+   "edges": [
+    {
+     "id": "e0",
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "id": "e1",
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "id": "e2",
+     "from": "n2",
+     "to": "n3"
+    },
+    {
+     "id": "e3",
+     "from": "n3",
+     "to": "n4"
+    },
+    {
+     "id": "e4",
+     "from": "n4",
+     "to": "n5"
+    }
+   ],
+   "groups": [
+    {
+     "id": "g0",
+     "lane": "l0",
+     "fromCol": 5,
+     "toCol": 5,
+     "label": "Review"
+    },
+    {
+     "id": "g1",
+     "lane": "l0",
+     "fromCol": 3,
+     "toCol": 5,
+     "label": "QA"
+    },
+    {
+     "id": "g2",
+     "lane": "l0",
+     "fromCol": 4,
+     "toCol": 5,
+     "label": "Sign-off"
+    },
+    {
+     "id": "g3",
+     "lane": "l0",
+     "fromCol": 5,
+     "toCol": 5,
+     "label": "Sign-off"
+    },
+    {
+     "id": "g4",
+     "lane": "l0",
+     "fromCol": 1,
+     "toCol": 4,
+     "label": "Checks"
+    },
+    {
+     "id": "g5",
+     "lane": "l0",
+     "fromCol": 4,
+     "toCol": 4,
+     "label": "Ops"
+    },
+    {
+     "id": "g6",
+     "lane": "l0",
+     "fromCol": 1,
+     "toCol": 2,
+     "label": "Review"
+    },
+    {
+     "id": "g7",
+     "lane": "l0",
+     "fromCol": 5,
+     "toCol": 5,
+     "label": "Checks"
+    },
+    {
+     "id": "g8",
+     "lane": "l0",
+     "fromCol": 3,
+     "toCol": 5,
+     "label": "Ops"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "vertical-shortcut",
+  "source": "generated (seed search: V8 coverage of workflow-routing.mjs:1082-1101 readableAutomaticRoute takes the straight vertical shortcut)",
+  "reach": "data-edge-id=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Team"
+    },
+    {
+     "id": "l1",
+     "label": "Ops"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l1",
+     "col": 0,
+     "type": "database",
+     "label": "Verify release",
+     "yOffset": -60
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "col": 0,
+     "type": "external",
+     "label": "Archive records",
+     "yOffset": 40
+    },
+    {
+     "id": "n2",
+     "lane": "l1",
+     "col": 0,
+     "type": "backend",
+     "label": "Plan"
+    }
+   ],
+   "edges": [
+    {
+     "id": "e0",
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "id": "e1",
+     "from": "n1",
+     "to": "n0",
+     "label": "approved"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "fork-retry",
+  "source": "workflow-controlled-order.test.mjs:7-200",
+  "reach": "data-edge-id=\"eligible\"",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "退货处理流程",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "output": "diagram.html"
+   },
+   "lanes": [
+    {
+     "id": "intake",
+     "label": "申请与资格"
+    },
+    {
+     "id": "parcel",
+     "label": "包裹处理"
+    },
+    {
+     "id": "outcome",
+     "label": "检验与结果",
+     "variant": "exception"
+    }
+   ],
+   "mainPath": [
+    "return_request",
+    "eligibility_check",
+    "receive_parcel",
+    "inspect",
+    "refund"
+   ],
+   "nodes": [
+    {
+     "id": "return_request",
+     "lane": "intake",
+     "col": 0,
+     "type": "external",
+     "label": "Return Request",
+     "sublabel": "提交退货申请",
+     "icon": "person"
+    },
+    {
+     "id": "eligibility_check",
+     "lane": "intake",
+     "col": 2,
+     "type": "security",
+     "label": "Eligibility Check",
+     "sublabel": "判断退货资格",
+     "icon": "decision"
+    },
+    {
+     "id": "reject",
+     "lane": "outcome",
+     "col": 4,
+     "type": "security",
+     "label": "Reject",
+     "sublabel": "拒绝退货",
+     "icon": "failure"
+    },
+    {
+     "id": "receive_parcel",
+     "lane": "parcel",
+     "col": 2,
+     "type": "backend",
+     "label": "Receive Parcel",
+     "sublabel": "接收退回包裹",
+     "icon": "briefcase"
+    },
+    {
+     "id": "inspect",
+     "lane": "parcel",
+     "col": 4,
+     "type": "security",
+     "label": "Inspect",
+     "sublabel": "检查包裹状态",
+     "icon": "decision"
+    },
+    {
+     "id": "refund",
+     "lane": "outcome",
+     "col": 5,
+     "type": "backend",
+     "label": "Refund",
+     "sublabel": "执行退款",
+     "icon": "success"
+    }
+   ],
+   "edges": [
+    {
+     "id": "submit",
+     "from": "return_request",
+     "to": "eligibility_check",
+     "label": "submit",
+     "variant": "emphasis",
+     "role": "main"
+    },
+    {
+     "id": "ineligible",
+     "from": "eligibility_check",
+     "to": "reject",
+     "label": "ineligible",
+     "variant": "security",
+     "role": "error",
+     "fromSide": "bottom",
+     "toSide": "top"
+    },
+    {
+     "id": "eligible",
+     "from": "eligibility_check",
+     "to": "receive_parcel",
+     "label": "eligible",
+     "variant": "emphasis",
+     "role": "main",
+     "route": "drop"
+    },
+    {
+     "id": "arrived",
+     "from": "receive_parcel",
+     "to": "inspect",
+     "label": "arrived",
+     "variant": "emphasis",
+     "role": "main"
+    },
+    {
+     "id": "accepted",
+     "from": "inspect",
+     "to": "refund",
+     "label": "accepted",
+     "variant": "emphasis",
+     "role": "main",
+     "route": "drop"
+    },
+    {
+     "id": "damaged",
+     "from": "inspect",
+     "to": "reject",
+     "label": "damaged",
+     "variant": "security",
+     "role": "error",
+     "route": "drop"
+    }
+   ],
+   "semanticChecks": {
+    "allowedRoots": [
+     "return_request"
+    ],
+    "allowedTerminals": [
+     "refund",
+     "reject"
+    ],
+    "requiredEdges": [
+     {
+      "from": "return_request",
+      "to": "eligibility_check"
+     },
+     {
+      "from": "eligibility_check",
+      "to": "reject"
+     },
+     {
+      "from": "eligibility_check",
+      "to": "receive_parcel"
+     },
+     {
+      "from": "receive_parcel",
+      "to": "inspect"
+     },
+     {
+      "from": "inspect",
+      "to": "refund"
+     },
+     {
+      "from": "inspect",
+      "to": "reject"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "label-pinned",
+  "source": "generated (seed search: V8 coverage of workflow-route-candidates.mjs:445-449 a labelAt edge on the automatic candidate path)",
+  "reach": "data-edge-id=\"e1\"",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Security review"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 4,
+     "type": "database",
+     "label": "Build"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "col": 4,
+     "type": "backend",
+     "label": "Verify release",
+     "yOffset": -60
+    }
+   ],
+   "edges": [
+    {
+     "id": "e1",
+     "from": "n1",
+     "to": "n0",
+     "label": "next",
+     "labelAt": [
+      405,
+      368
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "caption-obscured-release",
+  "source": "workflow-compiler.test.mjs:21-50 (release-delivery, nodes and groups reversed)",
+  "reach": "workflow/group-caption-obscured",
+  "warns": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Release Delivery Workflow",
+    "output": "examples/release-delivery.html",
+    "animation": "trace",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "dev",
+     "label": "Developer"
+    },
+    {
+     "id": "ci",
+     "label": "Continuous Integration"
+    },
+    {
+     "id": "approval",
+     "label": "Release Governance"
+    },
+    {
+     "id": "environment",
+     "label": "Production Environment"
+    },
+    {
+     "id": "communication",
+     "label": "Release Communication"
+    },
+    {
+     "id": "exceptions",
+     "label": "Failure + Rollback",
+     "variant": "exception"
+    }
+   ],
+   "phases": [
+    {
+     "id": "change",
+     "label": "Change",
+     "fromCol": 0,
+     "toCol": 1
+    },
+    {
+     "id": "verify",
+     "label": "Build + verify",
+     "fromCol": 2,
+     "toCol": 3,
+     "variant": "emphasis"
+    },
+    {
+     "id": "promote",
+     "label": "Promote + observe",
+     "fromCol": 4,
+     "toCol": 5,
+     "variant": "dashed"
+    }
+   ],
+   "groups": [
+    {
+     "id": "rollback_work",
+     "label": "Recovery path",
+     "lane": "exceptions",
+     "fromCol": 3,
+     "toCol": 5,
+     "variant": "security"
+    },
+    {
+     "id": "blocking_checks",
+     "label": "Blocking checks",
+     "lane": "ci",
+     "fromCol": 2,
+     "toCol": 3,
+     "variant": "emphasis"
+    }
+   ],
+   "mainPath": [
+    "commit",
+    "pull_request",
+    "build",
+    "checks",
+    "approval",
+    "deploy",
+    "verify_prod",
+    "announce"
+   ],
+   "nodes": [
+    {
+     "id": "rollback",
+     "lane": "exceptions",
+     "col": 4,
+     "width": 64,
+     "type": "messagebus",
+     "label": "Rollback",
+     "sublabel": "last good image",
+     "tag": "owner: on-call"
+    },
+    {
+     "id": "failed",
+     "lane": "exceptions",
+     "col": 2,
+     "type": "security",
+     "label": "Stop Release",
+     "sublabel": "gate failed"
+    },
+    {
+     "id": "announce",
+     "lane": "communication",
+     "col": 5,
+     "type": "external",
+     "label": "Announce",
+     "sublabel": "status + notes"
+    },
+    {
+     "id": "verify_prod",
+     "lane": "environment",
+     "col": 5,
+     "type": "backend",
+     "label": "Verify",
+     "sublabel": "smoke + SLO"
+    },
+    {
+     "id": "deploy",
+     "lane": "environment",
+     "col": 4,
+     "type": "cloud",
+     "label": "Deploy",
+     "sublabel": "canary 10%",
+     "tag": "production"
+    },
+    {
+     "id": "approval",
+     "lane": "approval",
+     "col": 4,
+     "type": "security",
+     "label": "Approve",
+     "sublabel": "release owner",
+     "tag": "human gate"
+    },
+    {
+     "id": "checks",
+     "lane": "ci",
+     "col": 3,
+     "type": "security",
+     "label": "Quality Gates",
+     "sublabel": "test + scan",
+     "tag": "blocking"
+    },
+    {
+     "id": "build",
+     "lane": "ci",
+     "col": 2,
+     "type": "backend",
+     "label": "Build",
+     "sublabel": "locked inputs",
+     "tag": "reproducible"
+    },
+    {
+     "id": "pull_request",
+     "lane": "dev",
+     "col": 1,
+     "type": "frontend",
+     "label": "Pull Request",
+     "sublabel": "reviewed diff"
+    },
+    {
+     "id": "commit",
+     "lane": "dev",
+     "col": 0,
+     "type": "frontend",
+     "label": "Commit",
+     "sublabel": "signed change"
+    }
+   ],
+   "edges": [
+    {
+     "from": "commit",
+     "to": "pull_request"
+    },
+    {
+     "from": "pull_request",
+     "to": "build",
+     "label": "merge",
+     "variant": "emphasis",
+     "route": "drop",
+     "fromSide": "bottom",
+     "toSide": "top"
+    },
+    {
+     "from": "build",
+     "to": "checks"
+    },
+    {
+     "from": "checks",
+     "to": "approval",
+     "variant": "emphasis",
+     "route": "drop",
+     "fromSide": "bottom",
+     "toSide": "top"
+    },
+    {
+     "from": "approval",
+     "to": "deploy",
+     "variant": "security",
+     "route": "drop",
+     "fromSide": "bottom",
+     "toSide": "top"
+    },
+    {
+     "from": "deploy",
+     "to": "verify_prod"
+    },
+    {
+     "from": "verify_prod",
+     "to": "announce",
+     "label": "healthy",
+     "variant": "emphasis",
+     "route": "drop",
+     "fromSide": "bottom",
+     "toSide": "top"
+    },
+    {
+     "from": "checks",
+     "to": "failed",
+     "label": "red",
+     "variant": "security",
+     "role": "error",
+     "route": "drop",
+     "fromSide": "bottom",
+     "toSide": "top"
+    },
+    {
+     "from": "verify_prod",
+     "to": "rollback",
+     "variant": "security",
+     "role": "error",
+     "route": "outside-right",
+     "fromSide": "right",
+     "toSide": "right"
+    },
+    {
+     "from": "rollback",
+     "to": "deploy",
+     "label": "restore",
+     "variant": "dashed",
+     "role": "return",
+     "route": "return-left",
+     "fromSide": "left",
+     "toSide": "left"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "emerald",
+     "title": "One Happy Path",
+     "items": [
+      "Every change is reviewed before a reproducible build",
+      "Blocking checks must be green before human approval",
+      "Production is complete only after smoke and SLO verification"
+     ]
+    },
+    {
+     "dot": "rose",
+     "title": "Stop Conditions",
+     "items": [
+      "Test or security failure stops promotion",
+      "Production health can reverse a release",
+      "Rollback ownership is visible before an incident"
+     ]
+    },
+    {
+     "dot": "cyan",
+     "title": "Release Evidence",
+     "items": [
+      "Approval, immutable image, and check results are retained",
+      "The release announcement follows verification",
+      "The main path remains readable without hiding failure"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "caption-obscured-incident",
+  "source": "workflow-compiler.test.mjs:21-50 (incident-response, nodes and groups reversed)",
+  "reach": "workflow/group-caption-obscured",
+  "warns": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Incident Response Runbook",
+    "output": "examples/incident-response.html",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "signals",
+     "label": "Signals"
+    },
+    {
+     "id": "responders",
+     "label": "Incident Command"
+    },
+    {
+     "id": "mitigation",
+     "label": "Service Mitigation"
+    },
+    {
+     "id": "recovery",
+     "label": "Recovery Evidence"
+    },
+    {
+     "id": "communication",
+     "label": "Stakeholder Communication"
+    },
+    {
+     "id": "exceptions",
+     "label": "Escalation + Rollback",
+     "variant": "exception"
+    }
+   ],
+   "phases": [
+    {
+     "id": "detect",
+     "label": "Detect",
+     "fromCol": 0,
+     "toCol": 1
+    },
+    {
+     "id": "respond",
+     "label": "Triage + mitigate",
+     "fromCol": 2,
+     "toCol": 3,
+     "variant": "emphasis"
+    },
+    {
+     "id": "recover",
+     "label": "Verify + close",
+     "fromCol": 4,
+     "toCol": 5,
+     "variant": "dashed"
+    }
+   ],
+   "groups": [
+    {
+     "id": "exception_actions",
+     "label": "If impact persists",
+     "lane": "exceptions",
+     "fromCol": 3,
+     "toCol": 5,
+     "variant": "security"
+    },
+    {
+     "id": "command",
+     "label": "Incident command",
+     "lane": "responders",
+     "fromCol": 1,
+     "toCol": 3,
+     "variant": "emphasis"
+    }
+   ],
+   "mainPath": [
+    "alert",
+    "page",
+    "triage",
+    "contain",
+    "recover",
+    "verify",
+    "close"
+   ],
+   "nodes": [
+    {
+     "id": "rollback",
+     "lane": "exceptions",
+     "col": 5,
+     "type": "messagebus",
+     "label": "Rollback",
+     "sublabel": "last good"
+    },
+    {
+     "id": "escalate",
+     "lane": "exceptions",
+     "col": 3,
+     "width": 72,
+     "type": "security",
+     "label": "Escalate",
+     "sublabel": "specialist"
+    },
+    {
+     "id": "update",
+     "lane": "communication",
+     "col": 3,
+     "type": "frontend",
+     "label": "Status Update",
+     "sublabel": "impact + ETA"
+    },
+    {
+     "id": "close",
+     "lane": "communication",
+     "col": 5,
+     "type": "external",
+     "label": "Resolve",
+     "sublabel": "final update"
+    },
+    {
+     "id": "verify",
+     "lane": "recovery",
+     "col": 5,
+     "type": "database",
+     "label": "Verify",
+     "sublabel": "SLO + traces",
+     "tag": "15 min stable"
+    },
+    {
+     "id": "recover",
+     "lane": "mitigation",
+     "col": 4,
+     "width": 52,
+     "type": "cloud",
+     "label": "Recover",
+     "sublabel": "restore"
+    },
+    {
+     "id": "contain",
+     "lane": "mitigation",
+     "col": 3,
+     "width": 72,
+     "type": "backend",
+     "label": "Contain",
+     "sublabel": "stop growth"
+    },
+    {
+     "id": "declare",
+     "lane": "responders",
+     "col": 3,
+     "type": "security",
+     "label": "Declare",
+     "sublabel": "assign commander",
+     "tag": "SEV-1/2"
+    },
+    {
+     "id": "triage",
+     "lane": "responders",
+     "col": 2,
+     "width": 64,
+     "type": "backend",
+     "label": "Triage",
+     "sublabel": "scope impact"
+    },
+    {
+     "id": "page",
+     "lane": "responders",
+     "col": 1,
+     "width": 76,
+     "type": "external",
+     "label": "Page On-call",
+     "sublabel": "acknowledge"
+    },
+    {
+     "id": "alert",
+     "lane": "signals",
+     "col": 0,
+     "type": "messagebus",
+     "label": "SLO Alert",
+     "sublabel": "burn rate"
+    }
+   ],
+   "edges": [
+    {
+     "from": "alert",
+     "to": "page",
+     "label": "page",
+     "variant": "emphasis",
+     "route": "drop",
+     "fromSide": "bottom",
+     "toSide": "top"
+    },
+    {
+     "from": "page",
+     "to": "triage",
+     "route": "bottom-channel",
+     "fromSide": "bottom",
+     "toSide": "bottom"
+    },
+    {
+     "from": "triage",
+     "to": "contain",
+     "variant": "emphasis",
+     "route": "drop",
+     "fromSide": "bottom",
+     "toSide": "top"
+    },
+    {
+     "from": "contain",
+     "to": "recover",
+     "route": "bottom-channel",
+     "fromSide": "bottom",
+     "toSide": "bottom"
+    },
+    {
+     "from": "recover",
+     "to": "verify",
+     "variant": "emphasis",
+     "route": "drop",
+     "fromSide": "bottom",
+     "toSide": "top"
+    },
+    {
+     "from": "verify",
+     "to": "close",
+     "variant": "emphasis",
+     "route": "drop",
+     "fromSide": "bottom",
+     "toSide": "top"
+    },
+    {
+     "from": "triage",
+     "to": "declare",
+     "variant": "security"
+    },
+    {
+     "from": "declare",
+     "to": "update",
+     "variant": "dashed",
+     "fromSide": "top",
+     "toSide": "left",
+     "via": [
+      [
+       430,
+       16
+      ],
+      [
+       20,
+       16
+      ],
+      [
+       20,
+       615
+      ]
+     ]
+    },
+    {
+     "from": "update",
+     "to": "escalate",
+     "variant": "security",
+     "route": "drop",
+     "fromSide": "bottom",
+     "toSide": "top"
+    },
+    {
+     "from": "verify",
+     "to": "rollback",
+     "variant": "security",
+     "role": "error",
+     "route": "outside-right",
+     "fromSide": "right",
+     "toSide": "right"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "rose",
+     "title": "Ownership First",
+     "items": [
+      "A page is not an incident until someone owns command",
+      "Severity and scope are explicit before mitigation spreads",
+      "Escalation names the missing expertise"
+     ]
+    },
+    {
+     "dot": "emerald",
+     "title": "Recovery Is Evidence",
+     "items": [
+      "Mitigation can reduce impact without proving recovery",
+      "SLOs and traces must stay healthy for a fixed window",
+      "The final update follows verification, not optimism"
+     ]
+    },
+    {
+     "dot": "cyan",
+     "title": "Communication Contract",
+     "items": [
+      "Stakeholders receive impact, action, and next update time",
+      "Rollback remains visible as a deliberate response",
+      "Every branch has an owner and observable exit"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "phase-overlap",
+  "source": "workflow-placement-repair.test.mjs:61-111 (repaired document, release phase and short mainPath added)",
+  "reach": "workflow/phase-overlap",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "review.html",
+    "title": "Review handoff",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "team",
+     "label": "Team"
+    },
+    {
+     "id": "next",
+     "label": "Next"
+    }
+   ],
+   "phases": [
+    {
+     "id": "plan",
+     "label": "Plan",
+     "fromCol": 0,
+     "toCol": 1
+    },
+    {
+     "id": "release",
+     "label": "Release",
+     "fromCol": 1,
+     "toCol": 1
+    }
+   ],
+   "groups": [
+    {
+     "id": "review",
+     "label": "Review",
+     "lane": "team",
+     "fromCol": 0,
+     "toCol": 0
+    }
+   ],
+   "mainPath": [
+    "a",
+    "c"
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "A",
+     "col": 0,
+     "lane": "team",
+     "yOffset": -45
+    },
+    {
+     "id": "b",
+     "type": "backend",
+     "label": "B",
+     "col": 0,
+     "lane": "team",
+     "yOffset": 45
+    },
+    {
+     "id": "c",
+     "type": "backend",
+     "label": "C",
+     "col": 1,
+     "lane": "next",
+     "yOffset": -45
+    },
+    {
+     "id": "d",
+     "type": "backend",
+     "label": "D",
+     "col": 1,
+     "lane": "next",
+     "yOffset": 45
+    }
+   ],
+   "edges": [
+    {
+     "from": "a",
+     "to": "b",
+     "label": "send"
+    },
+    {
+     "from": "b",
+     "to": "c"
+    },
+    {
+     "from": "c",
+     "to": "d"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "phase-overlap-many",
+  "source": "hand-built (workflow-placement-repair.test.mjs:130-143 without the node overlap: 9 phases on 0..1, 36 pairs)",
+  "reach": "workflow/phase-overlap",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "dense.html",
+    "title": "Dense overlapping phases",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "team",
+     "label": "Team"
+    }
+   ],
+   "phases": [
+    {
+     "id": "p0",
+     "label": "P0",
+     "fromCol": 0,
+     "toCol": 1
+    },
+    {
+     "id": "p1",
+     "label": "P1",
+     "fromCol": 0,
+     "toCol": 1
+    },
+    {
+     "id": "p2",
+     "label": "P2",
+     "fromCol": 0,
+     "toCol": 1
+    },
+    {
+     "id": "p3",
+     "label": "P3",
+     "fromCol": 0,
+     "toCol": 1
+    },
+    {
+     "id": "p4",
+     "label": "P4",
+     "fromCol": 0,
+     "toCol": 1
+    },
+    {
+     "id": "p5",
+     "label": "P5",
+     "fromCol": 0,
+     "toCol": 1
+    },
+    {
+     "id": "p6",
+     "label": "P6",
+     "fromCol": 0,
+     "toCol": 1
+    },
+    {
+     "id": "p7",
+     "label": "P7",
+     "fromCol": 0,
+     "toCol": 1
+    },
+    {
+     "id": "p8",
+     "label": "P8",
+     "fromCol": 0,
+     "toCol": 1
+    }
+   ],
+   "nodes": [
+    {
+     "id": "s0",
+     "type": "backend",
+     "label": "S0",
+     "col": 0,
+     "lane": "team"
+    },
+    {
+     "id": "s1",
+     "type": "backend",
+     "label": "S1",
+     "col": 1,
+     "lane": "team"
+    }
+   ],
+   "edges": [
+    {
+     "from": "s0",
+     "to": "s1"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "main-path-missing-edge",
+  "source": "hand-built (workflow-validation.mjs:251-268, consecutive mainPath ids without an edge)",
+  "reach": "workflow/main-path-missing-edge",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "diagram.html",
+    "title": "Main path",
+    "quality_profile": "standard"
+   },
+   "lanes": [
+    {
+     "id": "team",
+     "label": "Team"
+    },
+    {
+     "id": "ops",
+     "label": "Ops"
+    }
+   ],
+   "mainPath": [
+    "a",
+    "b",
+    "c"
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "A",
+     "col": 0,
+     "lane": "team"
+    },
+    {
+     "id": "b",
+     "type": "backend",
+     "label": "B",
+     "col": 2,
+     "lane": "team"
+    },
+    {
+     "id": "c",
+     "type": "backend",
+     "label": "C",
+     "col": 4,
+     "lane": "ops"
+    }
+   ],
+   "edges": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "a",
+     "to": "c"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "node-label-overflow",
+  "source": "workflow-compiler.test.mjs:747-751 (adjacentWorkflow widths [64, 92])",
+  "reach": "workflow/node-label-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "adjacent-workflow.html",
+    "title": "Adjacent ranks 1 to 2",
+    "legend": {
+     "mode": "hidden"
+    },
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "Main"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "main",
+     "col": 1,
+     "type": "backend",
+     "label": "Request interface",
+     "width": 64
+    },
+    {
+     "id": "b",
+     "lane": "main",
+     "col": 2,
+     "type": "backend",
+     "label": "B",
+     "width": 92
+    }
+   ],
+   "edges": [
+    {
+     "from": "a",
+     "to": "b"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "node-tag-overflow",
+  "source": "workflow-compiler.test.mjs:760-765 (label and tag overflow on one node)",
+  "reach": "workflow/node-tag-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "adjacent-workflow.html",
+    "title": "Adjacent ranks 1 to 2",
+    "legend": {
+     "mode": "hidden"
+    },
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "Main"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "main",
+     "col": 1,
+     "type": "backend",
+     "label": "Request interface",
+     "width": 64,
+     "tag": "structured result and context"
+    },
+    {
+     "id": "b",
+     "lane": "main",
+     "col": 2,
+     "type": "backend",
+     "label": "B",
+     "width": 92
+    }
+   ],
+   "edges": [
+    {
+     "from": "a",
+     "to": "b"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "node-sublabel-overflow",
+  "source": "hand-built (workflow-layout.mjs:1066-1080, a sublabel wider than its 64px node)",
+  "reach": "workflow/node-sublabel-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "diagram.html",
+    "title": "Sublabel",
+    "legend": {
+     "mode": "hidden"
+    },
+    "quality_profile": "standard"
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "Main"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "main",
+     "col": 1,
+     "type": "backend",
+     "label": "A",
+     "width": 64,
+     "sublabel": "structured result and context"
+    },
+    {
+     "id": "b",
+     "lane": "main",
+     "col": 2,
+     "type": "backend",
+     "label": "B"
+    }
+   ],
+   "edges": [
+    {
+     "from": "a",
+     "to": "b"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "brand-top-rail-two",
+  "source": "workflow-compiler.test.mjs:110-132 (two branded nodes fail: no repair offered)",
+  "reach": "layout/brand-top-rail",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "team",
+     "label": "Team"
+    },
+    {
+     "id": "release",
+     "label": "Release"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "publish",
+     "type": "backend",
+     "label": "GitHub release job",
+     "brand": "github",
+     "lane": "release",
+     "col": 2
+    },
+    {
+     "id": "read",
+     "type": "backend",
+     "label": "Read",
+     "lane": "team",
+     "col": 0
+    },
+    {
+     "id": "store",
+     "type": "backend",
+     "label": "GitHub release job",
+     "brand": "github",
+     "lane": "team",
+     "col": 2,
+     "width": 80
+    }
+   ],
+   "edges": []
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "unknown-references",
+  "source": "workflow-compiler-hard-contract.test.mjs:125-141 (edge and mainPath reference \"ghost\")",
+  "reach": "workflow/unknown-endpoint",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "workflow-hard-contract.html",
+    "title": "Workflow compiler hard-contract fixture",
+    "legend": {
+     "mode": "hidden"
+    },
+    "quality_profile": "standard"
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "M"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "main",
+     "col": 0,
+     "type": "backend",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "lane": "main",
+     "col": 1,
+     "type": "backend",
+     "label": "B"
+    },
+    {
+     "id": "c",
+     "lane": "main",
+     "col": 2,
+     "type": "backend",
+     "label": "C"
+    }
+   ],
+   "edges": [
+    {
+     "id": "ab",
+     "from": "a",
+     "to": "ghost"
+    },
+    {
+     "id": "bc",
+     "from": "b",
+     "to": "c"
+    },
+    {
+     "id": "ac",
+     "from": "a",
+     "to": "c"
+    }
+   ],
+   "mainPath": [
+    "a",
+    "ghost",
+    "c"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "unknown-references-mixed",
+  "source": "hand-built (workflow-validation.mjs:718-750, two unknown ids over edges and mainPath)",
+  "reach": "workflow/unknown-endpoint",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "diagram.html",
+    "title": "Unknown references",
+    "legend": {
+     "mode": "hidden"
+    },
+    "quality_profile": "standard"
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "M"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "main",
+     "col": 0,
+     "type": "backend",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "lane": "main",
+     "col": 1,
+     "type": "backend",
+     "label": "B"
+    },
+    {
+     "id": "c",
+     "lane": "main",
+     "col": 2,
+     "type": "backend",
+     "label": "C"
+    }
+   ],
+   "edges": [
+    {
+     "id": "ab",
+     "from": "a",
+     "to": "ghost"
+    },
+    {
+     "id": "bc",
+     "from": "phantom",
+     "to": "c"
+    }
+   ],
+   "mainPath": [
+    "a",
+    "spectre",
+    "c"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "unknown-node-lane",
+  "source": "workflow-compiler.test.mjs:1921-1938 (unknown lane, occupied lanes ordered last)",
+  "reach": "workflow/unknown-node-lane",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "output": "diagram.html",
+    "title": "Diagnostic repair",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "a",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "label": "B"
+    },
+    {
+     "id": "c",
+     "label": "C"
+    },
+    {
+     "id": "d",
+     "label": "D"
+    },
+    {
+     "id": "e",
+     "label": "E"
+    },
+    {
+     "id": "f",
+     "label": "F"
+    },
+    {
+     "id": "g",
+     "label": "G"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "label": "A",
+     "type": "backend",
+     "lane": "a",
+     "col": 0
+    },
+    {
+     "id": "b",
+     "label": "B",
+     "type": "backend",
+     "lane": "b",
+     "col": 0
+    },
+    {
+     "id": "c",
+     "label": "C",
+     "type": "backend",
+     "lane": "c",
+     "col": 0
+    },
+    {
+     "id": "d",
+     "label": "D",
+     "type": "backend",
+     "lane": "d",
+     "col": 0
+    },
+    {
+     "id": "e",
+     "label": "E",
+     "type": "backend",
+     "lane": "e",
+     "col": 0
+    },
+    {
+     "id": "f",
+     "label": "F",
+     "type": "backend",
+     "lane": "f",
+     "col": 0
+    },
+    {
+     "id": "task",
+     "label": "Task",
+     "type": "backend",
+     "lane": "unknown",
+     "col": 0
+    }
+   ],
+   "edges": []
+  }
+ }
+]

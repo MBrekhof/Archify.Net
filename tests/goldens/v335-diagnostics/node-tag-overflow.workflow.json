@@ -1,0 +1,30 @@
+[
+  {
+    "code": "workflow/node-label-overflow",
+    "severity": "error",
+    "message": "Label \"Request interface\" (~116px) is wider than component \"a\" (64px) — shorten the label or increase node.width.",
+    "subject": {
+      "diagramType": "workflow",
+      "node": "a",
+      "path": "/nodes/0/label"
+    },
+    "evidence": {
+      "widthPx": 64,
+      "requiredWidthPx": 110
+    }
+  },
+  {
+    "code": "workflow/node-tag-overflow",
+    "severity": "error",
+    "message": "Tag \"structured result and context\" needs ~105px at the 6px legible minimum, but node \"a\" provides 56px — shorten the tag or increase node.width.",
+    "subject": {
+      "diagramType": "workflow",
+      "node": "a",
+      "path": "/nodes/0/tag"
+    },
+    "evidence": {
+      "widthPx": 64,
+      "requiredWidthPx": 113
+    }
+  }
+]

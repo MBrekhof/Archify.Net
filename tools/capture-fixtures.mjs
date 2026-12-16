@@ -3485,6 +3485,50 @@ write('fixtures/js/pele-tokens.json', {
     write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
     diagnosticRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, diagnostics: golden, card: 'C5' });
   }
+  // PORT-024 (C6): tools/v335-seeds/C6.json, workflow inputs picked by V8 coverage of renderers/workflow/*.mjs (or taken from
+  // upstream's tests). A rendering seed joins the SVG rows. A seed with `fails: true` is compiled in process the way
+  // render-workflow.mjs loads it, through compileWorkflowWithFeedback with discoverFixes: false inside a capturing recording
+  // (a `?c6` copy exports it); a seed with `warns: true` renders and keeps its receipt's warnings, its row marked `ok: true`.
+  // Both also run compileWorkflow, the CLI path, which probes: a seed whose code, message, subject or evidence depends on a
+  // probe is a C14 input (plan decision 2), so the capture fails on it. Gate codes the port's v3.2.0 repair wrappers decorate
+  // are C14 inputs too (review F3).
+  const [{ compileWorkflow: compileWorkflowC6, compileWorkflowWithFeedback: compileWorkflowFeedbackC6 }] = await taggedImport('c6', ['renderers/workflow/workflow-compiler.mjs'], {
+    'workflow-compiler.mjs': [['function compileWorkflowWithFeedback(', 'export function compileWorkflowWithFeedback(']],
+  });
+  const { loadDiagramWithBrandMarks: loadWorkflowC6 } = await imp('renderers/shared/cli.mjs');
+  const c6Excluded = /^(composition\/proper-crossing|composition\/ambiguous-corridor|workflow\/node-overlap|workflow\/explicit-pin-conflict)$/;
+  const c6Fields = (list) => JSON.stringify(list.map(({ code, message, subject, evidence }) => ({ code, message, subject, evidence })));
+  for (const seed of JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/v335-seeds/C6.json'), 'utf8'))) {
+    const id = `v335-${seed.name}.${seed.type}`, input = `tests/fixtures/diagrams/${id}.json`;
+    write(`fixtures/diagrams/${id}.json`, seed.doc);
+    if (!seed.fails) {
+      const svg = `tests/goldens/v335-svg/${seed.name}.${seed.type}.svg`;
+      const page = path.join(seedDir, 'page.html');
+      render(seed.type, path.join(ROOT, input), page);
+      const drawn = svgOf(fs.readFileSync(page, 'utf8'));
+      if (!drawn.startsWith('<svg viewBox=') || (!seed.warns && seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`${id}: branch not reached (${seed.source})`);
+      fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
+      svgRows.push({ name: id, type: seed.type, input, svg, card: 'C6' });
+      if (!seed.warns) continue;
+    }
+    // Loaded afresh per path: brand marks hang on the node objects, so a clone would lose them.
+    const load = async () => (await loadWorkflowC6({ rendererDir: path.join(UP, 'renderers/workflow'), diagramType: 'workflow', defaultExample: 'x.json',
+      installProcessBoundary: false, argv: [process.execPath, 'render-workflow.mjs', path.join(ROOT, input), path.join(seedDir, 'page.html')] })).diagram;
+    // render-workflow.mjs:25, under the spawns' scrubbed environment.
+    const profile = (workflow) => cleanEnv.ARCHIFY_QUALITY_PROFILE || workflow.meta?.quality_profile;
+    let workflow = await load();
+    const result = diag.withIsolatedDiagnosticRecording(() => compileWorkflowFeedbackC6({ workflow, qualityProfile: profile(workflow), discoverFixes: false, fixResults: new Map() }), { capture: true });
+    workflow = await load();
+    const cli = diag.withIsolatedDiagnosticRecording(() => compileWorkflowC6({ workflow, qualityProfile: profile(workflow) }));
+    if (result.ok !== Boolean(seed.warns) || cli.ok !== result.ok) throw new Error(`${id}: ok ${result.ok}, CLI path ok ${cli.ok} (${seed.source})`);
+    const [diagnostics, cliDiagnostics] = [result, cli].map((compiled) => (compiled.ok ? compiled.receipt.diagnostics : compiled.diagnostics).map(({ supportedFixes, ...diagnostic }) => diagnostic));
+    if (c6Fields(diagnostics) !== c6Fields(cliDiagnostics)) throw new Error(`${id}: the CLI path's diagnostics differ, a probe decides them (C14)`);
+    if (!diagnostics.length || (seed.reach && !diagnostics.some(({ code }) => new RegExp(seed.reach).test(code)))) throw new Error(`${id}: expected diagnostic not reached (${seed.source})`);
+    if (diagnostics.some(({ code, severity }) => c6Excluded.test(code) || (seed.warns && severity !== 'warning'))) throw new Error(`${id}: a C14 code or a non-warning in the golden`);
+    const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
+    write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
+    diagnosticRows.push({ name: id, type: seed.type, input, diagnostics: golden, card: 'C6', ...(seed.warns ? { ok: true } : {}) });
+  }
   write('fixtures/diagrams/v335-diagnostics-manifest.json', diagnosticRows);
   fs.rmSync(seedDir, { recursive: true });
   write('fixtures/diagrams/v335-svg-manifest.json', svgRows);

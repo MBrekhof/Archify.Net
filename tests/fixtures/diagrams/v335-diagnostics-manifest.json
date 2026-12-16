@@ -264,5 +264,99 @@
     "input": "tests/fixtures/diagrams/v335-label-over-type.class.json",
     "diagnostics": "tests/goldens/v335-diagnostics/label-over-type.class.json",
     "card": "C5"
+  },
+  {
+    "name": "v335-stack-clearance.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-clearance.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/stack-clearance.workflow.json",
+    "card": "C6",
+    "ok": true
+  },
+  {
+    "name": "v335-caption-obscured-release.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-caption-obscured-release.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/caption-obscured-release.workflow.json",
+    "card": "C6",
+    "ok": true
+  },
+  {
+    "name": "v335-caption-obscured-incident.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-caption-obscured-incident.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/caption-obscured-incident.workflow.json",
+    "card": "C6",
+    "ok": true
+  },
+  {
+    "name": "v335-phase-overlap.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-phase-overlap.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/phase-overlap.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-phase-overlap-many.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-phase-overlap-many.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/phase-overlap-many.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-main-path-missing-edge.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-main-path-missing-edge.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/main-path-missing-edge.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-node-label-overflow.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-node-label-overflow.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/node-label-overflow.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-node-tag-overflow.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-node-tag-overflow.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/node-tag-overflow.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-node-sublabel-overflow.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-node-sublabel-overflow.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/node-sublabel-overflow.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-brand-top-rail-two.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-brand-top-rail-two.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/brand-top-rail-two.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-unknown-references.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-unknown-references.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/unknown-references.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-unknown-references-mixed.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-unknown-references-mixed.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/unknown-references-mixed.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-unknown-node-lane.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-unknown-node-lane.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/unknown-node-lane.workflow.json",
+    "card": "C6"
   }
 ]

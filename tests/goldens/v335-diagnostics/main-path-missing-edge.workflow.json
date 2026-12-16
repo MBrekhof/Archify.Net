@@ -1,0 +1,24 @@
+[
+  {
+    "code": "workflow/main-path-missing-edge",
+    "severity": "error",
+    "message": "mainPath step \"b\" -> \"c\" has no matching edge — consecutive mainPath entries require a direct edge.",
+    "subject": {
+      "diagramType": "workflow",
+      "from": "b",
+      "to": "c",
+      "path": "/mainPath/1"
+    },
+    "evidence": {
+      "fromPath": "/mainPath/1",
+      "toPath": "/mainPath/2",
+      "adjacentEdges": [
+        {
+          "from": "a",
+          "to": "c",
+          "path": "/edges/1"
+        }
+      ]
+    }
+  }
+]

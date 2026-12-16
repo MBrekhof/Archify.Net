@@ -1,0 +1,64 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "output": "release.html",
+    "title": "Release gates",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "release",
+      "label": "Release pipeline"
+    }
+  ],
+  "groups": [
+    {
+      "id": "gates",
+      "label": "Review gates",
+      "lane": "release",
+      "fromCol": 0,
+      "toCol": 0
+    }
+  ],
+  "nodes": [
+    {
+      "id": "publish",
+      "type": "backend",
+      "lane": "release",
+      "col": 0,
+      "label": "Publish",
+      "height": 60,
+      "yOffset": 0
+    },
+    {
+      "id": "build",
+      "type": "backend",
+      "lane": "release",
+      "col": 0,
+      "label": "Build",
+      "yOffset": 160
+    },
+    {
+      "id": "review",
+      "type": "external",
+      "lane": "release",
+      "col": 0,
+      "label": "Review",
+      "tag": "approval",
+      "yOffset": 80
+    }
+  ],
+  "edges": [
+    {
+      "from": "review",
+      "to": "publish",
+      "variant": "emphasis"
+    },
+    {
+      "from": "build",
+      "to": "review",
+      "label": "review required"
+    }
+  ]
+}

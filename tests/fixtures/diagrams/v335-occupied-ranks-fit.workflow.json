@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Payments"
+    },
+    {
+      "id": "l1",
+      "label": "Security review"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l1",
+      "col": 4,
+      "type": "backend",
+      "label": "Plan"
+    },
+    {
+      "id": "n1",
+      "lane": "l1",
+      "col": 1,
+      "type": "external",
+      "label": "Review"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "n1",
+      "to": "n0"
+    }
+  ]
+}

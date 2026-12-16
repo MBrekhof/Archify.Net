@@ -1,0 +1,58 @@
+[
+  {
+    "code": "workflow/group-caption-obscured",
+    "severity": "warning",
+    "message": "Workflow group \"exception_actions\" caption \"If impact persists\" may be obscured by node cards: \"escalate\".",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/groups/0",
+      "group": "exception_actions",
+      "label": "If impact persists"
+    },
+    "evidence": {
+      "caption": {
+        "x": 390,
+        "y": 714,
+        "width": 100.8,
+        "height": 14
+      },
+      "obscuringNodes": [
+        {
+          "id": "escalate",
+          "path": "/nodes/1",
+          "overlapWidth": 72,
+          "overlapHeight": 14
+        }
+      ],
+      "coordinateUnit": "svg"
+    }
+  },
+  {
+    "code": "workflow/group-caption-obscured",
+    "severity": "warning",
+    "message": "Workflow group \"command\" caption \"Incident command\" may be obscured by node cards: \"page\".",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/groups/1",
+      "group": "command",
+      "label": "Incident command"
+    },
+    "evidence": {
+      "caption": {
+        "x": 180,
+        "y": 218,
+        "width": 89.6,
+        "height": 14
+      },
+      "obscuringNodes": [
+        {
+          "id": "page",
+          "path": "/nodes/9",
+          "overlapWidth": 76,
+          "overlapHeight": 14
+        }
+      ],
+      "coordinateUnit": "svg"
+    }
+  }
+]
