@@ -396,16 +396,29 @@ public sealed partial class ArchitectureCompiler
     }
 
     // ---- createArchitectureComposition ---------------------------------------------------------------------------------
-    List<LabelArrowhead> RouteArrowheads(IEnumerable<SceneRoute> routes, bool useRenderedScale = false) => routes.Select(route =>
+    JsMap<string, double>? fixedConnectionMarkerScales;
+
+    // routeArrowheads (composition:446-462): the rendered scale also reads the fixed change/emphasis marker scales.
+    List<LabelArrowhead> RouteArrowheads(IEnumerable<SceneRoute> routes, bool useRenderedScale = false)
     {
-        var stroke = RoutingGeometry.RouteStrokeWidth(route.Relation);
-        var scale = stroke;
-        // ponytail: C14 (PORT-032). The fixed change/emphasis marker scales (fixedArrowheadScales(changeMarkerDefinitions(
-        // changeReview)), composition:448-456) feed only the rendered-scale callers, all repair probes; nothing here passes true.
-        if (useRenderedScale) scale = RouteMarkerScale(route.Points, stroke);
-        return new LabelArrowhead(route.RelationIndex,
-            Arrowhead.ArrowheadTriangle(route.Points[^1], DistinctNeighbor(route.Points, "end"), scale, Arrowhead.StandardArrowhead));
-    }).ToList();
+        if (useRenderedScale) fixedConnectionMarkerScales ??= Arrowhead.FixedArrowheadScales(ChangeMarks.ChangeMarkerDefinitions(changeReview));
+        return routes.Select(route =>
+        {
+            var stroke = RoutingGeometry.RouteStrokeWidth(route.Relation);
+            var scale = stroke;
+            if (useRenderedScale)
+            {
+                scale = RouteMarkerScale(route.Points, stroke);
+                if (scale == stroke && fixedConnectionMarkerScales!.Count > 0)
+                {
+                    var marker = ChangeMarks.ChangeMarkerFor(route.Relation, ArrowClass(route.Relation).Marker, changeReview);
+                    scale = marker is not null && fixedConnectionMarkerScales.Has(marker) ? fixedConnectionMarkerScales.Get(marker) : stroke;
+                }
+            }
+            return new LabelArrowhead(route.RelationIndex,
+                Arrowhead.ArrowheadTriangle(route.Points[^1], DistinctNeighbor(route.Points, "end"), scale, Arrowhead.StandardArrowhead));
+        }).ToList();
+    }
 
     Func<LabelRect, bool>? FacingGapLabelPlacement(List<SceneRoute> routes, List<LabelRect> labels, JsMap<string, Box> boxes)
     {
