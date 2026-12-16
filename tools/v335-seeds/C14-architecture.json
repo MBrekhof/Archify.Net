@@ -1,0 +1,104 @@
+[
+  {
+    "type": "architecture",
+    "name": "endpoint-typo",
+    "source": "hand-written: a connection names a misspelled component id",
+    "reach": "verifiedNodeId",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "architecture",
+      "meta": { "title": "Checkout service", "output": "architecture.html" },
+      "layout": { "mode": "auto" },
+      "components": [
+        { "id": "web", "type": "frontend", "label": "Web app" },
+        { "id": "api", "type": "backend", "label": "Checkout API" },
+        { "id": "orders", "type": "database", "label": "Orders DB" }
+      ],
+      "connections": [
+        { "from": "web", "to": "api", "label": "HTTPS" },
+        { "from": "api", "to": "ordrs", "label": "SQL" }
+      ]
+    }
+  },
+  {
+    "type": "architecture",
+    "name": "endpoint-typo-bundle",
+    "source": "hand-written: the same misspelled id in two connections",
+    "reach": "optional-reference-bundle",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "architecture",
+      "meta": { "title": "Payments", "output": "architecture.html" },
+      "layout": { "mode": "auto" },
+      "components": [
+        { "id": "web", "type": "frontend", "label": "Web app" },
+        { "id": "api", "type": "backend", "label": "Orders API" },
+        { "id": "payments", "type": "external", "label": "Payment provider" },
+        { "id": "worker", "type": "backend", "label": "Settlement worker" }
+      ],
+      "connections": [
+        { "from": "web", "to": "api", "label": "HTTPS" },
+        { "from": "api", "to": "paymnts", "label": "charge" },
+        { "from": "worker", "to": "paymnts", "label": "settle" }
+      ]
+    }
+  },
+  {
+    "type": "architecture",
+    "name": "legend-height",
+    "source": "hand-written: a fixed viewBox too short for the legend below the cards",
+    "reach": "optional-viewbox-size",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "architecture",
+      "meta": { "title": "Storefront", "output": "architecture.html", "viewBox": [760, 240], "legend": { "mode": "all" } },
+      "components": [
+        { "id": "web", "type": "frontend", "label": "Storefront", "pos": [60, 110] },
+        { "id": "api", "type": "backend", "label": "Catalog API", "pos": [320, 110] },
+        { "id": "db", "type": "database", "label": "Catalog DB", "pos": [580, 110] }
+      ],
+      "connections": [
+        { "from": "web", "to": "api", "label": "REST" },
+        { "from": "api", "to": "db", "label": "SQL" }
+      ]
+    }
+  },
+  {
+    "type": "architecture",
+    "name": "long-label",
+    "source": "hand-written: a component label too long for its card",
+    "reach": "optional-card-backed-label",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "architecture",
+      "meta": { "title": "Notifications", "output": "architecture.html" },
+      "layout": { "mode": "auto" },
+      "components": [
+        { "id": "api", "type": "backend", "label": "Notification preferences and delivery scheduling service" },
+        { "id": "queue", "type": "messagebus", "label": "Events" }
+      ],
+      "connections": [
+        { "from": "api", "to": "queue", "label": "publish" }
+      ]
+    }
+  },
+  {
+    "type": "architecture",
+    "name": "long-sublabel",
+    "source": "hand-written: a component sublabel too long for its card",
+    "reach": "optional-card-backed-sublabel",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "architecture",
+      "meta": { "title": "Search", "output": "architecture.html" },
+      "layout": { "mode": "auto" },
+      "components": [
+        { "id": "api", "type": "backend", "label": "Search API", "sublabel": "Handles query parsing, ranking, faceting and personalised result boosting" },
+        { "id": "index", "type": "database", "label": "Search index" }
+      ],
+      "connections": [
+        { "from": "api", "to": "index", "label": "query" }
+      ]
+    }
+  }
+]

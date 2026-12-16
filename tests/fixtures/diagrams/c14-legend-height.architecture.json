@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Storefront",
+    "output": "architecture.html",
+    "viewBox": [
+      760,
+      240
+    ],
+    "legend": {
+      "mode": "all"
+    }
+  },
+  "components": [
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Storefront",
+      "pos": [
+        60,
+        110
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Catalog API",
+      "pos": [
+        320,
+        110
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Catalog DB",
+      "pos": [
+        580,
+        110
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "web",
+      "to": "api",
+      "label": "REST"
+    },
+    {
+      "from": "api",
+      "to": "db",
+      "label": "SQL"
+    }
+  ]
+}

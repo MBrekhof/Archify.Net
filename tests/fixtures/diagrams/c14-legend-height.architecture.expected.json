@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "[legend/vertical-overflow] architecture legend needs 2 rows, which would start at y=172 above the available legend band at y=178.",
+  "diagnostics": [
+    {
+      "code": "legend/vertical-overflow",
+      "severity": "error",
+      "message": "[legend/vertical-overflow] architecture legend needs 2 rows, which would start at y=172 above the available legend band at y=178.",
+      "subject": {
+        "diagramType": "architecture",
+        "path": "/meta/legend"
+      },
+      "evidence": {
+        "rowCount": 2,
+        "requiredTopY": 172,
+        "availableTopY": 178,
+        "verifiedRepair": {
+          "kind": "optional-viewbox-size",
+          "scope": "complete-architecture-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/meta/viewBox",
+              "value": [
+                760,
+                246
+              ]
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the canvas can grow, apply these edits together: set /meta/viewBox to [760,246].",
+        "If the canvas height can change, set /meta/viewBox to [760, 246] to place the legend below the content and routes.",
+        "shorten legend labels, hide nonessential entries, or use a wider viewBox"
+      ]
+    }
+  ]
+}

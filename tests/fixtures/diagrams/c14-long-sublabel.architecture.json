@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Search",
+    "output": "architecture.html"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Search API",
+      "sublabel": "Handles query parsing, ranking, faceting and personalised result boosting"
+    },
+    {
+      "id": "index",
+      "type": "database",
+      "label": "Search index"
+    }
+  ],
+  "connections": [
+    {
+      "from": "api",
+      "to": "index",
+      "label": "query"
+    }
+  ]
+}

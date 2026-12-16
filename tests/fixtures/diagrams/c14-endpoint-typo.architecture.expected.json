@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Architecture layout validation failed:\n- Connection \"SQL\" references unknown target \"ordrs\".",
+  "diagnostics": [
+    {
+      "code": "architecture/unknown-endpoint",
+      "severity": "error",
+      "message": "Connection \"SQL\" references unknown target \"ordrs\".",
+      "subject": {
+        "diagramType": "architecture",
+        "connection": null,
+        "path": "/connections/1/to",
+        "from": "api",
+        "to": "ordrs"
+      },
+      "evidence": {
+        "endpoint": "target",
+        "unknownNodeId": "ordrs",
+        "availableNodeIds": [
+          "web",
+          "api",
+          "orders"
+        ],
+        "candidates": [
+          "orders"
+        ],
+        "verifiedNodeId": "orders"
+      },
+      "supportedFixes": [
+        "if \"orders\" is the intended target in the source, set /connections/1/to to verified node id \"orders\""
+      ]
+    }
+  ]
+}

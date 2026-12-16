@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Payments",
+    "output": "architecture.html"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Web app"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Orders API"
+    },
+    {
+      "id": "payments",
+      "type": "external",
+      "label": "Payment provider"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Settlement worker"
+    }
+  ],
+  "connections": [
+    {
+      "from": "web",
+      "to": "api",
+      "label": "HTTPS"
+    },
+    {
+      "from": "api",
+      "to": "paymnts",
+      "label": "charge"
+    },
+    {
+      "from": "worker",
+      "to": "paymnts",
+      "label": "settle"
+    }
+  ]
+}
