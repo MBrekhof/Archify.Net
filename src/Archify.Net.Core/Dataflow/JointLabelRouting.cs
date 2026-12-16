@@ -11,7 +11,7 @@ internal sealed class LabelRouteMetrics
     public int ChangedRoutes { get; set; }
 }
 
-// joint-label-routing.mjs. Routes are `{ relation, relationIndex, points }` RoutedRelations; `{ ...route, points }` is `with`, and
+// joint-label-routing.mjs at v3.3.5 (its segmentCache memoizes values only and is not ported). Routes are `{ relation, relationIndex, points }` RoutedRelations; `{ ...route, points }` is `with`, and
 // every route/label compare is by reference (R9): RoutedRelation is a record, so `==` and List.Contains would compare values.
 internal static class JointLabelRouting
 {
@@ -34,8 +34,10 @@ internal static class JointLabelRouting
     }
     static bool Masks(IReadOnlyList<Pt> points, Rect rect) => Distance(points, rect, 4) + 0.0001 < 4;
     static readonly string[] PinKeys = ["fromSide", "toSide", "channelX", "channelY", "labelAt", "labelDx", "labelDy", "labelSegment"];
-    static bool Pinned(JsonObject flow) => flow["via"].Truthy() || (flow["route"].Truthy() && flow.Str("route") != "auto")
+    // :9-12 hasPinnedFlowGeometry (exported at v3.3.5).
+    internal static bool HasPinnedFlowGeometry(JsonObject flow) => flow["via"].Truthy() || (flow["route"].Truthy() && flow.Str("route") != "auto")
         || PinKeys.Any(flow.ContainsKey);
+    static bool Pinned(JsonObject flow) => HasPinnedFlowGeometry(flow);
     static int CrossingCount(IReadOnlyList<Pt> a, IReadOnlyList<Pt> b) => Segments(a).Sum(s => Segments(b)
         .Count(t => Geometry.ProperSegmentIntersection(s.Start, s.End, t.Start, t.End) is not null));
     // `JSON.stringify(points)`: number arrays print as their Number strings.
@@ -47,7 +49,7 @@ internal static class JointLabelRouting
     // One complete label, its own bridge, and the few routes blocking its slot
     // are a single proposal. Nothing is applied until all the geometry clears.
     // Keep all endpoint coordinates and every other label fixed.
-    // Returns the input lists themselves when nothing changed (dataflow-compiler.mjs:1365 tests `labels !==`).
+    // Returns the input lists themselves when nothing changed (dataflow-labels.mjs:451 tests `labels !==`).
     public static (List<LabelRect> Labels, List<RoutedRelation> Routes) RepairLabelRoutes(List<LabelRect> labels, List<RoutedRelation> routes,
         IReadOnlyList<Box> nodes, IReadOnlyList<Rect> titles, IReadOnlyList<Frame> frames, IReadOnlyList<double> viewBox, double placementBottom,
         Func<JsonObject, (string? FromSide, string? ToSide)> sideFor, int maximumSearches = 32, LabelRouteMetrics? metrics = null)
@@ -113,7 +115,8 @@ internal static class JointLabelRouting
                     foreach (var x in new[] { start.X, end.X, (start.X + end.X) / 2 }) xs.Add(x - label.Width / 2);
                     foreach (var y in new[] { start.Y, end.Y, (start.Y + end.Y) / 2 }) { ys.Add(y - label.Height - 4); ys.Add(y + 4); }
                 }
-            var neighbours = rectangles.Concat(currentLabels.Where((_, index) => index != labelIndex).Select(l => (Rect)l));
+            var fixedLabels = currentLabels.Where((_, index) => index != labelIndex).ToList();
+            var neighbours = rectangles.Concat(fixedLabels.Select(l => (Rect)l));
             foreach (var rect in neighbours)
             {
                 xs.Add(rect.X - label.Width - 2); xs.Add(rect.X + rect.Width + 2);
@@ -129,6 +132,9 @@ internal static class JointLabelRouting
             foreach (var points in ownOptions.Values)
                 foreach (var p in points) { minX = Math.Min(minX, p.X); maxX = Math.Max(maxX, p.X); minY = Math.Min(minY, p.Y); maxY = Math.Max(maxY, p.Y); }
             var candidates = new List<Candidate>();
+            // The moving label's distance is checked per slot. The remaining route
+            // constraints depend only on the bridge and the obstacles in this search.
+            var bridgeClearance = new Dictionary<List<Pt>, bool>(ReferenceEqualityComparer.Instance);   // Map keyed by the points array
             foreach (var x in xs)
             {
                 if (x + label.Width < minX - 36 || x > maxX + 36) continue;
@@ -141,9 +147,13 @@ internal static class JointLabelRouting
                     foreach (var points in ownOptions.Values)
                     {
                         var ownDistance = Distance(points, rect);
-                        if (ownDistance < 4 || ownDistance > 36) continue;
-                        var nextLabels = currentLabels.Select((other, index) => index == labelIndex ? rect : other).ToList();
-                        if (!RouteClear(own, points, nextLabels, currentRoutes, placementBottom)) continue;
+                        if (!(ownDistance >= 4 && ownDistance <= 36)) continue;
+                        if (!bridgeClearance.TryGetValue(points, out var bridgeClear))
+                        {
+                            bridgeClear = RouteClear(own, points, fixedLabels, currentRoutes, placementBottom);
+                            bridgeClearance[points] = bridgeClear;
+                        }
+                        if (!bridgeClear) continue;
                         var blocked = currentRoutes.Where(route => !ReferenceEquals(route, own) && Masks(route.Points!, rect)).ToList();
                         if (blocked.Count > 4 || blocked.Any(route => Pinned(route.Relation!))) continue;
                         var stableDistance = double.PositiveInfinity;

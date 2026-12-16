@@ -224,4 +224,10 @@ public sealed class BrandMarkResolver
     }
 
     public ResolvedBrand? BrandMarkFor(JsonObject authoredNode) => resolvedByNode.Get(authoredNode);
+
+    // `{ ...node, row }`: object spread copies the RESOLVED_MARK symbol property, so the copy keeps the original's mark.
+    public void CopyMark(JsonObject from, JsonObject to)
+    {
+        if (resolvedByNode.Get(from) is { } mark) resolvedByNode.Set(to, mark);
+    }
 }

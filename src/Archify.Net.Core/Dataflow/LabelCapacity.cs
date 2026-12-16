@@ -7,6 +7,7 @@ internal static class LabelCapacity
 {
     public const double FlowLabelHeight = 16;
 
+    // ponytail: v3.3.5 adds changeEdgeLabelExtraWidth(flow) to the width; it is 0 without change marks (C8, PORT-026).
     public static (double Width, double Height) FlowLabelSize(JsonObject flow, IReadOnlyList<string?>? lines = null)
     {
         lines ??= [flow.Str("label")];
