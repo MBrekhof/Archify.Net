@@ -1,0 +1,19 @@
+[
+  {
+    "code": "legend/label-too-wide",
+    "severity": "error",
+    "message": "[legend/label-too-wide] timeline legend label for \"change-added\" needs 5344px but only 480px is available.",
+    "subject": {
+      "diagramType": "timeline",
+      "path": "/meta/translations/legend.change.added"
+    },
+    "evidence": {
+      "kind": "change-added",
+      "measuredWidthPx": 5344,
+      "availableWidthPx": 480,
+      "minimumLegendWidthPx": 5344,
+      "candidateAxisWidthPx": 5344,
+      "legendWidthProbes": 0
+    }
+  }
+]

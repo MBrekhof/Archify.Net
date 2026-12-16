@@ -1216,5 +1216,495 @@
     "input": "tests/fixtures/diagrams/v335-rebalance-ports.dataflow.json",
     "svg": "tests/goldens/v335-svg/rebalance-ports.dataflow.svg",
     "card": "C7"
+  },
+  {
+    "name": "v335-c8-frames.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-frames.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-frames.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-frame-fallback.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-frame-fallback.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-frame-fallback.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-emphasis-fixed.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-emphasis-fixed.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-emphasis-fixed.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-brand.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-brand.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-brand.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-labels.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-labels.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-labels.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-avoid.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-avoid.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-avoid.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-all.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-all.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-all.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-hidden.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-hidden.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-hidden.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-auto.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-auto.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-auto.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-visible.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-visible.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-visible.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-drilldowns.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-drilldowns.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-drilldowns.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-frames.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-frames.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-frames.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-frame-fallback.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-frame-fallback.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-frame-fallback.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-emphasis-fixed.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-emphasis-fixed.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-emphasis-fixed.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-brand.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-brand.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-brand.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-labels.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-labels.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-labels.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-avoid.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-avoid.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-avoid.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-all.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-all.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-all.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-hidden.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-hidden.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-hidden.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-auto.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-auto.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-auto.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-visible.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-visible.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-visible.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-drilldowns.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-drilldowns.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-drilldowns.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-segments.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-segments.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-segments.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-segment-detached.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-segment-detached.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-segment-detached.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-emphasis-fixed.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-emphasis-fixed.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-emphasis-fixed.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-brand.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-brand.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-brand.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-labels.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-labels.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-labels.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-all.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-all.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-all.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-hidden.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-hidden.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-hidden.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-auto.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-auto.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-auto.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-drilldowns.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-drilldowns.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-drilldowns.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-marks.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-marks.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-marks.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-emphasis-fixed.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-emphasis-fixed.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-emphasis-fixed.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-brand.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-brand.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-brand.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-labels.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-labels.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-labels.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-all.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-all.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-all.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-hidden.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-hidden.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-hidden.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-auto.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-auto.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-auto.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-visible.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-visible.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-visible.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-drilldowns.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-drilldowns.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-drilldowns.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-marks.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-marks.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-marks.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-emphasis-fixed.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-emphasis-fixed.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-emphasis-fixed.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-brand.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-brand.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-brand.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-labels.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-labels.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-labels.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-all.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-all.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-all.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-hidden.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-hidden.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-hidden.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-auto.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-auto.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-auto.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-visible.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-visible.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-visible.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-drilldowns.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-drilldowns.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-drilldowns.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-columns.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-c8-columns.erd.json",
+    "svg": "tests/goldens/v335-svg/c8-columns.erd.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-emphasis.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-c8-emphasis.erd.json",
+    "svg": "tests/goldens/v335-svg/c8-emphasis.erd.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.erd.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.erd.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-labels.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-c8-labels.erd.json",
+    "svg": "tests/goldens/v335-svg/c8-labels.erd.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-members.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-c8-members.class.json",
+    "svg": "tests/goldens/v335-svg/c8-members.class.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-emphasis.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-c8-emphasis.class.json",
+    "svg": "tests/goldens/v335-svg/c8-emphasis.class.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.class.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.class.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-labels.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-c8-labels.class.json",
+    "svg": "tests/goldens/v335-svg/c8-labels.class.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-marks.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-c8-marks.tree.json",
+    "svg": "tests/goldens/v335-svg/c8-marks.tree.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.tree.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.tree.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-lanes.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-c8-lanes.timeline.json",
+    "svg": "tests/goldens/v335-svg/c8-lanes.timeline.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.timeline.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.timeline.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-wrap.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-wrap.timeline.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-wrap.timeline.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-marks.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-c8-marks.waterfall.json",
+    "svg": "tests/goldens/v335-svg/c8-marks.waterfall.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.waterfall.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.waterfall.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-wrap.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-wrap.waterfall.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-wrap.waterfall.svg",
+    "card": "C8"
   }
 ]

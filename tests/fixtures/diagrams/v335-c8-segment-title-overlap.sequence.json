@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Segment title clearance probe",
+    "output": "diagram.html",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "column_fit": "fixed",
+    "viewBox": [
+      920,
+      760
+    ],
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "participants": [
+    {
+      "id": "a",
+      "type": "external",
+      "label": "甲方"
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "乙方"
+    },
+    {
+      "id": "c",
+      "type": "cloud",
+      "label": "丙方"
+    },
+    {
+      "id": "d",
+      "type": "backend",
+      "label": "丁方"
+    }
+  ],
+  "segments": [
+    {
+      "from": 210,
+      "to": 330,
+      "label": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "change": "modified"
+    },
+    {
+      "from": 229,
+      "to": 350,
+      "label": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+    }
+  ],
+  "messages": [
+    {
+      "from": "b",
+      "to": "c",
+      "y": 400,
+      "label": "Send"
+    }
+  ]
+}

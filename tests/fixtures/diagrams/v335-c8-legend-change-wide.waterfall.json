@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "diagram_type": "waterfall",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "showcase",
+    "evidence": "measured",
+    "locale": "zh-TW",
+    "translations": {
+      "legend.change.modified": "更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程更新資料同步與備份流程"
+    }
+  },
+  "layout": {
+    "width": 360
+  },
+  "spans": [
+    {
+      "id": "request",
+      "name": "同步資料",
+      "start": 0,
+      "duration": 80,
+      "change": "modified"
+    }
+  ]
+}

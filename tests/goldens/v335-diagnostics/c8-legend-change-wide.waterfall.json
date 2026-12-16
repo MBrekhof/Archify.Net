@@ -1,0 +1,22 @@
+[
+  {
+    "code": "legend/label-too-wide",
+    "severity": "error",
+    "message": "[legend/label-too-wide] waterfall legend label for \"change-modified\" needs 5344px but only 572px is available.",
+    "subject": {
+      "diagramType": "waterfall",
+      "path": "/meta/translations/legend.change.modified"
+    },
+    "evidence": {
+      "kind": "change-modified",
+      "measuredWidthPx": 5344,
+      "availableWidthPx": 572,
+      "sourcePaths": [
+        "/meta/translations/legend.change.modified"
+      ],
+      "minimumLegendWidthPx": 5344,
+      "candidateAxisWidthPx": 5152,
+      "legendWidthProbes": 0
+    }
+  }
+]

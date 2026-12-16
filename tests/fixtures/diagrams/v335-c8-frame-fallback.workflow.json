@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Lane badge fallback",
+    "output": "diagram.html",
+    "quality_profile": "standard"
+  },
+  "lanes": [
+    {
+      "id": "ops",
+      "label": "Operations and release review lane Operations and release review lane Operations and release review lane Opera",
+      "change": "added"
+    },
+    {
+      "id": "eng",
+      "label": "Engineering"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "lane": "ops",
+      "col": 0,
+      "type": "backend",
+      "label": "Plan"
+    },
+    {
+      "id": "b",
+      "lane": "ops",
+      "col": 1,
+      "type": "backend",
+      "label": "Ship"
+    },
+    {
+      "id": "c",
+      "lane": "eng",
+      "col": 1,
+      "type": "frontend",
+      "label": "Build"
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "c",
+      "to": "b"
+    }
+  ]
+}
