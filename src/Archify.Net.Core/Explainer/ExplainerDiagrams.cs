@@ -154,8 +154,51 @@ internal static partial class ExplainerDiagrams
     /// <param name="retained">patch.mjs `retainedDiagramSources`: a file-backed diagram frozen from the original page, its file
     /// and its origin.</param>
     public static JsonObject Prepare(JsonObject document, ResourceOptions o, IReadOnlyDictionary<string, string>? blockPointers = null,
-        IReadOnlyDictionary<string, DiagramOrigin>? origins = null, IReadOnlyDictionary<string, (string Path, DiagramOrigin Origin)>? retained = null)
+        IReadOnlyDictionary<string, DiagramOrigin>? origins = null, IReadOnlyDictionary<string, (string Path, DiagramOrigin Origin)>? retained = null,
+        JsonObject? targetDocument = null)
     {
+        targetDocument ??= document;
+        JsMap<string, HashSet<string>>? targetIdsByDiagram = null;
+        // referencedTargetIds (:979-1012): the ids the page's text, sources, steps and change marks point at in one diagram; a JSON
+        // file may back more than one diagram block in the page.
+        IReadOnlySet<string> ReferencedTargetIds(JsonObject block)
+        {
+            if (targetIdsByDiagram is null)
+            {
+                var byDiagram = targetIdsByDiagram = new JsMap<string, HashSet<string>>();
+                void Reserve(JsonNode? diagram, params IEnumerable<JsonNode?> ids)
+                {
+                    // ponytail: ids are strings in a valid page; a non-string diagram or id can never match a renamed id.
+                    if (Text(diagram) is not { } key) return;
+                    if (!byDiagram.Has(key)) byDiagram.Set(key, new HashSet<string>(StringComparer.Ordinal));   // lookup only
+                    foreach (var id in ids) if (Text(id) is { } value) byDiagram.Get(key)!.Add(value);
+                }
+                void ReserveTarget(JsonNode? target) => Reserve(target?["diagram"],
+                    [target?["node"], .. target?["route"].AsArrayOrEmpty() ?? [], .. target?["edges"].AsArrayOrEmpty() ?? []]);
+                ExplainerPrepare.VisitDiagramTargets(targetDocument, (target, _, _, _, _) => ReserveTarget(target));
+                foreach (var source in targetDocument["sources"].AsArrayOrEmpty())
+                    foreach (var reference in ExplainerInline.Parse(source?["title"] is { } title ? Js.String(title) : "", new InlineOptions()).References.OfType<JsonObject>())
+                    {
+                        if (reference.Str("kind") == "node") ReserveTarget(reference);
+                        if (reference.Str("kind") == "route") Reserve(reference["diagram"], reference["from"], reference["to"]);
+                    }
+                var diagramBlocks = targetDocument["blocks"].AsArrayOrEmpty()
+                    .Concat(targetDocument["panels"].AsArrayOrEmpty().SelectMany(panel => panel.Arr("blocks").AsArrayOrEmpty()))
+                    .Where(candidate => candidate.Str("type") == "diagram").ToList();
+                var externalIds = new JsMap<string, HashSet<string>>();
+                foreach (var candidate in diagramBlocks)
+                {
+                    if (candidate?["changes"] is JsonArray changes) Reserve(candidate["id"], [.. changes.Select(change => change?["target"])]);
+                    if (Text(candidate?["source"]) is not { } source) continue;
+                    if (!externalIds.Has(source)) externalIds.Set(source, new HashSet<string>(StringComparer.Ordinal));
+                    foreach (var value in (Text(candidate?["id"]) is { } candidateId ? byDiagram.Get(candidateId) : null) ?? []) externalIds.Get(source)!.Add(value);
+                }
+                foreach (var candidate in diagramBlocks)
+                    if (Text(candidate?["source"]) is { } source && Text(candidate?["id"]) is { } candidateId && externalIds.Get(source) is { } shared)
+                        byDiagram.Set(candidateId, shared);
+            }
+            return (Text(block["id"]) is { } blockId ? targetIdsByDiagram.Get(blockId) : null) ?? new HashSet<string>();
+        }
         var diagrams = new JsonObject();
         var dependencies = new JsonArray();
         var blocks = new List<(JsonObject Block, string Pointer, string? PanelId)>();
@@ -174,7 +217,8 @@ internal static partial class ExplainerDiagrams
             var id = block.Str("id");
             var diagramType = block.Str("diagramType");
             // preflight (:1014-1052)
-            var context = new Context(null, pointer, id, diagramType, SourceMap: o.SourceMap, SourcePath: o.SourcePath, PanelId: panelId);
+            var context = new Context(null, pointer, id, diagramType, SourceMap: o.SourceMap, SourcePath: o.SourcePath, PanelId: panelId)
+                { ReferencedTargetIds = () => ReferencedTargetIds(block) };
             (string Path, DiagramOrigin Origin)? kept = id is not null && retained?.TryGetValue(id, out var r) == true ? r : null;
             var blockContext = ExplainerShorthand.DiagramInputContext(context, origins?.GetValueOrDefault(pointer) ?? kept?.Origin);
             var specContext = kept is { Origin.FrozenPanel: null } ? ExplainerShorthand.DiagramInputContext(context, kept.Value.Origin) : blockContext;

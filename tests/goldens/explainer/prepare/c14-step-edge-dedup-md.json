@@ -1,0 +1,66 @@
+{
+  "thrown": {
+    "name": "Error",
+    "message": "Explainer draft is invalid.",
+    "code": [
+      {
+        "code": "explainer/duplicate-reference",
+        "severity": "error",
+        "message": "Each reference may occur only once.",
+        "subject": {
+          "line": 12,
+          "column": 1,
+          "component": "steps",
+          "path": "/panels/0/blocks/1/items/0/target/edges/2",
+          "panelId": "flow",
+          "input": "<DIR>\\record.archify.md"
+        },
+        "evidence": {
+          "reason": "Each reference may occur only once.",
+          "example": "Use each ID once.",
+          "verifiedRepair": {
+            "kind": "optional-step-edge-dedup",
+            "scope": "complete-explainer-compile",
+            "changes": [
+              {
+                "op": "replace",
+                "path": "/panels/0/blocks/1/items/0/target/edges",
+                "value": [
+                  "save",
+                  "load"
+                ]
+              }
+            ]
+          }
+        },
+        "supportedFixes": [
+          "To keep each selected edge once in its original order, apply these edits together: set /panels/0/blocks/1/items/0/target/edges to [\"save\",\"load\"].",
+          "Use a valid form, for example: Use each ID once.",
+          "Set the edge IDs cell on line 12 to save, load."
+        ]
+      },
+      {
+        "code": "explainer/duplicate-reference",
+        "severity": "error",
+        "message": "Each reference may occur only once.",
+        "subject": {
+          "line": 12,
+          "column": 1,
+          "component": "steps",
+          "path": "/panels/0/blocks/1/items/0/target/edges/3",
+          "panelId": "flow",
+          "input": "<DIR>\\record.archify.md"
+        },
+        "evidence": {
+          "reason": "Each reference may occur only once.",
+          "example": "Use each ID once.",
+          "verifiedRepairAt": "/panels/0/blocks/1/items/0/target/edges/2"
+        },
+        "supportedFixes": [
+          "To keep each selected edge once in its original order, apply the verifiedRepair bundle on /panels/0/blocks/1/items/0/target/edges/2 together.",
+          "Use a valid form, for example: Use each ID once."
+        ]
+      }
+    ]
+  }
+}

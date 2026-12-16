@@ -1,0 +1,59 @@
+{
+  "thrown": {
+    "name": "Error",
+    "message": "Native diagram validation failed.",
+    "code": [
+      {
+        "code": "explainer/diagram-render",
+        "severity": "error",
+        "message": "Node \"create_order\" names parent \"ordres\", which is not declared.",
+        "subject": {
+          "component": "diagram",
+          "line": 12,
+          "path": "/panels/0/blocks/0/spec/nodes/4/parent",
+          "input": "/draft.md",
+          "panelId": "structure",
+          "diagramType": "tree",
+          "diagram": "capabilities"
+        },
+        "evidence": {
+          "reason": "diagram-render",
+          "example": "Use a valid native tree JSON specification.",
+          "native": {
+            "code": "tree/missing-parent",
+            "severity": "error",
+            "message": "Node \"create_order\" names parent \"ordres\", which is not declared.",
+            "subject": {
+              "diagramType": "tree",
+              "path": "/nodes/4/parent",
+              "nodeId": "create_order"
+            },
+            "evidence": {
+              "parent": "ordres",
+              "candidates": [
+                "orders"
+              ],
+              "verifiedParentId": "orders"
+            },
+            "supportedFixes": []
+          },
+          "verifiedRepair": {
+            "kind": "source-confirmed-reference",
+            "scope": "complete-tree-compile",
+            "changes": [
+              {
+                "op": "replace",
+                "path": "/panels/0/blocks/0/spec/nodes/4/parent",
+                "value": "orders"
+              }
+            ]
+          }
+        },
+        "supportedFixes": [
+          "If \"orders\" is the intended parent in the source hierarchy, apply these edits together: set /panels/0/blocks/0/spec/nodes/4/parent to \"orders\".",
+          "Check the source hierarchy and name its declared parent."
+        ]
+      }
+    ]
+  }
+}
