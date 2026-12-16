@@ -1,0 +1,577 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace Archify.Net;
+
+// erd/erd-layout.mjs at v3.3.5: measure, place and size the scene. The module's shared locals are the compiler's fields; its
+// closures that later modules read are members. Change review (change marks, previousType, emphasis, the diff gutter, the
+// change-mark label widths, marker suffixes and legend entries) is C8 (PORT-026): every piece of it reads 0 or '' here.
+sealed partial class ErdCompiler
+{
+    // `layout` (:79-92); the report prints it in this key order.
+    static class Layout
+    {
+        public const double Margin = 24;
+        public const double LegendH = 34;
+        public const double PadX = 12;
+        public const double KeyWidth = 30;
+        public const double KeyFont = 9;
+        public const double HeaderFont = 13;
+        public const double HeaderFontMinimum = 10;
+        public const double RowFont = 11;
+        public const double RowFontMinimum = 9;
+        public const double TypeFont = 10.5;
+        public const double TypeFontMinimum = 9;
+        public const double MinRelationshipLength = 24;
+
+        public static JsonObject ToJson() => new()
+        {
+            ["margin"] = Margin, ["legendH"] = LegendH, ["padX"] = PadX, ["keyWidth"] = KeyWidth, ["keyFont"] = KeyFont,
+            ["headerFont"] = HeaderFont, ["headerFontMinimum"] = HeaderFontMinimum, ["rowFont"] = RowFont, ["rowFontMinimum"] = RowFontMinimum,
+            ["typeFont"] = TypeFont, ["typeFontMinimum"] = TypeFontMinimum, ["minRelationshipLength"] = MinRelationshipLength,
+        };
+    }
+
+    const double READER_MINIMUM_TEXT_PX = 7.5;
+    const double ENTITY_OVERLAP_PADDING = 0;
+
+    // ---- Key badges (:94-141) ------------------------------------------------------
+    // KEY_ACCENT[role] || 't-muted'.
+    static string? KeyAccent(string role) => role switch { "pk" => "t-database", "fk" => "t-messagebus", "uk" => "t-muted", _ => null };
+    const double KEY_BADGE_W = 22;
+    const double KEY_BADGE_GAP = 3;
+    const double KEY_BADGE_INSET = 2;
+    const double DOMAIN_CAPTION_FONT = 9;
+    const double KEY_ROLE_GAP = 5;
+
+    // A role or a list of roles; a role named twice still draws once (`[...new Set(roles)]`).
+    static List<string> KeyRoles(JsonNode? attribute)
+    {
+        var key = attribute is JsonObject a ? a["key"] : null;
+        IEnumerable<string> roles = key is JsonValue v && v.GetValueKind() == JsonValueKind.String
+            ? [v.GetValue<string>()]
+            : key.AsArrayOrEmpty().Select(Js.PrimitiveString);
+        var unique = new JsSet<string>();
+        foreach (var role in roles) unique.Add(role);
+        return [.. unique];
+    }
+
+    static double KeyGlyphWidth(List<string> roles) =>
+        roles.Count == 0 ? 0 : roles.Count * KEY_BADGE_W + (roles.Count - 1) * KEY_BADGE_GAP - KEY_BADGE_INSET;
+
+    static double KeyColumnWidth(JsonObject entity)
+    {
+        double widest = 0;
+        foreach (var attribute in entity["attributes"].AsArrayOrEmpty()) widest = Math.Max(widest, KeyGlyphWidth(KeyRoles(attribute)));
+        return Math.Max(Layout.KeyWidth, widest != 0 ? widest + KEY_ROLE_GAP : 0);
+    }
+
+    static string RenderKeyBadge(string role, double x, double baseline) =>
+        $"<rect x=\"{N(x)}\" y=\"{N(baseline - 10)}\" width=\"{N(KEY_BADGE_W)}\" height=\"13\" rx=\"3\" class=\"er-key-badge\" data-er-badge=\"{Utils.Esc(role)}\"/><text data-detail=\"context\" x=\"{N(x + KEY_BADGE_W / 2)}\" y=\"{N(baseline)}\" class=\"{KeyAccent(role) ?? "t-muted"}\" font-size=\"{N(Layout.KeyFont)}\" font-weight=\"600\">{Utils.Esc(role.ToUpperInvariant())}</text>";
+
+    static string RenderKeyGlyphs(JsonNode? attribute, double x0, double baseline) =>
+        string.Concat(KeyRoles(attribute).Select((role, index) => RenderKeyBadge(role, x0 - KEY_BADGE_INSET + index * (KEY_BADGE_W + KEY_BADGE_GAP), baseline)));
+
+    // ---- Rows (:17-71, :157-169) -----------------------------------------------------
+    // ponytail: `previousType → type` is C8 (PORT-026).
+    static string AttributeTypeText(JsonNode? attribute) => attribute?["type"].Truthy() == true ? attribute.Str("type") ?? "" : "";
+
+    static double RowTextWidth(JsonNode? attribute)
+    {
+        var nameWidth = Utils.TextUnits(attribute.Str("name")) * NodeTextFit.WidthFactor * Layout.RowFont;
+        var typeWidth = Utils.TextUnits(AttributeTypeText(attribute)) * NodeTextFit.WidthFactor * Layout.TypeFont;
+        return nameWidth + (JsTruthy(typeWidth) ? typeWidth + 8 : 0);
+    }
+
+    // ponytail: entityDiffGutter (18 for a change-marked row) is C8 (PORT-026); it is 0 here.
+    static double RowInsets(JsonObject entity) => Layout.PadX * 2 + 0 + KeyColumnWidth(entity);
+
+    static double AttributeNameX(Box entity) => entity.X + Layout.PadX + 0 + KeyColumnWidth(entity.Source);
+
+    static double AttributeNameFont(Box entity, JsonNode? attribute, string typeText, double nameX)
+    {
+        var typeSpace = typeText != "" ? Utils.TextUnits(typeText) * Layout.TypeFont * NodeTextFit.WidthFactor : 0;
+        var available = Math.Max(40, entity.X + entity.Width - Layout.PadX - typeSpace - (JsTruthy(typeSpace) ? 8 : 0) - nameX);
+        return TextFit.FittedNodeFontSize(attribute.Str("name"), available + NodeTextFit.HorizontalPadding, Layout.RowFont, Layout.RowFontMinimum);
+    }
+
+    sealed record EntityHeaderFit(bool Problem, double TitleWidth, double? RequiredEntityWidth = null, double? LabelFont = null, double LabelY = 0, double LabelX = 0);
+
+    // The header carries one string: the table title. A domain that earns a band is named by the band, and a tagged table
+    // the renderer cannot band is refused outright, so nothing depends on the header to carry a name.
+    static EntityHeaderFit EntityHeader(Box entity)
+    {
+        const double titleInset = 30;
+        var label = entity.Source.Str("label");
+        var titleWidth = entity.Width - titleInset - Layout.PadX;
+        var labelFont = TextFit.FittedNodeFontSize(label, titleWidth + NodeTextFit.HorizontalPadding, Layout.HeaderFont, Layout.HeaderFontMinimum);
+        var labelWidth = Utils.TextUnits(label) * labelFont * NodeTextFit.WidthFactor;
+        if (labelWidth > titleWidth) return new(true, titleWidth, RequiredEntityWidth: Math.Ceiling(titleInset + labelWidth + Layout.PadX));
+        // Centered on the table's own center line, held inside the interval between the sigil porch and the right padding.
+        var leftEdge = entity.X + titleInset;
+        var rightEdge = leftEdge + titleWidth;
+        var labelX = Js.Round(Math.Min(Math.Max(entity.X + entity.Width / 2, leftEdge + labelWidth / 2), rightEdge - labelWidth / 2) * 10) / 10;
+        return new(false, titleWidth, LabelFont: labelFont, LabelY: 19, LabelX: labelX);
+    }
+
+    double MinimumErSourceTextPx(JsMap<string, Box> tables, List<DomainGroup> groups)
+    {
+        var minimumFont = groups.Count > 0 ? DOMAIN_CAPTION_FONT : double.PositiveInfinity;
+        if (relationships.Where(RenderableRelationship).Any(relationship => relationship["label"].Truthy())) minimumFont = Math.Min(minimumFont, RELATIONSHIP_LABEL_FONT);
+        foreach (var table in tables.Values)
+        {
+            // An overfull header on another table has no fitted label font.
+            minimumFont = Math.Min(minimumFont, EntityHeader(table).LabelFont ?? double.PositiveInfinity);
+            var nameX = AttributeNameX(table);
+            foreach (var attribute in table.Source["attributes"].AsArrayOrEmpty())
+            {
+                var typeText = AttributeTypeText(attribute);
+                minimumFont = Math.Min(minimumFont, AttributeNameFont(table, attribute, typeText, nameX));
+                if (typeText != "") minimumFont = Math.Min(minimumFont, Layout.TypeFont);
+                if (KeyRoles(attribute).Count > 0) minimumFont = Math.Min(minimumFont, Layout.KeyFont);
+                // ponytail: ROW_CHANGE_BADGE_FONT for a change-marked row is C8 (PORT-026).
+            }
+        }
+        return minimumFont;
+    }
+
+    // ---- Relationship labels (:187-222) --------------------------------------------
+    const double RELATIONSHIP_LABEL_FONT = 9;
+    const double RELATIONSHIP_LABEL_ADVANCE = 0.62;
+    // ponytail: `+ changeEdgeLabelExtraWidth(relationship)` is C8 (PORT-026); 0 without change marks.
+    static double RelationshipLabelWidth(string? label) => Math.Max(30, Utils.TextUnits(label) * RELATIONSHIP_LABEL_FONT * RELATIONSHIP_LABEL_ADVANCE + 10);
+    const double LABEL_GLYPH_CLEARANCE = 24 + 4;
+
+    // ---- Domain bands (:236-372) ---------------------------------------------------
+    const double DOMAIN_PAD_X = 12;
+    const double DOMAIN_PAD_TOP = 18;
+    const double DOMAIN_PAD_BOTTOM = 8;
+    const double DOMAIN_CAPTION_GAP = 4;
+    static readonly string[] DOMAIN_HUES = ["database", "frontend", "backend", "cloud", "messagebus", "security"];
+
+    sealed record DomainGroup(string Tag, List<Box> Members);
+    sealed record UnlabelableDomain(string Tag, List<Box> Members, string Reason, List<string> OffGrid);
+
+    // `layoutScene`'s value (:634-644). rebuildScene builds others (C14); C5 holds one.
+    sealed record ErdScene(List<GridEntity> MeasuredEntities, Bands? Bands, JsMap<string, Box> Entities, List<DomainGroup> DomainGroups,
+        List<Rect> DomainCaptions, double[] ViewBox);
+
+    static bool PlacedByGrid(Box entity) =>
+        IsInteger(entity.Source.Num("row")) && IsInteger(entity.Source.Num("col")) && entity.Source["pos"] is not JsonArray { Count: 2 };
+
+    static string CellKey(Box entity) => $"{N(entity.Source.Num("row") ?? double.NaN)}:{N(entity.Source.Num("col") ?? double.NaN)}";
+
+    // Every cell of the members' bounding box holds one of them.
+    static bool GridRunIsContiguous(List<Box> members)
+    {
+        var cells = new JsSet<string>();
+        foreach (var entity in members) cells.Add(CellKey(entity));
+        if (cells.Count != members.Count) return false;
+        double minCol = double.PositiveInfinity, maxCol = double.NegativeInfinity, minRow = double.PositiveInfinity, maxRow = double.NegativeInfinity;
+        foreach (var entity in members)
+        {
+            var col = entity.Source.Num("col")!.Value;
+            var row = entity.Source.Num("row")!.Value;
+            minCol = Math.Min(minCol, col); maxCol = Math.Max(maxCol, col);
+            minRow = Math.Min(minRow, row); maxRow = Math.Max(maxRow, row);
+        }
+        return cells.Count == (maxCol - minCol + 1) * (maxRow - minRow + 1);
+    }
+
+    static Rect DomainBandBox(List<Box> members)
+    {
+        double minX = double.PositiveInfinity, minY = double.PositiveInfinity, maxX = double.NegativeInfinity, maxY = double.NegativeInfinity;
+        foreach (var entity in members)
+        {
+            minX = Math.Min(minX, entity.X);
+            minY = Math.Min(minY, entity.Y);
+            maxX = Math.Max(maxX, entity.X + entity.Width);
+            maxY = Math.Max(maxY, entity.Y + entity.Height);
+        }
+        return new Rect(minX - DOMAIN_PAD_X, minY - DOMAIN_PAD_TOP, maxX - minX + DOMAIN_PAD_X * 2, maxY - minY + DOMAIN_PAD_TOP + DOMAIN_PAD_BOTTOM);
+    }
+
+    static Pt DomainBandCaption(Rect box) => new(box.X + 10, box.Y + 13);
+
+    static Rect DomainCaptionRect(Rect box, string tag) =>
+        new(DomainBandCaption(box).X - 2, box.Y - 7, Math.Ceiling(Utils.TextUnits(tag) * (DOMAIN_CAPTION_FONT * NodeTextFit.WidthFactor + 0.8) + 14), 15);
+
+    static bool RectContains(Rect outer, Rect inner) =>
+        inner.X >= outer.X && inner.Y >= outer.Y && inner.X + inner.Width <= outer.X + outer.Width && inner.Y + inner.Height <= outer.Y + outer.Height;
+
+    string HueClassOf(string? tag) => $"er-hue-{(Truthy(tag) && domainHue.Has(tag!) ? domainHue.Get(tag!) : "database")}";
+
+    string RenderDomainBands()
+    {
+        if (domainGroups.Count == 0) return "";
+        return string.Join("\n", domainGroups.Select(group =>
+        {
+            var box = DomainBandBox(group.Members);
+            var caption = DomainBandCaption(box);
+            var pill = DomainCaptionRect(box, group.Tag);
+            return $"        <g data-domain-band=\"{Utils.Esc(group.Tag)}\" class=\"{HueClassOf(group.Tag)}\">\n"
+                + $"          <rect x=\"{N(box.X)}\" y=\"{N(box.Y)}\" width=\"{N(box.Width)}\" height=\"{N(box.Height)}\" rx=\"12\" class=\"c-lane er-band\" stroke-width=\"1\"/>\n"
+                + $"          <rect x=\"{N(pill.X)}\" y=\"{N(pill.Y)}\" width=\"{N(pill.Width)}\" height=\"{N(pill.Height)}\" rx=\"7.5\" class=\"c-mask\"/>\n"
+                + $"          <rect x=\"{N(pill.X)}\" y=\"{N(pill.Y)}\" width=\"{N(pill.Width)}\" height=\"{N(pill.Height)}\" rx=\"7.5\" class=\"er-band-pill\"/>\n"
+                + $"          <text data-domain-label=\"\" x=\"{N(caption.X + 5)}\" y=\"{N(box.Y + 3.6)}\" class=\"t-muted er-band-label\" font-size=\"{N(DOMAIN_CAPTION_FONT)}\" font-weight=\"700\">{Utils.Esc(group.Tag)}</text>\n"
+                + "        </g>";
+        }));
+    }
+
+    // ---- Cardinality (:383-498) ----------------------------------------------------
+    const double MARKER_GLYPH_WIDTH = 24;
+    const double MARKER_TOE_X = 22;
+    const double MARKER_APEX_X = 8;
+    const double MARKER_CIRCLE_X = 3.5;
+    const double MARKER_HEIGHT = 14;
+    const double MARKER_STROKE_WIDTH = 1.75;
+
+    static string CardinalityOf(JsonObject relationship, string endpoint)
+    {
+        var value = endpoint == "from" ? relationship.Str("fromCardinality") : relationship.Str("toCardinality");
+        if (value is "one" or "many") return value;
+        return endpoint == "from" ? "many" : "one";
+    }
+
+    static bool OptionalOf(JsonObject relationship, string endpoint) =>
+        relationship.Bool(endpoint == "from" ? "fromOptional" : "toOptional") == true;
+
+    // `identifying: false` owns the dash; otherwise `variant ?? 'default'` (an empty string stays empty).
+    static string MarkerStyleOf(JsonObject relationship)
+    {
+        if (relationship.Bool("identifying") == false) return "dashed";
+        return relationship.Str("variant") ?? "default";
+    }
+
+    // ponytail: the `-change-<kind>` suffix is C8 (PORT-026).
+    static string CardinalityMarkerId(JsonObject relationship, string endpoint) =>
+        $"er-{CardinalityOf(relationship, endpoint)}{(OptionalOf(relationship, endpoint) ? "-optional" : "")}-{(endpoint == "from" ? "start" : "end")}";
+
+    static List<string> CardinalityGlyphParts(string? cardinality, bool optional, bool mirror = false)
+    {
+        double Flip(double x) => mirror ? MARKER_TOE_X - x : x;
+        var parts = new List<string>();
+        if (cardinality == "many")
+            parts.Add($"<path d=\"M {N(Flip(MARKER_APEX_X))} 8 L {N(Flip(MARKER_TOE_X))} 1 M {N(Flip(MARKER_APEX_X))} 8 L {N(Flip(MARKER_TOE_X))} 8 M {N(Flip(MARKER_APEX_X))} 8 L {N(Flip(MARKER_TOE_X))} 15\"/>");
+        else if (cardinality == "one")
+            parts.Add($"<path d=\"M {N(Flip(17))} 1 L {N(Flip(17))} 15\"/>");
+        if (optional)
+        {
+            parts.Add($"<circle cx=\"{N(Flip(MARKER_CIRCLE_X))}\" cy=\"8\" r=\"2.6\" class=\"c-mask\"/>");
+            parts.Add($"<circle cx=\"{N(Flip(MARKER_CIRCLE_X))}\" cy=\"8\" r=\"2.6\"/>");
+        }
+        return parts;
+    }
+
+    static string CardinalityMarkerMarkup(string id, string cardinality, bool optional, bool mirror)
+    {
+        var refX = mirror ? 0 : MARKER_TOE_X;
+        return $"          <marker id=\"{Utils.Esc(id)}\" markerWidth=\"{N(MARKER_GLYPH_WIDTH)}\" markerHeight=\"18\" refX=\"{N(refX)}\" refY=\"8\" orient=\"auto\" markerUnits=\"userSpaceOnUse\" class=\"a-default\" style=\"stroke: var(--text-muted)\" stroke-width=\"{N(MARKER_STROKE_WIDTH)}\">\n"
+            + $"            {string.Join("\n            ", CardinalityGlyphParts(cardinality, optional, mirror))}\n"
+            + "          </marker>";
+    }
+
+    // ponytail: the changed-marker definitions (:480-495) are C8 (PORT-026).
+    string RenderCardinalityDefs()
+    {
+        static string Flag(bool optional) => optional ? "true" : "false";
+        var used = new JsSet<string>();
+        foreach (var relationship in relationships)
+        {
+            used.Add($"{CardinalityOf(relationship, "from")}|{Flag(OptionalOf(relationship, "from"))}|start");
+            used.Add($"{CardinalityOf(relationship, "to")}|{Flag(OptionalOf(relationship, "to"))}|end");
+        }
+        var markup = new List<string>();
+        foreach (var cardinality in new[] { "one", "many" })
+            foreach (var optional in new[] { false, true })
+                foreach (var end in new[] { "start", "end" })
+                {
+                    if (!used.Has($"{cardinality}|{Flag(optional)}|{end}")) continue;
+                    markup.Add(CardinalityMarkerMarkup($"er-{cardinality}{(optional ? "-optional" : "")}-{end}", cardinality, optional, end == "start"));
+                }
+        if (markup.Count == 0) return "";
+        return $"\n          <!-- Cardinality symbols -->\n{string.Join("\n", markup)}";
+    }
+
+    // ---- Legend (:500-612) ---------------------------------------------------------
+    static readonly string[] LEGEND_KINDS = ["pk", "fk", "uk", "one", "many", "optional"];
+    static readonly HashSet<string> KEY_KINDS = new(StringComparer.Ordinal) { "pk", "fk", "uk" };   // lookup only
+    const double LEGEND_BASELINE_GAP = 16;
+    const double LEGEND_FONT_SIZE = 10;
+    const double LEGEND_KEY_SWATCH = 22;
+    const double LEGEND_END_SWATCH = 30;
+    const double LEGEND_GROUP_LEAD = 10;
+
+    static List<string> RelationshipEnds(JsonObject relationship)
+    {
+        var ends = new JsSet<string>();
+        ends.Add(CardinalityOf(relationship, "from"));
+        ends.Add(CardinalityOf(relationship, "to"));
+        if (OptionalOf(relationship, "from") || OptionalOf(relationship, "to")) ends.Add("optional");
+        return [.. ends];
+    }
+
+    // `legendLayout(width, height, { obstacles, unfit, contentBottom, canRemoveViewBox })`. ponytail: canRemoveViewBox answers
+    // false at `discoverFixes: false`; its probe is C14 (PORT-032), so it stays unset.
+    LegendLayout LegendLayoutFor(double width, double height, double contentBottom, IReadOnlyList<LegendObstacle>? obstacles = null, string unfit = "error") =>
+        new(X: Layout.Margin, BaselineY: height - LEGEND_BASELINE_GAP, Width: width - Layout.Margin * 2, FontSize: LEGEND_FONT_SIZE,
+            MinTitleY: contentBottom + 8, Obstacles: obstacles ?? [], Unfit: unfit, DiagramType: "erd")
+        {
+            FixedViewBox = meta["viewBox"] is JsonArray authored ? [Elem(authored, 0), Elem(authored, 1)] : null,
+            QualityProfile = qualityProfile,
+        };
+
+    double[] SizeAutoCanvas(double initialWidth, double maxY)
+    {
+        var width = initialWidth;
+        var footprint = Legend.LegendFootprint(legendEntries, Math.Max(1, width - Layout.Margin * 2));
+        if (footprint.MinWidth > width - Layout.Margin * 2)
+        {
+            width = Math.Ceiling(footprint.MinWidth + Layout.Margin * 2);
+            footprint = Legend.LegendFootprint(legendEntries, width - Layout.Margin * 2);
+        }
+        var height = Math.Ceiling(maxY + Layout.Margin + Layout.LegendH + footprint.ExtraHeight);
+        for (var attempt = 0; attempt < 4; attempt += 1)
+        {
+            if (Legend.MeasureLegend(ctx.Diagnostics, legendEntries, LegendLayoutFor(width, height, maxY, unfit: "hide")) is not null) break;
+            height += Layout.LegendH;
+        }
+        return [width, height];
+    }
+
+    double[] AutoViewBox(IReadOnlyList<Box> tables, List<DomainGroup> groups, List<Rect> captions)
+    {
+        double maxX = 0, maxY = 0;   // Math.max(0, ...): NaN propagates
+        foreach (var entity in tables)
+        {
+            maxX = Math.Max(maxX, entity.X + entity.Width);
+            maxY = Math.Max(maxY, entity.Y + entity.Height);
+        }
+        var @base = SizeAutoCanvas(Math.Ceiling(maxX + Layout.Margin), maxY);
+        if (!showcaseQuality || groups.Count == 0) return @base;
+        var domainRight = @base[0];
+        foreach (var group in groups)
+        {
+            var band = DomainBandBox(group.Members);
+            domainRight = Math.Max(domainRight, Math.Ceiling(band.X + band.Width + 4));
+        }
+        foreach (var caption in captions) domainRight = Math.Max(domainRight, Math.Ceiling(caption.X + caption.Width + Layout.Margin));
+        if (domainRight <= @base[0]) return @base;
+        var grown = SizeAutoCanvas(domainRight, maxY);
+        return DesktopReadability.MeetsDesktopReadabilityFloor(grown[0], grown[1], MinimumErSourceTextPx(entities, groups), READER_MINIMUM_TEXT_PX)
+            ? grown : @base;
+    }
+
+    ErdScene LayoutScene(List<GridEntity> measured, Bands? placedBands, JsMap<string, Box> placed, List<DomainGroup> groups)
+    {
+        var captions = groups.Select(group => DomainCaptionRect(DomainBandBox(group.Members), group.Tag)).ToList();
+        return new(measured, placedBands, placed, groups, captions,
+            meta["viewBox"] is JsonArray authored ? [Elem(authored, 0), Elem(authored, 1)] : AutoViewBox([.. placed.Values], groups, captions));
+    }
+
+    // The scene's canvas as upstream's evidence prints it: the authored array itself, or the automatic one.
+    JsonNode ViewBoxJson(double[] canvas) => meta["viewBox"] is JsonArray authored ? authored.DeepClone() : new JsonArray(canvas[0], canvas[1]);
+
+    // ---- Measure and place (:143-234) ----------------------------------------------
+    // Each gap between two neighbouring columns widens just enough for its widest label to clear both glyphs, when the grid
+    // owns every coordinate.
+    JsMap<double, double>? LabelColumnGaps()
+    {
+        if (!autoGridGeometry) return null;
+        var byId = new JsMap<string, JsonObject>();
+        foreach (var entity in rawEntities) byId.Set(S(entity.Str("id")), entity);
+        var gaps = new JsMap<double, double>();
+        foreach (var relationship in relationships)
+        {
+            if (!relationship["label"].Truthy()) continue;
+            var from = relationship.Str("from") is { } fromId ? byId.Get(fromId) : null;
+            var to = relationship.Str("to") is { } toId ? byId.Get(toId) : null;
+            var fromCol = from?.Num("col");
+            var toCol = to?.Num("col");
+            if (!IsInteger(fromCol) || !IsInteger(toCol) || Math.Abs(fromCol!.Value - toCol!.Value) != 1) continue;
+            var gap = Math.Min(fromCol.Value, toCol.Value);
+            var demand = Math.Ceiling(RelationshipLabelWidth(relationship.Str("label")) + LABEL_GLYPH_CLEARANCE * 2);
+            gaps.Set(gap, Math.Max(gaps.Get(gap), demand));   // `gaps.get(gap) || 0`: a missing key reads 0
+        }
+        return gaps.Count > 0 ? gaps : null;
+    }
+
+    // `new Map(tables.map(...))`: a duplicate id keeps its first position with the last value.
+    JsMap<string, Box> PlaceEntities(List<GridEntity> tables, Bands? placedBands)
+    {
+        var placed = new JsMap<string, Box>();
+        for (var index = 0; index < tables.Count; index++)
+        {
+            var entity = tables[index];
+            var (x, y) = ErdGrid.ResolveEntityPos(entity, grid, placedBands);
+            placed.Set(S(entity.Id), new Box { Id = S(entity.Id), Source = rawEntities[index], X = x, Y = y, Width = entity.Width!.Value, Height = entity.Height });
+        }
+        return placed;
+    }
+
+    bool RenderableRelationship(JsonObject relationship) =>
+        EntityOf(relationship.Str("from")) is not null && EntityOf(relationship.Str("to")) is not null;
+
+    Box? EntityOf(string? id) => id is null ? null : entities.Get(id);
+
+    // ---- State ---------------------------------------------------------------------
+    readonly RenderContext ctx;
+    readonly JsonObject er;
+    readonly JsonObject meta;
+    readonly string? locale;
+    // `process.env.ARCHIFY_QUALITY_PROFILE || er.meta?.quality_profile` (decision 4): the option, else the document's profile.
+    readonly string? qualityProfile;
+    readonly bool showcaseQuality;
+    readonly ErGrid? grid;
+    readonly ErGrid metrics;
+    readonly bool gridOwnsGeometry;
+    readonly bool autoGridGeometry;
+    readonly List<JsonObject> rawEntities;
+    readonly List<GridEntity> measuredEntities;
+    readonly Bands? bands;
+    readonly JsMap<string, Box> entities;
+    readonly List<JsonObject> relationships;
+    readonly List<DomainGroup> domainGroups = [];
+    readonly List<UnlabelableDomain> unlabelableDomains = [];
+    readonly JsMap<string, string> domainHue = new();
+    readonly JsMap<string, double> entitySteps = new();
+    readonly List<LegendEntry> legendEntries;
+    readonly ErdScene scene;
+    readonly double[] viewBox;
+    // render-erd.mjs's `relationshipPlan`, read late by the svg and validation stages.
+    readonly ErdPlan relationshipPlan;
+
+    // compileErd (render-erd.mjs:11-35): createErdLayout's module body, then the relationship plan.
+    public ErdCompiler(RenderContext ctx)
+    {
+        this.ctx = ctx;
+        er = ctx.Diagram;
+        meta = ctx.Meta!;
+        locale = meta.Str("locale");
+        qualityProfile = ctx.Options.Quality?.Name() ?? (Truthy(meta.Str("quality_profile")) ? meta.Str("quality_profile") : null);
+        showcaseQuality = qualityProfile == "showcase";
+        grid = ErdGrid.ErGridLayout(er);
+        metrics = grid ?? ErdGrid.DefaultErGrid;
+        rawEntities = er["entities"].AsArrayOrEmpty().Select(node => (JsonObject)node!).ToList();
+        relationships = er["relationships"].AsArrayOrEmpty().Select(node => (JsonObject)node!).ToList();
+
+        // Widening a table moves grid columns and route endpoints; leave them alone when coordinates are pinned.
+        gridOwnsGeometry = grid is not null
+            && !rawEntities.Any(entity => entity["pos"] is JsonArray)
+            && !relationships.Any(relationship => relationship["via"] is JsonArray { Count: > 0 } || relationship["labelAt"].Truthy()
+                || (relationship["route"].Truthy() && relationship.Str("route") != "auto")
+                // ponytail: schema-unreachable (no channelX/channelY on a relationship); kept as the `!== undefined` read.
+                || relationship.ContainsKey("channelX") || relationship.ContainsKey("channelY"));
+        autoGridGeometry = gridOwnsGeometry && meta["viewBox"] is not JsonArray;
+
+        var entityWAuthored = er["layout"] is JsonObject authoredLayout && authoredLayout.ContainsKey("entityW");
+        measuredEntities = rawEntities.Select(entity =>
+        {
+            var baseWidth = ErdGrid.ResolvedEntityWidth(GridEntity.From(entity, 0), grid);
+            var width = baseWidth;
+            if (autoGridGeometry && !entityWAuthored && !entity.ContainsKey("width"))
+            {
+                var widestRow = entity["attributes"].AsArrayOrEmpty().Aggregate(0d, (max, attribute) => Math.Max(max, RowTextWidth(attribute)));
+                width = Math.Max(baseWidth, Math.Ceiling(widestRow + RowInsets(entity)));
+            }
+            return GridEntity.From(entity, ErdGrid.EntityHeight(entity, metrics), width);
+        }).ToList();
+        bands = grid is not null ? ErdGrid.BandedLayout(measuredEntities, grid, LabelColumnGaps()) : null;
+        entities = PlaceEntities(measuredEntities, bands);
+
+        // ---- Domain bands ----
+        {
+            var byTag = new JsMap<string, List<Box>>();
+            foreach (var entity in entities.Values)
+            {
+                if (!entity.Source["tag"].Truthy()) continue;
+                var tag = Js.PrimitiveString(entity.Source["tag"]);
+                if (!byTag.Has(tag)) byTag.Set(tag, []);
+                byTag.Get(tag)!.Add(entity);
+            }
+            foreach (var (tag, members) in byTag.Entries)
+            {
+                if (!members.All(PlacedByGrid)) continue;
+                if (!GridRunIsContiguous(members)) continue;
+                domainGroups.Add(new DomainGroup(tag, members));
+            }
+        }
+        {
+            var banded = new JsSet<string>();
+            foreach (var group in domainGroups) banded.Add(group.Tag);
+            var byTag = new JsMap<string, List<Box>>();
+            foreach (var entity in entities.Values)
+            {
+                if (!entity.Source["tag"].Truthy()) continue;
+                var tag = Js.PrimitiveString(entity.Source["tag"]);
+                if (banded.Has(tag)) continue;
+                if (!byTag.Has(tag)) byTag.Set(tag, []);
+                byTag.Get(tag)!.Add(entity);
+            }
+            foreach (var (tag, members) in byTag.Entries)
+            {
+                var gridPlaced = members.All(PlacedByGrid);
+                var cells = new JsSet<string>();
+                foreach (var entity in members) cells.Add(CellKey(entity));
+                var sharedCell = gridPlaced && cells.Count != members.Count;
+                unlabelableDomains.Add(new UnlabelableDomain(tag, members, sharedCell ? "shared-cell" : gridPlaced ? "scattered" : "no-grid",
+                    members.Where(entity => !PlacedByGrid(entity)).Select(entity => entity.Id).ToList()));
+            }
+        }
+        foreach (var entity in entities.Values)
+        {
+            if (!entity.Source["tag"].Truthy()) continue;
+            var tag = Js.PrimitiveString(entity.Source["tag"]);
+            if (!domainHue.Has(tag)) domainHue.Set(tag, DOMAIN_HUES[domainHue.Count % DOMAIN_HUES.Length]);
+        }
+
+        for (var index = 0; index < relationships.Count; index++)
+        {
+            var relationship = relationships[index];
+            if (relationship.Str("from") is { } from && !entitySteps.Has(from)) entitySteps.Set(from, index);
+            if (relationship.Str("to") is { } to && !entitySteps.Has(to)) entitySteps.Set(to, index + 1);
+        }
+        for (var index = 0; index < rawEntities.Count; index++)
+        {
+            if (rawEntities[index].Str("id") is { } id && !entitySteps.Has(id)) entitySteps.Set(id, index);
+        }
+
+        // ---- Legend ---- ponytail: changeLegendEntries is C8 (PORT-026).
+        var catalog = LEGEND_KINDS.Select(kind => new LegendEntry(kind, ctx.Locale.Translate(locale, $"legend.erd.{kind}"), Interactive: false)).ToList();
+        var presentKinds = new JsSet<string>();
+        foreach (var entity in entities.Values)
+            foreach (var attribute in entity.Source["attributes"].AsArrayOrEmpty())
+                foreach (var role in KeyRoles(attribute)) presentKinds.Add(role);
+        foreach (var relationship in relationships)
+            foreach (var kind in RelationshipEnds(relationship)) presentKinds.Add(kind);
+        var resolved = Legend.ResolveLegend(meta.Obj("legend"), catalog, presentKinds);
+        legendEntries = resolved.Select((entry, index) =>
+        {
+            var isKey = KEY_KINDS.Contains(entry.Kind);
+            var lead = !isKey && index > 0 && KEY_KINDS.Contains(resolved[index - 1].Kind) ? LEGEND_GROUP_LEAD : 0;
+            return entry with
+            {
+                Lead = lead,
+                SwatchWidth = (isKey ? LEGEND_KEY_SWATCH : LEGEND_END_SWATCH) + lead,
+                TrailingWidth = Math.Ceiling(Utils.TextUnits(entry.Label) * 2 * 0.62),
+            };
+        }).ToList();
+
+        scene = LayoutScene(measuredEntities, bands, entities, domainGroups);
+        viewBox = scene.ViewBox;
+
+        relationshipPlan = BuildRelationshipPlan(scene);
+    }
+
+    // ---- Small JS readings -----------------------------------------------------------
+    static string N(double v) => Js.Num(v);
+    static string S(string? s) => s ?? "undefined";
+    static bool Truthy(string? s) => !string.IsNullOrEmpty(s);
+    static bool JsTruthy(double v) => v != 0 && !double.IsNaN(v);
+    static bool IsInteger(double? v) => v is { } d && double.IsInteger(d);
+    static double Coord(Pt p, int axis) => axis == 0 ? p.X : p.Y;
+    // Math.sign: NaN stays NaN (C#'s Math.Sign throws on it).
+    static double JsSign(double value) => value > 0 ? 1 : value < 0 ? -1 : value;
+    // A JS array element in arithmetic: anything but a number reads as NaN (undefined, or a non-number).
+    static double Elem(JsonArray a, int i) => i < a.Count && a[i] is JsonValue v && v.GetValueKind() == JsonValueKind.Number ? v.D() : double.NaN;
+}

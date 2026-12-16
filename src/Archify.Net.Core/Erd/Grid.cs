@@ -57,6 +57,7 @@ public static class ErdGrid
     }
 
     // An entity may omit `width` and inherit the grid's default; layout and placement validator resolve it the same way.
+    // ponytail: v3.3.5 widens an entity with change-marked rows or a previousType here; change review is C8 (PORT-026).
     public static double ResolvedEntityWidth(GridEntity entity, ErGrid? grid) =>
         IsFinite(entity.Width) ? entity.Width!.Value : grid?.EntityW ?? DefaultErGrid.EntityW;
 

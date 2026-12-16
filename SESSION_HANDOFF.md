@@ -305,8 +305,6 @@ of `ArchifyNet.Render`:
   `UTC+08:00`, upstream `UTC+08:06`), and the first adjustment rule extrapolated backwards (`Pacific/Chatham`,
   `Australia/Lord_Howe` in 1970).
 - `Date.parse` outside the timeline schema's timestamp shape is NaN; the schema gate makes it unreachable.
-- erd: an entity with neither `row`/`col` nor `pos` whose relationships carry labels fails with `internal/unclassified` as upstream
-  does, but the message and evidence carry the .NET exception where upstream has `Cannot read properties of undefined (reading '0')` / `TypeError`.
 - Evidence: `repository-evidence/root-identity-indeterminate` is unreachable (root identity via `git rev-parse --show-prefix`).
 - Evidence: Node's spawn error strings are synthesised (`spawnSync git ENOENT`, `spawnSync git ENOBUFS`); an errno outside the
   port's table prints its number.

@@ -51,9 +51,6 @@ public static class ArchifyNet
     /// read +13:45/+11:00 instead of +12:45/+10:00). UTC and fixed offsets are exact for every year.
     /// <c>Date.parse</c> outside the timeline schema's timestamp shape is NaN in the port; the schema gate rejects such strings before
     /// any renderer runs.
-    /// An erd entity with neither <c>row</c>/<c>col</c> nor <c>pos</c> whose relationships carry labels fails with <c>internal/unclassified</c>
-    /// as upstream does, but the message and evidence carry the .NET exception where upstream has <c>Cannot read properties of undefined (reading '0')</c>
-    /// and the JS <c>TypeError</c>.
     /// Repository evidence (<c>RenderOptions.RepoRoot</c>): <c>repository-evidence/root-identity-indeterminate</c> is unreachable (the root is
     /// compared with <c>git rev-parse --show-prefix</c>; upstream reaches it only through a mocked stat); Node's spawn error strings are
     /// synthesised (<c>spawnSync git ENOENT</c>, <c>spawnSync git ENOBUFS</c>) and an errno outside the port's table prints its number;

@@ -52,6 +52,7 @@ public class ErdTests
     [InlineData("erd-self-loop")]
     [InlineData("erd-legend-overflow")]
     [InlineData("erd-unplaced-unlabelled")]   // P2: NaN geometry without a crash, pinned in full
+    [InlineData("erd-unplaced-labelled")]     // v3.3.5 reports the collapsed route instead of crashing (decision 6)
     // TEST-003: the validateEr branches (survey-test3 §2-§3); erd-width-infinite pins the schema gate, the renderer check is dead upstream.
     [InlineData("erd-duplicate-attribute")]
     [InlineData("erd-unknown-source")]
@@ -67,16 +68,6 @@ public class ErdTests
         var d = DiagramLoader.Parse(Fixtures.Lf(Fixtures.Fixture($"diagrams/{name}.erd.json")));
         var expected = JsonNode.Parse(Fixtures.Lf(Fixtures.Fixture($"diagrams/{name}.erd.expected.json")))!;
         ParityTests.AssertReceipt(expected, ArchifyNet.Render(DiagramType.Erd, d));
-    }
-
-    // P2: upstream crashes with a JS TypeError inside labelPoint; the port reports the same code, but its evidence names the
-    // .NET exception type (a stated deviation), so only the code is asserted.
-    [Fact] public void Erd_unplaced_labelled_entity_is_internal_unclassified()
-    {
-        var d = DiagramLoader.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/erd-unplaced-labelled.erd.json")));
-        var r = ArchifyNet.Render(DiagramType.Erd, d);
-        Assert.Equal("", r.Html);
-        Assert.Equal(["internal/unclassified"], r.Diagnostics.Select(x => x.Code));
     }
 
     // Review Focus 5 (P1): the Showcase option pins gateProfile for the four profile-taking gates, as ARCHIFY_QUALITY_PROFILE does.
