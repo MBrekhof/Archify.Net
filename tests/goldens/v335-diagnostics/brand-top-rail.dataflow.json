@@ -1,0 +1,30 @@
+[
+  {
+    "code": "dataflow/node-label-overflow",
+    "severity": "error",
+    "message": "Label \"GitHub release job\" (~112px) is wider than component \"publish\" (80px) — shorten the label or increase node.width.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "publish",
+      "path": "/nodes/1/label"
+    },
+    "evidence": {
+      "widthPx": 80,
+      "requiredWidthPx": 106
+    }
+  },
+  {
+    "code": "layout/brand-top-rail",
+    "severity": "error",
+    "message": "Node \"publish\" brand top rail leaves 32px for its label, but \"GitHub release job\" needs ~87px at the 8px legible minimum — widen the node or shorten the label.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "publish",
+      "path": "/nodes/1/width"
+    },
+    "evidence": {
+      "widthPx": 80,
+      "minimumWidthPx": 135
+    }
+  }
+]

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Publish data",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Source"
+    },
+    {
+      "label": "Process"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "source",
+      "label": "Source",
+      "type": "backend",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "publish",
+      "label": "GitHub release job",
+      "type": "backend",
+      "brand": "github",
+      "stage": 1,
+      "row": 0,
+      "width": 80
+    }
+  ],
+  "flows": [
+    {
+      "from": "source",
+      "to": "publish",
+      "label": "data",
+      "labelAt": [
+        232,
+        162
+      ]
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Serve"
+    },
+    {
+      "label": "Execute"
+    },
+    {
+      "label": "Input"
+    },
+    {
+      "label": "Serve"
+    },
+    {
+      "label": "Prepare"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "database",
+      "label": "Ledger",
+      "stage": 0,
+      "row": 4
+    },
+    {
+      "id": "n1",
+      "type": "frontend",
+      "label": "Ledger",
+      "stage": 1,
+      "row": 0
+    },
+    {
+      "id": "n2",
+      "type": "frontend",
+      "label": "Ingest",
+      "stage": 2,
+      "row": 1
+    },
+    {
+      "id": "n3",
+      "type": "frontend",
+      "label": "Auth",
+      "stage": 3,
+      "row": 0
+    },
+    {
+      "id": "n4",
+      "type": "frontend",
+      "label": "Event bus",
+      "stage": 4,
+      "row": 2
+    },
+    {
+      "id": "n5",
+      "type": "database",
+      "label": "API",
+      "stage": 4,
+      "row": 0
+    },
+    {
+      "id": "n6",
+      "type": "external",
+      "label": "Parse",
+      "stage": 3,
+      "row": 1
+    },
+    {
+      "id": "n7",
+      "type": "external",
+      "label": "Cache",
+      "stage": 2,
+      "row": 3
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "n0",
+      "to": "n1",
+      "label": "token",
+      "width": 4
+    },
+    {
+      "id": "f1",
+      "from": "n1",
+      "to": "n6",
+      "label": "token"
+    },
+    {
+      "id": "f2",
+      "from": "n1",
+      "to": "n6",
+      "label": "events"
+    },
+    {
+      "id": "f3",
+      "from": "n0",
+      "to": "n7",
+      "label": "x"
+    },
+    {
+      "id": "f4",
+      "from": "n2",
+      "to": "n3",
+      "label": "settled payments",
+      "via": [
+        [
+          615,
+          271
+        ],
+        [
+          615,
+          157
+        ],
+        [
+          615,
+          157
+        ]
+      ]
+    },
+    {
+      "id": "f5",
+      "from": "n1",
+      "to": "n5",
+      "label": "rows"
+    },
+    {
+      "id": "f6",
+      "from": "n3",
+      "to": "n1",
+      "label": "token"
+    },
+    {
+      "id": "f7",
+      "from": "n0",
+      "to": "n7",
+      "label": "token"
+    },
+    {
+      "id": "f9",
+      "from": "n2",
+      "to": "n7",
+      "label": "batch"
+    },
+    {
+      "id": "f10",
+      "from": "n5",
+      "to": "n1",
+      "label": "events"
+    },
+    {
+      "id": "f11",
+      "from": "n2",
+      "to": "n6",
+      "label": "token",
+      "via": [
+        [
+          605,
+          271
+        ],
+        [
+          605,
+          271
+        ],
+        [
+          605,
+          271
+        ]
+      ]
+    }
+  ]
+}

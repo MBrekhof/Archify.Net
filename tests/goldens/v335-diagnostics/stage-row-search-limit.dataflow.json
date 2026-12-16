@@ -1,0 +1,73 @@
+[
+  {
+    "code": "dataflow/stage-row-search-limit",
+    "severity": "error",
+    "message": "Automatic row search reached 2048 states at node \"r\" in stage 1. Move node \"r\" to a stage with a free row and at least 10px of node clearance. Set row to 2 and yOffset to 68 on node \"r\".",
+    "subject": {
+      "diagramType": "dataflow",
+      "path": "/nodes/5",
+      "nodeId": "r"
+    },
+    "evidence": {
+      "stage": 1,
+      "occupiedRows": [
+        0,
+        1
+      ],
+      "x": 259,
+      "width": 112,
+      "height": 58,
+      "areaTop": 104,
+      "areaBottom": 646,
+      "minimumVerticalGap": 10,
+      "candidateRows": [
+        {
+          "row": 0,
+          "y": 128,
+          "bottom": 186,
+          "occupiedBy": [
+            "q"
+          ],
+          "overlaps": [
+            "q"
+          ]
+        },
+        {
+          "row": 1,
+          "y": 242,
+          "bottom": 300,
+          "occupiedBy": [
+            "p"
+          ],
+          "overlaps": [
+            "p"
+          ]
+        },
+        {
+          "row": 2,
+          "y": 356,
+          "bottom": 414,
+          "occupiedBy": [],
+          "overlaps": [
+            "wide"
+          ]
+        },
+        {
+          "row": 3,
+          "y": 470,
+          "bottom": 528,
+          "occupiedBy": [],
+          "overlaps": []
+        },
+        {
+          "row": 4,
+          "y": 584,
+          "bottom": 642,
+          "occupiedBy": [],
+          "overlaps": []
+        }
+      ],
+      "searchStates": 2048
+    }
+  }
+]

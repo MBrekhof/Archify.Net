@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+      800,
+      475
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "A"
+    },
+    {
+      "label": "B"
+    },
+    {
+      "label": "C"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "a",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "b",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "c",
+      "type": "backend",
+      "label": "c",
+      "stage": 2,
+      "row": 0
+    }
+  ],
+  "flows": [
+    {
+      "from": "b",
+      "to": "c",
+      "label": "audit",
+      "labelAt": [
+        205,
+        130
+      ]
+    }
+  ]
+}

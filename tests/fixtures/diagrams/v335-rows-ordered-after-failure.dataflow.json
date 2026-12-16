@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Rows",
+    "output": "diagram.html",
+    "quality_profile": "standard"
+  },
+  "stages": [
+    {
+      "label": "Input"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "stage": 0,
+      "yOffset": 120
+    },
+    {
+      "id": "c",
+      "type": "backend",
+      "label": "C",
+      "stage": 0
+    },
+    {
+      "id": "b",
+      "type": "database",
+      "label": "B",
+      "stage": 1
+    },
+    {
+      "id": "d",
+      "type": "database",
+      "label": "D",
+      "stage": 1
+    }
+  ],
+  "flows": [
+    {
+      "from": "a",
+      "to": "d",
+      "label": "x"
+    },
+    {
+      "from": "c",
+      "to": "b",
+      "label": "y"
+    }
+  ]
+}

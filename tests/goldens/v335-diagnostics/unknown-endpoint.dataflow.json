@@ -1,0 +1,18 @@
+[
+  {
+    "code": "dataflow/unknown-endpoint",
+    "severity": "error",
+    "message": "Flow \"Orders\" references unknown target \"ordres\".",
+    "subject": {
+      "diagramType": "dataflow",
+      "flow": null,
+      "path": "/flows/0/to",
+      "from": "source",
+      "to": "ordres"
+    },
+    "evidence": {
+      "endpoint": "target",
+      "unknownNodeId": "ordres"
+    }
+  }
+]

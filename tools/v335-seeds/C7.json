@@ -1,0 +1,2855 @@
+[
+ {
+  "type": "dataflow",
+  "name": "rows-baseline-only",
+  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:122 rowless nodes, no better ordering (stage-rows.mjs:221))",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Input"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "Parse",
+     "stage": 0
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "Parse",
+     "stage": 1
+    }
+   ],
+   "flows": []
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "rows-ordered-rejected",
+  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:131-141 the ordered rows compile but do not beat the baseline)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Output"
+    },
+    {
+     "label": "Serve"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "database",
+     "label": "Queue",
+     "stage": 0
+    },
+    {
+     "id": "n1",
+     "type": "frontend",
+     "label": "Queue",
+     "stage": 1
+    },
+    {
+     "id": "n2",
+     "type": "frontend",
+     "label": "Event bus",
+     "stage": 1
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "Parse",
+     "stage": 1
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "Parse",
+     "stage": 0
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "Parse",
+     "stage": 1
+    }
+   ],
+   "flows": [
+    {
+     "id": "f1",
+     "from": "n0",
+     "to": "n4",
+     "label": "retry"
+    },
+    {
+     "id": "f2",
+     "from": "n4",
+     "to": "n2",
+     "label": "rows",
+     "variant": "emphasis"
+    },
+    {
+     "id": "f4",
+     "from": "n3",
+     "to": "n0",
+     "label": "token"
+    },
+    {
+     "id": "f5",
+     "from": "n2",
+     "to": "n4",
+     "label": "nightly export"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "rows-baseline-clean",
+  "source": "generated (dataflow-compiler.mjs:126: a rowless node's yOffset sets row order against drawn order, so the row search finds an ordering while the baseline has no adjacent crossing)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Rows",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "A",
+     "stage": 0,
+     "yOffset": 200
+    },
+    {
+     "id": "c",
+     "type": "backend",
+     "label": "C",
+     "stage": 0
+    },
+    {
+     "id": "b",
+     "type": "database",
+     "label": "B",
+     "stage": 1
+    },
+    {
+     "id": "d",
+     "type": "database",
+     "label": "D",
+     "stage": 1
+    }
+   ],
+   "flows": [
+    {
+     "from": "a",
+     "to": "d",
+     "label": "x"
+    },
+    {
+     "from": "c",
+     "to": "b",
+     "label": "y"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "rows-ordered-after-failure",
+  "source": "generated (dataflow-compiler.mjs:127-136: the baseline rows fail validation, the ordered rows render)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Rows",
+    "output": "diagram.html",
+    "quality_profile": "standard"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "A",
+     "stage": 0,
+     "yOffset": 120
+    },
+    {
+     "id": "c",
+     "type": "backend",
+     "label": "C",
+     "stage": 0
+    },
+    {
+     "id": "b",
+     "type": "database",
+     "label": "B",
+     "stage": 1
+    },
+    {
+     "id": "d",
+     "type": "database",
+     "label": "D",
+     "stage": 1
+    }
+   ],
+   "flows": [
+    {
+     "from": "a",
+     "to": "d",
+     "label": "x"
+    },
+    {
+     "from": "c",
+     "to": "b",
+     "label": "y"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "spread-accepted",
+  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:92-116 inferred rows fail, the spread rows pass the verifier)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Prepare"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "messagebus",
+     "label": "Auth",
+     "stage": 0
+    },
+    {
+     "id": "n1",
+     "type": "messagebus",
+     "label": "Ledger",
+     "stage": 1
+    },
+    {
+     "id": "n2",
+     "type": "frontend",
+     "label": "Parse",
+     "stage": 0
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "n0",
+     "to": "n2",
+     "label": "events"
+    },
+    {
+     "id": "f2",
+     "from": "n1",
+     "to": "n2",
+     "label": "x"
+    },
+    {
+     "id": "f3",
+     "from": "n0",
+     "to": "n1",
+     "label": "retry",
+     "variant": "emphasis"
+    },
+    {
+     "id": "f4",
+     "from": "n0",
+     "to": "n1",
+     "label": "settled payments"
+    },
+    {
+     "id": "f5",
+     "from": "n1",
+     "to": "n2",
+     "label": "x"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "bypass-accepted",
+  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:286-295 a bypass candidate adopted)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Store"
+    },
+    {
+     "label": "Serve"
+    },
+    {
+     "label": "Execute"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "messagebus",
+     "label": "Cache",
+     "stage": 0
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "Store",
+     "stage": 1
+    },
+    {
+     "id": "n2",
+     "type": "database",
+     "label": "Ledger",
+     "stage": 2
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "n2",
+     "to": "n0",
+     "label": "rows"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "bypass-width",
+  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:286 a candidate wider than the baseline)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Store"
+    },
+    {
+     "label": "Store"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "database",
+     "label": "Queue",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "n1",
+     "type": "frontend",
+     "label": "Event bus",
+     "stage": 1,
+     "row": 0
+    },
+    {
+     "id": "n2",
+     "type": "frontend",
+     "label": "Search index",
+     "stage": 1,
+     "row": 1
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "Event bus",
+     "stage": 1,
+     "row": 2
+    }
+   ],
+   "flows": [
+    {
+     "id": "a-b",
+     "from": "n1",
+     "to": "n3",
+     "label": "audit trail"
+    },
+    {
+     "id": "A",
+     "from": "n1",
+     "to": "n3",
+     "label": "retry",
+     "width": 4
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "bypass-height",
+  "source": "generated (dataflow-compiler.mjs:286: a bottom bypass under a row-4 wall whose two-line label ends below the rail, +61px)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Bypass",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "S0"
+    },
+    {
+     "label": "S1"
+    },
+    {
+     "label": "S2"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "A",
+     "stage": 0,
+     "row": 4
+    },
+    {
+     "id": "b",
+     "type": "database",
+     "label": "B",
+     "stage": 2,
+     "row": 4
+    },
+    {
+     "id": "m0r4",
+     "type": "external",
+     "label": "M4",
+     "stage": 1,
+     "row": 4
+    },
+    {
+     "id": "up",
+     "type": "external",
+     "label": "Up",
+     "stage": 0,
+     "row": 1
+    }
+   ],
+   "flows": [
+    {
+     "id": "long",
+     "from": "a",
+     "to": "b",
+     "label": "x",
+     "classification": "PII"
+    },
+    {
+     "id": "up",
+     "from": "up",
+     "to": "a",
+     "label": "feed"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "bypass-bends",
+  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:287 a candidate route with more bends than the baseline)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Output"
+    },
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Output"
+    },
+    {
+     "label": "Prepare"
+    },
+    {
+     "label": "Prepare"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "messagebus",
+     "label": "Ledger",
+     "stage": 0,
+     "row": 4
+    },
+    {
+     "id": "n1",
+     "type": "messagebus",
+     "label": "Billing service",
+     "stage": 1,
+     "row": 4
+    },
+    {
+     "id": "n2",
+     "type": "database",
+     "label": "Search index",
+     "stage": 2,
+     "row": 0
+    },
+    {
+     "id": "n3",
+     "type": "frontend",
+     "label": "Queue",
+     "stage": 3,
+     "row": 1
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "Audit log",
+     "stage": 4,
+     "row": 4
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "n2",
+     "to": "n4",
+     "label": "nightly export"
+    },
+    {
+     "id": "f1",
+     "from": "n4",
+     "to": "n1",
+     "label": "events"
+    },
+    {
+     "id": "f3",
+     "from": "n0",
+     "to": "n4",
+     "label": "nightly export"
+    },
+    {
+     "id": "f4",
+     "from": "n0",
+     "to": "n3",
+     "label": "nightly export"
+    },
+    {
+     "id": "f5",
+     "from": "n3",
+     "to": "n0",
+     "label": "token"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "bypass-stretch",
+  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:288 a candidate route stretched beyond max(1.35, baseline))",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Store"
+    },
+    {
+     "label": "Serve"
+    },
+    {
+     "label": "Prepare"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "database",
+     "label": "Cache",
+     "stage": 0
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "Auth",
+     "stage": 1
+    },
+    {
+     "id": "n2",
+     "type": "external",
+     "label": "Audit log",
+     "stage": 2
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "Auth",
+     "stage": 2
+    }
+   ],
+   "flows": [
+    {
+     "id": "f1",
+     "from": "n1",
+     "to": "n2",
+     "label": "batch",
+     "width": 3
+    },
+    {
+     "id": "f2",
+     "from": "n2",
+     "to": "n1",
+     "label": "batch"
+    },
+    {
+     "id": "f3",
+     "from": "n2",
+     "to": "n0",
+     "label": "token"
+    },
+    {
+     "id": "f4",
+     "from": "n1",
+     "to": "n2",
+     "label": "token"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "bypass-budget",
+  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:302-304 an options candidate outside the crossing budget)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Prepare"
+    },
+    {
+     "label": "Prepare"
+    },
+    {
+     "label": "Output"
+    },
+    {
+     "label": "Store"
+    },
+    {
+     "label": "Execute"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "Event bus",
+     "stage": 0,
+     "row": 4
+    },
+    {
+     "id": "n1",
+     "type": "messagebus",
+     "label": "Billing service",
+     "stage": 1,
+     "row": 4
+    },
+    {
+     "id": "n2",
+     "type": "database",
+     "label": "Search index",
+     "stage": 2,
+     "row": 3
+    },
+    {
+     "id": "n3",
+     "type": "external",
+     "label": "Event bus",
+     "stage": 3,
+     "row": 3
+    },
+    {
+     "id": "n4",
+     "type": "database",
+     "label": "Store",
+     "stage": 4,
+     "row": 3
+    }
+   ],
+   "flows": [
+    {
+     "id": "a",
+     "from": "n0",
+     "to": "n2",
+     "label": "token"
+    },
+    {
+     "from": "n4",
+     "to": "n0",
+     "label": "events",
+     "width": 4
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "compact-budget",
+  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:310-311 a compact candidate outside the original crossing budget)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Store"
+    },
+    {
+     "label": "Execute"
+    },
+    {
+     "label": "Prepare"
+    },
+    {
+     "label": "Prepare"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "messagebus",
+     "label": "Store",
+     "stage": 0
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "Queue",
+     "stage": 1
+    },
+    {
+     "id": "n2",
+     "type": "messagebus",
+     "label": "Ingest",
+     "stage": 2
+    },
+    {
+     "id": "n3",
+     "type": "database",
+     "label": "Ingest",
+     "stage": 3
+    },
+    {
+     "id": "n4",
+     "type": "messagebus",
+     "label": "Billing service",
+     "stage": 3
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "Parse",
+     "stage": 0
+    },
+    {
+     "id": "n6",
+     "type": "messagebus",
+     "label": "Event bus",
+     "stage": 0
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "n1",
+     "to": "n3",
+     "label": "events"
+    },
+    {
+     "id": "f1",
+     "from": "n2",
+     "to": "n3",
+     "label": "token",
+     "width": 3
+    },
+    {
+     "id": "f2",
+     "from": "n1",
+     "to": "n4",
+     "label": "batch"
+    },
+    {
+     "id": "f4",
+     "from": "n5",
+     "to": "n3",
+     "label": "retry"
+    },
+    {
+     "id": "f5",
+     "from": "n3",
+     "to": "n4",
+     "label": "batch",
+     "width": 4
+    },
+    {
+     "id": "f6",
+     "from": "n5",
+     "to": "n0",
+     "label": "token",
+     "width": 2
+    },
+    {
+     "id": "f7",
+     "from": "n0",
+     "to": "n6",
+     "label": "settled payments"
+    },
+    {
+     "id": "f8",
+     "from": "n6",
+     "to": "n1",
+     "label": "batch"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "compact-second-pass",
+  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:309-312 a second compactOptions pass with candidates)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Serve"
+    },
+    {
+     "label": "Execute"
+    },
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Serve"
+    },
+    {
+     "label": "Prepare"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "database",
+     "label": "Ledger",
+     "stage": 0,
+     "row": 4
+    },
+    {
+     "id": "n1",
+     "type": "frontend",
+     "label": "Ledger",
+     "stage": 1,
+     "row": 0
+    },
+    {
+     "id": "n2",
+     "type": "frontend",
+     "label": "Ingest",
+     "stage": 2,
+     "row": 1
+    },
+    {
+     "id": "n3",
+     "type": "frontend",
+     "label": "Auth",
+     "stage": 3,
+     "row": 0
+    },
+    {
+     "id": "n4",
+     "type": "frontend",
+     "label": "Event bus",
+     "stage": 4,
+     "row": 2
+    },
+    {
+     "id": "n5",
+     "type": "database",
+     "label": "API",
+     "stage": 4,
+     "row": 0
+    },
+    {
+     "id": "n6",
+     "type": "external",
+     "label": "Parse",
+     "stage": 3,
+     "row": 1
+    },
+    {
+     "id": "n7",
+     "type": "external",
+     "label": "Cache",
+     "stage": 2,
+     "row": 3
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "n0",
+     "to": "n1",
+     "label": "token",
+     "width": 4
+    },
+    {
+     "id": "f1",
+     "from": "n1",
+     "to": "n6",
+     "label": "token"
+    },
+    {
+     "id": "f2",
+     "from": "n1",
+     "to": "n6",
+     "label": "events"
+    },
+    {
+     "id": "f3",
+     "from": "n0",
+     "to": "n7",
+     "label": "x"
+    },
+    {
+     "id": "f4",
+     "from": "n2",
+     "to": "n3",
+     "label": "settled payments",
+     "via": [
+      [
+       615,
+       271
+      ],
+      [
+       615,
+       157
+      ],
+      [
+       615,
+       157
+      ]
+     ]
+    },
+    {
+     "id": "f5",
+     "from": "n1",
+     "to": "n5",
+     "label": "rows"
+    },
+    {
+     "id": "f6",
+     "from": "n3",
+     "to": "n1",
+     "label": "token"
+    },
+    {
+     "id": "f7",
+     "from": "n0",
+     "to": "n7",
+     "label": "token"
+    },
+    {
+     "id": "f9",
+     "from": "n2",
+     "to": "n7",
+     "label": "batch"
+    },
+    {
+     "id": "f10",
+     "from": "n5",
+     "to": "n1",
+     "label": "events"
+    },
+    {
+     "id": "f11",
+     "from": "n2",
+     "to": "n6",
+     "label": "token",
+     "via": [
+      [
+       605,
+       271
+      ],
+      [
+       605,
+       271
+      ],
+      [
+       605,
+       271
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "bypass-ink-unclear",
+  "source": "generated (seed search: V8 coverage of dataflow-proposals.mjs:207,287-346 bypassInkIsClear refuses a candidate)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Store"
+    },
+    {
+     "label": "Serve"
+    },
+    {
+     "label": "Execute"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "messagebus",
+     "label": "Cache",
+     "stage": 0
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "Store",
+     "stage": 1
+    },
+    {
+     "id": "n2",
+     "type": "database",
+     "label": "Ledger",
+     "stage": 2
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "n2",
+     "to": "n0",
+     "label": "rows"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "probe-label-rejected",
+  "source": "generated (seed search: V8 coverage of dataflow-proposals.mjs:36-46 the probe label move finds no slot)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Store"
+    },
+    {
+     "label": "Store"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "database",
+     "label": "Queue",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "n1",
+     "type": "frontend",
+     "label": "Event bus",
+     "stage": 1,
+     "row": 0
+    },
+    {
+     "id": "n2",
+     "type": "frontend",
+     "label": "Search index",
+     "stage": 1,
+     "row": 1
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "Event bus",
+     "stage": 1,
+     "row": 2
+    }
+   ],
+   "flows": [
+    {
+     "id": "a-b",
+     "from": "n1",
+     "to": "n3",
+     "label": "audit trail"
+    },
+    {
+     "id": "A",
+     "from": "n1",
+     "to": "n3",
+     "label": "retry",
+     "width": 4
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "compact-bypass-option",
+  "source": "generated (seed search: V8 coverage of dataflow-proposals.mjs:51-93 compactBottomBypasses offers a rail)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Output"
+    },
+    {
+     "label": "Prepare"
+    },
+    {
+     "label": "Input"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "external",
+     "label": "Ingest",
+     "stage": 0,
+     "row": 1
+    },
+    {
+     "id": "n1",
+     "type": "frontend",
+     "label": "Audit log",
+     "stage": 1,
+     "row": 0
+    },
+    {
+     "id": "n2",
+     "type": "external",
+     "label": "API",
+     "stage": 2,
+     "row": 1
+    },
+    {
+     "id": "n3",
+     "type": "messagebus",
+     "label": "Ingest",
+     "stage": 2,
+     "row": 0
+    },
+    {
+     "id": "n4",
+     "type": "messagebus",
+     "label": "Billing service",
+     "stage": 0,
+     "row": 4
+    },
+    {
+     "id": "n5",
+     "type": "messagebus",
+     "label": "Event bus",
+     "stage": 1,
+     "row": 1
+    }
+   ],
+   "flows": [
+    {
+     "id": "f1",
+     "from": "n5",
+     "to": "n3",
+     "label": "nightly export",
+     "route": "vertical-channel"
+    },
+    {
+     "id": "b",
+     "from": "n0",
+     "to": "n2",
+     "label": "x",
+     "variant": "dashed"
+    },
+    {
+     "from": "n5",
+     "to": "n3",
+     "label": "token",
+     "route": "vertical-channel",
+     "variant": "emphasis"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "compact-bypass-crossings",
+  "source": "generated (seed search: V8 coverage of dataflow-proposals.mjs:86 compactBottomBypasses refuses a rail with more crossings)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Store"
+    },
+    {
+     "label": "Prepare"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "Ledger",
+     "stage": 0,
+     "row": 1
+    },
+    {
+     "id": "n1",
+     "type": "messagebus",
+     "label": "Queue",
+     "stage": 1,
+     "row": 0
+    },
+    {
+     "id": "n2",
+     "type": "external",
+     "label": "Billing service",
+     "stage": 2,
+     "row": 1
+    },
+    {
+     "id": "n3",
+     "type": "messagebus",
+     "label": "Queue",
+     "stage": 1,
+     "row": 4
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "n1",
+     "to": "n3",
+     "label": "token"
+    },
+    {
+     "id": "f1",
+     "from": "n2",
+     "to": "n1",
+     "label": "x"
+    },
+    {
+     "id": "f2",
+     "from": "n2",
+     "to": "n0",
+     "label": "batch"
+    },
+    {
+     "id": "f3",
+     "from": "n1",
+     "to": "n3",
+     "label": "audit trail"
+    },
+    {
+     "id": "f4",
+     "from": "n0",
+     "to": "n2",
+     "label": "retry"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "corridor-occupied-rails",
+  "source": "generated (seed search: V8 coverage of dataflow-routing.mjs:288-291,307 compactCorridors with occupied rails (movableChannels))",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Output"
+    },
+    {
+     "label": "Serve"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "frontend",
+     "label": "Ledger",
+     "stage": 0,
+     "row": 4
+    },
+    {
+     "id": "n1",
+     "type": "database",
+     "label": "Ingest",
+     "stage": 1,
+     "row": 3
+    }
+   ],
+   "flows": [
+    {
+     "from": "n1",
+     "to": "n0",
+     "label": "events",
+     "route": "vertical-channel"
+    },
+    {
+     "from": "n1",
+     "to": "n0",
+     "label": "rows",
+     "route": "vertical-channel"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "channel-locale-tie",
+  "source": "generated (seed search: V8 coverage of dataflow-labels.mjs:355-361 movableChannels sorted by ids that differ only in case (\"A\", \"a\"): localeCompare, not ordinal)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Prepare"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "external",
+     "label": "Ledger",
+     "stage": 0,
+     "row": 1
+    },
+    {
+     "id": "n1",
+     "type": "external",
+     "label": "Store",
+     "stage": 1,
+     "row": 4
+    },
+    {
+     "id": "n2",
+     "type": "messagebus",
+     "label": "Ledger",
+     "stage": 2,
+     "row": 1
+    }
+   ],
+   "flows": [
+    {
+     "id": "a-b",
+     "from": "n2",
+     "to": "n1",
+     "label": "settled payments",
+     "route": "vertical-channel",
+     "width": 2
+    },
+    {
+     "id": "B",
+     "from": "n2",
+     "to": "n1",
+     "label": "audit trail",
+     "route": "vertical-channel"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "width-label",
+  "source": "generated (seed search: V8 coverage of dataflow-layout.mjs:65-68 a label-driven automatic showcase width)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Execute"
+    },
+    {
+     "label": "Serve"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "Ingest",
+     "stage": 0,
+     "row": 2,
+     "sublabel": "complete / partial / failed / retried"
+    },
+    {
+     "id": "n1",
+     "type": "database",
+     "label": "Payment settlement processor",
+     "stage": 1,
+     "row": 3
+    }
+   ],
+   "flows": []
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "width-context-clamped",
+  "source": "generated (seed search: V8 coverage of dataflow-layout.mjs:64,68 a sublabel width clamped by maxAutoWidth)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Execute"
+    },
+    {
+     "label": "Serve"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "Ingest",
+     "stage": 0,
+     "row": 2,
+     "sublabel": "complete / partial / failed / retried"
+    },
+    {
+     "id": "n1",
+     "type": "database",
+     "label": "Payment settlement processor",
+     "stage": 1,
+     "row": 3
+    }
+   ],
+   "flows": []
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "intersection-normalized",
+  "source": "generated (seed search: V8 coverage of dataflow-routing.mjs:218-228 intersectionCount on collinear/duplicate via points, the count changed by normalisation)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Serve"
+    },
+    {
+     "label": "Output"
+    },
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Execute"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "Auth",
+     "stage": 0,
+     "row": 3
+    },
+    {
+     "id": "n1",
+     "type": "messagebus",
+     "label": "Parse",
+     "stage": 1,
+     "row": 1
+    },
+    {
+     "id": "n2",
+     "type": "messagebus",
+     "label": "Queue",
+     "stage": 2,
+     "row": 0
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "Audit log",
+     "stage": 3,
+     "row": 2
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "n1",
+     "to": "n0",
+     "label": "nightly export",
+     "via": [
+      [
+       191,
+       271
+      ],
+      [
+       211,
+       271
+      ],
+      [
+       211,
+       499
+      ]
+     ]
+    },
+    {
+     "id": "f1",
+     "from": "n3",
+     "to": "n0",
+     "label": "token",
+     "via": [
+      [
+       167,
+       385
+      ],
+      [
+       187,
+       385
+      ],
+      [
+       187,
+       499
+      ]
+     ]
+    },
+    {
+     "id": "f2",
+     "from": "n1",
+     "to": "n0",
+     "label": "events",
+     "via": [
+      [
+       187,
+       271
+      ],
+      [
+       187,
+       385
+      ],
+      [
+       187,
+       499
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "rebalance-ports",
+  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:173-213,316-321 buildWithBypass(true) after a layout failure)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Prepare"
+    },
+    {
+     "label": "Execute"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "frontend",
+     "label": "Audit log",
+     "stage": 0
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "Queue",
+     "stage": 1
+    },
+    {
+     "id": "n2",
+     "type": "messagebus",
+     "label": "Queue",
+     "stage": 2
+    },
+    {
+     "id": "n3",
+     "type": "messagebus",
+     "label": "Billing service",
+     "stage": 1
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "n0",
+     "to": "n3",
+     "label": "x"
+    },
+    {
+     "id": "f1",
+     "from": "n2",
+     "to": "n0",
+     "label": "audit trail"
+    },
+    {
+     "id": "f2",
+     "from": "n0",
+     "to": "n1",
+     "label": "audit trail"
+    },
+    {
+     "id": "f3",
+     "from": "n3",
+     "to": "n2",
+     "label": "retry"
+    },
+    {
+     "id": "f4",
+     "from": "n1",
+     "to": "n0",
+     "label": "audit trail",
+     "width": 2
+    },
+    {
+     "id": "f5",
+     "from": "n0",
+     "to": "n1",
+     "label": "batch"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "spread-rejected-verifier",
+  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:105-117 the spread rows render but the verifier refuses them (composition/desktop-readability))",
+  "reach": "composition/ambiguous-corridor",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Prepare"
+    },
+    {
+     "label": "Prepare"
+    },
+    {
+     "label": "Prepare"
+    },
+    {
+     "label": "Regional replication and failover"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "messagebus",
+     "label": "Store",
+     "stage": 0,
+     "sublabel": "nightly"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "Billing service",
+     "stage": 1
+    },
+    {
+     "id": "n2",
+     "type": "messagebus",
+     "label": "Billing service",
+     "stage": 2
+    },
+    {
+     "id": "n3",
+     "type": "messagebus",
+     "label": "Store",
+     "stage": 3
+    },
+    {
+     "id": "n4",
+     "type": "messagebus",
+     "label": "Auth",
+     "stage": 4
+    },
+    {
+     "id": "n5",
+     "type": "database",
+     "label": "Search index",
+     "stage": 4
+    },
+    {
+     "id": "n6",
+     "type": "frontend",
+     "label": "Ingest",
+     "stage": 2
+    },
+    {
+     "id": "n7",
+     "type": "database",
+     "label": "Payment settlement",
+     "stage": 0,
+     "sublabel": "nightly"
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "n7",
+     "to": "n4",
+     "label": "nightly export",
+     "variant": "dashed"
+    },
+    {
+     "id": "f1",
+     "from": "n2",
+     "to": "n5",
+     "label": "x",
+     "variant": "security"
+    },
+    {
+     "id": "f2",
+     "from": "n3",
+     "to": "n6",
+     "label": "customer identity verification result"
+    },
+    {
+     "id": "f4",
+     "from": "n4",
+     "to": "n5",
+     "label": "nightly export"
+    },
+    {
+     "id": "f5",
+     "from": "n3",
+     "to": "n2",
+     "label": "audit trail"
+    },
+    {
+     "id": "f6",
+     "from": "n6",
+     "to": "n0",
+     "label": "settled payments"
+    },
+    {
+     "id": "f7",
+     "from": "n6",
+     "to": "n2",
+     "label": "audit trail",
+     "variant": "emphasis"
+    },
+    {
+     "id": "f8",
+     "from": "n5",
+     "to": "n4",
+     "label": "settled payments",
+     "variant": "security"
+    },
+    {
+     "id": "f9",
+     "from": "n0",
+     "to": "n2",
+     "label": "rows",
+     "variant": "dashed"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "width-label-clamped",
+  "source": "generated (seed search: V8 coverage of dataflow-layout.mjs:64-66 a label wider than maxAutoWidth falls back, dataflow-validation.mjs:189)",
+  "reach": "dataflow/node-label-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Output"
+    },
+    {
+     "label": "Input"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "external",
+     "label": "Regional replication coordinator",
+     "stage": 0,
+     "row": 3
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "Queue",
+     "stage": 1,
+     "row": 2
+    }
+   ],
+   "flows": []
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "stage-row-search-limit",
+  "source": "generated (stage-rows.mjs:71-76,88: a wide authored node groups stages 0 and 1, and five rowless stage-1 nodes cannot share four rows; no upstream test, review F1)",
+  "reach": "dataflow/stage-row-search-limit",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Row search",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Collect"
+    },
+    {
+     "label": "Process"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "wide",
+     "type": "backend",
+     "label": "Wide",
+     "stage": 0,
+     "width": 300
+    },
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "A",
+     "stage": 0
+    },
+    {
+     "id": "b",
+     "type": "backend",
+     "label": "B",
+     "stage": 0
+    },
+    {
+     "id": "p",
+     "type": "database",
+     "label": "P",
+     "stage": 1
+    },
+    {
+     "id": "q",
+     "type": "database",
+     "label": "Q",
+     "stage": 1
+    },
+    {
+     "id": "r",
+     "type": "database",
+     "label": "R",
+     "stage": 1
+    },
+    {
+     "id": "s",
+     "type": "database",
+     "label": "S",
+     "stage": 1
+    },
+    {
+     "id": "t",
+     "type": "database",
+     "label": "T",
+     "stage": 1
+    }
+   ],
+   "flows": [
+    {
+     "from": "a",
+     "to": "p",
+     "label": "rows"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "stage-header-overflow",
+  "source": "dataflow-automatic-layout.test.mjs:70-87",
+  "reach": "dataflow/stage-header-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Reconciliation",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "input",
+     "type": "backend",
+     "label": "Batch",
+     "stage": 0,
+     "row": 0,
+     "yOffset": -22
+    },
+    {
+     "id": "output",
+     "type": "backend",
+     "label": "Output",
+     "stage": 1,
+     "row": 1
+    }
+   ],
+   "flows": [
+    {
+     "from": "input",
+     "to": "output",
+     "label": "Save"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "node-label-overflow-header",
+  "source": "dataflow-automatic-layout.test.mjs:89-95 (narrow node and packed heading)",
+  "reach": "dataflow/node-label-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Reconciliation",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "input",
+     "type": "backend",
+     "label": "Customer reconciliation",
+     "stage": 0,
+     "row": 0,
+     "yOffset": -22,
+     "width": 70
+    },
+    {
+     "id": "output",
+     "type": "backend",
+     "label": "Output",
+     "stage": 1,
+     "row": 1
+    }
+   ],
+   "flows": [
+    {
+     "from": "input",
+     "to": "output",
+     "label": "Save"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "stage-canvas-width-header",
+  "source": "dataflow-automatic-layout.test.mjs:97-103 (narrow node, packed heading, 410x400 canvas)",
+  "reach": "dataflow/stage-canvas-width",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Reconciliation",
+    "output": "diagram.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+     410,
+     400
+    ]
+   },
+   "stages": [
+    {
+     "label": "客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "input",
+     "type": "backend",
+     "label": "Customer reconciliation",
+     "stage": 0,
+     "row": 0,
+     "yOffset": -22,
+     "width": 70
+    },
+    {
+     "id": "output",
+     "type": "backend",
+     "label": "Output",
+     "stage": 1,
+     "row": 1
+    }
+   ],
+   "flows": [
+    {
+     "from": "input",
+     "to": "output",
+     "label": "Save"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "node-sublabel-tag-overflow",
+  "source": "generated (dataflow-validation.mjs:197-207: sublabel and tag wider than an authored 64px node)",
+  "reach": "dataflow/node-(sublabel|tag)-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "standard"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "source",
+     "type": "backend",
+     "label": "Src",
+     "stage": 0,
+     "row": 0,
+     "width": 64,
+     "sublabel": "primary / replica / standby region",
+     "tag": "regulated financial data"
+    },
+    {
+     "id": "sink",
+     "type": "database",
+     "label": "Sink",
+     "stage": 1,
+     "row": 0
+    }
+   ],
+   "flows": [
+    {
+     "from": "source",
+     "to": "sink",
+     "label": "rows"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "brand-top-rail",
+  "source": "dataflow-first-draft-crossing.test.mjs:21-31",
+  "reach": "layout/brand-top-rail",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Publish data",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Source"
+    },
+    {
+     "label": "Process"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "source",
+     "label": "Source",
+     "type": "backend",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "publish",
+     "label": "GitHub release job",
+     "type": "backend",
+     "brand": "github",
+     "stage": 1,
+     "row": 0,
+     "width": 80
+    }
+   ],
+   "flows": [
+    {
+     "from": "source",
+     "to": "publish",
+     "label": "data",
+     "labelAt": [
+      232,
+      162
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "node-overlap-pair",
+  "source": "dataflow-first-draft-crossing.test.mjs:748-758",
+  "reach": "dataflow/node-overlap",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+     800,
+     475
+    ],
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "A"
+    },
+    {
+     "label": "B"
+    },
+    {
+     "label": "C"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "a",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "b",
+     "type": "backend",
+     "label": "b",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "c",
+     "type": "backend",
+     "label": "c",
+     "stage": 2,
+     "row": 0
+    }
+   ],
+   "flows": [
+    {
+     "from": "b",
+     "to": "c",
+     "label": "audit",
+     "labelAt": [
+      205,
+      130
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "node-overlap-summary",
+  "source": "dataflow-first-draft-crossing.test.mjs:767-780, 24 co-located nodes (276 pairs) instead of 540",
+  "reach": "dataflow/node-overlap-summary",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Dense placement",
+    "output": "diagram.html",
+    "quality_profile": "standard"
+   },
+   "stages": [
+    {
+     "label": "Prepare"
+    },
+    {
+     "label": "Finish"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "node-0",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-1",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-2",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-3",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-4",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-5",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-6",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-7",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-8",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-9",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-10",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-11",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-12",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-13",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-14",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-15",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-16",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-17",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-18",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-19",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-20",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-21",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-22",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "node-23",
+     "type": "backend",
+     "label": "Task",
+     "stage": 0,
+     "row": 0
+    }
+   ],
+   "flows": []
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "diagonal-via-segment",
+  "source": "authored-straight-routes.test.mjs:13-22,106-108",
+  "reach": "dataflow/diagonal-via-segment",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Direct handoff",
+    "output": "diagram.html",
+    "quality_profile": "standard"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "start",
+     "type": "frontend",
+     "label": "Client",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "end",
+     "type": "database",
+     "label": "Store",
+     "stage": 1,
+     "row": 1
+    }
+   ],
+   "flows": [
+    {
+     "id": "direct",
+     "from": "start",
+     "to": "end",
+     "label": "payload",
+     "route": "straight",
+     "via": [
+      [
+       156,
+       157
+      ],
+      [
+       200,
+       200
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "horizontal-bounds",
+  "source": "dataflow-automatic-layout.test.mjs:487-495 (fiveStageDiagram showcase, viewBox 940x720)",
+  "reach": "layout/constraint",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Request processing",
+    "output": "diagram.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+     940,
+     720
+    ]
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Prepare"
+    },
+    {
+     "label": "Execute"
+    },
+    {
+     "label": "Decode"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "Node",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "Node",
+     "stage": 1,
+     "row": 0
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "Node",
+     "stage": 2,
+     "row": 0
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "Node",
+     "stage": 3,
+     "row": 0
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "Node",
+     "stage": 4,
+     "row": 0
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "n0",
+     "to": "n1",
+     "label": "d"
+    },
+    {
+     "id": "f1",
+     "from": "n1",
+     "to": "n2",
+     "label": "d"
+    },
+    {
+     "id": "f2",
+     "from": "n2",
+     "to": "n3",
+     "label": "d"
+    },
+    {
+     "id": "f3",
+     "from": "n3",
+     "to": "n4",
+     "label": "d"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "duplicate-node-id",
+  "source": "generated (dataflow-validation.mjs:26-31: two nodes share an id)",
+  "reach": "layout/constraint",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "standard"
+   },
+   "stages": [
+    {
+     "label": "Sources"
+    },
+    {
+     "label": "Processing"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "source",
+     "type": "backend",
+     "label": "source",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "orders",
+     "type": "database",
+     "label": "orders",
+     "stage": 1,
+     "row": 0
+    },
+    {
+     "id": "source",
+     "type": "backend",
+     "label": "replica",
+     "stage": 0,
+     "row": 2
+    }
+   ],
+   "flows": [
+    {
+     "from": "source",
+     "to": "orders",
+     "label": "Orders"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "unknown-endpoint",
+  "source": "dataflow-scene-repairs.test.mjs:258-271 (to: ordres)",
+  "reach": "dataflow/unknown-endpoint",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Sources"
+    },
+    {
+     "label": "Processing"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "source",
+     "type": "backend",
+     "label": "source",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "orders",
+     "type": "database",
+     "label": "orders",
+     "stage": 1,
+     "row": 0
+    }
+   ],
+   "flows": [
+    {
+     "from": "source",
+     "to": "ordres",
+     "label": "Orders"
+    }
+   ]
+  }
+ }
+]

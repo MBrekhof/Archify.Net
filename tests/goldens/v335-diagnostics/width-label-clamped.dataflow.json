@@ -1,0 +1,16 @@
+[
+  {
+    "code": "dataflow/node-label-overflow",
+    "severity": "error",
+    "message": "Label \"Regional replication coordinator\" (~198px) is wider than component \"n0\" (112px) — shorten the label or increase node.width.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "n0",
+      "path": "/nodes/0/label"
+    },
+    "evidence": {
+      "widthPx": 112,
+      "requiredWidthPx": 193
+    }
+  }
+]

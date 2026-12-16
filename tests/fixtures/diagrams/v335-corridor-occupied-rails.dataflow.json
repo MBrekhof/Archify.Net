@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Output"
+    },
+    {
+      "label": "Serve"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "frontend",
+      "label": "Ledger",
+      "stage": 0,
+      "row": 4
+    },
+    {
+      "id": "n1",
+      "type": "database",
+      "label": "Ingest",
+      "stage": 1,
+      "row": 3
+    }
+  ],
+  "flows": [
+    {
+      "from": "n1",
+      "to": "n0",
+      "label": "events",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "n1",
+      "to": "n0",
+      "label": "rows",
+      "route": "vertical-channel"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Bypass",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "S0"
+    },
+    {
+      "label": "S1"
+    },
+    {
+      "label": "S2"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "stage": 0,
+      "row": 4
+    },
+    {
+      "id": "b",
+      "type": "database",
+      "label": "B",
+      "stage": 2,
+      "row": 4
+    },
+    {
+      "id": "m0r4",
+      "type": "external",
+      "label": "M4",
+      "stage": 1,
+      "row": 4
+    },
+    {
+      "id": "up",
+      "type": "external",
+      "label": "Up",
+      "stage": 0,
+      "row": 1
+    }
+  ],
+  "flows": [
+    {
+      "id": "long",
+      "from": "a",
+      "to": "b",
+      "label": "x",
+      "classification": "PII"
+    },
+    {
+      "id": "up",
+      "from": "up",
+      "to": "a",
+      "label": "feed"
+    }
+  ]
+}

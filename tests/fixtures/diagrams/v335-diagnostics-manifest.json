@@ -358,5 +358,108 @@
     "input": "tests/fixtures/diagrams/v335-unknown-node-lane.workflow.json",
     "diagnostics": "tests/goldens/v335-diagnostics/unknown-node-lane.workflow.json",
     "card": "C6"
+  },
+  {
+    "name": "v335-spread-rejected-verifier.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-spread-rejected-verifier.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/spread-rejected-verifier.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-width-label-clamped.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-width-label-clamped.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/width-label-clamped.dataflow.json",
+    "card": "C7",
+    "c14": true
+  },
+  {
+    "name": "v335-stage-row-search-limit.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-stage-row-search-limit.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/stage-row-search-limit.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-stage-header-overflow.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-stage-header-overflow.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/stage-header-overflow.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-node-label-overflow-header.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-node-label-overflow-header.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/node-label-overflow-header.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-stage-canvas-width-header.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-stage-canvas-width-header.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/stage-canvas-width-header.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-node-sublabel-tag-overflow.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-node-sublabel-tag-overflow.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/node-sublabel-tag-overflow.dataflow.json",
+    "card": "C7",
+    "c14": true
+  },
+  {
+    "name": "v335-brand-top-rail.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-brand-top-rail.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/brand-top-rail.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-node-overlap-pair.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-node-overlap-pair.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/node-overlap-pair.dataflow.json",
+    "card": "C7",
+    "c14": true
+  },
+  {
+    "name": "v335-node-overlap-summary.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-node-overlap-summary.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/node-overlap-summary.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-diagonal-via-segment.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-diagonal-via-segment.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/diagonal-via-segment.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-horizontal-bounds.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-horizontal-bounds.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/horizontal-bounds.dataflow.json",
+    "card": "C7",
+    "c14": true
+  },
+  {
+    "name": "v335-duplicate-node-id.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-duplicate-node-id.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/duplicate-node-id.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-unknown-endpoint.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-unknown-endpoint.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/unknown-endpoint.dataflow.json",
+    "card": "C7",
+    "c14": true
   }
 ]

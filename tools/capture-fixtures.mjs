@@ -883,6 +883,204 @@ for (const row of c5Rows) if (path.isAbsolute(row.input)) row.input = `tests/fix
 console.log(`class-erd-router: ${c5Rows.length} inputs, ${c5Rows.reduce((sum, row) => sum + row.routers.length, 0)} routers`);
 if (c5Rows.length < 40) throw new Error(`class-erd-router: thin coverage, ${c5Rows.length} inputs`);
 write('fixtures/js/class-erd-router.json', { rows: c5Rows });
+// PORT-025 (C7): the dataflow model (plan decision 4), tests/fixtures/js/dataflow-model.json, replayed by DataflowModelTests.
+// A `?c7model` instance of the compiler reports to globalThis.__dfModel while the real compile runs the port's way
+// (discoverFixes: false and the CLI's verifier, so the spread-rows fallback runs as under render-dataflow.mjs), over the
+// inputs of the dataflow render goldens and the C7 seeds. Two parts; `flow` is always an index into dataflow.flows, and a
+// non-finite number (the stretch of a zero-length route) is written as a string ("Infinity").
+// stageRows: one row per assignStageRows call (dataflow-layout.mjs:78), in call order:
+//   { input, nodes: [{id, stage, row?}], flows: [{from, to}], options: {canReorder, areaTop, areaBottom},
+//     boxes: per node the measured boxes {row, x, y, width, height}: measureNode(node, row) for rows 0..4 when the node has
+//       no row, else the one measureNode(node),
+//     result: {baseline: [row per node], ordered: [row per node] | null} | {error: {code, searchStates?}},
+//     states: search states counted (stage-rows.mjs `states`, null if the search never finished), limited: bool | null }
+// bypass: one row per input that compiled at rows, { input, compiles }: one entry per compileAtRows call (:144), in order:
+//   { rows: [row per node], compareRows, builds, result }
+//   result: {crossings, adjacentCrossings, routesOverSuggestedBends, maxStretch} when compareRows, {} otherwise,
+//     {failed: [codes]} when it threw a layout failure.
+//   builds: one per buildWithBypass(rebalancePorts) (:276), false then (after a layout failure) true:
+//     { rebalancePorts, baseline, phases }
+//     baseline: METRICS (the build's capture, proposals.mjs:257; {} when it captured nothing) | {null: true} (no rebalanced
+//       port, :216) | {failed: [codes]}
+//     phases: in order, { phase: 'options' | 'compact0' | 'compact1', options: [KEY] (the list tried), candidates }
+//     candidates: in order, { proposal: KEY, label, ink, metrics, verdict }
+//       label: the probe label move of a left/right proposal (proposals.mjs:20-49): 'moved' | 'rejected' | 'not-rail' | null
+//       ink: bypassInkIsClear (:207): true | false | null (not reached)
+//       metrics: METRICS of the probe build without `points`, `options`, `compactOptions`; null when nothing was captured
+//       verdict: 'accepted' | 'null' (the build returned null) | {failed: [codes]} (layout failure) |
+//         {rejected: 'width' | 'height' | 'bends' | 'stretch' | 'afterBends' | 'length' | 'budget', flow?} (the first
+//         threshold of compiler :286-291 that fails, `flow` for bends/stretch; checked against the branch upstream takes)
+//   METRICS = {width, height, crossings, bends, crossedPairs: [[key, count]], routes: [{flow, bends, length, stretch, stroke,
+//     markerScale, sides: {fromSide, toSide}, rect: {x, y, width, height, lx, ly} | null, points}], options: [KEY],
+//     compactOptions: [KEY]}
+//   KEY = {flow, side, rail, points}, plus savedLength and savedCrossings for a compact option.
+const c7SeedFile = path.join(ROOT, 'tools/v335-seeds/C7.json');
+const c7Seeds = fs.existsSync(c7SeedFile) ? JSON.parse(fs.readFileSync(c7SeedFile, 'utf8')) : [];
+const [{ compileDataflow: compileDataflowModel }] = await taggedImport('c7model', ['renderers/dataflow/dataflow-compiler.mjs'], {
+  'dataflow-layout.mjs': [['  return assignStageRows(dataflow.nodes, dataflow.flows, {', '  return globalThis.__dfModel.stageRows(assignStageRows, dataflow.nodes, dataflow.flows, {']],
+  'stage-rows.mjs': [
+    ['    if (limited) reportFailure(failure, true);', '    if (limited) { globalThis.__dfModel.searched(states, true); reportFailure(failure, true); }'],
+    ['  if (failure) reportFailure(failure, false);', '  globalThis.__dfModel.searched(states, false);\n  if (failure) reportFailure(failure, false);'],
+  ],
+  'dataflow-compiler.mjs': [
+    ['  const { automaticShowcase, initialViewBox, contextFontMinimum, measureNode } = geometry;',
+      '  const { automaticShowcase, initialViewBox, contextFontMinimum, measureNode } = geometry;\n  const __model = globalThis.__dfModel.compile(dataflow, compareRows);'],
+    ['    let baseline = {};\n    let svg = attempt(rebalancePorts, null, baseline);',
+      '    const __build = __model.build(rebalancePorts);\n    let baseline = {};\n    let svg;\n    try { svg = attempt(rebalancePorts, null, baseline); } catch (error) { __build.failed(error); throw error; }\n    __build.baseline(baseline, svg);'],
+    ['          const proposalSvg = attempt(rebalancePorts, { ...proposal, baseline }, candidate);\n          if (proposalSvg === null) continue;',
+      '          const __candidate = __build.candidate(proposal);\n          const proposalSvg = attempt(rebalancePorts, { ...proposal, baseline }, candidate);\n          __candidate.measured(candidate);\n          if (proposalSvg === null) { __candidate.returnedNull(); continue; }'],
+    ['          const before = baseline.routes.get(proposal.flow), after = candidate.routes.get(proposal.flow);',
+      '          const before = baseline.routes.get(proposal.flow), after = candidate.routes.get(proposal.flow);\n          __candidate.judge(baseline, candidate, before, after, withinCrossingBudget);'],
+    ['            svg = proposalSvg;\n            baseline = candidate;\n            return true;\n          }\n        } catch (error) {\n          if (!layoutFailure(error)) throw error;\n        }',
+      '            __candidate.adopt(true);\n            svg = proposalSvg;\n            baseline = candidate;\n            return true;\n          }\n          __candidate.adopt(false);\n        } catch (error) {\n          if (!layoutFailure(error)) throw error;\n          __build.layoutFailure(error);\n        }'],
+    ['    tryOptions(baseline.options, candidate =>', "    __build.phase('options', baseline.options);\n    tryOptions(baseline.options, candidate =>"],
+    ['      if (!tryOptions(baseline.compactOptions, candidate =>', '      __build.phase(`compact${pass}`, baseline.compactOptions);\n      if (!tryOptions(baseline.compactOptions, candidate =>'],
+    ['    return buildWithBypass(false);', '    return __model.done(buildWithBypass(false));'],
+    ['      if (recovered !== null) return recovered;', '      if (recovered !== null) return __model.done(recovered);'],
+    ['    throw initial;\n  }\n}', '    __model.failed(initial);\n    throw initial;\n  }\n}'],
+  ],
+  'dataflow-proposals.mjs': [
+    ['        if (points.length !== 4 || points[1][0] !== points[2][0]) return null;', "        if (points.length !== 4 || points[1][0] !== points[2][0]) { globalThis.__dfModel.label('not-rail'); return null; }"],
+    ['        if (!accepted) return null;', "        if (!accepted) { globalThis.__dfModel.label('rejected'); return null; }\n        globalThis.__dfModel.label('moved');"],
+    ['      if (probe && !bypassInkIsClear(routes, labels)) return null;', '      if (probe && !globalThis.__dfModel.ink(bypassInkIsClear(routes, labels))) return null;'],
+  ],
+});
+const { loadDiagramWithBrandMarks: loadDataflow, renderDiagramHtml: renderDataflowHtml } = await imp('renderers/shared/cli.mjs');
+const { checkRenderOutputHtml: checkDataflowHtml } = await imp('scripts/check-render-output.mjs');
+const { rowTops: dfRowTops } = await imp('renderers/dataflow/dataflow-layout.mjs');
+// render-dataflow.mjs:18-38: the verifier the CLI passes to compileDataflow.
+const dataflowVerifier = ({ diagram: dataflow, template, sourceEvidence }, qualityProfile) => {
+  const artifact = { template, diagramType: 'dataflow', meta: dataflow.meta, cards: dataflow.cards, sourceEvidence, diagram: dataflow };
+  return (candidateSvg, diagram, { complete = false, onViewportHeightIssue } = {}) => {
+    const checked = checkDataflowHtml(renderDataflowHtml({ ...artifact, diagram, meta: diagram.meta, cards: diagram.cards, svg: candidateSvg }));
+    const { metrics, issues } = checked.composition;
+    if (metrics.viewportHeightIssues > 0) onViewportHeightIssue?.();
+    return checked.ok && (qualityProfile !== 'showcase' || metrics.viewportHeightIssues === 0)
+      && (!complete || (metrics.desktopReadabilityIssues === 0 && issues.length === 0));
+  };
+};
+const dfModelJson = (value) => JSON.parse(JSON.stringify(value, (key, v) => (typeof v === 'number' && !Number.isFinite(v) ? String(v) : v)));
+const dfCodes = (error) => error.archifyDiagnostics.map(({ code }) => code);
+const dfModelRows = { stageRows: [], bypass: [] };
+const dfModelInputs = [
+  ...['product-analytics', 'event-stream'].map((name) => [`upstream/examples/${name}.dataflow.json`, path.join(ROOT, `upstream/examples/${name}.dataflow.json`)]),
+  ...['label-visibility', 'v1-baseline.product-analytics', 'legacy-narrow', 'product-analytics.brand', 'bidirectional-labels', 'first-draft.joint-label-routing',
+    'first-draft.ml-features', 'first-draft.rejected-grid-recovery', 'first-draft.vertical-label-corridor', 'first-draft.vertical-label-neighbour',
+    'first-draft.mixed-port-recovery', 'five-stage', 'pipeline', 'v335-no-rows']
+    .map((name) => [`tests/fixtures/diagrams/${name}.dataflow.json`, path.join(ROOT, `tests/fixtures/diagrams/${name}.dataflow.json`)]),
+];
+const dfModelDir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-c7-model-'));
+for (const seed of c7Seeds) {
+  const file = path.join(dfModelDir, `v335-${seed.name}.dataflow.json`);
+  fs.writeFileSync(file, JSON.stringify(seed.doc));
+  dfModelInputs.push([`tests/fixtures/diagrams/v335-${seed.name}.dataflow.json`, file]);
+}
+for (const [input, file] of dfModelInputs) {
+  const loaded = await loadDataflow({ rendererDir: path.join(UP, 'renderers/dataflow'), diagramType: 'dataflow', defaultExample: 'x.json',
+    installProcessBoundary: false, argv: [process.execPath, 'render-dataflow.mjs', file, path.join(dfModelDir, 'out.html')] });
+  const qualityProfile = cleanEnv.ARCHIFY_QUALITY_PROFILE || loaded.diagram.meta?.quality_profile;
+  const compiles = [];
+  let rowsCall = null, current = null;
+  globalThis.__dfModel = {
+    stageRows(assign, nodes, flows, options) {
+      const box = (node, row) => { const b = options.measureNode(node, row); return { row: b.row, x: b.x, y: b.y, width: b.width, height: b.height }; };
+      rowsCall = { input, nodes: nodes.map(({ id, stage, row }) => ({ id, stage, ...(row === undefined ? {} : { row }) })),
+        flows: flows.map(({ from, to }) => ({ from, to })),
+        options: { canReorder: options.canReorder, areaTop: options.areaTop, areaBottom: options.areaBottom },
+        boxes: nodes.map((node) => (node.row === undefined ? dfRowTops.map((_, row) => box(node, row)) : [box(node, node.row)])),
+        result: null, states: null, limited: null };
+      dfModelRows.stageRows.push(rowsCall);
+      try {
+        const result = assign(nodes, flows, options);
+        rowsCall.result = { baseline: result.baseline.map(({ row }) => row), ordered: result.ordered ? result.ordered.map(({ row }) => row) : null };
+        return result;
+      } catch (error) {
+        if (!error.archifyDiagnostics?.length) throw error;
+        const [{ code, evidence }] = error.archifyDiagnostics;
+        rowsCall.result = { error: { code, ...(evidence?.searchStates !== undefined ? { searchStates: evidence.searchStates } : {}) } };
+        throw error;
+      }
+    },
+    searched(states, limited) { rowsCall.states = states; rowsCall.limited = limited; },
+    compile(dataflow, compareRows) {
+      const flowIndex = new Map(dataflow.flows.map((flow, index) => [flow, index]));
+      const key = (p) => ({ flow: flowIndex.get(p.flow), side: p.side, rail: p.rail, points: p.points,
+        ...(p.savedLength !== undefined ? { savedLength: p.savedLength, savedCrossings: p.savedCrossings } : {}) });
+      const metrics = (capture, full) => (capture.routes === undefined ? null : {
+        width: capture.width, height: capture.height, crossings: capture.crossings, bends: capture.bends, crossedPairs: [...capture.crossedPairs],
+        routes: [...capture.routes].map(([flow, r]) => ({ flow: flowIndex.get(flow), bends: r.bends, length: r.length, stretch: r.stretch, stroke: r.stroke,
+          markerScale: r.markerScale, sides: { fromSide: r.sides.fromSide, toSide: r.sides.toSide },
+          rect: r.rect ? { x: r.rect.x, y: r.rect.y, width: r.rect.width, height: r.rect.height, lx: r.rect.lx, ly: r.rect.ly } : null,
+          ...(full ? { points: r.points } : {}) })),
+        ...(full ? { options: capture.options.map(key), compactOptions: capture.compactOptions.map(key) } : {}),
+      });
+      const entry = { rows: dataflow.nodes.map(({ row }) => row), compareRows, builds: [], result: null };
+      compiles.push(entry);
+      return {
+        build(rebalancePorts) {
+          const build = { rebalancePorts, baseline: null, phases: [] };
+          entry.builds.push(build);
+          let phase = null;
+          return {
+            failed(error) { if (error?.archifyDiagnostics) build.baseline = { failed: dfCodes(error) }; },
+            baseline(capture, svg) { build.baseline = svg === null ? { null: true } : metrics(capture, true) ?? {}; },
+            phase(name, options) { phase = { phase: name, options: (options ?? []).map(key), candidates: [] }; build.phases.push(phase); },
+            layoutFailure(error) { current.verdict = { failed: dfCodes(error) }; },
+            candidate(proposal) {
+              const c = { proposal: key(proposal), label: null, ink: null, metrics: null, verdict: null };
+              phase.candidates.push(c);
+              current = c;
+              let judged;
+              return {
+                measured(capture) { c.metrics = metrics(capture, false); },
+                returnedNull() { c.verdict = 'null'; },
+                // dataflow-compiler.mjs:286-291 in its order, stopping at the first failing threshold.
+                judge(baseline, candidate, before, after, withinCrossingBudget) {
+                  let rejected = !(candidate.width <= baseline.width) ? { rejected: 'width' }
+                    : !(candidate.height <= baseline.height + 36) ? { rejected: 'height' } : null;
+                  if (!rejected) {
+                    for (const [flow, route] of candidate.routes) {
+                      const base = baseline.routes.get(flow);
+                      if (!(route.bends <= base.bends)) { rejected = { rejected: 'bends', flow: flowIndex.get(flow) }; break; }
+                      if (!(route.stretch <= Math.max(1.35, base.stretch) + 0.0001)) { rejected = { rejected: 'stretch', flow: flowIndex.get(flow) }; break; }
+                    }
+                  }
+                  rejected ??= !(after.bends <= 2) ? { rejected: 'afterBends' } : !(after.length <= before.length * 1.38) ? { rejected: 'length' }
+                    : !withinCrossingBudget(candidate) ? { rejected: 'budget' } : null;
+                  judged = rejected ?? 'accepted';
+                },
+                adopt(accepted) {
+                  if ((judged === 'accepted') !== accepted) throw new Error(`dataflow-model ${input}: verdict ${JSON.stringify(judged)}, upstream ${accepted ? 'adopted' : 'rejected'}`);
+                  c.verdict = judged;
+                },
+              };
+            },
+          };
+        },
+        done(result) {
+          entry.result = compareRows ? { crossings: result.crossings, adjacentCrossings: result.adjacentCrossings,
+            routesOverSuggestedBends: result.budget.routesOverSuggestedBends, maxStretch: result.budget.maxStretch } : {};
+          return result;
+        },
+        failed(error) { entry.result = { failed: dfCodes(error) }; },
+      };
+    },
+    label(kind) { current.label = kind; },
+    ink(clear) { current.ink = clear; return clear; },
+  };
+  try {
+    diag.withIsolatedDiagnosticRecording(() => compileDataflowModel({ dataflow: loaded.diagram, qualityProfile, discoverFixes: false,
+      verifyRenderedSvg: dataflowVerifier(loaded, qualityProfile) }), { capture: true });
+  } catch (error) { if (!error.archifyDiagnostics?.length) throw error; }
+  finally { delete globalThis.__dfModel; }
+  if (compiles.length) dfModelRows.bypass.push({ input, compiles });
+}
+fs.rmSync(dfModelDir, { recursive: true });
+const dfCandidates = dfModelRows.bypass.flatMap(({ compiles }) => compiles.flatMap(({ builds }) => builds.flatMap(({ phases }) => phases.flatMap(({ candidates }) => candidates))));
+console.log(`dataflow-model: ${dfModelRows.stageRows.length} stage-row searches, ${dfModelRows.bypass.length} inputs, ${dfCandidates.length} bypass candidates `
+  + `(${dfCandidates.filter(({ verdict }) => verdict === 'accepted').length} accepted)`);
+if (dfModelRows.bypass.length < 15 || !dfCandidates.length) throw new Error('dataflow-model: thin coverage');
+write('fixtures/js/dataflow-model.json', dfModelJson(dfModelRows));
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);
@@ -2632,7 +2830,8 @@ const relationJson = (flow) => ({ id: flow.id, from: flow.from, to: flow.to,
   pins: Object.fromEntries(PIN_KEYS.filter((k) => flow[k] !== undefined).map((k) => [k, flow[k]])) });
 const jointLabel = (rect) => ({ ...labelJson(rect), relation: relationJson(rect.relation) });
 const jointRows = [];
-for (const f of fs.readdirSync(out('fixtures/diagrams')).filter((f) => /\.dataflow\.json$/.test(f) && !f.includes('.evidence') && !f.startsWith('t4-')).sort()) {   // evidence inputs: Task 6 goldens, not repair scenes; t4-*: TEST-004 end-to-end receipts (80+ labels would add 6k lines of scene)
+const c7SeedInputs = new Set(c7Seeds.map((seed) => `v335-${seed.name}.${seed.type}.json`));   // PORT-025: written by the C7 loop below, replayed there
+for (const f of fs.readdirSync(out('fixtures/diagrams')).filter((f) => /\.dataflow\.json$/.test(f) && !f.includes('.evidence') && !f.startsWith('t4-') && !c7SeedInputs.has(f)).sort()) {   // evidence inputs: Task 6 goldens, not repair scenes; t4-*: TEST-004 end-to-end receipts (80+ labels would add 6k lines of scene)
   const d = JSON.parse(fs.readFileSync(out(`fixtures/diagrams/${f}`), 'utf8'));
   const calls = [];
   globalThis.__jlr = (fn, args) => {
@@ -3528,6 +3727,68 @@ write('fixtures/js/pele-tokens.json', {
     const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
     write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
     diagnosticRows.push({ name: id, type: seed.type, input, diagnostics: golden, card: 'C6', ...(seed.warns ? { ok: true } : {}) });
+  }
+  // PORT-025 (C7): tools/v335-seeds/C7.json (read above, for the model capture), dataflow inputs picked by V8 coverage of
+  // renderers/dataflow/*.mjs or taken from upstream's tests. A rendering seed goes through the real renderer, whose verifier
+  // runs the spread-rows fallback. A seed with `fails: true` is compiled in process the way render-dataflow.mjs loads it,
+  // with discoverFixes: false inside a capturing recording, supportedFixes stripped (plan decision 2). It also runs the CLI
+  // path (template and the CLI's verifier, discoverFixes defaulting to true): the two may differ only by repair content
+  // (review F4), which C14 ports; such a seed keeps its discoverFixes: false golden and its row is marked `c14: true`.
+  const { compileDataflow: compileDataflowC7 } = await imp('renderers/dataflow/dataflow-compiler.mjs');
+  const c7Profile = (dataflow) => cleanEnv.ARCHIFY_QUALITY_PROFILE || dataflow.meta?.quality_profile;   // render-dataflow.mjs:22
+  const c7Failure = (compile) => {
+    try { compile(); } catch (error) {
+      if (!error.archifyDiagnostics?.length) throw error;
+      return error.archifyDiagnostics.map(({ supportedFixes, ...diagnostic }) => diagnostic);
+    }
+    return null;
+  };
+  // The repair layer's additions (reference-repair.mjs, dataflow-repairs.mjs) and the node-overlap row the verifier proves
+  // (dataflow-validation.mjs:240-271: it names the moved node, so subject and evidence follow the message).
+  const c7RepairField = (code, field, cliMessage) => /^evidence\.(candidates|availableNodeIds|verifiedNodeId|verifiedRepair.*)$/.test(field)
+    || (code === 'dataflow/node-overlap' && / can move to row \d+ in its current stage\.$/.test(cliMessage)
+      && /^(message|subject|evidence\.(otherId|stage|row))$/.test(field));
+  for (const seed of c7Seeds) {
+    const id = `v335-${seed.name}.${seed.type}`, input = `tests/fixtures/diagrams/${id}.json`;
+    write(`fixtures/diagrams/${id}.json`, seed.doc);
+    if (!seed.fails) {
+      const svg = `tests/goldens/v335-svg/${seed.name}.${seed.type}.svg`;
+      const page = path.join(seedDir, 'page.html');
+      render(seed.type, path.join(ROOT, input), page);
+      const drawn = svgOf(fs.readFileSync(page, 'utf8'));
+      if (!drawn.startsWith('<svg viewBox=') || (seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`${id}: branch not reached (${seed.source})`);
+      fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
+      svgRows.push({ name: id, type: seed.type, input, svg, card: 'C7' });
+      continue;
+    }
+    // Loaded afresh per path: brand marks hang on the node objects, so a clone would lose them.
+    const load = async () => loadDataflow({ rendererDir: path.join(UP, 'renderers/dataflow'), diagramType: 'dataflow', defaultExample: 'x.json',
+      installProcessBoundary: false, argv: [process.execPath, 'render-dataflow.mjs', path.join(ROOT, input), path.join(seedDir, 'page.html')] });
+    let loaded = await load();
+    const diagnostics = c7Failure(() => diag.withIsolatedDiagnosticRecording(() => compileDataflowC7({ dataflow: loaded.diagram,
+      qualityProfile: c7Profile(loaded.diagram), discoverFixes: false }), { capture: true }));
+    loaded = await load();
+    const cli = c7Failure(() => diag.withIsolatedDiagnosticRecording(() => compileDataflowC7({ dataflow: loaded.diagram, template: loaded.template,
+      sourceEvidence: loaded.sourceEvidence, qualityProfile: c7Profile(loaded.diagram), verifyRenderedSvg: dataflowVerifier(loaded, c7Profile(loaded.diagram)) })));
+    if (!diagnostics || !cli) throw new Error(`${id}: ok ${!diagnostics}, CLI path ok ${!cli} (${seed.source})`);
+    if (!diagnostics.some(({ code }) => new RegExp(seed.reach).test(code))) throw new Error(`${id}: expected diagnostic not reached (${seed.source})`);
+    if (cli.length !== diagnostics.length) throw new Error(`${id}: the CLI path reports ${cli.length} diagnostics, discoverFixes: false ${diagnostics.length}`);
+    const repairFields = new Set();
+    diagnostics.forEach((ours, index) => {
+      const theirs = cli[index];
+      const fields = [...new Set([...Object.keys(ours), ...Object.keys(theirs)])].flatMap((field) => (field === 'evidence'
+        ? [...new Set([...Object.keys(ours.evidence ?? {}), ...Object.keys(theirs.evidence ?? {})])]
+          .filter((key) => JSON.stringify(ours.evidence?.[key]) !== JSON.stringify(theirs.evidence?.[key])).map((key) => `evidence.${key}`)
+        : JSON.stringify(ours[field]) === JSON.stringify(theirs[field]) ? [] : [field]));
+      for (const field of fields) {
+        if (!c7RepairField(ours.code, field, theirs.message)) throw new Error(`${id}: the CLI path's ${ours.code} differs in ${field}, not repair content`);
+        repairFields.add(`${ours.code} ${field}`);
+      }
+    });
+    if (repairFields.size) console.log(`${id}: CLI repair content (C14): ${[...repairFields].join(', ')}`);
+    const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
+    write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
+    diagnosticRows.push({ name: id, type: seed.type, input, diagnostics: golden, card: 'C7', ...(repairFields.size ? { c14: true } : {}) });
   }
   write('fixtures/diagrams/v335-diagnostics-manifest.json', diagnosticRows);
   fs.rmSync(seedDir, { recursive: true });

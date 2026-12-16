@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Input"
+    },
+    {
+      "label": "Input"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "backend",
+      "label": "Parse",
+      "stage": 0
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "Parse",
+      "stage": 1
+    }
+  ],
+  "flows": []
+}

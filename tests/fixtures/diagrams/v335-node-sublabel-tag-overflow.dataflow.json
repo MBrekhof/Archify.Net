@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "standard"
+  },
+  "stages": [
+    {
+      "label": "Input"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "source",
+      "type": "backend",
+      "label": "Src",
+      "stage": 0,
+      "row": 0,
+      "width": 64,
+      "sublabel": "primary / replica / standby region",
+      "tag": "regulated financial data"
+    },
+    {
+      "id": "sink",
+      "type": "database",
+      "label": "Sink",
+      "stage": 1,
+      "row": 0
+    }
+  ],
+  "flows": [
+    {
+      "from": "source",
+      "to": "sink",
+      "label": "rows"
+    }
+  ]
+}

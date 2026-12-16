@@ -1,0 +1,28 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Node \"n4\" exceeds the horizontal bounds of the viewBox — reduce node.width or increase meta.viewBox[0].",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "n4",
+      "path": "/nodes/4/width"
+    },
+    "evidence": {
+      "requiredViewBoxWidthPx": 1040
+    }
+  },
+  {
+    "code": "dataflow/stage-canvas-width",
+    "severity": "error",
+    "message": "Stages exceed viewBox width — set meta.viewBox[0] to at least 1068.",
+    "subject": {
+      "diagramType": "dataflow",
+      "path": "/meta/viewBox"
+    },
+    "evidence": {
+      "widthPx": 940,
+      "requiredWidthPx": 1068
+    }
+  }
+]
