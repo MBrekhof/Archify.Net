@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "roles",
+    "output": "roles.html",
+    "quality_profile": "showcase",
+    "translations": {
+      "viewer.kind.frontend": "Draft state"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Draft state"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "cols": 2,
+    "cellW": 176,
+    "cellH": 76,
+    "gapX": 100,
+    "gapY": 110
+  },
+  "components": [
+    {
+      "id": "ui",
+      "label": "Editor",
+      "type": "frontend",
+      "icon": "none",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "api",
+      "label": "API",
+      "type": "backend",
+      "row": 0,
+      "col": 1
+    }
+  ],
+  "connections": [
+    {
+      "id": "ui-to-api-1",
+      "from": "ui",
+      "to": "api",
+      "label": "saves"
+    }
+  ]
+}

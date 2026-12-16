@@ -1,0 +1,51 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "roles",
+    "output": "roles.html",
+    "quality_profile": "showcase",
+    "translations": {
+      "viewer.kind.backend": "Service"
+    },
+    "legend": {
+      "entries": {
+        "backend": {
+          "label": "Service"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "lane-0",
+      "label": "roles"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "label": "Start",
+      "type": "backend",
+      "icon": "none",
+      "col": 0,
+      "lane": "lane-0"
+    },
+    {
+      "id": "b",
+      "label": "Ready?",
+      "type": "backend",
+      "icon": "decision",
+      "col": 1,
+      "lane": "lane-0"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a-to-b-1",
+      "from": "a",
+      "to": "b",
+      "label": "next"
+    }
+  ]
+}

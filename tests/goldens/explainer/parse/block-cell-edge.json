@@ -1,0 +1,148 @@
+{
+  "document": null,
+  "sourceMap": {
+    "/meta": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/meta/title": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/meta/id": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/answer": {
+      "line": 3,
+      "column": 1,
+      "start": 5,
+      "end": 8
+    },
+    "/answer/summary": {
+      "line": 3,
+      "column": 1,
+      "start": 5,
+      "end": 8
+    },
+    "/panels/0": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 119
+    },
+    "/panels/0/id": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 119
+    },
+    "/panels/0/title": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 119
+    },
+    "/panels/0/blocks": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 119
+    },
+    "/panels/0/blocks/0": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 119
+    },
+    "/panels/0/blocks/0/type": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 119
+    },
+    "/panels/0/blocks/0/id": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 119
+    },
+    "/panels/0/blocks/0/diagramType": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 119
+    }
+  },
+  "format": "markdown",
+  "sourceText": "# T\n\nA.\n\n## Q {#q}\n\n@architecture id=map\n| api | API | backend |\n| db | DB | database |\n| api > db | reads | block:a |\n",
+  "diagnostics": [
+    {
+      "code": "explainer/parse-diagram",
+      "severity": "error",
+      "message": "A content reference belongs to a node, actor or entity row.",
+      "subject": {
+        "line": 10,
+        "column": 1,
+        "component": "diagram",
+        "path": "/"
+      },
+      "evidence": {
+        "reason": "A content reference belongs to a node, actor or entity row.",
+        "example": "| api | API | backend | block:api-notes |"
+      },
+      "supportedFixes": [
+        "Use the documented syntax, for example: | api | API | backend | block:api-notes |"
+      ]
+    },
+    {
+      "code": "explainer/diagram-schema",
+      "severity": "error",
+      "message": "/connections/0/variant (id/label: \"api-to-db-1\") must be equal to one of the allowed values",
+      "subject": {
+        "component": "diagram",
+        "line": 10,
+        "path": "/panels/0/blocks/0",
+        "panelId": "q",
+        "diagramType": "architecture",
+        "diagram": "map"
+      },
+      "evidence": {
+        "reason": "diagram-schema",
+        "example": "Use a valid native architecture JSON specification.",
+        "native": {
+          "code": "schema/enum",
+          "severity": "error",
+          "message": "/connections/0/variant (id/label: \"api-to-db-1\") must be equal to one of the allowed values",
+          "subject": {
+            "diagramType": "architecture",
+            "path": "/connections/0/variant",
+            "identity": "api-to-db-1"
+          },
+          "evidence": {
+            "keyword": "enum",
+            "allowedValues": [
+              "default",
+              "emphasis",
+              "security",
+              "dashed"
+            ]
+          },
+          "supportedFixes": [
+            "choose one of the allowed values"
+          ]
+        }
+      },
+      "supportedFixes": [
+        "Edit the diagram shorthand on line 10, then render again.",
+        "Use an explicit source= or spec= native diagram to control coordinates and layout."
+      ]
+    }
+  ]
+}

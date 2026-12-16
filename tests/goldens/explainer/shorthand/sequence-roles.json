@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "roles",
+    "output": "roles.html",
+    "quality_profile": "showcase",
+    "translations": {
+      "viewer.kind.frontend": "Browser"
+    }
+  },
+  "participants": [
+    {
+      "id": "ui",
+      "label": "UI",
+      "type": "frontend"
+    },
+    {
+      "id": "api",
+      "label": "API",
+      "type": "backend"
+    }
+  ],
+  "messages": [
+    {
+      "id": "ui-to-api-1",
+      "from": "ui",
+      "to": "api",
+      "label": "Request",
+      "y": 160
+    }
+  ]
+}

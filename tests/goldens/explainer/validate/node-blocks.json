@@ -1,0 +1,81 @@
+{
+  "ok": false,
+  "diagnostics": [
+    {
+      "code": "explainer/content-reference",
+      "severity": "error",
+      "message": "Node content must reference a prose, callout, list or facts block.",
+      "subject": {
+        "line": 1,
+        "column": 1,
+        "component": "diagram",
+        "path": "/panels/0/blocks/1/nodeBlocks/api",
+        "panelId": "reasoning"
+      },
+      "evidence": {
+        "reason": "Node content must reference a prose, callout, list or facts block.",
+        "example": "@prose id=node-notes\nThe node's explanation."
+      },
+      "supportedFixes": [
+        "Use a valid form, for example: @prose id=node-notes\nThe node's explanation."
+      ]
+    },
+    {
+      "code": "explainer/unresolved-reference",
+      "severity": "error",
+      "message": "The referenced identity does not exist or has the wrong component type.",
+      "subject": {
+        "line": 1,
+        "column": 1,
+        "component": "diagram",
+        "path": "/panels/0/blocks/1/nodeBlocks/x",
+        "panelId": "reasoning"
+      },
+      "evidence": {
+        "reason": "The referenced identity does not exist or has the wrong component type.",
+        "example": "@prose id=nope\nThe node's explanation."
+      },
+      "supportedFixes": [
+        "Use a valid form, for example: @prose id=nope\nThe node's explanation."
+      ]
+    },
+    {
+      "code": "explainer/diagram-node",
+      "severity": "error",
+      "message": "The node does not exist in the authored native diagram.",
+      "subject": {
+        "line": 1,
+        "column": 1,
+        "component": "diagram",
+        "path": "/panels/0/blocks/1/nodeBlocks/ghost/node",
+        "panelId": "reasoning"
+      },
+      "evidence": {
+        "reason": "The node does not exist in the authored native diagram.",
+        "example": "node=api"
+      },
+      "supportedFixes": [
+        "Use a valid form, for example: node=api"
+      ]
+    },
+    {
+      "code": "explainer/diagram-node",
+      "severity": "error",
+      "message": "The node does not exist in the authored native diagram.",
+      "subject": {
+        "line": 1,
+        "column": 1,
+        "component": "diagram",
+        "path": "/panels/0/blocks/1/nodeBlocks/x/node",
+        "panelId": "reasoning"
+      },
+      "evidence": {
+        "reason": "The node does not exist in the authored native diagram.",
+        "example": "node=api"
+      },
+      "supportedFixes": [
+        "Use a valid form, for example: node=api"
+      ]
+    }
+  ]
+}

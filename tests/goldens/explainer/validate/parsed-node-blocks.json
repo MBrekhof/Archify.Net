@@ -1,0 +1,25 @@
+{
+  "ok": false,
+  "diagnostics": [
+    {
+      "code": "explainer/content-reference",
+      "severity": "error",
+      "message": "Node content must reference a prose, callout, list or facts block.",
+      "subject": {
+        "line": 9,
+        "column": 1,
+        "component": "diagram",
+        "path": "/panels/0/blocks/0/nodeBlocks/db",
+        "panelId": "q",
+        "input": "answer.md"
+      },
+      "evidence": {
+        "reason": "Node content must reference a prose, callout, list or facts block.",
+        "example": "@prose id=node-notes\nThe node's explanation."
+      },
+      "supportedFixes": [
+        "Use a valid form, for example: @prose id=node-notes\nThe node's explanation."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "thrown": {
+    "name": "Error",
+    "message": "Role label cannot contain \"{\" or \"}\" interpolation braces.",
+    "code": [
+      {
+        "code": "explainer/diagram-role",
+        "severity": "error",
+        "message": "Role label cannot contain \"{\" or \"}\" interpolation braces.",
+        "subject": {
+          "component": "diagram",
+          "line": 1,
+          "path": "/",
+          "diagram": "roles",
+          "diagramType": "architecture"
+        },
+        "evidence": {
+          "reason": "diagram-role",
+          "example": "role frontend | State (id)"
+        },
+        "supportedFixes": [
+          "Use this form: role frontend | State (id)"
+        ]
+      }
+    ]
+  }
+}

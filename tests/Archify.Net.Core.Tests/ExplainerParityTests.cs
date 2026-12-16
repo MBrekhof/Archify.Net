@@ -147,7 +147,7 @@ public partial class ExplainerParityTests
                         (document, sourceMap, validate) = (draft.Document!, draft.SourceMap, Arg(0));
                     }
                     else (document, sourceMap, validate) = (Arg(0)!, Arg(1).Obj("sourceMap"), Arg(1));
-                    var (ok, diagnostics) = ExplainerValidator.Validate(document, sourceMap, validate.Str("inputPath"), validate.Str("writingMode") ?? "warn");
+                    var (ok, diagnostics) = ExplainerValidator.Validate(document, sourceMap, validate.Str("inputPath"), validate.Str("writingMode") ?? "warn", validate.Str("quality"));
                     return Json(new JsonObject { ["ok"] = ok, ["diagnostics"] = new JsonArray([.. diagnostics.Select(d => (JsonNode?)d.ToJson())]) });
                 case var call: throw new NotSupportedException($"{call} is not ported yet ({dir}, {repo})");
             }
