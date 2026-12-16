@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Lifecycle validation failed:\n- mainPath lists a state more than once; a return to an earlier phase is a transition, not a repeated step.",
+  "diagnostics": [
+    {
+      "code": "lifecycle/repeated-main-path-state",
+      "severity": "error",
+      "message": "mainPath lists a state more than once; a return to an earlier phase is a transition, not a repeated step.",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/mainPath"
+      },
+      "evidence": {
+        "distinctMainPath": [
+          "queued",
+          "planning",
+          "executing",
+          "approval",
+          "reviewing",
+          "completed"
+        ],
+        "verifiedRepair": {
+          "kind": "source-confirmed-main-path",
+          "scope": "complete-lifecycle-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/mainPath",
+              "value": [
+                "queued",
+                "planning",
+                "executing",
+                "approval",
+                "reviewing",
+                "completed"
+              ]
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If first-visit order is the intended happy path in the source, apply these edits together: set /mainPath to [\"queued\",\"planning\",\"executing\",\"approval\",\"reviewing\",\"completed\"].",
+        "Check the source for the intended happy path. Each state needs one position, and returning to a state needs a transition."
+      ]
+    }
+  ]
+}

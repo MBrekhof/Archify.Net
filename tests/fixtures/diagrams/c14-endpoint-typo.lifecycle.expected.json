@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Lifecycle validation failed:\n- Transition 4 references unknown target \"aproval\".",
+  "diagnostics": [
+    {
+      "code": "lifecycle/unknown-endpoint",
+      "severity": "error",
+      "message": "Transition 4 references unknown target \"aproval\".",
+      "subject": {
+        "diagramType": "lifecycle",
+        "collection": "transitions",
+        "path": "/transitions/4/to",
+        "transition": "executing-approval",
+        "from": "executing",
+        "to": "aproval"
+      },
+      "evidence": {
+        "endpoint": "target",
+        "unknownNodeId": "aproval",
+        "candidates": [
+          "approval"
+        ],
+        "availableNodeIds": [
+          "queued",
+          "planning",
+          "executing",
+          "reviewing",
+          "completed",
+          "approval",
+          "failed",
+          "blocked",
+          "cancelled",
+          "expired"
+        ],
+        "verifiedNodeId": "approval"
+      },
+      "supportedFixes": [
+        "if \"approval\" is the intended target in the source, set /transitions/4/to to verified node id \"approval\""
+      ]
+    }
+  ]
+}

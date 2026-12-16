@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Sequence layout validation failed:\n- Activation references unknown participant \"rediz\".",
+  "diagnostics": [
+    {
+      "code": "sequence/unknown-activation-participant",
+      "severity": "error",
+      "message": "Activation references unknown participant \"rediz\".",
+      "subject": {
+        "diagramType": "sequence",
+        "path": "/activations/3/participant"
+      },
+      "evidence": {
+        "unknownParticipantId": "rediz",
+        "candidates": [
+          "redis"
+        ],
+        "verifiedParticipantId": "redis"
+      },
+      "supportedFixes": [
+        "if \"redis\" is the intended participant in the source, set /activations/3/participant to \"redis\""
+      ]
+    }
+  ]
+}

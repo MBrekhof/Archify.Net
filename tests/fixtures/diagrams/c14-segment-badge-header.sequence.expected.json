@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Sequence layout validation failed:\n- Segment \"AAA\" label or change badge would cover participant header \"甲方\" — move the segment start (from: 100) or shorten its label.",
+  "diagnostics": [
+    {
+      "code": "sequence/segment-label-overlap",
+      "severity": "error",
+      "message": "Segment \"AAA\" label or change badge would cover participant header \"甲方\" — move the segment start (from: 100) or shorten its label.",
+      "subject": {
+        "diagramType": "sequence",
+        "segment": "AAA",
+        "path": "/segments/0/from"
+      },
+      "evidence": {
+        "label": {
+          "x": 56,
+          "y": 78,
+          "width": 42,
+          "height": 18
+        },
+        "badge": {
+          "x": 102,
+          "y": 80.5,
+          "width": 18,
+          "height": 13
+        },
+        "attempts": 4,
+        "covered": {
+          "kind": "participant header",
+          "participant": "甲方",
+          "path": "/participants/0",
+          "bounds": {
+            "x": 19,
+            "y": 72,
+            "width": 86,
+            "height": 60
+          }
+        }
+      },
+      "supportedFixes": []
+    }
+  ]
+}
