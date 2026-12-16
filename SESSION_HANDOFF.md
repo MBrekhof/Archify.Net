@@ -11,9 +11,10 @@ PORT-020 (C2, the shared layer), PORT-021 (C3, six renderers) and PORT-022 (C4, 
 same day; the chain continues with PORT-023 to PORT-033. See "State: the re-pin to v3.3.5" directly below. `master`
 stays on v3.2.0 parity until that branch is green.
 
-Updated 2026-12-16: PORT-023 (C5, ERD and class relationships) is done on `repin-335`; the chain continues with PORT-024.
+Updated 2026-12-16: PORT-023 (C5, ERD and class relationships) and PORT-024 (C6, workflow) are done on `repin-335`; the
+chain continues with PORT-025.
 
-## State: the re-pin to v3.3.5 (PORT-014, PORT-020 to PORT-022 done 2026-12-15, PORT-023 2026-12-16; PORT-024 to PORT-033 open)
+## State: the re-pin to v3.3.5 (PORT-014, PORT-020 to PORT-022 done 2026-12-15, PORT-023 and PORT-024 2026-12-16; PORT-025 to PORT-033 open)
 
 - The re-pin to archify v3.3.5 (commit `9045d283`) is a chain of fifteen cards, C1 to C15, on the integration branch
   `repin-335`. Plan with the chain: `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`; its last section maps
@@ -91,8 +92,24 @@ Updated 2026-12-16: PORT-023 (C5, ERD and class relationships) is done on `repin
     - final, Fable: 0/0/1.
   - `erd-unplaced-labelled` is parity now: its deviation is gone.
 - **Red after C5: Core 492 of 6,900, Cli 145, Mcp 2.** No test turned red.
-- **Next card:** C6 (PORT-024) and C7 (PORT-025) are independent; C10 = PORT-028 (the HTML5 parser spike, which ends in
-  decision D4 for Martin) can run beside them.
+- **C6 (PORT-024, workflow) is done on `repin-335`** (2026-12-16).
+  - Commits:
+    - `b867a00`: plan and plan review;
+    - `37e0787`: Task 1, 31 seeds `tools/v335-seeds/C6.json` and the C6 capture loop with its two-path check;
+    - `e6a58f6`: Task 2, layout;
+    - `8293f41`: Task 3, gates and receipt;
+    - `be81dcb`: Task 4, routing and retries (via the hand-made worktree `c6-layout`, merged in `7c910fb`);
+    - `6d78b38`: Task 5, renderer warnings in Cli validate and deliver.
+  - The C# files were patched, not re-ported: 171 of 250 upstream functions only moved.
+  - Unlike C3 to C5, the port's v3.2.0 fix probing (`AcceptsFix`, the crossing and placement wrappers) stays until C14
+    (plan decision 2).
+  - Plan with its outcome: `docs/superpowers/plans/2026-12-16-port024-workflow-335.md`. The function map is
+    `.superpowers/sdd/2026-12-16-port024/function-map.md`.
+  - Reviews in `docs/reviews/2026-12-16-PORT-024/`: plan, Vibe 1/5/1; implementation, Vibe 0/0/0; final, Fable 0/0/1.
+- **Red after C6: Core 390 of 6,934, Cli 134, Mcp 2.** No test turned red. The workflow rows still red are C9 (`ok`,
+  `diagram_type`), C14 (`supportedFixes`, `verifiedRepair`) and C8.
+- **Next card:** C7 (PORT-025, dataflow); C10 = PORT-028 (the HTML5 parser spike, which ends in decision D4 for Martin)
+  can run beside it.
 - **Open with Martin:** (1) settled 2026-12-15: follow decision 3, the port emits its own notices
   block (PORT-034, CARD-3588, Todo; today it still embeds Archify's four files). (2) D4 after the C10 spike. (3) TZ-001 (decides the Monrovia
   C3 row too).
