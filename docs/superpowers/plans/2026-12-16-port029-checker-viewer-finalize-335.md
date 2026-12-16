@@ -93,3 +93,18 @@ so they need both tasks.
   (cli-map item 1). If a field is missing, Task B recaptures the gate scripts.
 - A2: AngleSharp decodes character references in text and attribute values as parse5 does (both follow the HTML
   standard's named-reference table; the PORT-028 spike found identical trees on 262 pages).
+
+## Outcome (2026-12-16)
+
+- Task B `f7b85b4` (merge `70bff7d`), task A `be52ed0` (merge `d17b596`).
+- Full suites on `d17b596` against the C13 baseline:
+  - Core 265 → 262: the checker row goes from 3 to 0;
+  - Cli 82 → 52: Commands_on_chromium 15 → 0, the finalize rows 7 → 0, explainer finalize 6 → 4 (the other 4 are C12's), validate 15 → 9 (the other 9 are C14's);
+  - Mcp 2, unchanged (C15's).
+  - 0 newly red. All 33 goal rows are green, plus 3 new autoRepair rows.
+- A1 held: the embedded gate JS already returned the four fields.
+- Task A's scratch differential: all 296 upstream-rendered v3.3.5 pages give an equal checker report. The other 84 inputs are ones upstream refuses itself.
+- Task A, decided without asking: v3.3.5's `collectRelationshipCrossings` shares the arrow in the plain branch, so crossing records see the relationship key, id and label that the label pass fills in later. Review round 2 confirmed this matches upstream.
+- Reviews: plan 0/0/3, implementation 0/0/2. The two implementation risks predate this card; they are noted on PORT-033, for C14 (`Compact` repair-owner remapping) and C12 (the explainer `ValidBrowserEvidence` group checks).
+- Decision 5's not-ported list is on PORT-033.
+- Process note: task A's agent stalled for about 6 hours waiting on its own background runs. Since then a 20-minute stall check runs on agent worktrees.

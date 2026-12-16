@@ -160,7 +160,20 @@ PORT-028 (C10).
   Task P (main tree) and four parallel worktree tasks B, C, D1 and D2, then merged. All 21 auto rows are byte-identical:
   the 3 `v335-auto*` rows and 18 new `v335-c13-*` rows (`tools/v335-seeds/make-c13.mjs`: the 9 upstream examples as
   auto first drafts). **Red after C13: Core 265 of 7,144, Cli 82, Mcp 2.** No test turned red.
-- **Next in the chain:** C11 (PORT-029, the checker) started 2026-12-16 on D4 (a); then C12, C14, C15.
+- **C11 (PORT-029: checker, viewer gate fields, finalize at v3.3.5) is done** (2026-12-16).
+  - Commits: task B `f7b85b4` (merge `70bff7d`) and task A `be52ed0` (merge `d17b596`).
+  - Plan and Outcome: `docs/superpowers/plans/2026-12-16-port029-checker-viewer-finalize-335.md`. Reviews: `docs/reviews/2026-12-16-PORT-029/` (plan 0/0/3, implementation 0/0/2).
+  - AngleSharp 1.11.1 is now a Core dependency (`Shared/HtmlFragments.cs`, fragment decoding only).
+  - export-svg was split off to PORT-036 (CARD-3595, Backlog). `codeAnalysisOffer` is not emitted (a row in `docs/deviations.md`).
+  - The not-ported checker branches are listed on PORT-033.
+  - **Red after C11: Core 262 of 7,144, Cli 52, Mcp 2.** No test turned red.
+- **Next in the chain:** C12 (PORT-030, explainer; D4 (a): an AngleSharp DOM view plus a hand-written offset scanner), then C14, C15.
+  - For C12: the explainer branch of `ValidBrowserEvidence` lacks upstream's per-group checks (`finalize.mjs:161-186`).
+  - For C14: `Finalize.Compact` lacks the repair-owner remapping (`finalize.mjs:691-760`).
+  - Both are pre-existing; see the C11 implementation review.
+- **Background agents stall silently** when waiting on their own background runs (task A: about 6 hours on 2026-12-16).
+  - Run a 20-minute stall check on agent worktrees (a cron job running the scratchpad's `stallcheck.py`; memory `background-agent-stall-watch`).
+  - Tell agents to run their tests in the foreground.
 - **Open with Martin:** (1) settled 2026-12-15: follow decision 3, the port emits its own notices
   block (PORT-034, CARD-3588, Todo; today it still embeds Archify's four files). (2) D4 settled 2026-12-16: (a). (3) TZ-001 (decides the Monrovia
   C3 row too). (4) UPSTREAM-018/019: Martin 2026-12-16 "not now"; one issue for both when he says so. (5) PORT-035
