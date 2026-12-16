@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Tall release tree",
+    "output": "c14-viewbox-removal.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      400,
+      240
+    ]
+  },
+  "layout": {
+    "direction": "right"
+  },
+  "nodes": [
+    {
+      "id": "release",
+      "label": "Release"
+    },
+    {
+      "id": "s0",
+      "label": "Child 0",
+      "parent": "release"
+    },
+    {
+      "id": "s1",
+      "label": "Child 1",
+      "parent": "release"
+    },
+    {
+      "id": "s2",
+      "label": "Child 2",
+      "parent": "release"
+    },
+    {
+      "id": "s3",
+      "label": "Child 3",
+      "parent": "release"
+    },
+    {
+      "id": "s4",
+      "label": "Child 4",
+      "parent": "release"
+    },
+    {
+      "id": "s5",
+      "label": "Child 5",
+      "parent": "release"
+    },
+    {
+      "id": "s6",
+      "label": "Child 6",
+      "parent": "release"
+    },
+    {
+      "id": "s7",
+      "label": "Child 7",
+      "parent": "release"
+    },
+    {
+      "id": "s8",
+      "label": "Child 8",
+      "parent": "release"
+    },
+    {
+      "id": "s9",
+      "label": "Child 9",
+      "parent": "release"
+    },
+    {
+      "id": "s10",
+      "label": "Child 10",
+      "parent": "release"
+    },
+    {
+      "id": "s11",
+      "label": "Child 11",
+      "parent": "release"
+    },
+    {
+      "id": "s12",
+      "label": "Child 12",
+      "parent": "release"
+    },
+    {
+      "id": "s13",
+      "label": "Child 13",
+      "parent": "release"
+    }
+  ]
+}
