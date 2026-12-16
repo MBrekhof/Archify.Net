@@ -1,0 +1,17 @@
+[
+  {
+    "code": "payload/missing-id",
+    "severity": "error",
+    "message": "/messages/0/payload requires /messages/0/id so the Viewer can resolve it",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 0,
+      "path": "/messages/0/payload"
+    },
+    "evidence": {
+      "from": "user",
+      "to": "web"
+    }
+  }
+]

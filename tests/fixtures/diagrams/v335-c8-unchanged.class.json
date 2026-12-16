@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Payment module types",
+    "subtitle": "OrderService depends on the PaymentGateway contract; card and wallet gateways implement it.",
+    "output": "payments-class.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "types": [
+    {
+      "id": "order_service",
+      "label": "OrderService",
+      "kind": "class",
+      "sublabel": "Creates orders and starts payment",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "gateway",
+          "type": "PaymentGateway",
+          "visibility": "private",
+          "change": "unchanged"
+        }
+      ],
+      "methods": [
+        {
+          "name": "createOrder",
+          "parameters": "cart: Cart",
+          "returns": "Order",
+          "visibility": "public",
+          "change": "unchanged"
+        },
+        {
+          "name": "checkout",
+          "parameters": "order: Order",
+          "returns": "Receipt",
+          "visibility": "public",
+          "change": "unchanged"
+        }
+      ],
+      "change": "unchanged"
+    },
+    {
+      "id": "payment_gateway",
+      "label": "PaymentGateway",
+      "kind": "interface",
+      "sublabel": "Payment contract every channel fulfils",
+      "row": 0,
+      "col": 1.5,
+      "methods": [
+        {
+          "name": "pay",
+          "parameters": "amount: Money",
+          "returns": "Result",
+          "visibility": "public",
+          "abstract": true,
+          "change": "unchanged"
+        }
+      ],
+      "change": "unchanged"
+    },
+    {
+      "id": "order",
+      "label": "Order",
+      "kind": "class",
+      "sublabel": "Order identity, amount, and status",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "OrderId",
+          "visibility": "public",
+          "change": "unchanged"
+        },
+        {
+          "name": "amount",
+          "type": "Money",
+          "visibility": "public",
+          "change": "unchanged"
+        },
+        {
+          "name": "status",
+          "type": "OrderStatus",
+          "visibility": "public",
+          "change": "unchanged"
+        }
+      ],
+      "methods": [
+        {
+          "name": "markPaid",
+          "returns": "void",
+          "visibility": "public",
+          "change": "unchanged"
+        }
+      ],
+      "change": "unchanged"
+    },
+    {
+      "id": "card_gateway",
+      "label": "CardGateway",
+      "kind": "class",
+      "sublabel": "Charges a bank card",
+      "row": 1,
+      "col": 1,
+      "methods": [
+        {
+          "name": "pay",
+          "parameters": "amount: Money",
+          "returns": "Result",
+          "visibility": "public",
+          "change": "unchanged"
+        }
+      ],
+      "change": "unchanged"
+    },
+    {
+      "id": "wallet_gateway",
+      "label": "WalletGateway",
+      "kind": "class",
+      "sublabel": "Debits a stored wallet balance",
+      "row": 1,
+      "col": 2,
+      "methods": [
+        {
+          "name": "pay",
+          "parameters": "amount: Money",
+          "returns": "Result",
+          "visibility": "public",
+          "change": "unchanged"
+        }
+      ],
+      "change": "unchanged"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "uses_gateway",
+      "from": "order_service",
+      "to": "payment_gateway",
+      "kind": "dependency",
+      "label": "pays through",
+      "change": "unchanged"
+    },
+    {
+      "id": "creates_order",
+      "from": "order_service",
+      "to": "order",
+      "kind": "dependency",
+      "label": "creates",
+      "change": "unchanged"
+    },
+    {
+      "id": "card_implements",
+      "from": "card_gateway",
+      "to": "payment_gateway",
+      "kind": "realization",
+      "change": "unchanged"
+    },
+    {
+      "id": "wallet_implements",
+      "from": "wallet_gateway",
+      "to": "payment_gateway",
+      "kind": "realization",
+      "change": "unchanged"
+    }
+  ]
+}
