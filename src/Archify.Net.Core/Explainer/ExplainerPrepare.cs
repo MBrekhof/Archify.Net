@@ -10,10 +10,14 @@ public sealed record PrepareOptions(string InputPath, string? BaseDir = null, st
 // readPreparedBundle's options; ExpectedInputPath is the caller's input path unless it names another.
 public sealed record ReadPreparedOptions(string ExpectedInputPath, bool CheckDependencies = true, string? Quality = null, string? WritingMode = null);
 
-// archify 3.2.0 explainer/prepare.mjs: the prepared bundle, a draft frozen with its resolved sources and native diagrams, and
+// patch.mjs replacementSpan: the lines a replacement panel occupies in the assembled draft, and where it came from.
+internal sealed record ReplacementSpan(int StartLine, int EndLine, int FirstLineColumnOffset, string SourcePath, string PointerPrefix, string? PanelId, string? Format);
+
+// archify 3.3.5 explainer/prepare.mjs: the prepared bundle, a draft frozen with its resolved sources and native diagrams, and
 // the checks that bind a bundle to the draft it came from. The bundle file itself (writePreparedBundle, readPreparedBundle's
-// read) is the CLI's: here a bundle is an in-memory JsonObject.
-internal static class ExplainerPrepare
+// read) is the CLI's: here a bundle is an in-memory JsonObject. The CLI's too: declaredExplainerInputPaths and
+// explainerDeliveryEvidence (called only from bin/). Not ported (C14): addVerifiedStepEdgeDeduplication.
+internal static partial class ExplainerPrepare
 {
     const int MaxBundleBytes = 64 * 1024 * 1024, MaxSourceBytes = 16 * 1024 * 1024;
     static readonly HashSet<string> Skipped = new(StringComparer.Ordinal) { "spec", "source", "path", "language", "target", "changes" };
@@ -42,19 +46,67 @@ internal static class ExplainerPrepare
     }
     static Exception Throw(string message, IEnumerable<Diagnostic> diagnostics) => new ArchifyDiagnosticException(message, [.. diagnostics.Select(Diagnostic.Normalize)]);
 
-    /// <summary>parseValidatedExplainer (:19-28): the parse, then validation; either failing throws. A front-matter
-    /// PeleException from a chart fence propagates.</summary>
-    public static ExplainerParse ParseValidated(string sourceText, string? inputPath, string? output, string writingMode = "warn")
+    /// <summary>assertExplainerSourceBudget (:21-24)</summary>
+    internal static void AssertSourceBudget(string sourceText, string? inputPath)
     {
         if (Encoding.UTF8.GetByteCount(sourceText) > MaxSourceBytes)
             throw Fail("source-limit", "Explainer draft exceeds the 16 MiB source budget.", inputPath, "source-byte-limit",
                 "Reduce the draft below 16 MiB and use relative native diagram sources for large specifications.");
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<![A-Za-z0-9_])line ([0-9]+)(?![A-Za-z0-9_])")] private static partial System.Text.RegularExpressions.Regex LineMention();
+
+    /// <summary>replacementDiagnostic (:26-44): a diagnostic inside a patch's replacement panel, re-pointed at the replacement
+    /// file's own lines and pointer; anything outside the panel is returned as it is.</summary>
+    internal static Diagnostic ReplacementDiagnostic(Diagnostic entry, ReplacementSpan? span)
+    {
+        // Native schema diagnostics already use the replacement's source map.
+        if (span is null || (entry.Subject.Str("input") == span.SourcePath && entry.Evidence["assembledPath"].Truthy())) return entry;
+        var path = entry.Subject.Str("path");
+        var line = entry.Subject["line"] is JsonValue l && l.GetValueKind() == System.Text.Json.JsonValueKind.Number ? l.D() : double.NaN;
+        var column = entry.Subject["column"];
+        var subjectPanelId = entry.Subject.Str("panelId");
+        if (!string.IsNullOrEmpty(subjectPanelId) && !string.IsNullOrEmpty(span.PanelId) && subjectPanelId != span.PanelId) return entry;
+        var inPanel = path is not null && (path == span.PointerPrefix || path.StartsWith(span.PointerPrefix + "/", StringComparison.Ordinal));
+        if (!string.IsNullOrEmpty(path) && path != "/" && !inPanel) return entry;
+        var matchedPanel = inPanel || (!string.IsNullOrEmpty(subjectPanelId) && subjectPanelId == span.PanelId);
+        bool InSpan(double number) => (matchedPanel || span.Format != "json") && number >= span.StartLine && number <= span.EndLine;
+        if (!matchedPanel && !InSpan(line)) return entry;
+        var subject = entry.Subject.DeepClone().AsObject();
+        subject["input"] = span.SourcePath;
+        subject["line"] = Math.Max(1, line - span.StartLine + 1);   // NaN when the subject has no line, as Math.max gives
+        if (inPanel) subject["path"] = path!.Length > span.PointerPrefix.Length ? path[span.PointerPrefix.Length..] : "/";
+        if (line == span.StartLine && column.Truthy()) subject["column"] = Math.Max(1, column!.D() - span.FirstLineColumnOffset);
+        var evidence = entry.Evidence;
+        if (inPanel)
+        {
+            evidence = evidence.DeepClone().AsObject();
+            evidence["assembledPath"] = path;
+        }
+        return entry with
+        {
+            Subject = subject, Evidence = evidence,
+            SupportedFixes = [.. entry.SupportedFixes.Select(fix => LineMention().Replace(fix, mention =>
+                double.TryParse(mention.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture, out var number) && InSpan(number)
+                    ? $"line {Js.Num(number - span.StartLine + 1)}" : mention.Value))],
+        };
+    }
+
+    /// <summary>parseValidatedExplainer (:46-57): the parse, then validation; either failing throws. A front-matter
+    /// PeleException from a chart fence propagates. A patch passes its replacement span and diagram origins.</summary>
+    public static ExplainerParse ParseValidated(string sourceText, string? inputPath, string? output, string writingMode = "warn", string? quality = null)
+        => ParseValidated(sourceText, inputPath, output, writingMode, quality, null, null);
+    internal static ExplainerParse ParseValidated(string sourceText, string? inputPath, string? output, string writingMode, string? quality,
+        IReadOnlyDictionary<string, DiagramOrigin>? diagramOrigins, ReplacementSpan? span)
+    {
+        AssertSourceBudget(sourceText, inputPath);
+        Diagnostic Locate(Diagnostic entry) => ReplacementDiagnostic(entry, span);
         var parsed = ExplainerParser.Parse(sourceText, inputPath, output);
         if (!parsed.Document.Truthy() || parsed.Diagnostics.Any(entry => entry.Severity != Severity.Warning))   // `!parsed.document`: a `false` draft too
-            throw Throw("Explainer draft could not be parsed.", parsed.Diagnostics);
-        var (ok, diagnostics) = ExplainerValidator.Validate(parsed.Document!, parsed.SourceMap, inputPath, writingMode);
-        if (!ok) throw Throw("Explainer draft is invalid.", diagnostics);
-        return parsed with { Diagnostics = [.. parsed.Diagnostics, .. diagnostics] };
+            throw Throw("Explainer draft could not be parsed.", parsed.Diagnostics.Select(Locate));
+        var (ok, diagnostics) = ExplainerValidator.Validate(parsed.Document!, parsed.SourceMap, inputPath, writingMode, quality, diagramOrigins);
+        if (!ok) throw Throw("Explainer draft is invalid.", diagnostics.Select(Locate));
+        return parsed with { Diagnostics = [.. parsed.Diagnostics.Concat(diagnostics).Select(Locate)] };
     }
 
     static JsonNode? Take(JsonObject from, string key)
@@ -64,12 +116,12 @@ internal static class ExplainerPrepare
         return value;
     }
 
-    /// <summary>prepareExplainer (:29-47): the draft parsed and validated, its sources resolved and its native diagrams
-    /// rendered, bound by a digest. Returns the bundle.</summary>
+    /// <summary>prepareExplainer (:85-112): the draft parsed and validated, its sources resolved and its native diagrams
+    /// rendered, bound by a digest. Returns the bundle. Not ported (C14): addVerifiedStepEdgeDeduplication on a failed parse.</summary>
     public static JsonObject Prepare(string sourceText, PrepareOptions o)
     {
         var inputPath = Path.GetFullPath(o.InputPath);
-        var parsed = ParseValidated(sourceText, inputPath, o.Output, o.WritingMode);
+        var parsed = ParseValidated(sourceText, inputPath, o.Output, o.WritingMode, o.Quality);
         var document = parsed.Document!.AsObject();   // validated: an object
         var baseDir = string.IsNullOrEmpty(o.BaseDir) ? Path.GetDirectoryName(inputPath)! : o.BaseDir;
         var quality = !string.IsNullOrEmpty(o.Quality) ? o.Quality : document["meta"].Str("quality_profile") is { Length: > 0 } authored ? authored : "standard";
@@ -189,7 +241,7 @@ internal static class ExplainerPrepare
         if (!string.IsNullOrEmpty(o.WritingMode) && o.WritingMode != writingMode)
             throw Fail("prepared-mismatch", "Prepared explainer uses a different writing check mode.", inputPath, "writing-mode-mismatch",
                 "Prepare the original draft again under the requested writing check mode.");
-        var parsed = ParseValidated(sourceText, bundle.Str("sourcePath"), null, writingMode ?? "warn");
+        var parsed = ParseValidated(sourceText, bundle.Str("sourcePath"), null, writingMode ?? "warn", bundle.Str("quality"));
         if (Js.Stringify(parsed.Document) != Js.Stringify(bundle["document"]))
             throw Fail("prepared-mismatch", "Prepared document differs from the authored draft.", inputPath, "normalized-document-mismatch");
         if (o.CheckDependencies) AssertDependencies(bundle);
@@ -207,59 +259,66 @@ internal static class ExplainerPrepare
         return next;
     }
 
-    /// <summary>validatePreparedTargets (:103-131): every node and route link in the document's text, and every step target,
-    /// resolved against the native diagrams. Throws on the first that does not resolve.</summary>
+    /// <summary>validatePreparedTargets (:254-259) over visitExplainerDiagramTargets (diagrams.mjs:852-897): every node and route
+    /// link in the document's text, every node source or block, and every step target, resolved against the native diagrams.
+    /// Throws on the first that does not resolve.</summary>
     public static void ValidatePreparedTargets(JsonObject document, JsonObject diagrams, ResourceOptions o)
     {
-        void Visit(JsonNode? value, string pointer, string? panelId, string? component)
+        void OnTarget(JsonObject? target, string pointer, string prefix, string? linePointer = null, string? fallbackPointer = null)
+        {
+            var own = o.SourceMap?[linePointer ?? pointer]?["line"];
+            var fallback = fallbackPointer is null ? null : o.SourceMap?[fallbackPointer]?["line"];
+            var line = (own.Truthy() ? (int)own!.D() : fallback.Truthy() ? (int)fallback!.D() : 1) + prefix.Count(c => c == '\n');
+            ExplainerDiagrams.ValidateTarget(diagrams, target, new TargetOptions(o.SourceMap, o.SourcePath, pointer, line));
+        }
+        void Visit(JsonNode? value, string pointer, string? component)
         {
             switch (value)
             {
                 case JsonValue v when v.TryGetValue<string>(out var text):
-                    var location = o.SourceMap?[pointer] as JsonObject;
-                    var line = location?["line"].Truthy() == true ? location["line"]!.D() : 1;
-                    var inline = ExplainerInline.Parse(text, new InlineOptions(line, component, panelId, o.SourcePath));
-                    foreach (var reference in inline.References.OfType<JsonObject>())
+                    foreach (var reference in ExplainerInline.Parse(text, new InlineOptions(1, component, null, null)).References.OfType<JsonObject>())
                     {
                         var kind = reference.Str("kind");
                         if (kind is not ("node" or "route")) continue;
                         var target = kind == "node"
                             ? new JsonObject { ["diagram"] = reference["diagram"]?.DeepClone(), ["node"] = reference["node"]?.DeepClone() }
                             : new JsonObject { ["diagram"] = reference["diagram"]?.DeepClone(), ["route"] = new JsonArray(reference["from"]?.DeepClone(), reference["to"]?.DeepClone()) };
-                        var offset = (int)(reference.Num("offset") ?? 0);
-                        ExplainerDiagrams.ValidateTarget(diagrams, target, new TargetOptions(o.SourceMap, o.SourcePath, pointer, (int)line + text[..offset].Count(c => c == '\n')));
+                        OnTarget(target, pointer, text[..(int)(reference.Num("offset") ?? 0)]);
                     }
                     break;
                 case JsonArray array:
-                    for (var index = 0; index < array.Count; index++) Visit(array[index], $"{pointer}/{index}", panelId, component);
+                    for (var index = 0; index < array.Count; index++) Visit(array[index], $"{pointer}/{index}", component);
                     break;
                 case JsonObject obj:
                     foreach (var (key, entry) in obj)
                     {
                         if (Skipped.Contains(key) || (component is "diff" or "snippet" && key == "text")) continue;
-                        Visit(entry, $"{pointer}/{key}", panelId, component);
+                        Visit(entry, $"{pointer}/{key}", component);
                     }
                     break;
             }
         }
-        Visit(document["answer"], "/answer", null, "answer");
+        void VisitBlock(JsonNode? block, string pointer)
+        {
+            Visit(block, pointer, block.Str("type"));
+            if (block.Str("type") == "diagram")
+                foreach (var key in (string[])["nodeSources", "nodeBlocks"])
+                    foreach (var (node, _) in block?[key] as JsonObject ?? [])
+                    {
+                        var nodePointer = $"{pointer}/{key}/{node}";
+                        OnTarget(new JsonObject { ["diagram"] = block!["id"]?.DeepClone(), ["node"] = node }, nodePointer, "", nodePointer, pointer);
+                    }
+            if (block.Str("type") == "steps")
+                foreach (var (item, index) in block.Arr("items").AsArrayOrEmpty().Select((x, i) => (x, i)))
+                    if (item?["target"].Truthy() == true) OnTarget(item["target"] as JsonObject, $"{pointer}/items/{index}/target", "", $"{pointer}/items/{index}");
+        }
+        Visit(document["meta"]?["title"], "/meta/title", "title");
+        Visit(document["answer"], "/answer", "answer");
         foreach (var (panel, index) in document["panels"].AsArrayOrEmpty().Select((p, i) => (p, i)))
         {
-            var panelId = panel.Str("id");
-            Visit(panel?["title"], $"/panels/{index}/title", panelId, "panel");
-            foreach (var (block, blockIndex) in panel.Arr("blocks").AsArrayOrEmpty().Select((b, i) => (b, i)))
-            {
-                var pointer = $"/panels/{index}/blocks/{blockIndex}";
-                Visit(block, pointer, panelId, block.Str("type"));
-                if (block.Str("type") != "steps") continue;
-                foreach (var (item, itemIndex) in block.Arr("items").AsArrayOrEmpty().Select((x, i) => (x, i)))
-                {
-                    if (item?["target"].Truthy() != true) continue;
-                    var (own, parent) = (o.SourceMap?[$"{pointer}/items/{itemIndex}"]?["line"], o.SourceMap?[pointer]?["line"]);
-                    var line = own.Truthy() ? (int)own!.D() : parent.Truthy() ? (int)parent!.D() : 1;   // a?.line || b?.line || 1
-                    ExplainerDiagrams.ValidateTarget(diagrams, item!["target"] as JsonObject, new TargetOptions(o.SourceMap, o.SourcePath, $"{pointer}/items/{itemIndex}/target", line));
-                }
-            }
+            Visit(panel?["title"], $"/panels/{index}/title", "panel");
+            foreach (var (block, blockIndex) in panel.Arr("blocks").AsArrayOrEmpty().Select((b, i) => (b, i))) VisitBlock(block, $"/panels/{index}/blocks/{blockIndex}");
         }
+        foreach (var (block, index) in document["blocks"].AsArrayOrEmpty().Select((b, i) => (b, i))) VisitBlock(block, $"/blocks/{index}");
     }
 }

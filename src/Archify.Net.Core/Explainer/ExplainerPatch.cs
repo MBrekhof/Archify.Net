@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Context = Archify.Net.ExplainerShorthand.Context;
 
 namespace Archify.Net;
 
@@ -18,14 +19,16 @@ public sealed record PatchResult(JsonObject Bundle, string SourceText, string So
     };
 }
 
-// archify 3.2.0 explainer/patch.mjs: one authored stable panel replaced, every immutable resource outside it retained.
-internal static class ExplainerPatch
+// archify 3.3.5 explainer/patch.mjs: one authored stable panel replaced, every immutable resource outside it retained.
+// Not ported (C14): addVerifiedStepEdgeDeduplication on a failed replacement (patch.mjs:105-115), with its prepareCandidate re-run.
+internal static partial class ExplainerPatch
 {
     const string Word = "[A-Za-z0-9_]";
     static string Ci(string literal) => ExplainerSources.Ci(literal);
     static readonly Regex Prepared = new($"<{Ci("script")}(?!{Word})[^>]*(?<!{Word}){Ci("id")}=[\"']{Ci("archify-explainer-prepared")}[\"'][^>]*>([\\s\\S]*?)</{Ci("script")}>");
+    [GeneratedRegex(@"\A/blocks/[0-9]+\z")] private static partial Regex BlockPointer();
 
-    // fail (:11-14); an undefined panelId leaves the key out
+    // fail (:13-16); an undefined panelId leaves the key out
     static Exception Fail(string reason, string message, string input, string? panelId, string example)
     {
         var subject = new JsonObject { ["input"] = input };
@@ -36,7 +39,8 @@ internal static class ExplainerPatch
             new JsonObject { ["reason"] = reason, ["example"] = example }, [example], null))]);
     }
 
-    // embedded (:15-19)
+    // embedded (:17-27)
+    // TODO(PORT-030 task D): read the script through findExplainerMarkup's DOM view (exactly one <script id=…>, type application/json).
     static JsonNode? Embedded(string html, string input)
     {
         var matches = Prepared.Matches(html);
@@ -44,6 +48,20 @@ internal static class ExplainerPatch
         var parsed = ExplainerJson.Parse(matches[0].Groups[1].Value, out string? error);
         if (error is not null) throw Fail("payload", "Embedded draft payload is invalid.", input, null, "Rebuild the artifact from its original draft.");
         return parsed;
+    }
+
+    // matchesLiveDraft (:29-42): the draft file still holds exactly the embedded draft's bytes (a regular file, not a link).
+    static bool MatchesLiveDraft(string? sourcePath, string sourceText)
+    {
+        if (string.IsNullOrEmpty(sourcePath)) return false;
+        var expected = Encoding.UTF8.GetBytes(sourceText);
+        try
+        {
+            var info = new FileInfo(sourcePath);
+            if (!info.Exists || ExplainerSources.IsLink(info.Attributes, () => info.LinkTarget) || info.Length != expected.Length) return false;
+            return File.ReadAllBytes(sourcePath).AsSpan().SequenceEqual(expected);
+        }
+        catch (Exception) { return false; }
     }
 
     static JsonObject Merge(JsonNode? a, JsonNode? b)   // {...a, ...b}
@@ -55,8 +73,9 @@ internal static class ExplainerPatch
     }
     static JsonObject Keep(JsonObject map, HashSet<string> ids) => new(map.Where(kv => ids.Contains(kv.Key)).Select(kv => KeyValuePair.Create(kv.Key, kv.Value?.DeepClone())));
     static string Key(JsonNode? entry) => $"{Js.String(entry?["kind"] ?? "undefined")}:{Js.String(entry?["id"] ?? "undefined")}";   // `${kind}:${id}`
+    static string Lower(JsonNode? value) => Js.ToLowerCase(value.Truthy() ? Js.String(value) : "");   // String(x || '').toLowerCase()
 
-    /// <summary>preparePanelPatch (:21-117).</summary>
+    /// <summary>preparePanelPatch (:45-277).</summary>
     public static PatchResult Prepare(PatchRequest r)
     {
         var (artifactPath, panelId) = (r.ArtifactPath, r.PanelId);
@@ -65,9 +84,6 @@ internal static class ExplainerPatch
             || expected.Str("sha256") != ExplainerSources.Sha256(artifactBytes)))
             throw Fail("artifact-changed", "The original artifact changed after validation.", artifactPath, panelId, "Finish other writes to the artifact and retry the panel patch.");
         var html = Encoding.UTF8.GetString(artifactBytes);
-        // UPSTREAM-DEVIATION patch-payload-message: patch.mjs:26 rethrows only an error with `diagnostics`, but throwDiagnosticError
-        // attaches `archifyDiagnostics`, so upstream reports a missing or unparsable payload as "cannot be inflated". The port
-        // lets embedded()'s own diagnostic through.
         var embedded = Embedded(html, artifactPath);
         JsonNode? previousNode;
         try { previousNode = embedded is JsonObject packed ? ExplainerBundle.Unpack(packed) : embedded; }
@@ -77,13 +93,15 @@ internal static class ExplainerPatch
         var pageDirectory = Path.GetDirectoryName(artifactPath) ?? "";
         JsonNode? Near(JsonNode? value) => value is JsonValue v && v.TryGetValue<string>(out var s) ? Path.GetFullPath(Path.Combine(pageDirectory, s)) : value?.DeepClone();
         var previous = previousNode as JsonObject;
-        var sourceText = previous.Str("sourceText");
-        if (previous is null || sourceText is null || ExplainerBundle.Hash(sourceText) != previous["source"].Str("sha256") || ExplainerPrepare.Digest(previous) != previous.Str("digest"))
+        var draftText = previous.Str("sourceText");
+        if (previous is null || draftText is null || ExplainerBundle.Hash(draftText) != previous["source"].Str("sha256") || ExplainerPrepare.Digest(previous) != previous.Str("digest"))
             throw Fail("payload", "The embedded original draft is not bound to the prepared resources.", artifactPath, panelId, "Rebuild the original artifact before patching.");
-        var draftSourcePath = Near(previous["sourcePath"]);
-        var sourcePath = draftSourcePath is JsonValue dv && dv.TryGetValue<string>(out var ds) && ds.Length > 0 ? ds : artifactPath;   // draft.sourcePath || artifactPath
+        var draftSourcePath = Near(previous["sourcePath"]) is JsonValue dv && dv.TryGetValue<string>(out var ds) && ds.Length > 0 ? ds : null;
+        var sourcePath = draftSourcePath ?? artifactPath;   // draft.sourcePath || artifactPath
 
-        var oldParsed = ExplainerPrepare.ParseValidated(sourceText, sourcePath, null, "off");
+        // The original snapshot establishes the patch range, including drafts saved before the current quality checks. Validate the
+        // assembled draft below.
+        var oldParsed = ExplainerPrepare.ParseValidated(draftText, sourcePath, null, "off", "standard");
         if (Js.Stringify(oldParsed.Document) != Js.Stringify(previous["document"]))
             throw Fail("payload", "The original draft and normalized document disagree.", artifactPath, panelId, "Rebuild the original artifact before patching.");
         var oldPanels = oldParsed.Document!["panels"]!.AsArray();
@@ -98,9 +116,29 @@ internal static class ExplainerPatch
         if (!Encoding.UTF8.GetBytes(replacement).AsSpan().SequenceEqual(replacementBytes))
             throw Fail("source-encoding", "Panel replacement must contain valid UTF-8 bytes.", r.ReplacementPath, panelId, "Save the replacement panel as UTF-8 text.");
         var (start, end) = ((int)range!["start"]!.D(), (int)range["end"]!.D());
-        var patchedText = sourceText[..start] + replacement + sourceText[end..];
+        var (prefix, suffix) = (draftText[..start], draftText[end..]);
+        var patchedText = prefix + replacement + suffix;
+        ExplainerPrepare.AssertSourceBudget(patchedText, r.ReplacementPath);
+        var startLine = prefix.Count(c => c == '\n') + 1;
+        // A final newline belongs to the replacement, but the line it starts belongs to the suffix.
+        var endLine = startLine + (replacement.Length > 0 ? replacement[..^1] : "").Count(c => c == '\n');
+        var span = new ReplacementSpan(startLine, endLine, prefix.Length - prefix.LastIndexOf('\n') - 1, r.ReplacementPath, $"/panels/{index}", panelId, oldParsed.Format);
+        var replacementParsed = ExplainerParser.Parse(replacement, r.ReplacementPath, null);
+        if ((oldParsed.Format == "json" || replacementParsed.Format == "json")
+            && (!replacementParsed.Document.Truthy() || replacementParsed.Diagnostics.Any(entry => entry.Severity != Severity.Warning)))
+            throw new ArchifyDiagnosticException("Explainer draft could not be parsed.", [.. replacementParsed.Diagnostics.Select(Diagnostic.Normalize)]);
+        var replacementMap = new JsonObject();
+        foreach (var (pointer, location) in replacementParsed.SourceMap)
+        {
+            if (replacementParsed.Format == "json") replacementMap[pointer] = location?.DeepClone();
+            else if (pointer.StartsWith("/panels/0/blocks/", StringComparison.Ordinal)) replacementMap[pointer["/panels/0".Length..]] = location?.DeepClone();
+        }
+        var diagramOrigins = new Dictionary<string, DiagramOrigin>(StringComparer.Ordinal);
+        foreach (var (pointer, _) in replacementMap)
+            if (BlockPointer().IsMatch(pointer)) diagramOrigins[span.PointerPrefix + pointer] = new(pointer, r.ReplacementPath, replacementMap);
+        var selectedQuality = !string.IsNullOrEmpty(r.Quality) ? r.Quality : previous["quality"].Truthy() ? Js.String(previous["quality"]) : "standard";
         var writingMode = !string.IsNullOrEmpty(r.WritingMode) ? r.WritingMode : previous["writingMode"].Truthy() ? Js.String(previous["writingMode"]) : "warn";
-        var parsed = ExplainerPrepare.ParseValidated(patchedText, sourcePath, null, writingMode);
+        var parsed = ExplainerPrepare.ParseValidated(patchedText, sourcePath, null, writingMode, selectedQuality, new Dictionary<string, DiagramOrigin>(diagramOrigins), span);
         var document = parsed.Document!.AsObject();
         var panels = document["panels"]!.AsArray();
         if (panels.Count != oldPanels.Count || panels[index].Str("id") != panelId)
@@ -119,23 +157,45 @@ internal static class ExplainerPatch
         var changed = blocks.Where(block => OldBlock(block) is not { } old || Js.Stringify(old) != Js.Stringify(block)).ToList();
         var previousSources = previous["preparedSources"] as JsonObject;
         var previousDiagrams = previous.Obj("preparedDiagrams").Obj("diagrams");
-        // Already verified immutable code excerpts remain usable after the original checkout disappears.
-        var changedCodeIds = changed.Where(block => block.Str("type") == "code"
-                && previousSources.Obj("sources").Obj(Js.String(block["source"] ?? "undefined")).Str("text") is null)
+        // Already verified immutable code excerpts remain usable after the original checkout disappears, unless an explicit authored
+        // revision disagrees with a stale optional excerpt.
+        var authoredSourcesById = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+        foreach (var source in document["sources"].AsArrayOrEmpty().OfType<JsonObject>()) authoredSourcesById[Js.String(source["id"] ?? "undefined")] = source;
+        bool ReusableCodeExcerpt(JsonNode? sourceId)
+        {
+            var retained = previousSources.Obj("sources").Obj(Js.String(sourceId ?? "undefined"));
+            if (retained.Str("text") is null) return false;
+            return !(authoredSourcesById.GetValueOrDefault(Js.String(sourceId ?? "undefined"))?["revision"] is JsonValue rv && rv.TryGetValue<string>(out var revision)
+                && Js.ToLowerCase(revision) != Lower(retained!["revision"]));
+        }
+        var changedCodeIds = changed.Where(block => block.Str("type") == "code" && !ReusableCodeExcerpt(block["source"]))
             .Select(block => block.Str("source") ?? "").ToHashSet(StringComparer.Ordinal);
-        var selectedQuality = !string.IsNullOrEmpty(r.Quality) ? r.Quality : previous["quality"].Truthy() ? Js.String(previous["quality"]) : "standard";
         var qualityChanged = previous.Str("quality") != selectedQuality;
-        var oldDiagramBlocks = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
-        foreach (var block in oldPanels.SelectMany(p => p!["blocks"].AsArrayOrEmpty()).OfType<JsonObject>().Where(b => b.Str("type") == "diagram"))
-            oldDiagramBlocks[block.Str("id") ?? ""] = block;
-        var reusedDiagramSources = new HashSet<string>(StringComparer.Ordinal);
+        var liveDraftMatches = MatchesLiveDraft(draftSourcePath, draftText);
+        var oldDiagramBlocks = new Dictionary<string, (JsonObject Block, DiagramOrigin Origin)>(StringComparer.Ordinal);
+        foreach (var (oldPanel, panelIndex) in oldPanels.Select((p, i) => (p, i)))
+            foreach (var (block, blockIndex) in oldPanel!["blocks"].AsArrayOrEmpty().OfType<JsonObject>().Select((b, i) => (b, i)))
+            {
+                if (block.Str("type") != "diagram") continue;
+                var pointer = $"/panels/{panelIndex}/blocks/{blockIndex}";
+                var origin = liveDraftMatches ? new DiagramOrigin(pointer, draftSourcePath, oldParsed.SourceMap)
+                    : new DiagramOrigin(pointer, artifactPath, null, oldPanel.Str("id"));
+                oldDiagramBlocks[block.Str("id") ?? ""] = (block, origin);
+                if (panelIndex != index) diagramOrigins[pointer] = origin;
+            }
+        var reusedDiagramSources = new Dictionary<string, (string Path, DiagramOrigin Origin)>(StringComparer.Ordinal);
+        var originalDiagramDependencies = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+        foreach (var dep in previous["dependencies"].AsArrayOrEmpty().OfType<JsonObject>().Where(dep => dep.Str("kind") == "diagram-spec"))
+            originalDiagramDependencies[Js.String(dep["id"] ?? "undefined")] = dep;
         JsonObject FrozenDiagramInput(JsonObject block)
         {
             var id = block.Str("id") ?? "";
-            if (block.Str("type") == "diagram" && block["source"].Truthy() && oldDiagramBlocks.GetValueOrDefault(id) is { } old
-                && JsonNode.DeepEquals(old["source"], block["source"]) && previousDiagrams?[id]?["spec"].Truthy() == true)
+            if (block.Str("type") == "diagram" && block["source"].Truthy() && oldDiagramBlocks.TryGetValue(id, out var old)
+                && JsonNode.DeepEquals(old.Block["source"], block["source"]) && previousDiagrams?[id]?["spec"].Truthy() == true)
             {
-                reusedDiagramSources.Add(id);
+                var original = originalDiagramDependencies.GetValueOrDefault(id)
+                    ?? throw Fail("payload", "The original diagram has no frozen specification evidence.", artifactPath, panelId, "Rebuild the original artifact before patching.");
+                reusedDiagramSources[id] = (Near(original["path"]) is JsonValue pv && pv.TryGetValue<string>(out var p) ? p : "", old.Origin);
                 var frozen = block.DeepClone().AsObject();
                 frozen.Remove("source");   // {...block, source: undefined, spec}
                 frozen["spec"] = previousDiagrams[id]!["spec"]!.DeepClone();
@@ -165,11 +225,29 @@ internal static class ExplainerPatch
                 if (pointer == originalPrefix || pointer.StartsWith(originalPrefix + "/", StringComparison.Ordinal))
                     partialMap[partialPrefix + pointer[originalPrefix.Length..]] = location?.DeepClone();
         }
+        var blockPointers = new Dictionary<string, string>(StringComparer.Ordinal);
         for (var i = 0; i < partialBlocks.Count; i++)
-            Remap($"/panels/{index}/blocks/{blocks.FindIndex(entry => entry.Str("id") == partialBlocks[i].Str("id"))}", $"/panels/0/blocks/{i}");
+        {
+            var originalPrefix = $"/panels/{index}/blocks/{blocks.FindIndex(entry => entry.Str("id") == partialBlocks[i].Str("id"))}";
+            blockPointers[partialBlocks[i].Str("id") ?? "undefined"] = originalPrefix;
+            Remap(originalPrefix, $"/panels/0/blocks/{i}");
+        }
         for (var i = 0; i < partialSources.Count; i++)
             Remap($"/sources/{document["sources"]!.AsArray().Select(s => s.Str("id")).ToList().IndexOf(partialSources[i].Str("id"))}", $"/sources/{i}");
         var newSources = ExplainerSources.Resolve(partial, common with { SourceMap = partialMap });
+        if (qualityChanged)
+            ExplainerSources.ValidateRetainedCharts(document, previous["dependencies"] as JsonArray, [.. newSources["charts"]!.AsObject().Select(kv => kv.Key)], selectedQuality,
+                common with { SourcePath = liveDraftMatches ? draftSourcePath : artifactPath }, entry =>
+                {
+                    var path = entry.Subject.Str("path");
+                    if (path is not null && (path == span.PointerPrefix || path.StartsWith(span.PointerPrefix + "/", StringComparison.Ordinal)))
+                        return ExplainerPrepare.ReplacementDiagnostic(entry, span);
+                    if (liveDraftMatches) return entry;
+                    var subject = entry.Subject.DeepClone().AsObject();
+                    subject["line"] = 1;
+                    subject.Remove("column");
+                    return entry with { Subject = subject };
+                });
         // A profile change needs fresh native validation for every child, including untouched panels. Frozen original specs keep
         // this independent of old files.
         JsonObject diagramDocument;
@@ -180,20 +258,42 @@ internal static class ExplainerPatch
                 p["blocks"] = new JsonArray([.. p["blocks"].AsArrayOrEmpty().OfType<JsonObject>().Select(FrozenDiagramInput)]);
         }
         else diagramDocument = partial;
-        var newDiagrams = ExplainerDiagrams.Prepare(diagramDocument, common with { SourceMap = qualityChanged ? parsed.SourceMap : partialMap });
-        var previousDependencies = previous["dependencies"].AsArrayOrEmpty().ToList();
+        var newDiagrams = ExplainerDiagrams.Prepare(diagramDocument, common, qualityChanged ? null : blockPointers, diagramOrigins, reusedDiagramSources);
+        if (selectedQuality == "showcase")
+        {
+            var diagnostics = new List<Diagnostic>();
+            foreach (var (current, panelIndex) in panels.Select((p, i) => (p, i)))
+                foreach (var (block, blockIndex) in current!["blocks"].AsArrayOrEmpty().OfType<JsonObject>().Select((b, i) => (b, i)))
+                {
+                    if (block.Str("type") != "diagram" || newDiagrams["diagrams"]!.AsObject().ContainsKey(block.Str("id") ?? "\0")) continue;
+                    var pointer = $"/panels/{panelIndex}/blocks/{blockIndex}";
+                    var origin = panelIndex != index ? diagramOrigins.GetValueOrDefault(pointer) : null;
+                    var context = new Context(null, origin?.Pointer ?? pointer, PanelId: current.Str("id"), SourceMap: origin?.SourceMap ?? parsed.SourceMap,
+                        SourcePath: origin?.SourcePath ?? sourcePath)
+                    { FrozenPanel = origin?.FrozenPanel };
+                    if (block["source"].Truthy())
+                        context = context with
+                        {
+                            External = new(Near(originalDiagramDependencies.GetValueOrDefault(block.Str("id") ?? "")?["path"]) is JsonValue np && np.TryGetValue<string>(out var near) && near.Length > 0
+                                ? near : Js.String(block["source"]), false),
+                        };
+                    foreach (var entry in ExplainerShorthand.RetainedDiagramShowcaseDiagnostics(block, previousDiagrams?[block.Str("id") ?? ""]?["spec"], context))
+                        diagnostics.Add(panelIndex == index ? ExplainerPrepare.ReplacementDiagnostic(entry, span) : entry);
+                }
+            if (diagnostics.Count > 0)
+                throw new ArchifyDiagnosticException(diagnostics.Any(entry => entry.Code == "explainer/diagram-schema") ? "Native diagram validation failed." : "Retained native diagrams contain malformed text.",
+                    [.. diagnostics.Select(Diagnostic.Normalize)]);
+        }
         var diagramDependencies = new JsonArray();
         foreach (var entry in newDiagrams["dependencies"]!.AsArray().OfType<JsonObject>())
         {
             var id = entry.Str("id") ?? "";
-            if (!reusedDiagramSources.Contains(id)) { diagramDependencies.Add(entry.DeepClone()); continue; }
-            var original = previousDependencies.FirstOrDefault(dep => dep.Str("kind") == "diagram-spec" && dep.Str("id") == id) as JsonObject
-                ?? throw Fail("payload", "The original diagram has no frozen specification evidence.", artifactPath, panelId, "Rebuild the original artifact before patching.");
+            if (!reusedDiagramSources.TryGetValue(id, out var reused)) { diagramDependencies.Add(entry.DeepClone()); continue; }
             var child = newDiagrams["diagrams"]![id]!.AsObject();
             if (previousDiagrams![id]!.AsObject().TryGetPropertyValue("specification", out var specification)) child["specification"] = specification?.DeepClone();
             else child.Remove("specification");   // = undefined
-            var retained = original.DeepClone().AsObject();
-            if (retained.ContainsKey("path")) retained["path"] = Near(original["path"]);
+            var retained = originalDiagramDependencies[id].DeepClone().AsObject();
+            retained["path"] = reused.Path;
             retained["retained"] = true;
             diagramDependencies.Add(retained);
         }
@@ -205,6 +305,26 @@ internal static class ExplainerPatch
         var preparedDiagrams = previous["preparedDiagrams"]?.DeepClone() as JsonObject ?? [];
         preparedDiagrams["diagrams"] = Merge(previousDiagrams, newDiagrams["diagrams"]);
         var activeBlocks = panels.SelectMany(p => p!["blocks"].AsArrayOrEmpty()).OfType<JsonObject>().ToList();
+        var activeCodeIds = activeBlocks.Where(block => block.Str("type") == "code").Select(block => Js.String(block["source"] ?? "undefined")).ToHashSet(StringComparer.Ordinal);
+        var droppedExcerptIds = new HashSet<string>(StringComparer.Ordinal);
+        if (selectedQuality == "showcase")
+        {
+            // A cited excerpt from another commit than the authored revision is dropped back to its plain citation (:238-258).
+            // ponytail: upstream also filters preparedSources.dependencies, a key preparedSources never has.
+            foreach (var authored in document["sources"].AsArrayOrEmpty().OfType<JsonObject>())
+            {
+                var id = Js.String(authored["id"] ?? "undefined");
+                var retained = preparedSources["sources"]![id] as JsonObject;
+                if (activeCodeIds.Contains(id) || retained.Str("text") is null || authored["revision"] is not JsonValue rv || !rv.TryGetValue<string>(out var revision)
+                    || Js.ToLowerCase(revision) == Lower(retained!["revision"])) continue;
+                droppedExcerptIds.Add(id);
+                var plain = new JsonObject { ["id"] = authored["id"]?.DeepClone() };
+                if (authored.ContainsKey("title")) plain["title"] = authored["title"]?.DeepClone();
+                foreach (var key in (string[])["url", "path", "lines", "revision"])
+                    if (authored[key].Truthy()) plain[key] = authored[key]!.DeepClone();
+                preparedSources["sources"]![id] = plain;
+            }
+        }
         HashSet<string> Ids(Func<JsonObject, bool> keep) => activeBlocks.Where(keep).Select(block => block.Str("id") ?? "").ToHashSet(StringComparer.Ordinal);
         var imageIds = Ids(block => block.Str("type") == "image");
         var diagramIds = Ids(block => block.Str("type") == "diagram");
@@ -224,7 +344,8 @@ internal static class ExplainerPatch
                 local["path"] = Path.GetFullPath(Path.Combine(directory!, Js.String(entry["path"])));
             return local;
         }
-        var dependencies = previousDependencies.OfType<JsonObject>().Where(entry => !preparedIds.Contains(Key(entry))
+        var dependencies = previous["dependencies"].AsArrayOrEmpty().OfType<JsonObject>().Where(entry => !preparedIds.Contains(Key(entry))
+                && !(entry.Str("kind") == "repository" && droppedExcerptIds.Contains(Js.String(entry["id"] ?? "undefined")))
                 && (entry.Str("kind") != "image" || imageIds.Contains(entry.Str("id") ?? "\0"))
                 && (entry.Str("kind") != "data" || dataChartIds.Contains(entry.Str("id") ?? "\0"))
                 && (entry.Str("kind") != "diagram-spec" || diagramIds.Contains(entry.Str("id") ?? "\0")))

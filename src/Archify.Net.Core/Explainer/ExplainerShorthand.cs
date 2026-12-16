@@ -21,6 +21,10 @@ internal sealed record ShorthandLocation(Dictionary<string, int> RowMap, int Dir
 // A diagram read from a file (or a retained one): its absolute path and whether the author can edit it there.
 internal sealed record ExternalSource(string Path, bool Editable);
 
+// Where the author wrote a diagram block the patch assembled (patch.mjs `diagramOrigins`): its pointer and source map in the
+// replacement file or the live draft, or the frozen panel of a page whose draft is gone.
+internal sealed record DiagramOrigin(string Pointer, string? SourcePath, JsonObject? SourceMap, string? FrozenPanel = null);
+
 // archify 3.3.5 explainer/diagrams.mjs:1-451, 453-737: the author shorthand compiled into a native Archify model, and the
 // diagnostics shape every diagram failure shares (subject, fail, authoredDiagnostic, rethrowNative).
 internal static partial class ExplainerShorthand
@@ -80,6 +84,23 @@ internal static partial class ExplainerShorthand
         public JsonNode? Original { get; init; }
         public JsonNode? Rendered { get; init; }
         public Context? BlockContext { get; init; }
+        public string? AssembledPointer { get; init; }
+        public string? FrozenPanel { get; init; }
+        public int LineOffset { get; init; }
+    }
+
+    // diagramInputContext (:57-64): the context re-pointed at where the author wrote the block.
+    internal static Context DiagramInputContext(Context context, DiagramOrigin? origin)
+    {
+        if (origin is null) return context;
+        var assembledLine = SourceLocation(context.SourceMap, context.Pointer)?["line"];
+        var authoredLine = SourceLocation(origin.SourceMap, origin.Pointer)?["line"];
+        return context with
+        {
+            Pointer = origin.Pointer, SourcePath = origin.SourcePath, SourceMap = origin.SourceMap, FrozenPanel = origin.FrozenPanel,
+            AssembledPointer = origin.Pointer != context.Pointer ? context.Pointer : context.AssembledPointer,
+            LineOffset = assembledLine.Truthy() && authoredLine.Truthy() ? (int)(authoredLine!.D() - assembledLine!.D()) : 0,
+        };
     }
 
     // sourceLocation (:40-47)
@@ -94,6 +115,13 @@ internal static partial class ExplainerShorthand
     // subject (:49-55)
     internal static JsonObject SubjectOf(Context context, string pointer, JsonObject? extra = null)
     {
+        if (context.FrozenPanel is not null)
+        {
+            var frozen = new JsonObject { ["component"] = "diagram", ["panelId"] = context.FrozenPanel };
+            if (context.SourcePath is not null) frozen["input"] = context.SourcePath;
+            frozen["path"] = pointer;
+            return frozen;
+        }
         var location = SourceLocation(context.SourceMap, pointer);
         var subject = new JsonObject
         {
@@ -115,6 +143,7 @@ internal static partial class ExplainerShorthand
     internal static Exception Fail(Context context, string reason, string message, string? example, IReadOnlyList<string>? fixes = null, JsonNode? cause = null)
     {
         var evidence = new JsonObject { ["reason"] = reason, ["example"] = string.IsNullOrEmpty(example) ? "Use a native diagram spec with matching diagram_type." : example };
+        if (!string.IsNullOrEmpty(context.AssembledPointer)) evidence["assembledPath"] = context.AssembledPointer;
         if (cause is not null) evidence["native"] = cause;
         return Throw(message, [new Diagnostic($"explainer/{reason}", Severity.Error, message,
             SubjectOf(context, string.IsNullOrEmpty(context.Pointer) ? "/" : context.Pointer, context.Subject), evidence,
@@ -826,7 +855,7 @@ internal static partial class ExplainerShorthand
     }
 
     /// <summary>authoredDiagnostic (diagrams.mjs:637-702): a native diagnostic pointed at the author's own shorthand row, inline
-    /// spec path or source file. Not ported: frozen (retained) panels, diagram origins and the duplicate-id rename (C14).</summary>
+    /// spec path or source file, or the frozen panel of a patched page. Not ported: the duplicate-id rename (C14).</summary>
     internal static Diagnostic AuthoredDiagnostic(Context context, JsonObject entry, string reason)
     {
         var blockPointer = string.IsNullOrEmpty(context.Pointer) ? "/" : context.Pointer;
@@ -847,7 +876,7 @@ internal static partial class ExplainerShorthand
             || (presentationCard && repairKind == "optional-card-backed-label")
             || ((nativeEvidence?["verifiedRepairAt"].Truthy() == true || nativeEvidence?["verifiedRepairIndex"] is JsonValue { } index && index.GetValueKind() == System.Text.Json.JsonValueKind.Number && index.D() == Math.Floor(index.D()))
                 && fixes.Any(fix => (presentationCard && CardBackedLabel().IsMatch(fix)) || PresentationRepairConditions.Values.Any(condition => condition.IsMatch(fix))));
-        if (presentationRepair || context.External?.Editable == false)
+        if (presentationRepair || context.FrozenPanel is not null || context.External?.Editable == false)
         {
             var native = entry.DeepClone().AsObject();
             var stripped = nativeEvidence?.DeepClone().AsObject() ?? [];
@@ -859,11 +888,17 @@ internal static partial class ExplainerShorthand
         if (context.External is { Editable: false } retained) evidence["retainedSource"] = new JsonObject { ["path"] = retained.Path, ["editable"] = false };
         JsonObject target;
         List<string>? supportedFixes;
-        if (context.Shorthand is { } shorthand)
+        if (context.FrozenPanel is { } frozenPanel)
+        {
+            target = SubjectOf(context, context.External is not null ? $"{blockPointer}/source" : InlineSpecPointer(blockPointer, nativePath));
+            evidence["frozenPanel"] = new JsonObject { ["artifact"] = context.SourcePath, ["panelId"] = frozenPanel };
+            supportedFixes = [$"Replace panel \"{frozenPanel}\" using archify patch explainer with the corrected block, or rebuild the Explainer from an updated full draft."];
+        }
+        else if (context.Shorthand is { } shorthand)
         {
             var rowLine = ShorthandRowLine(shorthand.RowMap, nativePath);
             target = rowLine is null ? SubjectOf(context with { Line = shorthand.DirectiveLine }, blockPointer, identity)
-                : SubjectOf(context with { SourceMap = null, Line = rowLine }, blockPointer, identity);
+                : SubjectOf(context with { SourceMap = null, Line = rowLine + context.LineOffset }, blockPointer, identity);
             supportedFixes = [$"Edit the diagram shorthand on line {Js.String(target["line"])}, then render again.",
                 "Use an explicit source= or spec= native diagram to control coordinates and layout."];
         }
@@ -905,8 +940,28 @@ internal static partial class ExplainerShorthand
             if (nativeEvidence?["verifiedRepairIndex"] is JsonValue ri && ri.GetValueKind() == System.Text.Json.JsonValueKind.Number && ri.D() == Math.Floor(ri.D())) evidence["verifiedRepairIndex"] = ri.DeepClone();
             supportedFixes = inline.SupportedFixes;
         }
+        if ((context.BlockContext?.AssembledPointer ?? context.AssembledPointer) is { Length: > 0 } assembledPointer)
+            evidence["assembledPath"] = assembledPointer + (evidence.ContainsKey("origin") ? "/source" : Js.String(target["path"]) is var targetPath && targetPath.Length > blockPointer.Length ? targetPath[blockPointer.Length..] : "");
         return new Diagnostic($"explainer/{reason}", entry.Str("severity") == "warning" ? Severity.Warning : Severity.Error, entry.Str("message") ?? "",
             target, evidence, supportedFixes is { Count: > 0 } ? supportedFixes : ["Repair the native diagnostic and render again."], null);
+    }
+
+    /// <summary>retainedDiagramShowcaseDiagnostics (diagrams.mjs:704-720): a retained diagram's frozen spec under showcase, its
+    /// schema errors first, then its malformed text.</summary>
+    internal static List<Diagnostic> RetainedDiagramShowcaseDiagnostics(JsonObject block, JsonNode? spec, Context context)
+    {
+        var (diagramType, id) = (block.Str("diagramType"), block.Str("id"));
+        var nativeContext = context with { DiagramType = diagramType, Id = id, Original = spec };
+        var text = EngineeringProfiles.MalformedTextDiagnostics(spec, "source/malformed-text", path => new JsonObject { ["diagramType"] = diagramType, ["path"] = path })
+            .Select(entry => AuthoredDiagnostic(nativeContext, entry.ToJson(), "diagram-render")).ToList();
+        // ponytail: a retained block always has its frozen spec object; a missing one reports its text diagnostics only.
+        if (spec is not JsonObject frozen || diagramType is null) return text;
+        try { SchemaValidator.Validate(DiagramTypes.Parse(diagramType), frozen, new DiagnosticSink()); }
+        catch (ArchifyDiagnosticException error)
+        {
+            return [.. error.Diagnostics.Select(entry => AuthoredDiagnostic(nativeContext, entry.ToJson(), "diagram-schema")), .. text];
+        }
+        return text;
     }
 
     // rethrowNative (:722-737). `error` is the JS view of what failed: a thrown error ({message, archifyDiagnostics}), a native

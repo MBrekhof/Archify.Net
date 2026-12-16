@@ -149,14 +149,20 @@ internal static partial class ExplainerDiagrams
     /// <remarks>Stated deviation: upstream renders and checks each child in a Node child process inside an owned temp directory
     /// (120 s timeout). Here they run in process (no timeout); the checker receipt's <c>file</c> names
     /// <c>%TEMP%\archify-explainer-diagram-&lt;8 hex&gt;\diagram.html</c>, which is never written.</remarks>
-    public static JsonObject Prepare(JsonObject document, ResourceOptions o)
+    /// <param name="blockPointers">patch.mjs: a diagram id's pointer in the assembled draft (the patch prepares a partial document).</param>
+    /// <param name="origins">patch.mjs `diagramOrigins`: where the author wrote the block at an assembled pointer.</param>
+    /// <param name="retained">patch.mjs `retainedDiagramSources`: a file-backed diagram frozen from the original page, its file
+    /// and its origin.</param>
+    public static JsonObject Prepare(JsonObject document, ResourceOptions o, IReadOnlyDictionary<string, string>? blockPointers = null,
+        IReadOnlyDictionary<string, DiagramOrigin>? origins = null, IReadOnlyDictionary<string, (string Path, DiagramOrigin Origin)>? retained = null)
     {
         var diagrams = new JsonObject();
         var dependencies = new JsonArray();
         var blocks = new List<(JsonObject Block, string Pointer, string? PanelId)>();
         foreach (var (panel, panelIndex) in document["panels"].AsArrayOrEmpty().Select((p, i) => (p, i)))
             foreach (var (block, blockIndex) in panel.Arr("blocks").AsArrayOrEmpty().Select((b, i) => (b, i)))
-                if (block.Str("type") == "diagram") blocks.Add((block!.AsObject(), $"/panels/{panelIndex}/blocks/{blockIndex}", panel.Str("id")));
+                if (block.Str("type") == "diagram")
+                    blocks.Add((block!.AsObject(), (block.Str("id") is { } bid ? blockPointers?.GetValueOrDefault(bid) : null) ?? $"/panels/{panelIndex}/blocks/{blockIndex}", panel.Str("id")));
         // Legacy flat draft shapes are accepted only as adapter inputs; canonical explainer validation remains the parent
         // pipeline's responsibility.
         foreach (var (block, blockIndex) in document["blocks"].AsArrayOrEmpty().Select((b, i) => (b, i)))
@@ -167,22 +173,29 @@ internal static partial class ExplainerDiagrams
         {
             var id = block.Str("id");
             var diagramType = block.Str("diagramType");
-            var context = new Context(null, pointer, id, diagramType, SourceMap: o.SourceMap, SourcePath: o.SourcePath, PanelId: panelId);
             // preflight (:1014-1052)
+            var context = new Context(null, pointer, id, diagramType, SourceMap: o.SourceMap, SourcePath: o.SourcePath, PanelId: panelId);
+            (string Path, DiagramOrigin Origin)? kept = id is not null && retained?.TryGetValue(id, out var r) == true ? r : null;
+            var blockContext = ExplainerShorthand.DiagramInputContext(context, origins?.GetValueOrDefault(pointer) ?? kept?.Origin);
+            var specContext = kept is { Origin.FrozenPanel: null } ? ExplainerShorthand.DiagramInputContext(context, kept.Value.Origin) : blockContext;
             if (string.IsNullOrEmpty(id) || diagrams.ContainsKey(id))
-                throw Fail(context, "diagram-id", "Diagram blocks need unique stable identities.", "{id:\"request\",type:\"diagram\",diagramType:\"sequence\",spec:{...}}");
-            if (diagramType is null || !Types.Contains(diagramType)) throw Fail(context, "diagram-type", "Unknown native diagram type.", "sequence");
+                throw Fail(blockContext, "diagram-id", "Diagram blocks need unique stable identities.", "{id:\"request\",type:\"diagram\",diagramType:\"sequence\",spec:{...}}");
+            if (diagramType is null || !Types.Contains(diagramType)) throw Fail(blockContext, "diagram-type", "Unknown native diagram type.", "sequence");
             var hasSource = block.ContainsKey("source");
             if (block.ContainsKey("spec") == hasSource)
-                throw Fail(context, "diagram-input", "Provide exactly one inline spec or relative source.", "source: request.sequence.json");
-            var sourceContext = context with { Pointer = $"{pointer}/source" };
-            var inputContext = hasSource ? sourceContext : context;
+                throw Fail(blockContext, "diagram-input", "Provide exactly one inline spec or relative source.", "source: request.sequence.json");
+            var sourceContext = blockContext with
+            {
+                Pointer = $"{blockContext.Pointer}/source",
+                AssembledPointer = blockContext.AssembledPointer is { Length: > 0 } assembled ? $"{assembled}/source" : blockContext.AssembledPointer,
+            };
+            var inputContext = hasSource ? sourceContext : blockContext;
             byte[] originalBytes;
             if (hasSource) originalBytes = ReadSpec(o.BaseDir, block["source"], sourceContext);
             else
             {
                 originalBytes = Encoding.UTF8.GetBytes(Js.Stringify(block["spec"]));
-                if (originalBytes.Length > MaxSpecBytes) throw Fail(context, "diagram-source-size", "Inline diagram JSON exceeds 4 MiB.", "Use a smaller native JSON specification.");
+                if (originalBytes.Length > MaxSpecBytes) throw Fail(blockContext, "diagram-source-size", "Inline diagram JSON exceeds 4 MiB.", "Use a smaller native JSON specification.");
             }
             var originalText = Utf8(originalBytes);
             var parsedSpec = ExplainerJson.Parse(originalText, out string? syntax);
@@ -191,7 +204,7 @@ internal static partial class ExplainerDiagrams
             if (parsedSpec is not JsonObject original || original.Str("diagram_type") != diagramType)
                 throw Fail(inputContext, "diagram-type-mismatch", "Native specification diagram_type must match its explainer block.", $"diagram_type: {diagramType}");
             var externalPath = block["source"].Truthy() ? Path.GetFullPath(Path.Combine(o.BaseDir!, block.Str("source")!)) : null;
-            var external = externalPath is null ? null : new ExternalSource(externalPath, true);
+            var external = externalPath is not null ? new ExternalSource(externalPath, true) : kept is { } k ? new ExternalSource(k.Path, false) : null;
             var inline = external is null;
             var shorthand = ExplainerShorthand.ShorthandFor(block["spec"], originalText);
             var type = DiagramTypes.Parse(diagramType);
@@ -201,7 +214,7 @@ internal static partial class ExplainerDiagrams
                 catch (ArchifyDiagnosticException error)
                 {
                     throw ExplainerShorthand.RethrowNative(ExplainerShorthand.NativeError(error),
-                        context with { BlockContext = context, Original = original, External = external, Shorthand = shorthand }, "diagram-schema");
+                        specContext with { BlockContext = blockContext, Original = original, External = external, Shorthand = shorthand }, "diagram-schema");
                 }
             }
             var dependency = new JsonObject { ["kind"] = "diagram-spec", ["id"] = id };
@@ -219,7 +232,7 @@ internal static partial class ExplainerDiagrams
                 candidates.Add(automatic.Spec);
                 Js.Sort(candidates, (left, right) => LayoutCost(left) - LayoutCost(right));
             }
-            diagrams[id] = RenderJob(document, block, original, originalBytes, candidates, context, external, inline, shorthand, type, o);
+            diagrams[id] = RenderJob(document, block, original, originalBytes, candidates, blockContext, specContext, external, inline, shorthand, type, o);
             dependencies.Add(dependency);
         }
         return new JsonObject { ["diagrams"] = diagrams, ["dependencies"] = dependencies };
@@ -258,7 +271,7 @@ internal static partial class ExplainerDiagrams
     // renderPreparedJob (:1064-1123): each candidate rendered and checked in turn; a non-retryable failure is reported at once,
     // otherwise the original's failure (or the last) once every candidate failed.
     static JsonObject RenderJob(JsonObject document, JsonObject block, JsonObject original, byte[] originalBytes, List<JsonObject> candidates, Context context,
-        ExternalSource? external, bool inline, ShorthandLocation? shorthand, DiagramType type, ResourceOptions o)
+        Context specContext, ExternalSource? external, bool inline, ShorthandLocation? shorthand, DiagramType type, ResourceOptions o)
     {
         var diagramType = block.Str("diagramType")!;
         var temporary = Path.Join(Path.GetTempPath(), $"archify-explainer-diagram-{Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(4))}");
@@ -290,7 +303,7 @@ internal static partial class ExplainerDiagrams
             meta["quality_profile"] = o.Quality;
             var input = candidate.DeepClone().AsObject();
             input["meta"] = meta;
-            var nativeContext = context with
+            var nativeContext = specContext with
             {
                 BlockContext = context, Original = original, Rendered = input, External = external,
                 Shorthand = ReferenceEquals(candidate, original) ? shorthand : ExplainerShorthand.ShorthandFor(candidate),

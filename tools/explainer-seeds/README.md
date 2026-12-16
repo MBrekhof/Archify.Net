@@ -148,7 +148,8 @@ Node by a stated deviation is listed in `ExplainerParityTests.KnownDeviations` a
   `isExplainerHtml`. A native child's receipt `file` is a `<TMP>` path.
 - `patch` (Task 6): `preparePanelPatch` on the patch tests' drafts and on Markdown, JSON and CRLF drafts: identity, scope,
   target, encoding and changed-artifact failures, retained images, data charts and `source=` diagrams (`after` deletes
-  the files), a quality change, repository code, the payload failures, and one rendered page (`render: true`). The
+  the files), a quality change, repository code, the payload failures, and one rendered page (`render: true`). Two
+  rows (PORT-030) locate a replacement panel's diagram failure in the replacement file (`diagramOrigins`). The
   `readPreparedBundle` rows `read-retained-*` in `prepare` read a bundle whose dependency is `retained` (patch.mjs:115).
 
 `--only <group>` runs one group into `--out`, for iterating on seeds; the capture never passes it.

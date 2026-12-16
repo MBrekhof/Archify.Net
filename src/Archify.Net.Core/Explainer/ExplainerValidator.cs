@@ -39,21 +39,24 @@ internal static class ExplainerValidator
     sealed record Target(string Pointer, JsonNode Component, string? PanelId);
     sealed record DiagramEntry(JsonObject Block, string Pointer, string? PanelId);
 
-    /// <summary>validateExplainer (validate.mjs:19-184). A front-matter PeleException from a chart fence propagates. Not ported:
-    /// the patch's `diagramOrigins` (a replacement panel's own source map and pointer).</summary>
-    public static (bool Ok, List<Diagnostic> Diagnostics) Validate(JsonNode document, JsonObject? sourceMap, string? inputPath, string writingMode = "warn", string? quality = null)
+    /// <summary>validateExplainer (validate.mjs:19-184). A front-matter PeleException from a chart fence propagates.
+    /// `diagramOrigins` (the patch's) locates an inline spec's schema errors where the author wrote the block.</summary>
+    public static (bool Ok, List<Diagnostic> Diagnostics) Validate(JsonNode document, JsonObject? sourceMap, string? inputPath, string writingMode = "warn", string? quality = null,
+        IReadOnlyDictionary<string, DiagramOrigin>? diagramOrigins = null)
     {
         sourceMap ??= [];
         var diagnostics = new List<Diagnostic>();
         var entries = new List<WritingEntry>();
-        JsonObject Location(string pointer, JsonNode component, string? panelId)
+        JsonObject Location(string pointer, JsonNode component, string? panelId, DiagramOrigin? origin = null)
         {
+            var map = origin?.SourceMap ?? sourceMap;
+            var input = origin is null ? inputPath : origin.SourcePath ?? inputPath;
             var key = pointer;
             JsonNode? value = null;
             var found = false;
             while (!found)
             {
-                found = sourceMap.TryGetPropertyValue(key, out value);
+                found = map.TryGetPropertyValue(key, out value);
                 if (key.Length == 0) break;
                 var slash = key.LastIndexOf('/');
                 key = slash < 0 ? key[..^1] : key[..slash];
@@ -66,7 +69,7 @@ internal static class ExplainerValidator
                 ["component"] = component.DeepClone(), ["path"] = pointer,
             };
             if (!string.IsNullOrEmpty(panelId)) subject["panelId"] = panelId;
-            if (!string.IsNullOrEmpty(inputPath)) subject["input"] = inputPath;
+            if (!string.IsNullOrEmpty(input)) subject["input"] = input;
             return subject;
         }
         void Fail(string code, string pointer, JsonNode component, string reason, string example, string? panelId = null) =>
@@ -187,15 +190,17 @@ internal static class ExplainerValidator
                         catch (ArchifyDiagnosticException error)
                         {
                             invalidNative.Add(block);
+                            var origin = diagramOrigins?.GetValueOrDefault(bp);
                             foreach (var native in error.Diagnostics)
                             {
                                 var entry = native.ToJson();
-                                var (pointer, _, _, fixes) = ExplainerShorthand.InlineDiagramDiagnostic(entry, bp, spec);
+                                var (pointer, _, _, fixes) = ExplainerShorthand.InlineDiagramDiagnostic(entry, origin?.Pointer ?? bp, spec);
                                 var evidence = native.Evidence.DeepClone().AsObject();
                                 evidence["reason"] = native.Message;
                                 evidence["example"] = $"Use valid native {diagramType} JSON.";
                                 evidence["native"] = entry;
-                                diagnostics.Add(native with { Code = $"explainer/native-{native.Code}", Subject = Location(pointer, type, panel.Str("id")), Evidence = evidence, SupportedFixes = fixes });
+                                if (origin is not null && origin.Pointer != bp) evidence["assembledPath"] = bp + pointer[origin.Pointer.Length..];
+                                diagnostics.Add(native with { Code = $"explainer/native-{native.Code}", Subject = Location(pointer, type, panel.Str("id"), origin), Evidence = evidence, SupportedFixes = fixes });
                             }
                         }
                     }
