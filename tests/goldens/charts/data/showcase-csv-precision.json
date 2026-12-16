@@ -1,0 +1,4 @@
+{
+  "error": "Column \"v\" in data row 1 loses numeric precision when converted for plotting: 9007199254740993.",
+  "fix": "Rescale the column into an exact unit (such as thousands, millions, or basis points) and name that unit in the chart."
+}

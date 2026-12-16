@@ -1,0 +1,4 @@
+{
+  "error": "Data rows 1 and 3 have the same pie label after display normalization.",
+  "fix": "Confirm the intended categories, then distinguish their labels or supply one verified total for that category."
+}

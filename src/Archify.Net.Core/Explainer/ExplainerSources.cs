@@ -437,9 +437,9 @@ internal static class ExplainerSources
             // ponytail: upstream's catch also turns a TypeError from a malformed `data` (y not a list) into the not-UTF-8 message;
             // the schema rules that shape out, so only the decoder failure maps here.
             var built = ExplainerCharts.FromData(bytes, relative, new(Key(data["kind"]), Key(data["x"]),
-                [.. data["y"].AsArrayOrEmpty().Select(Key)], data["unit"].Truthy() ? Js.String(data["unit"]) : null));
+                [.. data["y"].AsArrayOrEmpty().Select(Key)], data["unit"].Truthy() ? Js.String(data["unit"]) : null), o.Quality);
             var error = built.NotUtf8 ? "The data file is not UTF-8 text." : built.Error ?? ExplainerCharts.Compile(built.Text!).Error;
-            if (error is not null) throw Fail(o, pointer, "chart", "chart-data", error, "@chart type=bar data=latency.csv x=day y=p50,p99");
+            if (error is not null) throw Fail(o, pointer, "chart", "chart-data", error, built.Fix ?? "@chart type=bar data=latency.csv x=day y=p50,p99");
             charts[Key(block["id"])] = built.Text;
             var dependency = new JsonObject { ["kind"] = "data", ["id"] = block["id"]?.DeepClone(), ["path"] = relative };
             foreach (var (key, value) in Digest(bytes)) dependency[key] = value!.DeepClone();

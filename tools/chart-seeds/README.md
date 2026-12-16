@@ -1,7 +1,7 @@
 # Chart seeds (PORT-008)
 
 Inputs for the chart parity suite. `node tools/capture-fixtures.mjs` (charts section, at the end) runs each seed through
-upstream archify 3.2.0 `explainer/charts.mjs` (`C:\projects\archify`, which uses its vendored Pele 1.3.0) and writes the
+upstream archify 3.3.5 `explainer/charts.mjs` (`C:\projects\archify`, which uses its vendored Pele 1.3.0) and writes the
 goldens. `tests/Archify.Net.Core.Tests/ChartParityTests.cs` compares `ExplainerCharts` with them byte for byte. Node decides
 every expected value; nothing here is hand-written output.
 
@@ -9,9 +9,11 @@ every expected value; nothing here is hand-written output.
 
 - `<group>.json`: a JSON array of seeds. A seed is one of:
   - `{name, text}`: the golden is `compileExplainerChart(text)`.
-  - `{name, file, bytes, spec: {kind, x, y, unit?}}`: `bytes` is the data file's content in base64, and the golden is
-    `chartFromData(bytes, file, spec)`. Where `TextDecoder` (`fatal: true`) throws, the golden is `{"notUtf8": true}`: the
-    message for that case is the caller's (`sources.mjs:311`, PORT-009).
+  - `{name, file, bytes, spec: {kind, x, y, unit?}, quality?}`: `bytes` is the data file's content in base64, and the
+    golden is `chartFromData(bytes, file, spec, {quality})`. Where `TextDecoder` (`fatal: true`) throws, the golden is
+    `{"notUtf8": true}`: the message for that case is the caller's (`sources.mjs:330`, PORT-009).
+  - Charts only, without the rest of the capture: run the section between `// --- PORT-008 charts:` and
+    `// --- PORT-008 Task 3:` of `tools/capture-fixtures.mjs` on its own (with the script's `ROOT`, `out` and `write`).
 - `<type>.fuzz.json`: `{seed, count, fragments}`. The capture runs Pele's `random` and `mutator`
   (`tests/support/corpus.ts:34-57`, copied verbatim into the capture script) over the group's own `text` seeds of at most
   2,000 characters (Pele's oracle skips a mutated input over that length; the capture applies that bound to the seeds so oversized stress rows stay in their own rows), and writes all `count` results as one array.
@@ -37,10 +39,11 @@ A group is compared only once `ChartParityTests.Groups` lists it, and each type 
 later task go into `PendingUntil`, and rows that differ by a stated deviation go into `KnownDeviations`. Both sets are
 filtered out of the theory data. A deviation row is pinned by its own fact.
 
-- `data`: every `chartFromData` branch (Task 2).
+- `data`: every `chartFromData` branch (Task 2); `showcase-*` (PORT-030) pass `quality: "showcase"` for the precision,
+  separator and duplicate-pie-label checks.
 - `wrapper`: the `NATIVE` redirects, undetected and unsupported text, and archify's `test/explainer-charts.test.mjs`
-  inputs. Compared from Task 5 (its xychart rows from Task 6), and `native-treeview` is the UPSTREAM-003 deviation (the
-  port redirects `treeView-beta`).
+  inputs. Compared from Task 5 (its xychart rows from Task 6). `native-treeview` redirects `treeView-beta` as upstream
+  does since 3.3.5 (UPSTREAM-003, fixed by archify#1070).
 - `<type>` (`pie`, then one per type task): archify's inputs for the type, Pele's `tests/corpus/<type>-docs.json`
   verbatim, the inputs of Pele's `tests/compat/<type>/*` and `tests/render/<type>*.test.ts` (with a sample of the oversized and hostile-payload render cases; each `name` says which), and
   the type's own edge cases. The capture refuses a type group that has no drawn result or no error result.
@@ -148,9 +151,9 @@ filtered out of the theory data. A deviation row is pinned by its own fact.
   drawn SVG as its SHA-256). `ChartParityTests.Venn_q1_grid_matches_the_patched_upstream` checks the port against the
   patched results. The capture does not write this file; run the script after changing `venn-oracle.mjs`.
 - `lines` (the core line remap after Task 8, UPSTREAM-007): upstream counts an error's line in the text the diagram
-  parsed, so front matter, `%%` comment lines, directives, leading blank lines, sankey's blank lines and rows of blanks,
-  and archify's pie legend (`showData` on a later line, blanks after a slice's value) move it up; the port counts the
-  fence as written. Each row is an error after removed lines in pie, xychart, quadrantChart, sankey, radar or venn (CRLF, lone CR,
+  parsed, so front matter, `%%` comment lines, directives, leading blank lines, sankey's blank lines and rows of blanks
+  move it up (archify's pie legend did too until 3.3.5, whose `pieInput` keeps line breaks: `pie-show-data-next-line` and
+  `pie-legend-blank-after-slice` now equal Node); the port counts the fence as written. Each row is an error after removed lines in pie, xychart, quadrantChart, sankey, radar or venn (CRLF, lone CR,
   multi-line and mid-line directives, indented front matter, entity codes and HTML attributes before the error, EOF), and
   `ChartParityTests.LineRemapRows` holds its line, written by hand; `control-*` rows still equal Node. It is not a type
   group, so it adds nothing to any fuzz corpus. Fuzz cases that differ only by the remap are `L1` in `FuzzDeviations`, and

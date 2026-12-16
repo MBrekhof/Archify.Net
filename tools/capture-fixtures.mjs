@@ -3209,9 +3209,10 @@ const chartCompile = (text) => {
     return { thrown: { name: e.name, message: e.message, code: e.code, line: e.line } };
   }
 };
-// Only TextDecoder (fatal) throws inside chartFromData; sources.mjs:311 gives that its own message (PORT-009), so record the fact.
+// Only TextDecoder (fatal) throws inside chartFromData; sources.mjs:330 gives that its own message (PORT-009), so record the fact.
+// A seed's `quality` is the caller's fourth argument (sources.mjs:330 `{ quality }`).
 const chartData = (s) => {
-  try { return chartFromData(Buffer.from(s.bytes, 'base64'), s.file, s.spec); } catch (e) {
+  try { return chartFromData(Buffer.from(s.bytes, 'base64'), s.file, s.spec, { quality: s.quality }); } catch (e) {
     if (e.code !== 'ERR_ENCODING_INVALID_ENCODED_DATA') throw e;
     return { notUtf8: true };
   }
