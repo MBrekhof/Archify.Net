@@ -27,6 +27,7 @@ public sealed class ClassRenderer : IDiagramRenderer
         public const double NameFont = 13.5;
         public const double StereotypeFont = 9.5;
         public const double MemberFont = 11;
+        public const double MemberChangeBadgeFont = 9;
         public const double RowH = 20;
         public const double CompartmentPad = 5;
         public const double MinRelationshipLength = 28;
@@ -135,6 +136,8 @@ public sealed class ClassRenderer : IDiagramRenderer
         readonly List<JsonObject> relationships;
         readonly JsMap<string, double> typeSteps = new();
         readonly List<LegendEntry> legendEntries;
+        readonly HashSet<string> typesWithChangedMembers = new(StringComparer.Ordinal);
+        readonly ChangeReview changeReview;
         readonly double[] viewBox;
         readonly List<JsonObject> routable;
         readonly JsMap<JsonObject, List<Pt>> busPaths = new();
@@ -224,9 +227,19 @@ public sealed class ClassRenderer : IDiagramRenderer
                 typeIndex++;
             }
 
+            // A type whose members changed is part of the change: the review sees it as modified (a clone, :383-388).
+            foreach (var type in types.Values)
+                if (HasChangedMembers(type.Source)) typesWithChangedMembers.Add(type.Id);
+            changeReview = ChangeMarks.ChangeReviewFor(
+                types.Values.Select(type => type.Source["change"].Truthy() || !typesWithChangedMembers.Contains(type.Id)
+                    ? type.Source
+                    : WithChange(type.Source, "modified")),
+                relationships);
+
             var legendCatalog = NOTATION.Select(n => new LegendEntry(n.Kind, ctx.Locale.Translate(locale, $"legend.class.{n.Kind}"), Interactive: false)).ToList();
             legendEntries = Legend.ResolveLegend(meta.Obj("legend"), legendCatalog, relationships.Select(r => r.Str("kind")).OfType<string>())
                 .Select(entry => entry with { SwatchWidth = LEGEND_SWATCH }).ToList();
+            legendEntries.AddRange(ChangeMarks.ChangeLegendEntries(changeReview, meta.Obj("legend"), ctx.Locale, locale));
 
             viewBox = meta["viewBox"] is JsonArray authored ? [Elem(authored, 0), Elem(authored, 1)] : AutoViewBox();
 
@@ -438,13 +451,19 @@ public sealed class ClassRenderer : IDiagramRenderer
             double members = 0;
             foreach (var row in MemberRows(type).SelectMany(compartment => compartment.Rows))
                 members = Math.Max(members, Utils.TextUnits(row.Text) * MEMBER_ADVANCE);
-            var wanted = Math.Ceiling(members + Layout.PadX * 2 + VIS_EXTRA);
+            var wanted = Math.Ceiling(members + Layout.PadX * 2 + VIS_EXTRA + TypeDiffGutter(type));
             return Math.Max(HeaderWidth(type), Math.Min(typeMaxW, Math.Max(typeW, wanted)));
         }
 
+        // typeDiffGutter (:243): room for the row badges when any member is change-marked.
+        static double TypeDiffGutter(JsonObject type) => HasChangedMembers(type) ? 18 : 0;
+
+        static bool HasChangedMembers(JsonObject type) =>
+            type["attributes"].AsArrayOrEmpty().Concat(type["methods"].AsArrayOrEmpty()).Any(member => ChangeMarks.IsChangeMarked(member as JsonObject));
+
         static List<WrappedCompartment> Compartments(JsonObject type, double width)
         {
-            var available = width - Layout.PadX * 2 - VIS_EXTRA;
+            var available = width - Layout.PadX * 2 - VIS_EXTRA - TypeDiffGutter(type);
             return MemberRows(type).Select(compartment => new WrappedCompartment(compartment.Kind,
                 compartment.Rows.Select(row => new WrappedRow(row.Member, row.Text, WrapMember(row.Text, available))).ToList())).ToList();
         }
@@ -494,8 +513,23 @@ public sealed class ClassRenderer : IDiagramRenderer
         // minimumClassSourceTextPx (:905). `labels` is the number of drawn relationship labels.
         double MinimumClassSourceTextPx(int labels) => Math.Min(
             Math.Min(Layout.NameFont, types.Values.Any(type => type.Height > HeaderHeight(type.Source)) ? Layout.MemberFont : double.PositiveInfinity),
-            // ponytail: typesWithChangedMembers (memberChangeBadgeFont 9) is empty until PORT-026
-            labels > 0 ? RELATIONSHIP_LABEL_FONT : double.PositiveInfinity);
+            Math.Min(typesWithChangedMembers.Count > 0 ? Layout.MemberChangeBadgeFont : double.PositiveInfinity,
+                labels > 0 ? RELATIONSHIP_LABEL_FONT : double.PositiveInfinity));
+
+        // typeChangeAttrs (:390-395): `!type.change` tests the document's type, never the review's synthetic clone.
+        string TypeChangeAttrs(Box type)
+        {
+            if (!type.Source["change"].Truthy() && typesWithChangedMembers.Contains(type.Id))
+                return $"{(type.Source.Bool("emphasis") == true ? " data-emphasis=\"\"" : "")} data-change-context=\"neighbour\"";
+            return ChangeMarks.ChangeNodeAttrs(changeReview, type.Source);
+        }
+
+        static JsonObject WithChange(JsonObject item, string change)
+        {
+            var clone = item.DeepClone().AsObject();
+            clone["change"] = change;
+            return clone;
+        }
 
         double[] AutoViewBox()
         {
@@ -763,7 +797,7 @@ public sealed class ClassRenderer : IDiagramRenderer
         }
 
         static double RelationshipLabelWidth(JsonObject relationship) =>
-            Math.Max(30, Utils.TextUnits(relationship.Str("label")) * RELATIONSHIP_LABEL_FONT * RELATIONSHIP_LABEL_ADVANCE + 10);
+            Math.Max(30, Utils.TextUnits(relationship.Str("label")) * RELATIONSHIP_LABEL_FONT * RELATIONSHIP_LABEL_ADVANCE + 10) + ChangeMarks.ChangeEdgeLabelExtraWidth(relationship);
 
         // A label sits on the segment with the most room unless the author picks one:
         // above a horizontal run, beside a vertical one.
@@ -1268,6 +1302,7 @@ public sealed class ClassRenderer : IDiagramRenderer
         {
             var top = type.Y + HeaderHeight(type.Source);
             var stripe = 0;
+            var diffGutter = TypeDiffGutter(type.Source);
             var blocks = new List<string>();
             foreach (var compartment in Compartments(type.Source, type.Width))
             {
@@ -1287,9 +1322,12 @@ public sealed class ClassRenderer : IDiagramRenderer
                         ? $"<rect x=\"{N(type.X + 4)}\" y=\"{N(rowTop + 1)}\" width=\"{N(type.Width - 8)}\" height=\"{N(lines.Count * Layout.RowH - 2)}\" rx=\"4\" class=\"cl-zebra\"/>"
                         : "";
                     var glyph = member["visibility"].Truthy() ? VisibilityGlyph(S(member.Str("visibility"))) ?? "" : "";   // `undefined` is falsy: no chip
-                    var x0 = type.X + Layout.PadX;
+                    var x0 = type.X + Layout.PadX + diffGutter;
                     var chip = glyph.Length > 0 ? VisibilityChip(glyph, x0, rowTop + Layout.RowH - 5) : "";
                     var textX = glyph.Length > 0 ? x0 + VIS_CHIP + VIS_GAP : x0;
+                    var itemAttrs = ChangeMarks.ChangeItemAttrs(member);
+                    var rowBadge = ChangeMarks.RenderChangeBadge(member, type.X + Layout.PadX + 7, rowTop + Layout.RowH - 9, "row", Layout.MemberChangeBadgeFont);
+                    string WrapRow(string content) => itemAttrs != "" ? $"<g data-class-row=\"\"{itemAttrs}>{content}{rowBadge}</g>" : content;
                     if (lines.Count == 1)
                     {
                         var baseline = top + Layout.CompartmentPad + (line += 1) * Layout.RowH - 5;
@@ -1297,9 +1335,10 @@ public sealed class ClassRenderer : IDiagramRenderer
                         var typeText = right is not null
                             ? $"<text data-detail=\"context\" x=\"{N(type.X + type.Width - Layout.PadX)}\" y=\"{N(baseline)}\" class=\"t-muted cl-member cl-type-ref\" font-size=\"{N(Layout.MemberFont)}\" text-anchor=\"end\"{styleAttr}>{Utils.Esc(right)}</text>"
                             : "";
-                        rows.Add($"{zebra}{chip}<text data-detail=\"context\" data-class-member=\"{compartment.Kind}\" x=\"{N(textX)}\" y=\"{N(baseline)}\" class=\"t-primary cl-member\" font-size=\"{N(Layout.MemberFont)}\"{styleAttr}>{left}</text>{typeText}");
+                        rows.Add(WrapRow($"{zebra}{chip}<text data-detail=\"context\" data-class-member=\"{compartment.Kind}\" x=\"{N(textX)}\" y=\"{N(baseline)}\" class=\"t-primary cl-member\" font-size=\"{N(Layout.MemberFont)}\"{styleAttr}>{left}</text>{typeText}"));
                         continue;
                     }
+                    var rendered = new List<string>();
                     for (var index = 0; index < lines.Count; index++)
                     {
                         var entry = lines[index];
@@ -1307,8 +1346,10 @@ public sealed class ClassRenderer : IDiagramRenderer
                         var text = index > 0 || glyph.Length == 0 ? entry.Text : entry.Text.Length >= 2 ? entry.Text[2..] : "";
                         var x = index > 0 || glyph.Length == 0 ? x0 + (glyph.Length > 0 ? VIS_CHIP + VIS_GAP - 2 * MEMBER_ADVANCE : 0) + entry.Indent * MEMBER_ADVANCE : textX;
                         var continued = index > 0 ? " data-class-continuation=\"\"" : "";
-                        rows.Add($"{(index > 0 ? "" : $"{zebra}{chip}")}<text data-detail=\"context\" data-class-member=\"{compartment.Kind}\"{continued} x=\"{N(x)}\" y=\"{N(baseline)}\" class=\"t-primary cl-member\" font-size=\"{N(Layout.MemberFont)}\"{styleAttr}>{MemberSpans(text, index == 0)}</text>");
+                        rendered.Add($"{(index > 0 ? "" : $"{zebra}{chip}")}<text data-detail=\"context\" data-class-member=\"{compartment.Kind}\"{continued} x=\"{N(x)}\" y=\"{N(baseline)}\" class=\"t-primary cl-member\" font-size=\"{N(Layout.MemberFont)}\"{styleAttr}>{MemberSpans(text, index == 0)}</text>");
                     }
+                    if (itemAttrs != "") rows.Add(WrapRow(string.Concat(rendered)));
+                    else rows.AddRange(rendered);
                 }
                 top += line * Layout.RowH + Layout.CompartmentPad * 2;
                 blocks.Add($"          <g data-detail=\"context\" data-class-compartment=\"{compartment.Kind}\">\n            {rule}\n            {string.Join("\n            ", rows)}\n          </g>");
@@ -1336,7 +1377,10 @@ public sealed class ClassRenderer : IDiagramRenderer
             const double r = 8;
             var label = S(source.Str("label"));
             var letter = kind is { Length: > 0 } ? char.ToUpperInvariant(kind[0]).ToString() : "";
-            return $"        <g {SvgAttrs.FocusNodeAttrs(type.Id, label, passport, locale, ctx)} data-class-kind=\"{Utils.Esc(kind)}\" class=\"cl-hue-{tone}\">\n"
+            // The source-evidence badge holds the top-right corner, so the change badge keeps clear of it.
+            var badgePos = ChangeMarks.NodeChangeBadgePos(type, rx: r, rightInset: ctx.SourceEvidence.Obj("nodes").Arr(type.Id) is { Count: > 0 } ? 28 : 0);
+            var changeBadge = ChangeMarks.RenderChangeBadge(source, badgePos.X, badgePos.Y);
+            return $"        <g {SvgAttrs.FocusNodeAttrs(type.Id, label, passport, locale, ctx)}{TypeChangeAttrs(type)} data-class-kind=\"{Utils.Esc(kind)}\" class=\"cl-hue-{tone}\">\n"
                 + $"          {SvgAttrs.FocusNodeTitle(label, passport)}\n"
                 + $"          <rect x=\"{N(type.X)}\" y=\"{N(type.Y)}\" width=\"{N(type.Width)}\" height=\"{N(type.Height)}\" rx=\"{N(r)}\" class=\"c-mask\"/>\n"
                 + $"          <rect x=\"{N(type.X)}\" y=\"{N(type.Y)}\" width=\"{N(type.Width)}\" height=\"{N(type.Height)}\" rx=\"{N(r)}\" class=\"c-{tone} cl-type\"{SvgAttrs.AnimateAttr(meta, "node", typeSteps.Has(type.Id) ? typeSteps.Get(type.Id) : null)} stroke-width=\"1.2\"/>\n"
@@ -1348,15 +1392,17 @@ public sealed class ClassRenderer : IDiagramRenderer
                 + "          </g>\n"
                 + $"          {(stereotype is not null ? $"<text x=\"{N(cx)}\" y=\"{N(type.Y + 16)}\" class=\"t-muted cl-stereotype\" font-size=\"{N(Layout.StereotypeFont)}\" text-anchor=\"middle\">{Utils.Esc(stereotype)}</text>" : "")}\n"
                 + $"          <text data-node-label=\"\" x=\"{N(cx)}\" y=\"{N(nameY)}\" class=\"t-primary\" font-size=\"{N(Layout.NameFont)}\" font-weight=\"700\" text-anchor=\"middle\"{italic}>{Utils.Esc(label)}</text>\n"
-                + $"{RenderMembers(type)}\n"
+                + $"{RenderMembers(type)}{(changeBadge != "" ? $"\n          {changeBadge}" : "")}\n"
                 + "        </g>";
         }
 
-        static string MarkerAttrs(string? kind, bool reversed = false)
+        // markerAttrs (:1715-1721): a legend swatch passes its kind (no suffix); a relationship passes itself.
+        static string MarkerAttrs(string? kind, JsonObject? relationship = null, bool reversed = false)
         {
+            var suffix = ChangeMarks.IsChangeMarked(relationship) ? $"-{relationship.Str("change")}" : "";
             var notation = NotationOf(kind)!;
-            if (reversed) return $" marker-start=\"url(#cl-{notation.End}-start)\"";
-            return $"{(notation.Start is not null ? $" marker-start=\"url(#cl-{notation.Start})\"" : "")}{(notation.End is not null ? $" marker-end=\"url(#cl-{notation.End})\"" : "")}";
+            if (reversed) return $" marker-start=\"url(#cl-{notation.End}-start{suffix})\"";
+            return $"{(notation.Start is not null ? $" marker-start=\"url(#cl-{notation.Start}{suffix})\"" : "")}{(notation.End is not null ? $" marker-end=\"url(#cl-{notation.End}{suffix})\"" : "")}";
         }
 
         static string RelationshipClass(string? kind) => $"a-default cl-relationship{(NotationOf(kind)!.Dashed ? " cl-dashed" : "")}";
@@ -1367,13 +1413,30 @@ public sealed class ClassRenderer : IDiagramRenderer
             foreach (var relationship in relationships)
             {
                 var notation = NotationOf(relationship.Str("kind"));
-                if (notation?.End is { } end) used.Add(end);
-                if (notation?.Start is { } start) used.Add(start);
+                var suffix = ChangeMarks.IsChangeMarked(relationship) ? $"-{relationship.Str("change")}" : "";
+                if (notation?.End is { } end) used.Add($"{end}{suffix}");
+                if (notation?.Start is { } start) used.Add($"{start}{suffix}");
             }
-            if (busPaths.Count > 0) used.Add("triangle-start");
-            var markup = GLYPH.Where(glyph => used.Has(glyph.Id)).Select(glyph =>
-                $"          <marker id=\"cl-{glyph.Id}\" markerWidth=\"{N(glyph.Width)}\" markerHeight=\"{N(glyph.Height)}\" refX=\"{N(glyph.RefX)}\" refY=\"{N(glyph.RefY)}\" orient=\"{glyph.Orient ?? "auto"}\" markerUnits=\"userSpaceOnUse\" class=\"cl-marker\" stroke-width=\"1.5\" stroke-linejoin=\"round\">\n"
-                + $"            {glyph.Body}\n"
+            // Fixed upstream defect (docs/deviations.md): upstream iterates the busPaths Map itself (:355), whose entries are
+            // [relationship, points] pairs, so the suffix is always '' and a changed bus member's `cl-triangle-start-<change>`
+            // is never defined. The port reads each bus relationship.
+            foreach (var relationship in busPaths.Keys)
+                used.Add($"triangle-start{(ChangeMarks.IsChangeMarked(relationship) ? $"-{relationship.Str("change")}" : "")}");
+            // Fixed upstream defect (docs/deviations.md): a legend swatch draws its kind's plain marker (`cl-open`, ...), which
+            // upstream defines only when an unmarked relationship of that kind uses it. When every relationship of the kind is
+            // change-marked, or `legend.mode: all` shows a kind no relationship has, the swatch's marker is undefined. The port
+            // defines it.
+            // ponytail: covers every entry, also one the legend later drops as unfit (an unused definition, nothing drawn).
+            foreach (var entry in legendEntries)
+            {
+                if (NotationOf(entry.Kind) is not { } notation) continue;   // change entries draw their own swatch
+                if (notation.End is { } end) used.Add(end);
+                if (notation.Start is { } start) used.Add(start);
+            }
+            var markup = GLYPH.SelectMany(glyph => new[] { "", "-added", "-modified", "-removed" }
+                    .Where(suffix => used.Has($"{glyph.Id}{suffix}")).Select(suffix => (glyph, suffix))).Select(entry =>
+                $"          <marker id=\"cl-{entry.glyph.Id}{entry.suffix}\" markerWidth=\"{N(entry.glyph.Width)}\" markerHeight=\"{N(entry.glyph.Height)}\" refX=\"{N(entry.glyph.RefX)}\" refY=\"{N(entry.glyph.RefY)}\" orient=\"{entry.glyph.Orient ?? "auto"}\" markerUnits=\"userSpaceOnUse\" class=\"{(entry.suffix != "" ? $"cl-marker cl-marker{entry.suffix}" : "cl-marker")}\" stroke-width=\"1.5\" stroke-linejoin=\"round\">\n"
+                + $"            {entry.glyph.Body}\n"
                 + "          </marker>").ToList();
             return markup.Count > 0 ? $"\n          <!-- UML relationship markers -->\n{string.Join("\n", markup)}" : "";
         }
@@ -1388,16 +1451,16 @@ public sealed class ClassRenderer : IDiagramRenderer
             var d = reversed ? Geometry.RoundedPath(routed.Points.AsEnumerable().Reverse().ToList(), 8) : routed.D;
             var bus = reversed ? $" data-class-bus=\"{Utils.Esc(relationship.Str("to"))}\" data-motion-path=\"{Utils.Esc(routed.D)}\"" : "";
             var kind = relationship.Str("kind");
-            return $"        <path {SvgAttrs.FocusEdgeAttrs(S(relationship.Str("from")), S(relationship.Str("to")), relationship.Str("label"), N(index), relationship.Str("id"))} data-class-relationship=\"{S(kind)}\"{bus} data-composition-points=\"{Geometry.RoutePointsValue(routed.Points)}\" d=\"{d}\" class=\"{RelationshipClass(kind)}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"1.5\"{MarkerAttrs(kind, reversed)}/>";
+            return $"        <path {SvgAttrs.FocusEdgeAttrs(S(relationship.Str("from")), S(relationship.Str("to")), relationship.Str("label"), N(index), relationship.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, relationship)} data-class-relationship=\"{S(kind)}\"{bus} data-composition-points=\"{Geometry.RoutePointsValue(routed.Points)}\" d=\"{d}\" class=\"{RelationshipClass(kind)}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"1.5\"{MarkerAttrs(kind, relationship, reversed)}/>";
         }
 
         string RenderRelationshipLabel(JsonObject relationship, int index)
         {
             if (finalLabelRects.Get(relationship) is not { } box) return "";
             var (lx, ly) = (box.Lx!.Value, box.Ly!.Value);
-            return $"        <g data-detail=\"context\" {SvgAttrs.FocusEdgeAttrs(S(relationship.Str("from")), S(relationship.Str("to")), relationship.Str("label"), N(index), relationship.Str("id"))} data-class-relationship=\"{S(relationship.Str("kind"))}\">\n"
+            return $"        <g data-detail=\"context\" {SvgAttrs.FocusEdgeAttrs(S(relationship.Str("from")), S(relationship.Str("to")), relationship.Str("label"), N(index), relationship.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, relationship)} data-class-relationship=\"{S(relationship.Str("kind"))}\">\n"
                 + $"          <rect x=\"{N(box.X)}\" y=\"{N(box.Y)}\" width=\"{N(box.Width)}\" height=\"{N(box.Height)}\" rx=\"{N(box.Height / 2)}\" class=\"c-mask cl-label-box\"/>\n"
-                + $"          <text x=\"{N(lx)}\" y=\"{N(ly)}\" class=\"t-muted\" font-size=\"{N(RELATIONSHIP_LABEL_FONT)}\" text-anchor=\"middle\">{Utils.Esc(relationship.Str("label"))}</text>\n"
+                + $"          <text x=\"{N(lx)}\" y=\"{N(ly)}\" class=\"t-muted\" font-size=\"{N(RELATIONSHIP_LABEL_FONT)}\" text-anchor=\"middle\">{ChangeMarks.RenderChangeEdgePrefix(relationship)}{Utils.Esc(relationship.Str("label"))}</text>\n"
                 + "        </g>";
         }
 
@@ -1405,6 +1468,7 @@ public sealed class ClassRenderer : IDiagramRenderer
         // the marker at the end it belongs to.
         static string LegendSwatch(LegendEntry entry)
         {
+            if (ChangeMarks.RenderChangeLegendSwatch(entry) is { } changeSwatch) return changeSwatch;
             var y = entry.Baseline - 4;
             var x0 = entry.X + 2;
             var x1 = entry.X + LEGEND_SWATCH - 2;
@@ -1464,7 +1528,24 @@ public sealed class ClassRenderer : IDiagramRenderer
             sb.Append("          svg[data-class-ui] [data-legend-semantic-kind]:is(:hover, :focus-within) .cl-legend-hit { fill: var(--lane-fill); }\n");
             sb.Append("          svg[data-class-ui] [data-class-relationship] { transition: opacity .15s; }\n");
             sb.Append(string.Join("\n", NOTATION.Select(n => $"          svg[data-class-ui]:has([data-legend-semantic-kind=\"{n.Kind}\"]:is(:hover, :focus-within)) [data-class-relationship]:not([data-class-relationship=\"{n.Kind}\"]) {{ opacity: .15; }}"))).Append('\n');
-            // ponytail: the changeReview.active CSS block (inactive: "") arrives with PORT-026
+            if (changeReview.Active)
+            {
+                sb.Append("          svg[data-class-ui] [data-node-id][data-change-context] { --cl-hue: var(--text-dim); }\n");
+                sb.Append("          svg[data-class-ui] [data-node-id][data-change=\"added\"] { --cl-hue: var(--backend-stroke); }\n");
+                sb.Append("          svg[data-class-ui] [data-node-id][data-change=\"modified\"] { --cl-hue: var(--cloud-stroke); }\n");
+                sb.Append("          svg[data-class-ui] [data-node-id][data-change=\"removed\"] { --cl-hue: var(--security-stroke); }\n");
+                sb.Append("          svg[data-class-ui] [data-node-id][data-class-kind][data-change] > .cl-type { fill: color-mix(in srgb, var(--cl-hue) 9%, var(--mask)); }\n");
+                sb.Append("          svg[data-class-ui] [data-node-id][data-class-kind][data-change=\"added\"] > .cl-type { stroke: var(--backend-stroke); stroke-width: 1.75; }\n");
+                sb.Append("          svg[data-class-ui] [data-node-id][data-class-kind][data-change=\"modified\"] > .cl-type { stroke: var(--cloud-stroke); stroke-width: 1.75; }\n");
+                sb.Append("          svg[data-class-ui] [data-node-id][data-class-kind][data-change=\"removed\"] > .cl-type { stroke: var(--security-stroke); stroke-width: 1.6; stroke-dasharray: 0.1,3.4; stroke-linecap: round; }\n");
+                sb.Append("          svg[data-class-ui] path[data-edge-from][data-change=\"removed\"] { stroke: var(--security-stroke); stroke-width: 1.6; stroke-dasharray: 0.1,3.4; stroke-linecap: round; }\n");
+                sb.Append("          svg[data-class-ui] .cl-marker-added { stroke: var(--backend-stroke); }\n");
+                sb.Append("          svg[data-class-ui] .cl-marker-added .cl-marker-filled { fill: var(--backend-stroke); }\n");
+                sb.Append("          svg[data-class-ui] .cl-marker-modified { stroke: var(--cloud-stroke); }\n");
+                sb.Append("          svg[data-class-ui] .cl-marker-modified .cl-marker-filled { fill: var(--cloud-stroke); }\n");
+                sb.Append("          svg[data-class-ui] .cl-marker-removed { stroke: var(--security-stroke); }\n");
+                sb.Append("          svg[data-class-ui] .cl-marker-removed .cl-marker-filled { fill: var(--security-stroke); }\n");
+            }
             sb.Append("          svg[data-class-ui] [data-node-id][data-class-kind][data-emphasis] > .cl-type { stroke-width: 2.4; }\n");
             sb.Append("          @media (prefers-reduced-motion: reduce) { svg[data-class-ui] * { transition: none !important; } }\n");
             sb.Append("        </style>\n");

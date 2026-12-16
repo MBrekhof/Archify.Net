@@ -411,7 +411,9 @@ public class ParityTests
     // PORT-021: inputs that reach v3.3.5 branches no example reaches (tools/v335-seeds). Only the diagram's <svg> element is
     // compared; the page around it is the template the other rows of the type already pin.
     public static IEnumerable<object[]> V335SvgTargets() =>
-        JsonNode.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/v335-svg-manifest.json")))!.AsArray().Select(row => new object[]
+        JsonNode.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/v335-svg-manifest.json")))!.AsArray()
+            .Where(row => !ClassMarkerDefinitionTests.KnownDeviationSvgs.Contains((string)row!["svg"]!))   // a stated deviation, pinned there
+            .Select(row => new object[]
         {
             (string)row!["type"]!, Path.Combine(Fixtures.RepoRoot, (string)row["input"]!), Path.Combine(Fixtures.RepoRoot, (string)row["svg"]!),
         });

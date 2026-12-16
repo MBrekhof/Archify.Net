@@ -3,36 +3,37 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// erd/erd-svg.mjs at v3.3.5. ponytail: change marks (row and node badges, change attributes, the change edge prefix, the
-// change legend swatch and the change-review styles) are C8 (PORT-026).
+// erd/erd-svg.mjs at v3.3.5.
 sealed partial class ErdCompiler
 {
     string RenderEntityColumnRows(Box entity)
     {
-        var nameX = AttributeNameX(entity);
+        var diffGutter = EntityDiffGutter(entity.Source);
+        var nameX = AttributeNameX(entity, diffGutter);
         return string.Join("\n", entity.Source["attributes"].AsArrayOrEmpty().Select((attribute, index) =>
         {
             var rowTop = entity.Y + metrics.HeaderH + index * metrics.RowH;
             var baseline = rowTop + metrics.RowH - 5;
             // Each text repeats `data-detail="context"`: the Viewer's reader sizes the diagram from the texts that declare
             // the level themselves.
-            var keyGlyph = RenderKeyGlyphs(attribute, entity.X + Layout.PadX + 0, baseline);
+            var keyGlyph = RenderKeyGlyphs(attribute, entity.X + Layout.PadX + diffGutter, baseline);
             var typeText = AttributeTypeText(attribute);
+            var changeBadge = ChangeMarks.RenderChangeBadge(attribute as JsonObject, entity.X + Layout.PadX + 7, baseline - 4, "row", ROW_CHANGE_BADGE_FONT);
             var nameFontSize = AttributeNameFont(entity, attribute, typeText, nameX);
             var type = typeText != ""
-                ? $"<text data-detail=\"context\" x=\"{N(entity.X + entity.Width - Layout.PadX)}\" y=\"{N(baseline)}\" class=\"er-type\" font-size=\"{N(Layout.TypeFont)}\" text-anchor=\"end\">{Utils.Esc(typeText)}</text>"
+                ? $"<text data-detail=\"context\" x=\"{N(entity.X + entity.Width - Layout.PadX)}\" y=\"{N(baseline)}\" class=\"er-type\"{(Field(attribute, "previousType").Truthy() ? " data-er-type-change=\"\"" : "")} font-size=\"{N(Layout.TypeFont)}\" text-anchor=\"end\">{Utils.Esc(typeText)}</text>"
                 : "";
             var zebra = index % 2 != 0
                 ? $"<rect x=\"{N(entity.X + 4)}\" y=\"{N(rowTop + 1)}\" width=\"{N(entity.Width - 8)}\" height=\"{N(metrics.RowH - 2)}\" rx=\"4\" class=\"er-zebra\"/>"
                 : "";
             var primary = KeyRoles(attribute).Contains("pk");
             return Utils.TrailingBlanks.Replace(
-                $"          <g data-detail=\"context\" data-er-row=\"{N(index)}\">\n"
+                $"          <g data-detail=\"context\" data-er-row=\"{N(index)}\"{ChangeMarks.ChangeItemAttrs(attribute as JsonObject)}>\n"
                 + $"            <line x1=\"{N(entity.X)}\" y1=\"{N(rowTop)}\" x2=\"{N(entity.X + entity.Width)}\" y2=\"{N(rowTop)}\" class=\"c-grid er-row-rule\" stroke-width=\"0.5\"/>\n"
                 + $"            {zebra}\n"
                 + $"            {keyGlyph}\n"
                 + $"            <text data-detail=\"context\" x=\"{N(nameX)}\" y=\"{N(baseline)}\" class=\"t-primary{(primary ? " er-name-pk" : "")}\" font-size=\"{N(nameFontSize)}\">{Utils.Esc(attribute.Str("name"))}</text>\n"
-                + $"            {type}\n"
+                + $"            {type}{(changeBadge != "" ? $"\n            {changeBadge}" : "")}\n"
                 + "          </g>", "");
         }));
     }
@@ -49,7 +50,9 @@ sealed partial class ErdCompiler
         const double r = 8;
         var label = S(entity.Source.Str("label"));
         var tag = entity.Source["tag"].Truthy() ? Js.PrimitiveString(entity.Source["tag"]) : null;
-        return $"        <g {SvgAttrs.FocusNodeAttrs(entity.Id, label, passport, locale, ctx)} class=\"{HueClassOf(tag)}\">\n"
+        var badgePos = ChangeMarks.NodeChangeBadgePos(entity, rx: 8);
+        var changeBadge = ChangeMarks.RenderChangeBadge(entity.Source, badgePos.X, badgePos.Y);
+        return $"        <g {SvgAttrs.FocusNodeAttrs(entity.Id, label, passport, locale, ctx)}{EntityChangeAttrs(entity)} class=\"{HueClassOf(tag)}\">\n"
             + $"          {SvgAttrs.FocusNodeTitle(label, passport)}\n"
             + $"          <rect x=\"{N(entity.X)}\" y=\"{N(entity.Y)}\" width=\"{N(entity.Width)}\" height=\"{N(entity.Height)}\" rx=\"{N(r)}\" class=\"c-mask\"/>\n"
             + $"          <rect x=\"{N(entity.X)}\" y=\"{N(entity.Y)}\" width=\"{N(entity.Width)}\" height=\"{N(entity.Height)}\" rx=\"{N(r)}\" class=\"c-database er-table\"{SvgAttrs.AnimateAttr(meta, "node", entitySteps.Has(entity.Id) ? entitySteps.Get(entity.Id) : null)} stroke-width=\"1.2\"/>\n"
@@ -58,7 +61,7 @@ sealed partial class ErdCompiler
             + $"          {Utils.RenderSemanticSigil("database", entity.X + 8, entity.Y + 7, 14)}\n"
             + $"          <text data-node-label=\"\" x=\"{N(fit.LabelX)}\" y=\"{N(entity.Y + fit.LabelY)}\" class=\"t-primary er-title\" font-size=\"{N(fit.LabelFont ?? double.NaN)}\" font-weight=\"700\" text-anchor=\"middle\">{Utils.Esc(label)}</text>\n"
             + $"          <line x1=\"{N(entity.X)}\" y1=\"{N(header)}\" x2=\"{N(entity.X + entity.Width)}\" y2=\"{N(header)}\" class=\"c-grid er-header-rule\" stroke-width=\"1\"/>\n"
-            + $"{rows}\n"
+            + $"{rows}{(changeBadge != "" ? $"\n          {changeBadge}" : "")}\n"
             + "        </g>";
     }
 
@@ -69,7 +72,7 @@ sealed partial class ErdCompiler
         var routed = relationshipPlan.PathFor(relationship);
         var d = BundledRelationshipD(routed, relationshipPlan.TrunkRunsFor(relationship));
         var strokeWidth = RelationshipStrokeWidth(relationship);
-        return $"        <path {SvgAttrs.FocusEdgeAttrs(S(relationship.Str("from")), S(relationship.Str("to")), relationship.Str("label"), N(index), relationship.Str("id"))} data-er-ends=\"{string.Join(" ", RelationshipEnds(relationship))}\" data-composition-points=\"{Geometry.RoutePointsValue(routed.Points)}\" d=\"{d}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"{N(strokeWidth)}\" marker-start=\"url(#{CardinalityMarkerId(relationship, "from")})\" marker-end=\"url(#{CardinalityMarkerId(relationship, "to")})\"/>";
+        return $"        <path {SvgAttrs.FocusEdgeAttrs(S(relationship.Str("from")), S(relationship.Str("to")), relationship.Str("label"), N(index), relationship.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, relationship)} data-er-ends=\"{string.Join(" ", RelationshipEnds(relationship))}\" data-composition-points=\"{Geometry.RoutePointsValue(routed.Points)}\" d=\"{d}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"{N(strokeWidth)}\" marker-start=\"url(#{CardinalityMarkerId(relationship, "from")})\" marker-end=\"url(#{CardinalityMarkerId(relationship, "to")})\"/>";
     }
 
     string RenderRelationshipLabel(JsonObject relationship, int index)
@@ -78,9 +81,9 @@ sealed partial class ErdCompiler
         // `const [lx, ly] = erLabelPoint(...)`: a collapsed route has no point and throws, as the destructuring does.
         var point = relationshipPlan.ErLabelPoint(relationship)!.Value;
         var box = RelationshipLabelBox(relationship, point);
-        return $"        <g data-detail=\"context\" {SvgAttrs.FocusEdgeAttrs(S(relationship.Str("from")), S(relationship.Str("to")), relationship.Str("label"), N(index), relationship.Str("id"))} data-er-ends=\"{string.Join(" ", RelationshipEnds(relationship))}\">\n"
+        return $"        <g data-detail=\"context\" {SvgAttrs.FocusEdgeAttrs(S(relationship.Str("from")), S(relationship.Str("to")), relationship.Str("label"), N(index), relationship.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, relationship)} data-er-ends=\"{string.Join(" ", RelationshipEnds(relationship))}\">\n"
             + $"          <rect x=\"{N(box.X)}\" y=\"{N(box.Y)}\" width=\"{N(box.Width)}\" height=\"{N(box.Height)}\" rx=\"3\" class=\"c-mask\"/>\n"
-            + $"          <text x=\"{N(point.X)}\" y=\"{N(point.Y)}\" class=\"{Geometry.VariantAccent(relationship.Str("variant"))}\" font-size=\"{N(RELATIONSHIP_LABEL_FONT)}\" text-anchor=\"middle\">{Utils.Esc(relationship.Str("label"))}</text>\n"
+            + $"          <text x=\"{N(point.X)}\" y=\"{N(point.Y)}\" class=\"{Geometry.VariantAccent(relationship.Str("variant"))}\" font-size=\"{N(RELATIONSHIP_LABEL_FONT)}\" text-anchor=\"middle\">{ChangeMarks.RenderChangeEdgePrefix(relationship)}{Utils.Esc(relationship.Str("label"))}</text>\n"
             + "        </g>";
     }
 
@@ -88,6 +91,7 @@ sealed partial class ErdCompiler
     // marker's own glyph, ink and weight.
     static string LegendSwatch(LegendEntry entry)
     {
+        if (ChangeMarks.RenderChangeLegendSwatch(entry) is { } changeSwatch) return changeSwatch;
         var x = entry.X + entry.Lead;
         var centerY = entry.Baseline - 4;
         var hit = $"<rect class=\"er-legend-hit\" tabindex=\"0\" role=\"img\" aria-label=\"{Utils.Esc(entry.Label)}\" x=\"{N(x - 6)}\" y=\"{N(entry.Baseline - 15)}\" width=\"{N(entry.Width - entry.Lead + 12)}\" height=\"22\" rx=\"11\"/>";
@@ -148,6 +152,14 @@ sealed partial class ErdCompiler
         sb.Append(Utils.RenderDefinitions(RenderCardinalityDefs())).Append('\n');
         sb.Append("        <style>\n");
         sb.Append(string.Join("\n", DOMAIN_HUES.Select(hue => $"          svg[data-erd-ui=\"cards\"] .er-hue-{hue} {{ --er-hue: var(--{hue}-stroke); --er-wash: var(--{hue}-fill); }}"))).Append('\n');
+        if (changeReview.Active)
+        {
+            sb.Append("          svg[data-erd-ui=\"cards\"] [data-domain-band] { --er-hue: var(--text-dim); --er-wash: color-mix(in srgb, var(--text-dim) 10%, var(--mask)); }\n");
+            sb.Append("          svg[data-erd-ui=\"cards\"] [data-node-id][data-change-context] { --er-hue: var(--text-dim); --er-wash: color-mix(in srgb, var(--text-dim) 8%, var(--mask)); }\n");
+            sb.Append("          svg[data-erd-ui=\"cards\"] [data-node-id][data-change=\"added\"] { --er-hue: var(--backend-stroke); --er-wash: color-mix(in srgb, var(--backend-stroke) 14%, var(--mask)); }\n");
+            sb.Append("          svg[data-erd-ui=\"cards\"] [data-node-id][data-change=\"modified\"] { --er-hue: var(--cloud-stroke); --er-wash: color-mix(in srgb, var(--cloud-stroke) 15%, var(--mask)); }\n");
+            sb.Append("          svg[data-erd-ui=\"cards\"] [data-node-id][data-change=\"removed\"] { --er-hue: var(--security-stroke); --er-wash: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); }\n");
+        }
         sb.Append("          svg[data-erd-ui=\"cards\"] .er-band { fill: color-mix(in srgb, var(--er-hue) 4%, transparent); stroke: color-mix(in srgb, var(--er-hue) 20%, transparent); stroke-dasharray: none; }\n");
         sb.Append("          svg[data-erd-ui=\"cards\"] .er-band-pill { fill: var(--er-wash); stroke: color-mix(in srgb, var(--er-hue) 30%, transparent); stroke-width: .8; }\n");
         sb.Append("          svg[data-erd-ui=\"cards\"] .er-band-label { fill: var(--er-hue); letter-spacing: .08em; text-transform: uppercase; }\n");

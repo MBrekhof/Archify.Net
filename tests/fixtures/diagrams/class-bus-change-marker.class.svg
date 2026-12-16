@@ -1,0 +1,183 @@
+<svg viewBox="0 0 1212 400" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="standard" data-quality-gates="advisory" data-class-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5">
+        <title id="archify-diagram-title">Payment processors in review</title>
+        <desc id="archify-diagram-description">A new provider joins the processor hierarchy.</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+          <!-- UML relationship markers -->
+          <marker id="cl-triangle" markerWidth="16" markerHeight="16" refX="15" refY="8" orient="auto" markerUnits="userSpaceOnUse" class="cl-marker" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M 1 1.5 L 15 8 L 1 14.5 Z" class="cl-marker-hollow"/>
+          </marker>
+          <marker id="cl-triangle-added" markerWidth="16" markerHeight="16" refX="15" refY="8" orient="auto" markerUnits="userSpaceOnUse" class="cl-marker cl-marker-added" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M 1 1.5 L 15 8 L 1 14.5 Z" class="cl-marker-hollow"/>
+          </marker>
+          <marker id="cl-triangle-start" markerWidth="16" markerHeight="16" refX="15" refY="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse" class="cl-marker" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M 1 1.5 L 15 8 L 1 14.5 Z" class="cl-marker-hollow"/>
+          </marker>
+        </defs>
+        <style>
+          svg[data-class-ui] .cl-zebra { fill: color-mix(in srgb, var(--cl-hue) 6%, transparent); }
+          svg[data-class-ui] .cl-param { fill: color-mix(in srgb, var(--text) 72%, var(--text-muted)); }
+          svg[data-class-ui] .cl-hue-backend { --cl-hue: var(--backend-stroke); }
+          svg[data-class-ui] .cl-hue-frontend { --cl-hue: var(--frontend-stroke); }
+          svg[data-class-ui] .cl-hue-messagebus { --cl-hue: var(--messagebus-stroke); }
+          svg[data-class-ui] .cl-hue-database { --cl-hue: var(--database-stroke); }
+          svg[data-class-ui] .cl-type { fill: var(--mask); stroke: color-mix(in srgb, var(--cl-hue) 46%, var(--lane-stroke)); }
+          svg[data-class-ui] [data-class-kind="abstract"] .cl-type { stroke-dasharray: 5 3; stroke: color-mix(in srgb, var(--cl-hue) 64%, var(--lane-stroke)); }
+          svg[data-class-ui] .cl-header { stroke: none; }
+          svg[data-class-ui] .cl-cap { stroke: var(--cl-hue); pointer-events: none; }
+          svg[data-class-ui] .cl-badge-chip { fill: var(--cl-hue); }
+          svg[data-class-ui] .cl-badge-letter { fill: var(--mask); }
+          svg[data-class-ui] .cl-stereotype { fill: var(--text-muted); letter-spacing: .04em; }
+          svg[data-class-ui] .cl-rule { stroke: color-mix(in srgb, var(--cl-hue) 22%, var(--lane-stroke)); }
+          svg[data-class-ui] .cl-vis { font-weight: 700; }
+          svg[data-class-ui] .cl-vis-chip { fill: color-mix(in srgb, var(--text) 6%, transparent); }
+          svg[data-class-ui] .cl-type-ref { fill: var(--text-muted); }
+          svg[data-class-ui] .cl-punct { fill: var(--text-muted); opacity: .8; }
+          svg[data-class-ui] .cl-label-box { stroke: var(--lane-stroke); stroke-width: .8; }
+          svg[data-class-ui] .cl-member { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Microsoft YaHei', monospace; }
+          svg[data-class-ui] .cl-dashed { stroke-dasharray: 6 4; }
+          svg[data-class-ui] .cl-marker { stroke: var(--arrow); }
+          svg[data-class-ui] .cl-marker-hollow { fill: var(--mask); }
+          svg[data-class-ui] .cl-marker-filled { fill: var(--arrow); }
+          svg[data-class-ui] .cl-legend-hit { fill: transparent; transition: fill .15s; }
+          svg[data-class-ui] .cl-legend-hit:focus { outline: none; }
+          svg[data-class-ui] .cl-legend-hit:focus-visible { stroke: var(--arrow); stroke-width: 1.5; }
+          svg[data-class-ui] [data-legend-semantic-kind]:is(:hover, :focus-within) .cl-legend-hit { fill: var(--lane-fill); }
+          svg[data-class-ui] [data-class-relationship] { transition: opacity .15s; }
+          svg[data-class-ui]:has([data-legend-semantic-kind="dependency"]:is(:hover, :focus-within)) [data-class-relationship]:not([data-class-relationship="dependency"]) { opacity: .15; }
+          svg[data-class-ui]:has([data-legend-semantic-kind="association"]:is(:hover, :focus-within)) [data-class-relationship]:not([data-class-relationship="association"]) { opacity: .15; }
+          svg[data-class-ui]:has([data-legend-semantic-kind="inheritance"]:is(:hover, :focus-within)) [data-class-relationship]:not([data-class-relationship="inheritance"]) { opacity: .15; }
+          svg[data-class-ui]:has([data-legend-semantic-kind="realization"]:is(:hover, :focus-within)) [data-class-relationship]:not([data-class-relationship="realization"]) { opacity: .15; }
+          svg[data-class-ui]:has([data-legend-semantic-kind="composition"]:is(:hover, :focus-within)) [data-class-relationship]:not([data-class-relationship="composition"]) { opacity: .15; }
+          svg[data-class-ui]:has([data-legend-semantic-kind="aggregation"]:is(:hover, :focus-within)) [data-class-relationship]:not([data-class-relationship="aggregation"]) { opacity: .15; }
+          svg[data-class-ui] [data-node-id][data-change-context] { --cl-hue: var(--text-dim); }
+          svg[data-class-ui] [data-node-id][data-change="added"] { --cl-hue: var(--backend-stroke); }
+          svg[data-class-ui] [data-node-id][data-change="modified"] { --cl-hue: var(--cloud-stroke); }
+          svg[data-class-ui] [data-node-id][data-change="removed"] { --cl-hue: var(--security-stroke); }
+          svg[data-class-ui] [data-node-id][data-class-kind][data-change] > .cl-type { fill: color-mix(in srgb, var(--cl-hue) 9%, var(--mask)); }
+          svg[data-class-ui] [data-node-id][data-class-kind][data-change="added"] > .cl-type { stroke: var(--backend-stroke); stroke-width: 1.75; }
+          svg[data-class-ui] [data-node-id][data-class-kind][data-change="modified"] > .cl-type { stroke: var(--cloud-stroke); stroke-width: 1.75; }
+          svg[data-class-ui] [data-node-id][data-class-kind][data-change="removed"] > .cl-type { stroke: var(--security-stroke); stroke-width: 1.6; stroke-dasharray: 0.1,3.4; stroke-linecap: round; }
+          svg[data-class-ui] path[data-edge-from][data-change="removed"] { stroke: var(--security-stroke); stroke-width: 1.6; stroke-dasharray: 0.1,3.4; stroke-linecap: round; }
+          svg[data-class-ui] .cl-marker-added { stroke: var(--backend-stroke); }
+          svg[data-class-ui] .cl-marker-added .cl-marker-filled { fill: var(--backend-stroke); }
+          svg[data-class-ui] .cl-marker-modified { stroke: var(--cloud-stroke); }
+          svg[data-class-ui] .cl-marker-modified .cl-marker-filled { fill: var(--cloud-stroke); }
+          svg[data-class-ui] .cl-marker-removed { stroke: var(--security-stroke); }
+          svg[data-class-ui] .cl-marker-removed .cl-marker-filled { fill: var(--security-stroke); }
+          svg[data-class-ui] [data-node-id][data-class-kind][data-emphasis] > .cl-type { stroke-width: 2.4; }
+          @media (prefers-reduced-motion: reduce) { svg[data-class-ui] * { transition: none !important; } }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Relationships (before types for correct z-order) -->
+        <path data-edge-from="stripe" data-edge-to="processor" data-edge-key="0" data-change-context="subdued" data-class-relationship="inheritance" data-class-bus="processor" data-motion-path="M 182 238 L 182 204 Q 182 196 190 196 L 602 196 Q 610 196 610 188 L 610 154" data-composition-points="182,238;182,196;610,196;610,154" d="M 610 154 L 610 188 Q 610 196 602 196 L 190 196 Q 182 196 182 204 L 182 238" class="a-default cl-relationship" data-animate="edge" style="--step:0" stroke-width="1.5" marker-start="url(#cl-triangle-start)"/>
+        <path data-edge-from="adyen" data-edge-to="processor" data-edge-key="1" data-change="added" data-class-relationship="inheritance" data-class-bus="processor" data-motion-path="M 1038 238 L 1038 204 Q 1038 196 1030 196 L 618 196 Q 610 196 610 188 L 610 154" data-composition-points="1038,238;1038,196;610,196;610,154" d="M 610 154 L 610 188 Q 610 196 618 196 L 1030 196 Q 1038 196 1038 204 L 1038 238" class="a-default cl-relationship" data-animate="edge" style="--step:1" stroke-width="1.5" marker-start="url(#cl-triangle-start-added)"/>
+
+        <!-- Types -->
+        <g id="node-processor" data-node-id="processor" data-node-label="PaymentProcessor" tabindex="0" role="button" aria-label="Focus PaymentProcessor, Abstract class" aria-pressed="false" data-node-kind="abstract" data-node-context="Abstract class" data-change-context="neighbour" data-class-kind="abstract" class="cl-hue-backend">
+          <title>PaymentProcessor · Abstract class</title>
+          <rect x="460" y="40" width="300" height="114" rx="8" class="c-mask"/>
+          <rect x="460" y="40" width="300" height="114" rx="8" class="c-backend cl-type" data-animate="node" style="--step:0" stroke-width="1.2"/>
+          <path class="cl-header c-backend" stroke="none" d="M 468 40 H 752 A 8 8 0 0 1 760 48 V 84 H 460 V 48 A 8 8 0 0 1 468 40 Z"/>
+          <path class="cl-cap" d="M 472 41.4 H 748" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <g aria-hidden="true" class="cl-badge">
+            <rect x="472" y="54" width="16" height="16" rx="4.8" class="cl-badge-chip"/>
+            <text x="480" y="65.5" class="t-backend cl-badge-letter" font-size="10" font-weight="800" text-anchor="middle">A</text>
+          </g>
+          <text x="610" y="56" class="t-muted cl-stereotype" font-size="9.5" text-anchor="middle">«abstract»</text>
+          <text data-node-label="" x="610" y="74" class="t-primary" font-size="13.5" font-weight="700" text-anchor="middle" font-style="italic">PaymentProcessor</text>
+          <g data-detail="context" data-class-compartment="methods">
+            <line x1="460" y1="84" x2="760" y2="84" class="cl-rule" stroke-width="1"/>
+            <rect x="472" y="93.5" width="14" height="14" rx="4" class="cl-vis-chip cl-vis-public"/><text x="479" y="104" class="t-muted cl-vis cl-vis-public" font-size="11" text-anchor="middle">+</text><text data-detail="context" data-class-member="methods" x="492" y="104" class="t-primary cl-member" font-size="11" style="font-style: italic">authorize<tspan class="t-muted cl-punct">(</tspan></text>
+            <text data-detail="context" data-class-member="methods" data-class-continuation="" x="505.2" y="124" class="t-primary cl-member" font-size="11" style="font-style: italic">payment<tspan class="t-muted cl-punct">:</tspan> <tspan class="t-muted cl-type-ref">Payment</tspan></text>
+            <text data-detail="context" data-class-member="methods" data-class-continuation="" x="492" y="144" class="t-primary cl-member" font-size="11" style="font-style: italic"><tspan class="t-muted cl-punct">)</tspan><tspan class="t-muted cl-punct">:</tspan> <tspan class="t-muted cl-type-ref">Authorization</tspan></text>
+          </g>
+        </g>
+
+        <g id="node-stripe" data-node-id="stripe" data-node-label="StripeProcessor" tabindex="0" role="button" aria-label="Focus StripeProcessor, Class" aria-pressed="false" data-node-kind="class" data-node-context="Class" data-change-context="subdued" data-class-kind="class" class="cl-hue-backend">
+          <title>StripeProcessor · Class</title>
+          <rect x="32" y="238" width="300" height="104" rx="8" class="c-mask"/>
+          <rect x="32" y="238" width="300" height="104" rx="8" class="c-backend cl-type" data-animate="node" style="--step:1" stroke-width="1.2"/>
+          <path class="cl-header c-backend" stroke="none" d="M 40 238 H 324 A 8 8 0 0 1 332 246 V 272 H 32 V 246 A 8 8 0 0 1 40 238 Z"/>
+          <path class="cl-cap" d="M 44 239.4 H 320" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <g aria-hidden="true" class="cl-badge">
+            <rect x="44" y="247" width="16" height="16" rx="4.8" class="cl-badge-chip"/>
+            <text x="52" y="258.5" class="t-backend cl-badge-letter" font-size="10" font-weight="800" text-anchor="middle">C</text>
+          </g>
+          
+          <text data-node-label="" x="182" y="260" class="t-primary" font-size="13.5" font-weight="700" text-anchor="middle">StripeProcessor</text>
+          <g data-detail="context" data-class-compartment="methods">
+            <line x1="32" y1="272" x2="332" y2="272" class="cl-rule" stroke-width="1"/>
+            <rect x="44" y="281.5" width="14" height="14" rx="4" class="cl-vis-chip cl-vis-public"/><text x="51" y="292" class="t-muted cl-vis cl-vis-public" font-size="11" text-anchor="middle">+</text><text data-detail="context" data-class-member="methods" x="64" y="292" class="t-primary cl-member" font-size="11">authorize<tspan class="t-muted cl-punct">(</tspan></text>
+            <text data-detail="context" data-class-member="methods" data-class-continuation="" x="77.19999999999999" y="312" class="t-primary cl-member" font-size="11">payment<tspan class="t-muted cl-punct">:</tspan> <tspan class="t-muted cl-type-ref">Payment</tspan></text>
+            <text data-detail="context" data-class-member="methods" data-class-continuation="" x="64" y="332" class="t-primary cl-member" font-size="11"><tspan class="t-muted cl-punct">)</tspan><tspan class="t-muted cl-punct">:</tspan> <tspan class="t-muted cl-type-ref">Authorization</tspan></text>
+          </g>
+        </g>
+
+        <g id="node-adyen" data-node-id="adyen" data-node-label="AdyenProcessor" tabindex="0" role="button" aria-label="Focus AdyenProcessor, Class" aria-pressed="false" data-node-kind="class" data-node-context="Class" data-change="added" data-class-kind="class" class="cl-hue-backend">
+          <title>AdyenProcessor · Class</title>
+          <rect x="888" y="238" width="300" height="104" rx="8" class="c-mask"/>
+          <rect x="888" y="238" width="300" height="104" rx="8" class="c-backend cl-type" data-animate="node" style="--step:2" stroke-width="1.2"/>
+          <path class="cl-header c-backend" stroke="none" d="M 896 238 H 1180 A 8 8 0 0 1 1188 246 V 272 H 888 V 246 A 8 8 0 0 1 896 238 Z"/>
+          <path class="cl-cap" d="M 900 239.4 H 1176" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <g aria-hidden="true" class="cl-badge">
+            <rect x="900" y="247" width="16" height="16" rx="4.8" class="cl-badge-chip"/>
+            <text x="908" y="258.5" class="t-backend cl-badge-letter" font-size="10" font-weight="800" text-anchor="middle">C</text>
+          </g>
+          
+          <text data-node-label="" x="1038" y="260" class="t-primary" font-size="13.5" font-weight="700" text-anchor="middle">AdyenProcessor</text>
+          <g data-detail="context" data-class-compartment="methods">
+            <line x1="888" y1="272" x2="1188" y2="272" class="cl-rule" stroke-width="1"/>
+            <rect x="900" y="281.5" width="14" height="14" rx="4" class="cl-vis-chip cl-vis-public"/><text x="907" y="292" class="t-muted cl-vis cl-vis-public" font-size="11" text-anchor="middle">+</text><text data-detail="context" data-class-member="methods" x="920" y="292" class="t-primary cl-member" font-size="11">authorize<tspan class="t-muted cl-punct">(</tspan></text>
+            <text data-detail="context" data-class-member="methods" data-class-continuation="" x="933.1999999999999" y="312" class="t-primary cl-member" font-size="11">payment<tspan class="t-muted cl-punct">:</tspan> <tspan class="t-muted cl-type-ref">Payment</tspan></text>
+            <text data-detail="context" data-class-member="methods" data-class-continuation="" x="920" y="332" class="t-primary cl-member" font-size="11"><tspan class="t-muted cl-punct">)</tspan><tspan class="t-muted cl-punct">:</tspan> <tspan class="t-muted cl-type-ref">Authorization</tspan></text>
+          </g>
+          <g data-change-badge="added" pointer-events="none"><rect x="1158" y="231.5" width="18" height="13" rx="3" class="c-mask"/><rect x="1158" y="231.5" width="18" height="13" rx="3" class="c-change-badge-added" stroke-width="1"/><text x="1167" y="241.4" class="t-change-badge-added" font-size="9.5" font-weight="700" text-anchor="middle">+</text></g>
+        </g>
+
+        <!-- Relationship labels -->
+
+
+        <!-- Legend -->
+        <g data-legend="">
+          <text x="24" y="364" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="inheritance" data-legend-x="24" data-legend-baseline="384" data-legend-width="102">
+            <rect class="cl-legend-hit" tabindex="0" role="img" aria-label="Inherits" x="18" y="369" width="114" height="22" rx="11"/><path d="M 26 380 L 56 380" class="a-default cl-relationship" stroke-width="1.5" marker-end="url(#cl-triangle)"/>
+            <text x="66" y="384" class="t-muted" font-size="12" font-weight="500">Inherits</text>
+          </g>
+          <g data-legend-semantic-kind="change-added" data-legend-x="148" data-legend-baseline="384" data-legend-width="77">
+            <rect x="148" y="375" width="16" height="10" rx="2.5" class="c-change-swatch-added" stroke-width="1.5"/>
+            <text x="172" y="384" class="t-muted" font-size="12" font-weight="500">+ Added</text>
+          </g>
+          <g data-legend-semantic-kind="change-modified" data-legend-x="247" data-legend-baseline="384" data-legend-width="99">
+            <rect x="247" y="375" width="16" height="10" rx="2.5" class="c-change-swatch-modified" stroke-width="1.5"/>
+            <text x="271" y="384" class="t-muted" font-size="12" font-weight="500">~ Modified</text>
+          </g>
+          <g data-legend-semantic-kind="change-removed" data-legend-x="368" data-legend-baseline="384" data-legend-width="91">
+            <rect x="368" y="375" width="16" height="10" rx="2.5" class="c-change-swatch-removed" stroke-width="1.5"/>
+            <text x="392" y="384" class="t-muted" font-size="12" font-weight="500">− Removed</text>
+          </g>
+          <g data-legend-semantic-kind="change-unchanged" data-legend-x="481" data-legend-baseline="384" data-legend-width="91">
+            <rect x="481" y="375" width="16" height="10" rx="2.5" class="c-change-swatch-unchanged" stroke-width="1.5"/>
+            <text x="505" y="384" class="t-muted" font-size="12" font-weight="500">Unchanged</text>
+          </g>
+        </g>
+      </svg>

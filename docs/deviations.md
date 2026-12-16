@@ -458,3 +458,20 @@ In flight on the integration branch `repin-335`; rows are added card by card.
   with an explicit non-zh locale (archify#1082; a draft with no locale still differs), the heading with a lone CR or U+2028
   (archify#1083) and the `patch` payload message (archify#1084). The indeterminate sidecar namespace (archify#1071) is
   parity and its row is gone.
+
+### Fixed upstream defects
+
+- *Class hierarchy bus with a change mark (PORT-026):* `renderMarkerDefs` (render-class.mjs:355-357) loops over the
+  `busPaths` Map itself, so it reads `[relationship, points]` pairs and the change suffix is always empty. A change-marked
+  inheritance or realization drawn as a hierarchy bus then references `cl-triangle-start-<change>` (:1719), which is never
+  defined, and its supertype triangle is not drawn. The port reads each bus relationship and defines the suffixed marker; the
+  SVG otherwise equals Node's. Pinned by `ClassMarkerDefinitionTests` against Node's
+  `tests/fixtures/diagrams/class-bus-change-marker.class.svg` and the `v335-c8-members.class` seed row (its known-deviation
+  set, `KnownDeviationSvgs`). Upstream issue to follow.
+- *Class legend swatch without its marker (PORT-026):* a legend swatch draws its kind's plain marker (`cl-open`,
+  `cl-diamond-filled`, ...), but `renderMarkerDefs` defines a marker only for the relationships it draws. When every
+  relationship of a kind is change-marked (only `cl-open-added` and the like are defined), or `legend.mode: all` lists a kind
+  the model does not use, the swatch's marker is undefined and the legend shows a bare line. The second case predates v3.3.5's
+  change marks. The port also defines each legend entry's plain marker; the SVG otherwise equals Node's. Pinned by
+  `ClassMarkerDefinitionTests` against Node's `tests/fixtures/diagrams/class-legend-all-markers.class.svg` and the
+  `v335-c8-labels.class` seed row. Upstream issue to follow.
