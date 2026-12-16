@@ -21,6 +21,10 @@
     <EmbeddedResource Include="..\..\upstream\THIRD_PARTY_NOTICES.md" LogicalName="notices/THIRD_PARTY_NOTICES.md" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The HTML parser behind decodeHtmlText/decodeHtmlAttr (upstream: parse5, story/vendor/html-parser.mjs). -->
+    <PackageReference Include="AngleSharp" Version="1.11.1" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Archify.Net.Core.Tests" />
     <!-- the parity seam TemplateWriter.FeedbackLinksWhenAbsent -->
     <InternalsVisibleTo Include="Archify.Net.Cli.Tests" />

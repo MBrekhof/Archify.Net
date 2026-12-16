@@ -39,3 +39,8 @@ architecture, erd and sequence; five drilldown inputs).
 Never edit by hand. To update: check out the new tag in C:\projects\archify, re-copy the lists above, run
 `node tools/capture-gate-scripts.mjs`, re-run the capture scripts and the parity suite, port the deltas (the PORT-014 plan,
 `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`, Task 1).
+
+Dependencies: upstream vendors parse5 (`story/vendor/html-parser.mjs`) and parses HTML with it. The port uses AngleSharp
+1.11.1 in its place (PackageReference in `src/Archify.Net.Core/Archify.Net.Core.csproj`, PORT-028 decision D4 (a)); since
+PORT-029 only for the one-element fragments of `decodeHtmlText`/`decodeHtmlAttr` (`Shared/HtmlFragments.cs`). Both follow
+the WHATWG tokenizer and named-reference table; re-check that on a parse5 bump.
