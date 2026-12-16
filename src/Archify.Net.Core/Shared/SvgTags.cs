@@ -5,9 +5,9 @@ namespace Archify.Net;
 // One open element on the way to a tag: `{ name, tag, viewport, parent }` (svgTagsWithViewports).
 public sealed record SvgTagContext(string Name, string Tag, double[] Viewport, SvgTagContext? Parent);
 
-// The part of svg-tags.mjs (v3.3.5) that arrowhead.mjs imports: lines 1-78, 95-108, 121-128, 859-905.
-// ponytail: parseAttrs, walkHtmlTags, endOfTag and the tag sets wait for the checker card (C11); firstHtmlAttrSpan and
-// isShadowHostTag for the explainer card (C12). ArtifactChecker keeps its own v3.2.0 regexes until C11.
+// The part of svg-tags.mjs (v3.3.5) that arrowhead.mjs and the checker import: lines 1-108, 121-128, 218-252, 859-905.
+// C11 not ported: walkHtmlTags and its tag sets (contrived input, PORT-029 decision 5); firstHtmlAttrSpan and
+// isShadowHostTag wait for the explainer card (C12).
 public static class SvgTags
 {
     // Consume comments and CDATA as whole tokens, including any tag-like prose.
@@ -104,6 +104,34 @@ public static class SvgTags
             yield return (match.Groups[1].Value,
                 match.Groups[2].Success ? match.Groups[2].Value : match.Groups[3].Success ? match.Groups[3].Value : match.Groups[4].Success ? match.Groups[4].Value : null);
         }
+    }
+
+    // parseAttrs (svg-tags.mjs:80-93): valueless attributes dropped, the last duplicate wins, names as authored. Lookup only.
+    public static Dictionary<string, string> ParseAttrs(string tag)
+    {
+        var attrs = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (name, value) in AttrEntries(tag)) if (value is not null) attrs[name] = value;
+        return attrs;
+    }
+
+    // endOfTag (svg-tags.mjs:218-252): consume a tag from `from` (just past its name scan) through its '>', with the value
+    // tracking of IsSelfClosingTag. The index of the '>', or -1 when the tag never terminates.
+    public static int EndOfTag(string source, int from)
+    {
+        char? quote = null;
+        var value = 'n';   // n: none | a: in attribute name | w: whitespace after a name | p: just after '=' | u: unquoted value
+        for (var k = from; k < source.Length; k += 1)
+        {
+            var ch = source[k];
+            if (quote is not null) { if (ch == quote) { quote = null; value = 'n'; } }
+            else if (ch == '>') return k;
+            else if (value == 'a') { if (ch == '=') value = 'p'; else if (IsTagSpace(ch)) value = 'w'; else if (ch == '/') value = 'n'; }
+            else if (value == 'w') { if (ch == '=') value = 'p'; else if (ch == '/') value = 'n'; else if (!IsTagSpace(ch)) value = 'a'; }
+            else if (value == 'p') { if (ch is '"' or '\'') quote = ch; else if (!IsTagSpace(ch)) value = 'u'; }
+            else if (value == 'u') { if (IsTagSpace(ch)) value = 'n'; }
+            else if (ch == '=' || (!IsTagSpace(ch) && ch != '/')) value = 'a';
+        }
+        return -1;
     }
 
     // [key, value, name]: HTML keeps the first spelling of each name, including valueless attributes (value ''). Only A-Z
