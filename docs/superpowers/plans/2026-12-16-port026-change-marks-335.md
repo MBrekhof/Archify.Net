@@ -160,3 +160,35 @@ Left out, each with a `ponytail:` comment naming its card:
 - A3. The C8 sites in the recently re-ported renderers (dataflow, ERD and class, architecture, workflow) are found by
   upstream line anchors, not by comment line numbers.
 - A4. The rows green today stay green; they are the check.
+
+## Outcome (2026-12-16)
+
+- **Commits on `repin-335`:**
+  - `c5609fb`: this plan and its review;
+  - `46dc01e`: Task 0, `Shared/ChangeMarks.cs` (all of `change-marks.mjs`), `LegendEntry` gains `Change`,
+    `ClassName`, `Marker` and `Dash`, `tests/fixtures/js/change-marks.json` and `ChangeMarksTests`;
+  - `c288c69`: Task 1, 83 seeds in `tools/v335-seeds/C8.json`, the capture loops, load-time rows read by
+    `V335_architecture_diagnostics`;
+  - `77c9035`: T1, architecture, workflow, sequence, dataflow and lifecycle;
+  - `dc88e2f`, `0af992d`, `5994f8f`: T2, ERD and class, plus two fixes of upstream defects (below);
+  - `ef6993b`: T3, tree, timeline and waterfall;
+  - merges `efc1d62`, `20343e9`, `468c293`, `cccc43e`, `e9951af`, `e160fae`;
+  - `c2dad55`: `class-erd-router.json` gains the two class marker inputs.
+- **Red at `c2dad55`: Core 351 of 7,126 (C7: 380), Cli 119 (C7: 134), Mcp 2.** No test turned red. 38 of the 41 C8
+  render rows are green; the 3 left use `layout.mode: "auto"` (C13).
+- **C8 Cli rows still red, owned elsewhere:**
+  - C9 (`--layout-json`): `layout/drilldown-api.dataflow`, `layout/checkout-ledger.sequence`,
+    `layout/checkout-ledger.erd`, `layout/drilldown-api.sequence`;
+  - C11: `finalize` of `release-delivery.workflow` and `incident-response.workflow` at `--quality standard`.
+- **Fixed upstream defects** (known-deviation rows in `ClassMarkerDefinitionTests`, recorded in `docs/deviations.md`):
+  - a change-marked hierarchy bus references `cl-triangle-start-<change>` without defining it (UPSTREAM-018);
+  - legend swatches reference markers that are not defined when every relationship of a kind is marked, or
+    `legend.mode: all` lists an unused kind (UPSTREAM-019).
+
+  Martin 2026-12-16: the upstream issues are not filed now; one issue for both when he says so.
+- T3 also ported the legend `widthRepair` with the `legend.change` key and `minimumTimelineCanvasHeight`. PORT-032's C3
+  note listed both as C14 work; they are done.
+- **Not reached by any seed:** the timeline lane badge fallback (unreachable by construction) and the workflow group
+  badge fallback.
+- **Reviews** in `docs/reviews/2026-12-16-PORT-026/`: plan, Vibe 0/5/2 (all taken); implementation, Vibe 0/0/2 (the two
+  fixes above, already recorded). No Fable final review (Martin 2026-12-16: token budget).

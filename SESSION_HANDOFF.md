@@ -11,10 +11,10 @@ PORT-020 (C2, the shared layer), PORT-021 (C3, six renderers) and PORT-022 (C4, 
 same day; the chain continues with PORT-023 to PORT-033. See "State: the re-pin to v3.3.5" directly below. `master`
 stays on v3.2.0 parity until that branch is green.
 
-Updated 2026-12-16: PORT-023 (C5, ERD and class relationships), PORT-024 (C6, workflow) and PORT-025 (C7, dataflow)
-are done on `repin-335`; the chain continues with PORT-026 (C8).
+Updated 2026-12-16: PORT-023 (C5, ERD and class relationships), PORT-024 (C6, workflow), PORT-025 (C7, dataflow)
+and PORT-026 (C8, change marks) are done on `repin-335`; the chain continues with PORT-027 (C9).
 
-## State: the re-pin to v3.3.5 (PORT-014, PORT-020 to PORT-022 done 2026-12-15, PORT-023 to PORT-025 2026-12-16; PORT-026 to PORT-033 open)
+## State: the re-pin to v3.3.5 (PORT-014, PORT-020 to PORT-022 done 2026-12-15, PORT-023 to PORT-026 2026-12-16; PORT-027 to PORT-033 open)
 
 - The re-pin to archify v3.3.5 (commit `9045d283`) is a chain of fifteen cards, C1 to C15, on the integration branch
   `repin-335`. Plan with the chain: `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`; its last section maps
@@ -129,13 +129,28 @@ are done on `repin-335`; the chain continues with PORT-026 (C8).
     NaN comparator result differently from V8. It is the same family as PORT-023 R4-1.
 - **Red after C7: Core 380 of 7,024, Cli 134, Mcp 2.** No test turned red. The dataflow rows still red are C14
   (`df-unknown-endpoint`, `df-duplicate-node`: repair content) and C8 (`v335-change`, `v335-emphasis`).
-- **Next card:** C8 (PORT-026, change marks across all ten renderers); C10 = PORT-028 (the HTML5 parser spike, which
-  ends in decision D4 for Martin) can run beside it.
+- **C8 (PORT-026, change marks in all ten renderers) is done on `repin-335`** (2026-12-16).
+  - Commits: `c5609fb` plan and plan review; `46dc01e` Task 0, `Shared/ChangeMarks.cs` and `change-marks.json`;
+    `c288c69` Task 1, 83 seeds `tools/v335-seeds/C8.json`; renderers in three hand-made worktrees, T1 `77c9035`
+    (architecture, workflow, sequence, dataflow, lifecycle), T2 `dc88e2f` `0af992d` `5994f8f` (ERD, class), T3
+    `ef6993b` (tree, timeline, waterfall), merged in `e9951af`, `e160fae` and earlier; `c2dad55` router fixture rows.
+    Worktrees and branches removed.
+  - Two upstream class-marker defects are fixed in the port (known-deviation rows in `ClassMarkerDefinitionTests`,
+    `docs/deviations.md`; UPSTREAM-018 CARD-3593, UPSTREAM-019 CARD-3594).
+  - Plan with its outcome: `docs/superpowers/plans/2026-12-16-port026-change-marks-335.md`. Reviews in
+    `docs/reviews/2026-12-16-PORT-026/`: plan, Vibe 0/5/2; implementation, Vibe 0/0/2. No Fable.
+- **Red after C8: Core 351 of 7,126, Cli 119, Mcp 2.** No test turned red. The C8 rows still red: 3 render rows on
+  auto layout (C13), 4 `layout/*` Cli rows (C9), 2 workflow `finalize --quality standard` Cli rows (C11).
+- **Next card:** C9 (PORT-027, layout reports); C10 = PORT-028 (the HTML5 parser spike, which ends in decision D4 for
+  Martin) can run beside it.
 - **Open with Martin:** (1) settled 2026-12-15: follow decision 3, the port emits its own notices
   block (PORT-034, CARD-3588, Todo; today it still embeds Archify's four files). (2) D4 after the C10 spike. (3) TZ-001 (decides the Monrovia
-  C3 row too).
+  C3 row too). (4) UPSTREAM-018/019: Martin 2026-12-16 "not now"; one issue for both when he says so. (5) PORT-035
+  stays parked (Martin 2026-12-16).
 
-Martin's standing order for the arc: each branch Fable-reviewed (plan and branch), then merge and push. No deploy.
+Martin's standing order for the arc: merge and push to `repin-335`; no deploy, no merge to `master`, no upstream
+filing. Since 2026-12-16: **no Fable final review** (token budget) and **pragmatic mode**: realistic-input findings
+only, small seed sets, one Vibe plan round and one implementation round, edge cases at most a line on a card.
 External reviews run on Mistral Vibe since 2026-11-26 (Martin); the process and the wrapper are in `~/.claude/docs/external-review.md`,
 and each card's record is in `docs/reviews/` (`summary.md` has one row per card).
 
