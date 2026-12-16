@@ -36,7 +36,24 @@
       "message": "An executable URL is not allowed.",
       "subject": {
         "input": "<html>",
-        "line": 531,
+        "line": 532,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "An executable URL is not allowed.",
+        "example": "Use an https URL or a stable #anchor."
+      },
+      "supportedFixes": [
+        "Use an https URL or a stable #anchor."
+      ]
+    },
+    {
+      "code": "explainer/unsafe-url",
+      "severity": "error",
+      "message": "An executable URL is not allowed.",
+      "subject": {
+        "input": "<html>",
+        "line": 533,
         "component": "document"
       },
       "evidence": {
@@ -53,7 +70,7 @@
       "message": "Images must use embedded image data or a same-document fragment.",
       "subject": {
         "input": "<html>",
-        "line": 531,
+        "line": 533,
         "component": "image"
       },
       "evidence": {
@@ -63,6 +80,23 @@
       "supportedFixes": [
         "Use a prepared local image or a reference to an image in this document."
       ]
+    },
+    {
+      "code": "explainer/unsafe-url",
+      "severity": "error",
+      "message": "An executable URL is not allowed.",
+      "subject": {
+        "input": "<html>",
+        "line": 534,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "An executable URL is not allowed.",
+        "example": "Use an https URL or a stable #anchor."
+      },
+      "supportedFixes": [
+        "Use an https URL or a stable #anchor."
+      ]
     }
   ],
   "composition": {
@@ -70,7 +104,7 @@
     "profile": "standard",
     "status": "fail",
     "summary": {
-      "errors": 2,
+      "errors": 4,
       "warnings": 0
     },
     "issues": [
@@ -80,7 +114,24 @@
         "message": "An executable URL is not allowed.",
         "subject": {
           "input": "<html>",
-          "line": 531,
+          "line": 532,
+          "component": "document"
+        },
+        "evidence": {
+          "reason": "An executable URL is not allowed.",
+          "example": "Use an https URL or a stable #anchor."
+        },
+        "supportedFixes": [
+          "Use an https URL or a stable #anchor."
+        ]
+      },
+      {
+        "code": "explainer/unsafe-url",
+        "severity": "error",
+        "message": "An executable URL is not allowed.",
+        "subject": {
+          "input": "<html>",
+          "line": 533,
           "component": "document"
         },
         "evidence": {
@@ -97,7 +148,7 @@
         "message": "Images must use embedded image data or a same-document fragment.",
         "subject": {
           "input": "<html>",
-          "line": 531,
+          "line": 533,
           "component": "image"
         },
         "evidence": {
@@ -106,6 +157,23 @@
         },
         "supportedFixes": [
           "Use a prepared local image or a reference to an image in this document."
+        ]
+      },
+      {
+        "code": "explainer/unsafe-url",
+        "severity": "error",
+        "message": "An executable URL is not allowed.",
+        "subject": {
+          "input": "<html>",
+          "line": 534,
+          "component": "document"
+        },
+        "evidence": {
+          "reason": "An executable URL is not allowed.",
+          "example": "Use an https URL or a stable #anchor."
+        },
+        "supportedFixes": [
+          "Use an https URL or a stable #anchor."
         ]
       }
     ],
