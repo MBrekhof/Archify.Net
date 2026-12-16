@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      920,
+      360
+    ]
+  },
+  "stages": [
+    {
+      "label": "Sources"
+    },
+    {
+      "label": "Processing"
+    },
+    {
+      "label": "Storage"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "source",
+      "type": "backend",
+      "label": "source",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "transform",
+      "type": "database",
+      "label": "transform",
+      "stage": 1,
+      "row": 1,
+      "height": 110
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "store",
+      "stage": 2,
+      "row": 1,
+      "height": 110
+    }
+  ],
+  "flows": [
+    {
+      "from": "source",
+      "to": "transform",
+      "label": "Load"
+    },
+    {
+      "from": "transform",
+      "to": "store",
+      "label": "Save"
+    }
+  ]
+}

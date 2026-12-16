@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Data-flow layout validation failed:\n- Node \"source\" starts above the readable diagram area — keep y at or above 104.\n- Node \"store\" exceeds the readable diagram area — keep y within [104, 268] so that y + height does not pass 326. Raising meta.viewBox[1] to at least 554 and at most 593 also fits it and still fits the target viewport.",
+  "diagnostics": [
+    {
+      "code": "dataflow/node-above-area",
+      "severity": "error",
+      "message": "Node \"source\" starts above the readable diagram area — keep y at or above 104.",
+      "subject": {
+        "diagramType": "dataflow",
+        "node": "source",
+        "path": "/nodes/0/yOffset"
+      },
+      "evidence": {
+        "y": 102,
+        "areaTop": 104,
+        "yOffset": -140,
+        "verifiedRepair": {
+          "kind": "optional-y-offset-removal",
+          "scope": "complete-dataflow-compile",
+          "changes": [
+            {
+              "op": "remove",
+              "path": "/nodes/0/yOffset"
+            },
+            {
+              "op": "remove",
+              "path": "/nodes/2/yOffset"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the authored vertical offsets are flexible, apply these edits together: remove /nodes/0/yOffset, remove /nodes/2/yOffset.",
+        "raise or remove the negative yOffset on node \"source\""
+      ]
+    },
+    {
+      "code": "dataflow/node-below-area",
+      "severity": "error",
+      "message": "Node \"store\" exceeds the readable diagram area — keep y within [104, 268] so that y + height does not pass 326. Raising meta.viewBox[1] to at least 554 and at most 593 also fits it and still fits the target viewport.",
+      "subject": {
+        "diagramType": "dataflow",
+        "node": "store",
+        "path": "/nodes/2/yOffset"
+      },
+      "evidence": {
+        "y": 422,
+        "height": 58,
+        "areaBottom": 326,
+        "requiredViewBoxHeight": 554,
+        "requiredViewBoxFitsViewport": true,
+        "maximumViewBoxHeight": 593,
+        "viewBoxHeight": 400,
+        "verifiedRepairAt": "/nodes/0/yOffset"
+      },
+      "supportedFixes": [
+        "If the authored vertical offsets are flexible, apply the verifiedRepair bundle on /nodes/0/yOffset together.",
+        "lower yOffset on node \"store\"",
+        "raise meta.viewBox[1] to at least 554 and at most 593, then rerun deliver and visual-check"
+      ]
+    }
+  ]
+}

@@ -2,8 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// dataflow-validation.mjs at v3.3.5, createDataflowValidation. Plan decision 2: verifyNodeRowEdit is null (the repair
-// layer runs at discoverFixes: false), so node-overlap never names a verified row.
+// dataflow-validation.mjs at v3.3.5, createDataflowValidation.
 internal sealed partial class DataflowCompilation
 {
     // Mirrors the authored minimum in schemas/dataflow.schema.json: a repair that
@@ -197,6 +196,7 @@ internal sealed partial class DataflowCompilation
         // :224-280 node overlaps.
         var overlaps = new List<(Box A, Box B, int SecondIndex)>();
         var totalOverlaps = 0;
+        var sharedCandidates = new List<int>();
         for (var i = 0; i < authoredNodes.Count; i += 1)
         {
             var a = NodeOf(authoredNodes[i].Str("id") ?? "undefined")!;
@@ -204,23 +204,50 @@ internal sealed partial class DataflowCompilation
             {
                 var b = NodeOf(authoredNodes[j].Str("id") ?? "undefined")!;
                 if (!Geometry.RectsOverlap(a, b, Layout.NodeGap)) continue;
-                // ponytail: sharedCandidates (:233-235) only feed verifyNodeRowEdit, null at discoverFixes: false (C14).
+                // A single row edit must move a node shared by every overlapping pair.
+                if (totalOverlaps == 0) sharedCandidates = [j, i];
+                else if (sharedCandidates.Count > 0) sharedCandidates = sharedCandidates.Where(index => index == i || index == j).ToList();
                 totalOverlaps += 1;
                 if (totalOverlaps <= Layout.MaxReportedOverlapPairs) overlaps.Add((a, b, j));
             }
         }
+        // :240-252 verifiedEdit.
+        (int Index, double Row)? verifiedEdit = null;
+        if (scene.VerifyNodeRowEdit is { } verifyNodeRowEdit)
+        {
+            foreach (var index in sharedCandidates)
+            {
+                var node = NodeOf(authoredNodes[index].Str("id") ?? "undefined")!;
+                var nodeRow = node.Source.Num("row") ?? double.NaN;
+                var rows = Layout.RowTops.Select((_, row) => (double)row).Where(row => row != nodeRow).ToList();
+                Js.Sort(rows, (left, right) => Math.Abs(left - nodeRow) - Math.Abs(right - nodeRow));
+                double? found = null;
+                foreach (var row in rows)
+                {
+                    if (verifyNodeRowEdit(index, row, NodeEditGeometryOf)) { found = row; break; }
+                }
+                if (found is null) continue;
+                verifiedEdit = (index, found.Value);
+                break;
+            }
+        }
         foreach (var (a, b, secondIndex) in overlaps)
         {
-            var target = NodeOf(authoredNodes[secondIndex].Str("id") ?? "undefined")!;
+            var targetIndex = verifiedEdit?.Index ?? secondIndex;
+            var row = verifiedEdit?.Row;
+            var target = NodeOf(authoredNodes[targetIndex].Str("id") ?? "undefined")!;
             var otherId = ReferenceEquals(target, b) ? a.Id : b.Id;
-            var path = $"/nodes/{N(secondIndex)}/row";
+            var path = $"/nodes/{N(targetIndex)}/row";
             var message = $"Nodes \"{a.Id}\" and \"{b.Id}\" are less than {N(Layout.NodeGap)}px apart. "
-                + "Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.";
+                + (row is null
+                    ? "Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate."
+                    : $"Node \"{target.Id}\" can move to row {N(row.Value)} in its current stage.");
             var evidence = new JsonObject { ["otherId"] = otherId, ["minimumGapPx"] = Layout.NodeGap };
             if (target.Source.ContainsKey("stage")) evidence["stage"] = target.Source["stage"]?.DeepClone();
             if (target.Source.ContainsKey("row")) evidence["row"] = target.Source["row"]?.DeepClone();
             diagnostics.Add(new("dataflow/node-overlap", Severity.Error, message,
-                new JsonObject { ["diagramType"] = "dataflow", ["node"] = target.Id, ["path"] = path }, evidence, [], null));
+                new JsonObject { ["diagramType"] = "dataflow", ["node"] = target.Id, ["path"] = path }, evidence,
+                row is null ? [] : [$"set {path} to verified row {N(row.Value)}"], null));
             problems.Add(message);
         }
         if (totalOverlaps > Layout.MaxReportedOverlapPairs)

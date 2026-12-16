@@ -3,10 +3,16 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
+// render-dataflow.mjs:30 `verifyRenderedSvg(candidateSvg, diagram, { complete, onViewportHeightIssue })`.
+internal delegate bool DataflowSvgVerifier(string svg, JsonObject diagram, bool complete = false, Action? onViewportHeightIssue = null);
+
 // dataflow-compiler.mjs at v3.3.5: compileDataflow, compileDataflowScene (with the spread-rows fallback),
 // compileInferredRows and compileAtRows (attempt, buildWithBypass, tryOptions). `build(rebalancePorts, probe, capture)`
 // is one DataflowCompilation; its modules are the partial files DataflowRouting/Labels/Svg/Validation/Proposals.cs.
-internal sealed class DataflowCompiler(RenderContext ctx, JsonObject dataflow, string? qualityProfile, Func<string, bool, bool>? verifyRenderedSvg)
+// `ctx` is the context of `dataflow` (ctx.ForCandidate for a probe's candidate); `discoverFixes` and
+// `measureNodeEditGeometry` are compileDataflowScene's options. A null verifier is upstream's absent `verifyRenderedSvg`.
+internal sealed class DataflowCompiler(RenderContext ctx, JsonObject dataflow, string? qualityProfile, DataflowSvgVerifier? verifyRenderedSvg,
+    bool discoverFixes = true, bool measureNodeEditGeometry = false)
 {
     readonly List<JsonObject> nodes = dataflow["nodes"].AsArrayOrEmpty().Select(node => (JsonObject)node!).ToList();
     readonly List<JsonObject> flows = dataflow["flows"].AsArrayOrEmpty().Select(node => (JsonObject)node!).ToList();
@@ -14,22 +20,79 @@ internal sealed class DataflowCompiler(RenderContext ctx, JsonObject dataflow, s
     // The DataflowModelTests seam (plan decision 4); null in every render.
     readonly DataflowModelRecorder? model = DataflowModelRecorder.Current.Value;
 
-    // :18-44 compileDataflow at discoverFixes: false (plan decision 2).
-    // ponytail: `eligible`, addVerifiedStageRowRepair, addPresentationRepair, addReferenceRepairs and addEndpointSideRepair
-    // (:21-41) are the repair layer, C14 (PORT-032); at discoverFixes: false none runs and the failure is thrown as built.
-    public string Compile() => CompileDataflowScene().Svg;
+    static readonly string[] PinnedFlowFields = ["via", "channelX", "channelY", "labelAt", "labelDx", "labelDy", "labelSegment", "fromSide", "toSide"];
+
+    // :18-44 compileDataflow.
+    public string Compile()
+    {
+        var meta = ctx.Meta;
+        var eligible = discoverFixes && verifyRenderedSvg is not null && qualityProfile == "showcase"
+            && nodes.Count <= 40 && flows.Count <= 64 && meta?.ContainsKey("viewBox") != true
+            && nodes.Any(node => node.ContainsKey("row"))
+            && !nodes.Any(node => node.ContainsKey("yOffset"))
+            && !flows.Any(flow => PinnedFlowFields.Any(flow.ContainsKey));
+        try
+        {
+            return eligible
+                ? ctx.Diagnostics.WithIsolatedRecording(CompileDataflowScene).Svg
+                : CompileDataflowScene().Svg;
+        }
+        catch (ArchifyDiagnosticException error) when (DataflowCompilation.LayoutFailure(error))
+        {
+            var repairs = new DataflowRepairs(ctx, dataflow, qualityProfile, verifyRenderedSvg);
+            if (eligible) repairs.AddVerifiedStageRowRepair(error);
+            if (discoverFixes)
+            {
+                repairs.AddPresentationRepair(error);
+                repairs.AddReferenceRepairs(error);
+                ReferenceRepair.AddEndpointSideRepair(dataflow, "flows", error.Diagnostics, repairs.CompileRepairCandidate(verifyRenderedSvg),
+                    new ProbeOptions(ctx, qualityProfile)
+                    {
+                        HasVisibleLegend = error.Data["visibleLegend"] as bool?,
+                        BaselineLabelGeometry = error.Data["referenceLabelGeometry"] as Func<ReferenceLabelGeometry?>,
+                    });
+            }
+            throw;
+        }
+    }
 
     // :51-119 compileDataflowScene.
-    // ponytail: verifyNodeRowEdit (:54-78) is null and measurePresentationEdit (:79) false at discoverFixes: false (C14).
-    DataflowCompilation.Result CompileDataflowScene()
+    internal DataflowCompilation.Result CompileDataflowScene()
     {
+        // :53-78 verifyNodeRowEdit: one row edit of the authored scene, compiled without the verifier (it is not in
+        // `options`) and checked against the baseline's pinned labels. `tested` is shared by every build of this scene.
+        var tested = new JsMap<string, DataflowCompilation.NodeEditGeometry?>();
+        bool VerifyNodeRowEdit(int index, double row, Func<DataflowCompilation.NodeEditGeometry> measureBaseline)
+        {
+            var key = $"{Js.Num(index)}/{Js.Num(row)}";
+            if (!tested.Has(key))
+            {
+                if (tested.Count >= (DataflowCompilation.Layout.RowTops.Length - 1) * 2) return false;
+                var candidate = ctx.Brands.CloneDiagramWithBrandMarks(ctx.Type, dataflow);
+                candidate["nodes"]![index]!["row"] = row;
+                DataflowCompilation.NodeEditGeometry? nextGeometry = null;
+                try
+                {
+                    var next = DataflowRepairs.Unrecorded(() => ctx.Diagnostics.WithIsolatedRecording(() =>
+                        new DataflowCompiler(ctx.ForCandidate(candidate), candidate, qualityProfile, null, discoverFixes: false, measureNodeEditGeometry: true)
+                            .CompileDataflowScene()));
+                    if (verifyRenderedSvg!(next.Svg, candidate)) nextGeometry = next.NodeEditGeometry;
+                }
+                catch (ArchifyDiagnosticException error) when (error.Diagnostics.Count > 0) { }
+                tested.Set(key, nextGeometry);
+            }
+            var geometry = tested.Get(key);
+            return geometry is not null && DataflowRepairs.NodeEditPreservesLabels(measureBaseline(), geometry);
+        }
+        var scene = new DataflowCompilation.SceneOptions(discoverFixes, discoverFixes && verifyRenderedSvg is not null ? VerifyNodeRowEdit : null,
+            measureNodeEditGeometry, verifyRenderedSvg is not null && ReferenceRepair.CanProbeSceneRepairs(dataflow, discoverFixes));
         var geometry = new DataflowGeometry(ctx, dataflow, qualityProfile);
-        if (!nodes.Any(node => !node.ContainsKey("row"))) return CompileAtRows(nodes, geometry, measureSpreadLegend: false, compareRows: false);
+        if (!nodes.Any(node => !node.ContainsKey("row"))) return CompileAtRows(nodes, geometry, scene, measureSpreadLegend: false, compareRows: false);
         var (baseline, ordered) = AssignMissingStageRows(geometry);
         var eligibleSpread = geometry.AutomaticShowcase && verifyRenderedSvg is not null && nodes.Count <= 24
             && flows.Count <= 32 && nodes.All(node => !node.ContainsKey("row") && !node.ContainsKey("yOffset"))
             && !flows.Any(DataflowCompilation.HasPinnedFlowGeometry) && ctx.Meta!["viewBox"] is not JsonArray;
-        DataflowCompilation.Result Compile(List<JsonObject> rows, bool compareRows) => CompileAtRows(rows, geometry, eligibleSpread, compareRows);
+        DataflowCompilation.Result Compile(List<JsonObject> rows, bool compareRows) => CompileAtRows(rows, geometry, scene, eligibleSpread, compareRows);
         try
         {
             return CompileInferredRows(baseline, ordered, rows => Compile(rows, ordered is not null));
@@ -55,7 +118,7 @@ internal sealed class DataflowCompiler(RenderContext ctx, JsonObject dataflow, s
                 {
                     var result = Compile(spread, true);
                     if ((!visibleLegend || result.Svg.Contains(" data-legend=\"\"", StringComparison.Ordinal))
-                        && verifyRenderedSvg!(result.Svg, true)) return result;
+                        && verifyRenderedSvg!(result.Svg, dataflow, complete: true)) return result;
                 }
                 catch (ArchifyDiagnosticException error) when (DataflowCompilation.LayoutFailure(error))
                 {
@@ -69,9 +132,9 @@ internal sealed class DataflowCompiler(RenderContext ctx, JsonObject dataflow, s
     }
 
     // dataflow-layout.mjs:77-84 assignMissingStageRows.
-    (List<JsonObject> Baseline, List<JsonObject>? Ordered) AssignMissingStageRows(DataflowGeometry geometry)
+    internal (List<JsonObject> Baseline, List<JsonObject>? Ordered) AssignMissingStageRows(DataflowGeometry geometry, bool? canReorderOption = null)
     {
-        var canReorder = !flows.Any(DataflowCompilation.HasPinnedFlowGeometry);
+        var canReorder = canReorderOption ?? !flows.Any(DataflowCompilation.HasPinnedFlowGeometry);
         var areaTop = DataflowCompilation.Layout.DiagramAreaTop;
         var areaBottom = geometry.AutomaticShowcase ? double.PositiveInfinity : geometry.InitialViewBox[1] - DataflowCompilation.Layout.StageBottomPad;
         model?.StageRowsCall(nodes, flows, canReorder, areaTop, areaBottom, geometry.MeasureNode);
@@ -117,10 +180,11 @@ internal sealed class DataflowCompiler(RenderContext ctx, JsonObject dataflow, s
     }
 
     // :144-329 compileAtRows. `dataflow: { ...options.dataflow, nodes: rows }` is the rows list beside the shared flows.
-    DataflowCompilation.Result CompileAtRows(List<JsonObject> rows, DataflowGeometry geometry, bool measureSpreadLegend, bool compareRows)
+    DataflowCompilation.Result CompileAtRows(List<JsonObject> rows, DataflowGeometry geometry, DataflowCompilation.SceneOptions scene,
+        bool measureSpreadLegend, bool compareRows)
     {
         DataflowCompilation.Result? Build(bool rebalancePorts, DataflowCompilation.Probe? probe, DataflowCompilation.BypassCapture? capture) =>
-            new DataflowCompilation(ctx, dataflow, rows, geometry, qualityProfile, rebalancePorts, probe, capture, compareRows, measureSpreadLegend).Run();
+            new DataflowCompilation(ctx, dataflow, rows, geometry, qualityProfile, rebalancePorts, probe, capture, compareRows, measureSpreadLegend, scene).Run();
 
         // :266-274. The carrier's diagnostics become what this attempt recorded (rendererFailure under isolated recording).
         // ponytail: `{ capture: Boolean(template && discoverFixes) }` has no port counterpart (Diagnostics.cs:87).
@@ -264,8 +328,21 @@ internal sealed partial class DataflowCompilation
     }
 
     // The build result (dataflow-proposals.mjs:266, :284-285); the compareRows metrics are zero/null when not measured.
-    // ponytail: referenceLabelGeometry, endpointRoute and nodeEditGeometry feed the repair layer (C14).
-    internal sealed record Result(string Svg, int Crossings = 0, int AdjacentCrossings = 0, RouteBudget? Budget = null);
+    internal sealed record Result(string Svg, int Crossings = 0, int AdjacentCrossings = 0, RouteBudget? Budget = null)
+    {
+        public Func<ReferenceLabelGeometry>? LabelGeometry { get; init; }
+        public Func<int, EndpointRoute>? EndpointRoute { get; init; }
+        public NodeEditGeometry? NodeEditGeometry { get; init; }
+    }
+
+    // compileDataflowScene's per-scene options (dataflow-compiler.mjs:54-80): `discoverFixes`, `verifyNodeRowEdit`,
+    // `measureNodeEditGeometry`, `measurePresentationEdit`.
+    internal sealed record SceneOptions(bool DiscoverFixes, Func<int, double, Func<NodeEditGeometry>, bool>? VerifyNodeRowEdit,
+        bool MeasureNodeEditGeometry, bool MeasurePresentationEdit);
+
+    // dataflow-proposals.mjs:153 `{ paths, pinnedLabels, arrowheadMasks }`, keyed by flow index.
+    internal sealed record NodeEditGeometry(JsMap<int, CrossingPath> Paths, JsMap<int, PinnedLabel> PinnedLabels, IReadOnlySet<string> ArrowheadMasks);
+    internal sealed record PinnedLabel(LabelRect Rect, double Distance, double HalfStroke);
 
     readonly RenderContext ctx;
     readonly JsonObject dataflow;
@@ -278,6 +355,7 @@ internal sealed partial class DataflowCompilation
     readonly BypassCapture? capture;
     readonly bool compareRows;
     readonly bool measureSpreadLegend;
+    readonly SceneOptions scene;
     readonly List<JsonObject> stages;
     readonly List<JsonObject> authoredNodes;
     readonly List<JsonObject> flows;
@@ -291,9 +369,10 @@ internal sealed partial class DataflowCompilation
     readonly JsMap<string, int> nodeSteps = new();
 
     public DataflowCompilation(RenderContext ctx, JsonObject dataflow, List<JsonObject> rows, DataflowGeometry geometry, string? qualityProfile,
-        bool rebalancePorts, Probe? probe, BypassCapture? capture, bool compareRows, bool measureSpreadLegend)
+        bool rebalancePorts, Probe? probe, BypassCapture? capture, bool compareRows, bool measureSpreadLegend, SceneOptions scene)
     {
         this.ctx = ctx;
+        this.scene = scene;
         this.dataflow = dataflow;
         this.qualityProfile = qualityProfile;
         this.geometry = geometry;
