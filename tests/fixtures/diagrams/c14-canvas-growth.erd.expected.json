@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Entity-relationship layout validation failed:\n- Entity \"account\" is clipped by the fixed canvas.\n- Entity \"audit\" is clipped by the fixed canvas.",
+  "diagnostics": [
+    {
+      "code": "erd/entity-outside-canvas",
+      "severity": "error",
+      "message": "Entity \"account\" is clipped by the fixed canvas.",
+      "subject": {
+        "diagramType": "erd",
+        "entityId": "account",
+        "path": "/entities/0/pos"
+      },
+      "evidence": {
+        "bounds": {
+          "x": 1020,
+          "y": 100,
+          "width": 240,
+          "height": 56
+        },
+        "overflow": {
+          "left": 0,
+          "top": 0,
+          "right": 300,
+          "bottom": 0
+        },
+        "verifiedRepair": {
+          "kind": "optional-viewbox-size",
+          "scope": "complete-erd-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/meta/viewBox",
+              "value": [
+                1261,
+                590
+              ]
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the canvas can grow, apply these edits together: set /meta/viewBox to [1261,590].",
+        "Place the full entity inside the canvas and revalidate its relationships and domain."
+      ]
+    },
+    {
+      "code": "erd/entity-outside-canvas",
+      "severity": "error",
+      "message": "Entity \"audit\" is clipped by the fixed canvas.",
+      "subject": {
+        "diagramType": "erd",
+        "entityId": "audit",
+        "path": "/entities/1/pos"
+      },
+      "evidence": {
+        "bounds": {
+          "x": 100,
+          "y": 480,
+          "width": 240,
+          "height": 56
+        },
+        "overflow": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 56
+        },
+        "verifiedRepairAt": "/entities/0/pos"
+      },
+      "supportedFixes": [
+        "If the canvas can grow, apply the verifiedRepair bundle on /entities/0/pos together.",
+        "Place the full entity inside the canvas and revalidate its relationships and domain."
+      ]
+    }
+  ]
+}

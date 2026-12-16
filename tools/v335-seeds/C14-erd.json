@@ -1,0 +1,87 @@
+[
+  {
+    "type": "erd",
+    "name": "canvas-growth",
+    "source": "upstream test/erd-scene-repairs.test.mjs:48 and :157 (fixed canvas growth, two clipped tables, a visible legend)",
+    "reach": "optional-viewbox-size",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "erd",
+      "meta": { "title": "Account audit", "viewBox": [960, 480] },
+      "entities": [
+        { "id": "account", "label": "Account", "pos": [1020, 100], "width": 240, "attributes": [{ "name": "id", "key": "pk" }] },
+        { "id": "audit", "label": "Audit", "pos": [100, 480], "width": 240, "attributes": [{ "name": "id", "key": "pk" }] }
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "type": "erd",
+    "name": "position-clamp",
+    "source": "upstream test/erd-scene-repairs.test.mjs:82 (Showcase, a negative automatic-canvas position)",
+    "reach": "optional-position-clamp",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "erd",
+      "meta": { "title": "Accounts", "quality_profile": "showcase" },
+      "entities": [{ "id": "account", "label": "Account", "pos": [-64, 32], "width": 120 }],
+      "relationships": []
+    }
+  },
+  {
+    "type": "erd",
+    "name": "endpoint-typo",
+    "source": "upstream test/erd-scene-repairs.test.mjs:372 (a unique one-edit endpoint typo)",
+    "reach": "source-confirmed-reference",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "erd",
+      "meta": { "title": "Invoices" },
+      "entities": [
+        { "id": "invoice", "label": "Invoice", "pos": [45, 90], "width": 175, "attributes": [{ "name": "id" }] },
+        { "id": "customer", "label": "Customer", "pos": [430, 90], "width": 175, "attributes": [{ "name": "id", "key": "pk" }] }
+      ],
+      "relationships": [{ "from": "invoice", "to": "custome", "fromCardinality": "many", "toCardinality": "one" }]
+    }
+  },
+  {
+    "type": "erd",
+    "name": "reference-bundle",
+    "source": "the endpoint typo repeated in a relationship and a column reference (addReferenceBundles)",
+    "reach": "optional-reference-bundle",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "erd",
+      "meta": { "title": "Invoices" },
+      "entities": [
+        { "id": "invoice", "label": "Invoice", "pos": [45, 90], "width": 175,
+          "attributes": [{ "name": "id" }, { "name": "customer_id", "key": "fk", "references": "custome.id" }] },
+        { "id": "customer", "label": "Customer", "pos": [430, 90], "width": 175, "attributes": [{ "name": "id", "key": "pk" }] }
+      ],
+      "relationships": [{ "from": "invoice", "to": "custome", "fromCardinality": "many", "toCardinality": "one" }]
+    }
+  },
+  {
+    "type": "erd",
+    "name": "marker-capacity-width",
+    "source": "upstream test/erd-scene-repairs.test.mjs:170 (header, attribute and marker capacity share one verified width)",
+    "reach": "layout/marker-capacity",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "erd",
+      "meta": { "title": "Billing", "quality_profile": "showcase" },
+      "entities": [
+        { "id": "hub", "label": "Customer billing account", "pos": [500, 520], "width": 80,
+          "attributes": [{ "name": "id", "key": "pk" }, { "name": "external_reference_code", "key": "uk", "type": "varchar(128)" }] },
+        { "id": "leaf", "label": "leaf", "pos": [500, 100], "width": 290, "attributes": [{ "name": "id" }] }
+      ],
+      "relationships": [
+        { "id": "link0", "from": "leaf", "to": "hub", "fromCardinality": "many", "toCardinality": "one", "fromSide": "bottom", "toSide": "top" },
+        { "id": "link1", "from": "leaf", "to": "hub", "fromCardinality": "many", "toCardinality": "one", "fromSide": "bottom", "toSide": "top" },
+        { "id": "link2", "from": "leaf", "to": "hub", "fromCardinality": "many", "toCardinality": "one", "fromSide": "bottom", "toSide": "top" },
+        { "id": "link3", "from": "leaf", "to": "hub", "fromCardinality": "many", "toCardinality": "one", "fromSide": "bottom", "toSide": "top" },
+        { "id": "link4", "from": "leaf", "to": "hub", "fromCardinality": "many", "toCardinality": "one", "fromSide": "bottom", "toSide": "top" }
+      ]
+    }
+  }
+]

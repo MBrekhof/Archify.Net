@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Billing",
+    "quality_profile": "showcase"
+  },
+  "entities": [
+    {
+      "id": "hub",
+      "label": "Customer billing account",
+      "pos": [
+        500,
+        520
+      ],
+      "width": 80,
+      "attributes": [
+        {
+          "name": "id",
+          "key": "pk"
+        },
+        {
+          "name": "external_reference_code",
+          "key": "uk",
+          "type": "varchar(128)"
+        }
+      ]
+    },
+    {
+      "id": "leaf",
+      "label": "leaf",
+      "pos": [
+        500,
+        100
+      ],
+      "width": 290,
+      "attributes": [
+        {
+          "name": "id"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "link0",
+      "from": "leaf",
+      "to": "hub",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "link1",
+      "from": "leaf",
+      "to": "hub",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "link2",
+      "from": "leaf",
+      "to": "hub",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "link3",
+      "from": "leaf",
+      "to": "hub",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "link4",
+      "from": "leaf",
+      "to": "hub",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}
