@@ -152,18 +152,17 @@ PORT-028 (C10).
 - **C10 (PORT-028, the HTML5 parser spike) is done** (2026-12-16): `b3339a3`,
   `docs/superpowers/plans/2026-12-16-port028-html-parser-spike.md`; scripts in `.superpowers/sdd/2026-12-16-port028/`.
   parse5 and AngleSharp 1.11.1 agree on tree shape and element start offsets on all 262 repository pages, but
-  AngleSharp gives no position for `<svg>` and no end offsets, which `explainer/check.mjs` needs. Claude recommends
-  D4 (c): port parse5 7.3.0 into Core. C11 and C12 wait for Martin's D4.
+  AngleSharp gives no position for `<svg>` and no end offsets, which `explainer/check.mjs` needs. **Martin chose D4
+  (a) on 2026-12-16:** AngleSharp in Core plus a hand-written scanner for the missing offsets.
 - **C13 (PORT-031, architecture `layout.mode: "auto"`) is done** (2026-12-16): plan and Outcome in
   `docs/superpowers/plans/2026-12-16-port031-architecture-auto-335.md`; reviews in `docs/reviews/2026-12-16-PORT-031/`
   (plan Vibe 0/3/1; implementation Vibe 1/1/3, the blocking one not reproduced). About 6,100 upstream lines, ported as
   Task P (main tree) and four parallel worktree tasks B, C, D1 and D2, then merged. All 21 auto rows are byte-identical:
   the 3 `v335-auto*` rows and 18 new `v335-c13-*` rows (`tools/v335-seeds/make-c13.mjs`: the 9 upstream examples as
   auto first drafts). **Red after C13: Core 265 of 7,144, Cli 82, Mcp 2.** No test turned red.
-- **The chain is blocked on D4:** C11 and C12 need the HTML parser (D4), C14 needs C11, and C15 needs everything.
-  Nothing else in the chain can start before Martin answers D4.
+- **Next in the chain:** C11 (PORT-029, the checker) started 2026-12-16 on D4 (a); then C12, C14, C15.
 - **Open with Martin:** (1) settled 2026-12-15: follow decision 3, the port emits its own notices
-  block (PORT-034, CARD-3588, Todo; today it still embeds Archify's four files). (2) D4 (PORT-028): (a) AngleSharp in Core, (b) checker out of Core, (c) port parse5; Claude recommends (c). (3) TZ-001 (decides the Monrovia
+  block (PORT-034, CARD-3588, Todo; today it still embeds Archify's four files). (2) D4 settled 2026-12-16: (a). (3) TZ-001 (decides the Monrovia
   C3 row too). (4) UPSTREAM-018/019: Martin 2026-12-16 "not now"; one issue for both when he says so. (5) PORT-035
   stays parked (Martin 2026-12-16).
 

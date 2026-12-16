@@ -59,6 +59,10 @@ Results (identical for scripting on and off):
 breaks the renderers. (c) is the largest of the three, but it is deterministic work with a ready oracle, and Core
 stays dependency-free.
 
+**Martin's decision (2026-12-16): (a).** AngleSharp goes into Core, and a hand-written scanner rebuilds the end
+offsets and the `<svg>` start positions from the start offsets AngleSharp gives. Parity on odd HTML is not chased
+(pragmatic mode): repository pages and upstream's checker test inputs are the bar.
+
 ## What waits on D4
 
 C11 (PORT-029, the checker) and C12 (PORT-030, the explainer) both need the parser. C13 (PORT-031, auto layout) does
