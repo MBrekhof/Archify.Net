@@ -665,7 +665,7 @@ public partial class ExplainerParityTests
         return JsonNode.Parse(match.Groups[1].Value)!;   // json() escapes < > & U+2028 U+2029 as \u, which JSON reads back
     }
 
-    // UPSTREAM-DEVIATION gzip-stream (Decision 1): each packed child is .NET's GZip stream at level 9 (XFL 02), which inflates
+    // UPSTREAM-DEVIATION gzip-stream (Decision 1): each packed child is .NET's GZip stream at level 6 (XFL 00), which inflates
     // to the child HTML the manifest names. Nothing here claims the bytes differ from Node's zlib stream.
     [Fact] public void Gzip_payload_is_the_stated_deviation()
     {
@@ -682,7 +682,7 @@ public partial class ExplainerParityTests
                 Assert.False(child!.AsObject().ContainsKey("html"));
                 var packed = Convert.FromBase64String(child["htmlGzip"]!.GetValue<string>());
                 Assert.Equal([0x1f, 0x8b, 0x08], packed[..3]);   // GZip, deflate
-                Assert.Equal(0x02, packed[8]);                    // XFL 02: maximum compression
+                Assert.Equal(0x00, packed[8]);                    // XFL 00: level 6, upstream's level
                 using var gzip = new GZipStream(new MemoryStream(packed), CompressionMode.Decompress);
                 using var inflated = new MemoryStream();
                 gzip.CopyTo(inflated);
