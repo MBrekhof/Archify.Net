@@ -133,6 +133,18 @@ public static class Cli
     internal static IReadOnlyList<Diagnostic> WithInput(IReadOnlyList<Diagnostic> diagnostics, string inputPath) =>
         [.. diagnostics.Select(d => d.Code == "internal/unclassified" && d.Subject.Count == 0 ? d with { Subject = new JsonObject { ["input"] = inputPath } } : d)];
 
+    // The warnings a successful render discloses before the check (artifact-commands.mjs:438-442,
+    // delivery-command.mjs:586-590): rendererWarnings(render.stderr) first, which only render-workflow.mjs:61-63 emits
+    // (its receipt's warnings), then specificationLocaleDiagnostics.
+    internal static List<JsonObject> SuccessWarnings(DiagramType type, RenderResult result)
+    {
+        List<JsonObject> warnings = type == DiagramType.Workflow && result.Layout?.Report["diagnostics"] is JsonArray receipt
+            ? [.. receipt.OfType<JsonObject>().Where(d => d.Str("severity") == "warning").Select(d => d.DeepClone().AsObject())]
+            : [];
+        warnings.AddRange(result.Diagnostics.Where(d => d.Code.StartsWith("i18n/", StringComparison.Ordinal)).Select(d => d.ToJson()));
+        return warnings;
+    }
+
     // stage: 'input' when any diagnostic is an input/* one, else 'render' (A:6872, :6906, :6937).
     internal static string InputOrRender(IReadOnlyList<Diagnostic> diagnostics) =>
         diagnostics.Any(d => d.Code.StartsWith("input/", StringComparison.Ordinal)) ? "input" : "render";

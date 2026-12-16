@@ -103,8 +103,8 @@ static partial class ValidateCommand
             var result = ArchifyNet.Render(type, document, renderOptions);
             if (result.Error is not null) return Cli.ReportArtifactFailure(io, json, Failure(result.Error, result.Diagnostics));
             html = result.Html;
-            // specificationLocaleDiagnostics (A:1877-1887): the locale warnings, disclosed before the check and kept in the receipt.
-            warnings = [.. result.Diagnostics.Where(d => d.Code.StartsWith("i18n/", StringComparison.Ordinal)).Select(d => d.ToJson())];
+            // rendererWarnings and specificationLocaleDiagnostics (A:1877-1887): disclosed before the check, kept in the receipt.
+            warnings = Cli.SuccessWarnings(type, result);
         }
         foreach (var warning in warnings) io.Err($"archify: {warning.Str("message")}");
         var check = Cli.CheckArtifact(new UTF8Encoding(false).GetBytes(html), page);

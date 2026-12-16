@@ -179,7 +179,7 @@ static partial class DeliverCommand
                 if (result.Error is not null)
                     return ReportDelivery(Failure("render", outputPath, result.Error, Cli.WithInput(result.Diagnostics, inputPath)));
                 html = result.Html;
-                localeWarnings = [.. result.Diagnostics.Where(d => d.Code.StartsWith("i18n/", StringComparison.Ordinal)).Select(d => d.ToJson())];
+                localeWarnings = Cli.SuccessWarnings(type, result);
             }
             foreach (var warning in localeWarnings) io.Err($"archify: {warning.Str("message")}");
 
