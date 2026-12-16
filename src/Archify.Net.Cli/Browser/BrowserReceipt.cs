@@ -71,6 +71,46 @@ internal static class BrowserReceipt
         ["artifact"] = artifact, ["viewport"] = new JsonObject { ["width"] = entry.Width, ["height"] = entry.Height, ["theme"] = entry.Theme },
     };
 
+    // `{ a, b } = source` then `{ a, b }`: keys the source lacks stay absent.
+    static JsonObject Pick(JsonNode source, params string[] keys)
+    {
+        var picked = new JsonObject();
+        foreach (var key in keys)
+            if (source.AsObject().TryGetPropertyValue(key, out var value)) picked[key] = value?.DeepClone();
+        return picked;
+    }
+
+    // primaryLabelFix (VO:201-224)
+    static string? PrimaryLabelFix(string? type, string role, JsonNode? owner)
+    {
+        var id = Js.Stringify(owner);
+        return role switch
+        {
+            "architecture-boundary" => "shorten the boundary caption or adjust boundary membership and spacing to clear the component cards",
+            "workflow-lane" => "shorten the lane caption or adjust lane placement to reserve space above its steps",
+            "workflow-phase" => "shorten the phase caption or broaden its fromCol/toCol range",
+            "workflow-group" => "shorten the group caption or broaden its fromCol/toCol range to fit the group frame and clear its badge",
+            "dataflow-stage" => "shorten the stage caption or adjust the stage span and node placement to make room for its rows",
+            "sequence-segment" => "shorten the segment caption or adjust its range so the title clears the participant cards",
+            "sequence-note" => "shorten the message note or adjust the message row to clear the participant cards",
+            "timeline-lane" => "shorten the lane label or increase layout.width to clear event cards and the lane badge",
+            _ => type switch
+            {
+                "architecture" => $"increase the size of component {id} (or layout.cellW/layout.cellH) or shorten its label, sublabel, or tag to clear other rows and marks",
+                "workflow" => $"increase the width of step {id} or shorten its label, sublabel, or tag to clear other rows and marks",
+                "dataflow" => $"increase the width of node {id} or shorten its label, sublabel, or tag to clear other rows and marks",
+                "sequence" => $"set meta.column_fit to \"content\", widen meta.viewBox, or shorten the label or sublabel of participant {id} (or move secondary copy into explanation or cards) to clear other rows and marks",
+                "lifecycle" => $"shorten the label or sublabel of state {id} (or move secondary copy into explanation or cards) to clear other rows and marks",
+                "tree" => $"increase layout.nodeW or layout.nodeMaxW, or shorten the label or sublabel of node {id} to clear its markers",
+                "timeline" => $"increase layout.width or shorten the title or detail of event {id} to clear the time and accent",
+                "waterfall" => $"increase layout.width or shorten the primary name of span {id} so it clears the timing bar",
+                "erd" => $"increase width on entity {id} (or layout.entityW) or shorten its primary label",
+                "class" => $"increase width on type {id} (or layout.typeW/layout.typeMaxW) or shorten its primary label",
+                _ => null,
+            },
+        };
+    }
+
     public static List<Diagnostic> ObservationDiagnostics(string artifact, IReadOnlyList<Observation> allObservations,
         IReadOnlyList<Observation> readabilityObservations, string command)
     {
@@ -138,7 +178,48 @@ internal static class BrowserReceipt
                     },
                     [$"adjust Viewer stage reservation or clipping until dockStageGap is at least {Js.Num(entry.RequiredDockStageGap)} and dockStageIntersectionArea is 0, then rerun {command}"]));
         }
-        foreach (var entry in readabilityObservations.Where(entry => !entry.ReadabilityOk))
+        // VO:316-348: caption advisories and showcase primary-label collisions, after every viewport's layout diagnostics.
+        foreach (var entry in allObservations)
+        {
+            foreach (var advisory in entry.WorkflowGroupCaptionAdvisories ?? [])
+            {
+                var subject = ViewportSubject(artifact, entry);
+                subject["diagramType"] = "workflow";
+                diagnostics.Add(Failure("viewer/workflow-group-caption-obscured",
+                    $"Workflow group caption {Js.Stringify(advisory!["label"])} is obscured by a node card painted over it.", subject,
+                    Pick(advisory!, "label", "role", "owner", "collisions"),
+                    [$"if the group and its steps allow it, shift the group's fromCol/toCol or adjust lane or column placement, deliver the updated source, and rerun {command}"],
+                    Severity.Warning));
+            }
+            if (!entry.Showcase) continue;
+            foreach (var collision in entry.PrimaryLabelCollisions)
+            {
+                var nodeId = collision!["nodeId"];
+                var hasNodeId = collision.AsObject().ContainsKey("nodeId");
+                var role = collision.Str("role") ?? "node-title";
+                var owner = collision.AsObject().ContainsKey("owner") ? collision["owner"] : nodeId;
+                var subject = ViewportSubject(artifact, entry);
+                subject["diagramType"] = entry.DiagramType;
+                if (hasNodeId) subject["nodeId"] = nodeId?.DeepClone();
+                var evidence = Pick(collision, "label");
+                evidence["role"] = role;
+                evidence["owner"] = owner?.DeepClone();
+                evidence["qualityProfile"] = entry.QualityProfile;
+                evidence["collisions"] = new JsonArray([.. (collision["collisions"] as JsonArray ?? []).Select(c =>
+                {
+                    var copy = c!.DeepClone().AsObject();
+                    if (c["coordinateUnit"].Truthy()) return (JsonNode)copy;
+                    copy["line"] = 1;
+                    copy["coordinateUnit"] = "css-px";
+                    copy["competitor"] = c["selector"].Truthy() ? c["selector"]!.DeepClone() : "own-card";
+                    return copy;
+                })]);
+                diagnostics.Add(Failure("viewer/primary-label-collision",
+                    $"Label {Js.Stringify(collision["label"])} spills outside its bounds or overlaps other rendered content.", subject, evidence,
+                    [$"{PrimaryLabelFix(entry.DiagramType, role, owner) ?? "undefined"}, deliver the updated source, and rerun {command}"]));
+            }
+        }
+        foreach (var entry in readabilityObservations.Where(entry => !entry.ProjectedReadabilityOk))
         {
             var kind = entry.MinimumProjectedNodeTextOwner?["kind"] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
             diagnostics.Add(Failure("viewer/projected-text-readability",

@@ -35,6 +35,10 @@ public sealed record ViewportMetrics
     public double? ViewerChromeRequiredGap { get; init; }
     public double? ViewerChromeReserve { get; init; }
     public bool ViewerChromeActive { get; init; }
+    public string? QualityProfile { get; init; }
+    public JsonArray? PrimaryLabelCollisions { get; init; }
+    public string? PrimaryLabelCheckStatus { get; init; }
+    public JsonArray? WorkflowGroupCaptionAdvisories { get; init; }
 }
 
 // One viewport's verdict: observation() (VC:1867-1957), a pure function of the viewport and its metrics.
@@ -69,7 +73,15 @@ internal sealed record Observation
     public string? MinimumProjectedNodeText { get; init; }
     public string? MinimumProjectedNodeTextDetail { get; init; }
     public JsonObject? MinimumProjectedNodeTextOwner { get; init; }
+    // readabilityOk also fails a showcase page on a primary-label collision; the projected-text test alone drives vertical scroll
+    // and the projected-text diagnostic (VO:29-33).
     public bool ReadabilityOk { get; init; }
+    public bool ProjectedReadabilityOk { get; init; }
+    public string? QualityProfile { get; init; }
+    public JsonArray PrimaryLabelCollisions { get; init; } = [];
+    public string? PrimaryLabelCheckStatus { get; init; }
+    public JsonArray? WorkflowGroupCaptionAdvisories { get; init; }
+    public bool Showcase => QualityProfile == "showcase";
     public bool HasLegend { get; init; }
     public bool HasNavigationDock { get; init; }
     public double LegendDockIntersectionArea { get; init; }
@@ -100,6 +112,8 @@ internal sealed record Observation
         var overflowY = scrollHeight > innerHeight;
         var minimum = metrics.MinimumProjectedNodeTextPx;
         var readabilityOk = minimum is null || minimum >= DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX;
+        var collisions = metrics.PrimaryLabelCollisions ?? [];
+        var showcase = metrics.QualityProfile == "showcase";
         var readerLayout = Truthy(metrics.ReaderLayout);
         var readerOverflow = Truthy(metrics.ReaderOverflow);
         var readerFit = Truthy(metrics.ReaderFit);
@@ -146,7 +160,12 @@ internal sealed record Observation
             MinimumProjectedNodeText = Truthy(metrics.MinimumProjectedNodeText),
             MinimumProjectedNodeTextDetail = Truthy(metrics.MinimumProjectedNodeTextDetail),
             MinimumProjectedNodeTextOwner = metrics.MinimumProjectedNodeTextOwner,
-            ReadabilityOk = readabilityOk,
+            ReadabilityOk = readabilityOk && (!showcase || collisions.Count == 0),
+            ProjectedReadabilityOk = readabilityOk,
+            QualityProfile = metrics.QualityProfile,
+            PrimaryLabelCollisions = collisions,
+            PrimaryLabelCheckStatus = metrics.PrimaryLabelCheckStatus,
+            WorkflowGroupCaptionAdvisories = metrics.WorkflowGroupCaptionAdvisories is { Count: > 0 } advisories ? advisories : null,
             HasLegend = metrics.HasLegend,
             HasNavigationDock = metrics.HasNavigationDock,
             LegendDockIntersectionArea = legendDockIntersectionArea,
@@ -176,6 +195,14 @@ internal sealed record Observation
             json["diagramType"] = DiagramType;
             json["documentScrollUnclipped"] = DocumentScrollUnclipped;
         }
+        if (Showcase)
+        {
+            json["diagramType"] = DiagramType;
+            json["qualityProfile"] = QualityProfile;
+            json["primaryLabelCollisions"] = PrimaryLabelCollisions.DeepClone();
+            if (PrimaryLabelCheckStatus is not null) json["primaryLabelCheckStatus"] = PrimaryLabelCheckStatus;
+        }
+        if (WorkflowGroupCaptionAdvisories is not null) json["workflowGroupCaptionAdvisories"] = WorkflowGroupCaptionAdvisories.DeepClone();
         json["ok"] = Ok;
         json["readerWidth"] = ReaderWidth;
         json["diagramWidth"] = DiagramWidth;

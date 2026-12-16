@@ -102,13 +102,17 @@ public sealed partial class FinalizeCommandTests(ITestOutputHelper output)
         var fixture = JsonNode.Parse(CliTestHost.ReadLf(Path.Combine(CliTestHost.FixtureRoot, name + ".json")))!.AsObject();
         var recorded = CliTestHost.Fixture(name);
         string[] entries = [];
+        string? candidate = null;
         var sidecars = new SortedDictionary<string, string>(StringComparer.Ordinal);
         var (exit, stdout, stderr) = CliTestHost.Run(recorded.Args, recorded.Files, services, inspect: work =>
         {
             entries = [.. Directory.EnumerateFileSystemEntries(work, "*", SearchOption.AllDirectories).Select(e => Path.GetRelativePath(work, e)).Order(StringComparer.Ordinal)];
             foreach (var entry in entries.Where(e => FinalizeSidecar().IsMatch(Path.GetFileName(e)) && File.Exists(Path.Join(work, e))))
                 sidecars[entry] = Scrub(Chromium(CliTestHost.Tokenise(File.ReadAllText(Path.Join(work, entry), Encoding.UTF8), work)));
-        });
+            // autoRepair fixtures record the candidate's final text (repaired or restored)
+            if (fixture.ContainsKey("candidate")) candidate = CliTestHost.ReadLf(Path.Join(work, recorded.Args[2]));
+        }, setup: recorded.Setup);
+        if (fixture["candidate"] is { } expectedCandidate) Assert.Equal(expectedCandidate.GetValue<string>(), candidate);
         var expected = fixture["sidecars"]!.AsObject();
         // Q8: a JSON parse failure's reason is V8's text upstream and .NET's here; it compares masked.
         var expectedMask = ParseReasonMask(expected.Select(kv => kv.Value!.GetValue<string>()));

@@ -75,6 +75,7 @@ public static class CliTestHost
                 File.WriteAllText(target, text[..at] + Text(step, "to") + text[(at + Text(step, "from").Length)..], new UTF8Encoding(false));
             }
             else if (step.ContainsKey("denyCreate")) DenyCreate(At(Text(step, "denyCreate")));
+            else if (step.ContainsKey("evidenceRepo")) EvidenceRepo(At(Text(step, "evidenceRepo")), Text(step, "origin"));
             else throw new InvalidOperationException($"unknown setup step {Js.Stringify(step)}");
         }
     }
@@ -90,6 +91,37 @@ public static class CliTestHost
         var output = icacls.StandardOutput.ReadToEnd() + icacls.StandardError.ReadToEnd();
         icacls.WaitForExit();
         if (icacls.ExitCode != 0) throw new InvalidOperationException($"icacls exited {icacls.ExitCode}: {output}");
+    }
+
+    // The evidence repo (tests/Archify.Net.Core.Tests/EvidenceRepo.cs): git with GIT_* scrubbed and no system or global config, the
+    // pinned HEAD asserted. git writes loose objects read-only; they are made writable so the workdir can be deleted.
+    static void EvidenceRepo(string root, string origin)
+    {
+        Directory.CreateDirectory(root);
+        string Git(byte[]? input, params string[] args)
+        {
+            var start = new System.Diagnostics.ProcessStartInfo("git")
+            {
+                UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
+            };
+            foreach (var arg in (string[])["-C", root, .. args]) start.ArgumentList.Add(arg);
+            foreach (var key in start.Environment.Keys.Where(k => k.StartsWith("GIT_", StringComparison.OrdinalIgnoreCase)).ToList()) start.Environment.Remove(key);
+            start.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
+            start.Environment["GIT_CONFIG_GLOBAL"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
+            using var git = System.Diagnostics.Process.Start(start)!;
+            var stdin = Task.Run(() => { if (input is not null) git.StandardInput.BaseStream.Write(input); git.StandardInput.Close(); });
+            var stderr = git.StandardError.ReadToEndAsync();
+            var stdout = git.StandardOutput.ReadToEnd();
+            git.WaitForExit();
+            stdin.Wait();
+            if (git.ExitCode != 0) throw new InvalidOperationException($"git {string.Join(' ', args)} exited {git.ExitCode}: {stderr.Result}");
+            return stdout.Trim();
+        }
+        Git(null, "init", "--quiet", "--template=", "--initial-branch=main");
+        Git(File.ReadAllBytes(Path.Combine(RepoRoot, "tests", "fixtures", "evidence", "evidence-repo.fi")), "fast-import", "--quiet");
+        Git(null, "remote", "add", "origin", origin);
+        Assert.Equal("77eb757055fa2c17900278114600cfe23c3957d1", Git(null, "rev-parse", "HEAD"));
+        foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)) File.SetAttributes(file, FileAttributes.Normal);
     }
 
     // Fixture names ("help/x") in a group, optionally only those whose file name starts with a prefix.

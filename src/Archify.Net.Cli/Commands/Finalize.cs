@@ -16,7 +16,7 @@ static class FinalizeCommand
     {
         var (afterQuality, quality) = Args.Quality(rawArgs);
         var (afterRepoRoot, repoRoot) = Args.RepoRoot(afterQuality, io.Cwd);
-        var (afterOutDir, outDir) = Args.OutDir(afterRepoRoot);
+        var (afterOutDir, outDir) = Args.OutDir(afterRepoRoot, structured: true);
         var (afterReceipt, receiptPath) = Args.Receipt(afterOutDir);
         var (afterCandidate, candidateSha256) = Args.CandidateSha256(afterReceipt);
         var (args, writingMode) = Args.ExtractExplainerWritingArgs(afterCandidate);
@@ -34,22 +34,19 @@ static class FinalizeCommand
         var requested = type != "explainer" || browserCheck;
 
         FinalizeResult result;
-        var preparing = false;
         try
         {
-            // The draft prepared once for every stage (A:5924-5930); writePreparedBundle's size limit is the bundle file's.
-            JsonObject? prepared = null;
-            if (type == "explainer")
+            // The draft prepared once for every stage, inside the run (finalize-command.mjs:126-135); writePreparedBundle's size limit
+            // is the bundle file's.
+            Func<byte[], string, JsonObject>? prepare = type != "explainer" ? null : (bytes, inputPath) =>
             {
-                preparing = true;
-                var inputPath = NodePath.Resolve(io.Cwd, input);
-                prepared = ExplainerInput.Prepare(File.ReadAllBytes(inputPath), inputPath, repoRoot, quality, writingMode, null);
+                var prepared = ExplainerInput.Prepare(bytes, inputPath, repoRoot, quality, writingMode, null);
                 ExplainerPipeline.CheckBundleSize(prepared);
-                preparing = false;
-            }
+                return prepared;
+            };
             var request = new FinalizeRequest(type, input, output, io.Cwd)
             {
-                Quality = quality, RepoRoot = repoRoot, WritingMode = writingMode, BrowserCheck = browserCheck, Prepared = prepared,
+                Quality = quality, RepoRoot = repoRoot, WritingMode = writingMode, BrowserCheck = browserCheck, Prepare = prepare,
                 CandidateSha256 = candidateSha256, OutDir = outDir, ReceiptPath = receiptPath,
                 DeliveryPaths = FinalizeGate.CliDeliveryPaths, InspectDelivery = artifact => DeliveryStore.InspectProvenance(artifact, true),
             };
@@ -61,8 +58,7 @@ static class FinalizeCommand
             // upstream catches every error here (A:5826): an OutputPathError's diagnostics as spread, a finalize code, else finalize/runtime
             var diagnostics = error switch
             {
-                // the explainer's own diagnostics are diagnostic() objects; an OutputPathError's are spread
-                ArchifyDiagnosticException diagnosed when preparing => new JsonArray([.. diagnosed.Diagnostics.Select(d => (JsonNode)d.ToJson())]),
+                // an OutputPathError's diagnostics are spread
                 ArchifyDiagnosticException diagnosed => new JsonArray([.. diagnosed.Diagnostics.Select(d => (JsonNode)ArtifactFailure.SpreadJson(d))]),
                 FinalizeException coded => new JsonArray(new JsonObject
                 {
@@ -92,6 +88,8 @@ static class FinalizeCommand
             io.Out($"gates {string.Join(" ", summary["gates"]!.AsObject().Select(gate => $"{gate.Key}:{gate.Value}"))}");
             io.Out($"receipt {summary["evidence"]!["receipt"]}");
             io.Out($"perceptual visual review {summary["visualReview"]}");
+            var errors = new JsonArray([.. summary["diagnostics"]!.AsArray().Where(entry => (string?)entry!["severity"] != "warning").Select(entry => entry!.DeepClone())]);
+            if (errors.Count > 0) io.Err(Cli.FormatDiagnostics("finalize failed", errors));
             foreach (var entry in summary["diagnostics"]!.AsArray().Where(entry => (string?)entry!["severity"] == "warning"))
                 io.Err($"warning [{entry!["code"]}] {entry["message"]}");
         }
