@@ -1,0 +1,342 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Agent Tool Call Workflow",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "output": "examples/workflow-agent-tool-call-rendered.html"
+  },
+  "lanes": [
+    {
+      "id": "ui",
+      "label": "User Interface",
+      "change": "unchanged"
+    },
+    {
+      "id": "agent",
+      "label": "Agent Runtime",
+      "change": "unchanged"
+    },
+    {
+      "id": "policy",
+      "label": "Policy & Recovery",
+      "variant": "exception",
+      "change": "unchanged"
+    },
+    {
+      "id": "tools",
+      "label": "Tool Execution & Evidence",
+      "change": "unchanged"
+    }
+  ],
+  "phases": [
+    {
+      "id": "intake",
+      "label": "Intake",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "reasoning",
+      "label": "Plan + route",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "execution",
+      "label": "Execute + report",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "groups": [
+    {
+      "id": "agent_loop",
+      "label": "Planning loop",
+      "lane": "agent",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis",
+      "change": "unchanged"
+    },
+    {
+      "id": "exception_path",
+      "label": "Human or policy stop",
+      "lane": "policy",
+      "fromCol": 3,
+      "toCol": 5,
+      "variant": "security",
+      "change": "unchanged"
+    },
+    {
+      "id": "evidence_path",
+      "label": "Evidence path",
+      "lane": "tools",
+      "fromCol": 1,
+      "toCol": 2,
+      "variant": "dashed",
+      "change": "unchanged"
+    },
+    {
+      "id": "tool_work",
+      "label": "Tool work",
+      "lane": "tools",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "dashed",
+      "change": "unchanged"
+    }
+  ],
+  "mainPath": [
+    "user",
+    "chat",
+    "planner",
+    "router",
+    "approval",
+    "tool",
+    "external",
+    "final"
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "lane": "ui",
+      "col": 0,
+      "type": "external",
+      "label": "User",
+      "sublabel": "asks for work",
+      "width": 132,
+      "change": "unchanged"
+    },
+    {
+      "id": "chat",
+      "lane": "ui",
+      "col": 1,
+      "type": "frontend",
+      "label": "Chat Surface",
+      "sublabel": "thread + files",
+      "width": 132,
+      "change": "unchanged"
+    },
+    {
+      "id": "final",
+      "lane": "ui",
+      "col": 5,
+      "type": "backend",
+      "label": "Final Reply",
+      "sublabel": "answer + changes",
+      "width": 132,
+      "change": "unchanged"
+    },
+    {
+      "id": "planner",
+      "lane": "agent",
+      "col": 2,
+      "type": "backend",
+      "label": "Agent Planner",
+      "sublabel": "plan next step",
+      "tag": "context aware",
+      "width": 132,
+      "change": "unchanged"
+    },
+    {
+      "id": "router",
+      "lane": "agent",
+      "col": 3,
+      "type": "backend",
+      "label": "Tool Router",
+      "sublabel": "choose capability",
+      "width": 132,
+      "change": "unchanged"
+    },
+    {
+      "id": "approval",
+      "lane": "policy",
+      "col": 3,
+      "type": "security",
+      "label": "Approval Gate",
+      "sublabel": "scope + consent",
+      "tag": "block risky ops",
+      "width": 132,
+      "change": "unchanged"
+    },
+    {
+      "id": "blocked",
+      "lane": "policy",
+      "col": 4,
+      "type": "security",
+      "label": "Blocked",
+      "sublabel": "wait or reject",
+      "width": 132,
+      "change": "unchanged"
+    },
+    {
+      "id": "retry",
+      "lane": "policy",
+      "col": 5,
+      "type": "messagebus",
+      "label": "Retry Path",
+      "sublabel": "revise request",
+      "width": 132,
+      "change": "unchanged"
+    },
+    {
+      "id": "tool",
+      "lane": "tools",
+      "col": 4,
+      "type": "messagebus",
+      "label": "Tool Call",
+      "sublabel": "shell / browser / MCP",
+      "tag": "structured result",
+      "width": 132,
+      "change": "unchanged"
+    },
+    {
+      "id": "external",
+      "lane": "tools",
+      "col": 5,
+      "type": "cloud",
+      "label": "External API",
+      "sublabel": "network service",
+      "width": 132,
+      "change": "unchanged"
+    },
+    {
+      "id": "store",
+      "lane": "tools",
+      "col": 1,
+      "type": "database",
+      "label": "Context Store",
+      "sublabel": "repo + memory",
+      "width": 132,
+      "change": "unchanged"
+    },
+    {
+      "id": "trace",
+      "lane": "tools",
+      "col": 2,
+      "type": "database",
+      "label": "Trace Log",
+      "sublabel": "events + output",
+      "width": 132,
+      "change": "unchanged"
+    }
+  ],
+  "edges": [
+    {
+      "id": "request-chat",
+      "from": "user",
+      "to": "chat",
+      "variant": "default",
+      "change": "unchanged"
+    },
+    {
+      "id": "plan-request",
+      "from": "chat",
+      "to": "planner",
+      "label": "plan",
+      "variant": "emphasis",
+      "change": "unchanged"
+    },
+    {
+      "id": "planner-route",
+      "from": "planner",
+      "to": "router",
+      "variant": "default",
+      "change": "unchanged"
+    },
+    {
+      "id": "approval-check",
+      "from": "router",
+      "to": "approval",
+      "label": "needs approval?",
+      "variant": "security",
+      "change": "unchanged"
+    },
+    {
+      "id": "approved-tool",
+      "from": "approval",
+      "to": "tool",
+      "variant": "emphasis",
+      "change": "unchanged"
+    },
+    {
+      "id": "approval-denied",
+      "from": "approval",
+      "to": "blocked",
+      "label": "denied",
+      "variant": "security",
+      "role": "error",
+      "change": "unchanged"
+    },
+    {
+      "id": "retry-request",
+      "from": "blocked",
+      "to": "retry",
+      "variant": "dashed",
+      "role": "branch",
+      "change": "unchanged"
+    },
+    {
+      "id": "tool-external-call",
+      "from": "tool",
+      "to": "external",
+      "variant": "default",
+      "change": "unchanged"
+    },
+    {
+      "id": "external-reply",
+      "from": "external",
+      "to": "final",
+      "variant": "emphasis",
+      "role": "return",
+      "fromSide": "right",
+      "toSide": "right",
+      "route": "outside-right",
+      "width": 1.2,
+      "change": "unchanged"
+    },
+    {
+      "id": "record-result",
+      "from": "external",
+      "to": "trace",
+      "label": "record result",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "route": "bottom-channel",
+      "labelSegment": 1,
+      "change": "unchanged"
+    },
+    {
+      "id": "write-trace-memory",
+      "from": "store",
+      "to": "trace",
+      "label": "trace + memory",
+      "variant": "dashed",
+      "change": "unchanged"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Compiler Contract",
+      "items": [
+        "Lanes and columns determine node placement",
+        "Labels reserve clearance; routes stay orthogonal"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Runtime Semantics",
+      "items": [
+        "Approval gates risky work before tool execution",
+        "Evidence returns through isolated trace and memory"
+      ]
+    }
+  ]
+}

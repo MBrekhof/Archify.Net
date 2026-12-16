@@ -461,5 +461,75 @@
     "diagnostics": "tests/goldens/v335-diagnostics/unknown-endpoint.dataflow.json",
     "card": "C7",
     "c14": true
+  },
+  {
+    "name": "v335-c8-legend-overflow.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-overflow.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-legend-overflow.dataflow.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-change-wide.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-change-wide.timeline.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-legend-change-wide.timeline.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-change-wide.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-change-wide.waterfall.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-legend-change-wide.waterfall.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-segment-title-overlap.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-segment-title-overlap.sequence.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-segment-title-overlap.sequence.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-segment-label-overlap.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-segment-label-overlap.sequence.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-segment-label-overlap.sequence.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-invalid-href.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-invalid-href.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-invalid-href.architecture.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-invalid-parent-href.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-invalid-parent-href.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-invalid-parent-href.dataflow.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-invalid-change.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-invalid-change.sequence.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-invalid-change.sequence.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-payload-missing-id.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-payload-missing-id.sequence.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-payload-missing-id.sequence.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-payload-missing-id.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-payload-missing-id.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-payload-missing-id.dataflow.json",
+    "card": "C8"
   }
 ]

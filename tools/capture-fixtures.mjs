@@ -2836,6 +2836,12 @@ evidenceGoldens.push(['lifecycle', 'lifecycle.evidence-narrow', narrow]);
 const widthDoc = withSources(ex('agent-run.lifecycle.json'), 'states', 'queued');
 widthDoc.states[0].label = 'Queued job';
 evidenceGoldens.push(['lifecycle', 'lifecycle.evidence-width', widthDoc], ['workflow', 'workflow.evidence-shift', withSources(ex('holiday-planning.workflow.json'), 'nodes', 'today')]);
+// PORT-026 (C8): a C8 seed with `evidence` (tools/v335-seeds/C8.json) draws a source badge beside a change badge, so it renders
+// here, with the fixture repository: v335-<name>.<type>.json, goldens/v335-<name>-rendered.html (Evidence_render_…).
+const c8Seeds = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/v335-seeds/C8.json'), 'utf8'));
+const c8Evidence = c8Seeds.filter((seed) => seed.evidence);
+const evidenceCollections = Object.fromEntries(EVIDENCE_TYPES.map(([type, collection]) => [type, collection]));
+for (const seed of c8Evidence) evidenceGoldens.push([seed.type, `v335-${seed.name}`, withSources(structuredClone(seed.doc), evidenceCollections[seed.type], seed.evidence)]);
 const evidenceRoot = evidenceRepo(GH_ORIGIN);
 for (const [type, name, diagram] of evidenceGoldens) {
   write(`fixtures/diagrams/${name}.${type}.json`, diagram);
@@ -2845,6 +2851,9 @@ for (const [type, name, diagram] of evidenceGoldens) {
   if (!html.includes('<script id="archify-source-evidence-data" type="application/json">{')) throw new Error(`evidence golden ${name}: no payload`);
   if (tmpSpellings.some((t) => html.toLowerCase().includes(t))) throw new Error(`evidence golden ${name}: the temp root leaked into the HTML`);
   writeCheckerReport(golden);
+}
+for (const seed of c8Evidence) {
+  if (!new RegExp(seed.reach).test(fs.readFileSync(out(`goldens/v335-${seed.name}-rendered.html`), 'utf8'))) throw new Error(`v335-${seed.name}: branch not reached (${seed.source})`);
 }
 // Coverage probe: text-fit.mjs with a tag call at the compact block and at its return, served by a resolve hook from a data: URL
 // (relative imports made absolute) to the real lifecycle renderer in a child node. Upstream is never modified.
@@ -2991,7 +3000,7 @@ const relationJson = (flow) => ({ id: flow.id, from: flow.from, to: flow.to,
   pins: Object.fromEntries(PIN_KEYS.filter((k) => flow[k] !== undefined).map((k) => [k, flow[k]])) });
 const jointLabel = (rect) => ({ ...labelJson(rect), relation: relationJson(rect.relation) });
 const jointRows = [];
-const c7SeedInputs = new Set(c7Seeds.map((seed) => `v335-${seed.name}.${seed.type}.json`));   // PORT-025: written by the C7 loop below, replayed there
+const c7SeedInputs = new Set([...c7Seeds, ...c8Seeds].map((seed) => `v335-${seed.name}.${seed.type}.json`));   // PORT-025/026: written by the C7 and C8 loops below, replayed there
 for (const f of fs.readdirSync(out('fixtures/diagrams')).filter((f) => /\.dataflow\.json$/.test(f) && !f.includes('.evidence') && !f.startsWith('t4-') && !c7SeedInputs.has(f)).sort()) {   // evidence inputs: Task 6 goldens, not repair scenes; t4-*: TEST-004 end-to-end receipts (80+ labels would add 6k lines of scene)
   const d = JSON.parse(fs.readFileSync(out(`fixtures/diagrams/${f}`), 'utf8'));
   const calls = [];
@@ -3950,6 +3959,76 @@ write('fixtures/js/pele-tokens.json', {
     const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
     write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
     diagnosticRows.push({ name: id, type: seed.type, input, diagnostics: golden, card: 'C7', ...(repairFields.size ? { c14: true } : {}) });
+  }
+  // PORT-026 (C8): tools/v335-seeds/C8.json (read above, for the evidence goldens), change marks, emphasis, drilldowns,
+  // explanations, payloads and legend modes in the ten renderers, picked by V8 coverage of change-marks.mjs and the renderers'
+  // C8 sites (or taken from upstream's tests). A rendering seed joins the SVG rows; an `evidence` seed rendered above.
+  // `loadFails`: the loader rejects it (schema, payload identity), before any compile (review F4), so the real CLI's JSON
+  // receipt is the golden. `fails`: compiled in process the way the type's CLI loads it, discoverFixes: false inside a
+  // capturing recording, then checked against the CLI's receipt (discoverFixes on): the two may differ only by repair content,
+  // which C14 ports; such a row is marked `c14: true`.
+  const { withScopedLocale: c8Locale } = await imp('renderers/shared/i18n.mjs');
+  const [{ compileTimeline: c8Timeline }, { compileWaterfall: c8Waterfall }, { renderSequence: c8Sequence }] = await Promise.all(
+    ['timeline/render-timeline.mjs', 'waterfall/render-waterfall.mjs', 'sequence/render-sequence.mjs'].map((rel) => imp(`renderers/${rel}`)));
+  const c8Compile = {
+    timeline: ({ diagram, template, sourceEvidence }, qualityProfile) => c8Timeline(diagram, { template, sourceEvidence, qualityProfile, discoverFixes: false }).renderSvg(),
+    waterfall: ({ diagram, template, sourceEvidence }, qualityProfile) => c8Waterfall(diagram, { template, sourceEvidence, qualityProfile, discoverFixes: false }).renderSvg(),
+    sequence: ({ diagram, template, sourceEvidence }, qualityProfile) => c8Sequence(diagram, { template, sourceEvidence, qualityProfile, discoverFixes: false }),
+    dataflow: ({ diagram }, qualityProfile) => compileDataflowC7({ dataflow: diagram, qualityProfile, discoverFixes: false }),
+  };
+  const c8Receipt = (seed, input) => {
+    try {
+      execFileSync(process.execPath, [path.join(UP, `renderers/${seed.type}/render-${seed.type}.mjs`), path.join(ROOT, input), path.join(seedDir, 'page.html')],
+        { env: { ...cleanEnv, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' }, stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (e) {
+      if (e.status !== 1 || !e.stderr) throw e;
+      return JSON.parse(String(e.stderr)).diagnostics.map(({ supportedFixes, ...diagnostic }) => diagnostic);
+    }
+    throw new Error(`${input}: the CLI rendered it (${seed.source})`);
+  };
+  for (const seed of c8Seeds) {
+    if (seed.evidence) continue;
+    const id = `v335-${seed.name}.${seed.type}`, input = `tests/fixtures/diagrams/${id}.json`;
+    write(`fixtures/diagrams/${id}.json`, seed.doc);
+    if (!seed.fails && !seed.loadFails) {
+      const svg = `tests/goldens/v335-svg/${seed.name}.${seed.type}.svg`;
+      const page = path.join(seedDir, 'page.html');
+      render(seed.type, path.join(ROOT, input), page);
+      const drawn = svgOf(fs.readFileSync(page, 'utf8'));
+      if (!drawn.startsWith('<svg viewBox=') || !new RegExp(seed.reach).test(drawn)) throw new Error(`${id}: branch not reached (${seed.source})`);
+      fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
+      svgRows.push({ name: id, type: seed.type, input, svg, card: 'C8' });
+      continue;
+    }
+    const cli = c8Receipt(seed, input);
+    let diagnostics = cli;
+    const repairFields = new Set();
+    if (seed.fails) {
+      const qualityProfile = seed.doc.meta?.quality_profile;   // render-<type>.mjs, under the scrubbed environment
+      diagnostics = c8Locale(seed.doc.meta?.locale, () => {
+        const loaded = loadDiagramPlain({ rendererDir: path.join(UP, `renderers/${seed.type}`), diagramType: seed.type, defaultExample: 'x.json',
+          installProcessBoundary: false, argv: [process.execPath, `render-${seed.type}.mjs`, path.join(ROOT, input), path.join(seedDir, 'page.html')] });
+        return c7Failure(() => diag.withIsolatedDiagnosticRecording(() => c8Compile[seed.type](loaded, qualityProfile), { capture: true }));
+      });
+      if (!diagnostics) throw new Error(`${id}: renders at discoverFixes: false (${seed.source})`);
+      if (cli.length !== diagnostics.length) throw new Error(`${id}: the CLI path reports ${cli.length} diagnostics, discoverFixes: false ${diagnostics.length}`);
+      diagnostics.forEach((ours, index) => {
+        const theirs = cli[index];
+        const fields = [...new Set([...Object.keys(ours), ...Object.keys(theirs)])].flatMap((field) => (field === 'evidence'
+          ? [...new Set([...Object.keys(ours.evidence ?? {}), ...Object.keys(theirs.evidence ?? {})])]
+            .filter((key) => JSON.stringify(ours.evidence?.[key]) !== JSON.stringify(theirs.evidence?.[key])).map((key) => `evidence.${key}`)
+          : JSON.stringify(ours[field]) === JSON.stringify(theirs[field]) ? [] : [field]));
+        for (const field of fields) {
+          if (!/^evidence\.verifiedRepair$/.test(field)) throw new Error(`${id}: the CLI path's ${ours.code} differs in ${field}, not repair content`);
+          repairFields.add(`${ours.code} ${field}`);
+        }
+      });
+      if (repairFields.size) console.log(`${id}: CLI repair content (C14): ${[...repairFields].join(', ')}`);
+    }
+    if (!diagnostics.some(({ code }) => new RegExp(seed.reach).test(code))) throw new Error(`${id}: expected diagnostic not reached (${seed.source})`);
+    const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
+    write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
+    diagnosticRows.push({ name: id, type: seed.type, input, diagnostics: golden, card: 'C8', ...(repairFields.size ? { c14: true } : {}) });
   }
   write('fixtures/diagrams/v335-diagnostics-manifest.json', diagnosticRows);
   fs.rmSync(seedDir, { recursive: true });

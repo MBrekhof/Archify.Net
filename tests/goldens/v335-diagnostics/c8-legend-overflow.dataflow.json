@@ -1,0 +1,16 @@
+[
+  {
+    "code": "legend/vertical-overflow",
+    "severity": "error",
+    "message": "[legend/vertical-overflow] dataflow legend needs 2 rows, which would start at y=432 above the available legend band at y=454.",
+    "subject": {
+      "diagramType": "dataflow",
+      "path": "/meta/legend"
+    },
+    "evidence": {
+      "rowCount": 2,
+      "requiredTopY": 432,
+      "availableTopY": 454
+    }
+  }
+]

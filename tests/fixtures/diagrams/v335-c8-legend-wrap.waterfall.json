@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "diagram_type": "waterfall",
+  "meta": {
+    "title": "Legend wrap",
+    "output": "diagram.html",
+    "evidence": "measured",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "width": 360
+  },
+  "spans": [
+    {
+      "id": "request",
+      "name": "Request",
+      "start": 0,
+      "duration": 80,
+      "change": "modified",
+      "service": "api"
+    },
+    {
+      "id": "db",
+      "name": "Query",
+      "parent": "request",
+      "start": 10,
+      "duration": 40,
+      "change": "added",
+      "service": "database"
+    }
+  ]
+}
