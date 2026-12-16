@@ -10,15 +10,16 @@ public sealed class DataflowRenderer : IDiagramRenderer
         // `process.env.ARCHIFY_QUALITY_PROFILE || dataflow.meta?.quality_profile` (R4): one resolved value for automaticShowcase and the gates.
         var qualityProfile = ctx.Options.Quality?.Name() ?? ctx.Meta.Str("quality_profile");
         var cards = Utils.RenderCards(ctx.Diagram.Arr("cards"));
-        // :30-38 verifyRenderedSvg on the port's checker (still the v3.2.0 checker until chain card C11). Only the spread
-        // fallback calls it, always with the scene's own diagram, so `diagram` is ctx.Diagram.
-        // ponytail: onViewportHeightIssue feeds the repair layer only (C14).
-        bool VerifyRenderedSvg(string candidateSvg, bool complete)
+        // :30-38 verifyRenderedSvg: the page of `diagram` (its meta and cards) around the candidate SVG.
+        bool VerifyRenderedSvg(string candidateSvg, JsonObject diagram, bool complete = false, Action? onViewportHeightIssue = null)
         {
-            var report = ArtifactChecker.Check(ArchifyNet.RenderDiagramHtml(ctx, candidateSvg, cards));
+            var page = ReferenceEquals(diagram, ctx.Diagram) ? ctx : ctx.ForCandidate(diagram);
+            var report = ArtifactChecker.Check(ArchifyNet.RenderDiagramHtml(page, candidateSvg,
+                ReferenceEquals(diagram, ctx.Diagram) ? cards : Utils.RenderCards(diagram.Arr("cards"))));
             var composition = report.Obj("composition")!;
             var metrics = composition.Obj("metrics");
             var issues = composition["issues"].AsArrayOrEmpty();
+            if (metrics.Num("viewportHeightIssues") > 0) onViewportHeightIssue?.Invoke();
             return report["ok"]!.GetValue<bool>() && (qualityProfile != "showcase" || metrics.Num("viewportHeightIssues") == 0)
                 && (!complete || (metrics.Num("desktopReadabilityIssues") == 0 && !issues.Any()));
         }

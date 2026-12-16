@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Sources"
+    },
+    {
+      "label": "Processing"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "a",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "b",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "d",
+      "type": "database",
+      "label": "d",
+      "stage": 1,
+      "row": 0
+    },
+    {
+      "id": "c",
+      "type": "database",
+      "label": "c",
+      "stage": 1,
+      "row": 1
+    }
+  ],
+  "flows": [
+    {
+      "from": "a",
+      "to": "c",
+      "label": "records",
+      "route": "straight"
+    },
+    {
+      "from": "b",
+      "to": "d",
+      "label": "events",
+      "route": "straight"
+    }
+  ]
+}

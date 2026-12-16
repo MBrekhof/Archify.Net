@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Data-flow layout validation failed:\n- [composition/proper-crossing] showcase dataflow flows[0] \"a\" -> \"c\" crosses flows[1] \"b\" -> \"d\" at [207.5, 214] (segments 0 and 0) — if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or channelX/channelY so the flows use separate stage corridors.",
+  "diagnostics": [
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase dataflow flows[0] \"a\" -> \"c\" crosses flows[1] \"b\" -> \"d\" at [207.5, 214] (segments 0 and 0) — if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or channelX/channelY so the flows use separate stage corridors.",
+      "subject": {
+        "diagramType": "dataflow",
+        "collection": "flows",
+        "index": 0,
+        "from": "a",
+        "to": "c"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "dataflow",
+          "collection": "flows",
+          "index": 1,
+          "from": "b",
+          "to": "d"
+        },
+        "point": [
+          207.5,
+          214
+        ],
+        "segmentIndex": 0,
+        "otherSegmentIndex": 0,
+        "verifiedRepair": {
+          "kind": "optional-stage-row-placement",
+          "scope": "complete-dataflow-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/nodes/2/row",
+              "value": 1
+            },
+            {
+              "op": "replace",
+              "path": "/nodes/3/row",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the authored rows are flexible, apply these edits together: set /nodes/2/row to 1, set /nodes/3/row to 0. Then run finalize for browser verification",
+        "if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or channelX/channelY so the flows use separate stage corridors"
+      ]
+    }
+  ]
+}

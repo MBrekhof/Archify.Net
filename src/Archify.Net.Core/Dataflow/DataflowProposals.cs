@@ -4,13 +4,19 @@ namespace Archify.Net;
 
 // dataflow-proposals.mjs at v3.3.5, createDataflowProposals: the probe's label move, validation, the bypass capture, the
 // render and the compareRows metrics. Returns null where upstream's factory returns null (a rejected probe).
-// ponytail: referenceLabelGeometry, nodeEditGeometry, currentArrowheadMasks and endpointRoute (:95-155, :261-266) and the
-// measureEdit / needsLabelGeometry catch branches (:159-169) feed the repair layer, C14 (PORT-032).
 internal sealed partial class DataflowCompilation
 {
     static List<PathCommand> Commands(IReadOnlyList<Pt> points) => SegmentsOf(points).Select(s => new PathCommand(s.Start, s.End)).ToList();
     // Math.sign, NaN-safe.
     static double Sign(double value) => double.IsNaN(value) ? double.NaN : Math.Sign(value);
+
+    static readonly HashSet<string> NODE_WIDTH_CODES = new(StringComparer.Ordinal)
+    {
+        "dataflow/node-label-overflow", "dataflow/node-sublabel-overflow", "dataflow/node-tag-overflow", "layout/brand-top-rail",
+    };
+    static readonly HashSet<string> VERTICAL_BOUNDS_CODES = new(StringComparer.Ordinal) { "dataflow/node-above-area", "dataflow/node-below-area" };
+    internal static bool IsNodeWidthCode(string code) => NODE_WIDTH_CODES.Contains(code);
+    internal static bool IsVerticalBoundsCode(string code) => VERTICAL_BOUNDS_CODES.Contains(code);
 
     // :10-285
     Result? CreateProposals()
@@ -20,16 +26,36 @@ internal sealed partial class DataflowCompilation
         {
             ValidateDataflow();
         }
-        catch (ArchifyDiagnosticException error) when (LayoutFailure(error) && measureSpreadLegend)
+        catch (ArchifyDiagnosticException error) when (LayoutFailure(error))
         {
-            EnsureAutoLegendFits();
-            var legend = Legend.MeasureLegend(ctx.Diagnostics, LegendEntries(), LegendLayoutFor() with { Unfit = "hide" });
-            error.Data["visibleLegend"] = legend?.Entries.Count > 0;
+            // :159-170. The port always has the template (`template && …`).
+            var measureEdit = (scene.VerifyNodeRowEdit is not null && qualityProfile == "showcase")
+                || (scene.MeasurePresentationEdit && error.Diagnostics.Any(diagnostic =>
+                    NODE_WIDTH_CODES.Contains(diagnostic.Code) || diagnostic.Code == STAGE_WIDTH_CODE || VERTICAL_BOUNDS_CODES.Contains(diagnostic.Code)));
+            var needsLabelGeometry = error.Diagnostics.Any(diagnostic =>
+                diagnostic.Code is "dataflow/unknown-endpoint" or "clean-flow/endpoint-side-direction");
+            if (measureSpreadLegend || (scene.DiscoverFixes && (measureEdit || needsLabelGeometry)))
+            {
+                EnsureAutoLegendFits();
+                var legend = Legend.MeasureLegend(ctx.Diagnostics, LegendEntries(), LegendLayoutFor() with { Unfit = "hide" });
+                error.Data["visibleLegend"] = legend?.Entries.Count > 0;
+                if (scene.DiscoverFixes && measureEdit) error.Data["measureNodeEditGeometry"] = (Func<NodeEditGeometry>)NodeEditGeometryOf;
+                if (scene.DiscoverFixes && needsLabelGeometry) error.Data["referenceLabelGeometry"] = (Func<ReferenceLabelGeometry?>)(() => ReferenceLabelGeometryOf());
+            }
             throw;
         }
         if (capture is not null && automaticShowcase && routable.Count <= 48 && !CaptureBypasses()) return null;
         var svg = RenderSvg();
-        if (!compareRows) return new(svg);
+        // :261-266
+        var repairGeometry = scene.MeasureNodeEditGeometry ? NodeEditGeometryOf() : null;
+        EndpointRoute RouteOf(int index)
+        {
+            var flow = flows[index];
+            var sides = FlowSides(flow);
+            return new(PathFor(flow).Points, sides.FromSide, sides.ToSide);
+        }
+        var result = new Result(svg) { LabelGeometry = ReferenceLabelGeometryOf, EndpointRoute = RouteOf, NodeEditGeometry = repairGeometry };
+        if (!compareRows) return result;
         // Measure the final routes, including any accepted bypass. A better layer
         // ordering can still produce exactly the same crossings around labels.
         int crossings = 0, adjacentCrossings = 0;
@@ -50,7 +76,96 @@ internal sealed partial class DataflowCompilation
                 if (stage >= 0 && Boundary(other) == stage) adjacentCrossings += count;
             }
         }
-        return new(svg, crossings, adjacentCrossings, Geometry.RouteBudgetMetrics(routable.Select(flow => new RoutedRelation(PathFor(flow).Points))));
+        return result with
+        {
+            Crossings = crossings, AdjacentCrossings = adjacentCrossings,
+            Budget = Geometry.RouteBudgetMetrics(routable.Select(flow => new RoutedRelation(PathFor(flow).Points))),
+        };
+    }
+
+    // :96-105 currentArrowheadMasks.
+    HashSet<string> CurrentArrowheadMasks(IEnumerable<LabelRect> labels)
+    {
+        var markerScales = Arrowhead.FixedArrowheadScales(changeMarkers);
+        var arrowheads = new List<(ArrowheadMarker? Marker, int RelationIndex)>();
+        for (var relationIndex = 0; relationIndex < flows.Count; relationIndex++)
+        {
+            var flow = flows[relationIndex];
+            if (!Has(flow.Str("from")) || !Has(flow.Str("to"))) continue;
+            var points = PathFor(flow).Points;
+            var scale = markerScales.Has(FlowMarkerId(flow)) ? markerScales.Get(FlowMarkerId(flow)) : FlowStrokeWidth(flow);
+            arrowheads.Add((Arrowhead.ArrowheadForPath(Commands(points), scale), relationIndex));
+        }
+        return new HashSet<string>(Arrowhead.LabelArrowheadMaskPairs(labels, arrowheads), StringComparer.Ordinal);
+    }
+
+    // `{ relationIndex: rect.relationIndex, ...flowLabelMask(rect.relation, rect) }`.
+    List<LabelRect> MaskedLabels() => resolvedLabelRects.Select(rect =>
+    {
+        var (x, y, width, height, lx, ly) = FlowLabelMask(rect.Relation, rect);
+        return new LabelRect { Relation = rect.Relation, RelationIndex = rect.RelationIndex, X = x, Y = y, Width = width, Height = height, Lx = lx, Ly = ly };
+    }).ToList();
+
+    JsMap<int, CrossingPath> RoutedPaths()
+    {
+        var paths = new JsMap<int, CrossingPath>();
+        for (var index = 0; index < flows.Count; index++)
+        {
+            var flow = flows[index];
+            if (Has(flow.Str("from")) && Has(flow.Str("to"))) paths.Set(index, RouteCrossings.PrepareCrossingPath(Commands(PathFor(flow).Points)));
+        }
+        return paths;
+    }
+
+    double HalfStroke(int index)
+    {
+        var flow = flows[index];
+        return RouteProposalClearance.PaintedRouteStrokeWidth(flow, FlowStrokeWidth(flow)) / 2;
+    }
+
+    // :107-131 referenceLabelGeometry.
+    ReferenceLabelGeometry ReferenceLabelGeometryOf()
+    {
+        var maskedLabels = MaskedLabels();
+        var labels = new JsMap<int, LabelRect>();
+        foreach (var label in maskedLabels) labels.Set(label.RelationIndex ?? -1, label);
+        return new()
+        {
+            Paths = RoutedPaths(),
+            Labels = labels,
+            ArrowheadMasks = CurrentArrowheadMasks(maskedLabels),
+            HalfStroke = HalfStroke,
+            CoversOwnBend = (index, rect, halfStroke) =>
+            {
+                var points = Geometry.NormalizeRoutePoints(PathFor(flows[index]).Points);
+                return points.Skip(1).Take(Math.Max(0, points.Count - 2)).Any(p =>
+                    Js.Hypot(Js.MaxOf([rect.X - p.X, 0, p.X - rect.X - rect.Width], double.NegativeInfinity),
+                        Js.MaxOf([rect.Y - p.Y, 0, p.Y - rect.Y - rect.Height], double.NegativeInfinity)) < halfStroke);
+            },
+        };
+    }
+
+    // :133-155 nodeEditGeometry, measured once per build.
+    NodeEditGeometry? measuredNodeEditGeometry;
+    NodeEditGeometry NodeEditGeometryOf()
+    {
+        if (measuredNodeEditGeometry is not null) return measuredNodeEditGeometry;
+        var arrowheadMasks = CurrentArrowheadMasks(MaskedLabels());
+        var paths = new JsMap<int, CrossingPath>();
+        var pinnedLabels = new JsMap<int, PinnedLabel>();
+        var pinned = resolvedLabelRects.Where(rect => rect.Relation["labelAt"] is JsonArray).ToList();
+        if (pinned.Count > 0)
+        {
+            paths = RoutedPaths();
+            foreach (var rect in pinned)
+            {
+                var index = rect.RelationIndex ?? -1;
+                var distance = RouteCrossings.DrawnPathRectClearance(paths.Get(index)!, rect);
+                pinnedLabels.Set(index, new(rect, distance, RouteProposalClearance.PaintedRouteStrokeWidth(rect.Relation, FlowStrokeWidth(rect.Relation)) / 2));
+            }
+        }
+        measuredNodeEditGeometry = new(paths, pinnedLabels, arrowheadMasks);
+        return measuredNodeEditGeometry;
     }
 
     // :20-50 A left/right probe moves its label beside the new rail; false is upstream's `return null`.

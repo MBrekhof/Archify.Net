@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Data-flow layout validation failed:\n- Label \"Transformation\" (~87px) is wider than component \"transform\" (64px) — shorten the label or increase node.width.\n- Node \"store\" exceeds the horizontal bounds of the viewBox — reduce node.width or increase meta.viewBox[0].\n- Stages exceed viewBox width — set meta.viewBox[0] to at least 638.",
+  "diagnostics": [
+    {
+      "code": "dataflow/node-label-overflow",
+      "severity": "error",
+      "message": "Label \"Transformation\" (~87px) is wider than component \"transform\" (64px) — shorten the label or increase node.width.",
+      "subject": {
+        "diagramType": "dataflow",
+        "node": "transform",
+        "path": "/nodes/1/label"
+      },
+      "evidence": {
+        "widthPx": 64,
+        "requiredWidthPx": 81,
+        "verifiedRepairAt": "/meta/viewBox"
+      },
+      "supportedFixes": [
+        "If the authored node and canvas widths are flexible, apply the verifiedRepair bundle on /meta/viewBox together."
+      ]
+    },
+    {
+      "code": "layout/constraint",
+      "severity": "error",
+      "message": "Node \"store\" exceeds the horizontal bounds of the viewBox — reduce node.width or increase meta.viewBox[0].",
+      "subject": {
+        "diagramType": "dataflow",
+        "node": "store",
+        "path": "/nodes/2/width"
+      },
+      "evidence": {
+        "requiredViewBoxWidthPx": 610,
+        "verifiedRepairAt": "/meta/viewBox"
+      },
+      "supportedFixes": [
+        "If the authored node and canvas widths are flexible, apply the verifiedRepair bundle on /meta/viewBox together."
+      ]
+    },
+    {
+      "code": "dataflow/stage-canvas-width",
+      "severity": "error",
+      "message": "Stages exceed viewBox width — set meta.viewBox[0] to at least 638.",
+      "subject": {
+        "diagramType": "dataflow",
+        "path": "/meta/viewBox"
+      },
+      "evidence": {
+        "widthPx": 540,
+        "requiredWidthPx": 638,
+        "verifiedRepair": {
+          "kind": "optional-node-and-canvas-width",
+          "scope": "complete-dataflow-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/nodes/1/width",
+              "value": 81
+            },
+            {
+              "op": "replace",
+              "path": "/meta/viewBox",
+              "value": [
+                760,
+                490
+              ]
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the authored node and canvas widths are flexible, apply these edits together: set /nodes/1/width to 81, set /meta/viewBox to [760,490]."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+[
+  {
+    "type": "dataflow",
+    "name": "y-offset-removal",
+    "source": "upstream test/dataflow-scene-repairs.test.mjs:20 (joint removal of the offsets that cross the vertical bounds)",
+    "reach": "optional-y-offset-removal",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "dataflow",
+      "meta": { "title": "Diagnostic repair", "output": "diagram.html", "quality_profile": "showcase", "viewBox": [920, 400] },
+      "stages": [{ "label": "Sources" }, { "label": "Processing" }, { "label": "Storage" }],
+      "nodes": [
+        { "id": "source", "type": "backend", "label": "source", "stage": 0, "row": 1, "yOffset": -140 },
+        { "id": "transform", "type": "database", "label": "transform", "stage": 1, "row": 1 },
+        { "id": "store", "type": "database", "label": "store", "stage": 2, "row": 1, "yOffset": 180 }
+      ],
+      "flows": [
+        { "from": "source", "to": "transform", "label": "Load" },
+        { "from": "transform", "to": "store", "label": "Save" }
+      ]
+    }
+  },
+  {
+    "type": "dataflow",
+    "name": "viewbox-height",
+    "source": "upstream test/dataflow-scene-repairs.test.mjs:51 (grow an authored canvas to the tallest clipped node)",
+    "reach": "optional-viewbox-height",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "dataflow",
+      "meta": { "title": "Diagnostic repair", "output": "diagram.html", "quality_profile": "showcase", "viewBox": [920, 360] },
+      "stages": [{ "label": "Sources" }, { "label": "Processing" }, { "label": "Storage" }],
+      "nodes": [
+        { "id": "source", "type": "backend", "label": "source", "stage": 0, "row": 1 },
+        { "id": "transform", "type": "database", "label": "transform", "stage": 1, "row": 1, "height": 110 },
+        { "id": "store", "type": "database", "label": "store", "stage": 2, "row": 1, "height": 110 }
+      ],
+      "flows": [
+        { "from": "source", "to": "transform", "label": "Load" },
+        { "from": "transform", "to": "store", "label": "Save" }
+      ]
+    }
+  },
+  {
+    "type": "dataflow",
+    "name": "node-and-canvas-width",
+    "source": "upstream test/dataflow-scene-repairs.test.mjs:141 (node and canvas widths together, the Showcase height retry at 490)",
+    "reach": "optional-node-and-canvas-width",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "dataflow",
+      "meta": { "title": "Diagnostic repair", "output": "diagram.html", "quality_profile": "showcase", "viewBox": [540, 490] },
+      "stages": [{ "label": "Sources" }, { "label": "Processing" }, { "label": "Storage" }],
+      "nodes": [
+        { "id": "source", "type": "backend", "label": "source", "stage": 0, "row": 1 },
+        { "id": "transform", "type": "database", "label": "Transformation", "stage": 1, "row": 1, "width": 64 },
+        { "id": "store", "type": "database", "label": "store", "stage": 2, "row": 1 }
+      ],
+      "flows": [
+        { "from": "source", "to": "transform", "label": "Load" },
+        { "from": "transform", "to": "store", "label": "Save" }
+      ]
+    }
+  },
+  {
+    "type": "dataflow",
+    "name": "card-backed-sublabel",
+    "source": "upstream test/dataflow-scene-repairs.test.mjs:217 (lossless card fallback for a sublabel no width can hold)",
+    "reach": "optional-card-backed-sublabel",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "dataflow",
+      "meta": { "title": "Diagnostic repair", "output": "diagram.html", "quality_profile": "showcase" },
+      "stages": [{ "label": "Sources" }, { "label": "Processing" }, { "label": "Storage" }],
+      "nodes": [
+        { "id": "source", "type": "backend", "label": "source", "stage": 0, "row": 1 },
+        {
+          "id": "transform", "type": "database", "label": "Café", "stage": 1, "row": 1, "width": 64,
+          "sublabel": "Quarterly cross-regional compliance reconciliation and settlement orchestration serviceQuarterly cross-regional compliance reconciliation and settlement orchestration service"
+        },
+        { "id": "store", "type": "database", "label": "store", "stage": 2, "row": 1 }
+      ],
+      "flows": [
+        { "from": "source", "to": "transform", "label": "Load" },
+        { "from": "transform", "to": "store", "label": "Save" }
+      ],
+      "cards": [{ "dot": "cyan", "title": "Overview", "items": ["Existing context"] }]
+    }
+  },
+  {
+    "type": "dataflow",
+    "name": "stage-row-swap",
+    "source": "upstream test/dataflow-scene-repairs.test.mjs:465 (straight flows get a verified target row swap)",
+    "reach": "optional-stage-row-placement",
+    "doc": {
+      "schema_version": 1,
+      "diagram_type": "dataflow",
+      "meta": { "title": "Diagnostic repair", "output": "diagram.html", "quality_profile": "showcase" },
+      "stages": [{ "label": "Sources" }, { "label": "Processing" }],
+      "nodes": [
+        { "id": "a", "type": "backend", "label": "a", "stage": 0, "row": 0 },
+        { "id": "b", "type": "backend", "label": "b", "stage": 0, "row": 1 },
+        { "id": "d", "type": "database", "label": "d", "stage": 1, "row": 0 },
+        { "id": "c", "type": "database", "label": "c", "stage": 1, "row": 1 }
+      ],
+      "flows": [
+        { "from": "a", "to": "c", "label": "records", "route": "straight" },
+        { "from": "b", "to": "d", "label": "events", "route": "straight" }
+      ]
+    }
+  }
+]
