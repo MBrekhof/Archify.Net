@@ -161,3 +161,50 @@ subagent).
 - A4. `Erd_quality_option_reaches_the_gates_like_the_env_var` needs no repair text (its expected receipt is
   `erd-crossing-showcase.erd.expected.json`); if it does, it moves to C14.
 - A5. The ERD rows green today stay green after the re-port; the 24 render rows and two locale rows are the check.
+
+## Outcome (2026-12-16)
+
+- **Commits on `repin-335`:**
+  - `061abf8` (Tasks 1 and 2), `f9b0087` (Task 4), `8ca053c` (round 2 fixes);
+  - `a162033` (Task 3, made in the hand-made worktree `c5-erd`, merged in `2513467`);
+  - `4592711` (Task 5: `Routing320.cs` deleted).
+- **Red after C5:** Core 492 of 6,900 (PORT-022: 508), Cli 145 (150), Mcp 2 (2). No test turned red. Turned green:
+  - the 5 PORT-023 rows;
+  - 11 `Erd_fault_diagnostics` rows, including `erd-unplaced-unlabelled` and the new `erd-unplaced-labelled` parity
+    row (decision 6);
+  - every C5 seed row (13 SVG, 6 diagnostics);
+  - router replays: `class-erd-router.json` 81/81, `architecture-router.json` 62/62.
+- **Still red with an ERD or class child, owned elsewhere:**
+  - the 28 `Erd_layout_report` rows, on `ok` only (C9);
+  - 5 `Erd_fault_diagnostics` rows, on `verifiedEntityWidth`, `verifiedGridLayout`, `verifiedRepair` and probe
+    wording (C14);
+  - the v335-change, v335-emphasis and checkout-ledger ERD/class rows (C8);
+  - the class layout reports for payment-processors and payments, and the class fault rows inheritance-kind and
+    title-text-capacity (all red before C5; C9 / C14);
+  - the three `layout/*.erd` Cli inspect rows (empty inspect output for every type).
+- **Task 1:**
+  - 19 seeds. The random searches drew values the schema refuses (`zero-or-many` / `zero-or-one` cardinalities, a
+    realization into a class). `assemble.py` mapped them to `many` / `one` and an interface target, then re-checked
+    each seed through the real CLI and V8 coverage.
+  - `width-fit` has no relationship, so its reach is `data-er-row=`.
+  - Two full captures were byte-identical. The capture script did not change after them, so the plan's third
+    capture was not run.
+- **Unreached targets** (about 6,500 generated ERD inputs plus hand-built ones):
+  - `selectRelationshipPlan`'s candidate-collapsed (`erd-routing.mjs:692`), facing-collapsed (`:716`),
+    caption-overlap (`:723`) and budget (`:729`) fall-backs;
+  - `selectDepthOrder`'s collapsed rejection (`:938`).
+  - `simplifyFinishedRoutes` accepting a class route was reached only on a failing input (`simplify-accepted`,
+    `layout/marker-capacity`).
+- **Beyond or beside the plan:**
+  - The ERD gates and legend get the effective profile, as the class port does; upstream reads
+    `env || meta.quality_profile` inside the gate.
+  - `relationshipGeometryConflicts` yields the conflict kind only; its payload is C14's.
+  - C14 also keeps `captionGapX`, `sceneGeometryConflicts` and the `geometryConflicts` / `resizedEntityId` validation
+    options.
+  - The class marker boxes leave out `typeId` (C14).
+  - `followsPreferredCorridor` compares point lists element-wise, which equals `JSON.stringify` equality (rounds 2,
+    3 and 4 agree).
+- **Reviews:** `docs/reviews/2026-12-16-PORT-023/`, all settled.
+  - Plan, Vibe: 2/3/1.
+  - Implementation, Vibe: 0/2/0 (Tasks 1, 2, 4) and 0/0/0 (Tasks 3, 5).
+  - Final, Fable: 0/0/1. The accepted risk is the NaN-key sort ceiling, already documented at `Js.cs:174`.

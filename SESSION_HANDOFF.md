@@ -11,7 +11,9 @@ PORT-020 (C2, the shared layer), PORT-021 (C3, six renderers) and PORT-022 (C4, 
 same day; the chain continues with PORT-023 to PORT-033. See "State: the re-pin to v3.3.5" directly below. `master`
 stays on v3.2.0 parity until that branch is green.
 
-## State: the re-pin to v3.3.5 (PORT-014, PORT-020, PORT-021 and PORT-022 done 2026-12-15; chain PORT-023 to PORT-033 open)
+Updated 2026-12-16: PORT-023 (C5, ERD and class relationships) is done on `repin-335`; the chain continues with PORT-024.
+
+## State: the re-pin to v3.3.5 (PORT-014, PORT-020 to PORT-022 done 2026-12-15, PORT-023 2026-12-16; PORT-024 to PORT-033 open)
 
 - The re-pin to archify v3.3.5 (commit `9045d283`) is a chain of fifteen cards, C1 to C15, on the integration branch
   `repin-335`. Plan with the chain: `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`; its last section maps
@@ -71,9 +73,26 @@ stays on v3.2.0 parity until that branch is green.
   (removed with their branches; fast-forwarded). The Agent tool's `isolation: "worktree"` cut its worktrees from `master`,
   not from the current branch: make worktrees by hand (`git worktree add -b <b> .claude/worktrees/<b> repin-335`).
 - **Red after C4: Core 508 of 6,800, Cli 150 (all categories), Mcp 2.** No test turned red. Every C4 row is green.
-- **Next card:** C5 (PORT-023, ERD and class onto the new router, then delete `Routing320.cs`), C6 (PORT-024) and C7
-  (PORT-025) are independent now; C10 = PORT-028 (the HTML5 parser spike, which ends in decision D4 for Martin) can run
-  beside them.
+- **C5 (PORT-023, ERD and class relationships on the v3.3.5 router) is done on `repin-335`** (2026-12-16).
+  - Commits:
+    - `e4ff95b`: plan and plan review;
+    - `061abf8`: Tasks 1 and 2. 19 seeds in `tools/v335-seeds/C5.json` and `tests/fixtures/js/class-erd-router.json`,
+      replayed by `ClassErdRouterTests`; plus the class/ERD `createRouter` options, `Router.Ports` and `typeOwned`;
+    - `f9b0087`: class `planClassRelationships`;
+    - `8ca053c`: round 2 fixes;
+    - `a162033`: ERD re-ported as `partial class ErdCompiler` in `Erd/ErdLayout.cs`, `ErdRouting.cs`, `ErdSvg.cs` and
+      `ErdValidation.cs`, with `ErdRenderer.cs` now only the entry. Made in the hand-made worktree `c5-erd` and merged
+      in `2513467`;
+    - `4592711`: `Routing320.cs` deleted.
+  - Plan with its outcome: `docs/superpowers/plans/2026-12-16-port023-erd-class-relationships-335.md`.
+  - Reviews in `docs/reviews/2026-12-16-PORT-023/`:
+    - plan, Vibe: 2/3/1;
+    - implementation, Vibe: 0/2/0 and 0/0/0;
+    - final, Fable: 0/0/1.
+  - `erd-unplaced-labelled` is parity now: its deviation is gone.
+- **Red after C5: Core 492 of 6,900, Cli 145, Mcp 2.** No test turned red.
+- **Next card:** C6 (PORT-024) and C7 (PORT-025) are independent; C10 = PORT-028 (the HTML5 parser spike, which ends in
+  decision D4 for Martin) can run beside them.
 - **Open with Martin:** (1) settled 2026-12-15: follow decision 3, the port emits its own notices
   block (PORT-034, CARD-3588, Todo; today it still embeds Archify's four files). (2) D4 after the C10 spike. (3) TZ-001 (decides the Monrovia
   C3 row too).
