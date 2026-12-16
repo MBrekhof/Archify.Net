@@ -3,9 +3,8 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// render-lifecycle.mjs at v3.3.5. compileLifecycle becomes one Scene built per compile (the compactSpine retry builds a
-// second); its inner functions are the Scene's methods. No layout report (C9), no
-// repair discovery (C14).
+// render-lifecycle.mjs at v3.3.5. compileLifecycle becomes one Scene built per compile (the compactSpine retry and every
+// repair probe build another); its inner functions are the Scene's methods. No layout report (C9).
 //
 // Lifecycle v3 draws one shape: the main path as a left-to-right row, loops
 // back to earlier phases as arcs above it, and every other state (exits,
@@ -189,9 +188,11 @@ public sealed class LifecycleRenderer : IDiagramRenderer
     // `[...states.values()].map(state => ({ ...state }))`: the layout fields a later Object.assign writes back.
     readonly record struct StateSnapshot(State State, double Width, double Height, double X, double Cx, double Y, double Cy, double Offset);
 
-    sealed class Scene
+    // compileLifecycle's `{ renderSvg, hasVisibleLegend }` is the Scene itself, also the repair probe's compiled object.
+    sealed class Scene : IRepairCompiled
     {
         readonly RenderContext ctx;
+        readonly bool discoverFixes;
         readonly JsonObject lifecycle;
         readonly JsonObject meta;
         readonly string? locale;
@@ -252,10 +253,11 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         // sourceEvidence?.nodes?.[state.id]?.length — null until phase 4 ports repository evidence.
         bool SourceBadgeFor(string id) => ctx.SourceEvidence.Obj("nodes").Arr(id) is { Count: > 0 };
 
-        public Scene(RenderContext ctx, bool compactSpine = false)
+        public Scene(RenderContext ctx, bool compactSpine = false, bool discoverFixes = true)
         {
             this.ctx = ctx;
             this.compactSpine = compactSpine;
+            this.discoverFixes = discoverFixes;
             lifecycle = ctx.Diagram;
             meta = ctx.Meta!;
             locale = meta.Str("locale");
@@ -449,7 +451,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                     {
                         // Each compile measures and positions its own states. A rejected
                         // candidate leaves the original width failure and geometry intact.
-                        var candidate = new Scene(ctx, compactSpine: true);
+                        var candidate = new Scene(ctx, compactSpine: true, discoverFixes: false);
                         if (candidate.Rejected) return null;
                         var svg = candidate.RenderSvg();
                         if (candidate.HasVisibleLegend && !svg.Contains(" data-legend=\"\"", StringComparison.Ordinal)) return null;
@@ -1826,8 +1828,8 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             return new Diagnostic(code, Severity.Error, message, fullSubject, evidence ?? new JsonObject(), [.. supportedFixes], null);
         }
 
-        // ponytail: C14 — upstream's `discoverFixes` branch (referenceProbe, addReferenceRepairs with the oneEditAway
-        // candidates, the card-backed and main-path repairs) is not ported; `candidates` stays [] as upstream writes it first.
+        // render-lifecycle.mjs:1175-1268. The repairs edit the raw `diagnostics` before throwDiagnosticProblems normalises them,
+        // so a verifiedRepairIndex counts the raw list as upstream's does.
         void ValidateStructure()
         {
             var diagnostics = new List<Diagnostic>();
@@ -1862,7 +1864,10 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 }
             }
             var distinctPath = DistinctOrdered(mainPath);
-            if (distinctPath.Count != mainPath.Count)
+            var repeated = distinctPath.Count != mainPath.Count;
+            var connected = repeated && distinctPath.Select((id, index) => states.Has(id) && (index == 0
+                || transitions.Any(transition => transition.From == distinctPath[index - 1] && transition.To == id))).All(ok => ok);
+            if (repeated)
             {
                 Add("lifecycle/repeated-main-path-state", "mainPath lists a state more than once; a return to an earlier phase is a transition, not a repeated step.",
                     new JsonObject { ["path"] = "/mainPath" }, ["Check the source for the intended happy path. Each state needs one position, and returning to a state needs a transition."],
@@ -1915,7 +1920,87 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                     }
                 }
             }
-            if (problems.Count > 0) throw ctx.Diagnostics.ThrowDiagnosticProblems("Lifecycle validation failed", problems, subject: new JsonObject { ["diagramType"] = "lifecycle" }, details: diagnostics);
+            if (problems.Count == 0) return;
+            if (discoverFixes)
+            {
+                var probe = ReferenceRepair.ReferenceProbe(lifecycle, "transitions",
+                    candidate => new Scene(candidate, discoverFixes: false), new ProbeOptions(ctx, qualityProfile));
+                AddReferenceRepairs(diagnostics, probe);
+                ReferenceRepair.AddCardBackedLabelRepair(lifecycle, "states",
+                    [.. diagnostics.Where(diagnostic => diagnostic.Code == "lifecycle/state-text-too-long" && (diagnostic.Path ?? "").EndsWith("/label", StringComparison.Ordinal))],
+                    "state",
+                    fits: (state, _) => TextFit.MinimumNodeTextWidth(state.Str("id"), Layout.LabelMinimum)
+                        <= TextFit.AvailableNodeTextWidth(Layout.STATE_MAX_W) - (ctx.Brands.BrandMarkFor(state) is not null ? 26 : 0),
+                    verifyReference: probe.Verify);
+                var errors = diagnostics.Where(diagnostic => diagnostic.Severity == Severity.Error).ToList();
+                if (errors.Count == 1 && errors[0].Code == "lifecycle/repeated-main-path-state" && distinctPath.Count >= 2 && connected)
+                {
+                    IReadOnlyList<RepairChange> changes = [RepairChange.Replace("/mainPath", new JsonArray([.. distinctPath.Select(id => (JsonNode?)id)]))];
+                    if (probe.Verify(changes))
+                    {
+                        ReferenceRepair.AddVerifiedSceneRepair(lifecycle, diagnostics, "source-confirmed-main-path", changes,
+                            "If first-visit order is the intended happy path in the source, ", errors);
+                    }
+                }
+                if (errors.Count > 0 && errors.All(diagnostic => diagnostic.Code == "lifecycle/state-text-too-long" && (diagnostic.Path ?? "").EndsWith("/sublabel", StringComparison.Ordinal)))
+                {
+                    ReferenceRepair.AddCardBackedSublabelRepair(lifecycle, "states", diagnostics, "state", probe.Verify, errors);
+                }
+            }
+            throw ctx.Diagnostics.ThrowDiagnosticProblems("Lifecycle validation failed", problems, subject: new JsonObject { ["diagramType"] = "lifecycle" }, details: diagnostics);
+        }
+
+        // render-lifecycle.mjs:1270-1312.
+        void AddReferenceRepairs(List<Diagnostic> diagnostics, ReferenceProbe verifyReference)
+        {
+            if (!diagnostics.Any(diagnostic => diagnostic.Code is "lifecycle/unknown-endpoint" or "lifecycle/unknown-main-path-state")) return;
+            var (ids, repairSearchSkipped) = ReferenceRepair.EndpointReferenceSearch(lifecycle, "states");
+            static ReferenceRepair.ReferenceSite Reference(Diagnostic diagnostic) => diagnostic.Code switch
+            {
+                "lifecycle/unknown-endpoint" => new(diagnostic.Evidence.Str("unknownNodeId"), VerifiedEvidence: id => new JsonObject { ["verifiedNodeId"] = id }),
+                "lifecycle/unknown-main-path-state" => new(diagnostic.Evidence.Str("unknownStateId")),
+                _ => new(null),
+            };
+            var skipVerify = ReferenceRepair.GroupedReferenceDiagnostics(diagnostics, Reference);
+            foreach (var diagnostic in diagnostics)
+            {
+                if (diagnostic.Code != "lifecycle/unknown-main-path-state") continue;
+                var path = diagnostic.Path ?? "undefined";
+                var evidence = diagnostic.Evidence;
+                if (repairSearchSkipped is not null)
+                {
+                    evidence["repairSearchSkipped"] = repairSearchSkipped;
+                    continue;
+                }
+                var index = (int)Js.ToNumber(path.Split('/')[^1]);
+                var unknownStateId = evidence.Str("unknownStateId");
+                var candidates = ids.Where(id => !spineIndex.Has(id) && unknownStateId is not null && ReferenceCandidates.OneEditAway(unknownStateId, id)).ToList();
+                evidence["candidates"] = new JsonArray([.. candidates.Select(id => (JsonNode?)id)]);
+                if (candidates.Count > 1)
+                {
+                    diagnostic.SupportedFixes.Insert(0, $"Check the source to distinguish the declared ids {string.Join(", ", candidates.Select(id => Js.Stringify(id)))}.");
+                    continue;
+                }
+                if (candidates.Count == 1 && !skipVerify.Contains(diagnostic)
+                    && verifyReference.Verify(candidates[0], (candidate, value) => { candidate["mainPath"]![index] = value; return true; }))
+                {
+                    var id = candidates[0];
+                    evidence["verifiedStateId"] = id;
+                    diagnostic.SupportedFixes.Insert(0, $"if {Js.Stringify(id)} is the intended main-path state in the source, set {path} to {Js.Stringify(id)}");
+                }
+            }
+            ReferenceRepair.AddEndpointReferenceRepairs(diagnostics, "lifecycle", ids, repairSearchSkipped, verifyReference.Verify,
+                rank: (eligible, _, field, otherId) =>
+                {
+                    var adjacent = otherId is not null && spineIndex.Has(otherId)
+                        ? mainPath.ElementAtOrDefault(spineIndex.Get(otherId) + (field == "from" ? -1 : 1)) : null;
+                    var sorted = eligible.ToList();
+                    Js.Sort(sorted, (a, b) => (b == adjacent ? 1 : 0) - (a == adjacent ? 1 : 0));
+                    return sorted;
+                },
+                allowSelfEdges: true, skipVerify: skipVerify);
+            ReferenceRepair.AddReferenceBundles(lifecycle, "states", diagnostics, Reference, "state", "verifiedStateId",
+                (changes, mutate) => verifyReference.Verify(changes, mutate));
         }
 
         void ValidateLayout()
