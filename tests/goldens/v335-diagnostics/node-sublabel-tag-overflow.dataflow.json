@@ -1,0 +1,30 @@
+[
+  {
+    "code": "dataflow/node-sublabel-overflow",
+    "severity": "error",
+    "message": "Sublabel \"primary / replica / standby region\" needs ~123px at the 6px legible minimum, but node \"source\" provides 56px — shorten the sublabel or increase node.width.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "source",
+      "path": "/nodes/0/sublabel"
+    },
+    "evidence": {
+      "widthPx": 64,
+      "requiredWidthPx": 131
+    }
+  },
+  {
+    "code": "dataflow/node-tag-overflow",
+    "severity": "error",
+    "message": "Tag \"regulated financial data\" needs ~87px at the 6px legible minimum, but node \"source\" provides 56px — shorten the tag or increase node.width.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "source",
+      "path": "/nodes/0/tag"
+    },
+    "evidence": {
+      "widthPx": 64,
+      "requiredWidthPx": 95
+    }
+  }
+]

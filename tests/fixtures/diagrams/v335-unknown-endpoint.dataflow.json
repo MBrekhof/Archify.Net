@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Sources"
+    },
+    {
+      "label": "Processing"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "source",
+      "type": "backend",
+      "label": "source",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "orders",
+      "type": "database",
+      "label": "orders",
+      "stage": 1,
+      "row": 0
+    }
+  ],
+  "flows": [
+    {
+      "from": "source",
+      "to": "ordres",
+      "label": "Orders"
+    }
+  ]
+}

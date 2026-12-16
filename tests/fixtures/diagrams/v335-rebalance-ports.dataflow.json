@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Input"
+    },
+    {
+      "label": "Prepare"
+    },
+    {
+      "label": "Execute"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "frontend",
+      "label": "Audit log",
+      "stage": 0
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "Queue",
+      "stage": 1
+    },
+    {
+      "id": "n2",
+      "type": "messagebus",
+      "label": "Queue",
+      "stage": 2
+    },
+    {
+      "id": "n3",
+      "type": "messagebus",
+      "label": "Billing service",
+      "stage": 1
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "n0",
+      "to": "n3",
+      "label": "x"
+    },
+    {
+      "id": "f1",
+      "from": "n2",
+      "to": "n0",
+      "label": "audit trail"
+    },
+    {
+      "id": "f2",
+      "from": "n0",
+      "to": "n1",
+      "label": "audit trail"
+    },
+    {
+      "id": "f3",
+      "from": "n3",
+      "to": "n2",
+      "label": "retry"
+    },
+    {
+      "id": "f4",
+      "from": "n1",
+      "to": "n0",
+      "label": "audit trail",
+      "width": 2
+    },
+    {
+      "id": "f5",
+      "from": "n0",
+      "to": "n1",
+      "label": "batch"
+    }
+  ]
+}

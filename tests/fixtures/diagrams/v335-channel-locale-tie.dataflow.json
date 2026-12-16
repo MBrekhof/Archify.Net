@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Input"
+    },
+    {
+      "label": "Prepare"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "external",
+      "label": "Ledger",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "n1",
+      "type": "external",
+      "label": "Store",
+      "stage": 1,
+      "row": 4
+    },
+    {
+      "id": "n2",
+      "type": "messagebus",
+      "label": "Ledger",
+      "stage": 2,
+      "row": 1
+    }
+  ],
+  "flows": [
+    {
+      "id": "a-b",
+      "from": "n2",
+      "to": "n1",
+      "label": "settled payments",
+      "route": "vertical-channel",
+      "width": 2
+    },
+    {
+      "id": "B",
+      "from": "n2",
+      "to": "n1",
+      "label": "audit trail",
+      "route": "vertical-channel"
+    }
+  ]
+}

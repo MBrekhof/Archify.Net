@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Store"
+    },
+    {
+      "label": "Execute"
+    },
+    {
+      "label": "Prepare"
+    },
+    {
+      "label": "Prepare"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "messagebus",
+      "label": "Store",
+      "stage": 0
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "Queue",
+      "stage": 1
+    },
+    {
+      "id": "n2",
+      "type": "messagebus",
+      "label": "Ingest",
+      "stage": 2
+    },
+    {
+      "id": "n3",
+      "type": "database",
+      "label": "Ingest",
+      "stage": 3
+    },
+    {
+      "id": "n4",
+      "type": "messagebus",
+      "label": "Billing service",
+      "stage": 3
+    },
+    {
+      "id": "n5",
+      "type": "backend",
+      "label": "Parse",
+      "stage": 0
+    },
+    {
+      "id": "n6",
+      "type": "messagebus",
+      "label": "Event bus",
+      "stage": 0
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "n1",
+      "to": "n3",
+      "label": "events"
+    },
+    {
+      "id": "f1",
+      "from": "n2",
+      "to": "n3",
+      "label": "token",
+      "width": 3
+    },
+    {
+      "id": "f2",
+      "from": "n1",
+      "to": "n4",
+      "label": "batch"
+    },
+    {
+      "id": "f4",
+      "from": "n5",
+      "to": "n3",
+      "label": "retry"
+    },
+    {
+      "id": "f5",
+      "from": "n3",
+      "to": "n4",
+      "label": "batch",
+      "width": 4
+    },
+    {
+      "id": "f6",
+      "from": "n5",
+      "to": "n0",
+      "label": "token",
+      "width": 2
+    },
+    {
+      "id": "f7",
+      "from": "n0",
+      "to": "n6",
+      "label": "settled payments"
+    },
+    {
+      "id": "f8",
+      "from": "n6",
+      "to": "n1",
+      "label": "batch"
+    }
+  ]
+}

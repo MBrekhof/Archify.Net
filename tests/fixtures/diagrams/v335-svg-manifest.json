@@ -1055,5 +1055,166 @@
     "input": "tests/fixtures/diagrams/v335-caption-obscured-incident.workflow.json",
     "svg": "tests/goldens/v335-svg/caption-obscured-incident.workflow.svg",
     "card": "C6"
+  },
+  {
+    "name": "v335-rows-baseline-only.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-rows-baseline-only.dataflow.json",
+    "svg": "tests/goldens/v335-svg/rows-baseline-only.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-rows-ordered-rejected.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-rows-ordered-rejected.dataflow.json",
+    "svg": "tests/goldens/v335-svg/rows-ordered-rejected.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-rows-baseline-clean.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-rows-baseline-clean.dataflow.json",
+    "svg": "tests/goldens/v335-svg/rows-baseline-clean.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-rows-ordered-after-failure.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-rows-ordered-after-failure.dataflow.json",
+    "svg": "tests/goldens/v335-svg/rows-ordered-after-failure.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-spread-accepted.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-spread-accepted.dataflow.json",
+    "svg": "tests/goldens/v335-svg/spread-accepted.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-bypass-accepted.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-bypass-accepted.dataflow.json",
+    "svg": "tests/goldens/v335-svg/bypass-accepted.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-bypass-width.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-bypass-width.dataflow.json",
+    "svg": "tests/goldens/v335-svg/bypass-width.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-bypass-height.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-bypass-height.dataflow.json",
+    "svg": "tests/goldens/v335-svg/bypass-height.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-bypass-bends.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-bypass-bends.dataflow.json",
+    "svg": "tests/goldens/v335-svg/bypass-bends.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-bypass-stretch.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-bypass-stretch.dataflow.json",
+    "svg": "tests/goldens/v335-svg/bypass-stretch.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-bypass-budget.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-bypass-budget.dataflow.json",
+    "svg": "tests/goldens/v335-svg/bypass-budget.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-compact-budget.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-compact-budget.dataflow.json",
+    "svg": "tests/goldens/v335-svg/compact-budget.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-compact-second-pass.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-compact-second-pass.dataflow.json",
+    "svg": "tests/goldens/v335-svg/compact-second-pass.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-bypass-ink-unclear.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-bypass-ink-unclear.dataflow.json",
+    "svg": "tests/goldens/v335-svg/bypass-ink-unclear.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-probe-label-rejected.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-probe-label-rejected.dataflow.json",
+    "svg": "tests/goldens/v335-svg/probe-label-rejected.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-compact-bypass-option.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-compact-bypass-option.dataflow.json",
+    "svg": "tests/goldens/v335-svg/compact-bypass-option.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-compact-bypass-crossings.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-compact-bypass-crossings.dataflow.json",
+    "svg": "tests/goldens/v335-svg/compact-bypass-crossings.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-corridor-occupied-rails.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-corridor-occupied-rails.dataflow.json",
+    "svg": "tests/goldens/v335-svg/corridor-occupied-rails.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-channel-locale-tie.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-channel-locale-tie.dataflow.json",
+    "svg": "tests/goldens/v335-svg/channel-locale-tie.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-width-label.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-width-label.dataflow.json",
+    "svg": "tests/goldens/v335-svg/width-label.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-width-context-clamped.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-width-context-clamped.dataflow.json",
+    "svg": "tests/goldens/v335-svg/width-context-clamped.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-intersection-normalized.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-intersection-normalized.dataflow.json",
+    "svg": "tests/goldens/v335-svg/intersection-normalized.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-rebalance-ports.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-rebalance-ports.dataflow.json",
+    "svg": "tests/goldens/v335-svg/rebalance-ports.dataflow.svg",
+    "card": "C7"
   }
 ]

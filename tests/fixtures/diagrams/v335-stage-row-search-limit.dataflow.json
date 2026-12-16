@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Row search",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Collect"
+    },
+    {
+      "label": "Process"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "wide",
+      "type": "backend",
+      "label": "Wide",
+      "stage": 0,
+      "width": 300
+    },
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "stage": 0
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "B",
+      "stage": 0
+    },
+    {
+      "id": "p",
+      "type": "database",
+      "label": "P",
+      "stage": 1
+    },
+    {
+      "id": "q",
+      "type": "database",
+      "label": "Q",
+      "stage": 1
+    },
+    {
+      "id": "r",
+      "type": "database",
+      "label": "R",
+      "stage": 1
+    },
+    {
+      "id": "s",
+      "type": "database",
+      "label": "S",
+      "stage": 1
+    },
+    {
+      "id": "t",
+      "type": "database",
+      "label": "T",
+      "stage": 1
+    }
+  ],
+  "flows": [
+    {
+      "from": "a",
+      "to": "p",
+      "label": "rows"
+    }
+  ]
+}

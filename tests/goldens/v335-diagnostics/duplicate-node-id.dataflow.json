@@ -1,0 +1,32 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Node ids must be unique.",
+    "subject": {
+      "diagramType": "dataflow",
+      "path": "/nodes/2/id"
+    },
+    "evidence": {
+      "duplicateId": "source",
+      "firstPath": "/nodes/0/id",
+      "duplicatePath": "/nodes/2/id"
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"source\" and \"source\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "source",
+      "path": "/nodes/2/row"
+    },
+    "evidence": {
+      "otherId": "source",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 2
+    }
+  }
+]

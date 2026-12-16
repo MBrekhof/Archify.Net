@@ -1,0 +1,49 @@
+[
+  {
+    "code": "dataflow/stage-header-overflow",
+    "severity": "error",
+    "message": "Stage 1 heading \"01 / 客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理\" overflows its 168px stage header area: single-line text needs ~576px (160px available), and wrapping into 5 lines reaches y=115 into node area starting at y=106.",
+    "subject": {
+      "diagramType": "dataflow",
+      "stageIndex": 0,
+      "path": "/stages/0/label"
+    },
+    "evidence": {
+      "text": "01 / 客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理",
+      "fontSize": 7,
+      "stageWidthPx": 168,
+      "availableWidthPx": 160,
+      "requiredSingleLineWidthPx": 576,
+      "wrappedLines": 5,
+      "lastLineBottomY": 115,
+      "firstNodeY": 106
+    }
+  },
+  {
+    "code": "dataflow/node-label-overflow",
+    "severity": "error",
+    "message": "Label \"Customer reconciliation\" (~143px) is wider than component \"input\" (70px) — shorten the label or increase node.width.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "input",
+      "path": "/nodes/0/label"
+    },
+    "evidence": {
+      "widthPx": 70,
+      "requiredWidthPx": 137
+    }
+  },
+  {
+    "code": "dataflow/stage-canvas-width",
+    "severity": "error",
+    "message": "Stages exceed viewBox width — set meta.viewBox[0] to at least 423.",
+    "subject": {
+      "diagramType": "dataflow",
+      "path": "/meta/viewBox"
+    },
+    "evidence": {
+      "widthPx": 410,
+      "requiredWidthPx": 423
+    }
+  }
+]

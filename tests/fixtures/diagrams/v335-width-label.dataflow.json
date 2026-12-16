@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Execute"
+    },
+    {
+      "label": "Serve"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "backend",
+      "label": "Ingest",
+      "stage": 0,
+      "row": 2,
+      "sublabel": "complete / partial / failed / retried"
+    },
+    {
+      "id": "n1",
+      "type": "database",
+      "label": "Payment settlement processor",
+      "stage": 1,
+      "row": 3
+    }
+  ],
+  "flows": []
+}

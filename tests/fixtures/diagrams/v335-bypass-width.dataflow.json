@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Store"
+    },
+    {
+      "label": "Store"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "database",
+      "label": "Queue",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "n1",
+      "type": "frontend",
+      "label": "Event bus",
+      "stage": 1,
+      "row": 0
+    },
+    {
+      "id": "n2",
+      "type": "frontend",
+      "label": "Search index",
+      "stage": 1,
+      "row": 1
+    },
+    {
+      "id": "n3",
+      "type": "backend",
+      "label": "Event bus",
+      "stage": 1,
+      "row": 2
+    }
+  ],
+  "flows": [
+    {
+      "id": "a-b",
+      "from": "n1",
+      "to": "n3",
+      "label": "audit trail"
+    },
+    {
+      "id": "A",
+      "from": "n1",
+      "to": "n3",
+      "label": "retry",
+      "width": 4
+    }
+  ]
+}

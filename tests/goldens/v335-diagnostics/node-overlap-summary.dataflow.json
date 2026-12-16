@@ -1,0 +1,4110 @@
+[
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-1\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-1",
+      "path": "/nodes/1/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-2\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-2",
+      "path": "/nodes/2/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-3\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-3",
+      "path": "/nodes/3/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-4\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-4",
+      "path": "/nodes/4/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-5\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-5",
+      "path": "/nodes/5/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-6\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-6",
+      "path": "/nodes/6/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-7\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-7",
+      "path": "/nodes/7/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-8\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-8",
+      "path": "/nodes/8/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-9\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-9",
+      "path": "/nodes/9/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-10\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-10",
+      "path": "/nodes/10/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-11\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-11",
+      "path": "/nodes/11/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-12\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-12",
+      "path": "/nodes/12/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-13\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-13",
+      "path": "/nodes/13/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-14\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-14",
+      "path": "/nodes/14/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-15\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-15",
+      "path": "/nodes/15/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-0\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-0",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-2\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-2",
+      "path": "/nodes/2/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-3\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-3",
+      "path": "/nodes/3/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-4\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-4",
+      "path": "/nodes/4/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-5\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-5",
+      "path": "/nodes/5/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-6\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-6",
+      "path": "/nodes/6/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-7\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-7",
+      "path": "/nodes/7/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-8\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-8",
+      "path": "/nodes/8/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-9\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-9",
+      "path": "/nodes/9/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-10\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-10",
+      "path": "/nodes/10/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-11\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-11",
+      "path": "/nodes/11/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-12\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-12",
+      "path": "/nodes/12/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-13\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-13",
+      "path": "/nodes/13/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-14\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-14",
+      "path": "/nodes/14/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-15\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-15",
+      "path": "/nodes/15/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-1\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-1",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-3\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-3",
+      "path": "/nodes/3/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-4\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-4",
+      "path": "/nodes/4/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-5\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-5",
+      "path": "/nodes/5/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-6\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-6",
+      "path": "/nodes/6/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-7\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-7",
+      "path": "/nodes/7/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-8\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-8",
+      "path": "/nodes/8/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-9\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-9",
+      "path": "/nodes/9/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-10\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-10",
+      "path": "/nodes/10/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-11\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-11",
+      "path": "/nodes/11/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-12\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-12",
+      "path": "/nodes/12/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-13\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-13",
+      "path": "/nodes/13/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-14\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-14",
+      "path": "/nodes/14/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-15\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-15",
+      "path": "/nodes/15/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-2\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-2",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-4\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-4",
+      "path": "/nodes/4/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-5\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-5",
+      "path": "/nodes/5/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-6\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-6",
+      "path": "/nodes/6/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-7\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-7",
+      "path": "/nodes/7/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-8\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-8",
+      "path": "/nodes/8/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-9\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-9",
+      "path": "/nodes/9/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-10\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-10",
+      "path": "/nodes/10/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-11\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-11",
+      "path": "/nodes/11/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-12\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-12",
+      "path": "/nodes/12/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-13\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-13",
+      "path": "/nodes/13/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-14\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-14",
+      "path": "/nodes/14/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-15\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-15",
+      "path": "/nodes/15/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-3\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-3",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-5\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-5",
+      "path": "/nodes/5/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-6\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-6",
+      "path": "/nodes/6/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-7\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-7",
+      "path": "/nodes/7/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-8\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-8",
+      "path": "/nodes/8/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-9\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-9",
+      "path": "/nodes/9/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-10\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-10",
+      "path": "/nodes/10/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-11\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-11",
+      "path": "/nodes/11/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-12\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-12",
+      "path": "/nodes/12/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-13\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-13",
+      "path": "/nodes/13/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-14\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-14",
+      "path": "/nodes/14/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-15\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-15",
+      "path": "/nodes/15/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-4\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-4",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-6\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-6",
+      "path": "/nodes/6/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-7\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-7",
+      "path": "/nodes/7/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-8\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-8",
+      "path": "/nodes/8/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-9\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-9",
+      "path": "/nodes/9/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-10\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-10",
+      "path": "/nodes/10/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-11\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-11",
+      "path": "/nodes/11/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-12\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-12",
+      "path": "/nodes/12/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-13\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-13",
+      "path": "/nodes/13/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-14\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-14",
+      "path": "/nodes/14/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-15\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-15",
+      "path": "/nodes/15/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-5\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-5",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-7\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-7",
+      "path": "/nodes/7/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-8\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-8",
+      "path": "/nodes/8/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-9\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-9",
+      "path": "/nodes/9/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-10\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-10",
+      "path": "/nodes/10/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-11\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-11",
+      "path": "/nodes/11/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-12\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-12",
+      "path": "/nodes/12/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-13\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-13",
+      "path": "/nodes/13/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-14\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-14",
+      "path": "/nodes/14/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-15\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-15",
+      "path": "/nodes/15/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-6\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-6",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-8\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-8",
+      "path": "/nodes/8/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-9\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-9",
+      "path": "/nodes/9/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-10\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-10",
+      "path": "/nodes/10/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-11\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-11",
+      "path": "/nodes/11/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-12\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-12",
+      "path": "/nodes/12/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-13\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-13",
+      "path": "/nodes/13/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-14\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-14",
+      "path": "/nodes/14/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-15\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-15",
+      "path": "/nodes/15/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-7\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-7",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-8\" and \"node-9\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-9",
+      "path": "/nodes/9/row"
+    },
+    "evidence": {
+      "otherId": "node-8",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-8\" and \"node-10\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-10",
+      "path": "/nodes/10/row"
+    },
+    "evidence": {
+      "otherId": "node-8",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-8\" and \"node-11\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-11",
+      "path": "/nodes/11/row"
+    },
+    "evidence": {
+      "otherId": "node-8",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-8\" and \"node-12\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-12",
+      "path": "/nodes/12/row"
+    },
+    "evidence": {
+      "otherId": "node-8",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-8\" and \"node-13\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-13",
+      "path": "/nodes/13/row"
+    },
+    "evidence": {
+      "otherId": "node-8",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-8\" and \"node-14\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-14",
+      "path": "/nodes/14/row"
+    },
+    "evidence": {
+      "otherId": "node-8",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-8\" and \"node-15\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-15",
+      "path": "/nodes/15/row"
+    },
+    "evidence": {
+      "otherId": "node-8",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-8\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-8",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-8\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-8",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-8\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-8",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-8\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-8",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-8\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-8",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-8\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-8",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-8\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-8",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-8\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-8",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-9\" and \"node-10\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-10",
+      "path": "/nodes/10/row"
+    },
+    "evidence": {
+      "otherId": "node-9",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-9\" and \"node-11\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-11",
+      "path": "/nodes/11/row"
+    },
+    "evidence": {
+      "otherId": "node-9",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-9\" and \"node-12\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-12",
+      "path": "/nodes/12/row"
+    },
+    "evidence": {
+      "otherId": "node-9",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-9\" and \"node-13\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-13",
+      "path": "/nodes/13/row"
+    },
+    "evidence": {
+      "otherId": "node-9",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-9\" and \"node-14\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-14",
+      "path": "/nodes/14/row"
+    },
+    "evidence": {
+      "otherId": "node-9",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-9\" and \"node-15\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-15",
+      "path": "/nodes/15/row"
+    },
+    "evidence": {
+      "otherId": "node-9",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-9\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-9",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-9\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-9",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-9\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-9",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-9\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-9",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-9\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-9",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-9\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-9",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-9\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-9",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-9\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-9",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-10\" and \"node-11\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-11",
+      "path": "/nodes/11/row"
+    },
+    "evidence": {
+      "otherId": "node-10",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-10\" and \"node-12\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-12",
+      "path": "/nodes/12/row"
+    },
+    "evidence": {
+      "otherId": "node-10",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-10\" and \"node-13\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-13",
+      "path": "/nodes/13/row"
+    },
+    "evidence": {
+      "otherId": "node-10",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-10\" and \"node-14\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-14",
+      "path": "/nodes/14/row"
+    },
+    "evidence": {
+      "otherId": "node-10",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-10\" and \"node-15\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-15",
+      "path": "/nodes/15/row"
+    },
+    "evidence": {
+      "otherId": "node-10",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-10\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-10",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-10\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-10",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-10\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-10",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-10\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-10",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-10\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-10",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-10\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-10",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-10\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-10",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-10\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-10",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-11\" and \"node-12\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-12",
+      "path": "/nodes/12/row"
+    },
+    "evidence": {
+      "otherId": "node-11",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-11\" and \"node-13\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-13",
+      "path": "/nodes/13/row"
+    },
+    "evidence": {
+      "otherId": "node-11",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-11\" and \"node-14\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-14",
+      "path": "/nodes/14/row"
+    },
+    "evidence": {
+      "otherId": "node-11",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-11\" and \"node-15\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-15",
+      "path": "/nodes/15/row"
+    },
+    "evidence": {
+      "otherId": "node-11",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-11\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-11",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-11\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-11",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-11\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-11",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-11\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-11",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-11\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-11",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-11\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-11",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-11\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-11",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-11\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-11",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-12\" and \"node-13\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-13",
+      "path": "/nodes/13/row"
+    },
+    "evidence": {
+      "otherId": "node-12",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-12\" and \"node-14\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-14",
+      "path": "/nodes/14/row"
+    },
+    "evidence": {
+      "otherId": "node-12",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-12\" and \"node-15\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-15",
+      "path": "/nodes/15/row"
+    },
+    "evidence": {
+      "otherId": "node-12",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-12\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-12",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-12\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-12",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-12\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-12",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-12\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-12",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-12\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-12",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-12\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-12",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-12\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-12",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-12\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-12",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-13\" and \"node-14\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-14",
+      "path": "/nodes/14/row"
+    },
+    "evidence": {
+      "otherId": "node-13",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-13\" and \"node-15\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-15",
+      "path": "/nodes/15/row"
+    },
+    "evidence": {
+      "otherId": "node-13",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-13\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-13",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-13\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-13",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-13\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-13",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-13\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-13",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-13\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-13",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-13\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-13",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-13\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-13",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-13\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-13",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-14\" and \"node-15\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-15",
+      "path": "/nodes/15/row"
+    },
+    "evidence": {
+      "otherId": "node-14",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-14\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-14",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-14\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-14",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-14\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-14",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-14\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-14",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-14\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-14",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-14\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-14",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-14\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-14",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-14\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-14",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-15\" and \"node-16\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-16",
+      "path": "/nodes/16/row"
+    },
+    "evidence": {
+      "otherId": "node-15",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-15\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-15",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-15\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-15",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-15\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-15",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-15\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-15",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-15\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-15",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-15\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-15",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-15\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-15",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-16\" and \"node-17\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-17",
+      "path": "/nodes/17/row"
+    },
+    "evidence": {
+      "otherId": "node-16",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-16\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-16",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-16\" and \"node-19\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-19",
+      "path": "/nodes/19/row"
+    },
+    "evidence": {
+      "otherId": "node-16",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-16\" and \"node-20\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-20",
+      "path": "/nodes/20/row"
+    },
+    "evidence": {
+      "otherId": "node-16",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-16\" and \"node-21\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-21",
+      "path": "/nodes/21/row"
+    },
+    "evidence": {
+      "otherId": "node-16",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-16\" and \"node-22\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-22",
+      "path": "/nodes/22/row"
+    },
+    "evidence": {
+      "otherId": "node-16",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-16\" and \"node-23\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-23",
+      "path": "/nodes/23/row"
+    },
+    "evidence": {
+      "otherId": "node-16",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"node-17\" and \"node-18\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "node-18",
+      "path": "/nodes/18/row"
+    },
+    "evidence": {
+      "otherId": "node-17",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    }
+  },
+  {
+    "code": "dataflow/node-overlap-summary",
+    "severity": "error",
+    "message": "20 additional node overlap pairs omitted. Separate the affected nodes and validate again.",
+    "subject": {
+      "diagramType": "dataflow"
+    },
+    "evidence": {
+      "totalOverlaps": 276,
+      "omittedOverlapPairs": 20
+    }
+  }
+]

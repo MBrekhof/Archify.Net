@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Prepare"
+    },
+    {
+      "label": "Prepare"
+    },
+    {
+      "label": "Output"
+    },
+    {
+      "label": "Store"
+    },
+    {
+      "label": "Execute"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "backend",
+      "label": "Event bus",
+      "stage": 0,
+      "row": 4
+    },
+    {
+      "id": "n1",
+      "type": "messagebus",
+      "label": "Billing service",
+      "stage": 1,
+      "row": 4
+    },
+    {
+      "id": "n2",
+      "type": "database",
+      "label": "Search index",
+      "stage": 2,
+      "row": 3
+    },
+    {
+      "id": "n3",
+      "type": "external",
+      "label": "Event bus",
+      "stage": 3,
+      "row": 3
+    },
+    {
+      "id": "n4",
+      "type": "database",
+      "label": "Store",
+      "stage": 4,
+      "row": 3
+    }
+  ],
+  "flows": [
+    {
+      "id": "a",
+      "from": "n0",
+      "to": "n2",
+      "label": "token"
+    },
+    {
+      "from": "n4",
+      "to": "n0",
+      "label": "events",
+      "width": 4
+    }
+  ]
+}
