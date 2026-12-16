@@ -1029,28 +1029,100 @@ internal static partial class FinalizeGate
         foreach (var stage in Stages) gates[stage] = P(P(P(receipt, "stages"), stage), "status") is { } status && status.Truthy() ? status.DeepClone() : "not-run";
         var all = P(receipt, "diagnostics") as JsonArray ?? [];
         const int limit = 8;
-        var selected = new JsonArray();
+        // selectedIndexes is a live JS Set: a deletion leaves a tombstone so an iteration in flight visits later additions.
+        var order = new List<int?>();
         var selectedIndexes = new HashSet<int>();
-        void Add(JsonNode? entry, int index)
+        bool IsRepairOwner(int index) => index >= 0 && index < all.Count && P(P(all[index], "evidence"), "verifiedRepair").Truthy();
+        void AddIndex(int index)
         {
-            if (selected.Count >= limit || !selectedIndexes.Add(index)) return;
+            if (selectedIndexes.Count < limit && selectedIndexes.Add(index)) order.Add(index);
+        }
+        // selectDistinct (finalize.mjs:701-710): per key the first diagnostic, or the first verified-repair owner after a non-owner.
+        void SelectDistinct(Func<JsonNode?, string?> keyFor)
+        {
+            var preferred = new List<(string Key, int Index)>();
+            for (var index = 0; index < all.Count; index++)
+            {
+                if (keyFor(all[index]) is not { } key) continue;
+                var at = preferred.FindIndex(p => p.Key == key);
+                if (at < 0) preferred.Add((key, index));
+                else if (IsRepairOwner(index) && !IsRepairOwner(preferred[at].Index)) preferred[at] = (key, index);
+            }
+            foreach (var (_, index) in preferred) AddIndex(index);
+        }
+        SelectDistinct(entry => P(entry, "code") is null && Has(entry, "code") ? null : Key(entry, "code"));   // a null code is skipped
+        SelectDistinct(SubjectKey);
+        for (var index = 0; index < all.Count; index++) AddIndex(index);
+
+        // A selected sibling keeps the diagnostic that owns its verified repair (:712-731).
+        var ownersByPath = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (var index = 0; index < all.Count; index++)
+            if (P(P(all[index], "subject"), "path") is { } path && IsRepairOwner(index)) ownersByPath.TryAdd(Js.Stringify(path), index);
+        int? OwnerAt(JsonNode? path) => ownersByPath.TryGetValue(Js.Stringify(path), out var owner) ? owner : null;
+        void RetainOwner(int? index)
+        {
+            if (index is not { } owner || !IsRepairOwner(owner) || selectedIndexes.Contains(owner)) return;
+            if (selectedIndexes.Count == limit)
+            {
+                var replace = order.LastOrDefault(selected => selected is { } s && !IsRepairOwner(s));
+                if (replace is not { } removed) return;
+                selectedIndexes.Remove(removed);
+                order[order.LastIndexOf(removed)] = null;
+            }
+            AddIndex(owner);
+        }
+        static int? IntegerIndex(JsonNode? value) => value is JsonValue v && v.GetValueKind() == System.Text.Json.JsonValueKind.Number
+            && double.IsInteger(v.D()) ? (int)v.D() : null;   // Number.isInteger
+        for (var at = 0; at < order.Count; at++)
+        {
+            if (order[at] is not { } index) continue;
+            var evidence = P(all[index], "evidence");
+            if (IntegerIndex(P(evidence, "verifiedRepairIndex")) is { } repairIndex) RetainOwner(repairIndex);
+            if (selectedIndexes.Contains(index) && Has(evidence, "verifiedRepairAt")) RetainOwner(OwnerAt(P(evidence, "verifiedRepairAt")));
+        }
+
+        var selectedOrder = order.OfType<int>().ToList();
+        var fullToCompact = selectedOrder.Select((index, compactIndex) => (index, compactIndex)).ToDictionary(p => p.index, p => p.compactIndex);
+        var selected = new JsonArray();
+        foreach (var index in selectedOrder)
+        {
+            var entry = all[index];
+            var source = P(entry, "evidence");
+            var evidence = source is JsonObject o ? o.DeepClone().AsObject() : null;   // {...entry.evidence}
+            var fixes = (P(entry, "supportedFixes") as JsonArray)?.Select(fix => fix?.DeepClone()).ToList() ?? [];
+            static bool EndsWith(JsonNode? fix, string suffix) => fix is JsonValue v && v.TryGetValue<string>(out var s) && s.EndsWith(suffix, StringComparison.Ordinal);
+            if (evidence is not null && IntegerIndex(evidence["verifiedRepairIndex"]) is { } originalIndex)
+            {
+                int? newIndex = IsRepairOwner(originalIndex) && fullToCompact.TryGetValue(originalIndex, out var mapped) ? mapped : null;
+                var reference = $"diagnostics[{originalIndex}] together.";
+                if (newIndex is null)
+                {
+                    evidence.Remove("verifiedRepairIndex");
+                    fixes = [.. fixes.Where(fix => !EndsWith(fix, reference))];
+                }
+                else
+                {
+                    evidence["verifiedRepairIndex"] = newIndex;
+                    fixes = [.. fixes.Select(fix => EndsWith(fix, reference)
+                        ? JsonValue.Create(fix!.GetValue<string>()[..^reference.Length] + $"diagnostics[{newIndex}] together.") : fix)];
+                }
+            }
+            if (evidence is not null && evidence.ContainsKey("verifiedRepairAt") && !(OwnerAt(evidence["verifiedRepairAt"]) is { } atOwner && fullToCompact.ContainsKey(atOwner)))
+            {
+                var repairPath = Js.String(evidence["verifiedRepairAt"]);
+                evidence.Remove("verifiedRepairAt");
+                fixes = [.. fixes.Where(fix => !EndsWith(fix, $"on {repairPath} together."))];
+            }
             var diagnostic = new JsonObject();
             CopyIfPresent(diagnostic, "code", entry);
             diagnostic["severity"] = P(entry, "severity").Truthy() ? P(entry, "severity")!.DeepClone() : "error";
             CopyIfPresent(diagnostic, "message", entry);
             if (P(entry, "subject").Truthy()) diagnostic["subject"] = P(entry, "subject")!.DeepClone();
-            if (P(entry, "evidence").Truthy() && HasKeys(P(entry, "evidence"))) diagnostic["evidence"] = P(entry, "evidence")!.DeepClone();
+            if (evidence is not null ? evidence.Count > 0 : source.Truthy() && HasKeys(source)) diagnostic["evidence"] = evidence ?? source!.DeepClone();
             // verified repairs may require every edit in the set to be applied together
-            if (P(entry, "supportedFixes") is JsonArray { Count: > 0 } fixes) diagnostic["supportedFixes"] = fixes.DeepClone();
+            if (fixes.Count > 0) diagnostic["supportedFixes"] = new JsonArray([.. fixes]);
             selected.Add(diagnostic);
         }
-        var seenCodes = new HashSet<string>(StringComparer.Ordinal);
-        for (var index = 0; index < all.Count; index++)
-            if (seenCodes.Add(Key(all[index], "code"))) Add(all[index], index);
-        var seenSubjects = new HashSet<string>(StringComparer.Ordinal);
-        for (var index = 0; index < all.Count; index++)
-            if (SubjectKey(all[index]) is { } key && seenSubjects.Add(key)) Add(all[index], index);
-        for (var index = 0; index < all.Count; index++) Add(all[index], index);
         var truncated = all.Count > selected.Count;
 
         var compact = new JsonObject { ["schemaVersion"] = 1 };
