@@ -19,6 +19,8 @@ const imp = (rel) => import(pathToFileURL(path.join(UP, rel)).href);
 // developer's shell would change a golden. Strip them for every spawn below.
 const cleanEnv = { ...process.env };
 for (const k of Object.keys(cleanEnv)) if (k.startsWith('ARCHIFY_')) delete cleanEnv[k];
+// Child mode for the change-marks grid (changeMarksGrid, near the end of the shared layer): print it and stop.
+if (process.argv.includes('--change-marks-grid')) { process.stdout.write(JSON.stringify(await changeMarksGrid())); process.exit(0); }
 
 // --- numbers: Number→string, Math.round, toFixed, toPrecision, en-US toLocaleString, hypot ---
 const nums = [0, -0, 1, -1, 0.1, 0.5, 1.5, 2.5, -2.5, -0.001, -0.5, -0.004, 0.125, 2.345, 2.355, 999.95, 0.49999999999999994, 1.005,
@@ -1081,6 +1083,165 @@ console.log(`dataflow-model: ${dfModelRows.stageRows.length} stage-row searches,
   + `(${dfCandidates.filter(({ verdict }) => verdict === 'accepted').length} accepted)`);
 if (dfModelRows.bypass.length < 15 || !dfCandidates.length) throw new Error('dataflow-model: thin coverage');
 write('fixtures/js/dataflow-model.json', dfModelJson(dfModelRows));
+
+// --- change-marks.mjs (PORT-026): every export over a grid. It runs in a fresh child process (plan review F3):
+// translateMessage reads i18n's DOCUMENT_CATALOGS, which every diagram load above rewrites through registerLocale.
+// Non-finite numbers travel as strings ('NaN', 'Infinity'); a missing option or text is a missing key.
+async function changeMarksGrid() {
+  const cm = await imp('renderers/shared/change-marks.mjs');
+  const num = (n) => (Number.isFinite(n) ? n : String(n));
+  const box = (b) => b && { x: num(b.x), y: num(b.y), width: num(b.width), height: num(b.height) };
+  const ENTRY_KEYS = ['kind', 'label', 'change', 'present', 'interactive', 'swatchWidth', 'swatchGap', 'className', 'marker', 'dash'];
+  const entryShape = (e) => {
+    const extra = Object.keys(e).filter((k) => !ENTRY_KEYS.includes(k));
+    if (extra.length) throw new Error(`change-marks: legend entry field(s) the C# LegendEntry lacks: ${extra}`);
+    return { kind: e.kind, label: e.label ?? null, change: e.change ?? null, present: e.present ?? false, interactive: e.interactive ?? null,
+      swatchWidth: e.swatchWidth ?? null, swatchGap: e.swatchGap ?? null, className: e.className ?? null, marker: e.marker ?? null, dash: e.dash ?? null };
+  };
+
+  // changeReviewFor: upstream's own cases (change-marks.test.mjs:120-143, 321-332, 361-381) plus the edges of membersOf and
+  // fixedEmphasisMarkers. `probes` are items outside the input, asked of the same review.
+  const reviewCases = [
+    { name: 'no-argument', input: null },
+    { name: 'empty', input: {} },
+    { name: 'inert-unchanged', input: { nodes: [{ id: 'a' }, { id: 'b', change: 'unchanged' }], edges: [{ from: 'a', to: 'b' }] } },
+    { name: 'upstream-1hop', input: { nodes: [{ id: 'a', change: 'modified' }, { id: 'b' }, { id: 'c' }, { id: 'd' }],
+      edges: [{ from: 'a', to: 'b' }, { from: 'c', to: 'd', change: 'removed' }], frames: [{ wraps: ['d'] }] },
+    probes: { frames: [{ wraps: ['a', 'd'] }] } },
+    { name: 'marked-node', input: { nodes: [{ id: 'a', change: 'added', emphasis: true }, { id: 'b' }, { id: 'c' }, { id: 'e', change: 'unchanged' }],
+      edges: [{ from: 'a', to: 'b' }, { from: 'b', to: 'c' }, { from: 'c', to: 'e', emphasis: true }] } },
+    { name: 'marked-edge', input: { nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
+      edges: [{ from: 'a', to: 'b', change: 'added' }, { from: 'b', to: 'c' }, { from: 'a', to: 'c', change: 'unchanged' }] } },
+    { name: 'marked-frame', input: { nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c', change: 'removed' }, { id: 'd' }],
+      edges: [{ from: 'd', to: 'a' }],
+      frames: [{ id: 'f', change: 'modified', members: ['a', 'b'] }, { id: 'g', members: ['c'] }, { id: 'h', members: ['d'] }, { id: 'i', change: 'unchanged', wraps: ['b'] }] } },
+    { name: 'empty-members', input: { nodes: [{ id: 'a', change: 'added' }, { id: 'b' }, { id: 'c' }],
+      frames: [{ members: [], wraps: ['b'], change: 'removed' }, { members: [], wraps: ['a'] }, { wraps: ['c'], change: 'added' }, {}] },
+    probes: { nodes: [{ id: 'zz' }], frames: [{ members: ['a'], wraps: [] }] } },
+    { name: 'emphasis-unmarked', input: { nodes: [{ id: 'a' }, { id: 'b' }], edges: [{ from: 'a', to: 'b', emphasis: true }] } },
+    { name: 'emphasis-string', input: { nodes: [{ id: 'a' }, { id: 'b' }], edges: [{ from: 'a', to: 'b', emphasis: 'true' }] } },
+    { name: 'emphasis-on-marked-edge', input: { nodes: [{ id: 'a' }, { id: 'b' }], edges: [{ from: 'a', to: 'b', emphasis: true, change: 'removed' }] } },
+    { name: 'upstream-fixed-and-change', input: { nodes: [{ id: 'a' }, { id: 'b' }],
+      edges: [{ from: 'a', to: 'b', change: 'added' }, { from: 'b', to: 'a', emphasis: true }] } },
+    { name: 'frame-only', input: { frames: [{ change: 'modified', members: ['x'] }] }, probes: { nodes: [{ id: 'x' }, { id: 'y' }], edges: [{ from: 'x', to: 'y' }] } },
+    { name: 'missing-ids', input: { nodes: [{ change: 'added' }, { id: 'b' }, {}], edges: [{ to: 'b' }, { from: 'q', to: 'r' }] } },
+  ];
+  const reviews = {};
+  const review = reviewCases.map(({ name, input, probes = {} }) => {
+    const r = input === null ? cm.changeReviewFor() : cm.changeReviewFor(input);
+    reviews[name] = r;
+    const rows = (key, context, attrsFor) => [...(input?.[key] ?? []), ...(probes[key] ?? [])].map((item) => [item, context(item), attrsFor(r, item)]);
+    return { name, input, probes, active: r.active, fixedEmphasisMarkers: r.fixedEmphasisMarkers,
+      nodes: rows('nodes', r.nodeContext, cm.changeNodeAttrs), edges: rows('edges', r.edgeContext, cm.changeEdgeAttrs),
+      frames: rows('frames', r.frameContext, cm.changeFrameAttrs), definitions: cm.changeMarkerDefinitions(r) };
+  });
+
+  // Per-item helpers over every state and emphasis spelling.
+  const items = [null, {}];
+  for (const change of [undefined, null, 'added', 'modified', 'removed', 'unchanged', 'renamed', 'Added', 5]) {
+    for (const emphasis of [undefined, true, 'true', false, 1]) {
+      const item = {};
+      if (change !== undefined) item.change = change;
+      if (emphasis !== undefined) item.emphasis = emphasis;
+      if (Object.keys(item).length) items.push(item);
+    }
+  }
+  const itemRows = items.map((item) => ({ item, itemAttrs: cm.changeItemAttrs(item), marked: cm.isChangeMarked(item),
+    labelExtra: cm.changeEdgeLabelExtraWidth(item), prefix: cm.renderChangeEdgePrefix(item), frameBadgeWidth: cm.changeFrameBadgeWidth(item),
+    strokeVar: cm.changeStrokeVar(item), badge: cm.renderChangeBadge(item, { x: 10, y: 20 }) }));
+
+  const badgeItems = ['added', 'modified', 'removed', 'unchanged'].map((change) => ({ change }));
+  const badgeOpts = [{ x: 10, y: 20 }, { x: 10, y: 20, size: 'row' }, { x: 10, y: 20, size: 'bogus' }, { x: 10, y: 20, size: 'row', fontSize: 9 },
+    { x: 10, y: 20, fontSize: 10.5 }, { x: 10.05, y: 3.25 }, { x: -4.45, y: -0.65, size: 'row' }, { x: 0.15, y: 7.75, fontSize: 8.25 }, { x: 123.456, y: 78.951 }];
+  const badges = badgeItems.flatMap((item) => badgeOpts.map((opts) => [item, opts, cm.renderChangeBadge(item, opts)]));
+
+  // nodeChangeBadgePos: rx, rightInset, minTop (finite, NaN, Infinity) and avoid (null, [], [false], clear and blocking boxes)
+  // on tall, short, narrow and exactly-threshold rects.
+  const rectsForBadge = [{ x: 100, y: 50, width: 160, height: 60 }, { x: 100, y: 50, width: 160, height: 20 }, { x: 0, y: 0, width: 20, height: 40 },
+    { x: 10, y: 10, width: 120, height: 36 }, { x: 10, y: 10, width: 120, height: 35.9 }, { x: 10.33, y: 7.77, width: 123.45, height: 80 },
+    { x: -40, y: -3, width: 64, height: 48 }];
+  const clearBox = { x: 140, y: 72, width: 80, height: 14 };
+  const blockingBox = { x: 110, y: 56, width: 145, height: 14 };
+  const badgePosOpts = [{}, { rx: 6 }, { rx: 10 }, { rightInset: 26 }, { rx: 8, rightInset: 30 }, { minTop: 60 }, { minTop: -10 }, { minTop: 0 },
+    { minTop: NaN }, { minTop: Infinity }, { minTop: -Infinity }, { avoid: null }, { avoid: [] }, { avoid: [false] }, { avoid: [clearBox] },
+    { avoid: [blockingBox] }, { avoid: [false, clearBox] }, { avoid: [clearBox, blockingBox] }, { avoid: [cm.centredTextBox(30, 30, 12, 'Wide title text')] },
+    { avoid: [clearBox], rightInset: 26 }, { avoid: [], minTop: 70 }, { avoid: [], minTop: NaN, rx: 6 }];
+  const nodeBadgePos = rectsForBadge.flatMap((rect) => badgePosOpts.map((opts) => [rect,
+    { ...opts, ...('minTop' in opts ? { minTop: num(opts.minTop) } : {}), ...(opts.avoid ? { avoid: opts.avoid.map((b) => box(b)) } : {}) },
+    cm.nodeChangeBadgePos(rect, opts)]));
+
+  const texts = [undefined, null, '', 'Checkout API', '漢字ラベル', '✅ done', '👨‍👩‍👧', 'Ledger – v2 (beta)'];
+  const textBoxes = texts.flatMap((text) => [[40, 30, 12], [12.5, 7.25, 10.5], [0, 0, 9]].map(([x, baseline, fontSize]) => ({
+    x, baseline, fontSize, ...(text === undefined ? {} : { text }),
+    centred: cm.centredTextBox(x, baseline, fontSize, text), frameTitle: cm.frameTitleBox(x, baseline, fontSize, text) })));
+
+  const titles = [{ x: 60, y: 20, width: 80, height: 16 }, { x: 12.34, y: 5.55, width: 33.333, height: 11.7 }, cm.frameTitleBox(18, 30, 11, '漢字 lane')];
+  const fallback = { x: 390, y: 30 };
+  const frameOpts = [{}, { maxRight: 400, fallback }, { maxRight: 150, fallback }, { maxRight: 150 }, { maxRight: 162, fallback }, { maxRight: 161.9, fallback },
+    { fallback }, { maxRight: Infinity, fallback }, { maxRight: 90, fallback: cm.nodeChangeBadgePos({ x: 0, y: 0, width: 120, height: 60 }, { rx: 8 }) }];
+  const frameBadgePos = titles.flatMap((title) => frameOpts.map((opts) => [title,
+    { ...opts, ...('maxRight' in opts ? { maxRight: num(opts.maxRight) } : {}) }, cm.frameChangeBadgePos(title, opts)]));
+
+  // Legend entries. Reviews by name; locales include an RTL and a CJK catalog, an unknown tag and none.
+  const legendConfigs = [undefined, null, {}, { mode: 'auto' }, { mode: 'all' }, { mode: 'hidden' }];
+  const changeLegend = ['empty', 'upstream-1hop', 'emphasis-unmarked'].flatMap((name) => legendConfigs.flatMap((config) =>
+    ['en', 'ar', 'zh-CN', 'xx', undefined].map((locale) => ({ review: name, ...(config === undefined ? {} : { config }), ...(locale === undefined ? {} : { locale }),
+      entries: cm.changeLegendEntries(reviews[name], config, locale).map(entryShape) }))));
+
+  const legendEntries = [
+    { kind: 'backend', label: 'Backend' },
+    { kind: 'database', label: 'Database', present: true, interactive: true },
+    { kind: 'security', className: 'a-security', marker: 'arrowhead-security', label: 'Security', swatchWidth: 20, present: true, interactive: true },
+    { kind: 'return', className: 'a-default', marker: 'arrowhead', dash: '3,5', label: 'Return' },
+    { kind: 'dashed', className: 'a-dashed', marker: 'arrowhead-dashed', label: 'Async' },
+    { kind: 'emph', className: 'a-emphasis', marker: 'arrowhead-emphasis', label: 'Emphasis' },
+    { kind: 'sec-empty', className: 'a-security', dash: '', label: 'Empty dash' },
+    { kind: 'emph-empty', className: 'a-emphasis', dash: '', label: 'Empty dash, no default' },
+    { kind: 'cls', className: 'c-backend', marker: 'arrowhead-security', label: 'Not a line type' },
+    { kind: 'swatch-a', className: 'A-security', label: 'Case' },
+  ];
+  const reviewConfigs = [undefined, { mode: 'all' }, { mode: 'auto' }, { mode: 'hidden' }, { entries: { backend: { visible: true } } },
+    { entries: { backend: { visible: 'true' } } }, { entries: { backend: { visible: false }, database: { visible: true } } }, { entries: { backend: 'visible' } }];
+  const reviewLegend = ['empty', 'upstream-1hop'].flatMap((name) => reviewConfigs.flatMap((config) =>
+    [undefined, [], ['backend'], ['backend', 'database', 'security']].map((nodeKinds) => {
+      const result = nodeKinds === undefined ? cm.reviewLegendEntries(reviews[name], legendEntries, config)
+        : cm.reviewLegendEntries(reviews[name], legendEntries, config, nodeKinds);
+      return { review: name, ...(config === undefined ? {} : { config }), ...(nodeKinds === undefined ? {} : { nodeKinds }),
+        sameInstance: result === legendEntries, entries: result.map(entryShape) };
+    })));
+
+  const swatchEntries = [{ kind: 'change-added', label: 'x', change: 'added', x: 10, baseline: 30 }, { kind: 'change-removed', label: 'x', change: 'removed', x: 12.5, baseline: 8.25 },
+    { kind: 'change-unchanged', label: 'x', change: 'unchanged', x: 0, baseline: 0 }, { kind: 'backend', label: 'x', x: 10, baseline: 30 },
+    { kind: 'empty', label: 'x', change: '', x: 10, baseline: 30 }, { kind: 'esc', label: 'x', change: '<b>&"', x: -3.3, baseline: 1e-7 }];
+  const swatches = swatchEntries.map((entry) => [entry, cm.renderChangeLegendSwatch(entry)]);
+
+  // changeMarkerFor: items x fallbacks (incl. unknown and none) x review (none, inactive, active).
+  const markerItems = [null, {}, { emphasis: true }, { emphasis: 'true' }, { change: 'added' }, { change: 'removed', emphasis: true },
+    { change: 'unchanged' }, { change: 'unchanged', emphasis: true }, { change: 'modified' }];
+  const fallbacks = [undefined, 'arrowhead', 'arrowhead-emphasis', 'arrowhead-security', 'arrowhead-dashed', 'arrowhead-fixed', 'erd-one', 'cl-diamond', 'Arrowhead'];
+  const markerReviews = [undefined, 'empty', 'upstream-1hop', 'emphasis-unmarked'];
+  const markerFor = markerItems.flatMap((item) => fallbacks.flatMap((fallback) => markerReviews.map((name) => ({
+    item, ...(fallback === undefined ? {} : { fallback }), ...(name === undefined ? {} : { review: name }),
+    marker: (name === undefined ? cm.changeMarkerFor(item, fallback) : cm.changeMarkerFor(item, fallback, reviews[name])) ?? null }))));
+
+  const toneIds = ['arrowhead', 'arrowhead-emphasis', 'arrowhead-security', 'arrowhead-dashed', 'arrowhead-fixed', 'arrowhead-emphasis-fixed',
+    'arrowhead-security-fixed', 'arrowhead-dashed-fixed', 'arrowhead-change-added', 'arrowhead-change-modified', 'arrowhead-change-removed',
+    'arrowhead-change-added-fixed', 'erd-one', 'cl-diamond-added', 'foo-fixed', '-fixed', '', 'arrowhead-', 'arrowhead-bounded-3'];
+  const markerTone = toneIds.map((id) => [id, cm.changeMarkerTone(id)]);
+
+  return {
+    constants: { CHANGE_STATES: cm.CHANGE_STATES, CHANGE_EDGE_PREFIX_PX: cm.CHANGE_EDGE_PREFIX_PX, CHANGE_BADGE_INSET: cm.CHANGE_BADGE_INSET,
+      CHANGE_FRAME_BADGE_GAP: cm.CHANGE_FRAME_BADGE_GAP },
+    reviewLegendInput: legendEntries.map(entryShape),
+    review, items: itemRows, badges, nodeBadgePos, textBoxes, frameBadgePos, changeLegend, reviewLegend, swatches, markerFor, markerTone,
+  };
+}
+{
+  const grid = JSON.parse(execFileSync(process.execPath, [fileURLToPath(import.meta.url), '--change-marks-grid'],
+    { encoding: 'utf8', env: cleanEnv, maxBuffer: 64 * 1024 * 1024 }));
+  console.log(`change-marks: ${Object.entries(grid).filter(([key]) => key !== 'constants').map(([key, rows]) => `${key} ${rows.length}`).join(', ')}`);
+  write('fixtures/js/change-marks.json', grid);
+}
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);
