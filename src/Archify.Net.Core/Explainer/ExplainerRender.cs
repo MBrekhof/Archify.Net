@@ -18,7 +18,7 @@ internal sealed record RenderExplainerOptions(JsonObject? PreparedBundle = null,
         bundle.Obj("sourceMap"), bundle.Str("sourcePath"), bundle.Obj("preparedSources"), bundle.Obj("preparedDiagrams"), bundle.Arr("diagnostics"), pageDirectory);
 }
 
-// archify 3.2.0 explainer/layout.mjs and explainer/render.mjs: the one-page reader for a validated canonical explainer and its
+// archify 3.3.5 explainer/layout.mjs and explainer/render.mjs: the one-page reader for a validated canonical explainer and its
 // separately prepared, immutable resources.
 internal static partial class ExplainerRender
 {
@@ -34,7 +34,7 @@ internal static partial class ExplainerRender
         public JsonObject ToJson()
         {
             if (Spacer) return new() { ["spacer"] = true, ["span"] = Span };
-            if (Answer) return new() { ["id"] = "answer", ["span"] = Span, ["min"] = Min, ["weight"] = Weight, ["answer"] = true };
+            if (Answer) return new() { ["id"] = "answer", ["span"] = Span, ["min"] = Min, ["explicit"] = Explicit, ["weight"] = Weight, ["answer"] = true };
             var json = new JsonObject();
             if (Panel!.TryGetPropertyValue("id", out var id)) json["id"] = id?.DeepClone();
             json["span"] = Span;
@@ -91,14 +91,25 @@ internal static partial class ExplainerRender
         }
     }
 
-    // layoutExplainerPanels (layout.mjs:5-34): order-preserving twelve-column packing.
+    // isGuidedPanel (layout.mjs:5-8): one diagram, and steps that point into it.
+    internal static bool IsGuidedPanel(JsonObject panel)
+    {
+        var blocks = panel["blocks"].AsArrayOrEmpty().ToList();
+        var figures = blocks.Where(block => block.Str("type") == "diagram").ToList();
+        return figures.Count == 1 && blocks.Any(block => block.Str("type") == "steps" && block!["items"].AsArrayOrEmpty().Any(step =>
+            StrictEquals(step?["target"]?["diagram"], Has(step?["target"], "diagram", out _), figures[0]!["id"], Has(figures[0], "id", out _))));
+    }
+
+    // layoutExplainerPanels (layout.mjs:10-39): order-preserving twelve-column packing.
     internal static List<List<Item>> Rows(JsonObject document, JsonObject diagrams)
     {
-        var items = new List<Item> { new() { Span = 5, Min = 4, Weight = ContentSize(document["answer"]), Answer = true } };
+        var answerSpan = document["answer"].Num("span");   // answer.span ?? 5, explicit when set (`@answer span`)
+        var items = new List<Item> { new() { Span = answerSpan ?? 5, Min = answerSpan ?? 4, Explicit = Has(document["answer"], "span", out _), Weight = ContentSize(document["answer"]), Answer = true } };
         foreach (var (node, index) in document["panels"].AsArrayOrEmpty().Select((p, i) => (p, i)))
         {
             var panel = node!.AsObject();
-            var (span, min) = panel["blocks"].AsArrayOrEmpty().Select(block => Widths(block, diagrams)).Aggregate((Span: 4.0, Min: 4.0), (best, next) => next.Span > best.Span ? next : best);
+            var (span, min) = IsGuidedPanel(panel) ? (12.0, 12.0)
+                : panel["blocks"].AsArrayOrEmpty().Select(block => Widths(block, diagrams)).Aggregate((Span: 4.0, Min: 4.0), (best, next) => next.Span > best.Span ? next : best);
             var authored = panel.Num("span");   // panel.span ?? span
             items.Add(new() { Id = panel["id"], Span = authored ?? span, Min = authored ?? min, Explicit = panel.ContainsKey("span"), Weight = ContentSize(panel), Panel = panel, PanelIndex = index });
         }
@@ -147,7 +158,6 @@ internal static partial class ExplainerRender
 
     // --- render.mjs ---
     static readonly Lazy<string> Css = new(() => Resources.Text("explainer/reader.css"));
-    static readonly Lazy<string> Script = new(() => Resources.Text("explainer/reader.js"));
 
     // escape (:13): String(value ?? '') with the five HTML characters escaped.
     static string E(JsonNode? value) => value is null ? "" : Js.EscapeHtml(Js.String(value));
@@ -208,10 +218,7 @@ internal static partial class ExplainerRender
     const string Mark = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 360\" fill=\"none\"><path d=\"M151 94 81 164C67 178 60 191 60 212V248H97V212C97 204 100 199 106 193L179 120Z\" fill=\"#0856F5\"/><path d=\"M238 135C252 132 261 126 270 116L321 167C334 180 339 194 339 213V248H303V213C303 204 300 199 294 193Z\" fill=\"#1DBBB7\"/><rect x=\"146\" y=\"16\" width=\"110\" height=\"104\" rx=\"30\" fill=\"#0856F5\"/><rect x=\"18\" y=\"238\" width=\"110\" height=\"104\" rx=\"28\" fill=\"#0856F5\"/><rect x=\"274\" y=\"238\" width=\"108\" height=\"104\" rx=\"28\" fill=\"#1DBBB7\"/></svg>";
     static readonly string Favicon = "data:image/svg+xml," + Js.EncodeUriComponent(Mark);
 
-    // The reader dictionaries (:30-33) as JSON.stringify prints them: the `facts` functions drop out, leaving `facts: {}`.
-    static readonly string En = """{"answer":"Answer","answerMark":"A","scope":"Applies to","sources":"Sources","print":"Print / PDF","image":"Long image","imageHints":["Sharpest","Smallest","Opens anywhere"],"export":"Export","style":"Style","styles":{"clean":"Clean","editorial":"Editorial","product":"Product","swiss":"Swiss"},"auto":"System","light":"Light","dark":"Dark","typical":"Typical value","explore":"Open interactive view","exploreTitle":"Zoom, find nodes, trace paths, upstream and downstream, export images or motion","close":"Close","loading":"Opening diagram…","graph":"Diagram structure","changes":"Structure changes","added":"Added","removed":"Removed","modified":"Modified","copy":"Copy","copied":"Copied","walk":"Step through","walkMessages":"Play messages","walkFlow":"Walk the flow","prev":"Back","next":"Next","end":"Done","ask":"Ask","askQuote":"Ask about this","askPlaceholder":"What is unclear, or what should this part cover?","askCopy":"Copy question","askCopied":"Copied. Paste it to your agent.","askCancel":"Cancel","askChips":["I do not follow this part","Go deeper","Give an example","What is this based on?"],"askPage":"Page","askFile":"File","askWhere":"Where","askQuoteLabel":"Quote","askQuestion":"Question","askNote":"Copies the page, the panel and its ID, so your agent can revise just this part.","askPatch":"Revise only this panel with Archify panel replacement (patch explainer), keeping its ID.","tagline":"Turn anything you want to understand, plan, or share into an interactive visual.","facts":{}}""";
-    static readonly string Zh = """{"answer":"结论","answerMark":"答","scope":"适用于","sources":"来源","print":"打印 / PDF","image":"长图","imageHints":["最清晰","体积最小","兼容最好"],"export":"导出","style":"样式","styles":{"clean":"简洁","editorial":"杂志","product":"产品","swiss":"网格"},"auto":"系统","light":"浅色","dark":"深色","typical":"典型值","explore":"打开交互图","exploreTitle":"缩放、搜索节点、追踪路径和上下游，导出图片或动画","close":"关闭","loading":"正在打开交互图…","graph":"图的结构","changes":"结构改动","added":"新增","removed":"删除","modified":"修改","copy":"复制","copied":"已复制","walk":"逐步看","walkMessages":"逐条看消息","walkFlow":"沿流程看","prev":"上一步","next":"下一步","end":"结束","ask":"追问","askQuote":"追问这段","askPlaceholder":"哪里没看懂，或者希望这块补充什么？","askCopy":"复制追问","askCopied":"已复制，粘贴给 agent 即可","askCancel":"取消","askChips":["没看懂这块","展开讲讲","举个例子","依据是什么？"],"askPage":"页面","askFile":"文件","askWhere":"位置","askQuoteLabel":"引用","askQuestion":"问题","askNote":"会一并复制页面、面板位置和 ID，agent 可以只改这一块。","askPatch":"请用 Archify 的面板替换（patch explainer）只更新这个面板，保留它的 ID。","tagline":"把你想理解、规划或分享的事，变成可以互动的可视化作品。","facts":{}}""";
-    // words.facts (:31-32)
+    // factFormatters (render.mjs:31-44)
     static string[] Facts(bool english, int panels, int diagrams, int sources, string? pinned)
     {
         var facts = new List<string>
@@ -247,7 +254,7 @@ internal static partial class ExplainerRender
         var locale = meta?["locale"].Truthy() == true ? Js.String(meta["locale"]) : "en";
         // Chinese pages get Chinese controls; every other language gets the English ones.
         var english = !locale.StartsWith("zh", StringComparison.Ordinal);
-        var words = JsonNode.Parse(english ? En : Zh)!.AsObject();
+        var words = JsonNode.Parse(english ? ExplainerBundle.ReaderWordsEn : ExplainerBundle.ReaderWordsZh)!.AsObject();
         string W(string key) => T(words, key);
         var sources = (preparedSources["sources"].Truthy() ? preparedSources["sources"] : preparedSources) as JsonObject ?? [];
         var assets = (preparedSources["assets"].Truthy() ? preparedSources["assets"] : null) as JsonObject ?? [];
@@ -361,10 +368,12 @@ internal static partial class ExplainerRender
                     var nativeStyle = ScopeNativeCss(diagram["styles"] is { } styles ? Js.String(styles) : NativeStyles(Js.String(diagram["html"])), "." + previewClass, previewClass + "-", svgText);
                     var widthMatch = NativeWidth().Match(svgText);
                     var nativeWidth = widthMatch.Success ? Js.ToNumber(widthMatch.Groups[1].Value) : double.NaN;
-                    var lanes = diagram["spec"]?["lanes"].Truthy() == true ? diagram["spec"]!["lanes"].AsArrayOrEmpty().ToList() : [];
+                    // diagram.previewLanes ?? diagram.spec?.lanes ?? []
+                    var lanes = (diagram["previewLanes"] ?? diagram["spec"]?["lanes"]).AsArrayOrEmpty().ToList();
                     var singleLane = lanes.Count == 1 ? " single-lane bare-lanes"
                         : lanes.Count > 0 && lanes.All(lane => BareLane().IsMatch(T(lane, "id"))) ? " bare-lanes" : "";
-                    var nodeSources = block["nodeSources"].Truthy() ? $" data-node-sources=\"{E(Js.Stringify(block["nodeSources"]))}\"" : "";
+                    var nodeSources = (block["nodeSources"].Truthy() ? $" data-node-sources=\"{E(Js.Stringify(block["nodeSources"]))}\"" : "")
+                        + (block["nodeBlocks"].Truthy() ? $" data-node-blocks=\"{E(Js.Stringify(block["nodeBlocks"]))}\"" : "");
                     var width = nativeWidth > 0 ? $" style=\"--native-width:{Js.Num(Js.Round(nativeWidth))}px\"" : "";
                     body.Append($"<figure class=\"diagram\"><figcaption><span class=\"diagram-title\">{E(title)}</span><span class=\"diagram-actions interactive\"><button class=\"tool-button explore-button\" type=\"button\" data-open-diagram=\"{E(id)}\" title=\"{W("exploreTitle")}\">{Expand}<span>{W("explore")}</span></button></span></figcaption>");
                     body.Append($"<div class=\"diagram-preview {previewClass}{singleLane}\" role=\"img\" aria-label=\"{E(title)}\"{nodeSources}{width}><style>{nativeStyle}</style>{svg}</div></figure>");
@@ -373,7 +382,7 @@ internal static partial class ExplainerRender
                     body.Append(Each(diagram["semantic"]?["edges"], edge => $"<li><code>{E(edge?["from"])}</code> → <code>{E(edge?["to"])}</code>{(edge?["label"].Truthy() == true ? $" · {E(edge["label"])}" : "")}</li>"));
                     body.Append("</ul></details>");
                     if (block["changes"] is JsonArray { Count: > 0 } changes)
-                        body.Append($"<dl class=\"changes\"><dt>{W("changes")}</dt>{Each(changes, change => $"<dd><span class=\"chip {E(change?["change"])}\">{W(Js.String(change?["change"]))}</span> <code>{E(change?["target"])}</code></dd>")}</dl>");
+                        body.Append($"<dl class=\"changes\"><dt>{W("changes")}</dt>{Each(changes, change => $"<dd data-change-target=\"{E(change?["target"])}\"><span class=\"chip {E(change?["change"])}\">{W(Js.String(change?["change"]))}</span> {ChangeTargetName(diagram["semantic"], Js.String(change?["target"]))}</dd>")}</dl>");
                     break;
                 }
                 case "chart":
@@ -438,6 +447,8 @@ internal static partial class ExplainerRender
             return parts.Count > 1 ? string.Concat(parts.Select(part => $"<span class=\"scope-chip\">{Inline(part)}</span>")) : $"<span>{Inline(scope)}</span>";
         }
         // Render in reading order so the first citation receives number one.
+        var titleHtml = Inline(meta?["title"]);
+        var titleText = PlainText(meta?["title"]);
         var answer = document["answer"];
         var answerHtml = new StringBuilder($"<header class=\"panel-head\"><span class=\"panel-id answer-id\" aria-hidden=\"true\">{W("answerMark")}</span><h2>{W("answer")}</h2></header><div class=\"panel-body\"><p class=\"verdict\">{Inline(answer?["summary"])}</p>");
         if (answer?["reasons"] is JsonArray { Count: > 0 } reasons) answerHtml.Append($"<ol class=\"reasons\">{string.Concat(reasons.Select(reason => $"<li>{Inline(reason)}</li>"))}</ol>");
@@ -449,21 +460,20 @@ internal static partial class ExplainerRender
             foreach (var item in row)
             {
                 if (item.Spacer) { board.Append($"<div class=\"board-spacer span{Js.Num(item.Span)}\" data-row=\"{rowIndex}\" aria-hidden=\"true\"></div>"); continue; }
-                if (item.Answer) { board.Append($"<section id=\"answer\" class=\"panel answer-panel span{Js.Num(item.Span)}\" data-row=\"{rowIndex}\" data-span-min=\"{Js.Num(item.Min)}\">{answerHtml}</section>"); continue; }
+                if (item.Answer) { board.Append($"<section id=\"answer\" class=\"panel answer-panel span{Js.Num(item.Span)}\" data-row=\"{rowIndex}\" data-span-min=\"{Js.Num(item.Min)}\"{(item.Explicit ? $" data-span-fixed=\"{Js.Num(item.Span)}\"" : "")}>{answerHtml}</section>"); continue; }
                 var panel = item.Panel!;
                 var panelId = panel.Str("id");
                 var blocks = panel["blocks"].AsArrayOrEmpty().Select(b => b!.AsObject()).ToList();
                 var measure = blocks.All(block => block.Str("type") is "prose" or "list" or "steps" or "callout" or "facts" or "metric") ? " data-measure=\"text\"" : "";
+                var panelTitle = PlainText(panel["title"]);
+                var title = Inline(panel["title"], panelId);
                 var html = blocks.Select((block, n) => BlockHtml(block, panelId, item.PanelIndex, n)).ToList();
                 var figures = blocks.Where(block => block.Str("type") == "diagram").ToList();
                 // Steps that point into the panel's one diagram are read beside it: text left, diagram right.
-                var guided = figures.Count == 1 && blocks.Any(block => block.Str("type") == "steps" && block["items"].AsArrayOrEmpty().Any(step =>
-                    StrictEquals(step?["target"]?["diagram"], Has(step?["target"], "diagram", out _), figures[0]["id"], figures[0].ContainsKey("id"))));
-                var body = guided
+                var body = IsGuidedPanel(panel)
                     ? $"<div class=\"panel-body guided\"><div class=\"guide-figure\">{html[blocks.IndexOf(figures[0])]}</div><div class=\"guide-text\">{string.Concat(html.Where((_, n) => blocks[n] != figures[0]))}</div></div>"
                     : $"<div class=\"panel-body\">{string.Concat(html)}</div>";
-                var title = Inline(panel["title"], panelId);
-                board.Append($"<section class=\"panel span{Js.Num(item.Span)}{(figures.Count > 0 ? " diagram-panel" : "")}\" id=\"{E(panel["id"])}\" data-row=\"{rowIndex}\" data-span-min=\"{Js.Num(item.Min)}\"{(item.Explicit ? $" data-span-fixed=\"{Js.Num(item.Span)}\"" : "")}{measure} data-title=\"{E(panel["title"])}\"><header class=\"panel-head\"><a class=\"panel-id\" href=\"#{E(panel["id"])}\" aria-label=\"{E(panel["title"])}\">{item.PanelIndex + 1}</a><h2>{title}</h2></header>{body}</section>");
+                board.Append($"<section class=\"panel span{Js.Num(item.Span)}{(figures.Count > 0 ? " diagram-panel" : "")}\" id=\"{E(panel["id"])}\" data-row=\"{rowIndex}\" data-span-min=\"{Js.Num(item.Min)}\"{(item.Explicit ? $" data-span-fixed=\"{Js.Num(item.Span)}\"" : "")}{measure} data-title=\"{E(panelTitle)}\"><header class=\"panel-head\"><a class=\"panel-id\" href=\"#{E(panel["id"])}\" aria-label=\"{E(panelTitle)}\">{item.PanelIndex + 1}</a><h2>{title}</h2></header>{body}</section>");
             }
 
         var documentSources = document["sources"].AsArrayOrEmpty().ToList();
@@ -499,10 +509,20 @@ internal static partial class ExplainerRender
         }
 
         // What a reader can check, stated next to the maker's mark.
-        var pinned = sources.Select(kv => kv.Value).FirstOrDefault(source => source?["path"].Truthy() == true && source["revision"].Truthy())?["revision"];
-        var pinnedText = pinned is null ? null : Js.String(pinned) is var p && p.Length > 7 ? p[..7] : Js.String(pinned);
+        // The pinned revision only when every Git excerpt shares one (render.mjs:135-138).
+        var excerptRevisions = sources.Select(kv => kv.Value)
+            .Where(source => source?["path"].Truthy() == true && source["text"] is JsonValue t && t.GetValueKind() == System.Text.Json.JsonValueKind.String && source["revision"].Truthy())
+            .Select(source => Js.String(source!["revision"]).ToLowerInvariant()).Distinct(StringComparer.Ordinal).ToList();
+        var pinnedText = excerptRevisions.Count == 1 ? excerptRevisions[0] is var p && p.Length > 7 ? p[..7] : p : null;
         var facts = Facts(english, panels.Count, diagrams.Count, citations.Count, pinnedText);
-        var colophon = $"<div class=\"colophon\"><a class=\"colophon-brand\" href=\"https://github.com/tt-a1i/archify\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"colophon-mark\" aria-hidden=\"true\">{Mark}</span><span class=\"colophon-words\"><span class=\"colophon-name\">Archify</span><span class=\"colophon-tagline\">{W("tagline")}</span></span></a><p class=\"colophon-facts\">{string.Concat(facts.Select(fact => $"<span>{E(fact)}</span>"))}</p></div>";
+        // UPSTREAM-DEVIATION feedback-links (decision 8): an absent `@meta feedback_links` follows TemplateWriter.FeedbackLinksWhenAbsent
+        // (off in the port), so no page names upstream's repository star or e-mail unless its draft asks (render.mjs:140).
+        var hasFeedback = TemplateWriter.FeedbackLinks(meta?["feedback_links"]);
+        var feedback = words["feedback"];
+        string F(string key) => T(feedback, key);
+        var starHtml = hasFeedback ? $"<span class=\"colophon-star-wrap\"><a class=\"colophon-star\" href=\"https://github.com/tt-a1i/archify\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"{F("starLabel")}\" aria-describedby=\"colophon-star-tip\"><span class=\"colophon-gh\" aria-hidden=\"true\"></span><span class=\"colophon-star-prompt\">{F("starPrompt")}</span><span class=\"colophon-star-pill\"><span class=\"colophon-star-icon\" aria-hidden=\"true\"></span><span>{F("star")}</span><span class=\"colophon-star-arrow\" aria-hidden=\"true\">&#8599;</span></span></a><span class=\"colophon-star-tip\" id=\"colophon-star-tip\" role=\"tooltip\"><strong>{F("starTitle")}</strong><span>{F("starBody")}</span></span></span>" : "";
+        var feedbackHtml = hasFeedback ? $"<div class=\"colophon-feedback\"><details class=\"colophon-feedback-menu\" data-feedback-menu><summary class=\"colophon-btn\"><span class=\"colophon-btn-icon\" data-icon=\"chat\" aria-hidden=\"true\"></span><span>{F("trigger")}</span></summary><div class=\"colophon-popover\" role=\"menu\" aria-label=\"{F("trigger")}\"><a class=\"colophon-popover-item\" role=\"menuitem\" href=\"https://github.com/tt-a1i/archify/issues/new/choose\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"colophon-item-icon\" data-icon=\"issue\" aria-hidden=\"true\"></span><span class=\"colophon-item-copy\"><strong>{F("issue")}</strong><span>{F("issueHint")}</span></span></a><a class=\"colophon-popover-item\" role=\"menuitem\" href=\"mailto:2801884530@qq.com?subject=Archify%20feedback\"><span class=\"colophon-item-icon\" data-icon=\"mail\" aria-hidden=\"true\"></span><span class=\"colophon-item-copy\"><strong>{F("email")}</strong><span>2801884530@qq.com</span></span></a><div class=\"colophon-popover-divider interactive\" role=\"separator\"></div><button class=\"colophon-popover-item colophon-popover-copy interactive\" type=\"button\" role=\"menuitem\" data-copy-email=\"2801884530@qq.com\"><span class=\"colophon-item-icon\" data-icon=\"copy\" aria-hidden=\"true\"></span><span class=\"colophon-item-copy\"><strong data-copy-label>{F("copyEmail")}</strong></span></button></div></details></div>" : "";
+        var colophon = $"<div class=\"colophon{(hasFeedback ? " colophon-has-feedback" : "")}\"><a class=\"colophon-brand\" href=\"https://github.com/tt-a1i/archify\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"colophon-mark\" aria-hidden=\"true\">{Mark}</span><span class=\"colophon-words\"><span class=\"colophon-name\">Archify</span><span class=\"colophon-tagline\">{W("tagline")}</span></span></a>{starHtml}<div class=\"colophon-aside\"><p class=\"colophon-facts\">{string.Concat(facts.Select(fact => $"<span>{E(fact)}</span>"))}</p>{feedbackHtml}</div></div>";
         var footnotesHtml = footnotes.Count > 0
             ? $"<section class=\"typical-footnotes\"><h2>{(english ? "Typical value notes" : "典型值说明")}</h2><ol>{string.Concat(footnotes.Select(note => $"<li id=\"{E(note?["id"])}\">{E(note?["label"])}: {E(note?["text"])}</li>"))}</ol></section>"
             : "";
@@ -556,8 +576,8 @@ internal static partial class ExplainerRender
         var style = meta?["style"].Truthy() == true ? Js.String(meta["style"]) : "clean";
         var styles = words["styles"];
         var output = new StringBuilder();
-        output.Append($"<!doctype html>\n<html lang=\"{E(locale)}\" data-style=\"{E(style)}\" data-archify-artifact=\"explainer\" data-artifact=\"{E(meta?["id"])}\" data-revision=\"{revision}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\"><meta name=\"description\" content=\"{E(answer?["summary"])}\"><title>{E(meta?["title"])} · Archify</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"{Favicon}\"><style>{Css.Value}</style>{Shared.SoftwareNotices.Html}</head>");
-        output.Append($"<body><a class=\"skip-link\" href=\"#board\">{(english ? "Skip to content" : "跳至正文")}</a><div class=\"shell\"><header class=\"masthead\"><h1>{E(meta?["title"])}</h1><div class=\"tools interactive\"><div class=\"theme-controls\" role=\"group\" aria-label=\"{(english ? "Theme" : "主题")}\">");
+        output.Append($"<!doctype html>\n<html lang=\"{E(locale)}\" data-style=\"{E(style)}\" data-archify-artifact=\"explainer\" data-artifact=\"{E(meta?["id"])}\" data-revision=\"{revision}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\"><meta name=\"description\" content=\"{E(answer?["summary"])}\"><title>{E(titleText)} · Archify</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"{Favicon}\"><style>{Css.Value}</style>{Shared.SoftwareNotices.Html}</head>");
+        output.Append($"<body><a class=\"skip-link\" href=\"#board\">{(english ? "Skip to content" : "跳至正文")}</a><div class=\"shell\"><header class=\"masthead\" data-title=\"{E(titleText)}\"><h1>{titleHtml}</h1><div class=\"tools interactive\"><div class=\"theme-controls\" role=\"group\" aria-label=\"{(english ? "Theme" : "主题")}\">");
         foreach (var theme in new[] { "auto", "light", "dark" }) output.Append($"<button type=\"button\" data-theme-choice=\"{theme}\" aria-pressed=\"{(theme == "auto" ? "true" : "false")}\">{W(theme)}</button>");
         output.Append($"</div><div class=\"tool-menu style-menu\"><button type=\"button\" class=\"tool-button\" data-style-toggle aria-haspopup=\"menu\" aria-expanded=\"false\" aria-label=\"{W("style")}\"><span class=\"style-swatch\" data-swatch=\"{E(style)}\"></span><span data-style-label>{T(styles, style)}</span>{Chevron}</button><div class=\"menu-options style-options\" role=\"menu\" aria-label=\"{W("style")}\" hidden>");
         foreach (var choice in new[] { "clean", "editorial", "product", "swiss" })
@@ -568,7 +588,7 @@ internal static partial class ExplainerRender
         output.Append($"<hr role=\"separator\"><button type=\"button\" role=\"menuitem\" tabindex=\"-1\" data-print>{Print}<span>{W("print")}</span></button></div></div></div></header><main id=\"board\"><div class=\"board\">{board}</div></main>");
         output.Append($"<footer>{footnotesHtml}<section class=\"sources\"><h2>{W("sources")}</h2><ol>{sourceList}</ol></section>{colophon}</footer></div>");
         output.Append($"<dialog class=\"viewer-dialog\" id=\"diagram-dialog\" aria-labelledby=\"diagram-dialog-title\"><header><h2 id=\"diagram-dialog-title\"></h2><button type=\"button\" class=\"viewer-close\" data-close-diagram>{Close}<span>{W("close")}</span><kbd>Esc</kbd></button></header><p class=\"dialog-loading\" role=\"status\">{W("loading")}</p></dialog><div id=\"toast\" role=\"status\" aria-live=\"polite\"></div>");
-        output.Append($"<script type=\"application/json\" id=\"archify-explainer-prepared\">{Json(ExplainerBundle.Pack(page))}</script><script type=\"application/json\" id=\"explainer-manifest\">{Json(manifest)}</script><script type=\"application/json\" id=\"explainer-reader-words\">{Json(words)}</script><script>{Script.Value}</script></body></html>");
+        output.Append($"<script type=\"application/json\" id=\"archify-explainer-prepared\">{Json(ExplainerBundle.Pack(page))}</script><script type=\"application/json\" id=\"explainer-manifest\">{Json(manifest)}</script><script type=\"application/json\" id=\"explainer-reader-words\">{Json(words)}</script><script id=\"explainer-reader\">{ExplainerBundle.PackagedReaderJs.Value}</script></body></html>");
         return output.ToString();
     }
 
@@ -593,6 +613,13 @@ internal static partial class ExplainerRender
     /// is signed again. ponytail: Windows path semantics (path.win32), the platform the port and its goldens run on.</summary>
     internal static JsonObject PortableBundle(JsonObject bundle, string? directory)
     {
+        // The execution-only `inputPath` binding never enters a shared page; without it the page is signed again (render.mjs:164-167).
+        if (bundle.ContainsKey("inputPath"))
+        {
+            bundle = bundle.DeepClone().AsObject();
+            bundle.Remove("inputPath");
+            if (string.IsNullOrEmpty(directory)) { bundle["digest"] = ExplainerBundle.Digest(bundle); return bundle; }
+        }
         if (string.IsNullOrEmpty(directory)) return bundle;
         JsonNode? Local(JsonNode? value)
         {
@@ -615,7 +642,7 @@ internal static partial class ExplainerRender
             return copy;
         }
         var page = bundle.DeepClone().AsObject();
-        foreach (var key in new[] { "sourcePath", "inputPath", "baseDir" })
+        foreach (var key in new[] { "sourcePath", "baseDir" })
             if (bundle.TryGetPropertyValue(key, out var value)) page[key] = Local(value);
         var preparedDiagrams = (bundle["preparedDiagrams"] as JsonObject)?.DeepClone().AsObject() ?? [];
         var diagrams = new JsonObject();
@@ -662,6 +689,31 @@ internal static partial class ExplainerRender
         result = HrefRef().Replace(result, m => $"{m.Groups[1].Value}=\"#{E(Mapped(m.Groups[2].Value))}\"");
         result = AriaRef().Replace(result, m => $"{m.Groups[1].Value}=\"{E(string.Join(' ', Js.SplitOnSpaces(m.Groups[2].Value).Select(Mapped)))}\"");
         return Interactive().Replace(result, "");
+    }
+
+    // plainText (render.mjs:106-107): the inline text without its markup, a link by its label.
+    static string PlainText(JsonNode? value)
+    {
+        static string Plain(JsonNode? tokens) => string.Concat(tokens.AsArrayOrEmpty().Select(token =>
+            token?["children"] is { } children ? Plain(children) : token.Str("type") == "link" ? token.Str("label") : token?["value"].Truthy() == true ? Js.String(token["value"]) : ""));
+        return Plain(ExplainerInline.Parse(Text(value), new InlineOptions()).Tokens);
+    }
+
+    // changeTargetName (render.mjs:200-206): a node by its label, an edge by its ends and label; a name another node or edge
+    // also carries keeps the target's ID beside it.
+    static string ChangeTargetName(JsonNode? semantic, string target)
+    {
+        var nodes = semantic?["nodes"].AsArrayOrEmpty().ToList() ?? [];
+        string Label(JsonNode? id)
+        {
+            var node = nodes.FirstOrDefault(node => StrictEquals(node?["id"], Has(node, "id", out _), id, true));
+            return node?["label"].Truthy() == true ? Js.String(node["label"]) : Js.String(id);
+        }
+        var names = nodes.Select(node => (Id: node?["id"], Name: Label(node?["id"])))
+            .Concat((semantic?["edges"]).AsArrayOrEmpty().Select(edge => (Id: edge?["id"],
+                Name: $"{Label(edge?["from"])} → {Label(edge?["to"])}{(edge?["label"].Truthy() == true ? $" · {Js.String(edge["label"])}" : "")}"))).ToList();
+        var name = names.FirstOrDefault(entry => entry.Id is JsonValue v && v.TryGetValue<string>(out var s) && s == target).Name ?? target;
+        return names.Count(entry => entry.Name == name) > 1 ? $"{E(name)} <code>{E(target)}</code>" : E(name);
     }
 
     // selectorList (:174-185): a selector list split on its top-level commas.
