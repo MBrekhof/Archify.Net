@@ -145,9 +145,7 @@ public sealed partial class ArchitectureCompiler
                 foreach (var point in route.Points) bottom = Math.Max(bottom, point.Y);
             routeBounds[1] = Math.Min(routeBounds[1], bottom);
         }
-        // ponytail: PORT-031 merge (task E): pass `tryIncidentRepairs` as the 4th argument once task C's
-        // RepairFinishedRoutes(..., bool tryIncidentRepairs = false) lands (placement:484).
-        sceneRouter.RepairFinishedRoutes(routeBounds, borders, changes => AcceptRoutes(changes));
+        sceneRouter.RepairFinishedRoutes(routeBounds, borders, changes => AcceptRoutes(changes), tryIncidentRepairs);
         return current;
     }
 }

@@ -10,6 +10,7 @@ public sealed class SceneRoute(JsonObject relation, int relationIndex, RoutedPat
     public int RelationIndex { get; } = relationIndex;
     public string D { get; } = routed.D;
     public List<Pt> Points { get; } = routed.Points;
+    public Pt? LabelAt { get; } = routed.LabelAt;
     public SceneRoute Rerouted(RoutedPath next) => new(Relation, RelationIndex, next);
 }
 
@@ -472,8 +473,7 @@ public sealed partial class ArchitectureCompiler
         foreach (var route in routes)
         {
             if (!route.Relation["label"].Truthy()) continue;
-            // `labelAt || labelPoint(...)`: pathFor results carry no labelAt.
-            var rect = RoutingGeometry.ConnectionLabelBoxAt(route.Relation, Geometry.LabelPoint(route.Relation, route.Points));
+            var rect = RoutingGeometry.ConnectionLabelBoxAt(route.Relation, route.LabelAt ?? Geometry.LabelPoint(route.Relation, route.Points));
             rect.RelationIndex = route.RelationIndex;
             labels.Add(rect);
         }
