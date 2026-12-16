@@ -72,11 +72,6 @@ public sealed partial class ArchitectureCompiler
     static (string Path, string Marker) ArrowClass(JsonObject conn) =>
         Geometry.ArrowClassMap.TryGetValue(string.IsNullOrEmpty(conn.Str("variant")) ? "default" : conn.Str("variant")!, out var arrow) ? arrow : Geometry.ArrowClassMap["default"];
 
-    static readonly Dictionary<string, string> FixedFallbackTones = new(StringComparer.Ordinal)
-    {
-        ["arrowhead"] = "default", ["arrowhead-emphasis"] = "emphasis", ["arrowhead-security"] = "security", ["arrowhead-dashed"] = "dashed",
-    };
-
     string ConnectionMarker(JsonObject conn, int index, List<string> definitions)
     {
         // ponytail: changeMarkerFor(conn, fallback, changeReview) is the fallback until change marks and emphasis markers land (C8).
@@ -85,8 +80,7 @@ public sealed partial class ArchitectureCompiler
         var scale = RouteMarkerScale(PathFor(conn).Points, stroke);
         if (scale == stroke) return marker;
         var id = $"arrowhead-bounded-{Js.Num(index)}";
-        // changeMarkerTone: every fallback marker is a FIXED_FALLBACK_TONES key.
-        var tone = FixedFallbackTones[marker];
+        var tone = ChangeMarks.ChangeMarkerTone(marker);
         definitions.Add($"\n          <marker id=\"{id}\" markerUnits=\"userSpaceOnUse\" viewBox=\"0 0 10 7\" markerWidth=\"{Js.Num(10 * scale)}\" markerHeight=\"{Js.Num(7 * scale)}\" refX=\"9\" refY=\"3.5\" orient=\"auto\">\n"
             + $"            <polygon points=\"0 0, 10 3.5, 0 7\" class=\"m-{tone}\" />\n"
             + "          </marker>");
