@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "c14-tl-legend-width.html",
+    "quality_profile": "showcase",
+    "evidence": "illustrative",
+    "locale": "zh-TW",
+    "translations": {
+      "legend.timeline.change": "將資料欄位與同步規則移轉到新版服務，以便各區域繼續查詢與處理生產資料庫版本2",
+      "legend.timeline.recovery": "讀取暫存備份並還原資料的同步與查詢服務讀取暫存備份並還原資料的同步與查詢服務讀取暫存備份並還原資料的同步與查詢服務"
+    }
+  },
+  "layout": {
+    "width": 480
+  },
+  "events": [
+    {
+      "id": "switch",
+      "at": "2026-10-04T01:29:00+08:00",
+      "title": "開始移轉",
+      "kind": "change"
+    },
+    {
+      "id": "restored",
+      "at": "2026-10-04T02:36:00+08:00",
+      "title": "完成移轉",
+      "kind": "recovery"
+    }
+  ]
+}

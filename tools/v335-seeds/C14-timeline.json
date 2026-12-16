@@ -1,0 +1,304 @@
+[
+ {
+  "type": "timeline",
+  "name": "tl-typo-lane",
+  "source": "upstream test/timeline-rendering.test.mjs \"verifies a single-edit lane\" (payment-incident.timeline)",
+  "reach": "source-confirmed-reference",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Payment failure incident",
+    "subtitle": "Illustrative incident: release, monitoring, and response events on one clock.",
+    "output": "c14-tl-typo-lane.html",
+    "evidence": "illustrative",
+    "timezone": "Asia/Shanghai",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release"
+    },
+    {
+     "id": "monitoring",
+     "label": "Monitoring"
+    },
+    {
+     "id": "response",
+     "label": "Response"
+    }
+   ],
+   "events": [
+    {
+     "id": "deploy",
+     "at": "2026-10-01T10:00:00+08:00",
+     "title": "Deploy v2.4",
+     "detail": "New version starts serving payment requests.",
+     "lane": "relese",
+     "kind": "change"
+    },
+    {
+     "id": "alert",
+     "at": "2026-10-01T10:05:00+08:00",
+     "title": "Payment failure alert",
+     "detail": "Error rate on /pay rises above the paging threshold.",
+     "lane": "monitoring",
+     "kind": "alert"
+    },
+    {
+     "id": "rollback",
+     "at": "2026-10-01T10:10:00+08:00",
+     "title": "Start rollback",
+     "detail": "On-call decides to return to v2.3.",
+     "lane": "response",
+     "kind": "action"
+    },
+    {
+     "id": "recovered",
+     "at": "2026-10-01T10:15:00+08:00",
+     "title": "Metrics recovered",
+     "detail": "Payment success rate back to baseline.",
+     "lane": "monitoring",
+     "kind": "recovery"
+    },
+    {
+     "id": "closed",
+     "at": "2026-10-01T10:20:00+08:00",
+     "title": "Incident closed",
+     "detail": "Stability confirmed; response ends.",
+     "lane": "response",
+     "kind": "action"
+    }
+   ]
+  }
+ },
+ {
+  "type": "timeline",
+  "name": "tl-lane-bundle",
+  "source": "upstream test/joint-repairs.test.mjs (payment-incident.timeline, monitroing x2)",
+  "reach": "optional-reference-bundle",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Payment failure incident",
+    "subtitle": "Illustrative incident: release, monitoring, and response events on one clock.",
+    "output": "c14-tl-lane-bundle.html",
+    "evidence": "illustrative",
+    "timezone": "Asia/Shanghai",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release"
+    },
+    {
+     "id": "monitoring",
+     "label": "Monitoring"
+    },
+    {
+     "id": "response",
+     "label": "Response"
+    }
+   ],
+   "events": [
+    {
+     "id": "deploy",
+     "at": "2026-10-01T10:00:00+08:00",
+     "title": "Deploy v2.4",
+     "detail": "New version starts serving payment requests.",
+     "lane": "release",
+     "kind": "change"
+    },
+    {
+     "id": "alert",
+     "at": "2026-10-01T10:05:00+08:00",
+     "title": "Payment failure alert",
+     "detail": "Error rate on /pay rises above the paging threshold.",
+     "lane": "monitroing",
+     "kind": "alert"
+    },
+    {
+     "id": "rollback",
+     "at": "2026-10-01T10:10:00+08:00",
+     "title": "Start rollback",
+     "detail": "On-call decides to return to v2.3.",
+     "lane": "response",
+     "kind": "action"
+    },
+    {
+     "id": "recovered",
+     "at": "2026-10-01T10:15:00+08:00",
+     "title": "Metrics recovered",
+     "detail": "Payment success rate back to baseline.",
+     "lane": "monitroing",
+     "kind": "recovery"
+    },
+    {
+     "id": "closed",
+     "at": "2026-10-01T10:20:00+08:00",
+     "title": "Incident closed",
+     "detail": "Stability confirmed; response ends.",
+     "lane": "response",
+     "kind": "action"
+    }
+   ]
+  }
+ },
+ {
+  "type": "timeline",
+  "name": "tl-header-width",
+  "source": "upstream test/timeline-rendering.test.mjs \"a localized header needs a verified readable canvas width\"",
+  "reach": "This fits the full timeline header.",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Payment failure incident",
+    "subtitle": "Illustrative incident: release, monitoring, and response events on one clock.",
+    "output": "c14-tl-header-width.html",
+    "evidence": "illustrative",
+    "timezone": "Asia/Shanghai",
+    "quality_profile": "showcase",
+    "locale": "zh-TW",
+    "translations": {
+     "timeline.axis": "事件發生與服務恢復時間事件發生與服務恢復時間事件發生與服務恢復時間事件發生與服務恢復時間",
+     "timeline.evidence.illustrative": "示意"
+    }
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release"
+    },
+    {
+     "id": "monitoring",
+     "label": "Monitoring"
+    },
+    {
+     "id": "response",
+     "label": "Response"
+    }
+   ],
+   "events": [
+    {
+     "id": "deploy",
+     "at": "2026-10-01T10:00:00+08:00",
+     "title": "Deploy v2.4",
+     "detail": "New version starts serving payment requests.",
+     "lane": "release",
+     "kind": "change"
+    },
+    {
+     "id": "alert",
+     "at": "2026-10-01T10:05:00+08:00",
+     "title": "Payment failure alert",
+     "detail": "Error rate on /pay rises above the paging threshold.",
+     "lane": "monitoring",
+     "kind": "alert"
+    },
+    {
+     "id": "rollback",
+     "at": "2026-10-01T10:10:00+08:00",
+     "title": "Start rollback",
+     "detail": "On-call decides to return to v2.3.",
+     "lane": "response",
+     "kind": "action"
+    },
+    {
+     "id": "recovered",
+     "at": "2026-10-01T10:15:00+08:00",
+     "title": "Metrics recovered",
+     "detail": "Payment success rate back to baseline.",
+     "lane": "monitoring",
+     "kind": "recovery"
+    },
+    {
+     "id": "closed",
+     "at": "2026-10-01T10:20:00+08:00",
+     "title": "Incident closed",
+     "detail": "Stability confirmed; response ends.",
+     "lane": "response",
+     "kind": "action"
+    }
+   ],
+   "layout": {
+    "width": 480
+   }
+  }
+ },
+ {
+  "type": "timeline",
+  "name": "tl-legend-width",
+  "source": "upstream test/timeline-rendering.test.mjs \"widen for every overflowing translation\"",
+  "reach": "optional-layout-width",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "c14-tl-legend-width.html",
+    "quality_profile": "showcase",
+    "evidence": "illustrative",
+    "locale": "zh-TW",
+    "translations": {
+     "legend.timeline.change": "將資料欄位與同步規則移轉到新版服務，以便各區域繼續查詢與處理生產資料庫版本2",
+     "legend.timeline.recovery": "讀取暫存備份並還原資料的同步與查詢服務讀取暫存備份並還原資料的同步與查詢服務讀取暫存備份並還原資料的同步與查詢服務"
+    }
+   },
+   "layout": {
+    "width": 480
+   },
+   "events": [
+    {
+     "id": "switch",
+     "at": "2026-10-04T01:29:00+08:00",
+     "title": "開始移轉",
+     "kind": "change"
+    },
+    {
+     "id": "restored",
+     "at": "2026-10-04T02:36:00+08:00",
+     "title": "完成移轉",
+     "kind": "recovery"
+    }
+   ]
+  }
+ },
+ {
+  "type": "timeline",
+  "name": "tl-legend-width-add",
+  "source": "upstream test/timeline-rendering.test.mjs \"a verified width adds the layout parent only when it is absent\"",
+  "reach": "\"op\":\"add\",\"path\":\"/layout\"",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "c14-tl-legend-width-add.html",
+    "quality_profile": "showcase",
+    "evidence": "illustrative",
+    "locale": "zh-TW",
+    "translations": {
+     "legend.timeline.recovery": "讀取暫存備份並還原資料的同步與查詢服務讀取暫存備份並還原資料的同步與查詢服務讀取暫存備份並還原資料的同步與查詢服務讀取暫存備份並還原資料的同步與查詢服務"
+    }
+   },
+   "events": [
+    {
+     "id": "switch",
+     "at": "2026-10-04T01:29:00+08:00",
+     "title": "開始移轉",
+     "kind": "change"
+    },
+    {
+     "id": "restored",
+     "at": "2026-10-04T02:36:00+08:00",
+     "title": "完成移轉",
+     "kind": "recovery"
+    }
+   ]
+  }
+ }
+]

@@ -45,6 +45,7 @@ public sealed class TimelineRenderer : IDiagramRenderer
     const double READER_MIN_TEXT = 7.5;
     const double STEM_CLEARANCE = 4;
     const int MAX_STEM_LANE_SIZE = 64;
+    const double MAX_HEADER_REPAIR_DAYS = 3660;
     // The timestamp alphabet also fits this advance in proportional Inter at 600.
     const double DISAMBIGUATED_TIME_ADVANCE = 0.66;
     // layout.minimumLaneHeight, cardChromeHeight, cardGap, legendFont (:184-197).
@@ -240,9 +241,10 @@ public sealed class TimelineRenderer : IDiagramRenderer
         }
     }
 
-    sealed class Scene
+    sealed class Scene : IRepairCompiled
     {
         readonly RenderContext ctx;
+        readonly bool discoverFixes;
         readonly JsonObject tl;
         readonly JsonObject meta;
         readonly string? locale;
@@ -280,9 +282,23 @@ public sealed class TimelineRenderer : IDiagramRenderer
 
         static string N(double v) => Js.Num(v);
 
-        public Scene(RenderContext ctx)
+        // compileTimeline's return `hasVisibleLegend` (:1072).
+        public bool HasVisibleLegend => legendEntries.Count > 0 && meta.Obj("legend").Str("mode") != "hidden";
+
+        // `referenceProbe(tl, 'events', compileTimeline, { template, sourceEvidence, qualityProfile, discoverFixes, ... })`.
+        ReferenceProbe Probe(bool? hasVisibleLegend = null) => ReferenceRepair.ReferenceProbe(tl, "events",
+            candidate => new Scene(candidate, discoverFixes: false),
+            new ProbeOptions(ctx, qualityProfile) { DiscoverFixes = discoverFixes, HasVisibleLegend = hasVisibleLegend });
+
+        // `!tl.layout ? add /layout { width } : add-or-replace /layout/width` (:775-776, :851-852).
+        List<RepairChange> LayoutWidthChanges(double width) => tl["layout"] is not JsonObject layout
+            ? [RepairChange.Add("/layout", new JsonObject { ["width"] = width })]
+            : [new RepairChange(layout.ContainsKey("width") ? "replace" : "add", "/layout/width", width)];
+
+        public Scene(RenderContext ctx, bool discoverFixes = true)
         {
             this.ctx = ctx;
+            this.discoverFixes = discoverFixes;
             tl = ctx.Diagram;
             meta = ctx.Meta!;
             locale = meta.Str("locale");
@@ -671,7 +687,7 @@ public sealed class TimelineRenderer : IDiagramRenderer
         }
 
         // legendLayout's widthRepair (:823-861). It runs on every legend/label-too-wide; only its verified-repair probe needs
-        // discoverFixes. ponytail: that probe (:850-859, referenceProbe and addVerifiedSceneRepair) is C14 (PORT-032).
+        // discoverFixes.
         LegendWidthRepair WidthRepair(LegendWidthOverflow overflow)
         {
             var axisWidth = Math.Max(480, Math.Ceiling(overflow.MinimumWidth - laneLabelW));
@@ -699,10 +715,19 @@ public sealed class TimelineRenderer : IDiagramRenderer
             var path = hasTranslation ? $"/meta/translations/{translationKey}" : "/layout/width";
             var evidence = new JsonObject { ["minimumLegendWidthPx"] = overflow.MinimumWidth, ["candidateAxisWidthPx"] = readableWidth ?? axisWidth };
             if (probes is { } probeCount) evidence["legendWidthProbes"] = probeCount;
-            return new LegendWidthRepair(limitingEntry, new JsonObject { ["path"] = path }, evidence,
-                hasWidth
-                    ? [$"Set /layout/width to {N(readableWidth!.Value)} if the time axis can grow. This fits every legend entry."]
-                    : hasTranslation ? [$"Shorten {path} while preserving its meaning. Widening the axis enough to fit the full legend would make event text too small."] : []);
+            var subject = new JsonObject { ["path"] = path };
+            List<string> fixes = hasWidth
+                ? [$"Set /layout/width to {N(readableWidth!.Value)} if the time axis can grow. This fits every legend entry."]
+                : hasTranslation ? [$"Shorten {path} while preserving its meaning. Widening the axis enough to fit the full legend would make event text too small."] : [];
+            if (discoverFixes && hasWidth)
+            {
+                var changes = LayoutWidthChanges(readableWidth!.Value);
+                // addVerifiedSceneRepair edits upstream's `result` in place: a carrier over the same subject, evidence and fixes.
+                if (Probe(hasVisibleLegend: true).Verify(changes))
+                    ReferenceRepair.AddVerifiedSceneRepair(tl, [new Diagnostic("", Severity.Error, "", subject, evidence, fixes, null)],
+                        "optional-layout-width", changes, "If the time axis can grow, ");
+            }
+            return new LegendWidthRepair(limitingEntry, subject, evidence, fixes);
         }
 
         // validateHeaderOverflow (:748-786).
@@ -723,8 +748,6 @@ public sealed class TimelineRenderer : IDiagramRenderer
             var key = usable.Count > 0 ? usable[0] : null;
             var path = key is not null ? $"/meta/translations/{key}" : tl.Obj("layout")?["width"] is not null ? "/layout/width" : "/meta";
             var message = $"The timeline header reaches at least x={N(Math.Ceiling(minimumHeaderRight))} beyond the {N(width)}px canvas.";
-            // ponytail: the verified /layout/width repair (:773-784: referenceProbe, addVerifiedSceneRepair and the fix text it
-            // swaps in) arrives with PORT-032.
             var diag = new Diagnostic("timeline/header-overflow", Severity.Error, message,
                 new JsonObject { ["diagramType"] = "timeline", ["path"] = path },
                 new JsonObject
@@ -736,6 +759,19 @@ public sealed class TimelineRenderer : IDiagramRenderer
                     ? [$"Shorten {path} while preserving its meaning."]
                     : ["Widen /layout/width so the full header fits within the canvas while keeping event text readable."],
                 null);
+            // A verified width suggestion renders a candidate, including its day-by-day offset scan. Report the overflow
+            // directly when that scan would be large.
+            var daysToScan = segments.Aggregate(0.0, (sum, segment) => sum + (segment.End - segment.Start) / DAY);
+            if (discoverFixes && daysToScan <= MAX_HEADER_REPAIR_DAYS && requiredWidth <= DesktopReadability.MaxWideReaderCanvasWidth(Layout.TitleFont))
+            {
+                var changes = LayoutWidthChanges(candidateAxisWidth);
+                if (Probe(legendEntries.Count > 0).Verify(changes))
+                {
+                    diag.SupportedFixes.Clear();
+                    diag.SupportedFixes.Add($"Set /layout/width to {N(candidateAxisWidth)} if the time axis can grow. This fits the full timeline header.");
+                    ReferenceRepair.AddVerifiedSceneRepair(tl, [diag], "optional-layout-width", changes, "If the time axis can grow, ");
+                }
+            }
             throw ctx.Diagnostics.ThrowDiagnosticProblems("Timeline validation failed", [message],
                 subject: new JsonObject { ["diagramType"] = "timeline" }, details: [diag]);
         }
@@ -813,7 +849,6 @@ public sealed class TimelineRenderer : IDiagramRenderer
                 var lane = ev.Str("lane");
                 if (laneIds.Count > 0 && (lane is null || !laneIds.Has(lane)))
                 {
-                    // ponytail: the reference repair bundles of :259-281 (addReferenceBundles, verifiedLaneId) arrive with PORT-032.
                     var candidates = findLaneCandidates(lane).Where(candidate => !duplicateLaneIds.Has(candidate));
                     Fail("timeline/unknown-lane", lane is null
                             ? $"Event \"{id}\" has no lane, but the timeline declares lanes."
@@ -829,6 +864,29 @@ public sealed class TimelineRenderer : IDiagramRenderer
             }
             if (problems.Count > 0)
             {
+                // :259-281, one probe budget (verifyReference, :160) for the bundles and the single-lane repairs.
+                var missingLanes = details.Where(detail => detail.Code == "timeline/unknown-lane").ToList();
+                if (discoverFixes && missingLanes.Count > 0)
+                {
+                    var verifyReference = Probe();
+                    var repeated = ReferenceRepair.AddReferenceBundles(tl, "lanes", missingLanes,
+                        detail => new ReferenceRepair.ReferenceSite(detail.Evidence.Str("lane")), "lane", "verifiedLaneId",
+                        (changes, mutate) => verifyReference.Verify(changes, mutate));
+                    foreach (var diagnostic in missingLanes)
+                    {
+                        if (repeated.Contains(diagnostic)) continue;
+                        var path = diagnostic.Path!;
+                        var nodeId = diagnostic.Subject.Str("nodeId");
+                        var index = (int)Js.ToNumber(path.Split('/')[2]);
+                        List<string> candidates = [.. diagnostic.Evidence["candidates"].AsArrayOrEmpty().Select(id => id.Str0()!)];
+                        if (!verifyReference.Verify(candidates, index, "lane")) continue;
+                        var id = candidates[0];
+                        diagnostic.Evidence["verifiedLaneId"] = id;
+                        ReferenceRepair.AddVerifiedSceneRepair(tl, [diagnostic], "source-confirmed-reference",
+                            [new RepairChange(eventList[index].ContainsKey("lane") ? "replace" : "add", path, id)],
+                            $"If event {Js.Stringify(nodeId)} belongs to lane {Js.Stringify(id)} in the source timeline, ");
+                    }
+                }
                 throw ctx.Diagnostics.ThrowDiagnosticProblems("Timeline validation failed", problems, "timeline/input",
                     new JsonObject { ["diagramType"] = "timeline" }, details);
             }
