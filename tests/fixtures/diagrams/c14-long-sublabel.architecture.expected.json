@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Architecture layout validation failed:\n- Sublabel \"Handles query parsing, ranking, faceting and personalised result boosting\" needs ~263px at the 6px legible minimum, but component \"api\" provides 248px — shorten the sublabel or widen size.",
+  "diagnostics": [
+    {
+      "code": "architecture/component-sublabel-overflow",
+      "severity": "error",
+      "message": "Sublabel \"Handles query parsing, ranking, faceting and personalised result boosting\" needs ~263px at the 6px legible minimum, but component \"api\" provides 248px — shorten the sublabel or widen size.",
+      "subject": {
+        "diagramType": "architecture",
+        "nodeId": "api",
+        "path": "/components/0/sublabel"
+      },
+      "evidence": {
+        "text": "Handles query parsing, ranking, faceting and personalised result boosting",
+        "minimumFontPx": 6,
+        "requiredWidthPx": 263,
+        "availableWidthPx": 248,
+        "verifiedRepair": {
+          "kind": "optional-card-backed-sublabel",
+          "scope": "complete-architecture-compile",
+          "changes": [
+            {
+              "op": "remove",
+              "path": "/components/0/sublabel"
+            },
+            {
+              "op": "add",
+              "path": "/cards",
+              "value": [
+                {
+                  "dot": "slate",
+                  "title": "Search API",
+                  "items": [
+                    "Handles query parsing, ranking, faceting and personalised result boosting"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If readers may find the full component detail in cards below the diagram, apply these edits together: remove /components/0/sublabel, add [{\"dot\":\"slate\",\"title\":\"Search API\",\"items\":[\"Handles query parsing, ranking, faceting and personalised result boosting\"]}] at /cards.",
+        "shorten component \"api\" sublabel \"Handles query parsing, ranking, faceting and personalised result boosting\" while preserving its meaning",
+        "or widen component \"api\" so the sublabel keeps at least 263px of text width at the 6px legible minimum"
+      ]
+    }
+  ]
+}

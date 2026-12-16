@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Architecture layout validation failed:\n- Connection \"charge\" references unknown target \"paymnts\".\n- Connection \"settle\" references unknown target \"paymnts\".",
+  "diagnostics": [
+    {
+      "code": "architecture/unknown-endpoint",
+      "severity": "error",
+      "message": "Connection \"charge\" references unknown target \"paymnts\".",
+      "subject": {
+        "diagramType": "architecture",
+        "connection": null,
+        "path": "/connections/1/to",
+        "from": "api",
+        "to": "paymnts"
+      },
+      "evidence": {
+        "endpoint": "target",
+        "unknownNodeId": "paymnts",
+        "availableNodeIds": [
+          "web",
+          "api",
+          "payments",
+          "worker"
+        ],
+        "candidates": [
+          "payments"
+        ],
+        "verifiedComponentId": "payments",
+        "verifiedNodeId": "payments",
+        "verifiedRepair": {
+          "kind": "optional-reference-bundle",
+          "scope": "complete-architecture-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/connections/1/to",
+              "value": "payments"
+            },
+            {
+              "op": "replace",
+              "path": "/connections/2/to",
+              "value": "payments"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If \"payments\" is the intended component in the source, apply these edits together: set /connections/1/to to \"payments\", set /connections/2/to to \"payments\".",
+        "Check the source for the intended target and validate the diagram after correcting the reference."
+      ]
+    },
+    {
+      "code": "architecture/unknown-endpoint",
+      "severity": "error",
+      "message": "Connection \"settle\" references unknown target \"paymnts\".",
+      "subject": {
+        "diagramType": "architecture",
+        "connection": null,
+        "path": "/connections/2/to",
+        "from": "worker",
+        "to": "paymnts"
+      },
+      "evidence": {
+        "endpoint": "target",
+        "unknownNodeId": "paymnts",
+        "availableNodeIds": [
+          "web",
+          "api",
+          "payments",
+          "worker"
+        ],
+        "candidates": [
+          "payments"
+        ],
+        "verifiedComponentId": "payments",
+        "verifiedNodeId": "payments",
+        "verifiedRepairAt": "/connections/1/to"
+      },
+      "supportedFixes": [
+        "If \"payments\" is the intended component in the source, apply the verifiedRepair bundle on /connections/1/to together.",
+        "Check the source for the intended target and validate the diagram after correcting the reference."
+      ]
+    }
+  ]
+}

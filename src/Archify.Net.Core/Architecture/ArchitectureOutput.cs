@@ -3,8 +3,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// architecture-output.mjs at v3.3.5. The fixed-legend height probe of automatic layouts (verifyFixedHeight) is
-// discoverFixes-gated repair code: C14 (PORT-032).
+// architecture-output.mjs at v3.3.5.
 public sealed partial class ArchitectureCompiler
 {
     LabelRect? ConnectionLabelBox(JsonObject conn) => labelBoxes.Get(conn);
@@ -175,25 +174,50 @@ public sealed partial class ArchitectureCompiler
             + "        </g>", drilldowns);
     }
 
-    // ponytail: onFixedLegendFailure (the fixed-legend height repair) and verifyFixedHeight (`discoverFixes && viewBox &&
-    // reflowAutoPositions`, a re-compile probe, output:208-224) are C14 (PORT-032).
-    public string RenderLegend()
+    // renderLegend(onFixedLegendFailure) (output:201-237). The callback gets (diagnostic, height, offersHeight) and returns the
+    // diagnostic to throw (Legend.cs's shape of upstream's in-place edit).
+    public string RenderLegend(Func<Diagnostic, double, bool, Diagnostic>? onFixedLegendFailure = null)
     {
         var obstacles = Legend.RelationshipLegendObstacles(connections,
             pointsFor: (connection, _) => PathFor(connection).Points,
             labelRectFor: (connection, _) => ConnectionLabelBox(connection) is { } box ? (Rect?)box : null);
         // A taller fixed canvas can move inferred boxes and reroute their links.
         var reflowAutoPositions = auto && arch["components"].AsArrayOrEmpty().Any(component => !((component as JsonObject)?["pos"]).Truthy());
+        Func<double, bool>? verifyFixedHeight = discoverFixes && meta["viewBox"].Truthy() && reflowAutoPositions ? height =>
+        {
+            const int maxComponentsForLegendHeightProbe = 24;
+            const int maxConnectionsForLegendHeightProbe = 48;
+            if (arch["components"].AsArrayOrEmpty().Count() > maxComponentsForLegendHeightProbe
+                || connections.Count > maxConnectionsForLegendHeightProbe) return false;
+            try
+            {
+                return ctx.Diagnostics.WithIsolatedRecording(() =>
+                {
+                    // `{ ...arch, meta: { ...arch.meta, viewBox: [viewBox[0], height] } }`
+                    var candidate = ctx.Brands.CloneDiagramWithBrandMarks(DiagramType.Architecture, arch);
+                    candidate["meta"]!["viewBox"] = new JsonArray(viewBox[0], height);
+                    return new ArchitectureCompiler(ctx.ForCandidate(candidate), discoverFixes: false).HasValidFixedLegendLayout();
+                });
+            }
+            catch (ArchifyDiagnosticException error) when (error.Diagnostics.Count > 0)
+            {
+                return false;
+            }
+        } : null;
         return Legend.RenderLegend(ctx, architectureLegendEntries,
             ArchitectureLegendLayout(composition, obstacles) with
             {
                 FixedMinimumTextPx = meta["viewBox"].Truthy() && !reflowAutoPositions ? MinimumArchitectureSourceTextPx(composition) : null,
+                VerifyFixedHeight = verifyFixedHeight,
+                OnFixedLegendFailure = onFixedLegendFailure,
             },
             renderSwatch: entry => ChangeMarks.RenderChangeLegendSwatch(entry) ?? $"<rect x=\"{Js.Num(entry.X)}\" y=\"{Js.Num(entry.Baseline - 9)}\" width=\"16\" height=\"10\" rx=\"2.5\" class=\"{(Geometry.ComponentFill.TryGetValue(entry.Kind, out var swatch) ? swatch : "c-external")}\" stroke-width=\"1\"/>",
             locale: locale);
     }
 
-    public string RenderSvg()
+    public string RenderSvg() => RenderSvg(null);
+
+    public string RenderSvg(Func<Diagnostic, double, bool, Diagnostic>? onFixedLegendFailure)
     {
         var markerDefinitions = new List<string> { ChangeMarks.ChangeMarkerDefinitions(changeReview) };
         var paths = connections.Select((conn, index) => RenderConnectionPath(conn, index, ConnectionMarker(conn, index, markerDefinitions))).ToList();
@@ -237,7 +261,7 @@ public sealed partial class ArchitectureCompiler
         sb.Append(string.Join("\n\n", boundaries.Select(RenderBoundaryLabel))).Append('\n');
         sb.Append('\n');
         sb.Append("        <!-- Legend -->\n");
-        sb.Append(RenderLegend()).Append('\n');
+        sb.Append(RenderLegend(onFixedLegendFailure)).Append('\n');
         sb.Append("      </svg>");
         return sb.ToString();
     }

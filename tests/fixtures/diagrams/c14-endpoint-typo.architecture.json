@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Checkout service",
+    "output": "architecture.html"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Web app"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Checkout API"
+    },
+    {
+      "id": "orders",
+      "type": "database",
+      "label": "Orders DB"
+    }
+  ],
+  "connections": [
+    {
+      "from": "web",
+      "to": "api",
+      "label": "HTTPS"
+    },
+    {
+      "from": "api",
+      "to": "ordrs",
+      "label": "SQL"
+    }
+  ]
+}

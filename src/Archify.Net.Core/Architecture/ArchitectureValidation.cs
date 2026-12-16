@@ -2,17 +2,26 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// architecture-validation.mjs at v3.3.5: validateScene with every gate's code, message, severity, subject and evidence, in
-// upstream's emission order. The repair probes are C14 (PORT-032): `offerOverlapRepairs` / `discoverFixes` (the box
-// separation and label-anchor searches, validation:246-420 and 777-860, with their `compileArchitecture(…, { discoverFixes:
-// false })` re-compile), `repairReferences` / `repairOverlaps`, and every `supportedFixes` / `Suggested fix:` text. Each probe
-// sits inside a branch that has already failed (an overlapping pair, a label on a component), so a successful render never
-// reaches one; the messages here are the ones upstream writes with `discoverFixes: false`. The automatic re-placement inside
-// probeBoxSeparation (`reflowAutoPositions`, `automaticComponentPositions`, validation:244-329) is one of those probes: C14.
+// One proposed move of an overlapping pair (validation:304-305): `{ pos, relation, box }`.
+internal sealed record OverlapPlacement(Pt Pos, string Relation, Box Box);
+
+// architecture-validation.mjs at v3.3.5: validateScene with every gate's code, message, severity, subject, evidence and
+// supportedFixes, in upstream's emission order, with the repair probes behind `offerOverlapRepairs` (the box separation and
+// label-anchor searches, validation:245-400 and 776-849, with their `compileArchitecture(…, { discoverFixes: false })`
+// re-compile) and the `repairReferences` / `repairOverlaps` hooks of validateWithRepairs. Each probe sits inside a branch that
+// has already failed (an overlapping pair, a label on a component), so a successful render never reaches one.
 public sealed partial class ArchitectureCompiler
 {
     const double MinimumConnectionDistance = 24;
     const int MaxReportedOverlapPairs = 256;
+    // repairLimits (validation:31-39).
+    const int SceneComponentsLimit = 24;
+    const int SceneConnectionsLimit = 48;
+    const int BoxSeparationComponentsLimit = 64;
+    const int BoxSeparationPairsLimit = 16;
+    const int OverlapRouteProbesLimit = 8;
+    const int LabelRouteProbesLimit = 8;
+    const int LabelAnchorRunsLimit = 4;
 
     static bool Truthy(string? s) => !string.IsNullOrEmpty(s);
     static bool Has(JsMap<string, Box> map, string? id) => id is not null && map.Has(id);
@@ -56,8 +65,12 @@ public sealed partial class ArchitectureCompiler
         return subject;
     }
 
-    void ValidateScene(ArchScene scene, RouteSource candidate)
+    void ValidateScene(ArchScene scene, RouteSource candidate, bool? offerOverlapRepairs = null,
+        Action<List<Diagnostic>>? repairReferences = null, Action<List<Diagnostic>, IReadOnlyDictionary<Diagnostic, List<OverlapPlacement>>>? repairOverlaps = null)
     {
+        var offer = offerOverlapRepairs ?? discoverFixes;
+        var originalScene = scene;
+        var routes = scene.Routes;
         var components = scene.Boxes;
         var connectionLabels = scene.Labels;
         var boundaries = scene.Titles.Boundaries;
@@ -101,15 +114,26 @@ public sealed partial class ArchitectureCompiler
                     ? $"Component \"{c.Id}\" must include pos [x, y] when layout.mode is omitted (free placement)."
                     : $"Component \"{c.Id}\" has non-finite pos/size — pos and size must be [number, number].";
                 var path = $"/components/{Js.Num(compIndex)}";
+                var fix = grid is not null
+                    ? $"Set row and col or a finite [x, y] pos array on component \"{c.Id}\"."
+                    : $"Add a finite [x, y] pos array on component \"{c.Id}\".";
                 if (!needsFreePos)
                 {
-                    if (c.Source.ContainsKey("pos") && (pos is not JsonArray || !Geometry.IsFinitePoint(c.X, c.Y))) path += "/pos";
-                    else if (c.Source.ContainsKey("size") && !Geometry.IsFinitePoint(c.Width, c.Height)) path += "/size";
+                    if (c.Source.ContainsKey("pos") && (pos is not JsonArray || !Geometry.IsFinitePoint(c.X, c.Y)))
+                    {
+                        path += "/pos";
+                        fix = $"Set the pos of component \"{c.Id}\" to a finite [x, y] array.";
+                    }
+                    else if (c.Source.ContainsKey("size") && !Geometry.IsFinitePoint(c.Width, c.Height))
+                    {
+                        path += "/size";
+                        fix = $"Set the size of component \"{c.Id}\" to a finite [width, height] array with positive values.";
+                    }
                 }
                 diagnostics.Add(new("architecture/non-finite-component-geometry", Severity.Error, message,
                     new JsonObject { ["diagramType"] = "architecture", ["nodeId"] = c.Id, ["path"] = path },
                     new JsonObject { ["pos"] = pos?.DeepClone(), ["size"] = new JsonArray(c.Width, c.Height) },
-                    [], null));
+                    [fix], null));
                 problems.Add(message);
                 continue;
             }
@@ -119,28 +143,51 @@ public sealed partial class ArchitectureCompiler
                 diagnostics.Add(new("architecture/invalid-component-size", Severity.Error, message,
                     new JsonObject { ["diagramType"] = "architecture", ["nodeId"] = c.Id, ["path"] = $"/components/{Js.Num(compIndex)}/size" },
                     new JsonObject { ["width"] = c.Width, ["height"] = c.Height },
-                    [], null));
+                    [$"set component \"{c.Id}\" width and height to values greater than 0"], null));
                 problems.Add(message);
                 continue;
             }
             if (c.X < 0 || c.Y < 0 || c.X + c.Width > viewBox[0] || c.Y + c.Height > viewBox[1])
             {
                 var message = $"Component \"{c.Id}\" falls outside the viewBox {Js.Num(viewBox[0])}x{Js.Num(viewBox[1])} — adjust pos/size or set a larger meta.viewBox.";
+                var (left, top, right, bottom) = (Math.Max(0, -c.X), Math.Max(0, -c.Y),
+                    Math.Max(0, c.X + c.Width - viewBox[0]), Math.Max(0, c.Y + c.Height - viewBox[1]));
+                var widerThanCanvas = left > 0 && right > 0;
+                var tallerThanCanvas = top > 0 && bottom > 0;
+                var fixes = new List<string>();
+                // Move by exactly the overflow: it lands the edge flush (x + (-x) is exact
+                // in IEEE 754), while a rounded-up move pushes the opposite edge past a
+                // tight canvas and a rounded-down one leaves the overflow in place. When
+                // the component is larger than the canvas, the move must shrink it too.
+                if (left > 0)
+                {
+                    var shrink = Math.Max(0, c.Width - viewBox[0]);
+                    fixes.Add(shrink > 0
+                        ? $"move component \"{c.Id}\" right by {Js.Num(left)}px and shrink its width by at least {Js.Num(shrink)}px"
+                        : $"move component \"{c.Id}\" right by {Js.Num(left)}px");
+                }
+                if (top > 0)
+                {
+                    var shrink = Math.Max(0, c.Height - viewBox[1]);
+                    fixes.Add(shrink > 0
+                        ? $"move component \"{c.Id}\" down by {Js.Num(top)}px and shrink its height by at least {Js.Num(shrink)}px"
+                        : $"move component \"{c.Id}\" down by {Js.Num(top)}px");
+                }
+                if ((right > 0 && !widerThanCanvas) || (bottom > 0 && !tallerThanCanvas))
+                {
+                    var coveredWidth = right > 0 && !widerThanCanvas ? Math.Ceiling(c.X + c.Width) : viewBox[0];
+                    var coveredHeight = bottom > 0 && !tallerThanCanvas ? Math.Ceiling(c.Y + c.Height) : viewBox[1];
+                    fixes.Add($"set meta.viewBox to at least [{Js.Num(Math.Max(viewBox[0], coveredWidth))}, {Js.Num(Math.Max(viewBox[1], coveredHeight))}]");
+                }
                 diagnostics.Add(new("layout/component-out-of-bounds", Severity.Error, message,
                     Subject(c.Id),
                     new JsonObject
                     {
                         ["bounds"] = ComponentDiagnosticBox(c),
                         ["viewBox"] = new JsonArray(viewBox[0], viewBox[1]),
-                        ["overflow"] = new JsonObject
-                        {
-                            ["left"] = Math.Max(0, -c.X),
-                            ["top"] = Math.Max(0, -c.Y),
-                            ["right"] = Math.Max(0, c.X + c.Width - viewBox[0]),
-                            ["bottom"] = Math.Max(0, c.Y + c.Height - viewBox[1]),
-                        },
+                        ["overflow"] = new JsonObject { ["left"] = left, ["top"] = top, ["right"] = right, ["bottom"] = bottom },
                     },
-                    [], null));
+                    fixes, null));
                 problems.Add(message);
             }
             var inferredSize = auto && !c.Source["size"].Truthy();
@@ -148,6 +195,9 @@ public sealed partial class ArchitectureCompiler
             var labelAvailableW = inferredSize ? TextFit.AvailableNodeTextWidth(BrandMarks.BrandLabelFitWidth(c.Brand, c.Width)) : c.Width + 8;
             if (estLabelW > labelAvailableW)
             {
+                var minimumExplicitWidth = Math.Ceiling(Math.Max(
+                    Utils.TextUnits(label) * 6.6 - 8,
+                    TextFit.MinimumNodeTextWidth(label, 8) + (c.Width - BrandMarks.BrandLabelFitWidth(c.Brand, c.Width)) + NodeTextFit.HorizontalPadding));
                 var message = inferredSize
                     ? $"Label \"{S(label)}\" needs ~{Js.Num(Math.Ceiling(estLabelW))}px at the 8px legible minimum, but component \"{c.Id}\" provides {Js.Num(labelAvailableW)}px — shorten the label or provide a wider size."
                     : $"Label \"{S(label)}\" (~{Js.Num(Js.Round(estLabelW))}px) is wider than component \"{c.Id}\" ({Js.Num(c.Width)}px) — shorten the label or widen size.";
@@ -164,7 +214,13 @@ public sealed partial class ArchitectureCompiler
                     evidence["estimatedWidthPx"] = Js.Round(estLabelW);
                     evidence["availableWidthPx"] = c.Width;
                 }
-                diagnostics.Add(new("architecture/component-label-overflow", Severity.Error, message, Subject(c.Id), evidence, [], null));
+                diagnostics.Add(new("architecture/component-label-overflow", Severity.Error, message, Subject(c.Id), evidence,
+                [
+                    $"shorten component \"{c.Id}\" label \"{S(label)}\" while preserving its meaning",
+                    inferredSize
+                        ? $"or set component \"{c.Id}\" size to [{Js.Num(minimumExplicitWidth)}, {Js.Num(c.Height)}]"
+                        : $"or widen component \"{c.Id}\" to at least {Js.Num(Math.Ceiling(estLabelW - 8))}px",
+                ], null));
                 problems.Add(message);
             }
             var brandRailProblem = BrandMarks.BrandTopRailProblem(c.Brand, c.Id, label, c.Width, 8, "Component");
@@ -176,7 +232,7 @@ public sealed partial class ArchitectureCompiler
                 problems.Add(message);
                 diagnostics.Add(new("architecture/component-text-height", Severity.Error, message, Subject(c.Id),
                     new JsonObject { ["bounds"] = ComponentDiagnosticBox(c), ["recommendedHeightPx"] = minimumHeight },
-                    [], null));
+                    [$"set component \"{c.Id}\" size to [{Js.Num(c.Width)}, {Js.Num(minimumHeight)}]"], null));
             }
             // sublabel and tag render as single unwrapped <text> elements; shrink-to-fit
             // handles the ordinary case, this rejects what it cannot rescue.
@@ -197,7 +253,10 @@ public sealed partial class ArchitectureCompiler
                     diagnostics.Add(new($"architecture/component-{fieldKey}-overflow", Severity.Error, message,
                         Subject(c.Id),
                         new JsonObject { ["text"] = value!.DeepClone(), ["minimumFontPx"] = minimum, ["requiredWidthPx"] = Math.Ceiling(minimumW), ["availableWidthPx"] = availableTextW },
-                        [], null));
+                        [
+                            $"shorten component \"{c.Id}\" {fieldKey} \"{text}\" while preserving its meaning",
+                            $"or widen component \"{c.Id}\" so the {fieldKey} keeps at least {Js.Num(Math.Ceiling(minimumW))}px of text width at the {Js.Num(minimum)}px legible minimum",
+                        ], null));
                     problems.Add(message);
                 }
             }
@@ -207,8 +266,57 @@ public sealed partial class ArchitectureCompiler
         var list = components.Values.ToList();
         var diagnosticBoxes = list.Select(ComponentDiagnosticBox).ToList();
         var formattedBoxes = list.Select(c => Geometry.FormatRect(c)).ToList();
-        // ponytail: probeBoxSeparation needs offerOverlapRepairs (discoverFixes), C14 (PORT-032): no pair is probed, so
-        // every overlap gets the no-fix detail.
+        var finiteComponentGeometry = list.All(box => Geometry.IsFinitePoint(box.X, box.Y, box.Width, box.Height));
+        var routableConnections = connections.Where(CanRoute).ToList();
+        var checkReadability = quality == "showcase";
+        double? requestedMinimumTextPx = meta["viewBox"].Truthy() ? null : ReaderMinimumTextPx;
+        var reflowAutoPositions = auto && list.Any(box => !box.Source["pos"].Truthy());
+        var legendMustFit = meta.ContainsKey("legend")
+            || (offer && finiteComponentGeometry && architectureLegendEntries.Count > 0 && LegendFits(originalScene, PathOf));
+        var needsScene = routableConnections.Count > 0 || arch["boundaries"].AsArrayOrEmpty().Any()
+            || legendMustFit || checkReadability || reflowAutoPositions;
+        var probeScene = list.Count <= SceneComponentsLimit && connections.Count <= SceneConnectionsLimit;
+        var probeBoxSeparation = offer && finiteComponentGeometry
+            && list.Count <= BoxSeparationComponentsLimit
+            && (probeScene || (!auto && grid is null && !needsScene));
+        // JSON.stringify(from < to ? [from, to] : [to, from]): UTF-16 order, a missing id as its own key.
+        static string PairKey(string? from, string? to)
+        {
+            var (low, high) = string.CompareOrdinal(from, to) < 0 ? (from, to) : (to, from);
+            return $"{(low is null ? "\0" : "s" + low)}\u0001{(high is null ? "\0" : "s" + high)}";
+        }
+        var connectedPairKeys = new HashSet<string>(StringComparer.Ordinal);
+        var viaEndpointIds = new JsSet<string>();
+        foreach (var conn in connections)
+        {
+            connectedPairKeys.Add(PairKey(conn.Str("from"), conn.Str("to")));
+            if (conn["via"] is JsonArray { Count: > 0 })
+            {
+                if (conn.Str("from") is { } from) viaEndpointIds.Add(from);
+                if (conn.Str("to") is { } to) viaEndpointIds.Add(to);
+            }
+        }
+        // Inferred and grid-owned positions lack an authored pos. Fixed waypoints
+        // also pin their endpoints because moving either can invalidate the route.
+        bool Movable(Box box) => box.Source["pos"].Truthy() && !viaEndpointIds.Has(box.Id);
+        static bool Touches(JsonObject conn, Box box) => conn.Str("from") == box.Id || conn.Str("to") == box.Id;
+        static string ProblemKey(Diagnostic problem) => $"{problem.Code}\0{Js.Stringify(problem.Subject)}\0{problem.Message}";
+        (int Count, HashSet<string> Keys)? baselineProblems = null;
+        HashSet<string>? baselineArrowheadMasks = null;
+        bool ImprovesValidation(IReadOnlyList<Diagnostic> candidateProblems)
+        {
+            // Compare with overlap repairs disabled so suggestions cannot change the messages.
+            if (baselineProblems is null)
+            {
+                var originalProblems = SceneValidationDiagnostics(originalScene, candidate);
+                baselineProblems = (originalProblems.Count, new HashSet<string>(originalProblems.Select(ProblemKey), StringComparer.Ordinal));
+            }
+            return candidateProblems.Count < baselineProblems.Value.Count
+                && candidateProblems.All(problem => baselineProblems.Value.Keys.Contains(ProblemKey(problem)));
+        }
+        var remainingBoxSeparationPairs = BoxSeparationPairsLimit;
+        var remainingOverlapRouteProbes = OverlapRouteProbesLimit;
+        var proposedMove = repairOverlaps is not null ? new Dictionary<Diagnostic, List<OverlapPlacement>>(ReferenceEqualityComparer.Instance) : null;
         var totalOverlaps = 0;
         for (var i = 0; i < list.Count; i += 1)
         {
@@ -218,9 +326,127 @@ public sealed partial class ArchitectureCompiler
                 totalOverlaps += 1;
                 if (totalOverlaps > MaxReportedOverlapPairs) continue;
                 var (a, b) = (list[i], list[j]);
-                const string detail = " Review the component positions and any pinned routes before moving either component.";
+                var probePair = probeBoxSeparation && remainingBoxSeparationPairs > 0
+                    && (!needsScene || remainingOverlapRouteProbes > 0);
+                var connected = probePair && connectedPairKeys.Contains(PairKey(a.Id, b.Id));
+                var gap = connected ? MinimumConnectionDistance : 8;
+                List<SeparationOption> OtherSide(Box stationary, Box moving) =>
+                [
+                    new(new(Math.Floor(stationary.X - moving.Width - gap), Js.Round(moving.Y)), $"left of \"{stationary.Id}\""),
+                    new(new(Js.Round(moving.X), Math.Floor(stationary.Y - moving.Height - gap)), "above"),
+                ];
+                bool Fits(Box moving, SeparationOption choice)
+                {
+                    var (x, y) = choice.Pos;
+                    var moved = new Rect(x, y, moving.Width, moving.Height);
+                    return Geometry.IsFinitePoint(x, y) && x >= 0 && y >= 0
+                        && (!meta["viewBox"].Truthy() || (x + moving.Width <= viewBox[0] && y + moving.Height <= viewBox[1]))
+                        && list.All(other => ReferenceEquals(other, moving) || !Geometry.RectsOverlap(moved, other, 8));
+                }
+                List<OverlapPlacement> Moves(Box box, List<SeparationOption> choices) => Movable(box)
+                    ? [.. choices.Where(choice => Fits(box, choice)).Select(choice => new OverlapPlacement(choice.Pos, choice.Relation, box))]
+                    : [];
+                var probeMoves = probePair && (Movable(b) || (probeScene && Movable(a)));
+                if (probeMoves) remainingBoxSeparationPairs -= 1;
+                var placements = probeMoves ? Moves(b, Geometry.ComponentSeparationOptions(a, b, gap)) : [];
+                if (probeMoves && probeScene)
+                {
+                    bool PlacementFits(OverlapPlacement placement)
+                    {
+                        if (!needsScene) return true;
+                        if (remainingOverlapRouteProbes == 0) return false;
+                        remainingOverlapRouteProbes -= 1;
+                        var ((x, y), box) = (placement.Pos, placement.Box);
+                        // `{ ...box, pos: [x, y], x, y, cx, cy }`: the authored node stays the source; a movable box has a pos.
+                        var moved = new Box { Id = box.Id, X = x, Y = y, Width = box.Width, Height = box.Height, Source = box.Source, Brand = box.Brand };
+                        var boxes = components.Clone();
+                        boxes.Set(box.Id, moved);
+                        if (reflowAutoPositions)
+                        {
+                            var input = placementInput!.DeepClone().AsObject();
+                            foreach (var node in input["components"].AsArrayOrEmpty())
+                                if (node is JsonObject component && component.Str("id") == box.Id) component["pos"] = new JsonArray(x, y);
+                            var positions = AutomaticPlacement.AutomaticComponentPositions(input);
+                            foreach (var component in boxes.Values.ToList())
+                            {
+                                if (component.Id != box.Id && !component.Source["pos"].Truthy())
+                                    boxes.Set(component.Id, MeasureComponent(component.Source, component.Width, component.Height, positions));
+                            }
+                        }
+                        if (boxes.Values.Any(entry => !Geometry.IsFinitePoint(entry.X, entry.Y, entry.Width, entry.Height))) return false;
+                        var measuredBoundaries = BoundsFor(boxes);
+                        var proposal = MakeRouter(boxes, measuredBoundaries);
+                        var initial = ResolveConnectionComposition(boxes, proposal.PathFor, measuredBoundaries);
+                        var proposed = quality == "showcase"
+                            ? SimplifyFinishedComposition(FinishAutomaticLabels(initial), proposal)
+                            : initial;
+                        if (checkReadability && !MeetsDesktopTextFloor(proposed, requestedMinimumTextPx)) return false;
+                        var candidateCanvas = new Rect(0, 0, proposed.ViewBox[0], proposed.ViewBox[1]);
+                        var candidateBoundaries = proposed.Titles.Boundaries;
+                        if (candidateBoundaries.Any(boundary => !RectContains(candidateCanvas, boundary))
+                            || (quality == "showcase" && FrameEnclosures(boxes, candidateBoundaries).Count > 0)) return false;
+                        var candidateComponents = boxes.Values.ToList();
+                        var routesClear = routableConnections.All(conn =>
+                        {
+                            var routed = proposal.PathFor(conn);
+                            var points = routed.Points;
+                            if (points.Count < 2 || !SvgPathAnalysis.SvgPathIsOrthogonal(routed.D,
+                                authoredStraight: Geometry.AuthoredStraightRouteAttrs(conn, points).Length > 0)) return false;
+                            var segments = Geometry.PolylineSegments(points);
+                            if (candidateComponents.Any(comp => !Touches(conn, comp)
+                                && segments.Any(segment => Geometry.SegmentIntersectsRect(segment, comp, 2)))) return false;
+                            if (!Touches(conn, a) && !Touches(conn, b)) return true;
+                            var (start, end) = (points[0], points[^1]);
+                            return Js.Hypot(start.X - end.X, start.Y - end.Y) >= MinimumConnectionDistance;
+                        });
+                        if (!routesClear) return false;
+                        var endpointIds = new JsSet<string>();
+                        foreach (var id in boxes.Keys) endpointIds.Add(id);
+                        List<Pt>? ProposalPoints(JsonObject conn) => proposal.PathFor(conn).Points;
+                        var invalidRoutes = ctx.Diagnostics.WithIsolatedRecording(() =>
+                            Geometry.CleanEndpointSideProblems(ctx.Diagnostics, routableConnections, endpointIds, ProposalPoints, "architecture", "connections",
+                                conn => proposal.ConnectionEndpointSide(conn, "source"), conn => proposal.ConnectionEndpointSide(conn, "target")).Count > 0
+                            || Geometry.CleanRouteRhythmProblems(ctx.Diagnostics, routableConnections, endpointIds, ProposalPoints, "architecture", "connections",
+                                quality).Count > 0);
+                        if (invalidRoutes) return false;
+                        var labelsClear = proposed.Labels.All(labelBox =>
+                        {
+                            var conn = labelBox.Relation;
+                            return RectContains(candidateCanvas, labelBox)
+                                && candidateComponents.All(comp => !Geometry.RectsOverlap(labelBox, comp, -2))
+                                && proposed.Titles.Boundaries.All(boundary => !Geometry.RectsOverlap(labelBox, boundary.Title!))
+                                && (quality != "showcase" || proposed.Routes.All(route =>
+                                    ReferenceEquals(route.Relation, conn) || RoutingGeometry.RouteLabelDistance(route.Points, labelBox, 4) >= 4));
+                        });
+                        if (!labelsClear || proposed.Labels.Where((label, index) =>
+                            proposed.Labels.Skip(index + 1).Any(other => Geometry.RectsOverlap(label, other, -2))).Any()) return false;
+                        if (proposed.Labels.Count > 0)
+                        {
+                            baselineArrowheadMasks ??= new HashSet<string>(Arrowhead.LabelArrowheadMaskPairs(connectionLabels,
+                                MaskArrowheads(RouteArrowheads(routes, true))), StringComparer.Ordinal);
+                            foreach (var pair in Arrowhead.LabelArrowheadMaskPairs(proposed.Labels, MaskArrowheads(RouteArrowheads(proposed.Routes, true))))
+                            {
+                                if (!baselineArrowheadMasks.Contains(pair)) return false;
+                            }
+                        }
+                        if (connectionLabels.Any(label => label.Relation.ContainsKey("labelAt"))
+                            && !PinnedLabelsPreserved(originalScene, proposed, preserveOwnership: true)) return false;
+                        if (Geometry.RectsOverlap(proposed.Boxes.Get(a.Id)!, proposed.Boxes.Get(b.Id)!, 8)) return false;
+                        if (!ImprovesValidation(SceneValidationDiagnostics(proposed, RouteSource.Of(proposal)))) return false;
+                        return !legendMustFit || LegendFits(proposed, conn => CanRoute(conn) ? proposal.PathFor(conn) : new RoutedPath("undefined", []));
+                    }
+                    placements = [.. placements.Where(PlacementFits)];
+                    if (placements.Count == 0) placements = [.. Moves(b, OtherSide(a, b)).Where(PlacementFits)];
+                    if (placements.Count == 0) placements = [.. Moves(a, Geometry.ComponentSeparationOptions(b, a, gap)).Where(PlacementFits)];
+                    if (placements.Count == 0) placements = [.. Moves(a, OtherSide(b, a)).Where(PlacementFits)];
+                }
+                var supportedFixes = placements.Select(placement =>
+                    $"move component \"{placement.Box.Id}\" pos to [{Js.Num(placement.Pos.X)}, {Js.Num(placement.Pos.Y)}] ({placement.Relation})").ToList();
+                var detail = supportedFixes.Count > 0
+                    ? $"\n  Suggested fix: {string.Join(" or ", supportedFixes.Select(fix => fix.StartsWith("move component ", StringComparison.Ordinal) ? "move " + fix["move component ".Length..] : fix))}. Revalidate routes and boundaries."
+                    : " Review the component positions and any pinned routes before moving either component.";
                 var message = $"Components \"{a.Id}\" and \"{b.Id}\" are less than 8px apart. \"{a.Id}\" {formattedBoxes[i]}; \"{b.Id}\" {formattedBoxes[j]}.{detail}";
-                diagnostics.Add(new("layout/component-overlap", Severity.Error, message,
+                var diagnostic = new Diagnostic("layout/component-overlap", Severity.Error, message,
                     Subject(a.Id),
                     new JsonObject
                     {
@@ -228,7 +454,9 @@ public sealed partial class ArchitectureCompiler
                         ["minimumGapPx"] = 8,
                         ["boxes"] = new JsonArray(diagnosticBoxes[i].DeepClone(), diagnosticBoxes[j].DeepClone()),
                     },
-                    [], null));
+                    supportedFixes, null);
+                diagnostics.Add(diagnostic);
+                if (proposedMove is not null && placements.Count > 0) proposedMove[diagnostic] = placements;
                 problems.Add(message);
             }
         }
@@ -264,7 +492,7 @@ public sealed partial class ArchitectureCompiler
                         ["path"] = $"/boundaries/{Js.Num(boundaryIndex)}/wraps/{Js.Num(wrapIndex)}",
                     },
                     new JsonObject { ["unknownComponentId"] = id?.DeepClone(), ["candidates"] = new JsonArray() },
-                    [], null));
+                    ["Check the source for the intended member of this boundary."], null));
             }
         }
         var viewBoxRect = new Rect(0, 0, viewBox[0], viewBox[1]);
@@ -364,6 +592,11 @@ public sealed partial class ArchitectureCompiler
                     ("bottom", Math.Max(0, b.Y + b.Height - viewBox[1])),
                 };
                 var sides = string.Join(", ", overflow.Where(entry => entry.Item2 > 0).Select(entry => $"{entry.Item1} by {Js.Num(Math.Ceiling(entry.Item2))}px"));
+                var fixes = new List<string>();
+                if (overflow[0].Item2 != 0 || overflow[1].Item2 != 0)
+                    fixes.Add($"move the wrapped components right by at least {Js.Num(Math.Ceiling(overflow[0].Item2))}px and down by at least {Js.Num(Math.Ceiling(overflow[1].Item2))}px, then revalidate connected routes and the opposite canvas sides; enlarging meta.viewBox cannot fix left/top overflow");
+                if (overflow[2].Item2 != 0 || overflow[3].Item2 != 0)
+                    fixes.Add($"increase meta.viewBox to at least [{Js.Num(Math.Ceiling(Math.Max(viewBox[0], b.X + b.Width)))}, {Js.Num(Math.Ceiling(Math.Max(viewBox[1], b.Y + b.Height)))}] for right/bottom overflow, or move the wrapped components inward; revalidate desktop readability");
                 var message = $"Boundary \"{S(b.Label)}\" extends outside the viewBox ({sides}) — preserve wraps membership and repair the measured canvas side.";
                 // `Number.isInteger(b.authoredIndex)`: every resolved boundary carries its authored index.
                 diagnostics.Add(new("layout/boundary-out-of-bounds", Severity.Error, message,
@@ -376,7 +609,7 @@ public sealed partial class ArchitectureCompiler
                         ["members"] = new JsonArray([.. b.Source["wraps"].AsArrayOrEmpty().Select(id => id.Str0() is { } key ? components.Get(key) : null)
                             .Where(m => m is not null).Select(m => (JsonNode?)LayoutReport.ComponentBox(m!))]),
                     },
-                    [], null));
+                    fixes, null));
                 problems.Add(message);
             }
         }
@@ -406,7 +639,10 @@ public sealed partial class ArchitectureCompiler
                         ["bounds"] = new JsonObject { ["x"] = b.X, ["y"] = b.Y, ["width"] = b.Width, ["height"] = b.Height },
                         ["component"] = LayoutReport.ComponentBox(component),
                     },
-                    [], null));
+                    [
+                        $"move \"{component.Id}\" outside the boundary frame",
+                        "reposition the wrapped members into one compact axis-aligned cluster (no empty bay) that leaves non-members outside",
+                    ], null));
             }
         }
 
@@ -441,7 +677,7 @@ public sealed partial class ArchitectureCompiler
                 diagnostics.Add(new("layout/route-out-of-bounds", Severity.Error, message,
                     ConnectionSubject(conn, connIndex),
                     new JsonObject { ["viewBox"] = new JsonArray(viewBox[0], viewBox[1]), ["outsidePoints"] = PointsJson(outsidePoints), ["points"] = PointsJson(routed.Points) },
-                    [], null));
+                    ["move negative route coordinates inside the canvas; for right/bottom overflow, enlarge meta.viewBox or reroute inward; preserve endpoints, direction and labels, then revalidate"], null));
                 problems.Add(message);
             }
             var (start, end) = (routed.Points[0], routed.Points[^1]);
@@ -460,7 +696,7 @@ public sealed partial class ArchitectureCompiler
                         ["fromSide"] = candidate.ConnectionEndpointSide(conn, "source"), ["toSide"] = candidate.ConnectionEndpointSide(conn, "target"),
                         ["points"] = PointsJson(routed.Points),
                     },
-                    [], null));
+                    ["remove fromSide/toSide from the self-loop", "set fromSide and toSide to different sides of the component"], null));
                 problems.Add(message);
             }
             else if (distance < MinimumConnectionDistance)
@@ -515,7 +751,8 @@ public sealed partial class ArchitectureCompiler
                 evidence["distancePx"] = hit.Distance;
                 evidence["minimumPx"] = hit.Minimum;
                 evidence["endpoints"] = new JsonArray(new JsonArray(hit.Left.Tip.X, hit.Left.Tip.Y), new JsonArray(hit.Right.Tip.X, hit.Right.Tip.Y));
-                diagnostics.Add(new("composition/arrowhead-collision", Severity.Error, message, subject, evidence, [], null));
+                diagnostics.Add(new("composition/arrowhead-collision", Severity.Error, message, subject, evidence,
+                    ["enlarge or reposition the destination", "choose separate toSide ports"], null));
             }
         }
         problems.AddRange(Geometry.CleanBorderRunProblems(sink, relations, routedEndpointIds, compositionFrames, PointsFor, "architecture", "connections",
@@ -531,7 +768,10 @@ public sealed partial class ArchitectureCompiler
             meta.Str("quality_profile")));
         // Connection labels must not land on top of components.
         var labelRects = connectionLabels;
+        var labelAtChangesScene = connections.Count > 1 || auto;
         const double labelGapAxisTolerance = 0.0001;
+        var remainingLabelRouteProbes = LabelRouteProbesLimit;
+        List<LabelArrowhead>? renderedArrowheads = null;
         foreach (var rect in labelRects)
         {
             var blockedComponents = components.Values.Where(c => Geometry.RectsOverlap(rect, c, -2)).ToList();
@@ -557,22 +797,107 @@ public sealed partial class ArchitectureCompiler
                         ["clearGapPx"] = gap, ["minimumGapPx"] = requiredGap, ["labelWidthPx"] = rect.Width,
                         ["obstacles"] = new JsonArray([.. blockedComponents.Select(c => (JsonNode?)c.Id)]),
                     },
-                    [], null));
+                    [$"increase the clear gap between the connected nodes to at least {Js.Num(requiredGap)}px", "reposition the connected nodes together while preserving the full relationship label"],
+                    null));
             }
             else if (blockedComponents.Count > 0)
             {
-                // ponytail: the labelAt probes (probeLabel, labelCandidateFits, measureLabelObstacleFix) need
-                // offerOverlapRepairs, C14 (PORT-032): no candidate is found, so the guidance is the no-fix text.
                 var index = rect.RelationIndex;
+                var candidates = new List<Pt>();
+                var probeLabel = index is >= 0 && offer && finiteComponentGeometry && CanRoute(relation) && points.Count >= 2
+                    && points.All(p => Geometry.IsFinitePoint(p.X, p.Y));
+                if (probeLabel && labelPinned)
+                {
+                    candidates.Add(Geometry.LabelPoint(new JsonObject(), points));
+                    // A wide label can miss the slots on the longest run even when a
+                    // shorter run has enough room beside it.
+                    var runs = Geometry.PolylineSegments(points)
+                        .Select(segment => (segment.Start, segment.End, Length: Js.Hypot(segment.End.X - segment.Start.X, segment.End.Y - segment.Start.Y))).ToList();
+                    Js.Sort(runs, (left, right) => right.Length - left.Length);
+                    foreach (var ((x1, y1), (x2, y2), _) in runs.Take(LabelAnchorRunsLimit))
+                    {
+                        var midX = (x1 + x2) / 2;
+                        var midY = (y1 + y2) / 2;
+                        if (Math.Abs(y2 - y1) > Math.Abs(x2 - x1))
+                        {
+                            var offset = Math.Ceiling(rect.Width / 2) + 8;
+                            candidates.Add(new(Js.Round(midX + offset), Js.Round(midY + 4)));
+                            candidates.Add(new(Js.Round(midX - offset), Js.Round(midY + 4)));
+                        }
+                        else
+                        {
+                            candidates.Add(new(Js.Round(midX), Js.Round(midY - 8)));
+                            candidates.Add(new(Js.Round(midX), Js.Round(midY + 18)));
+                        }
+                    }
+                }
+                var ownPath = probeLabel ? RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(points, 8)) : null;
+                var minimumOwnClearance = Math.Max(2, RoutingGeometry.RouteStrokeWidth(relation) / 2);
+                bool LabelCandidateFits(LabelRect candidateRect)
+                {
+                    if (!probeLabel || (labelAtChangesScene && (!probeScene || remainingLabelRouteProbes == 0))) return false;
+                    var ownDistance = RouteCrossings.DrawnPathRectClearance(ownPath!, candidateRect, 20);
+                    var clearsObstacles = ownDistance >= minimumOwnClearance && ownDistance <= 20
+                        && RectContains(viewBoxRect, candidateRect)
+                        && components.Values.All(c => !Geometry.RectsOverlap(candidateRect, c, -2))
+                        && boundaries.All(boundary => !Geometry.RectsOverlap(candidateRect, boundary.Title!)
+                            && Geometry.FrameBorderSegments(new Frame(boundary.X, boundary.Y, boundary.Width, boundary.Height))
+                                .All(segment => !Geometry.SegmentIntersectsRect(new Segment(segment.Start, segment.End), candidateRect)))
+                        && labelRects.All(other => ReferenceEquals(other, rect) || !Geometry.RectsOverlap(candidateRect, other))
+                        && connections.All(other =>
+                        {
+                            if (ReferenceEquals(other, relation) || !CanRoute(other)) return true;
+                            var otherPoints = PointsFor(other);
+                            if (otherPoints.Count < 2 || !otherPoints.All(p => Geometry.IsFinitePoint(p.X, p.Y))) return false;
+                            var distance = RoutingGeometry.RouteLabelDistance(otherPoints, candidateRect, Math.Max(4, ownDistance));
+                            return distance >= 4 && distance > ownDistance;
+                        });
+                    if (!clearsObstacles) return false;
+                    renderedArrowheads ??= RouteArrowheads(routes, true);
+                    if (renderedArrowheads.Any(arrowhead => Arrowhead.MaskCoversArrowhead(candidateRect, arrowhead.Marker))) return false;
+
+                    if (!labelAtChangesScene)
+                    {
+                        return !legendMustFit || LegendFits(originalScene, PathOf, [.. labelRects.Select(label =>
+                            ReferenceEquals(label, rect) ? candidateRect : label)]);
+                    }
+
+                    remainingLabelRouteProbes -= 1;
+                    // A pin can change placement, routing, and the final canvas. Compile
+                    // from the edited input so all phases see the same pin as the CLI.
+                    var candidateProblems = ctx.Diagnostics.WithIsolatedRecording(() =>
+                    {
+                        var edited = ctx.Brands.CloneDiagramWithBrandMarks(DiagramType.Architecture, arch);
+                        edited["connections"]![index!.Value]!["labelAt"] = new JsonArray(candidateRect.Lx, candidateRect.Ly);
+                        var proposal = new ArchitectureCompiler(ctx.ForCandidate(edited), discoverFixes: false);
+                        return proposal.LabelRepairDiagnostics(index.Value, legendMustFit);
+                    });
+                    return candidateProblems is not null && ImprovesValidation(candidateProblems);
+                }
+                var atRoute = candidates.Select(point => RoutingGeometry.ConnectionLabelBoxAt(relation, point)).FirstOrDefault(LabelCandidateFits);
+                var indexText = index is null ? "undefined" : Js.Num(index.Value);
+                string LabelAtFix(Pt point) => $"set /connections/{indexText}/labelAt to [{Js.Num(point.X)}, {Js.Num(point.Y)}]";
                 foreach (var c in blockedComponents)
                 {
-                    var message = $"Label \"{S(rect.Label)}\" overlaps component \"{c.Id}\". Adjust labelDx/labelDy/labelSegment or set labelAt.";
+                    var obstacleFix = probeLabel
+                        ? Geometry.MeasureLabelObstacleFix(rect, rect.Lx!.Value, rect.Ly!.Value, c, "component", viewBox, components.Values,
+                            placementFits: (x, y) => LabelCandidateFits(RoutingGeometry.ConnectionLabelBoxAt(relation, new Pt(x, y))),
+                            exactOnly: labelAtChangesScene)
+                        : null;
+                    var placements = obstacleFix?.Placements ?? [];
+                    var fixes = new JsSet<string>();
+                    foreach (var point in atRoute is not null ? [new Pt(atRoute.Lx!.Value, atRoute.Ly!.Value), .. placements] : placements) fixes.Add(LabelAtFix(point));
+                    List<string> supportedFixes = [.. fixes];
+                    var guidance = atRoute is not null
+                        ? $"To keep the label beside its connection, {supportedFixes[0]}."
+                        : "Adjust labelDx/labelDy/labelSegment or set labelAt.";
+                    var measuredHint = obstacleFix is not null ? $"\n{obstacleFix.Message}" : "";
+                    var message = $"Label \"{S(rect.Label)}\" overlaps component \"{c.Id}\". {guidance}{measuredHint}";
                     var subject = new JsonObject { ["diagramType"] = "architecture", ["collection"] = "connections" };
                     if (index is not null) subject["index"] = index;
                     CopyKey(subject, "id", relation);
                     CopyKey(subject, "from", relation);
                     CopyKey(subject, "to", relation);
-                    var indexText = index is null ? "undefined" : Js.Num(index.Value);
                     subject["path"] = relation["labelAt"] is JsonArray ? $"/connections/{indexText}/labelAt" : $"/connections/{indexText}";
                     diagnostics.Add(new("architecture/connection-label-overlap", Severity.Error, message, subject,
                         new JsonObject
@@ -580,7 +905,7 @@ public sealed partial class ArchitectureCompiler
                             ["labelRect"] = new JsonObject { ["x"] = rect.X, ["y"] = rect.Y, ["width"] = rect.Width, ["height"] = rect.Height },
                             ["obstacle"] = ComponentDiagnosticBox(c),
                         },
-                        [], null));
+                        supportedFixes, null));
                     problems.Add(message);
                 }
             }
@@ -610,6 +935,12 @@ public sealed partial class ArchitectureCompiler
 
         if (problems.Count > 0)
         {
+            repairReferences?.Invoke(diagnostics);
+            // Shared checks may add messages without adding to the local details.
+            if (proposedMove is not null && proposedMove.Count == problems.Count && diagnostics.Count == problems.Count)
+            {
+                repairOverlaps!(diagnostics, proposedMove);
+            }
             throw sink.ThrowDiagnosticProblems("Architecture layout validation failed", problems,
                 subject: new JsonObject { ["diagramType"] = "architecture" },
                 details: diagnostics);

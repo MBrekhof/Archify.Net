@@ -5,12 +5,13 @@ namespace Archify.Net;
 // architecture-compiler.mjs at v3.3.5: compileArchitecture as one object per render. Upstream's factories
 // (createBoundaryLayout, createArchitectureComposition, createPlacementPasses, createRouteRefinements,
 // createArchitectureValidator, createArchitectureOutput) share the compiler's locals and its `state` through closures; here
-// they are partial files of this class and the locals are fields. The repair-only members (componentCapacitySize,
-// labelRepairDiagnostics, verifyLabelAnchorRelease, frameRepairSceneFits, referenceLabelGeometry, endpointRoute,
-// finishedLabels, repairDiagnostics, enclosures, predictedEnclosures, hasValidFixedLegendLayout) are C14 (PORT-032).
-public sealed partial class ArchitectureCompiler
+// they are partial files of this class and the locals are fields. The repair-only members (compiler:307-463) are the
+// object validateWithRepairs (ArchitectureRepairs.cs) and the reference probes read: IRepairCompiled.
+public sealed partial class ArchitectureCompiler : IRepairCompiled
 {
     readonly RenderContext ctx;
+    // `compileArchitecture(arch, { discoverFixes })`: a repair probe's candidate compile passes false.
+    readonly bool discoverFixes;
     readonly JsonObject arch;
     readonly JsonObject meta;
     readonly string? locale;
@@ -56,9 +57,10 @@ public sealed partial class ArchitectureCompiler
     readonly double[] viewBox;
     readonly JsMap<JsonObject, LabelRect> labelBoxes = new();
 
-    public ArchitectureCompiler(RenderContext ctx)
+    public ArchitectureCompiler(RenderContext ctx, bool discoverFixes = true)
     {
         this.ctx = ctx;
+        this.discoverFixes = discoverFixes;
         arch = ctx.Diagram;
         meta = ctx.Meta!;
         locale = meta.Str("locale");
@@ -257,7 +259,7 @@ public sealed partial class ArchitectureCompiler
     {
         try
         {
-            ctx.Diagnostics.WithIsolatedRecording(() => { ValidateScene(scene, candidate); return 0; });
+            ctx.Diagnostics.WithIsolatedRecording(() => { ValidateScene(scene, candidate, offerOverlapRepairs: false); return 0; });
             return [];
         }
         catch (ArchifyDiagnosticException error) when (error.Diagnostics.Count > 0)
@@ -266,5 +268,196 @@ public sealed partial class ArchitectureCompiler
         }
     }
 
+    // validateArchitecture(originalScene = composition, candidate = state.router, options) (compiler:255).
     public void ValidateArchitecture() => ValidateScene(composition, RouteSource.Of(router));
+
+    internal void ValidateArchitecture(Action<List<Diagnostic>>? repairReferences, Action<List<Diagnostic>, IReadOnlyDictionary<Diagnostic, List<OverlapPlacement>>>? repairOverlaps) =>
+        ValidateScene(composition, RouteSource.Of(router), repairReferences: repairReferences, repairOverlaps: repairOverlaps);
+
+    // ---- The repair-only members (compiler:307-463) ---------------------------------------------------------------------
+    internal ArchScene Composition => composition;
+    internal string? QualityProfile => qualityProfile;
+
+    // componentCapacitySize (compiler:307-328): null where no height up to 60px fits the text at the proposed width.
+    internal double[]? ComponentCapacitySize(int index, bool heightOverflow)
+    {
+        var authored = (JsonObject)arch["components"]![index]!;
+        var component = composition.Boxes.Get(authored.Str("id") ?? "undefined")!;
+        var size = authored.Arr("size")!;
+        var (width, height) = (size[0]!.D(), size[1]!.D());
+        var label = component.Source.Str("label");
+        var nextWidth = Math.Ceiling(new[]
+        {
+            width,
+            Utils.TextUnits(label) * 6.6 - 8,
+            TextFit.MinimumNodeTextWidth(label, 8) + (width - BrandMarks.BrandLabelFitWidth(component.Brand, width)) + NodeTextFit.HorizontalPadding,
+            TextFit.MinimumNodeTextWidth(component.Source.Str("sublabel"), ComponentTextFit.SublabelMinimum) + NodeTextFit.HorizontalPadding,
+            TextFit.MinimumNodeTextWidth(component.Source.Str("tag"), ComponentTextFit.TagMinimum) + NodeTextFit.HorizontalPadding,
+        }.Max());
+        if (!heightOverflow) return [nextWidth, height];
+        var drilldowns = Drilldowns(component);
+        // Use the fitted row layout at the proposed width. The ordinary baselines
+        // fit vertically at 60px, including when all three text rows are present.
+        for (var nextHeight = Math.Ceiling(height); nextHeight <= Math.Max(60, Math.Ceiling(height)); nextHeight++)
+        {
+            var resized = new Box { Id = component.Id, X = component.X, Y = component.Y, Width = nextWidth, Height = nextHeight, Source = component.Source, Brand = component.Brand };
+            if (ComponentTextRows(resized, drilldowns).Fits) return [nextWidth, nextHeight];
+        }
+        return null;
+    }
+
+    // hasValidFixedLegendLayout (compiler:330-335): throws the validation failure, as upstream does.
+    internal bool HasValidFixedLegendLayout()
+    {
+        if (!LegendFits(composition, PathFor)
+            || (qualityProfile == "showcase" && !MeetsDesktopTextFloor(composition, null))) return false;
+        ValidateScene(composition, RouteSource.Of(router), offerOverlapRepairs: false);
+        return true;
+    }
+
+    static readonly string[] LabelDiagnosticCodes =
+        ["architecture/connection-label-overlap", "composition/label-route-clearance", "composition/label-gap", "composition/label-canvas-containment"];
+
+    // labelRepairDiagnostics (compiler:337-365): null rejects the pinned label outright.
+    internal IReadOnlyList<Diagnostic>? LabelRepairDiagnostics(int index, bool legendMustFit)
+    {
+        var relation = connections[index];
+        var label = labelBoxes.Get(relation);
+        var canvas = new Rect(0, 0, viewBox[0], viewBox[1]);
+        if (label is null || !RectContains(canvas, label)) return null;
+        var ownPoints = PathFor(relation).Points;
+        if (ownPoints.Count < 2 || !ownPoints.All(p => Geometry.IsFinitePoint(p.X, p.Y))) return null;
+        var ownFinalPath = RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(ownPoints, 8));
+        var ownDistance = RouteCrossings.DrawnPathRectClearance(ownFinalPath, label, 20);
+        if (!(ownDistance >= Math.Max(2, RoutingGeometry.RouteStrokeWidth(relation) / 2) && ownDistance <= 20)) return null;
+        for (var i = 0; i < connections.Count; i++)
+        {
+            var other = connections[i];
+            if (i == index || !CanRoute(other)) continue;
+            if (!(RoutingGeometry.RouteLabelDistance(PathFor(other).Points, label, Math.Max(4, ownDistance)) > ownDistance)) return null;
+        }
+        if (RouteArrowheads(composition.Routes, true).Any(arrowhead => Arrowhead.MaskCoversArrowhead(label, arrowhead.Marker))) return null;
+        // Check the final route clearance in text mode too, where validation
+        // messages from shared rules do not carry structured subjects.
+        if (Geometry.CollectLabelRouteClearance([label],
+            composition.Routes.Select(route => new RoutedRelation(route.Points, route.Relation, route.RelationIndex)), 4).Count > 0) return null;
+        if (legendMustFit && !LegendFits(composition, PathFor)) return null;
+
+        var problems = SceneValidationDiagnostics(composition, RouteSource.Of(router));
+        if (problems.Any(problem => problem.Subject.Str("collection") == "connections" && problem.Subject.Num("index") == index
+            && LabelDiagnosticCodes.Contains(problem.Code))) return null;
+        return problems;
+    }
+
+    JsMap<int, LabelRect> LabelsByIndex()
+    {
+        var labels = new JsMap<int, LabelRect>();
+        foreach (var label in composition.Labels) labels.Set(label.RelationIndex!.Value, label);
+        return labels;
+    }
+
+    static double HalfStroke(JsonObject relation) =>
+        RouteProposalClearance.PaintedRouteStrokeWidth(relation, RoutingGeometry.RouteStrokeWidth(relation)) / 2;
+
+    // verifyLabelAnchorRelease (compiler:367-386). `next.relation !== label.relation`: the candidate is a clone, so identity
+    // is the released index set (the connections upstream's spread replaced).
+    internal bool VerifyLabelAnchorRelease(ArchScene original, IReadOnlySet<int> released)
+    {
+        ValidateScene(composition, RouteSource.Of(router), offerOverlapRepairs: false);
+        // Existing labels may sit on their own straight shaft. Check that case against the original below.
+        if (DrawnLabelProblems(composition, checkDrawnOwnership: true, allowOwnShaftMask: true).Count > 0) return false;
+        var labels = LabelsByIndex();
+        var previousPaths = RoundedRoutePaths(original.Routes);
+        var nextPaths = RoundedRoutePaths(composition.Routes);
+        return LegendFits(composition, PathFor) && FrameEnclosures(components, composition.Titles.Boundaries).Count == 0
+            && original.Labels.All(label =>
+            {
+                var relationIndex = label.RelationIndex!.Value;
+                var next = labels.Get(relationIndex);
+                if (next is null) return false;
+                var distance = RouteCrossings.DrawnPathRectClearance(nextPaths.Get(relationIndex)!, next);
+                var oldDistance = RouteCrossings.DrawnPathRectClearance(previousPaths.Get(relationIndex)!, label);
+                if (distance < Math.Min(HalfStroke(label.Relation), oldDistance)) return false;
+                if (!label.Relation.ContainsKey("labelAt")) return true;
+                if (released.Contains(relationIndex)) return distance <= 20;
+                return next.Lx == label.Lx && next.Ly == label.Ly && (oldDistance > 20 || distance <= 20);
+            });
+    }
+
+    // frameRepairSceneFits (compiler:388-410).
+    internal bool FrameRepairSceneFits(ArchScene original)
+    {
+        if (!LegendFits(composition, PathFor) || !MeetsDesktopTextFloor(composition, meta["viewBox"].Truthy() ? null : ReaderMinimumTextPx)) return false;
+        var previousPaths = RoundedRoutePaths(original.Routes);
+        var paths = RoundedRoutePaths(composition.Routes);
+        var labels = LabelsByIndex();
+        return original.Labels.All(before =>
+        {
+            var relationIndex = before.RelationIndex!.Value;
+            var label = labels.Get(relationIndex);
+            if (label is null) return false;
+            var pinned = Geometry.HasAuthoredLabelPlacement(label.Relation);
+            var wasPinned = Geometry.HasAuthoredLabelPlacement(before.Relation);
+            var fixedAnchor = label.Relation.ContainsKey("labelAt") && before.Relation.ContainsKey("labelAt");
+            if (fixedAnchor && (label.Lx != before.Lx || label.Ly != before.Ly)) return false;
+            if (!pinned && !wasPinned) return true;
+            var clearance = RouteCrossings.DrawnPathRectClearance(paths.Get(relationIndex)!, label);
+            var halfStroke = HalfStroke(label.Relation);
+            if (!wasPinned || !pinned) return clearance >= halfStroke && clearance <= 20;
+            var oldDistance = RouteCrossings.DrawnPathRectClearance(previousPaths.Get(relationIndex)!, before);
+            if (clearance < Math.Min(halfStroke, oldDistance)) return false;
+            return clearance <= (oldDistance <= 20 ? 20 : oldDistance + 0.5);
+        });
+    }
+
+    // endpointRoute(index) (compiler:424-431).
+    public EndpointRoute EndpointRoute(int index)
+    {
+        var connection = connections[index];
+        return new(PathFor(connection).Points, router.ConnectionEndpointSide(connection, "source"), router.ConnectionEndpointSide(connection, "target"));
+    }
+
+    public bool HasVisibleLegend => architectureLegendEntries.Count > 0 && LegendFits(composition, PathFor);
+
+    // referenceProbe's `hasVisibleLegend ?? compiled.hasVisibleLegend` (reference-repair.mjs): architecture's member is a
+    // function (architecture-compiler.mjs:432), so the fallback is always truthy. Every architecture call site passes the
+    // option (architecture-repairs.mjs:580, :658, :474), so this only applies to a caller that does not.
+    bool IRepairCompiled.HasVisibleLegend => true;
+
+    static List<(ArrowheadMarker? Marker, int RelationIndex)> MaskArrowheads(List<LabelArrowhead> arrowheads) =>
+        [.. arrowheads.Select(arrowhead => (arrowhead.Marker, arrowhead.RelationIndex!.Value))];
+
+    // referenceLabelGeometry() (compiler:433-455).
+    public ReferenceLabelGeometry ReferenceLabelGeometry() => new()
+    {
+        Paths = RoundedRoutePaths(composition.Routes),
+        Labels = LabelsByIndex(),
+        ArrowheadMasks = new HashSet<string>(Arrowhead.LabelArrowheadMaskPairs(composition.Labels, MaskArrowheads(RouteArrowheads(composition.Routes, true))), StringComparer.Ordinal),
+        HalfStroke = index => HalfStroke(connections[index]),
+        CoversOwnBend = (index, rect, halfStroke) =>
+        {
+            var route = composition.Routes.FirstOrDefault(entry => entry.RelationIndex == index);
+            if (route is null) return false;
+            var points = Geometry.NormalizeRoutePoints(route.Points);
+            var corners = RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(points, 8).Where(segment => segment.Control is not null));
+            if (corners.Segments.Count > 0 && RouteCrossings.DrawnPathRectClearance(corners, rect, halfStroke) < halfStroke) return true;
+            for (var turnIndex = 0; turnIndex + 2 < points.Count; turnIndex++)
+            {
+                var (x, y) = points[turnIndex + 1];
+                var prev = points[turnIndex];
+                var next = points[turnIndex + 2];
+                if (Math.Min(Js.Hypot(x - prev.X, y - prev.Y), Js.Hypot(next.X - x, next.Y - y)) < 2
+                    && Js.Hypot(Math.Max(Math.Max(rect.X - x, 0), x - rect.X - rect.Width),
+                        Math.Max(Math.Max(rect.Y - y, 0), y - rect.Y - rect.Height)) < halfStroke) return true;
+            }
+            return false;
+        },
+    };
+
+    // repairDiagnostics / enclosures / predictedEnclosures / finishedLabels (compiler:457-462).
+    internal IReadOnlyList<Diagnostic> RepairDiagnostics() => SceneValidationDiagnostics(composition, RouteSource.Of(router));
+    internal List<(ArchBoundary Frame, Box Box)> Enclosures() => FrameEnclosures(composition.Boxes, composition.Titles.Boundaries);
+    internal int PredictedEnclosures(JsMap<string, Box> boxes) => FrameEnclosures(boxes, BoundsFor(boxes)).Count;
+    internal List<LabelRect> FinishedLabels() =>
+        FinishAutomaticLabels(composition, true, sideOnly: true, canMove: label => !Geometry.HasAuthoredLabelPlacement(label.Relation)).Labels;
 }
