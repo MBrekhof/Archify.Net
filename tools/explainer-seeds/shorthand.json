@@ -3000,5 +3000,323 @@
     "args": [
       "# T\n\nA.\n\n## Q {#q}\n\n@workflow id=flow\n| a | Start | backend |\n| b | Left | backend |\n| c | Right | backend |\n| a > b | yes |\n| a > c | no |\n"
     ]
+  },
+  {
+    "name": "architecture-roles",
+    "call": "compileExplainerDiagram",
+    "args": [
+      "architecture",
+      [
+        {
+          "cells": [
+            "role frontend",
+            "Draft state"
+          ],
+          "line": 1
+        },
+        {
+          "cells": [
+            "ui",
+            "Editor",
+            "frontend"
+          ],
+          "line": 2
+        },
+        {
+          "cells": [
+            "api",
+            "API",
+            "backend"
+          ],
+          "line": 3
+        },
+        {
+          "cells": [
+            "ui > api",
+            "saves"
+          ],
+          "line": 4
+        }
+      ],
+      {
+        "id": "roles"
+      }
+    ]
+  },
+  {
+    "name": "workflow-roles-decision",
+    "call": "compileExplainerDiagram",
+    "args": [
+      "workflow",
+      [
+        {
+          "cells": [
+            "role backend",
+            "Service"
+          ],
+          "line": 1
+        },
+        {
+          "cells": [
+            "a",
+            "Start",
+            "backend"
+          ],
+          "line": 2
+        },
+        {
+          "cells": [
+            "b",
+            "Ready?",
+            "backend"
+          ],
+          "line": 3
+        },
+        {
+          "cells": [
+            "a > b",
+            "next"
+          ],
+          "line": 4
+        }
+      ],
+      {
+        "id": "roles"
+      }
+    ]
+  },
+  {
+    "name": "sequence-roles",
+    "call": "compileExplainerDiagram",
+    "args": [
+      "sequence",
+      [
+        {
+          "cells": [
+            "role frontend",
+            "Browser"
+          ],
+          "line": 1
+        },
+        {
+          "cells": [
+            "actor ui",
+            "UI",
+            "frontend"
+          ],
+          "line": 2
+        },
+        {
+          "cells": [
+            "actor api",
+            "API"
+          ],
+          "line": 3
+        },
+        {
+          "cells": [
+            "ui",
+            "api",
+            "Request"
+          ],
+          "line": 4
+        }
+      ],
+      {
+        "id": "roles"
+      }
+    ]
+  },
+  {
+    "name": "fail-role-unknown",
+    "call": "compileExplainerDiagram",
+    "args": [
+      "architecture",
+      [
+        {
+          "cells": [
+            "role widget",
+            "X"
+          ],
+          "line": 1
+        },
+        {
+          "cells": [
+            "api",
+            "API",
+            "backend"
+          ],
+          "line": 2
+        }
+      ],
+      {
+        "id": "roles"
+      }
+    ]
+  },
+  {
+    "name": "fail-role-braces",
+    "call": "compileExplainerDiagram",
+    "args": [
+      "architecture",
+      [
+        {
+          "cells": [
+            "role frontend",
+            "A {b}"
+          ],
+          "line": 1
+        },
+        {
+          "cells": [
+            "api",
+            "API",
+            "backend"
+          ],
+          "line": 2
+        }
+      ],
+      {
+        "id": "roles"
+      }
+    ]
+  },
+  {
+    "name": "fail-role-long",
+    "call": "compileExplainerDiagram",
+    "args": [
+      "architecture",
+      [
+        {
+          "cells": [
+            "role frontend",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          ],
+          "line": 1
+        },
+        {
+          "cells": [
+            "api",
+            "API",
+            "backend"
+          ],
+          "line": 2
+        }
+      ],
+      {
+        "id": "roles"
+      }
+    ]
+  },
+  {
+    "name": "fail-role-cells",
+    "call": "compileExplainerDiagram",
+    "args": [
+      "architecture",
+      [
+        {
+          "cells": [
+            "role frontend"
+          ],
+          "line": 1
+        },
+        {
+          "cells": [
+            "api",
+            "API",
+            "backend"
+          ],
+          "line": 2
+        }
+      ],
+      {
+        "id": "roles"
+      }
+    ]
+  },
+  {
+    "name": "fail-role-duplicate",
+    "call": "compileExplainerDiagram",
+    "args": [
+      "architecture",
+      [
+        {
+          "cells": [
+            "role frontend",
+            "A"
+          ],
+          "line": 1
+        },
+        {
+          "cells": [
+            "role frontend",
+            "B"
+          ],
+          "line": 2
+        },
+        {
+          "cells": [
+            "api",
+            "API",
+            "backend"
+          ],
+          "line": 3
+        }
+      ],
+      {
+        "id": "roles"
+      }
+    ]
+  },
+  {
+    "name": "workflow-branch-locale-explicit-en",
+    "call": "compileExplainerDiagram",
+    "args": [
+      "workflow",
+      [
+        {
+          "cells": [
+            "a",
+            "Start",
+            "backend"
+          ],
+          "line": 1
+        },
+        {
+          "cells": [
+            "b",
+            "Left",
+            "backend"
+          ],
+          "line": 2
+        },
+        {
+          "cells": [
+            "c",
+            "Right",
+            "backend"
+          ],
+          "line": 3
+        },
+        {
+          "cells": [
+            "a > b",
+            "yes"
+          ],
+          "line": 4
+        },
+        {
+          "cells": [
+            "a > c",
+            "no"
+          ],
+          "line": 5
+        }
+      ],
+      {
+        "id": "flow",
+        "locale": "en"
+      }
+    ]
   }
 ]

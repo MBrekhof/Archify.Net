@@ -1,0 +1,438 @@
+{
+  "document": {
+    "schema_version": 1,
+    "diagram_type": "explainer",
+    "meta": {
+      "title": "T",
+      "id": "explainer-e632b7095b0b",
+      "locale": "en"
+    },
+    "answer": {
+      "summary": "A."
+    },
+    "panels": [
+      {
+        "id": "q",
+        "title": "Q",
+        "blocks": [
+          {
+            "type": "diagram",
+            "id": "map",
+            "diagramType": "architecture",
+            "spec": {
+              "schema_version": 1,
+              "diagram_type": "architecture",
+              "meta": {
+                "title": "Q",
+                "output": "map.html",
+                "quality_profile": "showcase",
+                "translations": {
+                  "viewer.kind.frontend": "Draft state",
+                  "viewer.kind.database": "Saved state"
+                },
+                "legend": {
+                  "entries": {
+                    "frontend": {
+                      "label": "Draft state"
+                    },
+                    "database": {
+                      "label": "Saved state"
+                    }
+                  }
+                }
+              },
+              "layout": {
+                "mode": "grid",
+                "cols": 2,
+                "cellW": 176,
+                "cellH": 76,
+                "gapX": 100,
+                "gapY": 110
+              },
+              "components": [
+                {
+                  "id": "ui",
+                  "label": "Editor",
+                  "type": "frontend",
+                  "icon": "none",
+                  "row": 0,
+                  "col": 0
+                },
+                {
+                  "id": "db",
+                  "label": "Store",
+                  "type": "database",
+                  "icon": "none",
+                  "row": 0,
+                  "col": 1
+                }
+              ],
+              "connections": [
+                {
+                  "id": "ui-to-db-1",
+                  "from": "ui",
+                  "to": "db",
+                  "label": "saves"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "sources": []
+  },
+  "sourceMap": {
+    "/meta": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/meta/title": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/meta/id": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/answer": {
+      "line": 3,
+      "column": 1,
+      "start": 5,
+      "end": 8
+    },
+    "/answer/summary": {
+      "line": 3,
+      "column": 1,
+      "start": 5,
+      "end": 8
+    },
+    "/meta/locale": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 25
+    },
+    "/panels/0": {
+      "line": 7,
+      "column": 1,
+      "start": 26,
+      "end": 195
+    },
+    "/panels/0/id": {
+      "line": 7,
+      "column": 1,
+      "start": 26,
+      "end": 195
+    },
+    "/panels/0/title": {
+      "line": 7,
+      "column": 1,
+      "start": 26,
+      "end": 195
+    },
+    "/panels/0/blocks": {
+      "line": 7,
+      "column": 1,
+      "start": 26,
+      "end": 195
+    },
+    "/panels/0/blocks/0": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/type": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/id": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/diagramType": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/schema_version": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/diagram_type": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/meta": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/meta/title": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/meta/output": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/meta/quality_profile": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/meta/translations": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/meta/translations/viewer.kind.frontend": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/meta/translations/viewer.kind.database": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/meta/legend": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/meta/legend/entries": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/meta/legend/entries/frontend": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/meta/legend/entries/frontend/label": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/meta/legend/entries/database": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/meta/legend/entries/database/label": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/layout": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/layout/mode": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/layout/cols": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/layout/cellW": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/layout/cellH": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/layout/gapX": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/layout/gapY": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/components": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/components/0": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/components/0/id": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/components/0/label": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/components/0/type": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/components/0/icon": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/components/0/row": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/components/0/col": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/components/1": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/components/1/id": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/components/1/label": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/components/1/type": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/components/1/icon": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/components/1/row": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/components/1/col": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/connections": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/connections/0": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/connections/0/id": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/connections/0/from": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/connections/0/to": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    },
+    "/panels/0/blocks/0/spec/connections/0/label": {
+      "line": 9,
+      "column": 1,
+      "start": 37,
+      "end": 195
+    }
+  },
+  "format": "markdown",
+  "sourceText": "# T\n\nA.\n\n@meta locale=en\n\n## Q {#q}\n\n@architecture id=map\n| role frontend | Draft state |\n| role database | Saved state |\n| ui | Editor | frontend |\n| db | Store | database |\n| ui > db | saves |\n",
+  "diagnostics": []
+}

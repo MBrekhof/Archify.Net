@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -8,17 +9,28 @@ namespace Archify.Net;
 // A shorthand row: its pipe-separated cells, already split by the parser, and its 1-based source line.
 internal sealed record ShorthandRow(IReadOnlyList<string> Cells, int Line);
 
-// compileExplainerDiagram's options. Locale is Decision 2's addition: a workflow's branch lanes read "分支 N" only on a zh
-// page, "Branch N" otherwise (a null locale is the default `en`, Decision 3).
-internal sealed record ShorthandOptions(string? Title, string? Id, int Line = 1, string Quality = "showcase", string? Locale = null);
+// compileExplainerDiagram's options. Locale null is Decision 3's default `en` (upstream: zh-CN): a workflow's branch lanes
+// read "分支 N" only on a zh page. SourcePath, PanelId and Pointer place the diagnostics on the explainer block.
+internal sealed record ShorthandOptions(string? Title, string? Id, int Line = 1, string Quality = "showcase", string? Locale = null,
+    string? SourcePath = null, string? PanelId = null, string Pointer = "/");
 
-// archify 3.2.0 explainer/diagrams.mjs:1-352: the author shorthand compiled into a native Archify model, and the
-// diagnostics shape every diagram failure shares (subject, fail, rethrowNative).
+// Where a compiled spec came from (diagrams.mjs shorthandLocations): native pointer → author line, the directive line, and the
+// spec's JSON text when it was compiled (an edited spec no longer matches).
+internal sealed record ShorthandLocation(Dictionary<string, int> RowMap, int DirectiveLine, string Source);
+
+// A diagram read from a file (or a retained one): its absolute path and whether the author can edit it there.
+internal sealed record ExternalSource(string Path, bool Editable);
+
+// archify 3.3.5 explainer/diagrams.mjs:1-451, 453-737: the author shorthand compiled into a native Archify model, and the
+// diagnostics shape every diagram failure shares (subject, fail, authoredDiagnostic, rethrowNative).
 internal static partial class ExplainerShorthand
 {
     static readonly HashSet<string> Types = new(StringComparer.Ordinal)
         { "architecture", "workflow", "sequence", "dataflow", "lifecycle", "erd", "class", "tree", "timeline", "waterfall" };
+    static readonly HashSet<string> Roles = new(StringComparer.Ordinal) { "frontend", "backend", "database", "cloud", "security", "messagebus", "external" };
     const string Ws = Js.WsClass;
+    const string WsBody = "\t\n\v\f\r    - \u2028\u2029  　﻿";   // Js.WsClass without its brackets
+    const string Dot = "[^\n\r\u2028\u2029]";
 
     // /^[a-zA-Z][a-zA-Z0-9_-]*$/: `$` without the m flag is the end of input.
     [GeneratedRegex(@"\A[a-zA-Z][a-zA-Z0-9_-]*\z")] private static partial Regex Id();
@@ -27,22 +39,62 @@ internal static partial class ExplainerShorthand
     [GeneratedRegex(@"\A([a-zA-Z][a-zA-Z0-9_-]*)\.([a-zA-Z][a-zA-Z0-9_]*)\z")] private static partial Regex Field();
     [GeneratedRegex("[^a-z0-9_-]+")] private static partial Regex NotSlug();
     [GeneratedRegex(@"\A-+|-+\z")] private static partial Regex EdgeDashes();
-    [GeneratedRegex(@"\A/[^/]+/[0-9]+")] private static partial Regex RowPath();
 
     internal static bool IsId(string? value) => value is not null && Id().IsMatch(value);
     static string Hash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 
-    // The context every diagram diagnostic is built from (diagrams.mjs `context`). RowMap is the shorthand's own
-    // native-pointer → author-line map; prepare's contexts have none, and a source map instead.
-    internal sealed record Context(int? Line, string? Pointer, string? Id = null, string? DiagramType = null, JsonObject? Subject = null,
-        Dictionary<string, int>? RowMap = null, JsonObject? SourceMap = null, string? SourcePath = null, string? PanelId = null);
+    // diagrams.mjs:18-21: shorthand locations and automatic alternative layouts, keyed by the spec object (WeakMaps upstream).
+    static readonly ConditionalWeakTable<JsonObject, ShorthandLocation> Locations = new();
+    static readonly ConditionalWeakTable<JsonObject, Tuple<string, JsonObject>> AutomaticLayouts = new();
 
-    // diagrams.mjs:22-33
-    internal static JsonObject SubjectOf(Context context, string pointer, JsonObject? extra = null)
+    // shorthandFor (:453-456): the location of a spec still serialised as it was compiled.
+    internal static ShorthandLocation? ShorthandFor(JsonNode? spec, string? serialized = null) =>
+        spec is JsonObject o && Locations.TryGetValue(o, out var entry) && entry.Source == (serialized ?? Js.Stringify(o)) ? entry : null;
+    // automaticLayouts.get(spec): the alternative layout and the source it was compiled for.
+    internal static (string Source, JsonObject Spec)? AutomaticLayout(JsonNode? spec) =>
+        spec is JsonObject o && AutomaticLayouts.TryGetValue(o, out var entry) ? (entry.Item1, entry.Item2) : null;
+    // A copied spec (the parser's undefined-free copy of the document) keeps the compiled spec's entries.
+    internal static void Rebind(JsonObject from, JsonObject to)
+    {
+        if (Locations.TryGetValue(from, out var location)) Locations.AddOrUpdate(to, location);
+        if (AutomaticLayouts.TryGetValue(from, out var layout)) AutomaticLayouts.AddOrUpdate(to, layout);
+    }
+
+    // shorthandRowLine (:458-462)
+    static int? ShorthandRowLine(Dictionary<string, int> rowMap, string nativePath)
+    {
+        var rowPath = nativePath;
+        while (rowPath.Length > 0 && !rowMap.ContainsKey(rowPath)) rowPath = rowPath[..Math.Max(0, rowPath.LastIndexOf('/'))];
+        return rowMap.TryGetValue(rowPath, out var line) ? line : null;
+    }
+    // shorthandLineFor (:464-467)
+    internal static int? ShorthandLineFor(JsonNode? spec, string nativePath) =>
+        ShorthandFor(spec) is { } shorthand ? ShorthandRowLine(shorthand.RowMap, nativePath) ?? shorthand.DirectiveLine : null;
+
+    // The context every diagram diagnostic is built from (diagrams.mjs `context`). Shorthand is set while a shorthand spec is
+    // compiled or rendered; prepare's contexts carry a source map, the spec as authored (Original) and as rendered.
+    internal sealed record Context(int? Line, string? Pointer, string? Id = null, string? DiagramType = null, JsonObject? Subject = null,
+        ShorthandLocation? Shorthand = null, JsonObject? SourceMap = null, string? SourcePath = null, string? PanelId = null)
+    {
+        public ExternalSource? External { get; init; }
+        public JsonNode? Original { get; init; }
+        public JsonNode? Rendered { get; init; }
+        public Context? BlockContext { get; init; }
+    }
+
+    // sourceLocation (:40-47)
+    static JsonObject? SourceLocation(JsonObject? map, string? pointer)
     {
         JsonObject? location = null;
-        for (var lookup = pointer; lookup.Length > 0 && location is null; lookup = lookup[..Math.Max(0, lookup.LastIndexOf('/'))])
-            location = context.SourceMap?[lookup] as JsonObject;
+        for (var lookup = pointer ?? ""; lookup.Length > 0 && location is null; lookup = lookup[..Math.Max(0, lookup.LastIndexOf('/'))])
+            location = map?[lookup] as JsonObject;
+        return location;
+    }
+
+    // subject (:49-55)
+    internal static JsonObject SubjectOf(Context context, string pointer, JsonObject? extra = null)
+    {
+        var location = SourceLocation(context.SourceMap, pointer);
         var subject = new JsonObject
         {
             ["component"] = "diagram",
@@ -59,7 +111,7 @@ internal static partial class ExplainerShorthand
     static Exception Throw(string message, IEnumerable<Diagnostic> diagnostics) =>
         new ArchifyDiagnosticException(message, [.. diagnostics.Select(Diagnostic.Normalize)]);
 
-    // diagrams.mjs:35-40
+    // fail (:66-72)
     internal static Exception Fail(Context context, string reason, string message, string? example, IReadOnlyList<string>? fixes = null, JsonNode? cause = null)
     {
         var evidence = new JsonObject { ["reason"] = reason, ["example"] = string.IsNullOrEmpty(example) ? "Use a native diagram spec with matching diagram_type." : example };
@@ -93,7 +145,7 @@ internal static partial class ExplainerShorthand
         }
     }
 
-    // diagrams.mjs:65-75. Estimated native workflow canvas width: the widest node per column plus the column gaps, which widen
+    // diagrams.mjs:98-112. Estimated native workflow canvas width: the widest node per column plus the column gaps, which widen
     // for edge labels. 1100 keeps a margin under the native gate's 1240px.
     const double ReadableWorkflowWidth = 1100;
     internal static double WorkflowWidth(IReadOnlyList<JsonObject> nodes, IReadOnlyList<JsonObject> edges)
@@ -109,39 +161,70 @@ internal static partial class ExplainerShorthand
         return widest.Aggregate(0.0, (sum, width) => sum + width) + gaps.Aggregate(0.0, (sum, gap) => sum + gap) + 80;
     }
 
-    // diagrams.mjs:79-104. Native grid/lane hints only: rank by longest path from the sources; a cyclic remainder stays a
-    // deterministic separate row in column 0. Returns copies with `row` and `col` appended.
-    internal static List<JsonObject> RankedPlacement(IReadOnlyList<JsonObject> nodes, IReadOnlyList<JsonObject> edges)
+    // rankedPlacements (diagrams.mjs:116-165). Native grid/lane hints only: rank by longest path from the sources. The placement
+    // graph without DFS back edges proposes an alternative for a cyclic graph; the original assignment (a cyclic remainder in
+    // column 0) stays the spec. Returns copies with `row` and `col` appended.
+    internal static (List<JsonObject> Legacy, List<JsonObject>? Proposed) RankedPlacements(IReadOnlyList<JsonObject> nodes, IReadOnlyList<JsonObject> edges, int maxColumns = int.MaxValue)
     {
         static string S(JsonObject o, string key) => o[key]!.GetValue<string>();
         var ids = nodes.Select(n => S(n, "id")).ToHashSet(StringComparer.Ordinal);
-        var incoming = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var node in nodes) incoming[S(node, "id")] = 0;
-        foreach (var edge in edges) if (ids.Contains(S(edge, "from")) && ids.Contains(S(edge, "to")) && S(edge, "from") != S(edge, "to")) incoming[S(edge, "to")]++;
-        var rank = new Dictionary<string, int>(StringComparer.Ordinal);
-        var queue = nodes.Where(n => incoming[S(n, "id")] == 0).Select(n => S(n, "id")).ToList();
-        for (var cursor = 0; cursor < queue.Count; cursor++)
+        var outgoing = new Dictionary<string, List<JsonObject>>(StringComparer.Ordinal);
+        var forward = new Dictionary<string, List<JsonObject>>(StringComparer.Ordinal);
+        foreach (var node in nodes) { outgoing[S(node, "id")] = []; forward[S(node, "id")] = []; }
+        foreach (var edge in edges)
+            if (ids.Contains(S(edge, "from")) && ids.Contains(S(edge, "to")) && S(edge, "from") != S(edge, "to")) outgoing[S(edge, "from")].Add(edge);
+        var state = new Dictionary<string, int>(StringComparer.Ordinal);
+        var feedback = false;
+        foreach (var node in nodes)
         {
-            var id = queue[cursor];
-            rank.TryAdd(id, 0);
-            foreach (var edge in edges.Where(e => S(e, "from") == id && S(e, "to") != id))
+            if (state.ContainsKey(S(node, "id"))) continue;
+            var stack = new List<(string Id, int Next)> { (S(node, "id"), 0) };
+            state[S(node, "id")] = 1;
+            while (stack.Count > 0)
             {
+                var (id, next) = stack[^1];
+                stack[^1] = (id, next + 1);
+                if (next >= outgoing[id].Count) { state[id] = 2; stack.RemoveAt(stack.Count - 1); continue; }
+                var edge = outgoing[id][next];
                 var to = S(edge, "to");
-                if (!ids.Contains(to)) continue;
-                incoming[to]--;
-                rank[to] = Math.Max(rank.GetValueOrDefault(to), rank[id] + 1);
-                if (incoming[to] == 0) queue.Add(to);
+                if (state.GetValueOrDefault(to) == 1) { feedback = true; continue; }
+                forward[id].Add(edge);
+                if (!state.ContainsKey(to)) { state[to] = 1; stack.Add((to, 0)); }
             }
         }
-        var nextRow = new Dictionary<int, int>();
-        return [.. nodes.Select(node =>
+        List<JsonObject>? proposed = null;
+        foreach (var links in new[] { forward, outgoing })
         {
-            var id = S(node, "id");
-            var col = rank.TryGetValue(id, out var r) && incoming[id] == 0 ? r : 0;
-            var row = nextRow.GetValueOrDefault(col);
-            nextRow[col] = row + 1;
-            return With(node, ("row", row), ("col", col));
-        })];
+            var incoming = nodes.ToDictionary(n => S(n, "id"), _ => 0, StringComparer.Ordinal);
+            foreach (var list in links.Values) foreach (var edge in list) incoming[S(edge, "to")]++;
+            var rank = new Dictionary<string, int>(StringComparer.Ordinal);
+            var queue = nodes.Where(n => incoming[S(n, "id")] == 0).Select(n => S(n, "id")).ToList();
+            for (var cursor = 0; cursor < queue.Count; cursor++)
+            {
+                var id = queue[cursor];
+                rank.TryAdd(id, 0);
+                foreach (var edge in links[id])
+                {
+                    var to = S(edge, "to");
+                    incoming[to]--;
+                    rank[to] = Math.Max(rank.GetValueOrDefault(to), rank[id] + 1);
+                    if (incoming[to] == 0) queue.Add(to);
+                }
+            }
+            var columns = nodes.Select(n => incoming[S(n, "id")] == 0 ? rank[S(n, "id")] : 0).ToList();
+            if (links == forward && columns.Any(col => col >= maxColumns)) continue;
+            var nextRow = new Dictionary<int, int>();
+            var placed = nodes.Select((node, index) =>
+            {
+                var col = columns[index];
+                var row = nextRow.GetValueOrDefault(col);
+                nextRow[col] = row + 1;
+                return With(node, ("row", row), ("col", col));
+            }).ToList();
+            if (links == forward && feedback) { proposed = placed; continue; }
+            return (placed, proposed);
+        }
+        throw new InvalidOperationException("unreachable: the authored graph always places");
     }
 
     // {...node, key: value, ...}: a copy, each key replaced in place or appended.
@@ -161,14 +244,15 @@ internal static partial class ExplainerShorthand
 
     sealed record Entry(List<string> Parts, Context Context);
 
-    /// <summary>compileExplainerDiagram (diagrams.mjs:108-334).</summary>
+    /// <summary>compileExplainerDiagram (diagrams.mjs:168-451).</summary>
     /// <exception cref="ArchifyDiagnosticException">Any shorthand or native schema failure.</exception>
     internal static JsonObject Compile(string? diagramType, IReadOnlyList<ShorthandRow> rows, ShorthandOptions options)
     {
-        var (title, id, line, quality, locale) = options;
+        var (title, id, line, quality, locale, sourcePath, panelId, pointer) = options;
         var subject = new JsonObject { ["diagram"] = id, ["diagramType"] = diagramType };
         var rowMap = new Dictionary<string, int>(StringComparer.Ordinal);
-        var context = new Context(line, "/", id, diagramType, subject, rowMap);
+        // Rows always carry their line here, so the shorthand is never `relative` (diagrams.mjs:172).
+        var context = new Context(line, pointer, id, diagramType, subject, new ShorthandLocation(rowMap, line, ""), null, sourcePath, panelId);
         if (diagramType is null || !Types.Contains(diagramType)) throw Fail(context, "diagram-type", "Unknown native diagram type.", "sequence");
         if (rows.Count == 0) throw Fail(context, "diagram-rows", "A shorthand diagram needs at least one row.", "Client | API | 请求记录");
         var entries = rows.Select(row =>
@@ -177,15 +261,12 @@ internal static partial class ExplainerShorthand
             if (row.Cells.Count == 0) throw Fail(ctx, "diagram-row", "Each diagram row needs text cells.", "Client | API | 请求记录");
             return new Entry([.. row.Cells.Select(Js.Trim)], ctx);
         }).ToList();
-        var spec = new JsonObject
+        var meta = new JsonObject
         {
-            ["schema_version"] = diagramType == "workflow" ? 2 : 1, ["diagram_type"] = diagramType,
-            ["meta"] = new JsonObject
-            {
-                ["title"] = !string.IsNullOrEmpty(title) ? title : !string.IsNullOrEmpty(id) ? id : diagramType,
-                ["output"] = $"{(!string.IsNullOrEmpty(id) && IsId(id) ? id : "diagram")}.html", ["quality_profile"] = quality,
-            },
+            ["title"] = !string.IsNullOrEmpty(title) ? title : !string.IsNullOrEmpty(id) ? id : diagramType,
+            ["output"] = $"{(!string.IsNullOrEmpty(id) && IsId(id) ? id : "diagram")}.html", ["quality_profile"] = quality,
         };
+        var spec = new JsonObject { ["schema_version"] = diagramType == "workflow" ? 2 : 1, ["diagram_type"] = diagramType, ["meta"] = meta };
         void Expect(Entry entry, int min, int max, string example)
         {
             if (entry.Parts.Count < min || entry.Parts.Count > max || entry.Parts.Take(min).Any(part => part.Length == 0))
@@ -200,6 +281,30 @@ internal static partial class ExplainerShorthand
             return $"{key}-{count}";
         }
         string? Part(Entry entry, int index) => index < entry.Parts.Count ? entry.Parts[index] : null;
+        // collectRoles (:203-218): "role <type> | <label>" rows rename a node role in the legend and the lens.
+        (HashSet<string> Roles, List<Entry> Body) CollectRoles(List<Entry> list, bool hasLegend)
+        {
+            var roles = new HashSet<string>(StringComparer.Ordinal);
+            var body = new List<Entry>();
+            foreach (var entry in list)
+            {
+                if (!entry.Parts[0].StartsWith("role ", StringComparison.Ordinal) || entry.Parts[0].Contains('>')) { body.Add(entry); continue; }
+                Expect(entry, 2, 2, "role frontend | Draft state");
+                var role = SafeId(Js.Trim(entry.Parts[0][5..]), entry.Context);
+                var label = entry.Parts[1];
+                if (!Roles.Contains(role)) throw Fail(entry.Context, "diagram-role", $"Unknown node role \"{role}\".", "role frontend | Draft state");
+                if (label.Length > 80) throw Fail(entry.Context, "diagram-role", "Role label must be 80 characters or fewer.", "role frontend | Draft state");
+                if (label.Contains('{') || label.Contains('}')) throw Fail(entry.Context, "diagram-role", "Role label cannot contain \"{\" or \"}\" interpolation braces.", "role frontend | State (id)");
+                if (!roles.Add(role)) throw Fail(entry.Context, "diagram-role-duplicate", $"Duplicate role \"{role}\".", "role frontend | Draft state");
+                if (meta["translations"] is not JsonObject translations) meta["translations"] = translations = [];
+                translations[$"viewer.kind.{role}"] = label;
+                if (!hasLegend) continue;
+                if (meta["legend"] is not JsonObject legend) meta["legend"] = legend = [];
+                if (legend["entries"] is not JsonObject legendEntries) legend["entries"] = legendEntries = [];
+                legendEntries[role] = new JsonObject { ["label"] = label };
+            }
+            return (roles, body);
+        }
 
         switch (diagramType)
         {
@@ -214,17 +319,19 @@ internal static partial class ExplainerShorthand
         }
         try { SchemaValidator.Validate(DiagramTypes.Parse(diagramType), spec, new DiagnosticSink()); }
         catch (ArchifyDiagnosticException error) { throw RethrowNative(NativeError(error), context, "diagram-schema"); }
+        Locations.AddOrUpdate(spec, new ShorthandLocation(rowMap, line, Js.Stringify(spec)));
         return spec;
 
         void Sequence()
         {
+            var (_, body) = CollectRoles(entries, false);
             var participants = new JsonArray();
             var messages = new JsonArray();
             spec["participants"] = participants;
             spec["messages"] = messages;
             var aliases = new Dictionary<string, string>(StringComparer.Ordinal);
             var byId = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var entry in entries.Where(e => e.Parts[0].StartsWith("actor ", StringComparison.Ordinal)))
+            foreach (var entry in body.Where(e => e.Parts[0].StartsWith("actor ", StringComparison.Ordinal)))
             {
                 Expect(entry, 2, 3, "actor api | API | backend");
                 var actor = new JsonObject
@@ -251,7 +358,7 @@ internal static partial class ExplainerShorthand
             }
             // "phase | label" rows open a labelled band over the messages that follow, up to the next phase.
             var phases = new List<(string Label, int First, Context Context)>();
-            foreach (var entry in entries.Where(e => !e.Parts[0].StartsWith("actor ", StringComparison.Ordinal)))
+            foreach (var entry in body.Where(e => !e.Parts[0].StartsWith("actor ", StringComparison.Ordinal)))
             {
                 if (entry.Parts[0] == "phase") { Expect(entry, 2, 2, "phase | TCP handshake"); phases.Add((entry.Parts[1], messages.Count, entry.Context)); continue; }
                 Expect(entry, 3, 4, "Client | API | 请求记录 | return");
@@ -267,6 +374,7 @@ internal static partial class ExplainerShorthand
                 var phase = phases[index];
                 var last = (index + 1 < phases.Count ? phases[index + 1].First : messages.Count) - 1;
                 if (last < phase.First) throw Fail(phase.Context, "diagram-row", "A phase needs at least one message after it.", "phase | TCP handshake\n| browser | server | SYN |");
+                rowMap[$"/segments/{index}"] = phase.Context.Line!.Value;
                 if (spec["segments"] is not JsonArray segments) spec["segments"] = segments = [];
                 segments.Add(new JsonObject { ["from"] = messages[phase.First]!["y"]!.D() - 22, ["to"] = messages[last]!["y"]!.D() + 16, ["label"] = phase.Label });
             }
@@ -277,11 +385,12 @@ internal static partial class ExplainerShorthand
         void Graph()
         {
             var workflow = diagramType == "workflow";
+            var (roles, body) = CollectRoles(entries, true);
             var nodes = new List<JsonObject>();
             var edges = new List<JsonObject>();
             var lanes = new JsMap<string, JsonObject>();
             var nodeLanes = new JsMap<string, (string Lane, Context Context)>();
-            foreach (var entry in entries)
+            foreach (var entry in body)
             {
                 var route = Route().Match(entry.Parts[0]);
                 if (workflow && entry.Parts[0].StartsWith("lane ", StringComparison.Ordinal))
@@ -315,25 +424,50 @@ internal static partial class ExplainerShorthand
                     var labelWidth = Math.Ceiling(Math.Max(Utils.TextUnits(label) * 6.8 + 12,
                         TextFit.MinimumNodeTextWidth(label, 11) + 2 * (Utils.SemanticSigilFootprint + 2)));
                     if (workflow && labelWidth > 92) node["width"] = labelWidth;
-                    // A question is a decision point: the native decision mark tells it apart from a step.
+                    // A question is a decision point: the native decision mark tells it apart from a step. A node of a declared
+                    // role drops its corner icon.
                     if (workflow && label.Length > 0 && label[^1] is '?' or '？') node["icon"] = "decision";
+                    else if (roles.Contains(node.Str("type")!)) node["icon"] = "none";
                     if (Part(entry, 3) is { Length: > 0 } lane) nodeLanes.Set(node["id"]!.GetValue<string>(), (SafeId(lane, entry.Context), entry.Context));
                     nodes.Add(node);
                 }
             }
             DuplicateCheck(nodes, context, "node");
-            var placed = RankedPlacement(nodes, edges);
+            if (nodes.Count == 0) throw Fail(context, "diagram-rows", "Shorthand diagram needs at least one node.", "api | API | backend");
+            static int Of(JsonObject node, string key) => (int)node[key]!.D();
+            static double FitWidth(JsonObject node) => Math.Ceiling(Utils.TextUnits(node.Str("label")) * 6.6 + 16);
             JsonArray Array(IEnumerable<JsonObject> items) => [.. items];
-            if (!workflow) Architecture(placed, edges);
-            else if (lanes.Count > 0) Lanes(placed, edges, lanes, nodeLanes);
-            else Rows(placed, edges);
-
-            void Architecture(List<JsonObject> placed, List<JsonObject> edges)
+            var placements = RankedPlacements(nodes, edges, workflow ? int.MaxValue : 12);
+            Func<List<JsonObject>, JsonObject> model = workflow ? WorkflowModel : ArchitectureModel;
+            foreach (var (key, value) in model(placements.Legacy)) spec[key] = value?.DeepClone();
+            var workflowLines = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (var index = 0; index < nodes.Count; index++)
+                if (rowMap.TryGetValue($"/nodes/{index}", out var nodeLine)) workflowLines[nodes[index].Str("id")!] = nodeLine;
+            Dictionary<string, int> WorkflowRowMap(JsonArray modelNodes)
             {
-                static int Of(JsonObject node, string key) => (int)node[key]!.D();
-                var cols = Math.Max(1, placed.Count == 0 ? 0 : placed.Max(n => Of(n, "col") + 1));
+                var map = new Dictionary<string, int>(rowMap, StringComparer.Ordinal);
+                for (var index = 0; index < modelNodes.Count; index++)
+                    if (workflowLines.TryGetValue(modelNodes[index].Str("id")!, out var nodeLine)) map[$"/nodes/{index}"] = nodeLine; else map.Remove($"/nodes/{index}");
+                return map;
+            }
+            if (workflow) foreach (var (key, value) in WorkflowRowMap(spec["nodes"]!.AsArray())) rowMap[key] = value;
+            if (placements.Proposed is { } proposed)
+            {
+                try
+                {
+                    var alternative = spec.DeepClone().AsObject();
+                    foreach (var (key, value) in model(proposed)) alternative[key] = value?.DeepClone();
+                    var alternativeRows = workflow ? WorkflowRowMap(alternative["nodes"]!.AsArray()) : new Dictionary<string, int>(rowMap, StringComparer.Ordinal);
+                    Locations.AddOrUpdate(alternative, new ShorthandLocation(alternativeRows, line, Js.Stringify(alternative)));
+                    AutomaticLayouts.AddOrUpdate(spec, Tuple.Create(Js.Stringify(spec), alternative));
+                }
+                catch (ArchifyDiagnosticException error) when (error.Diagnostics.Count > 0 && error.Diagnostics.All(d => d.Code == "explainer/diagram-shorthand-limit")) { }
+            }
+
+            JsonObject ArchitectureModel(List<JsonObject> placed)
+            {
+                var cols = Math.Max(1, placed.Max(n => Of(n, "col") + 1));
                 if (cols > 12) throw Fail(context, "diagram-shorthand-limit", "This architecture needs more than twelve native grid columns.", "Use native JSON with explicit component positions.");
-                static double FitWidth(JsonObject node) => Math.Ceiling(Utils.TextUnits(node.Str("label")) * 6.6 + 16);
                 // Order each column by where its upstream nodes sit, then centre it against the tallest column.
                 var height = Enumerable.Range(0, cols).Max(col => placed.Count(n => Of(n, "col") == col));
                 var rowOf = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -348,26 +482,31 @@ internal static partial class ExplainerShorthand
                     Js.Sort(column, (a, b) => Upstream(a) - Upstream(b) is var d && d != 0 && !double.IsNaN(d) ? d : Of(a, "row") - Of(b, "row"));
                     for (var i = 0; i < column.Count; i++) rowOf[column[i].Str("id")!] = (height - column.Count) / 2 + i;
                 }
-                spec["layout"] = new JsonObject
+                return new JsonObject
                 {
-                    ["mode"] = "grid", ["cols"] = cols, ["cellW"] = Js.MaxOf(placed.Select(FitWidth), 176), ["cellH"] = 76, ["gapX"] = 100, ["gapY"] = 110,
+                    ["layout"] = new JsonObject
+                    {
+                        ["mode"] = "grid", ["cols"] = cols, ["cellW"] = Js.MaxOf(nodes.Select(FitWidth), 176), ["cellH"] = 76, ["gapX"] = 100, ["gapY"] = 110,
+                    },
+                    ["components"] = Array(placed.Select(node =>
+                    {
+                        var component = With(node, ("row", rowOf[node.Str("id")!]));
+                        if (FitWidth(node) > 120) component["size"] = new JsonArray(FitWidth(node), 60);
+                        return component;
+                    })),
+                    ["connections"] = Array(edges.Select(edge => edge.DeepClone().AsObject())),
                 };
-                spec["components"] = Array(placed.Select(node =>
-                {
-                    var component = With(node, ("row", rowOf[node.Str("id")!]));
-                    if (FitWidth(node) > 120) component["size"] = new JsonArray(FitWidth(node), 60);
-                    return component;
-                }));
-                spec["connections"] = Array(edges);
             }
 
-            void Lanes(List<JsonObject> placed, List<JsonObject> edges, JsMap<string, JsonObject> lanes, JsMap<string, (string Lane, Context Context)> nodeLanes)
+            JsonObject WorkflowModel(List<JsonObject> placed) => lanes.Count > 0 ? Lanes(placed) : Rows(placed);
+
+            JsonObject Lanes(List<JsonObject> placed)
             {
+                var result = new JsonObject();
                 foreach (var (nodeId, (lane, ctx)) in nodeLanes.Entries)
                     if (!lanes.Has(lane)) throw Fail(ctx, "diagram-lane", $"Node {nodeId} names an undeclared lane.", "lane locate | Locate the cause");
                 var order = lanes.Keys.ToList();
                 var first = order[0];
-                static int Of(JsonObject node, string key) => (int)node[key]!.D();
                 var sorted = placed.ToList();
                 Js.Sort(sorted, (a, b) => Of(a, "col") - Of(b, "col") is var d and not 0 ? d : Of(a, "row") - Of(b, "row"));
                 var ranked = sorted.Select(n => With(Without(n, "row", "col"), ("lane", nodeLanes.Has(n.Str("id")!) ? nodeLanes.Get(n.Str("id")!).Lane : first))).ToList();
@@ -392,22 +531,22 @@ internal static partial class ExplainerShorthand
                 if (inOrder && sizes.Sum() - (sizes.Count - 1) <= 6) candidates.Add((Wrapped(true), false));
                 candidates.Add((Wrapped(false), false));
                 var chosen = candidates.FirstOrDefault(c => WorkflowWidth(c.Nodes, edges) <= ReadableWorkflowWidth, candidates[^1]);
-                spec["nodes"] = Array(chosen.Nodes);
+                result["nodes"] = Array(chosen.Nodes);
                 if (chosen.Single)
                 {
-                    spec["lanes"] = new JsonArray(new JsonObject { ["id"] = "flow", ["label"] = spec["meta"]!["title"]!.DeepClone() });
-                    spec["phases"] = Array(order.Select(laneId => (laneId, cols: row.Select((node, col) => (node, col)).Where(x => x.node.Str("lane") == laneId).Select(x => x.col).ToList()))
+                    result["lanes"] = new JsonArray(new JsonObject { ["id"] = "flow", ["label"] = meta["title"]!.DeepClone() });
+                    result["phases"] = Array(order.Select(laneId => (laneId, cols: row.Select((node, col) => (node, col)).Where(x => x.node.Str("lane") == laneId).Select(x => x.col).ToList()))
                         .Where(phase => phase.cols.Count > 0)
                         .Select(phase => new JsonObject { ["id"] = phase.laneId, ["label"] = lanes.Get(phase.laneId)!["label"]!.DeepClone(), ["fromCol"] = phase.cols[0], ["toCol"] = phase.cols[^1] }));
                 }
-                else spec["lanes"] = Array(used.Select(lane => lane.DeepClone().AsObject()));
+                else result["lanes"] = Array(used.Select(lane => lane.DeepClone().AsObject()));
                 if (chosen.Nodes.Any(n => Of(n, "col") > 5)) throw Fail(context, "diagram-shorthand-limit", "A workflow lane holds at most six nodes.", "Split the process into another lane.");
-                spec["edges"] = Array(edges);
+                result["edges"] = Array(edges.Select(edge => edge.DeepClone().AsObject()));
+                return result;
             }
 
-            void Rows(List<JsonObject> placed, List<JsonObject> edges)
+            JsonObject Rows(List<JsonObject> placed)
             {
-                static int Of(JsonObject node, string key) => (int)node[key]!.D();
                 // A process too wide for one readable row wraps by columns into stacked bands, keeping each band's branch
                 // rows, and steps each band down under the end of the previous one where six columns allow.
                 bool Fits(List<JsonObject> laid) => laid.All(n => Of(n, "col") <= 5) && WorkflowWidth(laid, edges) <= ReadableWorkflowWidth;
@@ -430,15 +569,18 @@ internal static partial class ExplainerShorthand
                 }
                 var laidOut = wrapped ?? placed;
                 if (laidOut.Any(n => Of(n, "col") > 5)) throw Fail(context, "diagram-shorthand-limit", "Native workflow columns are limited to 0–5.", "Declare phase lanes with \"lane <id> | label\" rows and assign nodes to them.");
-                var metaTitle = spec["meta"]!["title"]!.GetValue<string>();
-                // Decision 2: upstream labels every branch lane "分支 N" (diagrams.mjs:270); only a zh page keeps that.
+                var metaTitle = meta["title"]!.GetValue<string>();
+                // Decision 2: upstream labels every branch lane "分支 N" unless the locale is explicit and not zh (diagrams.mjs:365).
                 var zh = (locale ?? "en").StartsWith("zh", StringComparison.Ordinal);
-                spec["lanes"] = Array(Enumerable.Range(0, Math.Max(1, laidOut.Count == 0 ? 0 : laidOut.Max(n => Of(n, "row") + 1))).Select(row => new JsonObject
+                return new JsonObject
                 {
-                    ["id"] = $"lane-{row}", ["label"] = wrapped is not null ? $"{metaTitle} · {row + 1}" : row > 0 ? (zh ? $"分支 {row}" : $"Branch {row}") : metaTitle,
-                }));
-                spec["nodes"] = Array(laidOut.Select(node => With(Without(node, "row"), ("lane", $"lane-{Of(node, "row")}"))));
-                spec["edges"] = Array(edges);
+                    ["lanes"] = Array(Enumerable.Range(0, Math.Max(1, laidOut.Max(n => Of(n, "row") + 1))).Select(row => new JsonObject
+                    {
+                        ["id"] = $"lane-{row}", ["label"] = wrapped is not null ? $"{metaTitle} · {row + 1}" : row > 0 ? (zh ? $"分支 {row}" : $"Branch {row}") : metaTitle,
+                    })),
+                    ["nodes"] = Array(laidOut.Select(node => With(Without(node, "row"), ("lane", $"lane-{Of(node, "row")}")))),
+                    ["edges"] = Array(edges.Select(edge => edge.DeepClone().AsObject())),
+                };
             }
         }
 
@@ -458,7 +600,7 @@ internal static partial class ExplainerShorthand
 
         void Timeline()
         {
-            spec["meta"]!["evidence"] = "illustrative";
+            meta["evidence"] = "illustrative";
             var lanes = new JsMap<string, JsonObject>();
             var events = new JsonArray();
             spec["events"] = events;
@@ -494,6 +636,7 @@ internal static partial class ExplainerShorthand
                 Expect(entry, 2, 2, "entity user | 用户");
                 var entityId = SafeId(Js.Trim(entry.Parts[0][7..]), entry.Context);
                 if (entities.Has(entityId)) throw Fail(entry.Context, "diagram-id-duplicate", "Entity ids must be unique.", "entity user | 用户");
+                rowMap[$"/entities/{entities.Count}"] = entry.Context.Line!.Value;
                 entities.Set(entityId, new JsonObject { ["id"] = entityId, ["label"] = entry.Parts[1], ["row"] = 0, ["col"] = entities.Count, ["attributes"] = new JsonArray() });
             }
             foreach (var entry in entries.Where(e => !e.Parts[0].StartsWith("entity ", StringComparison.Ordinal)))
@@ -505,6 +648,7 @@ internal static partial class ExplainerShorthand
                     var cardinality = Cardinality().Match(entry.Parts[1]);
                     if (!cardinality.Success) throw Fail(entry.Context, "diagram-cardinality", "Relationship cardinality must be explicit.", "order > user | many:one | 下单者");
                     var (from, to) = (route.Groups[1].Value, route.Groups[2].Value);
+                    rowMap[$"/relationships/{relationships.Count}"] = entry.Context.Line!.Value;
                     var relationship = new JsonObject
                     {
                         ["id"] = EdgeId(from, to), ["from"] = from, ["to"] = to,
@@ -522,7 +666,10 @@ internal static partial class ExplainerShorthand
                     var roles = Part(entry, 2)?.Split(',').Select(Js.Trim).Where(role => role.Length > 0).ToList();
                     if (roles is { Count: > 0 }) attribute["key"] = roles.Count == 1 ? roles[0] : new JsonArray([.. roles.Select(role => (JsonNode?)role)]);
                     if (Part(entry, 3) is { Length: > 0 } references) attribute["references"] = references;
-                    entities.Get(field.Groups[1].Value)!["attributes"]!.AsArray().Add(attribute);
+                    var entity = entities.Get(field.Groups[1].Value)!;
+                    var attributes = entity["attributes"]!.AsArray();
+                    rowMap[$"/entities/{Js.Num(entity["col"]!.D())}/attributes/{attributes.Count}"] = entry.Context.Line!.Value;
+                    attributes.Add(attribute);
                 }
             }
             spec["layout"] = new JsonObject { ["mode"] = "grid", ["gapX"] = 96, ["gapY"] = 64 };
@@ -536,7 +683,233 @@ internal static partial class ExplainerShorthand
         ["message"] = error.Message, ["archifyDiagnostics"] = new JsonArray([.. error.Diagnostics.Select(d => (JsonNode?)d.ToJson())]),
     };
 
-    // diagrams.mjs:337-352. `error` is the JS view of what failed: a thrown error ({message, archifyDiagnostics}), a native
+    // --- authored diagnostics (diagrams.mjs:469-702) ---
+    // Consume quoted values before looking for native edit clauses so label text cannot introduce another operand.
+    [GeneratedRegex($@"""(?:[^""\\]|\\{Dot})*""|`[^`]*`|(\A|, | and | or | to )((?:[Ss]et |[Rr]emove |rename |Shorten |Grow )?)(/(?:components|connections|boundaries|nodes|edges|flows|stages|participants|messages|segments|activations|notes|states|transitions|entities|relationships|types|lanes|events|spans|phases|mainPath|layout|meta|cards)(?:/[^{WsBody},;)""']*)?)(?=\z|[{WsBody},;).])")]
+    private static partial Regex EditTokens();
+    [GeneratedRegex(@"\A[Ii]f ")] private static partial Regex Conditional();
+    [GeneratedRegex(@"\A/(?:[^~]|~[01])*\z")] private static partial Regex RepairPointer();
+    [GeneratedRegex($@"\ASee the complete replacement list on (/(?:[^~.{WsBody}]|~[01])+)\.\z")] private static partial Regex PrimaryList();
+    [GeneratedRegex($@"\A(If showing ""(?:[^""\\]|\\{Dot})*"" on the (?:participant|state|node|component) with the full label )in a detail card( is acceptable, )")]
+    private static partial Regex CardBackedLabel();
+    [GeneratedRegex(@"\A(If readers may find the full (?:participant|node|state|component) detail )in cards below the diagram, ")]
+    private static partial Regex CardBackedSublabel();
+
+    // The authored diagnostic owns the actionable copy of these repairs (presentationRepairConditions, :515-543).
+    static readonly Dictionary<string, Regex> PresentationRepairConditions = new(StringComparer.Ordinal)
+    {
+        ["optional-node-width"] = new(@"\AIf the authored node widths are flexible, "),
+        ["optional-node-and-canvas-width"] = new(@"\AIf the authored node and canvas widths are flexible, "),
+        ["optional-label-segment"] = new(@"\AIf the connection label segment is flexible, "),
+        ["optional-route-preset"] = new(@"\AIf the authored route preset is flexible, "),
+        ["optional-viewbox-width"] = new(@"\AIf the authored canvas width is flexible, "),
+        ["optional-column-fit"] = new(@"\AIf the authored column fit is flexible, "),
+        ["optional-card-backed-sublabel"] = CardBackedSublabel(),
+        ["optional-viewbox-height"] = new(@"\AIf the authored canvas height is flexible, "),
+        ["optional-y-offset-removal"] = new(@"\AIf the authored vertical offsets are flexible, "),
+        ["optional-step-edge-dedup"] = new(@"\ATo keep each selected edge once in its original order, "),
+        ["optional-endpoint-sides"] = new(@"\AIf the authored endpoint sides are flexible, "),
+        ["optional-viewbox-size"] = new(@"\AIf the canvas can grow, "),
+        ["optional-position-clamp"] = new(@"\AIf the negative positions are flexible, "),
+        ["optional-viewbox-removal"] = new(@"\AIf the canvas dimensions can change, "),
+        ["optional-release-conflicting-label-anchors"] = new(@"\Aif those connection label anchors are flexible, "),
+        ["optional-component-position"] = new(@"\AIf the component positions are flexible, "),
+        ["optional-component-size"] = new(@"\AIf the authored component sizes are flexible, "),
+        ["optional-layout-width"] = new(@"\AIf the time axis can grow, "),
+        ["optional-hidden-legend"] = new(@"\AIf a visible service key is optional, "),
+        ["optional-domain-grid-layout"] = new(@"\AIf the authored domain grid placement is flexible, "),
+        ["optional-entity-width"] = new(@"\AIf the authored entity widths are flexible, "),
+        ["optional-type-width"] = new(@"\AIf the authored type widths are flexible, "),
+        ["optional-type-grid-cell"] = new(@"\AIf the authored grid cell placement is flexible, "),
+        ["source-confirmed-reference"] = new($@"\AIf (?:confirmed by the source schema|confirmed by the source model|""(?:[^""\\]|\\{Dot})*"" is the intended parent in the source hierarchy|span ""(?:[^""\\]|\\{Dot})*"" is the recorded parent in the trace|event ""(?:[^""\\]|\\{Dot})*"" belongs to lane ""(?:[^""\\]|\\{Dot})*"" in the source timeline), "),
+        ["source-confirmed-supertype"] = new(@"\AIf the source confirms that (?:this type implements the target interface|these same endpoints express extension), "),
+        ["source-confirmed-main-path"] = new(@"\AIf first-visit order is the intended happy path in the source, "),
+        ["source-confirmed-duplicate-id-rename"] = new(@"\AIf the first declaration should keep the ID and its references, "),
+    };
+
+    // explainerCardCondition (:545-555)
+    static string ExplainerCardCondition(string text) => CardBackedLabel().Replace(
+        CardBackedSublabel().Replace(text, "${1}only in the Explore viewer's cards (omitted from the static page and print/image exports), ", 1),
+        "${1}only in an Explore viewer detail card (omitted from the static page and print/image exports)${2}", 1);
+
+    static string InlineSpecPointer(string blockPointer, string? nativePath) => $"{blockPointer}/spec{(!string.IsNullOrEmpty(nativePath) && nativePath != "/" ? nativePath : "")}";
+
+    // targetsSyntheticField (:473-486): a pointer into metadata the render added (output, quality, an inherited locale or lens
+    // translations) is not the author's to edit.
+    static bool TargetsSyntheticField(string pointer, JsonNode? original, JsonNode? rendered)
+    {
+        var parts = pointer.Split('/');
+        string? Part(int i) => i < parts.Length ? parts[i] : null;
+        var (collection, field, encodedKey) = (Part(1), Part(2), Part(3));
+        if (collection != "meta") return false;
+        if (field is "output" or "quality_profile")
+            return !ReferenceEquals(rendered, original) && !JsonNode.DeepEquals(rendered?["meta"]?[field], original?["meta"]?[field]);
+        if (field == "locale") return !(original?["meta"] is JsonObject om && om.ContainsKey("locale")) && rendered?["meta"]?["locale"] is not null;
+        if (field != "translations") return false;
+        var authored = original?["meta"]?["translations"] as JsonObject ?? [];
+        var inherited = rendered?["meta"]?["translations"] as JsonObject ?? [];
+        if (encodedKey is null) return inherited.Any(kv => !authored.ContainsKey(kv.Key));
+        var key = encodedKey.Replace("~1", "/").Replace("~0", "~");
+        return inherited.ContainsKey(key) && !authored.ContainsKey(key);
+    }
+
+    // rebaseEditOperands (:492-509): native edit operands rewritten onto the explainer's spec; null when one is not editable.
+    static string? RebaseEditOperands(string fix, Func<string, string> rebase, Func<string, bool> editable)
+    {
+        var conditional = Conditional().IsMatch(fix);
+        var moveToCard = fix.StartsWith("If readers may find the complete detail in a card below the diagram, add ", StringComparison.Ordinal);
+        var repository = fix.StartsWith("add the pinned repository metadata or remove ", StringComparison.Ordinal);
+        var rewritten = new StringBuilder();
+        var cursor = 0;
+        foreach (Match match in EditTokens().Matches(fix))
+        {
+            if (!match.Groups[3].Success) continue;
+            var (separator, action, operand) = (match.Groups[1].Value, match.Groups[2].Value, match.Groups[3].Value);
+            var edit = action.Length > 0 && (separator == "" || (separator == ", " && conditional) || (separator == " or " && repository) || (separator == " and " && cursor > 0));
+            if (!edit && !(moveToCard && separator == " to " && operand == "/cards")) continue;
+            var pointer = operand.EndsWith('.') ? operand[..^1] : operand;
+            if (!editable(pointer)) return null;
+            var start = match.Index + separator.Length + action.Length;
+            rewritten.Append(fix, cursor, start - cursor).Append(rebase(pointer));
+            cursor = start + pointer.Length;
+        }
+        return rewritten.Append(fix, cursor, fix.Length - cursor).ToString();
+    }
+
+    /// <summary>inlineDiagramDiagnostic (diagrams.mjs:599-635): a native diagnostic of an inline spec, its pointer and fixes rebased
+    /// onto the explainer block. Skipped: repairInstruction's joint edit lists (verified repair, C14).</summary>
+    internal static (string Pointer, JsonObject? VerifiedRepair, string? VerifiedRepairAt, List<string> SupportedFixes) InlineDiagramDiagnostic(
+        JsonObject entry, string blockPointer, JsonNode? original, JsonNode? rendered = null)
+    {
+        rendered ??= original;
+        var nativePath = entry["subject"]?["path"] is JsonValue p && p.TryGetValue<string>(out var s) ? s : null;
+        string Rebase(string pointer) => InlineSpecPointer(blockPointer, pointer);
+        var evidence = entry["evidence"] as JsonObject;
+        var repair = evidence?["verifiedRepair"] as JsonObject;
+        var repairAt = evidence?["verifiedRepairAt"];
+        bool Editable(string pointer) => !TargetsSyntheticField(pointer, original, rendered);
+        var at = repairAt is JsonValue av && av.TryGetValue<string>(out var a) ? a : null;
+        var verifiedRepairAt = at is not null && RepairPointer().IsMatch(at) && Editable(at) ? Rebase(at) : null;
+        JsonObject? verifiedRepair = null;
+        if (repair?["changes"] is JsonArray { Count: > 0 } changes
+            && changes.All(change => change?["path"] is JsonValue cp && cp.TryGetValue<string>(out var path) && RepairPointer().IsMatch(path) && Editable(path)))
+        {
+            verifiedRepair = repair.DeepClone().AsObject();
+            foreach (var change in verifiedRepair["changes"]!.AsArray()) change!["path"] = Rebase(change.Str("path")!);
+        }
+        var siblingSuffix = repairAt.Truthy() ? $", apply the verifiedRepair bundle on {Js.String(repairAt)} together." : null;
+        var repairIndex = evidence?["verifiedRepairIndex"] is JsonValue iv && iv.GetValueKind() == System.Text.Json.JsonValueKind.Number && iv.D() == Math.Floor(iv.D());
+        var fixes = new List<string>();
+        foreach (var fix in (entry["supportedFixes"] as JsonArray ?? []).Select(Js.String))
+        {
+            if (siblingSuffix is not null && fix.EndsWith(siblingSuffix, StringComparison.Ordinal))
+            {
+                if (verifiedRepairAt is not null) fixes.Add(ExplainerCardCondition(fix[..^siblingSuffix.Length] + $", apply the verifiedRepair bundle on {verifiedRepairAt} together."));
+                continue;
+            }
+            if (PrimaryList().Match(fix) is { Success: true } primary)
+            {
+                if (Editable(primary.Groups[1].Value)) fixes.Add($"See the complete replacement list on {Rebase(primary.Groups[1].Value)}.");
+                continue;
+            }
+            if (repairIndex && fix.StartsWith("If ", StringComparison.Ordinal)) { fixes.Add(ExplainerCardCondition(fix)); continue; }
+            var code = entry.Str("code");
+            if (!string.IsNullOrEmpty(nativePath) && ((code == "schema/type" && fix == $"use {(evidence?.ContainsKey("type") == true ? Js.Stringify(evidence["type"]) : "undefined")} at {nativePath}")
+                || (code == "schema/false schema" && fix == $"remove unsupported value at {nativePath}")))
+            {
+                if (Editable(nativePath)) fixes.Add(fix[..^nativePath.Length] + Rebase(nativePath));
+                continue;
+            }
+            if (RebaseEditOperands(fix, Rebase, Editable) is { } instruction) fixes.Add(ExplainerCardCondition(instruction));
+        }
+        return (Rebase(nativePath!), verifiedRepair, verifiedRepairAt, fixes);
+    }
+
+    /// <summary>authoredDiagnostic (diagrams.mjs:637-702): a native diagnostic pointed at the author's own shorthand row, inline
+    /// spec path or source file. Not ported: frozen (retained) panels, diagram origins and the duplicate-id rename (C14).</summary>
+    internal static Diagnostic AuthoredDiagnostic(Context context, JsonObject entry, string reason)
+    {
+        var blockPointer = string.IsNullOrEmpty(context.Pointer) ? "/" : context.Pointer;
+        var identity = new JsonObject { ["diagramType"] = context.DiagramType, ["diagram"] = context.Id };
+        var nativePath = entry["subject"]?["path"] is JsonValue p && p.TryGetValue<string>(out var s) && s.Length > 0 ? s : "/";
+        var evidence = new JsonObject
+        {
+            ["reason"] = reason, ["example"] = $"Use a valid native {(string.IsNullOrEmpty(context.DiagramType) ? "diagram" : context.DiagramType)} JSON specification.",
+            ["native"] = entry.DeepClone(),
+        };
+        var nativeEvidence = entry["evidence"] as JsonObject;
+        var repair = nativeEvidence?["verifiedRepair"] as JsonObject;
+        var repairKind = repair?.Str("kind");
+        var presentationCard = entry["subject"]?["diagramType"] is JsonValue dt && dt.TryGetValue<string>(out var type)
+            && type is "dataflow" or "architecture" or "workflow" or "sequence" or "lifecycle";
+        var fixes = (entry["supportedFixes"] as JsonArray ?? []).Select(Js.String).ToList();
+        var presentationRepair = (repairKind is not null && PresentationRepairConditions.ContainsKey(repairKind))
+            || (presentationCard && repairKind == "optional-card-backed-label")
+            || ((nativeEvidence?["verifiedRepairAt"].Truthy() == true || nativeEvidence?["verifiedRepairIndex"] is JsonValue { } index && index.GetValueKind() == System.Text.Json.JsonValueKind.Number && index.D() == Math.Floor(index.D()))
+                && fixes.Any(fix => (presentationCard && CardBackedLabel().IsMatch(fix)) || PresentationRepairConditions.Values.Any(condition => condition.IsMatch(fix))));
+        if (presentationRepair || context.External?.Editable == false)
+        {
+            var native = entry.DeepClone().AsObject();
+            var stripped = nativeEvidence?.DeepClone().AsObject() ?? [];
+            foreach (var key in new[] { "verifiedRepair", "verifiedRepairAt", "verifiedRepairIndex" }) stripped.Remove(key);
+            native["evidence"] = stripped;
+            native["supportedFixes"] = new JsonArray();
+            evidence["native"] = native;
+        }
+        if (context.External is { Editable: false } retained) evidence["retainedSource"] = new JsonObject { ["path"] = retained.Path, ["editable"] = false };
+        JsonObject target;
+        List<string>? supportedFixes;
+        if (context.Shorthand is { } shorthand)
+        {
+            var rowLine = ShorthandRowLine(shorthand.RowMap, nativePath);
+            target = rowLine is null ? SubjectOf(context with { Line = shorthand.DirectiveLine }, blockPointer, identity)
+                : SubjectOf(context with { SourceMap = null, Line = rowLine }, blockPointer, identity);
+            supportedFixes = [$"Edit the diagram shorthand on line {Js.String(target["line"])}, then render again.",
+                "Use an explicit source= or spec= native diagram to control coordinates and layout."];
+        }
+        else if (context.External is { } external)
+        {
+            var origin = context.BlockContext ?? context;
+            var originPointer = $"{origin.Pointer}/source";
+            var parentLine = SourceLocation(origin.SourceMap, originPointer)?["line"] is { } l && l.Truthy() ? l.DeepClone() : origin.Line is > 0 ? JsonValue.Create(origin.Line.Value) : null;
+            var originEvidence = new JsonObject();
+            if (!string.IsNullOrEmpty(origin.SourcePath)) originEvidence["input"] = origin.SourcePath;
+            originEvidence["path"] = originPointer;
+            if (parentLine is not null) originEvidence["line"] = parentLine;
+            evidence["origin"] = originEvidence;
+            if (external.Editable)
+            {
+                target = new JsonObject();
+                foreach (var (key, value) in identity) if (value is not null) target[key] = value.DeepClone();
+                target["component"] = "diagram";
+                if (!string.IsNullOrEmpty(context.PanelId)) target["panelId"] = context.PanelId;
+                target["input"] = external.Path;
+                target["path"] = nativePath;
+                if (repair is not null) evidence["verifiedRepair"] = repair.DeepClone();
+                if (nativeEvidence?["verifiedRepairAt"].Truthy() == true) evidence["verifiedRepairAt"] = nativeEvidence["verifiedRepairAt"]!.DeepClone();
+                if (nativeEvidence?["verifiedRepairIndex"] is JsonValue ri && ri.GetValueKind() == System.Text.Json.JsonValueKind.Number && ri.D() == Math.Floor(ri.D())) evidence["verifiedRepairIndex"] = ri.DeepClone();
+                supportedFixes = entry["supportedFixes"] is JsonArray ? [.. fixes.Select(ExplainerCardCondition)] : null;
+            }
+            else
+            {
+                target = SubjectOf(context, $"{blockPointer}/source", identity);
+                supportedFixes = ["Update the diagram source in a replacement panel, or rebuild the Explainer from the corrected source file."];
+            }
+        }
+        else
+        {
+            var inline = InlineDiagramDiagnostic(entry, blockPointer, context.Original ?? new JsonObject(), context.Rendered);
+            target = SubjectOf(context, inline.Pointer, identity);
+            if (inline.VerifiedRepair is not null) evidence["verifiedRepair"] = inline.VerifiedRepair;
+            if (inline.VerifiedRepairAt is not null) evidence["verifiedRepairAt"] = inline.VerifiedRepairAt;
+            if (nativeEvidence?["verifiedRepairIndex"] is JsonValue ri && ri.GetValueKind() == System.Text.Json.JsonValueKind.Number && ri.D() == Math.Floor(ri.D())) evidence["verifiedRepairIndex"] = ri.DeepClone();
+            supportedFixes = inline.SupportedFixes;
+        }
+        return new Diagnostic($"explainer/{reason}", entry.Str("severity") == "warning" ? Severity.Warning : Severity.Error, entry.Str("message") ?? "",
+            target, evidence, supportedFixes is { Count: > 0 } ? supportedFixes : ["Repair the native diagnostic and render again."], null);
+    }
+
+    // rethrowNative (:722-737). `error` is the JS view of what failed: a thrown error ({message, archifyDiagnostics}), a native
     // process's JSON output ({diagnostics}) or a checker receipt ({checks, composition}).
     internal static Exception RethrowNative(JsonObject error, Context context, string reason)
     {
@@ -561,25 +934,11 @@ internal static partial class ExplainerShorthand
                 })];
             }
         }
-        if (details.Count > 0)
-        {
-            return Throw("Native diagram validation failed.", details.Select(entry =>
-            {
-                var path = entry["subject"]?["path"] is JsonValue p && p.TryGetValue<string>(out var s) ? s : null;
-                var row = path is null ? null : RowPath().Match(path) is { Success: true } m && context.RowMap?.TryGetValue(m.Value, out var line) == true ? line : (int?)null;
-                var pointer = !string.IsNullOrEmpty(context.Pointer) && !string.IsNullOrEmpty(path) && context.RowMap is null ? $"{context.Pointer}/spec{path}"
-                    : string.IsNullOrEmpty(context.Pointer) ? "/" : context.Pointer;
-                var fixes = entry["supportedFixes"] is JsonArray { Count: > 0 } f ? f.Select(Js.String).ToList() : ["Repair the native diagnostic and render again."];
-                return new Diagnostic($"explainer/{reason}", entry["severity"].Truthy() && entry.Str("severity") == "warning" ? Severity.Warning : Severity.Error,
-                    entry.Str("message") ?? "",
-                    SubjectOf(context with { Line = row is > 0 ? row : context.Line }, pointer, new JsonObject { ["diagramType"] = context.DiagramType, ["diagram"] = context.Id }),
-                    new JsonObject { ["reason"] = reason, ["example"] = $"Use a valid native {(string.IsNullOrEmpty(context.DiagramType) ? "diagram" : context.DiagramType)} JSON specification.", ["native"] = entry.DeepClone() },
-                    fixes, null);
-            }));
-        }
+        if (details.Count > 0) return Throw("Native diagram validation failed.", details.Select(entry => AuthoredDiagnostic(context, entry, reason)));
+        const string message = "The native diagram toolchain could not complete this diagram.";
+        var diagnostic = AuthoredDiagnostic(context, new JsonObject { ["message"] = message }, reason);
         var text = error["message"].Truthy() ? Js.String(error["message"]) : "[object Object]";
-        return Fail(context, reason, "The native diagram toolchain could not complete this diagram.",
-            $"Use a valid native {(string.IsNullOrEmpty(context.DiagramType) ? "diagram" : context.DiagramType)} JSON specification.", [],
-            new JsonObject { ["message"] = text.Length > 1000 ? text[..1000] : text });
+        diagnostic.Evidence["native"] = new JsonObject { ["message"] = text.Length > 1000 ? text[..1000] : text };
+        return Throw(message, [diagnostic]);
     }
 }

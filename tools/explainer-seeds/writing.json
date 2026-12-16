@@ -1450,5 +1450,36 @@
         }
       ]
     ]
+  },
+  {
+    "name": "rule-plain-word-zh-phrases",
+    "call": "lintExplainerWriting",
+    "args": [
+      [
+        {
+          "text": "在缓存未命中的情况下，接口回源。该字段被用于校验。由于网络抖动的原因，请求失败。方案旨在通过重试恢复。",
+          "line": 1,
+          "component": "prose"
+        }
+      ]
+    ]
+  },
+  {
+    "name": "sentence-clause-semicolon",
+    "call": "lintExplainerWriting",
+    "args": [
+      [
+        {
+          "text": "The cache keeps a short copy of each answer near the reader so that most requests finish fast; the database only sees the misses that the cache could not serve in time.",
+          "line": 1,
+          "component": "prose"
+        },
+        {
+          "text": "缓存把每个答案的短副本放在读者附近，大多数请求很快完成；数据库只处理缓存来不及服务的未命中请求，所以负载下降很多。",
+          "line": 1,
+          "component": "prose"
+        }
+      ]
+    ]
   }
 ]

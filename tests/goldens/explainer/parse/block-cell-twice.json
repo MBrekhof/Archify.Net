@@ -1,0 +1,137 @@
+{
+  "document": null,
+  "sourceMap": {
+    "/meta": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/meta/title": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/meta/id": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/answer": {
+      "line": 3,
+      "column": 1,
+      "start": 5,
+      "end": 8
+    },
+    "/answer/summary": {
+      "line": 3,
+      "column": 1,
+      "start": 5,
+      "end": 8
+    },
+    "/panels/0": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 108
+    },
+    "/panels/0/id": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 108
+    },
+    "/panels/0/title": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 108
+    },
+    "/panels/0/blocks": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 108
+    },
+    "/panels/0/blocks/0": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 108
+    },
+    "/panels/0/blocks/0/type": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 108
+    },
+    "/panels/0/blocks/0/id": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 108
+    },
+    "/panels/0/blocks/0/diagramType": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 108
+    },
+    "/panels/0/blocks/0/nodeBlocks": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 108
+    },
+    "/panels/0/blocks/0/nodeBlocks/api": {
+      "line": 8,
+      "column": 1,
+      "start": 41,
+      "end": 85
+    }
+  },
+  "format": "markdown",
+  "sourceText": "# T\n\nA.\n\n## Q {#q}\n\n@architecture id=map\n| api | API | backend | block:a | block:b |\n| db | DB | database |\n",
+  "diagnostics": [
+    {
+      "code": "explainer/parse-diagram",
+      "severity": "error",
+      "message": "A node accepts one reference of each kind.",
+      "subject": {
+        "line": 8,
+        "column": 1,
+        "component": "diagram",
+        "path": "/"
+      },
+      "evidence": {
+        "reason": "A node accepts one reference of each kind.",
+        "example": "| api | API | backend | block:api-notes |"
+      },
+      "supportedFixes": [
+        "Use the documented syntax, for example: | api | API | backend | block:api-notes |"
+      ]
+    },
+    {
+      "code": "explainer/diagram-row",
+      "severity": "error",
+      "message": "Expected 2–3 pipe-separated fields.",
+      "subject": {
+        "component": "diagram",
+        "line": 8,
+        "path": "/panels/0/blocks/0",
+        "panelId": "q",
+        "diagram": "map",
+        "diagramType": "architecture"
+      },
+      "evidence": {
+        "reason": "diagram-row",
+        "example": "api | API | backend"
+      },
+      "supportedFixes": [
+        "Use this form: api | API | backend"
+      ]
+    }
+  ]
+}

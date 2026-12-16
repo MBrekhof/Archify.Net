@@ -1,0 +1,111 @@
+{
+  "document": null,
+  "sourceMap": {
+    "/meta": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/meta/title": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/meta/id": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/answer": {
+      "line": 3,
+      "column": 1,
+      "start": 5,
+      "end": 8
+    },
+    "/answer/summary": {
+      "line": 3,
+      "column": 1,
+      "start": 5,
+      "end": 8
+    },
+    "/meta/feedback_links": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 34
+    },
+    "/panels/0": {
+      "line": 7,
+      "column": 1,
+      "start": 35,
+      "end": 52
+    },
+    "/panels/0/id": {
+      "line": 7,
+      "column": 1,
+      "start": 35,
+      "end": 52
+    },
+    "/panels/0/title": {
+      "line": 7,
+      "column": 1,
+      "start": 35,
+      "end": 52
+    },
+    "/panels/0/blocks": {
+      "line": 7,
+      "column": 1,
+      "start": 35,
+      "end": 52
+    },
+    "/panels/0/blocks/0": {
+      "line": 9,
+      "column": 1,
+      "start": 46,
+      "end": 52
+    },
+    "/panels/0/blocks/0/type": {
+      "line": 9,
+      "column": 1,
+      "start": 46,
+      "end": 52
+    },
+    "/panels/0/blocks/0/text": {
+      "line": 9,
+      "column": 1,
+      "start": 46,
+      "end": 52
+    },
+    "/panels/0/blocks/0/id": {
+      "line": 9,
+      "column": 1,
+      "start": 46,
+      "end": 52
+    }
+  },
+  "format": "markdown",
+  "sourceText": "# T\n\nA.\n\n@meta feedback_links=yes\n\n## Q {#q}\n\nText.\n",
+  "diagnostics": [
+    {
+      "code": "explainer/parse-meta",
+      "severity": "error",
+      "message": "feedback_links must be true or false.",
+      "subject": {
+        "line": 5,
+        "column": 1,
+        "component": "meta",
+        "path": "/"
+      },
+      "evidence": {
+        "reason": "feedback_links must be true or false.",
+        "example": "@meta feedback_links=false"
+      },
+      "supportedFixes": [
+        "Use the documented syntax, for example: @meta feedback_links=false"
+      ]
+    }
+  ]
+}

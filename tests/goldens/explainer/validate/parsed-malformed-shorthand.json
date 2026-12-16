@@ -1,0 +1,26 @@
+{
+  "ok": false,
+  "diagnostics": [
+    {
+      "code": "explainer/malformed-text",
+      "severity": "error",
+      "message": "Text contains a NUL character (U+0000).",
+      "subject": {
+        "line": 11,
+        "column": 1,
+        "component": "diagram",
+        "path": "/panels/0/blocks/0",
+        "panelId": "q",
+        "input": "answer.md"
+      },
+      "evidence": {
+        "kind": "nul",
+        "codeUnit": "U+0000",
+        "offset": 1
+      },
+      "supportedFixes": [
+        "Edit the diagram shorthand on line 11 to remove or replace the malformed character, then rerun validation."
+      ]
+    }
+  ]
+}
