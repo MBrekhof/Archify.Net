@@ -1,0 +1,519 @@
+[
+  {
+    "code": "clean-flow/endpoint-side-direction",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] architecture connections[6] \"api_a\" -> \"events\" first segment 0 [160, 672] -> [698, 170] does not honor fromSide \"top\" — it must run vertical upward; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 6,
+      "from": "api_a",
+      "to": "events"
+    },
+    "evidence": {
+      "endpoint": "source",
+      "authoredField": "fromSide",
+      "sideOrigin": "authored",
+      "side": "top",
+      "segmentIndex": 0,
+      "from": [
+        160,
+        672
+      ],
+      "to": [
+        698,
+        170
+      ],
+      "expectedAxis": "vertical",
+      "expectedDirection": "upward"
+    }
+  },
+  {
+    "code": "clean-flow/endpoint-side-direction",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] architecture connections[6] \"api_a\" -> \"events\" final segment 2 [1103, 170] -> [394, 672] does not honor toSide \"top\" — it must run vertical downward from above; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 6,
+      "from": "api_a",
+      "to": "events"
+    },
+    "evidence": {
+      "endpoint": "target",
+      "authoredField": "toSide",
+      "sideOrigin": "authored",
+      "side": "top",
+      "segmentIndex": 2,
+      "from": [
+        1103,
+        170
+      ],
+      "to": [
+        394,
+        672
+      ],
+      "expectedAxis": "vertical",
+      "expectedDirection": "downward from above"
+    }
+  },
+  {
+    "code": "clean-flow/endpoint-side-direction",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] architecture connections[7] \"api_b\" -> \"events\" first segment 0 [160, 840] -> [698, 380] does not honor fromSide \"top\" — it must run vertical upward; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 7,
+      "from": "api_b",
+      "to": "events"
+    },
+    "evidence": {
+      "endpoint": "source",
+      "authoredField": "fromSide",
+      "sideOrigin": "authored",
+      "side": "top",
+      "segmentIndex": 0,
+      "from": [
+        160,
+        840
+      ],
+      "to": [
+        698,
+        380
+      ],
+      "expectedAxis": "vertical",
+      "expectedDirection": "upward"
+    }
+  },
+  {
+    "code": "clean-flow/endpoint-side-direction",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] architecture connections[7] \"api_b\" -> \"events\" final segment 2 [1103, 380] -> [394, 744] does not honor toSide \"bottom\" — it must run vertical upward from below; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 7,
+      "from": "api_b",
+      "to": "events"
+    },
+    "evidence": {
+      "endpoint": "target",
+      "authoredField": "toSide",
+      "sideOrigin": "authored",
+      "side": "bottom",
+      "segmentIndex": 2,
+      "from": [
+        1103,
+        380
+      ],
+      "to": [
+        394,
+        744
+      ],
+      "expectedAxis": "vertical",
+      "expectedDirection": "upward from below"
+    }
+  },
+  {
+    "code": "clean-flow/edge-through-node",
+    "severity": "error",
+    "message": "[clean-flow/edge-through-node] architecture connections[6] \"api_a\" -> \"events\" crosses component \"gateway\" (unrelated to this relationship) on segment 0 [160, 672] -> [698, 170] (2px clearance) — if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 6,
+      "from": "api_a",
+      "to": "events"
+    },
+    "evidence": {
+      "obstacleKind": "component",
+      "obstacleId": "gateway",
+      "segmentIndex": 0,
+      "from": [
+        160,
+        672
+      ],
+      "to": [
+        698,
+        170
+      ],
+      "clearancePx": 2
+    }
+  },
+  {
+    "code": "clean-flow/edge-through-node",
+    "severity": "error",
+    "message": "[clean-flow/edge-through-node] architecture connections[6] \"api_a\" -> \"events\" crosses component \"redis\" (unrelated to this relationship) on segment 0 [160, 672] -> [698, 170] (2px clearance) — if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 6,
+      "from": "api_a",
+      "to": "events"
+    },
+    "evidence": {
+      "obstacleKind": "component",
+      "obstacleId": "redis",
+      "segmentIndex": 0,
+      "from": [
+        160,
+        672
+      ],
+      "to": [
+        698,
+        170
+      ],
+      "clearancePx": 2
+    }
+  },
+  {
+    "code": "clean-flow/edge-through-node",
+    "severity": "error",
+    "message": "[clean-flow/edge-through-node] architecture connections[9] \"postgres\" -> \"replica\" crosses component \"audit\" (unrelated to this relationship) on segment 0 [394, 912] -> [394, 1081] (2px clearance) — if the authored route/labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 9,
+      "from": "postgres",
+      "to": "replica"
+    },
+    "evidence": {
+      "obstacleKind": "component",
+      "obstacleId": "audit",
+      "segmentIndex": 0,
+      "from": [
+        394,
+        912
+      ],
+      "to": [
+        394,
+        1081
+      ],
+      "clearancePx": 2
+    }
+  },
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase architecture connections[2] \"gateway\" -> \"api_a\" crosses connections[4] \"api_a\" -> \"redis\" at [268, 655.5] (segments 1 and 0) — if the authored route/labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 2,
+      "from": "gateway",
+      "to": "api_a"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 4,
+        "from": "api_a",
+        "to": "redis"
+      },
+      "point": [
+        268,
+        655.5
+      ],
+      "segmentIndex": 1,
+      "otherSegmentIndex": 0
+    }
+  },
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase architecture connections[2] \"gateway\" -> \"api_a\" crosses connections[6] \"api_a\" -> \"events\" at [268, 571.2] (segments 1 and 0) — if the authored route/labelAt/via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 2,
+      "from": "gateway",
+      "to": "api_a"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 6,
+        "from": "api_a",
+        "to": "events"
+      },
+      "point": [
+        268,
+        571.2267657992566
+      ],
+      "segmentIndex": 1,
+      "otherSegmentIndex": 0
+    }
+  },
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase architecture connections[3] \"gateway\" -> \"api_b\" crosses connections[4] \"api_a\" -> \"redis\" at [268, 655.5] (segments 1 and 0) — if the authored route/labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 3,
+      "from": "gateway",
+      "to": "api_b"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 4,
+        "from": "api_a",
+        "to": "redis"
+      },
+      "point": [
+        268,
+        655.5
+      ],
+      "segmentIndex": 1,
+      "otherSegmentIndex": 0
+    }
+  },
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase architecture connections[3] \"gateway\" -> \"api_b\" crosses connections[6] \"api_a\" -> \"events\" at [268, 571.2] (segments 1 and 0) — if the authored route/labelAt/via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 3,
+      "from": "gateway",
+      "to": "api_b"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 6,
+        "from": "api_a",
+        "to": "events"
+      },
+      "point": [
+        268,
+        571.2267657992566
+      ],
+      "segmentIndex": 1,
+      "otherSegmentIndex": 0
+    }
+  },
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase architecture connections[3] \"gateway\" -> \"api_b\" crosses connections[7] \"api_b\" -> \"events\" at [268, 747.7] (segments 1 and 0) — if the authored route/labelAt/via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 3,
+      "from": "gateway",
+      "to": "api_b"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 7,
+        "from": "api_b",
+        "to": "events"
+      },
+      "point": [
+        268,
+        747.6579925650558
+      ],
+      "segmentIndex": 1,
+      "otherSegmentIndex": 0
+    }
+  },
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase architecture connections[6] \"api_a\" -> \"events\" crosses connections[7] \"api_b\" -> \"events\" at [806.4, 380] (segments 2 and 1) — if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 6,
+      "from": "api_a",
+      "to": "events"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 7,
+        "from": "api_b",
+        "to": "events"
+      },
+      "point": [
+        806.4063745019921,
+        380
+      ],
+      "segmentIndex": 2,
+      "otherSegmentIndex": 1
+    }
+  },
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase architecture connections[7] \"api_b\" -> \"events\" crosses connections[8] \"events\" -> \"worker\" at [464.1, 708] (segments 2 and 0) — if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 7,
+      "from": "api_b",
+      "to": "events"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 8,
+        "from": "events",
+        "to": "worker"
+      },
+      "point": [
+        464.12087912087907,
+        708
+      ],
+      "segmentIndex": 2,
+      "otherSegmentIndex": 0
+    }
+  },
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase architecture connections[9] \"postgres\" -> \"replica\" crosses connections[10] \"worker\" -> \"audit\" at [394, 1006] (segments 0 and 1) — if the authored route/labelAt/fromSide/toSide/labelDy are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 9,
+      "from": "postgres",
+      "to": "replica"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 10,
+        "from": "worker",
+        "to": "audit"
+      },
+      "point": [
+        394,
+        1006
+      ],
+      "segmentIndex": 0,
+      "otherSegmentIndex": 1
+    }
+  },
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase architecture connections[10] \"worker\" -> \"audit\" crosses connections[11] \"worker\" -> \"observability\" at [609.3, 1002] (segments 0 and 1) — if the authored fromSide/toSide/labelDy/route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 10,
+      "from": "worker",
+      "to": "audit"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 11,
+        "from": "worker",
+        "to": "observability"
+      },
+      "point": [
+        609.3137084989847,
+        1002
+      ],
+      "segmentIndex": 0,
+      "otherSegmentIndex": 1
+    }
+  },
+  {
+    "code": "composition/micro-segment",
+    "severity": "error",
+    "message": "[composition/micro-segment] showcase architecture connections[11] \"worker\" -> \"observability\" has a 0.9px interior segment 1 [610, 1002] -> [609.1, 1002] that is below the 8px micro-segment floor — if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and move route/via points into a wider corridor or move the component so every turn has room to read.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 11,
+      "from": "worker",
+      "to": "observability"
+    },
+    "evidence": {
+      "segmentIndex": 1,
+      "position": "interior",
+      "lengthPx": 0.9,
+      "minimumPx": 8,
+      "from": [
+        610,
+        1002
+      ],
+      "to": [
+        609.1,
+        1002
+      ]
+    }
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase architecture label \"VPC route\" on connections[2] \"gateway\" -> \"api_a\" label \"VPC route\" is 0px from connections[6] \"api_a\" -> \"events\" label \"publish\" segment 0 [160, 672] -> [698, 170] (label rect [567, 265, 53, 14]; minimum 4px) — if the authored route/labelAt/via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 2,
+      "from": "gateway",
+      "to": "api_a"
+    },
+    "evidence": {
+      "label": "VPC route",
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 6,
+        "from": "api_a",
+        "to": "events"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "gateway",
+          "to": "api_a",
+          "label": "VPC route",
+          "variant": "emphasis",
+          "route": "orthogonal-h",
+          "labelAt": [
+            594,
+            275
+          ]
+        },
+        "relationIndex": 2,
+        "label": "VPC route",
+        "x": 567.4,
+        "y": 265,
+        "width": 53.199999999999996,
+        "height": 14,
+        "lx": 594,
+        "ly": 275
+      },
+      "from": [
+        160,
+        672
+      ],
+      "to": [
+        698,
+        170
+      ]
+    }
+  }
+]

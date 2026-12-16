@@ -1,0 +1,154 @@
+<svg viewBox="0 0 761 338" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-parent-href="drilldown-platform.html" data-quality-profile="standard" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+        <title id="archify-diagram-title">Integrations Map</title>
+        <desc id="archify-diagram-description">Sibling architecture HTML; header Back returns to the platform map</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-node-ui] [data-node-id] > rect:not(.c-mask) { stroke-width: 1.25px; }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend { fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-database { fill: color-mix(in srgb, var(--database-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-cloud { fill: color-mix(in srgb, var(--cloud-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-security { fill: color-mix(in srgb, var(--security-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-messagebus { fill: color-mix(in srgb, var(--messagebus-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-external { fill: color-mix(in srgb, var(--external-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 72%, var(--mask)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-region { fill: color-mix(in srgb, var(--cloud-stroke) 3%, transparent); stroke: color-mix(in srgb, var(--cloud-stroke) 42%, var(--lane-stroke)); stroke-dasharray: none; }
+          svg[data-node-ui] .c-security-group { stroke: color-mix(in srgb, var(--security-stroke) 58%, var(--lane-stroke)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-security-group { stroke-dasharray: 4 3; }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-lane { stroke: var(--lane-stroke); stroke-dasharray: none; }
+          svg[data-node-ui] [data-graph-role="structural-frame-label-mask"] { rx: 5px; fill: color-mix(in srgb, var(--cloud-stroke) 10%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 38%, var(--mask)); stroke-width: .8px; }
+          svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
+          svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
+          svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 3px; }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Boundaries (behind everything) -->
+
+
+        <!-- Connection paths (before components for correct z-order) -->
+        <g data-graph-role="automatic-crossover" style="--step:0">
+          <path data-graph-role="automatic-crossover-underlay" d="M 168 84 L 260 84" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="slack" data-edge-to="gateway" data-edge-label="events" data-edge-key="0" data-composition-points="168,84;260,84" data-composition-crossover="halo" data-composition-independent="true" d="M 168 84 L 260 84" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:1">
+          <path data-graph-role="automatic-crossover-underlay" d="M 445 84 L 537 84" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="gateway" data-edge-to="hooks" data-edge-label="dispatch" data-edge-key="1" data-composition-points="445,84;537,84" data-composition-crossover="halo" d="M 445 84 L 537 84" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:2">
+          <path data-graph-role="automatic-crossover-underlay" d="M 429 120 L 429 218 Q 429 226 437 226 L 537 226" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="gateway" data-edge-to="billing" data-edge-label="settle" data-edge-key="2" data-composition-points="429,120;429,226;537,226" data-composition-crossover="halo" data-composition-independent="true" d="M 429 120 L 429 218 Q 429 226 437 226 L 537 226" class="a-dashed" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+
+        <!-- Components -->
+        <g id="node-slack" data-node-id="slack" data-node-label="Slack" tabindex="0" role="button" aria-label="Focus Slack, notify, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="notify" data-node-context="Architecture component">
+          <title>Slack · notify · Architecture component</title>
+          <rect x="48" y="54" width="120" height="60" rx="8" class="c-mask"/>
+          <rect x="48" y="54" width="120" height="60" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(54 60) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="108" y="82" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Slack</text>
+        <text data-detail="context" x="108" y="98" class="t-muted" font-size="10.5" text-anchor="middle">notify</text>
+        </g>
+
+<a class="archify-drilldown-link" data-archify-drilldown="1" href="drilldown-platform.html" aria-label="Integration Gateway">
+                <g id="node-gateway" data-node-id="gateway" data-node-label="Integration Gateway" tabindex="0" role="button" aria-label="Focus Integration Gateway, retry / auth, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="retry / auth" data-node-tag="href back" data-node-context="Architecture component" data-node-drilldowns="[{&quot;href&quot;:&quot;drilldown-platform.html&quot;,&quot;label&quot;:&quot;Integration Gateway&quot;}]">
+          <title>Integration Gateway · retry / auth · Architecture component · href back</title>
+          <rect x="260" y="48" width="185" height="72" rx="8" class="c-mask"/>
+          <rect x="260" y="48" width="185" height="72" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(266 54) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="352.5" y="82" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Integration Gateway</text>
+        <text data-detail="context" x="352.5" y="98" class="t-muted" font-size="10.5" text-anchor="middle">retry / auth</text>
+        <text data-detail="fine" x="352.5" y="112" class="t-backend" font-size="7" text-anchor="middle">href back</text>
+          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(434 109)" aria-hidden="true">
+          <circle r="6" class="archify-drilldown-mark-disc"/>
+          <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
+        </g>
+        </g>
+        </a>
+
+        <g id="node-hooks" data-node-id="hooks" data-node-label="Webhooks" tabindex="0" role="button" aria-label="Focus Webhooks, outbound, Architecture component" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="outbound" data-node-context="Architecture component">
+          <title>Webhooks · outbound · Architecture component</title>
+          <rect x="537" y="54" width="120" height="60" rx="8" class="c-mask"/>
+          <rect x="537" y="54" width="120" height="60" rx="8" class="c-messagebus" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(543 60) scale(0.6875)">
+            <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
+            <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
+            <circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
+            <circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="597" y="82" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Webhooks</text>
+        <text data-detail="context" x="597" y="98" class="t-muted" font-size="10.5" text-anchor="middle">outbound</text>
+        </g>
+
+        <g id="node-billing" data-node-id="billing" data-node-label="Billing" tabindex="0" role="button" aria-label="Focus Billing, Stripe, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="Stripe" data-node-context="Architecture component">
+          <title>Billing · Stripe · Architecture component</title>
+          <rect x="537" y="210" width="120" height="60" rx="8" class="c-mask"/>
+          <rect x="537" y="210" width="120" height="60" rx="8" class="c-external" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(543 216) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="597" y="238" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Billing</text>
+        <text data-detail="context" x="597" y="254" class="t-muted" font-size="10.5" text-anchor="middle">Stripe</text>
+        </g>
+
+        <!-- Connection labels -->
+        <g data-detail="context" data-edge-from="slack" data-edge-to="gateway" data-edge-label="events" data-edge-key="0">
+          <rect x="194.6" y="64" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="214" y="74" class="t-edge-default" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">events</text>
+        </g>
+        <g data-detail="context" data-edge-from="gateway" data-edge-to="hooks" data-edge-label="dispatch" data-edge-key="1">
+          <rect x="671.8" y="154" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="696" y="164" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="44.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">dispatch</text>
+        </g>
+        <g data-detail="context" data-edge-from="gateway" data-edge-to="billing" data-edge-label="settle" data-edge-key="2">
+          <rect x="463.6" y="206" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="483" y="216" class="t-edge-dashed" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">settle</text>
+        </g>
+
+        <!-- Boundary labels (foreground masks keep routes out of titles) -->
+
+
+        <!-- Legend -->
+        <g data-legend="" data-legend-bridge="">
+          <text x="40" y="302" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="40" data-legend-baseline="322" data-legend-width="87">
+            <rect x="40" y="313" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="62" y="322" class="t-muted" font-size="10" font-weight="500">Backend</text>
+          </g>
+          <g data-legend-semantic-kind="messagebus" data-legend-kind="messagebus" data-legend-label="Message bus" data-legend-x="149" data-legend-baseline="322" data-legend-width="112">
+            <rect x="149" y="313" width="16" height="10" rx="2.5" class="c-messagebus" stroke-width="1"/>
+            <text x="171" y="322" class="t-muted" font-size="10" font-weight="500">Message bus</text>
+          </g>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="External" data-legend-x="283" data-legend-baseline="322" data-legend-width="93">
+            <rect x="283" y="313" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="305" y="322" class="t-muted" font-size="10" font-weight="500">External</text>
+          </g>
+        </g>
+      </svg>

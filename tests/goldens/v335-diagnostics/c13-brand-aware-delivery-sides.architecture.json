@@ -1,0 +1,181 @@
+[
+  {
+    "code": "clean-flow/endpoint-side-direction",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] architecture connections[6] id \"container-to-billing\" \"container\" -> \"billing\" first segment 0 [126.5, 492] -> [653, 374] does not honor fromSide \"bottom\" — it must run vertical downward; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 6,
+      "id": "container-to-billing",
+      "from": "container",
+      "to": "billing"
+    },
+    "evidence": {
+      "endpoint": "source",
+      "authoredField": "fromSide",
+      "sideOrigin": "authored",
+      "side": "bottom",
+      "segmentIndex": 0,
+      "from": [
+        126.5,
+        492
+      ],
+      "to": [
+        653,
+        374
+      ],
+      "expectedAxis": "vertical",
+      "expectedDirection": "downward"
+    }
+  },
+  {
+    "code": "clean-flow/endpoint-side-direction",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] architecture connections[6] id \"container-to-billing\" \"container\" -> \"billing\" final segment 2 [835, 374] -> [506.5, 560] does not honor toSide \"top\" — it must run vertical downward from above; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 6,
+      "id": "container-to-billing",
+      "from": "container",
+      "to": "billing"
+    },
+    "evidence": {
+      "endpoint": "target",
+      "authoredField": "toSide",
+      "sideOrigin": "authored",
+      "side": "top",
+      "segmentIndex": 2,
+      "from": [
+        835,
+        374
+      ],
+      "to": [
+        506.5,
+        560
+      ],
+      "expectedAxis": "vertical",
+      "expectedDirection": "downward from above"
+    }
+  },
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"change set\" overlaps component \"claude\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 1,
+      "id": "claude-to-github",
+      "from": "claude",
+      "to": "github",
+      "path": "/connections/1"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 97.5,
+        "y": 188,
+        "width": 58,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "claude",
+        "type": "frontend",
+        "label": "Claude",
+        "x": 66.5,
+        "y": 176,
+        "width": 120,
+        "height": 60
+      }
+    }
+  },
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"approved build\" overlaps component \"github\". Adjust labelDx/labelDy/labelSegment or set labelAt.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 2,
+      "id": "github-to-container",
+      "from": "github",
+      "to": "container",
+      "path": "/connections/2"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 87.9,
+        "y": 316,
+        "width": 77.2,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "github",
+        "type": "messagebus",
+        "label": "GitHub",
+        "x": 66.5,
+        "y": 304,
+        "width": 120,
+        "height": 60
+      }
+    }
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase architecture label \"SQL\" on connections[5] id \"container-to-database\" \"container\" -> \"database\" label \"SQL\" is 2.8px from connections[6] id \"container-to-billing\" \"container\" -> \"billing\" label \"create charge\" segment 0 [126.5, 492] -> [653, 374] (label rect [610, 360, 30, 14]; minimum 4px) — if the authored fromSide/toSide/labelAt/via are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 5,
+      "id": "container-to-database",
+      "from": "container",
+      "to": "database"
+    },
+    "evidence": {
+      "label": "SQL",
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 6,
+        "id": "container-to-billing",
+        "from": "container",
+        "to": "billing"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 2.8,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "id": "container-to-database",
+          "from": "container",
+          "to": "database",
+          "label": "SQL",
+          "fromSide": "bottom",
+          "toSide": "top",
+          "labelAt": [
+            625,
+            370
+          ]
+        },
+        "relationIndex": 5,
+        "label": "SQL",
+        "x": 610,
+        "y": 360,
+        "width": 30,
+        "height": 14,
+        "lx": 625,
+        "ly": 370
+      },
+      "from": [
+        126.5,
+        492
+      ],
+      "to": [
+        653,
+        374
+      ]
+    }
+  }
+]

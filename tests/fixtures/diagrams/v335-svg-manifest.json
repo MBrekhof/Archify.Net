@@ -826,6 +826,69 @@
     "card": "C4"
   },
   {
+    "name": "v335-c13-checkout-platform.base-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-checkout-platform.base-draft.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-checkout-platform.base-draft.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-checkout-platform.base-sides.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-checkout-platform.base-sides.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-checkout-platform.base-sides.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-checkout-platform.head-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-checkout-platform.head-draft.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-checkout-platform.head-draft.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-checkout-ledger-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-checkout-ledger-draft.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-checkout-ledger-draft.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-checkout-ledger-sides.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-checkout-ledger-sides.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-checkout-ledger-sides.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-drilldown-overview-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-drilldown-overview-draft.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-drilldown-overview-draft.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-drilldown-platform-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-drilldown-platform-draft.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-drilldown-platform-draft.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-drilldown-integrations-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-drilldown-integrations-draft.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-drilldown-integrations-draft.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-drilldown-integrations-sides.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-drilldown-integrations-sides.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-drilldown-integrations-sides.architecture.svg",
+    "card": "C13"
+  },
+  {
     "name": "v335-outer-rail-kept.erd",
     "type": "erd",
     "input": "tests/fixtures/diagrams/v335-outer-rail-kept.erd.json",

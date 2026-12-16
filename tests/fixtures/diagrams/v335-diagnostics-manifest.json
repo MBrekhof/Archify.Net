@@ -217,6 +217,69 @@
     "card": "C4"
   },
   {
+    "name": "v335-c13-web-app-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-web-app-draft.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-web-app-draft.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-web-app-sides.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-web-app-sides.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-web-app-sides.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-checkout-platform.head-sides.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-checkout-platform.head-sides.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-checkout-platform.head-sides.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-brand-aware-delivery-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-brand-aware-delivery-draft.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-brand-aware-delivery-draft.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-brand-aware-delivery-sides.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-brand-aware-delivery-sides.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-brand-aware-delivery-sides.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-production-deployment-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-production-deployment-draft.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-production-deployment-draft.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-production-deployment-sides.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-production-deployment-sides.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-production-deployment-sides.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-web-app-pinned.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-web-app-pinned.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-web-app-pinned.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-production-deployment-pinned.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-production-deployment-pinned.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-production-deployment-pinned.architecture.json",
+    "card": "C13"
+  },
+  {
     "name": "v335-collapsed-route.erd",
     "type": "erd",
     "input": "tests/fixtures/diagrams/v335-collapsed-route.erd.json",

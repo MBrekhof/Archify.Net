@@ -3795,7 +3795,10 @@ write('fixtures/js/pele-tokens.json', {
   const { compileArchitecture: compileArchitectureC4 } = await imp('renderers/architecture/architecture-compiler.mjs');
   const diagnosticRows = [];
   fs.mkdirSync(out('goldens/v335-diagnostics'), { recursive: true });
-  for (const seed of JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/v335-seeds/C4.json'), 'utf8'))) {
+  // PORT-031 (C13): tools/v335-seeds/C13.json (written by make-c13.mjs), the upstream examples as layout.mode "auto" first
+  // drafts, go through the same loop; upstream rejects half of them, which become diagnostics rows.
+  for (const seed of ['C4', 'C13'].flatMap(card => JSON.parse(fs.readFileSync(path.join(ROOT, `tools/v335-seeds/${card}.json`), 'utf8'))
+    .map(entry => ({ ...entry, card })))) {
     const input = `tests/fixtures/diagrams/v335-${seed.name}.${seed.type}.json`;
     write(`fixtures/diagrams/v335-${seed.name}.${seed.type}.json`, seed.doc);
     if (!seed.fails) {
@@ -3805,7 +3808,7 @@ write('fixtures/js/pele-tokens.json', {
       const drawn = svgOf(fs.readFileSync(page, 'utf8'));
       if (!drawn.startsWith('<svg viewBox=') || (seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`v335-${seed.name}.${seed.type}: branch not reached (${seed.source})`);
       fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
-      svgRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, svg, card: 'C4' });
+      svgRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, svg, card: seed.card });
       continue;
     }
     const { diagram } = await loadArchitecture({ rendererDir: path.join(UP, 'renderers/architecture'), diagramType: 'architecture', defaultExample: 'web-app.architecture.json',
@@ -3820,7 +3823,7 @@ write('fixtures/js/pele-tokens.json', {
     if (!diagnostics || (seed.reach && !diagnostics.some(({ code }) => new RegExp(seed.reach).test(code)))) throw new Error(`v335-${seed.name}.${seed.type}: expected failure not reached (${seed.source})`);
     const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
     write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
-    diagnosticRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, diagnostics: golden, card: 'C4' });
+    diagnosticRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, diagnostics: golden, card: seed.card });
   }
   // PORT-023 (C5): tools/v335-seeds/C5.json, ERD and class inputs picked by V8 coverage of erd/*.mjs and the class routing
   // functions (or taken from upstream's tests). A rendering seed joins the SVG rows; a seed with `fails: true` is compiled in

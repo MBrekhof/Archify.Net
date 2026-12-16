@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Brand-aware AI delivery",
+    "output": "brand-aware-delivery.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "request",
+      "type": "external",
+      "label": "Product request",
+      "sublabel": "Owner brief"
+    },
+    {
+      "id": "claude",
+      "type": "frontend",
+      "label": "Claude",
+      "sublabel": "Plan and author",
+      "brand": "claude"
+    },
+    {
+      "id": "github",
+      "type": "messagebus",
+      "label": "GitHub",
+      "sublabel": "Review and merge",
+      "brand": "github"
+    },
+    {
+      "id": "container",
+      "type": "backend",
+      "label": "Docker service",
+      "sublabel": "Build and run",
+      "brand": "docker"
+    },
+    {
+      "id": "edge",
+      "type": "cloud",
+      "label": "Cloudflare",
+      "sublabel": "Global delivery",
+      "brand": "cloudflare"
+    },
+    {
+      "id": "customer",
+      "type": "external",
+      "label": "Customers",
+      "sublabel": "Web and mobile"
+    },
+    {
+      "id": "database",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "Durable state",
+      "brand": "postgresql"
+    },
+    {
+      "id": "billing",
+      "type": "external",
+      "label": "Stripe",
+      "sublabel": "Billing events",
+      "brand": "stripe"
+    }
+  ],
+  "connections": [
+    {
+      "id": "brief-to-claude",
+      "from": "request",
+      "to": "claude",
+      "label": "brief",
+      "variant": "emphasis"
+    },
+    {
+      "id": "claude-to-github",
+      "from": "claude",
+      "to": "github",
+      "label": "change set",
+      "labelDy": -28
+    },
+    {
+      "id": "github-to-container",
+      "from": "github",
+      "to": "container",
+      "label": "approved build",
+      "labelDy": -28
+    },
+    {
+      "id": "container-to-edge",
+      "from": "container",
+      "to": "edge",
+      "label": "deploy"
+    },
+    {
+      "id": "edge-to-customer",
+      "from": "edge",
+      "to": "customer",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "container-to-database",
+      "from": "container",
+      "to": "database",
+      "label": "SQL",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        625,
+        370
+      ]
+    },
+    {
+      "id": "container-to-billing",
+      "from": "container",
+      "to": "billing",
+      "label": "create charge",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "via": [
+        [
+          653,
+          374
+        ],
+        [
+          835,
+          374
+        ]
+      ]
+    },
+    {
+      "id": "billing-to-database",
+      "from": "billing",
+      "to": "database",
+      "label": "webhook",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Identity at a glance",
+      "items": [
+        "Semantic color still explains technical role",
+        "Brand badges identify the actual products"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Portable by default",
+      "items": [
+        "Preset marks ship inside Archify",
+        "Every visual export keeps the same badge"
+      ]
+    }
+  ],
+  "layout": {
+    "mode": "auto"
+  }
+}
