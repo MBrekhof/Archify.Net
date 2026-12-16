@@ -79,10 +79,16 @@ internal static class WorkflowPlacementRepair
             components.Add(new(component, cyclic));
         }
         var leftRail = components.Any(c => c.Cyclic);
-        if (!leftRail) return new(false, "No return cycle connected to the main path.");
+        // workflow-placement-repair.mjs:48-50: a branch to the main path no longer needs a return rail.
+        if (!leftRail && !input.Edges.Any(e => mainIndex.Has(IdKey(e["from"])) && offIds.Has(IdKey(e["to"]))))
+            return new(false, "No branch connected to the main path.");
         var rightRail = components.Any(c => !c.Cyclic && c.Ids.Count > 1);
         double start = leftRail ? 1 : 0, end = rightRail ? 4 : 5;
-        var proposed = WorkflowDoc.From(input.ToJson());   // structuredClone: keeps -0, drops the Symbol
+        // cloneWorkflowForRepair (:100-113): structuredClone plus the own Symbols, i.e. the geometry policy and the nodes' resolved
+        // brand marks. ponytail: C14 (PORT-032) — the port resolves brand marks per authored node object (BrandMarks.BrandMarkFor),
+        // so the cloned nodes have none, as with v3.2.0's structuredClone.
+        var proposed = WorkflowDoc.From(input.ToJson());   // structuredClone: keeps -0
+        proposed.AbsoluteGeometryPolicy = input.AbsoluteGeometryPolicy;
         var moved = new JsMap<string, JsonObject>();
         foreach (var n in proposed.Nodes) moved.Set(Id(n), n);
         int? LaneOf(JsonObject n) => laneIndex.Has(IdKey(n["lane"])) ? laneIndex.Get(IdKey(n["lane"])) : null;

@@ -58,7 +58,9 @@ internal sealed partial class WorkflowCompilation
                 problems.Add($"Node \"{node.Id}\" produced non-finite coordinates — check col, width, height, and yOffset are numbers.");
                 continue;
             }
-            problems.AddRange(WorkflowScene.WorkflowNodeTextProblems(source, node.Width, node.Brand));
+            // ponytail: Task 3 (PORT-024) ports workflow-validation.mjs:342-364 here: the brand-rail message joined with the
+            // secondary problems, and the typed node-*-overflow diagnostics. Until then the plain problems.
+            problems.AddRange(WorkflowScene.MeasureWorkflowNodeText(source, node.Width, node.Brand).Problems);
 
             var top = lanes.LaneTop(source["lane"]);
             var contentTop = top + layout.LaneTitleH + lanes.LaneGroupHeaderH(source["lane"]);

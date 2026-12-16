@@ -45,7 +45,7 @@ internal sealed partial class WorkflowCompilation
     static bool HasAny(JsonObject edge, params string[] fields) => fields.Any(edge.ContainsKey);
     bool SharesEndpoint(JsonObject edge, JsonObject other) =>
         ((JsonNode?[])[edge["from"], edge["to"]]).Any(id => StrictEquals(id, other["from"]) || StrictEquals(id, other["to"]));
-    static double StrokeWidth(JsonObject relation) => Js.Or(relation.Num("width"), relation.Str("variant") == "emphasis" ? 1.8 : 1.4);
+    static double StrokeWidth(JsonObject relation) => WorkflowEdgeStrokeWidth(relation);
     static JsonObject ArrowRelation(JsonObject relation)
     {
         var copy = relation.DeepClone().AsObject();

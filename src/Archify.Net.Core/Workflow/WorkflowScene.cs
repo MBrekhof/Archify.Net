@@ -3,9 +3,14 @@ using static Archify.Net.WorkflowModel;
 
 namespace Archify.Net;
 
-// resolveWorkflowLegendFootprint's result (workflow-compiler.mjs:897-904).
-internal sealed record WorkflowLegendFootprint(List<LegendEntry> WorkflowLegendEntries, JsSet<string> PresentLegendKinds, double LegendPackingWidth,
-    LegendFootprintResult PackedLegendFootprint, double LegendExtraHeight, double MinimumCanvasWidth);
+// resolveWorkflowLegendFootprint's result (workflow-layout.mjs:930-935).
+internal sealed record WorkflowLegendFootprint(List<LegendEntry> WorkflowLegendEntries, double LegendPackingWidth, double LegendExtraHeight,
+    double MinimumCanvasWidth);
+
+// measureWorkflowNodeText's result (workflow-layout.mjs:1082); `field` is "label", "sublabel" or "tag".
+internal sealed record WorkflowNodeTextOverflow(string Field, string Message, double RequiredWidthPx);
+internal sealed record WorkflowNodeText(List<string> Problems, List<string> SecondaryProblems, List<WorkflowNodeTextOverflow> Overflows,
+    BrandMarks.BrandTopRail? BrandRail, double OrdinaryRequiredWidthPx);
 
 // createWorkflowLaneGeometry's result (:967-979): the canvas height, the lane lookups and the position helpers.
 internal sealed class WorkflowLaneGeometry
@@ -128,6 +133,9 @@ internal static class WorkflowScene
 
     static readonly string[] LegendKinds = ["frontend", "backend", "security", "messagebus", "database", "cloud", "external"];
 
+    // workflow-layout.mjs:880-936. Mutates `layout` when the compact first column (:903-915) narrows the canvas.
+    // ponytail: C8 (PORT-026) passes workflowChangeReview(workflow) here; reviewLegendEntries / changeLegendEntries (:892-893)
+    // return the resolved legend unchanged and add nothing while the review is inactive.
     public static WorkflowLegendFootprint ResolveWorkflowLegendFootprint(RenderContext ctx, WorkflowDoc w, ReadableLayout layout)
     {
         var locale = w.Meta.Str("locale");
@@ -137,15 +145,31 @@ internal static class WorkflowScene
         var workflowLegendEntries = Legend.ResolveLegend(w.Meta.Obj("legend"), catalog, presentLegendKinds);
         const double fontSize = 7, itemGap = 7;
         var oneRowLegendFootprint = Legend.LegendFootprint(workflowLegendEntries, 9007199254740991, fontSize, itemGap);
-        var minimumCanvasWidth = w.SchemaVersion == 2
+        var naturalCanvasWidth = w.SchemaVersion == 2
             ? Math.Max(layout.DefaultViewBoxWidth, oneRowLegendFootprint.MinWidth + 40)
             : layout.DefaultViewBoxWidth;
-        var legendPackingWidth = Math.Max(1, (w.SchemaVersion == 2
+        if (layout.CompactLaneWidth is { } layoutCompactLaneWidth && double.IsFinite(layoutCompactLaneWidth))
+        {
+            var compactLaneWidth = Math.Max(layoutCompactLaneWidth, oneRowLegendFootprint.MinWidth);
+            var compactCanvasWidth = layout.LaneX + compactLaneWidth + 16;
+            // A long legend entry can widen the lane. Center the stack in the final
+            // width only if centering needs less room than the established layout.
+            if (compactCanvasWidth < naturalCanvasWidth)
+            {
+                layout.LaneW = compactLaneWidth;
+                var shift = layout.LaneX + layout.LaneW / 2 - layout.ColXs[0];
+                layout.ColXs = [.. layout.ColXs.Select(x => x + shift)];
+                layout.DefaultViewBoxWidth = compactCanvasWidth;
+                layout.CompactFirstColumn = true;
+            }
+        }
+        var minimumCanvasWidth = layout.CompactFirstColumn ? layout.DefaultViewBoxWidth : naturalCanvasWidth;
+        var legendPackingWidth = Math.Max(1, layout.CompactFirstColumn ? layout.LaneW : (w.SchemaVersion == 2
             ? minimumCanvasWidth
             : (w.Meta["viewBox"] is JsonArray { Count: > 0 } viewBox && viewBox[0] is { } width ? width.D() : minimumCanvasWidth)) - 40);
         var packedLegendFootprint = Legend.LegendFootprint(workflowLegendEntries, legendPackingWidth, fontSize, itemGap);
         var legendExtraHeight = w.SchemaVersion == 2 ? packedLegendFootprint.ExtraHeight : 0;
-        return new(workflowLegendEntries, presentLegendKinds, legendPackingWidth, packedLegendFootprint, legendExtraHeight, minimumCanvasWidth);
+        return new(workflowLegendEntries, legendPackingWidth, legendExtraHeight, minimumCanvasWidth);
     }
 
     public static WorkflowLaneGeometry CreateWorkflowLaneGeometry(RenderContext ctx, WorkflowDoc w, ReadableLayout layout, double legendExtraHeight, double minimumCanvasWidth)
@@ -173,7 +197,8 @@ internal static class WorkflowScene
             var cx = ColAt(layout.ColXs, node.Num("col"));
             var groupHeaderH = lanes.LaneGroupHeaderH(node["lane"]);
             var contentH = lanes.LaneHeight(node["lane"]) - layout.LaneTitleH - groupHeaderH - lanes.LaneGroupFooterH(node["lane"]);
-            var y = lanes.LaneTop(node["lane"]) + layout.LaneTitleH + groupHeaderH + (contentH - height) / 2 + Js.Or(node.Num("yOffset"), 0);
+            // workflow-layout.mjs:1023-1024: `layout.nodeOffsets?.get(node.id) ?? node.yOffset ?? 0`.
+            var y = lanes.LaneTop(node["lane"]) + layout.LaneTitleH + groupHeaderH + (contentH - height) / 2 + NodeOffset(layout.NodeOffsets, node);
             return new Box
             {
                 Id = node.Str("id") ?? "undefined", Source = node, Brand = ctx.Brands.BrandMarkFor(node),
@@ -185,17 +210,28 @@ internal static class WorkflowScene
         return nodes;
     }
 
-    // :1021-1041. `node` is the authored node; `width` the measured (or a candidate) width; `brand` its resolved mark.
-    public static List<string> WorkflowNodeTextProblems(JsonObject node, double width, ResolvedBrand? brand)
+    // workflow-layout.mjs:1051-1083 (replaces v3.2.0 workflowNodeTextProblems). `node` is the authored node; `width` the measured
+    // (or a candidate) width; `brand` its resolved mark. A brand top-rail failure replaces the label overflow and suppresses the
+    // typed overflows.
+    public static WorkflowNodeText MeasureWorkflowNodeText(JsonObject node, double width, ResolvedBrand? brand)
     {
         var problems = new List<string>();
+        var secondaryProblems = new List<string>();
+        var overflows = new List<WorkflowNodeTextOverflow>();
         var id = Tpl(node, "id");
         var estLabelW = Utils.TextUnits(node.Str("label")) * 6.8;
-        if (estLabelW > width + 6)
+        var ordinaryRequiredWidthPx = estLabelW - 6;
+        var brandRail = BrandMarks.MeasureBrandTopRailProblem(brand, id, node.Str("label"), width, TextFitSizes.LabelMinimum);
+        if (brandRail is not null)
         {
-            problems.Add($"Label \"{Tpl(node, "label")}\" (~{Js.Num(Js.Round(estLabelW))}px) is wider than component \"{id}\" ({Js.Num(width)}px) — shorten the label or increase node.width.");
+            problems.Add(brandRail.Message);
         }
-        if (BrandMarks.BrandTopRailProblem(brand, id, node.Str("label"), width, TextFitSizes.LabelMinimum) is { } brandRailProblem) problems.Add(brandRailProblem);
+        else if (estLabelW > width + 6)
+        {
+            var message = $"Label \"{Tpl(node, "label")}\" (~{Js.Num(Js.Round(estLabelW))}px) is wider than component \"{id}\" ({Js.Num(width)}px) — shorten the label or increase node.width.";
+            problems.Add(message);
+            overflows.Add(new("label", message, Math.Ceiling(estLabelW - 6)));
+        }
         var availableTextW = TextFit.AvailableNodeTextWidth(width);
         foreach (var (field, value, minimum) in new[] { ("Sublabel", node.Str("sublabel"), TextFitSizes.SublabelMinimum), ("Tag", node.Str("tag"), TextFitSizes.TagMinimum) })
         {
@@ -203,10 +239,16 @@ internal static class WorkflowScene
             var minimumW = TextFit.MinimumNodeTextWidth(value, minimum);
             if (minimumW > availableTextW)
             {
-                problems.Add($"{field} \"{value}\" needs ~{Js.Num(Math.Ceiling(minimumW))}px at the {Js.Num(minimum)}px legible minimum, but node \"{id}\" provides {Js.Num(availableTextW)}px — shorten the {field.ToLowerInvariant()} or increase node.width.");
+                var requiredWidth = minimumW + (width - availableTextW);
+                ordinaryRequiredWidthPx = Math.Max(ordinaryRequiredWidthPx, requiredWidth);
+                var key = field.ToLowerInvariant();
+                var message = $"{field} \"{value}\" needs ~{Js.Num(Math.Ceiling(minimumW))}px at the {Js.Num(minimum)}px legible minimum, but node \"{id}\" provides {Js.Num(availableTextW)}px — shorten the {key} or increase node.width.";
+                problems.Add(message);
+                secondaryProblems.Add(message);
+                if (brandRail is null) overflows.Add(new(key, message, Math.Ceiling(requiredWidth)));
             }
         }
-        return problems;
+        return new(problems, secondaryProblems, overflows, brandRail, Math.Ceiling(ordinaryRequiredWidthPx));
     }
 
     public static WorkflowStepIndexes CreateWorkflowStepIndexes(WorkflowDoc w) => new(w);

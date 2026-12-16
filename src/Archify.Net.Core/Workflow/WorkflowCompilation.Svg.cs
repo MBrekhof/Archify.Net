@@ -428,10 +428,10 @@ internal sealed partial class WorkflowCompilation
             var node = NodeOf(authored.Str("id"));
             var automaticWidth = AutomaticNodeWidth(authored);
             if (node is null || !WorkflowModel.Truthy(Js.Or(automaticWidth, 0)) || automaticWidth <= node.Width) continue;
-            var problems = WorkflowScene.WorkflowNodeTextProblems(node.Source, node.Width, node.Brand);
+            var problems = WorkflowScene.MeasureWorkflowNodeText(node.Source, node.Width, node.Brand).Problems;   // workflow-validation.mjs:933-936
             // Report only intrinsic text failures that automatic sizing would resolve.
             // Final-canvas readability still belongs to its later measured check.
-            if (problems.Count == 0 || WorkflowScene.WorkflowNodeTextProblems(node.Source, automaticWidth!.Value, node.Brand).Count > 0) continue;
+            if (problems.Count == 0 || WorkflowScene.MeasureWorkflowNodeText(node.Source, automaticWidth!.Value, node.Brand).Problems.Count > 0) continue;
             affectedNodes.Add(new JsonObject
             {
                 ["node"] = node.Id, ["path"] = $"/nodes/{N(sourceNodes.Get(authored))}/width", ["currentWidthPx"] = node.Width,
