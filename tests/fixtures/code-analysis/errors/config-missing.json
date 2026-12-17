@@ -1,0 +1,21 @@
+{
+  "tree": "py-basic",
+  "files": {},
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--config",
+        "nope.json",
+        "--json"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/config-missing\",\n      \"severity\": \"error\",\n      \"message\": \"Config file not found: nope.json\",\n      \"subject\": {\n        \"option\": \"--config\"\n      },\n      \"evidence\": {\n        \"path\": \"nope.json\"\n      },\n      \"supportedFixes\": [\n        \"pass an existing JSON file\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

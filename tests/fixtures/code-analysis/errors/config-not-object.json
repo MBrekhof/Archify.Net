@@ -1,0 +1,23 @@
+{
+  "tree": "py-basic",
+  "files": {
+    "config.json": "[]\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"config.json must contain a JSON object.\",\n      \"subject\": {\n        \"option\": \"--config\"\n      },\n      \"evidence\": {\n        \"path\": \"config.json\"\n      },\n      \"supportedFixes\": [\n        \"wrap the settings in { … }\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+[
+  {
+    "file": "schemas/raw-facts.schema.json",
+    "path": "/properties/repository/properties/language/enum",
+    "append": ["csharp", "limsbasic"],
+    "why": "PORT-017 decision 8: the port's own adapters (C# in PORT-043, LimsBasic through --facts, ARCH-001)"
+  }
+]

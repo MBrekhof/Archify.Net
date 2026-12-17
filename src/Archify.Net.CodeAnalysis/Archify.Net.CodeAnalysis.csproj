@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Archify.Net.CodeAnalysis</RootNamespace>
+    <AssemblyName>Archify.Net.CodeAnalysis</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- upstream modules/code-analysis files read at run time, copied by tools/capture-code-analysis-fixtures.mjs;
+         logical names "code-analysis/config/defaults.json", "code-analysis/schemas/raw-facts.schema.json", ... -->
+    <EmbeddedResource Include="..\..\upstream\modules\code-analysis\*.json" LogicalName="code-analysis/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\upstream\modules\code-analysis\config\*.json" LogicalName="code-analysis/config/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\upstream\modules\code-analysis\schemas\*.json" LogicalName="code-analysis/schemas/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Archify.Net.Core\Archify.Net.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Archify.Net.Cli" />
+    <InternalsVisibleTo Include="Archify.Net.Cli.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,21 @@
+{
+  "tree": "mixed",
+  "files": {},
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "py",
+        "--json"
+      ],
+      "facts": "ac4175e55f1ba085",
+      "exit": 0,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"ok\",\n  \"command\": \"check\",\n  \"root\": \"<WORK>\\\\repo\",\n  \"out\": null,\n  \"language\": \"py\",\n  \"files\": 1,\n  \"rules\": [\n    \"coupling/import-cycle\",\n    \"coupling/cycle\",\n    \"coupling/hub\",\n    \"coupling/concentration\",\n    \"coupling/internal-leak\",\n    \"complexity/function\"\n  ],\n  \"verdict\": \"none-found\",\n  \"counts\": {\n    \"findings\": 0,\n    \"error\": 0,\n    \"warning\": 0,\n    \"info\": 0,\n    \"accepted\": 0,\n    \"acceptedErrors\": 0,\n    \"offDiagram\": null\n  },\n  \"gate\": {\n    \"failOn\": \"warning\",\n    \"newOnly\": false,\n    \"failing\": []\n  },\n  \"review\": {\n    \"baseline\": null,\n    \"comparison\": null\n  },\n  \"comparisonReasons\": [],\n  \"staleBaseline\": [],\n  \"priorities\": [],\n  \"ruleCounts\": [],\n  \"investigation\": {\n    \"shell\": \"cmd.exe\",\n    \"leads\": [],\n    \"architecture\": {\n      \"modules\": 1,\n      \"edges\": 0,\n      \"hotspots\": [],\n      \"hotspotRanking\": \"Connected modules ordered by loc * (1 + log2(1 + fanIn)), then fanIn, fanOut and id. A bounded reading order, not inferred business importance, defect severity or refactoring advice.\",\n      \"strongestEdges\": [],\n      \"structuralSignals\": []\n    },\n    \"drillDown\": \"Re-run with --out <dir> to drill down with the task command.\"\n  },\n  \"coverage\": {\n    \"parseErrors\": [],\n    \"otherLanguages\": [\n      {\n        \"adapter\": \"ts\",\n        \"files\": 1\n      }\n    ]\n  }\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

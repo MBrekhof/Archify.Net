@@ -1,0 +1,20 @@
+{
+  "tree": "py-basic",
+  "files": {},
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--fail-on",
+        "sometimes"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 2,
+      "stdout": "",
+      "stderr": "[cli/usage] --fail-on must be error, warning, info or never (got sometimes).\nUsage:\n  archify code-analysis check <repo-root> [--language ts|py|java|go|rust|c|cpp] [--config file.json]\n                              [--ir architecture.json [--map overlay-map.json]]\n                              [--baseline baseline.json] [--compare findings.json] [--out dir]\n                              [--fail-on error|warning|info|never] [--new-only]\n                              [--update-baseline | --accept finding-id | --revoke finding-id]\n                              [--reason text] [--json]\n\nAnalyzes <repo-root> headlessly and exits 1 when an open finding reaches\n--fail-on (default: warning). With --ir (and optional --map), also maps code\nmodules and findings onto the architecture diagram components and reports\nunmapped modules and undeclared component-level imports without changing the gate.\nFindings accepted in --baseline do not fail the run unless their evidence changed\nsince they were accepted. --new-only fails only on\nfindings that are new since --compare (or since the previous run in --out);\nwithout a previous run to compare with, every open finding counts as new.\n--update-baseline writes every current finding to --baseline (keeping existing\nreasons; new entries get --reason) and exits 0.\n--accept accepts one current finding with a required --reason. --revoke removes\none accepted id without re-running analysis. Both require --baseline.\nExit codes: 0 passed, 1 gate failed, 2 analysis or usage error.\nOutputs with --out: raw-facts, module-graph, findings, review, overview (.json).\n",
+      "written": {}
+    }
+  ]
+}

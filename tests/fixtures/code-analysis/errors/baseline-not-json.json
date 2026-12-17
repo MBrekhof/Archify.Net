@@ -1,0 +1,23 @@
+{
+  "tree": "py-basic",
+  "files": {
+    "b.json": "nope\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--baseline",
+        "b.json",
+        "--json"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/input-not-json\",\n      \"severity\": \"error\",\n      \"message\": \"<WORK>\\\\b.json is not valid JSON.\",\n      \"subject\": {\n        \"file\": \"<WORK>\\\\b.json\"\n      },\n      \"evidence\": {\n        \"reason\": \"Unexpected token 'o', \\\"nope\\n\\\" is not valid JSON\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the input\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

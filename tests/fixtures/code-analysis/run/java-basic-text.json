@@ -1,0 +1,18 @@
+{
+  "tree": "java-basic",
+  "files": {},
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo"
+      ],
+      "facts": "0da2f724bcedda28",
+      "exit": 0,
+      "stdout": "Code analysis: none-found — 0 findings (0 error, 0 warning, 0 info open; 0 accepted)\n  Java · 8 files · rules: coupling/import-cycle, coupling/cycle, coupling/hub, coupling/concentration, complexity/function\n  Graph/rule scope: 7 source files analyzed, 1 excluded by role (1 test)\nPASSED: no open finding at or above warning.\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

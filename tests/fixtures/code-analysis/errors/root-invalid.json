@@ -1,0 +1,30 @@
+{
+  "tree": null,
+  "files": {},
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "missing",
+        "--json"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/root-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Not a directory: <WORK>\\\\missing\",\n      \"subject\": {\n        \"root\": \"<WORK>\\\\missing\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"pass an existing directory\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "args": [
+        "check",
+        "missing"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "[cli/root-invalid] Not a directory: <WORK>\\missing\n",
+      "written": {}
+    }
+  ]
+}

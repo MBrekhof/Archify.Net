@@ -1,0 +1,23 @@
+{
+  "tree": "py-basic",
+  "files": {
+    "arch.json": "{\n  \"diagram_type\": \"architecture\",\n  \"title\": \"Seed\",\n  \"components\": [\n    {\n      \"id\": \"a\",\n      \"label\": \"A\",\n      \"sources\": []\n    }\n  ],\n  \"connections\": []\n}\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--ir",
+        "arch.json",
+        "--json"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"schema/minItems\",\n      \"severity\": \"error\",\n      \"message\": \"/components/0/sources (id/label: \\\"a\\\") must NOT have fewer than 1 items\",\n      \"subject\": {\n        \"diagramType\": \"architecture\",\n        \"path\": \"/components/0/sources\",\n        \"identity\": \"a\"\n      },\n      \"evidence\": {\n        \"keyword\": \"minItems\",\n        \"limit\": 1\n      },\n      \"supportedFixes\": [\n        \"provide at least 1 item(s)\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

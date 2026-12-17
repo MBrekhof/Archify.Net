@@ -1,0 +1,38 @@
+{
+  "tree": "py-basic",
+  "files": {},
+  "setup": [
+    {
+      "mkdir": "out/.archify-analysis.lock"
+    }
+  ],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--out",
+        "out",
+        "--json"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"analysis/output-busy\",\n      \"severity\": \"error\",\n      \"message\": \"An analysis already owns this output directory.\",\n      \"subject\": {\n        \"out\": \"<WORK>\\\\out\",\n        \"lock\": \"<WORK>\\\\out\\\\.archify-analysis.lock\"\n      },\n      \"evidence\": {\n        \"pid\": null\n      },\n      \"supportedFixes\": [\n        \"retry after the other analysis finishes or choose another --out directory\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--out",
+        "out"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 2,
+      "stdout": "",
+      "stderr": "[analysis/output-busy] An analysis already owns this output directory.\n",
+      "written": {}
+    }
+  ]
+}

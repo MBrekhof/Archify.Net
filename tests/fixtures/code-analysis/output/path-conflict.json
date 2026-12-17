@@ -1,0 +1,25 @@
+{
+  "tree": "py-basic",
+  "files": {},
+  "setup": [
+    {
+      "mkdir": "out/findings.json"
+    }
+  ],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--out",
+        "out",
+        "--json"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"analysis/output-path-conflict\",\n      \"severity\": \"error\",\n      \"message\": \"An analysis output path is occupied by an unexpected entry: <WORK>\\\\out\\\\findings.json\",\n      \"subject\": {\n        \"file\": \"<WORK>\\\\out\\\\findings.json\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"choose another --out directory or move the conflicting entry\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

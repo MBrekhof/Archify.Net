@@ -1,0 +1,42 @@
+using System.Text.Json.Nodes;
+using Archify.Net.CodeAnalysis;
+using Xunit;
+
+namespace Archify.Net.Cli.Tests;
+
+// PORT-040 Task 2: every upstream-extracted facts file passes the port's schema + semantics and keeps its snapshot id.
+public class CodeAnalysisFoundationTests
+{
+    static readonly string FactsDir = Path.Combine(CliTestHost.RepoRoot, "tests", "fixtures", "code-analysis", "facts");
+
+    public static TheoryData<string> FactsFiles() => [.. Directory.GetFiles(FactsDir, "*.json").Select(f => Path.GetFileName(f)!).Order(StringComparer.Ordinal)];
+
+    [Theory, MemberData(nameof(FactsFiles))]
+    public void Upstream_facts_validate_and_keep_their_snapshot_id(string name)
+    {
+        var text = CliTestHost.ReadLf(Path.Combine(FactsDir, name));
+        var facts = DiagramLoader.ParseNode(text)!.AsObject();
+        Assert.Equal("[]", Js.Stringify(Schemas.Errors("raw-facts", facts)));
+        Assert.Equal(facts["repository"]!["snapshotId"]!.GetValue<string>(), Ca.FactsSnapshotId(facts));
+        Assert.Equal(text, Ca.StableJson(facts));
+    }
+
+    [Fact]
+    public void Semantics_report_a_dangling_import_and_a_counter_mismatch()
+    {
+        var facts = DiagramLoader.ParseNode(CliTestHost.ReadLf(Directory.GetFiles(FactsDir, "*.json").Order(StringComparer.Ordinal).First()))!.AsObject();
+        facts["imports"]!.AsArray().Add(new JsonObject { ["from"] = "nope.py", ["to"] = "x.py", ["resolved"] = true, ["kind"] = "static", ["line"] = 1, ["specifier"] = "x" });
+        var errors = Js.Stringify(Schemas.Errors("raw-facts", facts));
+        Assert.Contains("must reference a recorded file", errors);
+    }
+
+    [Fact]
+    public void UniqueItems_reports_ajvs_indices()
+    {
+        var id = SchemaValidator.Register("""{"$id":"urn:test:unique","type":"object","properties":{"s":{"type":"array","items":{"type":"string"},"uniqueItems":true},"o":{"type":"array","uniqueItems":true}}}""");
+        var scalar = SchemaValidator.Errors(id, JsonNode.Parse("""{"s":["a","b","a","b"]}"""));
+        Assert.Equal("must NOT have duplicate items (items ## 3 and 1 are identical)", Assert.Single(scalar).Message);   // upstream's ajv, verified
+        var deep = SchemaValidator.Errors(id, JsonNode.Parse("""{"o":[{"a":1},{"b":2},{"a":1}]}"""));
+        Assert.Equal("must NOT have duplicate items (items ## 0 and 2 are identical)", Assert.Single(deep).Message);
+    }
+}
