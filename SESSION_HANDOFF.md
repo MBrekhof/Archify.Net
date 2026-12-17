@@ -15,7 +15,9 @@ Updated 2026-12-16: PORT-023 (C5, ERD and class relationships), PORT-024 (C6, wo
 PORT-026 (C8, change marks) and PORT-027 (C9, layout reports) are done on `repin-335`, then PORT-028 (C10), PORT-031
 (C13), PORT-029 (C11) and PORT-030 (C12); the chain continues with PORT-032 (C14).
 
-## State: the re-pin to v3.3.5 (PORT-014, PORT-020 to PORT-022 done 2026-12-15, PORT-023 to PORT-031 2026-12-16; PORT-032 and PORT-033 open)
+Updated 2026-12-17: PORT-032 (C14, verified repair) is done on `repin-335`; only C15 (PORT-033) is left.
+
+## State: the re-pin to v3.3.5 (PORT-014, PORT-020 to PORT-022 done 2026-12-15, PORT-023 to PORT-031 2026-12-16, PORT-032 2026-12-17; PORT-033 open)
 
 - The re-pin to archify v3.3.5 (commit `9045d283`) is a chain of fifteen cards, C1 to C15, on the integration branch
   `repin-335`. Plan with the chain: `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`; its last section maps
@@ -187,8 +189,26 @@ PORT-026 (C8, change marks) and PORT-027 (C9, layout reports) are done on `repin
 - **Red after C12: Core 36 of 7,194, Cli 12, Mcp 2.** No test turned red. Every row left is C14 (repair content,
   including `prepare/dia-render-error` and the new `patch/md-replacement-shorthand-render-error`), the two C3 rows
   (TZ-001, WB-001), the stale `Unclassified_render_failure_names_the_input` (PORT-033) or C15 (the 2 Mcp skill rows).
-- **Next in the chain:** C14 (PORT-032, verified repair), then C15 (PORT-033, close and merge to `master`).
-  - For C14: `Finalize.Compact` lacks the repair-owner remapping (`finalize.mjs:691-760`).
+- **C14 (PORT-032, verified repair) is done on `repin-335`** (2026-12-17).
+  - Commits: `868562c` plan and plan review; `acbaa09` Task 0 (shared `Shared/ReferenceRepair.cs`, mutable
+    `SupportedFixes` with `FixesOmitted`, `RebaseRepairIndex`, `RenderContext.ForCandidate`,
+    `CloneDiagramWithBrandMarks`); six worktree tasks merged: A architecture `7740730`, B workflow `16b67f4`,
+    C dataflow `e4f91c4`, D ERD and class `a65ecd9`, E sequence and lifecycle `3633965`, F tree, timeline, waterfall,
+    explainer, finalize `f66692b`; Task H `a34cf1c`.
+  - Task H: the v335 diagnostic goldens are now the real CLI's JSON receipts (one capture loop over the C4-C8 seeds), and
+    `V335_architecture_diagnostics_match_upstream` asserts `supportedFixes` through `AssertReceipt`.
+  - `Js.Sort` follows V8's small-array path below 64 entries (`ffcd433`): upstream's `compareAuthoredPointers` is
+    inconsistent for prefix pointers, so a verified repair's primary depends on V8's order. 64 and up stays `OrderBy`
+    (PORT-035, Backlog).
+  - New seeds: `tools/v335-seeds/C14-<type>.json`, captured twice from the real CLI by `capture-c14.mjs` into
+    `tests/fixtures/diagrams/c14-*`, replayed by `C14ReceiptTests` (50 rows); explainer seeds at the end of
+    `tools/explainer-seeds/{prepare,patch}.json`.
+  - Plan with its outcome: `docs/superpowers/plans/2026-12-16-port032-verified-repair-335.md`. Function maps and the
+    wave ledger: `.superpowers/sdd/2026-12-16-port032/`. Reviews in `docs/reviews/2026-12-16-PORT-032/`: plan, Vibe
+    0/1/2; implementation, Vibe 0/0/0.
+- **Red after C14 (Category!=Browser): Core 2 of 7,271, Cli 1 of 1,066, Mcp 2 of 14.** No test turned red. Left: the two
+  C3 rows (TZ-001, WB-001), the stale `Unclassified_render_failure_names_the_input` and the 2 Mcp skill rows (PORT-033).
+- **Next in the chain:** C15 (PORT-033, close and merge to `master`; the merge needs Martin's go).
 - **Background agents stall silently** when waiting on their own background runs (task A: about 6 hours on 2026-12-16).
   - Run a 20-minute stall check on agent worktrees (a cron job running the scratchpad's `stallcheck.py`; memory `background-agent-stall-watch`).
   - Tell agents to run their tests in the foreground.

@@ -184,3 +184,22 @@ Review: `docs/reviews/2026-12-16-PORT-032/round-1-plan-*` (Vibe 0/1/2, all taken
 4. **Decision 7, naming:** the C14 seeds follow the fault-receipt convention,
    `tests/fixtures/diagrams/c14-<name>.<type>.json` with `c14-<name>.<type>.expected.json` beside it, checked by
    `AssertReceipt` in one theory that enumerates `c14-*.expected.json`.
+
+## Outcome (2026-12-17)
+
+- Task 0 `acbaa09` (shared layer: `Shared/ReferenceRepair.cs`, mutable `SupportedFixes` with `FixesOmitted`,
+  `RebaseRepairIndex`, `RenderContext.ForCandidate`, `CloneDiagramWithBrandMarks`, `reference-repair.json`,
+  `capture-c14.mjs`, `C14ReceiptTests`).
+- Wave 1 in hand-made worktrees, merged: A architecture `7740730`, B workflow `16b67f4`, C dataflow `e4f91c4`, D ERD
+  and class `a65ecd9` (with `ffcd433`, `Js.Sort` = V8's small-array path below 64 entries; recorded on PORT-035),
+  E sequence and lifecycle `3633965`, F tree, timeline, waterfall, explainer, finalize `f66692b`.
+- Task H `a34cf1c`: decision 10. The v335 diagnostic goldens are the real CLI's JSON receipts; the theory asserts
+  `supportedFixes` through `AssertReceipt` (plan review F1).
+- Seeds: 50 `c14-*` receipts across the ten renderers, plus 5 explainer seed rows and 3 finalize compaction tests.
+- All 45 target rows are green, and so are the 38 v335 diagnostic rows that re-capture turned from stale to
+  repair-bearing. No SVG golden changed (A2 holds).
+- Non-browser suites: Core 2 of 7,271, Cli 1 of 1,066, Mcp 2 of 14 fail. These are the accepted rows: TZ-001, WB-001,
+  the stale `Unclassified_render_failure_names_the_input` and the two skill-package rows (C15, PORT-033).
+- No skipped upstream function, no new deviation. Unseeded because no realistic input reaches them: the sequence
+  segment-label probe accepting a start, the single-edit `set /messages/N/y`, the explainer duplicate-id rename filter.
+- Review: implementation round, Vibe 0/0/0 (`docs/reviews/2026-12-16-PORT-032/round-2-implementation-*`).
