@@ -5,10 +5,12 @@ namespace Archify.Net.Cli;
 
 public static class Cli
 {
-    // COMMAND_USAGE (bin/cli/runtime.mjs:15-57 at v3.3.5), Q3: without start, code-analysis, story, compare, preview, export-svg (until
+    // COMMAND_USAGE (bin/cli/runtime.mjs:15-57 at v3.3.5), Q3: without start, code-analysis (but check, PORT-040), story, compare, preview, export-svg (until
     // card C11), pr, migrate and brands; install-browser after doctor.
     static readonly (string Command, string Form)[] CommandUsage =
     [
+        // PORT-040: `check` only, with the facts input (decision 5).
+        ("code-analysis", "check <repo-root> [--facts raw-facts.json] [--language ts|py|java|go|rust|c|cpp] [--config file] [--ir <architecture.json> [--map file]] [--baseline file] [--compare findings.json] [--out dir] [--fail-on error|warning|info|never] [--new-only] [--update-baseline | --accept id | --revoke id] [--reason text] [--json]"),
         ("render", "<type> <input.json> [output.html] [--quality standard|showcase] [--repo-root path]"),
         ("deliver", "<type> <input.json> [output.html] [--json] [--open] [--no-update-notice] [--quality standard|showcase] [--repo-root path]"),
         ("patch", "explainer <artifact.html> <panel-id> <replacement-file> <output.html> [--json] [--quality standard|showcase] [--repo-root path]"),
@@ -73,6 +75,7 @@ public static class Cli
                 case "doctor": return Commands.DoctorCommand.Run(args, io);
                 case "install-browser": return Commands.InstallBrowserCommand.Run(args, io);
                 case "demo": return Commands.DemoCommand.Run(args, io);
+                case "code-analysis": return Commands.CodeAnalysisCommand.Run(args, io);
                 default:
                     throw new CliFailException($"Unknown command \"{command}\".\n\n{Usage()}");
             }

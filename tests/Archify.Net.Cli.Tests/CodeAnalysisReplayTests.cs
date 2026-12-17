@@ -1,0 +1,107 @@
+using System.Text;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Archify.Net.CodeAnalysis;
+using Xunit;
+
+namespace Archify.Net.Cli.Tests;
+
+// PORT-040 Task 7: every captured `archify code-analysis` case replayed through Cli.Run, with the case's facts passed as
+// `--facts` (decision 1), comparing exit code, stdout, stderr and every file written outside repo/.
+// Normalisations, each a stated deviation: `node <SKILL>\bin\archify.mjs` → `archify` and the adopt command's `--facts <path>`
+// (decisions 1, 4); `[--facts raw-facts.json]` in usage text (decision 5); V8's JSON.parse reason (decision 7 family).
+public partial class CodeAnalysisReplayTests
+{
+    public static TheoryData<string> Cases() => [.. CodeAnalysisGoldens.CaseNames()];
+
+    [GeneratedRegex("\"reason\": \"(?:[^\"\\\\]|\\\\.)*\"")] private static partial Regex Reason();
+
+    [Theory, MemberData(nameof(Cases))]
+    public void Replays_upstream(string name)
+    {
+        var doc = CodeAnalysisGoldens.Case(name);
+        var work = Directory.CreateTempSubdirectory("archify-ca-").FullName;
+        try
+        {
+            if (doc["tree"]?.GetValue<string>() is { } tree) CopyTree(Path.Combine(CodeAnalysisGoldens.Root, "trees", tree), Path.Join(work, "repo"));
+            foreach (var (rel, text) in doc["files"]!.AsObject()) File.WriteAllText(Path.Join(work, rel), text!.GetValue<string>(), new UTF8Encoding(false));
+            foreach (var step in doc["setup"]!.AsArray()) Directory.CreateDirectory(Path.Join(work, step!["mkdir"]!.GetValue<string>()));
+            var index = 0;
+            foreach (var node in doc["steps"]!.AsArray())
+            {
+                index++;
+                var step = node!.AsObject();
+                if (step["edit"] is JsonObject edit)
+                {
+                    var file = Path.Join(work, edit.Str("file")!);
+                    var text = CliTestHost.ReadLf(file);
+                    File.WriteAllText(file, Js.ReplaceFirst(text, edit.Str("from")!, _ => edit.Str("to")!), new UTF8Encoding(false));
+                    continue;
+                }
+                if (step["set"] is JsonObject set)
+                {
+                    var file = Path.Join(work, set.Str("file")!);
+                    var target = DiagramLoader.ParseNode(CliTestHost.ReadLf(file))!;
+                    var keys = set.Str("path")!.Split('/')[1..];
+                    var parent = keys[..^1].Aggregate(target, (n, k) => n is JsonArray a ? a[int.Parse(k)]! : n[k]!);
+                    if (parent is JsonArray array && keys[^1] == "-") array.Add(set["value"]?.DeepClone());
+                    else if (parent is JsonArray indexed) indexed[int.Parse(keys[^1])] = set["value"]?.DeepClone();
+                    else parent[keys[^1]] = set["value"]?.DeepClone();
+                    File.WriteAllText(file, Ca.StableJson(target), new UTF8Encoding(false));
+                    continue;
+                }
+                if (step["args"] is not JsonArray argsNode) continue;
+                var args = argsNode.Select(a => a!.GetValue<string>()).ToList();
+                var factsPath = step["facts"]?.GetValue<string>() is { } id ? Path.Combine(CodeAnalysisGoldens.Root, "facts", id + ".json") : null;
+                if (factsPath is not null) args.InsertRange(2, ["--facts", factsPath]);
+                var before = Snapshot(work);
+                var stdout = new StringWriter();
+                var stderr = new StringWriter();
+                var exit = Cli.Run(["code-analysis", .. args], new CliIo(stdout, stderr, work, CliServices.Default));
+                var at = $"{name} step {index}";
+                Assert.True(step["exit"]!.GetValue<double>() == exit, $"{at}: exit {exit}\n{stdout}{stderr}");
+                Assert.Equal(Expected(step.Str("stdout")!), Actual(stdout.ToString(), work, factsPath));
+                if (name == "help/unknown-subcommand")
+                    // The top-level usage that follows is the port's own (Cli.Usage, Q3), not upstream's.
+                    Assert.Equal(Expected(step.Str("stderr")!).Split('\n')[0], stderr.ToString().Split('\n')[0]);
+                else Assert.Equal(Expected(step.Str("stderr")!), Actual(stderr.ToString(), work, factsPath));
+                var written = Snapshot(work).Where(p => !before.TryGetValue(p.Key, out var old) || old != p.Value)
+                    .ToDictionary(p => p.Key, p => Actual(p.Value, work, factsPath));
+                var expectedWritten = step["written"]!.AsObject().ToDictionary(p => p.Key, p => Expected(p.Value!.GetValue<string>()));
+                Assert.Equal(expectedWritten.Keys.Order(StringComparer.Ordinal), written.Keys.Order(StringComparer.Ordinal));
+                foreach (var (rel, text) in expectedWritten) Assert.True(text == written[rel], $"{at}: {rel} differs\n--- expected\n{text}\n--- actual\n{written[rel]}");
+            }
+        }
+        finally { Directory.Delete(work, recursive: true); }
+    }
+
+    static string Expected(string text) => Reason().Replace(text
+        .Replace("node <SKILL>\\\\bin\\\\archify.mjs", "archify").Replace("node <SKILL>\\bin\\archify.mjs", "archify"), "\"reason\": \"<parser>\"");
+
+    static string Actual(string text, string work, string? factsPath)
+    {
+        if (factsPath is not null)
+            text = text.Replace($" --facts {Js.Quote(factsPath)[1..^1]}", "").Replace($" --facts {factsPath}", "");
+        text = text.Replace(Js.Quote(work)[1..^1], "<WORK>").Replace(work, "<WORK>").Replace(" [--facts raw-facts.json]", "");
+        return Reason().Replace(text, "\"reason\": \"<parser>\"");
+    }
+
+    static Dictionary<string, string> Snapshot(string work)
+    {
+        var files = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var file in Directory.EnumerateFiles(work, "*", SearchOption.AllDirectories))
+        {
+            var rel = Path.GetRelativePath(work, file).Replace('\\', '/');
+            if (rel.StartsWith("repo/", StringComparison.Ordinal)) continue;
+            files[rel] = CliTestHost.ReadLf(file);
+        }
+        return files;
+    }
+
+    static void CopyTree(string from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (var dir in Directory.EnumerateDirectories(from, "*", SearchOption.AllDirectories)) Directory.CreateDirectory(Path.Join(to, Path.GetRelativePath(from, dir)));
+        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories)) File.Copy(file, Path.Join(to, Path.GetRelativePath(from, file)));
+    }
+}

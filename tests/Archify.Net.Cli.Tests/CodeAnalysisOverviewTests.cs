@@ -52,7 +52,7 @@ public class CodeAnalysisOverviewTests
             item["componentIds"] = new JsonArray();
             return (JsonNode)item;
         })]);
-        var overview = Overview.BuildOverview(listed, graph, step.Facts(), [], [], run, false, LayerCounts);
+        var overview = Overview.BuildOverview(listed, graph, step.Facts(), [], [], run, false, Boundary.LayerCounts);
         Assert.Equal(golden, Ca.StableJson(overview));
     }
 
@@ -73,7 +73,7 @@ public class CodeAnalysisOverviewTests
         var facts = step.Facts();
         var alignment = Alignment.AlignDiagram(ir, graph, map, facts, findings["diagnostics"]!.AsArray(), run);
         var overview = Overview.BuildOverview(alignment["listed"]!.AsArray(), graph, facts, alignment["unmapped"]!.AsArray(),
-            alignment["ambiguousModules"]!.AsArray(), run, true, LayerCounts);
+            alignment["ambiguousModules"]!.AsArray(), run, true, Boundary.LayerCounts);
         // bin/check.mjs:169-182
         var diagram = new JsonObject
         {
@@ -94,21 +94,5 @@ public class CodeAnalysisOverviewTests
         Assert.Equal(Ca.StableJson(receipt["verdict"]), Ca.StableJson(overview["verdict"]));
         Assert.Equal(Ca.StableJson(receipt["counts"]), Ca.StableJson(overview["counts"]));
         Assert.Equal(Ca.StableJson(receipt["priorities"]), Ca.StableJson(overview["priorities"]));
-    }
-
-    // Test-only copy of evaluate/rules/architecture/boundary.mjs layerCounts + parseBoundaries (the rules port owns the real one).
-    // ponytail: parseBoundaries' validation is left out; every golden config is valid.
-    static JsonObject LayerCounts(JsonNode? raw, JsonArray files)
-    {
-        var layers = raw!["layers"]!.AsObject().Select(kv => (name: kv.Key,
-            match: Glob.Matcher(kv.Value is JsonArray list ? Ca.StringItems(list) : [kv.Value!.GetValue<string>()]))).ToList();
-        var counts = layers.ToDictionary(l => l.name, _ => 0);
-        foreach (var file in Ca.StringItems(files))
-            if (layers.FirstOrDefault(l => l.match(file)).name is { } layer) counts[layer]++;
-        return new JsonObject
-        {
-            ["layers"] = new JsonArray([.. layers.Select(l => (JsonNode)new JsonObject { ["name"] = l.name, ["files"] = counts[l.name] })]),
-            ["rules"] = raw["rules"]!.AsArray().Count,
-        };
     }
 }

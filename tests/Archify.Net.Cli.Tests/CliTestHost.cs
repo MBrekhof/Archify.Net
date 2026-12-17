@@ -176,19 +176,24 @@ public static class UsageEdit
     // this list with card C11.
     static readonly (string Command, int Lines)[] Out =
     [
-        ("start", 1), ("code-analysis", 10), ("story", 7), ("compare", 1), ("preview", 1), ("export-svg", 1), ("pr", 4), ("migrate", 1), ("brands", 2),
+        ("start", 1), ("code-analysis", 9), ("story", 7), ("compare", 1), ("preview", 1), ("export-svg", 1), ("pr", 4), ("migrate", 1), ("brands", 2),
     ];
 
     // usage() as Node printed it: the help fixture minus console.log's "\n".
     public static readonly string Upstream = CliTestHost.Fixture("help/help").Stdout[..^1];
     public static readonly string Edited = Edit(Upstream);
 
-    // The unported commands' lines go, each command checked on its own; install-browser follows doctor.
+    // The unported commands' lines go, each command checked on its own; install-browser follows doctor. PORT-040 keeps
+    // code-analysis check, with the facts input (decision 5).
+    const string CodeAnalysisCheck = "  archify code-analysis check <repo-root> ";
     static string Edit(string usage)
     {
         var lines = usage.Split('\n').ToList();
+        var check = lines.FindIndex(l => l.StartsWith(CodeAnalysisCheck, StringComparison.Ordinal));
+        if (check < 0) throw new InvalidOperationException("help/help no longer has upstream's code-analysis check usage line.");
+        lines[check] = CodeAnalysisCheck + "[--facts raw-facts.json] " + lines[check][CodeAnalysisCheck.Length..];
         foreach (var (command, count) in Out)
-            if (lines.RemoveAll(l => l.StartsWith($"  archify {command} ", StringComparison.Ordinal)) != count)
+            if (lines.RemoveAll(l => l.StartsWith($"  archify {command} ", StringComparison.Ordinal) && !l.StartsWith(CodeAnalysisCheck, StringComparison.Ordinal)) != count)
                 throw new InvalidOperationException($"help/help no longer has upstream's usage() lines for {command}.");
         var doctor = lines.IndexOf("  archify doctor");
         if (doctor < 0) throw new InvalidOperationException("help/help no longer has upstream's usage() shape.");
