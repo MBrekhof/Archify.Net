@@ -18,8 +18,41 @@ The reader-side viewer stays JavaScript and is embedded verbatim from `upstream/
 
 .NET 10, C# 14. The library has one NuGet dependency, AngleSharp 1.11.1, which the checkers use to read HTML where upstream uses parse5.
 
+## What's new in 3.3.5
+
+The port moved from archify 3.2.0 to 3.3.5 (December 2026). New and improved, all byte-identical to upstream:
+
+- **Automatic architecture layout.** `"layout": {"mode": "auto"}` places components and routes relationships for you; a
+  new architecture needs no coordinates. Hand-placed layouts still work as before.
+- **Change review.** Elements of all ten diagram types take `change` (`added`, `modified`, `removed`,
+  `unchanged`) to draw a before/after superset, with removed elements kept as ghosts, and `emphasis` to make an element
+  read first without relying on colour.
+- **Cross-diagram navigation.** In architecture, workflow, sequence, dataflow and lifecycle, a node's `href` or
+  `drilldowns` links to sibling diagrams (overview → module → detail), and
+  `meta.parentHref` gives the child a Back control.
+- **Node explanations and payloads.** Architecture, workflow, sequence, dataflow and lifecycle nodes take an optional
+  `explanation` the Viewer shows on demand; sequence messages and dataflow flows carry an optional JSON payload.
+- **Layout reports for every type.** `validate --layout-json` now covers all ten types, `validate --json --with-layout`
+  adds the report to a passing receipt, and `archify_validate` has `withLayout`.
+- **Verified repair.** A failing diagnostic can carry `evidence.verifiedRepair`: a candidate edit the renderer has already
+  re-rendered and checked, with the condition it rests on. An agent still confirms it matches the author's intent.
+- **Better routing.** A new architecture router, the ERD and class relationships moved onto it, and reworked workflow and
+  dataflow layout. ERDs on an automatic grid size tables to fit their fields.
+- **Explainer and checker at 3.3.5.** The explainer pages, `patch` and the artifact checker follow upstream 3.3.5; the
+  checkers read HTML through AngleSharp.
+- **More locales and examples.** Russian and Thai Viewer locales, and eight new example inputs (`checkout-ledger`
+  architecture, ERD and sequence; five drilldown diagrams).
+- **Skill.** `skill/archify/SKILL.md` follows the 3.3.5 skill: an explainer page is offered for complex answers and made
+  when asked, unless a `[archify explainer: ...]` rule says otherwise.
+- **Licence and page defaults.** Archify is Apache-2.0 since 3.3.x and so is the port. Pages carry the port's own notices,
+  and no feedback footer unless the input sets `meta.feedback_links: true`.
+
+Not ported: Code Analysis (`code-analysis`, `start`), stories and video (`story`), PR review packs (`pr`) and the README
+SVG export (`export-svg`). Details per card are in [`docs/status.md`](docs/status.md).
+
 ## Contents
 
+- [What's new in 3.3.5](#whats-new-in-335)
 - [Status](#status)
 - [Quick start](#quick-start)
 - [Library surface](#library-surface)
