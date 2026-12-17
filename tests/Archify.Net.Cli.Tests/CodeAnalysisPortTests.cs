@@ -56,6 +56,16 @@ public class CodeAnalysisPortTests
         Assert.Equal(code, FirstCode(stdout));
     }
 
+    // path.resolve drops a trailing separator (round 2 finding 1, rejected): `check ./` reports the bare root.
+    [Fact]
+    public void Trailing_separator_is_dropped_like_path_resolve()
+    {
+        var root = Temp();
+        var (exit, stdout, _) = Run(root, "check", "." + Path.DirectorySeparatorChar, "--facts", FactsFile, "--fail-on", "never", "--json");
+        Assert.Equal(0, exit);
+        Assert.Equal(root, JsonNode.Parse(stdout)!["root"]!.GetValue<string>());
+    }
+
     [Fact]
     public void Unported_subcommand_names_its_card()
     {

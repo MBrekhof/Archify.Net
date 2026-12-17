@@ -59,15 +59,19 @@ public partial class CodeAnalysisReplayTests
                 var stderr = new StringWriter();
                 var exit = Cli.Run(["code-analysis", .. args], new CliIo(stdout, stderr, work, CliServices.Default));
                 var at = $"{name} step {index}";
+                // Only a JSON parse failure carries V8's parser text (decision 7 family); every other "reason" is compared.
+                var mask = (step.Str("stdout") + step.Str("stderr")).Contains("cli/input-not-json") || (step.Str("stdout") + step.Str("stderr")).Contains("cli/config-invalid");
                 Assert.True(step["exit"]!.GetValue<double>() == exit, $"{at}: exit {exit}\n{stdout}{stderr}");
-                Assert.Equal(Expected(step.Str("stdout")!), Actual(stdout.ToString(), work, factsPath));
+                Assert.Equal(Expected(step.Str("stdout")!, mask), Actual(stdout.ToString(), work, factsPath, mask));
                 if (name == "help/unknown-subcommand")
                     // The top-level usage that follows is the port's own (Cli.Usage, Q3), not upstream's.
-                    Assert.Equal(Expected(step.Str("stderr")!).Split('\n')[0], stderr.ToString().Split('\n')[0]);
-                else Assert.Equal(Expected(step.Str("stderr")!), Actual(stderr.ToString(), work, factsPath));
-                var written = Snapshot(work).Where(p => !before.TryGetValue(p.Key, out var old) || old != p.Value)
-                    .ToDictionary(p => p.Key, p => Actual(p.Value, work, factsPath));
-                var expectedWritten = step["written"]!.AsObject().ToDictionary(p => p.Key, p => Expected(p.Value!.GetValue<string>()));
+                    Assert.Equal(Expected(step.Str("stderr")!, mask).Split('\n')[0], stderr.ToString().Split('\n')[0]);
+                else Assert.Equal(Expected(step.Str("stderr")!, mask), Actual(stderr.ToString(), work, factsPath, mask));
+                var after = Snapshot(work);
+                Assert.True(before.Keys.All(after.ContainsKey), $"{at}: removed {string.Join(", ", before.Keys.Where(k => !after.ContainsKey(k)))}");
+                var written = after.Where(p => !before.TryGetValue(p.Key, out var old) || old != p.Value)
+                    .ToDictionary(p => p.Key, p => Actual(p.Value, work, factsPath, false));
+                var expectedWritten = step["written"]!.AsObject().ToDictionary(p => p.Key, p => Expected(p.Value!.GetValue<string>(), false));
                 Assert.Equal(expectedWritten.Keys.Order(StringComparer.Ordinal), written.Keys.Order(StringComparer.Ordinal));
                 foreach (var (rel, text) in expectedWritten) Assert.True(text == written[rel], $"{at}: {rel} differs\n--- expected\n{text}\n--- actual\n{written[rel]}");
             }
@@ -75,15 +79,19 @@ public partial class CodeAnalysisReplayTests
         finally { Directory.Delete(work, recursive: true); }
     }
 
-    static string Expected(string text) => Reason().Replace(text
-        .Replace("node <SKILL>\\\\bin\\\\archify.mjs", "archify").Replace("node <SKILL>\\bin\\archify.mjs", "archify"), "\"reason\": \"<parser>\"");
-
-    static string Actual(string text, string work, string? factsPath)
+    static string Expected(string text, bool mask)
     {
+        text = text.Replace("node <SKILL>\\\\bin\\\\archify.mjs", "archify").Replace("node <SKILL>\\bin\\archify.mjs", "archify");
+        return mask ? Reason().Replace(text, "\"reason\": \"<parser>\"") : text;
+    }
+
+    static string Actual(string text, string work, string? factsPath, bool mask)
+    {
+        // The adopt command carries `--facts <path>` right after the root (decision 1); anywhere else it stays and fails.
         if (factsPath is not null)
-            text = text.Replace($" --facts {Js.Quote(factsPath)[1..^1]}", "").Replace($" --facts {factsPath}", "");
+            text = text.Replace($"repo --facts {Js.Quote(factsPath)[1..^1]}", "repo").Replace($"repo --facts {factsPath}", "repo");
         text = text.Replace(Js.Quote(work)[1..^1], "<WORK>").Replace(work, "<WORK>").Replace(" [--facts raw-facts.json]", "");
-        return Reason().Replace(text, "\"reason\": \"<parser>\"");
+        return mask ? Reason().Replace(text, "\"reason\": \"<parser>\"") : text;
     }
 
     static Dictionary<string, string> Snapshot(string work)
