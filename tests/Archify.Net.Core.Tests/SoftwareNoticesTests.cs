@@ -21,7 +21,7 @@ public class SoftwareNoticesTests
         var bytes = Encoding.UTF8.GetBytes(html);
         Assert.Equal(expected["length"]!.GetValue<int>(), bytes.Length);
         Assert.Equal(expected["sha256"]!.GetValue<string>(), Convert.ToHexStringLower(SHA256.HashData(bytes)));
-        Assert.Equal(html, SoftwareNotices.Html);   // the embedded files are upstream's
+        Assert.Equal(html, SoftwareNotices.Html);   // the seam is on: this assembly renders with upstream's block (PORT-034)
     }
 
     [Fact]
@@ -47,10 +47,14 @@ public class SoftwareNoticesTests
     }
 
     // JS `String.replace` with a string replacement expands `$&`, `$1`, `$$`…; InTemplate does not. Safe while no notice
-    // file holds a `$`.
+    // file holds a `$`: upstream's, and the port's own (repo root, PORT-034).
     [Fact]
     public void Notice_files_hold_no_dollar_sign() =>
-        Assert.All(SoftwareNotices.Files, name => Assert.DoesNotContain("$", Upstream(name)));
+        Assert.All(SoftwareNotices.Files, name =>
+        {
+            Assert.DoesNotContain("$", Upstream(name));
+            Assert.DoesNotContain("$", File.ReadAllText(Path.Combine(Fixtures.RepoRoot, name)));
+        });
 
     [Fact]
     public void A_rendered_diagram_carries_the_script_once_before_head_end()

@@ -385,5 +385,5 @@ were published under MIT; that notice is kept in [`LICENSE-MIT`](LICENSE-MIT). T
 (MIT, © 2026 kepano); its notice, the V8/fdlibm notice and Archify's own third-party notices are in
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-Every rendered page carries Archify's four licence and notice files in a `<script id="archify-software-notices">` block,
-as upstream's pages do: a page embeds Archify's viewer.
+Every rendered page carries Archify.Net's four licence and notice files (which include Archify's notices) in a
+`<script id="archify-software-notices">` block, as upstream's pages carry Archify's: a page embeds Archify's viewer.

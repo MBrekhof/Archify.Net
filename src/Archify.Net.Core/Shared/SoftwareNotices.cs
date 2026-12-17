@@ -18,10 +18,18 @@ public static class SoftwareNotices
         "<script type=\"application/json\" id=\"archify-software-notices\">"
         + Js.Stringify(JsonValue.Create(notices)).Replace("<", "\\u003c") + "</script>";
 
+    // The port's four files (repo root), not upstream's: a stated deviation (PORT-034).
     static readonly Lazy<string> Embedded = new(() => Script(Text(name => Resources.Text($"notices/{name}"))));
 
+    // Test seam (PORT-034): each test assembly sets it to upstream's block (FromDirectory) so that the goldens, receipt
+    // byte counts and hashes stay Node's output. Null in every real run.
+    internal static string? Override;
+
+    internal static string FromDirectory(string directory) =>
+        Script(Text(name => File.ReadAllText(Path.Combine(directory, name))));
+
     // Public for the CLI: the contact sheet carries the block too (bin/visual-check-observation.mjs:124).
-    public static string Html => Embedded.Value;
+    public static string Html => Override ?? Embedded.Value;
 
     // cli.mjs loadDiagram: `template.replace('</head>', `${softwareNoticesHtml}\n</head>`)`, the first `</head>` only.
     // The notice files hold no `$`, so JS's replacement patterns never apply (SoftwareNoticesTests pins that).

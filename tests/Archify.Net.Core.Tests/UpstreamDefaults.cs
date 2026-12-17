@@ -1,24 +1,33 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
+using Archify.Net.Shared;
 using Xunit;
 namespace Archify.Net.Tests;
 
 // Decision 8 (PORT-014): the port's pages carry no feedback footer unless the input asks for one. The goldens are Node's
-// unmodified output, footer included, so every test in this assembly renders with upstream's default.
+// unmodified output, footer included, so every test in this assembly renders with upstream's default. PORT-034: the same for
+// the software-notices block, which carries upstream's four files here and the port's in a real run.
 static class UpstreamDefaults
 {
-    [ModuleInitializer] internal static void Use() => TemplateWriter.FeedbackLinksWhenAbsent = true;
+    internal static readonly string UpstreamNotices = SoftwareNotices.FromDirectory(Path.Combine(Fixtures.RepoRoot, "upstream"));
+
+    [ModuleInitializer]
+    internal static void Use()
+    {
+        TemplateWriter.FeedbackLinksWhenAbsent = true;
+        SoftwareNotices.Override = UpstreamNotices;
+    }
 }
 
 [CollectionDefinition(nameof(PortDefaultsCollection), DisableParallelization = true)]
 public class PortDefaultsCollection;
 
-// The public default, with the seam switched back for the duration; the collection runs alone.
+// The public default, with the seams switched back for the duration; the collection runs alone.
 [Collection(nameof(PortDefaultsCollection))]
 public sealed class FeedbackLinksDefaultTests : IDisposable
 {
-    public FeedbackLinksDefaultTests() => TemplateWriter.FeedbackLinksWhenAbsent = false;
-    public void Dispose() => TemplateWriter.FeedbackLinksWhenAbsent = true;
+    public FeedbackLinksDefaultTests() => (TemplateWriter.FeedbackLinksWhenAbsent, SoftwareNotices.Override) = (false, null);
+    public void Dispose() => (TemplateWriter.FeedbackLinksWhenAbsent, SoftwareNotices.Override) = (true, UpstreamDefaults.UpstreamNotices);
 
     static string Page(bool? feedbackLinks)
     {
@@ -104,6 +113,34 @@ public sealed class FeedbackLinksDefaultTests : IDisposable
         var (expected, actual) = (ExplainerParityTests.NormalizePage(rendered.Html), ExplainerParityTests.NormalizePage(committed));
         if (expected != actual) Assert.Fail(ParityTests.FirstDifference(expected, actual));
     }
+
+    // PORT-034: the port's pages carry the port's four files (repo root), whose NOTICE names Archify.Net.
+    [Fact] public void Notices_block_carries_the_ports_four_files()
+    {
+        Assert.Equal(SoftwareNotices.FromDirectory(Fixtures.RepoRoot), SoftwareNotices.Html);
+        Assert.NotEqual(UpstreamDefaults.UpstreamNotices, SoftwareNotices.Html);
+        const string open = "<script type=\"application/json\" id=\"archify-software-notices\">";
+        var text = System.Text.Json.JsonSerializer.Deserialize<string>(SoftwareNotices.Html[open.Length..^"</script>".Length])!;
+        Assert.Equal(SoftwareNotices.Text(name => File.ReadAllText(Path.Combine(Fixtures.RepoRoot, name))), text);
+        Assert.Contains("Archify.Net", text);
+    }
+
+    // The port's page is the seam's (upstream's block) with that one block swapped, so nothing else in <head> differs.
+    static void SwappedOnce(Func<string> render)
+    {
+        SoftwareNotices.Override = UpstreamDefaults.UpstreamNotices;
+        var upstreamPage = render();
+        SoftwareNotices.Override = null;
+        var portPage = render();
+        var at = upstreamPage.IndexOf(UpstreamDefaults.UpstreamNotices, StringComparison.Ordinal);
+        Assert.True(at > 0);
+        Assert.Equal(-1, upstreamPage.IndexOf(UpstreamDefaults.UpstreamNotices, at + 1, StringComparison.Ordinal));
+        Assert.Equal(upstreamPage[..at] + SoftwareNotices.Html + upstreamPage[(at + UpstreamDefaults.UpstreamNotices.Length)..], portPage);
+    }
+
+    [Fact] public void Diagram_page_carries_the_ports_block() => SwappedOnce(() => Page(null));
+
+    [Fact] public void Explainer_page_carries_the_ports_block() => SwappedOnce(() => Explainer(null));
 
     [Fact] public void Only_an_architecture_with_a_repository_keeps_the_diagnosis_blocks()
     {

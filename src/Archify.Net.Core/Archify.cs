@@ -32,8 +32,9 @@ internal static class Renderers
 public static class ArchifyNet
 {
     // cli.mjs loadDiagram (v3.3.5 :91): the template with the software-notices script before its first `</head>`.
-    static readonly Lazy<string> Template = new(() =>
-        Shared.SoftwareNotices.InTemplate(Resources.Text("assets/template.html"), Shared.SoftwareNotices.Html));
+    // ponytail: inserted per render (one IndexOf and concat) so the test seam SoftwareNotices.Override takes effect.
+    static readonly Lazy<string> RawTemplate = new(() => Resources.Text("assets/template.html"));
+    static string Template => Shared.SoftwareNotices.InTemplate(RawTemplate.Value, Shared.SoftwareNotices.Html);
 
     /// <summary>Runs the load gates and the typed renderer; problems come back as diagnostics, never as exceptions.</summary>
     /// <remarks>
@@ -79,7 +80,7 @@ public static class ArchifyNet
     {
         var root = ctx.Diagram;
         var meta = root["meta"]!.AsObject();
-        return TemplateWriter.Apply(Template.Value, meta.Str("title")!, meta.Str("subtitle"), svg, cardsHtml,
+        return TemplateWriter.Apply(Template, meta.Str("title")!, meta.Str("subtitle"), svg, cardsHtml,
             meta.Str("locale"), string.IsNullOrEmpty(meta.Str("visual_preset")) ? "classic" : meta.Str("visual_preset")!, ctx.SourceEvidence, ctx.Locale,
             diagramButton: ctx.Type == DiagramType.Architecture && meta["repository"].Truthy(),   // cli.mjs:245
             feedbackLinks: TemplateWriter.FeedbackLinks(meta["feedback_links"]),

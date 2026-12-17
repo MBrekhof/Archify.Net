@@ -17,6 +17,12 @@ PORT-026 (C8, change marks) and PORT-027 (C9, layout reports) are done on `repin
 
 Updated 2026-12-17: PORT-032 (C14, verified repair) is done on `repin-335`; only C15 (PORT-033) is left.
 
+Updated 2026-12-17 (later): PORT-034 (the port's own notices block, decision 3) is done on `repin-335`. Pages carry the
+repo-root four files; the test assemblies switch to upstream's through `SoftwareNotices.Override` (set in each
+`UpstreamDefaults`), so goldens and receipts stay Node's. The four `showcase/explainer` pages were re-rendered. Plan:
+`docs/superpowers/plans/2026-12-17-port034-notices-block.md`; reviews `docs/reviews/2026-12-17-PORT-034/` (Vibe 0/0/0
+twice). Red unchanged: Core 2 of 7,274, Cli 1 of 1,067, Mcp 2 of 14 (Category!=Browser). Next: PORT-033 (C15).
+
 ## State: the re-pin to v3.3.5 (PORT-014, PORT-020 to PORT-022 done 2026-12-15, PORT-023 to PORT-031 2026-12-16, PORT-032 2026-12-17; PORT-033 open)
 
 - The re-pin to archify v3.3.5 (commit `9045d283`) is a chain of fifteen cards, C1 to C15, on the integration branch
@@ -212,8 +218,8 @@ Updated 2026-12-17: PORT-032 (C14, verified repair) is done on `repin-335`; only
 - **Background agents stall silently** when waiting on their own background runs (task A: about 6 hours on 2026-12-16).
   - Run a 20-minute stall check on agent worktrees (a cron job running the scratchpad's `stallcheck.py`; memory `background-agent-stall-watch`).
   - Tell agents to run their tests in the foreground.
-- **Open with Martin:** (1) settled 2026-12-15: follow decision 3, the port emits its own notices
-  block (PORT-034, CARD-3588, Todo; today it still embeds Archify's four files). (2) D4 settled 2026-12-16: (a). (3) TZ-001 (decides the Monrovia
+- **Open with Martin:** (1) settled 2026-12-15 and built 2026-12-17 (PORT-034): the port emits its own notices
+  block. (2) D4 settled 2026-12-16: (a). (3) TZ-001 (decides the Monrovia
   C3 row too). (4) UPSTREAM-018/019: Martin 2026-12-16 "not now"; one issue for both when he says so. (5) PORT-035
   stays parked (Martin 2026-12-16).
 

@@ -459,6 +459,15 @@ In flight on the integration branch `repin-335`; rows are added card by card.
   encoding names. Not ported, hostile pages only: Chrome's customizable-`<select>` cloning with `explainer/dom-budget`, the
   `<meta>` CSP `base-uri` veto of `<base href>`, `@supports` preludes (scanned as ordinary CSS), the interpolating-reader
   dictionary comparison. Same reports on every rendered page and on the `check` seeds. No upstream issue.
+- *The notices block carries the port's own four files (Martin, 2026-12-15, decision 3; PORT-034):* upstream's pages carry
+  Archify's `NOTICE`, `LICENSE`, `LICENSE-MIT` and `THIRD_PARTY_NOTICES.md` in `<script id="archify-software-notices">`
+  (`renderers/shared/software-notices.mjs`); the port's diagram pages, explainer pages (and the diagram pages embedded in
+  them, so their `data-revision` and payload too) and contact sheets carry the repo-root files, whose `NOTICE` and
+  `THIRD_PARTY_NOTICES.md` include Archify's. Same order, same encoding. The test assemblies switch the block to upstream's
+  files (`SoftwareNotices.Override`, set in `UpstreamDefaults`) so that every golden, receipt byte count and hash stays Node's
+  output; `Notices_block_carries_the_ports_four_files`, `Diagram_page_carries_the_ports_block`,
+  `Explainer_page_carries_the_ports_block` and `Contact_sheet_carries_the_ports_block` pin the port's block, each page equal
+  to the upstream-block page with that one block swapped. No upstream issue.
 - *`--no-update-notice` has no effect:* `deliver` and `finalize` accept the option; the port never polls `archify.si`
   (decision 4), so there is no notice to leave out.
 - *No `codeAnalysisOffer` after an architecture finalize (PORT-029 decision 2):* upstream adds `codeAnalysisOffer` to the
