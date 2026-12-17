@@ -1017,5 +1017,84 @@
     "args": [
       "# T\n\nA.\n\n@meta quality_profile=compact\n\n## Q {#q}\n\n@tree\n| root | Root |\n| a | A | root |"
     ]
+  },
+  {
+    "name": "meta-feedback-links-true",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n@meta feedback_links=true\n\n## Q {#q}\n\nText.\n"
+    ]
+  },
+  {
+    "name": "meta-feedback-links-false",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n@meta feedback_links=false\n\n## Q {#q}\n\nText.\n"
+    ]
+  },
+  {
+    "name": "meta-feedback-links-yes",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n@meta feedback_links=yes\n\n## Q {#q}\n\nText.\n"
+    ]
+  },
+  {
+    "name": "answer-span",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n@answer scope=\"Scope\" span=3\n\n## Q {#q}\n\nText.\n",
+      {
+        "inputPath": "answer.md"
+      }
+    ]
+  },
+  {
+    "name": "comparison-repeated-labels",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n## Q {#q}\n\n| Criterion | A | B |\n| --- | --- | --- |\n| Cost | Low | High |\n| Speed | Fast | Slow |\n| Cost | Mid | Low |\n| Cost | High | Mid |\n"
+    ]
+  },
+  {
+    "name": "source-cell-sequence-actor",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n@source s title=\"S\"\n\n## Q {#q}\n\n@sequence id=flow\n| actor a | A | backend | source:s |\n| actor b | B | database |\n| a | b | hi |\n",
+      {
+        "inputPath": "answer.md"
+      }
+    ]
+  },
+  {
+    "name": "block-cell",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n## Q {#q}\n\n@architecture id=map\n| api | API | backend | block:notes | source:s |\n| db | DB | database |\n| api > db | reads |\n\n@source s title=\"S\"\n",
+      {
+        "inputPath": "answer.md"
+      }
+    ]
+  },
+  {
+    "name": "block-cell-twice",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n## Q {#q}\n\n@architecture id=map\n| api | API | backend | block:a | block:b |\n| db | DB | database |\n"
+    ]
+  },
+  {
+    "name": "block-cell-edge",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n## Q {#q}\n\n@architecture id=map\n| api | API | backend |\n| db | DB | database |\n| api > db | reads | block:a |\n"
+    ]
+  },
+  {
+    "name": "role-row",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n@meta locale=en\n\n## Q {#q}\n\n@architecture id=map\n| role frontend | Draft state |\n| role database | Saved state |\n| ui | Editor | frontend |\n| db | Store | database |\n| ui > db | saves |\n"
+    ]
   }
 ]

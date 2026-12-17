@@ -1,0 +1,70 @@
+[
+  {
+    "code": "layout/boundary-encloses-non-member",
+    "severity": "error",
+    "message": "Component \"auth\" is not wrapped by boundary \"Queue gateway process\" but sits inside its frame — move it outside the frame, place the wrapped members in one compact axis-aligned cluster (no empty bay for a non-member), or add it to wraps only when it truly belongs there.",
+    "subject": {
+      "diagramType": "architecture",
+      "boundary": {
+        "kind": "region",
+        "label": "Queue gateway process",
+        "wraps": [
+          "gateway",
+          "waiting",
+          "queue-controller",
+          "worker"
+        ]
+      },
+      "component": "auth",
+      "path": "/boundaries/0"
+    },
+    "evidence": {
+      "bounds": {
+        "x": 210,
+        "y": 80,
+        "width": 710,
+        "height": 328
+      },
+      "component": {
+        "id": "auth",
+        "type": "security",
+        "label": "Tenant auth boundary",
+        "x": 710,
+        "y": 110,
+        "width": 180,
+        "height": 68,
+        "pos": [
+          710,
+          110
+        ]
+      },
+      "verifiedRepair": {
+        "kind": "optional-boundary-component-placement",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/3/pos",
+            "value": [
+              470,
+              228
+            ]
+          },
+          {
+            "op": "add",
+            "path": "/connections/2/labelAt",
+            "value": [
+              616.6099337748311,
+              311
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "move \"auth\" outside the boundary frame",
+      "reposition the wrapped members into one compact axis-aligned cluster (no empty bay) that leaves non-members outside",
+      "If the listed positions, label anchors, and loop sides are flexible, apply these edits together: set /components/3/pos to [470,228], set /connections/2/labelAt to [616.6099337748311,311]"
+    ]
+  }
+]

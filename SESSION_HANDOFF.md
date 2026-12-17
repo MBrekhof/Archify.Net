@@ -6,9 +6,38 @@ Updated 2026-12-02: PORT-013 (`39b13e6`) is done and on `master`; see its sectio
 
 Updated 2026-11-26: PERF-003 (`7fd83fe`, `d603770`) and UPSTREAM-002 (`349c5a7`) are done and on `master`; see their sections below.
 
-Martin's standing order for the arc: each branch Fable-reviewed (plan and branch), then merge and push. No deploy.
-External reviews run on Mistral Vibe since 2026-11-26 (Martin); the process and the wrapper are in `~/.claude/docs/external-review.md`,
-and each card's record is in `docs/reviews/` (`summary.md` has one row per card).
+Updated 2026-12-17: **the re-pin to upstream archify v3.3.5 is closed** (PORT-014, PORT-020 to PORT-034; C15 is
+PORT-033) and `repin-335` is merged into `master`.
+
+## State: re-pin to v3.3.5 (closed 2026-12-17)
+
+- Pinned at tag `v3.3.5` (`9045d283`); `C:\projects\archify` is checked out detached there. Chain plan:
+  `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`; every card's plan with its Outcome is in the same folder and
+  its reviews in `docs/reviews/` (`summary.md`, one row per card). Martin's decisions are on PORT-014 and in the plans.
+- Not ported, each on its card: Code Analysis and `start` (PORT-017), stories (PORT-018), PR review packs (PORT-019),
+  `export-svg` (PORT-036); the list of rare-input leftovers is "Not ported" in `docs/deviations.md`.
+- Two v3.3.5 seed rows are exempted by name (`ParityTests.HostDeviationSvgs`, Martin 2026-12-17): `v335-han-note` (WB-001,
+  CARD-3587, option (a) decided, not built) and `v335-showcase-offset-seconds` (TZ-001, still open). Whoever builds either
+  takes its row back in.
+- Test totals at the close (`dotnet test`, Browser included): Core 7272, Cli 1156, Mcp 17, 0 failed.
+- Seams the test assemblies switch on in `UpstreamDefaults.cs`: `TemplateWriter.FeedbackLinksWhenAbsent` (the port's public
+  default is no feedback footer, decision 8) and `SoftwareNotices.Override` (the port's pages carry the repo-root notices,
+  PORT-034), so goldens stay Node's output.
+- Capture tooling: `node tools/capture-fixtures.mjs` (about 15 minutes; `--shared-only` in seconds) and
+  `node tools/capture-cli-fixtures.mjs` (about 25 minutes, needs the Playwright headless shell); seeds per chain card in
+  `tools/v335-seeds/`; explainer seeds in `tools/explainer-seeds/` (`run.mjs --oracle node --only <group>`; the `showcase`
+  group pins each draft's text inline, so sync it when a draft changes).
+- Comparing failure lists: theory names carry truncated path arguments, so compare per (method, first argument) with
+  counts, never as sets of names.
+- Agent worktrees: the Agent tool's `isolation: "worktree"` cuts from `master`; make worktrees by hand
+  (`git worktree add -b <b> .claude/worktrees/<b> <branch>`). Background agents stall silently on their own background
+  runs: tell them to run tests in the foreground, and run the stall check (memory `background-agent-stall-watch`).
+- Open with Martin: TZ-001 (decides the Monrovia row too); UPSTREAM-018/019 ("not now", one issue for both when he says
+  so); PORT-035 stays parked; packed tools / package releases are not refreshed (needs his go).
+
+Standing rules for this repo since 2026-12-16: **no Fable final review** (token budget) and **pragmatic mode**:
+realistic-input findings only, small seed sets, one Vibe plan round and one implementation round, edge cases at most a
+line on a card. The review process and wrapper are in `~/.claude/docs/external-review.md`.
 
 ## What this repo is
 
@@ -114,10 +143,9 @@ viewer stays JavaScript and is embedded verbatim. Correctness bar: rendered HTML
   ([archify#1071](https://github.com/tt-a1i/archify/issues/1071), fixed on upstream `dev` after v3.2.0), ported as two catches:
   `DeliveryStore.InspectProvenance` (`delivery/provenance-unknown`) and `BrowserEvidence.Persist` (`viewer/evidence-write`, empty
   `sidecars.files`).
-- The 21 fixtures in `tests/fixtures/cli/sidecar-failure` are Node's output at `cd62d505`, not at the v3.2.0 pin. Mint them with
-  `node tools/capture-sidecar-failure-fixtures.mjs <skill root at cd62d505>` (extract it with
-  `git -C C:\projects\archify archive cd62d505 archify | tar -x -C <dir>`). `tools/capture-cli-fixtures.mjs` leaves that group
-  alone. The PORT-014 re-pin folds the rows into the main tool and turns the deviation into parity.
+- On `master` the 21 fixtures in `tests/fixtures/cli/sidecar-failure` are Node's output at `cd62d505`, minted by
+  `tools/capture-sidecar-failure-fixtures.mjs`. On `repin-335` that script is gone: `tools/capture-cli-fixtures.mjs` mints
+  the group from v3.3.5 (byte-identical rows) and the deviation is parity.
 - Test totals: non-browser CLI suite 985 passed, 0 failed. The documented full totals (7462: Core 6387, Cli 1058, Mcp 17) are the
   earlier totals plus the 21 rows; the Browser category was not rerun for this card.
 - Review: Mistral Vibe, two implementation rounds (`docs/reviews/2026-11-26-UPSTREAM-002/`). The two contrived leftovers are parked,
@@ -139,7 +167,7 @@ viewer stays JavaScript and is embedded verbatim. Correctness bar: rendered HTML
 
 1. DIST-001 (CARD-3304): a binaries-only hand-over package of the MCP server for use from Claude. It carries four open
    questions for Martin (ship the skill, include the CLI, which Claude client, which runtimes).
-2. PORT-014 (CARD-3053): the re-pin to upstream 3.2.1, once it ships stable.
+2. WB-001 (CARD-3587): ICU `ubrk` word breaks on Windows (decided (a)); takes `v335-han-note` back into the parity theory.
 
 ## State at end of phase 6
 
@@ -234,8 +262,6 @@ of `ArchifyNet.Render`:
   `UTC+08:00`, upstream `UTC+08:06`), and the first adjustment rule extrapolated backwards (`Pacific/Chatham`,
   `Australia/Lord_Howe` in 1970).
 - `Date.parse` outside the timeline schema's timestamp shape is NaN; the schema gate makes it unreachable.
-- erd: an entity with neither `row`/`col` nor `pos` whose relationships carry labels fails with `internal/unclassified` as upstream
-  does, but the message and evidence carry the .NET exception where upstream has `Cannot read properties of undefined (reading '0')` / `TypeError`.
 - Evidence: `repository-evidence/root-identity-indeterminate` is unreachable (root identity via `git rev-parse --show-prefix`).
 - Evidence: Node's spawn error strings are synthesised (`spawnSync git ENOENT`, `spawnSync git ENOBUFS`); an errno outside the
   port's table prints its number.

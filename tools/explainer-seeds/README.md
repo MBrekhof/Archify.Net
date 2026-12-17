@@ -66,7 +66,7 @@ as `render-explainer.mjs` does: `prepareExplainer(text, {...options, inputPath})
   (`ExplainerPrepare.ReadPrepared`), so `bytes` must leave valid JSON.
 
 `deliver` (the `cases` group) is `{name, call: "deliver", draft: {text, file}}`: the runner checks that `text` is
-`v3.2.0:docs/cases/explainer/<name>.archify.md`, writes it to `<DIR>/<file>` and runs the oracle's own
+`v3.3.5:docs/cases/explainer/<name>.archify.md`, writes it to `<DIR>/<file>` and runs the oracle's own
 `bin/archify.mjs deliver explainer <file> <name>.html --quality standard` there, with no `--repo-root`. The golden is
 `<name>.html`. The C# side renders `ExplainerPipeline.Render(ExplainerPipeline.Prepare(text, standard), <DIR>)`. With
 `showcase: true` (the `showcase` group) `text` is pinned to this repo's `showcase/explainer/<name>.archify.md` instead.
@@ -140,7 +140,7 @@ Node by a stated deviation is listed in `ExplainerParityTests.KnownDeviations` a
   type, `code` with `repo: true`, guided steps, `changes`, `nodeSources`, a wide architecture, `delivery.explainer.json`)
   or `args: [document, options]` (the upstream renderer tests' documents with hand-written resources, the cross-volume and
   portable-path rows, and each thrown error). A page without a locale has a `.fixed.html` golden (Decision 3).
-- `cases` (Task 5): the four v3.2.0 showcase drafts through upstream's `deliver` (see `deliver` above).
+- `cases` (Task 5): the five v3.3.5 case drafts through upstream's `deliver` (see `deliver` above).
 - `showcase` (TRANS-001): the four drafts committed under `showcase/explainer/` (English translations of the cases; `tls-first-visit`
   is upstream's own) through the same `deliver`. `Showcase_pages_match_upstream` compares the committed pages with these goldens.
 - `check` (Task 6): `checkExplainerHtml` on the check tests' fixtures and on rendered pages with one tampering per issue
@@ -148,7 +148,8 @@ Node by a stated deviation is listed in `ExplainerParityTests.KnownDeviations` a
   `isExplainerHtml`. A native child's receipt `file` is a `<TMP>` path.
 - `patch` (Task 6): `preparePanelPatch` on the patch tests' drafts and on Markdown, JSON and CRLF drafts: identity, scope,
   target, encoding and changed-artifact failures, retained images, data charts and `source=` diagrams (`after` deletes
-  the files), a quality change, repository code, the payload failures, and one rendered page (`render: true`). The
+  the files), a quality change, repository code, the payload failures, and one rendered page (`render: true`). Two
+  rows (PORT-030) locate a replacement panel's diagram failure in the replacement file (`diagramOrigins`). The
   `readPreparedBundle` rows `read-retained-*` in `prepare` read a bundle whose dependency is `retained` (patch.mjs:115).
 
 `--only <group>` runs one group into `--out`, for iterating on seeds; the capture never passes it.

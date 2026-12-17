@@ -24,4 +24,18 @@ public sealed class JsMap<TKey, TValue> where TKey : notnull
     public IEnumerable<TKey> Keys => order.Select(e => e.Key);
     public IEnumerable<TValue> Values => order.Select(e => e.Value);
     public IEnumerable<KeyValuePair<TKey, TValue>> Entries => order;
+    // `new Map(map)`: a shallow copy in the same order.
+    public JsMap<TKey, TValue> Clone()
+    {
+        var copy = new JsMap<TKey, TValue>();
+        foreach (var (key, value) in order) copy.Set(key, value);
+        return copy;
+    }
+    // `new Map(map).set(key, value)`: the copy with one entry replaced (in place) or appended.
+    public JsMap<TKey, TValue> With(TKey key, TValue value)
+    {
+        var copy = Clone();
+        copy.Set(key, value);
+        return copy;
+    }
 }

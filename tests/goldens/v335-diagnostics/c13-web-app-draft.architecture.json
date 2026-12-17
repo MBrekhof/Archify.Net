@@ -1,0 +1,34 @@
+[
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"static\" overlaps component \"api\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [617, 411, 39, 14]\n  component \"api\" rect: [563, 376, 120, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 3,
+      "id": "static-assets",
+      "from": "cdn",
+      "to": "s3",
+      "path": "/connections/3"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 617.1,
+        "y": 411,
+        "width": 38.8,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "api",
+        "type": "backend",
+        "label": "API Server",
+        "x": 563,
+        "y": 376,
+        "width": 120,
+        "height": 60
+      }
+    },
+    "supportedFixes": []
+  }
+]

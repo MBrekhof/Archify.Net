@@ -19,21 +19,24 @@
         "endpoint": "target",
         "unknownNodeId": "consnt",
         "availableNodeIds": [
+          "web",
+          "mobile",
+          "edge",
           "consent",
           "stream",
           "pii",
           "warehouse",
           "features",
           "dashboard",
-          "model",
-          "web",
-          "mobile"
-        ]
+          "model"
+        ],
+        "candidates": [
+          "consent"
+        ],
+        "verifiedNodeId": "consent"
       },
       "supportedFixes": [
-        "set /flows/2/to to verified node id \"consent\"",
-        "set /flows/2/to to verified node id \"stream\"",
-        "set /flows/2/to to verified node id \"pii\""
+        "if \"consent\" is the intended target in the source, set /flows/2/to to verified node id \"consent\""
       ]
     }
   ]

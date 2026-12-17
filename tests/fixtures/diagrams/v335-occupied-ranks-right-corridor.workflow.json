@@ -1,0 +1,92 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Payments"
+    },
+    {
+      "id": "l1",
+      "label": "Security review"
+    },
+    {
+      "id": "l2",
+      "label": "Security review"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l1",
+      "col": 4,
+      "type": "frontend",
+      "label": "Check policy",
+      "yOffset": -40,
+      "sublabel": "checks the change"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "col": 4,
+      "type": "database",
+      "label": "Plan",
+      "sublabel": "checks the change"
+    },
+    {
+      "id": "n3",
+      "lane": "l1",
+      "col": 3,
+      "type": "backend",
+      "label": "Plan",
+      "yOffset": 40,
+      "sublabel": "checks the change"
+    },
+    {
+      "id": "n4",
+      "lane": "l1",
+      "col": 2,
+      "type": "external",
+      "label": "Build",
+      "sublabel": "checks the change"
+    },
+    {
+      "id": "n5",
+      "lane": "l2",
+      "col": 1,
+      "type": "external",
+      "label": "Approve"
+    },
+    {
+      "id": "n6",
+      "lane": "l2",
+      "col": 3,
+      "type": "database",
+      "label": "Plan"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "n4",
+      "to": "n0",
+      "label": "retry later"
+    },
+    {
+      "id": "e2",
+      "from": "n1",
+      "to": "n6"
+    },
+    {
+      "id": "e3",
+      "from": "n4",
+      "to": "n1",
+      "route": "drop"
+    }
+  ]
+}

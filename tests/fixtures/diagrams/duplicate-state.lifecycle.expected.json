@@ -10,9 +10,14 @@
       "message": "State ids must be unique.",
       "subject": {
         "diagramType": "lifecycle",
-        "collection": "states"
+        "collection": "states",
+        "path": "/states/10/id"
       },
-      "evidence": {},
+      "evidence": {
+        "id": "approval",
+        "firstPath": "/states/5/id",
+        "duplicatePath": "/states/10/id"
+      },
       "supportedFixes": [
         "give every state a unique id"
       ]

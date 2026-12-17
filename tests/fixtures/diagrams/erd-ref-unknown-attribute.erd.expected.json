@@ -9,9 +9,15 @@
       "severity": "error",
       "message": "Entity \"order\" attribute 1 \"customer_id\" references unknown attribute \"customer.nope\" — \"customer\" has no attribute \"nope\".",
       "subject": {
-        "diagramType": "erd"
+        "diagramType": "erd",
+        "path": "/entities/1/attributes/1/references",
+        "entityId": "order",
+        "attributeIndex": 1
       },
-      "evidence": {},
+      "evidence": {
+        "value": "customer.nope",
+        "candidates": []
+      },
       "supportedFixes": []
     }
   ]

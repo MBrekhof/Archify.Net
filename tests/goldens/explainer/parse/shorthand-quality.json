@@ -96,7 +96,8 @@
       "subject": {
         "component": "diagram",
         "line": 9,
-        "path": "/",
+        "path": "/panels/0/blocks/0",
+        "panelId": "q",
         "diagramType": "tree",
         "diagram": "diagram-3c17ba56d595"
       },
@@ -124,7 +125,8 @@
         }
       },
       "supportedFixes": [
-        "choose one of the allowed values"
+        "Edit the diagram shorthand on line 9, then render again.",
+        "Use an explicit source= or spec= native diagram to control coordinates and layout."
       ]
     }
   ]

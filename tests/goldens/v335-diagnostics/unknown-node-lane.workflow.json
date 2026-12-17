@@ -1,0 +1,27 @@
+[
+  {
+    "code": "workflow/unknown-node-lane",
+    "severity": "error",
+    "message": "Workflow node \"task\" uses unknown lane \"unknown\".",
+    "subject": {
+      "diagramType": "workflow",
+      "node": "task",
+      "path": "/nodes/6/lane"
+    },
+    "evidence": {
+      "unknownLaneId": "unknown",
+      "availableLaneIds": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g"
+      ]
+    },
+    "supportedFixes": [
+      "set /nodes/6/lane to verified lane id \"g\""
+    ]
+  }
+]

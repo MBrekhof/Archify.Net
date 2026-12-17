@@ -1,0 +1,54 @@
+{
+  "thrown": {
+    "name": "Error",
+    "message": "Explainer draft could not be parsed.",
+    "code": [
+      {
+        "code": "explainer/diagram-schema",
+        "severity": "error",
+        "message": "/messages/1/variant (id/label: \"a-to-c-1\") must be equal to one of the allowed values",
+        "subject": {
+          "component": "diagram",
+          "line": 9,
+          "path": "/blocks/1",
+          "input": "<DIR>/replacement.md",
+          "panelId": "first",
+          "diagramType": "sequence",
+          "diagram": "req"
+        },
+        "evidence": {
+          "reason": "diagram-schema",
+          "example": "Use a valid native sequence JSON specification.",
+          "native": {
+            "code": "schema/enum",
+            "severity": "error",
+            "message": "/messages/1/variant (id/label: \"a-to-c-1\") must be equal to one of the allowed values",
+            "subject": {
+              "diagramType": "sequence",
+              "path": "/messages/1/variant",
+              "identity": "a-to-c-1"
+            },
+            "evidence": {
+              "keyword": "enum",
+              "allowedValues": [
+                "default",
+                "emphasis",
+                "security",
+                "dashed",
+                "return"
+              ]
+            },
+            "supportedFixes": [
+              "choose one of the allowed values"
+            ]
+          },
+          "assembledPath": "/panels/0/blocks/1"
+        },
+        "supportedFixes": [
+          "Edit the diagram shorthand on line 9, then render again.",
+          "Use an explicit source= or spec= native diagram to control coordinates and layout."
+        ]
+      }
+    ]
+  }
+}

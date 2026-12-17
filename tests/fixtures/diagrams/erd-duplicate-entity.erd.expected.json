@@ -41,9 +41,14 @@
       "severity": "error",
       "message": "Entity ids must be unique; \"customer\" is declared twice.",
       "subject": {
-        "diagramType": "erd"
+        "diagramType": "erd",
+        "path": "/entities/6/id"
       },
-      "evidence": {},
+      "evidence": {
+        "duplicateId": "customer",
+        "firstPath": "/entities/0/id",
+        "duplicatePath": "/entities/6/id"
+      },
       "supportedFixes": []
     }
   ]

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Entity-relationship layout validation failed:\n- Relationship 0 references unknown target entity \"custome\".",
+  "diagnostics": [
+    {
+      "code": "layout/constraint",
+      "severity": "error",
+      "message": "Relationship 0 references unknown target entity \"custome\".",
+      "subject": {
+        "diagramType": "erd",
+        "path": "/relationships/0/to"
+      },
+      "evidence": {
+        "value": "custome",
+        "candidates": [
+          "customer"
+        ],
+        "verifiedValue": "customer",
+        "verifiedRepair": {
+          "kind": "source-confirmed-reference",
+          "scope": "complete-erd-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/relationships/0/to",
+              "value": "customer"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If confirmed by the source schema, apply these edits together: set /relationships/0/to to \"customer\".",
+        "set /relationships/0/to to \"customer\" if confirmed by the source schema"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Loop lanes even ports",
+    "output": "lifecycle-loop-lanes-even.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e"
+  ],
+  "states": [
+    {
+      "id": "a",
+      "type": "active",
+      "label": "A"
+    },
+    {
+      "id": "b",
+      "type": "active",
+      "label": "B"
+    },
+    {
+      "id": "c",
+      "type": "active",
+      "label": "C"
+    },
+    {
+      "id": "d",
+      "type": "active",
+      "label": "D"
+    },
+    {
+      "id": "e",
+      "type": "active",
+      "label": "E"
+    },
+    {
+      "id": "x",
+      "type": "active",
+      "label": "X"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c"
+    },
+    {
+      "from": "c",
+      "to": "d"
+    },
+    {
+      "from": "d",
+      "to": "e"
+    },
+    {
+      "from": "c",
+      "to": "d",
+      "label": "resolve after request review"
+    },
+    {
+      "from": "b",
+      "to": "a",
+      "label": "retry"
+    },
+    {
+      "from": "d",
+      "to": "x"
+    },
+    {
+      "from": "a",
+      "to": "a",
+      "label": "rollback if the review deadline expires"
+    },
+    {
+      "from": "e",
+      "to": "x",
+      "label": "resolve after request review"
+    }
+  ]
+}

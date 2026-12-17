@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Component diagnostics",
+    "output": "architecture-component-diagnostics-1cfa10.html",
+    "quality_profile": "standard",
+    "viewBox": [
+      640,
+      360
+    ]
+  },
+  "components": [
+    {
+      "id": "tall",
+      "type": "backend",
+      "label": "T",
+      "pos": [
+        40,
+        -20
+      ],
+      "size": [
+        120,
+        800
+      ]
+    }
+  ],
+  "connections": []
+}

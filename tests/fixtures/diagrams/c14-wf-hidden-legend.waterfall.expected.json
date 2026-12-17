@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "[legend/label-too-wide] waterfall legend label for \"service:production-fulfillment-inventory-reconciliation-worker-00\" needs 3867px but only 572px is available.",
+  "diagnostics": [
+    {
+      "code": "legend/label-too-wide",
+      "severity": "error",
+      "message": "[legend/label-too-wide] waterfall legend label for \"service:production-fulfillment-inventory-reconciliation-worker-00\" needs 3867px but only 572px is available.",
+      "subject": {
+        "diagramType": "waterfall",
+        "path": "/spans/0/service"
+      },
+      "evidence": {
+        "kind": "service:production-fulfillment-inventory-reconciliation-worker-00",
+        "measuredWidthPx": 3867,
+        "availableWidthPx": 572,
+        "sourcePaths": [
+          "/spans/0/service",
+          "/spans/5/service",
+          "/spans/10/service",
+          "/spans/15/service",
+          "/spans/20/service",
+          "/spans/25/service",
+          "/spans/30/service",
+          "/spans/35/service"
+        ],
+        "minimumLegendWidthPx": 3867,
+        "candidateAxisWidthPx": 3675,
+        "legendWidthProbes": 0,
+        "verifiedRepair": {
+          "kind": "optional-hidden-legend",
+          "scope": "complete-waterfall-compile",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/meta/legend",
+              "value": {
+                "mode": "hidden"
+              }
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If a visible service key is optional, apply these edits together: add {\"mode\":\"hidden\"} at /meta/legend.",
+        "Set /meta/legend/mode to \"hidden\" if a visible color key is optional; each span still exposes its service."
+      ]
+    }
+  ]
+}

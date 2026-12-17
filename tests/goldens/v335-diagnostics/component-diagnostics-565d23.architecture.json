@@ -1,0 +1,62 @@
+[
+  {
+    "code": "layout/component-overlap",
+    "severity": "error",
+    "message": "Components \"a\" and \"b\" are less than 8px apart. \"a\" [80, 80, 120, 80]; \"b\" [85, 80, 120, 80].\n  Suggested fix: move \"b\" pos to [85, 168] (below). Revalidate routes and boundaries.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "a",
+      "path": "/components/0/pos"
+    },
+    "evidence": {
+      "otherId": "b",
+      "minimumGapPx": 8,
+      "boxes": [
+        {
+          "id": "a",
+          "type": "backend",
+          "label": "A",
+          "x": 80,
+          "y": 80,
+          "width": 120,
+          "height": 80,
+          "pos": [
+            80,
+            80
+          ]
+        },
+        {
+          "id": "b",
+          "type": "backend",
+          "label": "B",
+          "x": 85,
+          "y": 80,
+          "width": 120,
+          "height": 80,
+          "pos": [
+            85,
+            80
+          ]
+        }
+      ],
+      "verifiedRepair": {
+        "kind": "optional-component-position",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/1/pos",
+            "value": [
+              85,
+              168
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the component positions are flexible, apply these edits together: set /components/1/pos to [85,168].",
+      "move component \"b\" pos to [85, 168] (below)"
+    ]
+  }
+]

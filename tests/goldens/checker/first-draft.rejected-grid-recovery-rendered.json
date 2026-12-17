@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "c91f2a2ccdb415b0849d617deea6fe9981787ac06fa72116ef28e0b337bba4e2",
-    "bytes": 815955
+    "sha256": "48088e5e5a4761206f8f3e2f132b348c94fcd2d39ca4b3a3156efa0d46b1a8b2",
+    "bytes": 935467
   },
   "checks": [
     {
@@ -74,7 +74,7 @@
       "viewportHeightIssues": 0,
       "minProjectedNodeTextPx": 7,
       "maxBends": 4,
-      "routesOverSuggestedBends": 2,
+      "routesOverSuggestedBends": 1,
       "maxStretch": 1.272,
       "routesOverSuggestedStretch": 0,
       "minSegmentPx": 16,
@@ -259,18 +259,6 @@
           },
           "bends": 4,
           "stretch": 1.272
-        },
-        {
-          "relationship": {
-            "id": "f17",
-            "from": "n10",
-            "to": "n12",
-            "label": "result:error 字典",
-            "collectionIndex": 8,
-            "artifactIndex": 9
-          },
-          "bends": 4,
-          "stretch": 1.099
         }
       ]
     },

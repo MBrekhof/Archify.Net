@@ -1,0 +1,12 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Relationship 0 \"account\" -> \"invoice\" is too short (0px; minimum 24px) — place the entities farther apart.",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {},
+    "supportedFixes": []
+  }
+]

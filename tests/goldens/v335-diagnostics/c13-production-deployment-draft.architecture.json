@@ -1,0 +1,61 @@
+[
+  {
+    "code": "clean-flow/edge-through-node",
+    "severity": "error",
+    "message": "[clean-flow/edge-through-node] architecture connections[6] \"api_a\" -> \"events\" crosses component \"redis\" (unrelated to this relationship) on segment 0 [238, 708] -> [698, 170] (2px clearance) — if the authored via are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 6,
+      "from": "api_a",
+      "to": "events"
+    },
+    "evidence": {
+      "obstacleKind": "component",
+      "obstacleId": "redis",
+      "segmentIndex": 0,
+      "from": [
+        238,
+        708
+      ],
+      "to": [
+        698,
+        170
+      ],
+      "clearancePx": 2
+    },
+    "supportedFixes": [
+      "if the authored via are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component"
+    ]
+  },
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase architecture connections[6] \"api_a\" -> \"events\" crosses connections[7] \"api_b\" -> \"events\" at [504.3, 588.9] (segments 2 and 0) — if the authored via are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 6,
+      "from": "api_a",
+      "to": "events"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 7,
+        "from": "api_b",
+        "to": "events"
+      },
+      "point": [
+        504.30711342053405,
+        588.851460311772
+      ],
+      "segmentIndex": 2,
+      "otherSegmentIndex": 0
+    },
+    "supportedFixes": [
+      "if the authored via are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
+    ]
+  }
+]

@@ -11,7 +11,8 @@
       "subject": {
         "diagramType": "erd",
         "entityId": "product",
-        "domain": "catalog"
+        "domain": "catalog",
+        "path": "/entities/3/tag"
       },
       "evidence": {
         "domain": "catalog",
@@ -26,9 +27,25 @@
           "width": 629,
           "height": 202
         },
-        "coveredEntity": "order"
+        "coveredEntity": "order",
+        "verifiedGridLayout": {
+          "gapY": 35
+        },
+        "verifiedRepair": {
+          "kind": "optional-domain-grid-layout",
+          "scope": "complete-erd-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/layout/gapY",
+              "value": 35
+            }
+          ]
+        }
       },
       "supportedFixes": [
+        "If the authored domain grid placement is flexible, apply these edits together: set /layout/gapY to 35.",
+        "set /layout/gapY to 35",
         "Widen layout.gapX/gapY past the band padding.",
         "Split the tag so each band covers only its own tables."
       ]

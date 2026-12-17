@@ -1,0 +1,76 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Workflow repair seed",
+    "output": "workflow-repair-seed.html",
+    "legend": {
+      "mode": "hidden"
+    },
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Main"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "lane": "main",
+      "col": 1,
+      "type": "backend",
+      "label": "A",
+      "width": 132,
+      "sublabel": "chain / debate / synthesis 调度"
+    },
+    {
+      "id": "b",
+      "lane": "main",
+      "col": 5,
+      "type": "backend",
+      "label": "B",
+      "width": 200
+    },
+    {
+      "id": "wide-0",
+      "lane": "main",
+      "col": 0,
+      "type": "backend",
+      "label": "Step 0",
+      "width": 132
+    },
+    {
+      "id": "wide-2",
+      "lane": "main",
+      "col": 2,
+      "type": "backend",
+      "label": "Step 2",
+      "width": 132
+    },
+    {
+      "id": "wide-3",
+      "lane": "main",
+      "col": 3,
+      "type": "backend",
+      "label": "Step 3",
+      "width": 200
+    },
+    {
+      "id": "wide-4",
+      "lane": "main",
+      "col": 4,
+      "type": "backend",
+      "label": "Step 4",
+      "width": 200
+    }
+  ],
+  "edges": [
+    {
+      "id": "ab",
+      "from": "a",
+      "to": "b"
+    }
+  ]
+}

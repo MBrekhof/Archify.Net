@@ -44,7 +44,7 @@ public class RepositoryLocationTests
         {
             var s = r!["source"]!;
             Assert.Equal(Str(r["href"]), RepositoryLocation.SourceHref(Str(r["provider"]), Str(r["url"])!, Str(r["revision"])!,
-                Str(s["path"])!, Int(s["line"]), Int(s["endLine"])));
+                Str(s["path"])!, Int(s["line"]), Int(s["endLine"]), Str(s["kind"]) == "directory"));
         }
         foreach (var r in Fx["treeHref"]!.AsArray())
             Assert.Equal(Str(r!["href"]), RepositoryLocation.TreeHref(Str(r["provider"]), Str(r["url"])!, Str(r["revision"])!));

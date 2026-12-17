@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "diagram_type": "waterfall",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "c14-wf-hidden-legend.html",
+    "quality_profile": "showcase",
+    "evidence": "measured"
+  },
+  "layout": {
+    "width": 360
+  },
+  "spans": [
+    {
+      "id": "s0",
+      "name": "request",
+      "start": 0,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-00"
+    },
+    {
+      "id": "s1",
+      "name": "request",
+      "start": 10,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-01"
+    },
+    {
+      "id": "s2",
+      "name": "request",
+      "start": 20,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-02"
+    },
+    {
+      "id": "s3",
+      "name": "request",
+      "start": 30,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-03"
+    },
+    {
+      "id": "s4",
+      "name": "request",
+      "start": 40,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-04"
+    },
+    {
+      "id": "s5",
+      "name": "request",
+      "start": 50,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-05"
+    },
+    {
+      "id": "s6",
+      "name": "request",
+      "start": 60,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-06"
+    },
+    {
+      "id": "s7",
+      "name": "request",
+      "start": 70,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-07"
+    },
+    {
+      "id": "s8",
+      "name": "request",
+      "start": 80,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-08"
+    },
+    {
+      "id": "s9",
+      "name": "request",
+      "start": 90,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-09"
+    },
+    {
+      "id": "s10",
+      "name": "request",
+      "start": 100,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-10"
+    },
+    {
+      "id": "s11",
+      "name": "request",
+      "start": 110,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-11"
+    },
+    {
+      "id": "s12",
+      "name": "request",
+      "start": 120,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-12"
+    },
+    {
+      "id": "s13",
+      "name": "request",
+      "start": 130,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-13"
+    },
+    {
+      "id": "s14",
+      "name": "request",
+      "start": 140,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-14"
+    },
+    {
+      "id": "s15",
+      "name": "request",
+      "start": 150,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-15"
+    },
+    {
+      "id": "s16",
+      "name": "request",
+      "start": 160,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-16"
+    },
+    {
+      "id": "s17",
+      "name": "request",
+      "start": 170,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-17"
+    },
+    {
+      "id": "s18",
+      "name": "request",
+      "start": 180,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-18"
+    },
+    {
+      "id": "s19",
+      "name": "request",
+      "start": 190,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-19"
+    },
+    {
+      "id": "s20",
+      "name": "request",
+      "start": 200,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-20"
+    },
+    {
+      "id": "s21",
+      "name": "request",
+      "start": 210,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-21"
+    },
+    {
+      "id": "s22",
+      "name": "request",
+      "start": 220,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-22"
+    },
+    {
+      "id": "s23",
+      "name": "request",
+      "start": 230,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-23"
+    },
+    {
+      "id": "s24",
+      "name": "request",
+      "start": 240,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-24"
+    },
+    {
+      "id": "s25",
+      "name": "request",
+      "start": 250,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-25"
+    },
+    {
+      "id": "s26",
+      "name": "request",
+      "start": 260,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-26"
+    },
+    {
+      "id": "s27",
+      "name": "request",
+      "start": 270,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-27"
+    },
+    {
+      "id": "s28",
+      "name": "request",
+      "start": 280,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-28"
+    },
+    {
+      "id": "s29",
+      "name": "request",
+      "start": 290,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-29"
+    },
+    {
+      "id": "s30",
+      "name": "request",
+      "start": 300,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-30"
+    },
+    {
+      "id": "s31",
+      "name": "request",
+      "start": 310,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-31"
+    },
+    {
+      "id": "s32",
+      "name": "request",
+      "start": 320,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-32"
+    },
+    {
+      "id": "s33",
+      "name": "request",
+      "start": 330,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-33"
+    },
+    {
+      "id": "s34",
+      "name": "request",
+      "start": 340,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-34"
+    },
+    {
+      "id": "s35",
+      "name": "request",
+      "start": 350,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-35"
+    },
+    {
+      "id": "s36",
+      "name": "request",
+      "start": 360,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-36"
+    },
+    {
+      "id": "s37",
+      "name": "request",
+      "start": 370,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-37"
+    },
+    {
+      "id": "s38",
+      "name": "request",
+      "start": 380,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-38"
+    },
+    {
+      "id": "s39",
+      "name": "request",
+      "start": 390,
+      "duration": 15,
+      "service": "production-fulfillment-inventory-reconciliation-worker-39"
+    }
+  ]
+}

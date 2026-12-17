@@ -1,0 +1,111 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Loop lanes with terminal bypass",
+    "output": "lifecycle-loop-lanes-bypass.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f"
+  ],
+  "states": [
+    {
+      "id": "a",
+      "type": "active",
+      "label": "A"
+    },
+    {
+      "id": "b",
+      "type": "active",
+      "label": "B"
+    },
+    {
+      "id": "c",
+      "type": "active",
+      "label": "C"
+    },
+    {
+      "id": "d",
+      "type": "active",
+      "label": "D"
+    },
+    {
+      "id": "e",
+      "type": "active",
+      "label": "E"
+    },
+    {
+      "id": "f",
+      "type": "active",
+      "label": "F"
+    },
+    {
+      "id": "x",
+      "type": "active",
+      "label": "X"
+    },
+    {
+      "id": "y",
+      "type": "active",
+      "label": "Y"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c"
+    },
+    {
+      "from": "c",
+      "to": "d"
+    },
+    {
+      "from": "d",
+      "to": "e"
+    },
+    {
+      "from": "e",
+      "to": "f"
+    },
+    {
+      "from": "a",
+      "to": "a",
+      "label": "resolve after request review"
+    },
+    {
+      "from": "a",
+      "to": "a",
+      "label": "go"
+    },
+    {
+      "from": "f",
+      "to": "x",
+      "label": "retry"
+    },
+    {
+      "from": "f",
+      "to": "y",
+      "label": "resolve after request review"
+    },
+    {
+      "from": "c",
+      "to": "x",
+      "label": "rollback if the review deadline expires"
+    },
+    {
+      "from": "b",
+      "to": "y",
+      "label": "rollback if the review deadline expires"
+    }
+  ]
+}

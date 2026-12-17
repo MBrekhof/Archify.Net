@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": true,
       "details": [
-        "19 unique DOM IDs"
+        "22 unique DOM IDs"
       ]
     },
     {
@@ -29,6 +29,31 @@
       "details": [
         "layout: pass"
       ]
+    },
+    {
+      "name": "explainer_caption_targets",
+      "ok": true,
+      "details": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "explainer/native-check",
+      "severity": "error",
+      "message": "Native diagram failed its existing composition checks: layout.",
+      "subject": {
+        "input": "<html>",
+        "line": 531,
+        "component": "diagram",
+        "id": "layout"
+      },
+      "evidence": {
+        "reason": "Native diagram failed its existing composition checks: layout.",
+        "example": "Fix the nested diagram using the native checker diagnostics."
+      },
+      "supportedFixes": [
+        "Fix the nested diagram using the native checker diagnostics."
+      ]
     }
   ],
   "composition": {
@@ -46,7 +71,7 @@
         "message": "Native diagram failed its existing composition checks: layout.",
         "subject": {
           "input": "<html>",
-          "line": 474,
+          "line": 531,
           "component": "diagram",
           "id": "layout"
         },
@@ -64,7 +89,7 @@
         "id": "layout",
         "receipt": {
           "ok": true,
-          "file": "<TMP>\\child.html",
+          "file": "<explainer:layout>",
           "artifact": "<artifact>",
           "checks": [
             {
@@ -168,7 +193,7 @@
               "availableDiagramWidth": 930,
               "actualBudgetPx": 930,
               "limit": "legacy",
-              "requestedTargetPx": 7.5,
+              "requestedTargetPx": 10,
               "requestedTargetMet": true,
               "hardFloorPx": 6,
               "hardFloorMet": true,
@@ -185,25 +210,5 @@
         }
       }
     ]
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/native-check",
-      "severity": "error",
-      "message": "Native diagram failed its existing composition checks: layout.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "diagram",
-        "id": "layout"
-      },
-      "evidence": {
-        "reason": "Native diagram failed its existing composition checks: layout.",
-        "example": "Fix the nested diagram using the native checker diagnostics."
-      },
-      "supportedFixes": [
-        "Fix the nested diagram using the native checker diagnostics."
-      ]
-    }
-  ]
+  }
 }

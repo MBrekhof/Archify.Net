@@ -1,0 +1,63 @@
+[
+  {
+    "code": "layout/component-overlap",
+    "severity": "error",
+    "message": "Components \"n0\" and \"n1\" are less than 8px apart. \"n0\" [280, 168, 120, 60]; \"n1\" [272, 152, 120, 80].\n  Suggested fix: move \"n1\" pos to [424, 152] (right of \"n0\") or move \"n1\" pos to [272, 252] (below). Revalidate routes and boundaries.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "n0",
+      "path": "/components/0/pos"
+    },
+    "evidence": {
+      "otherId": "n1",
+      "minimumGapPx": 8,
+      "boxes": [
+        {
+          "id": "n0",
+          "type": "backend",
+          "label": "N0",
+          "x": 280,
+          "y": 168,
+          "width": 120,
+          "height": 60,
+          "pos": [
+            280,
+            168
+          ]
+        },
+        {
+          "id": "n1",
+          "type": "backend",
+          "label": "N1",
+          "x": 272,
+          "y": 152,
+          "width": 120,
+          "height": 80,
+          "pos": [
+            272,
+            152
+          ]
+        }
+      ],
+      "verifiedRepair": {
+        "kind": "optional-component-position",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/1/pos",
+            "value": [
+              424,
+              152
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the component positions are flexible, apply these edits together: set /components/1/pos to [424,152].",
+      "move component \"n1\" pos to [424, 152] (right of \"n0\")",
+      "move component \"n1\" pos to [272, 252] (below)"
+    ]
+  }
+]

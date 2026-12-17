@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "21aad49a1653853d1fa9fba8c545fca8cc3f3f7afb29f21dc5aaee33ffdfef31",
-    "bytes": 813372
+    "sha256": "130eed8e00a86348629b263925353924a031608c68e122fc9b8bba9fd0c144f5",
+    "bytes": 931522
   },
   "checks": [
     {
@@ -63,13 +63,13 @@
     },
     "metrics": {
       "properCrossings": 0,
-      "resolvedCrossovers": 5,
+      "resolvedCrossovers": 1,
       "ambiguousCorridors": 0,
       "arrowheadCollisions": 0,
       "containerBorderRuns": 0,
       "labelRouteClearanceIssues": 0,
       "labelCanvasOverflowIssues": 0,
-      "minLabelRouteClearance": 4,
+      "minLabelRouteClearance": 17,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
       "minProjectedNodeTextPx": 8,
@@ -92,94 +92,6 @@
     },
     "routeReview": {
       "crossings": [
-        {
-          "left": {
-            "id": "e0",
-            "from": "n1",
-            "to": "n2",
-            "label": "value · key · TTL",
-            "collectionIndex": 0,
-            "artifactIndex": 1
-          },
-          "right": {
-            "id": "e3",
-            "from": "n6",
-            "to": "n0",
-            "label": "一级未命中：二级值",
-            "collectionIndex": 3,
-            "artifactIndex": 4
-          },
-          "point": [
-            637.5,
-            401
-          ]
-        },
-        {
-          "left": {
-            "id": "e1",
-            "from": "n2",
-            "to": "n5",
-            "label": "value · TTL",
-            "collectionIndex": 1,
-            "artifactIndex": 2
-          },
-          "right": {
-            "id": "e3",
-            "from": "n6",
-            "to": "n0",
-            "label": "一级未命中：二级值",
-            "collectionIndex": 3,
-            "artifactIndex": 4
-          },
-          "point": [
-            637.5,
-            400.0000000000001
-          ]
-        },
-        {
-          "left": {
-            "id": "e3",
-            "from": "n6",
-            "to": "n0",
-            "label": "一级未命中：二级值",
-            "collectionIndex": 3,
-            "artifactIndex": 4
-          },
-          "right": {
-            "id": "e4",
-            "from": "n2",
-            "to": "n3",
-            "label": "已持有：处理完成或失败",
-            "collectionIndex": 4,
-            "artifactIndex": 5
-          },
-          "point": [
-            637.5,
-            499
-          ]
-        },
-        {
-          "left": {
-            "id": "e3",
-            "from": "n6",
-            "to": "n0",
-            "label": "一级未命中：二级值",
-            "collectionIndex": 3,
-            "artifactIndex": 4
-          },
-          "right": {
-            "id": "e6",
-            "from": "n2",
-            "to": "n4",
-            "label": "未持有：完成或失败",
-            "collectionIndex": 6,
-            "artifactIndex": 7
-          },
-          "point": [
-            637.5,
-            385
-          ]
-        },
         {
           "left": {
             "id": "e5",

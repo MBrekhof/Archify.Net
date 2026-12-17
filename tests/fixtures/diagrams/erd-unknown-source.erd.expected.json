@@ -9,9 +9,14 @@
       "severity": "error",
       "message": "Relationship 0 id \"ghost_link\" references unknown source entity \"ghost\".",
       "subject": {
-        "diagramType": "erd"
+        "diagramType": "erd",
+        "path": "/relationships/0/from",
+        "relationshipId": "ghost_link"
       },
-      "evidence": {},
+      "evidence": {
+        "value": "ghost",
+        "candidates": []
+      },
       "supportedFixes": []
     }
   ]

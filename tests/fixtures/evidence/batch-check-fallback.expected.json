@@ -34,12 +34,13 @@
       },
       "evidence": {
         "sourcePath": "src/store.js",
+        "line": 9,
         "requestedLine": 9,
         "lineCount": 1,
         "revision": "77eb757055fa2c17900278114600cfe23c3957d1"
       },
       "supportedFixes": [
-        "use a line range that exists at the pinned revision"
+        "reread src/store.js (1 lines) and cite the lines that show the fact"
       ]
     }
   ]

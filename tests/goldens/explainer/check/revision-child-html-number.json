@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": true,
       "details": [
-        "19 unique DOM IDs"
+        "22 unique DOM IDs"
       ]
     },
     {
@@ -28,6 +28,59 @@
       "ok": false,
       "details": [
         "layout: pass"
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "explainer/content-revision",
+      "severity": "error",
+      "message": "The content revision cannot be computed from invalid frozen resources.",
+      "subject": {
+        "input": "<html>",
+        "line": 1,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "The content revision cannot be computed from invalid frozen resources.",
+        "example": "Re-prepare the original draft and every declared resource."
+      },
+      "supportedFixes": [
+        "Re-prepare the original draft and every declared resource."
+      ]
+    },
+    {
+      "code": "explainer/native-count",
+      "severity": "error",
+      "message": "Native diagram payloads do not match canonical diagram blocks.",
+      "subject": {
+        "input": "<html>",
+        "line": 1,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "Native diagram payloads do not match canonical diagram blocks.",
+        "example": "Embed one native payload per diagram block; zero diagrams is valid."
+      },
+      "supportedFixes": [
+        "Embed one native payload per diagram block; zero diagrams is valid."
+      ]
+    },
+    {
+      "code": "explainer/native-hash",
+      "severity": "error",
+      "message": "Native diagram payload is corrupt: ghost.",
+      "subject": {
+        "input": "<html>",
+        "line": 1,
+        "component": "diagram"
+      },
+      "evidence": {
+        "reason": "Native diagram payload is corrupt: ghost.",
+        "example": "Re-render the native diagram and freeze its original HTML bytes."
+      },
+      "supportedFixes": [
+        "Re-render the native diagram and freeze its original HTML bytes."
       ]
     }
   ],
@@ -97,7 +150,7 @@
         "id": "layout",
         "receipt": {
           "ok": true,
-          "file": "<TMP>\\child.html",
+          "file": "<explainer:layout>",
           "artifact": "<artifact>",
           "checks": [
             {
@@ -201,7 +254,7 @@
               "availableDiagramWidth": 930,
               "actualBudgetPx": 930,
               "limit": "legacy",
-              "requestedTargetPx": 7.5,
+              "requestedTargetPx": 10,
               "requestedTargetMet": true,
               "hardFloorPx": 6,
               "hardFloorMet": true,
@@ -218,58 +271,5 @@
         }
       }
     ]
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/content-revision",
-      "severity": "error",
-      "message": "The content revision cannot be computed from invalid frozen resources.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "The content revision cannot be computed from invalid frozen resources.",
-        "example": "Re-prepare the original draft and every declared resource."
-      },
-      "supportedFixes": [
-        "Re-prepare the original draft and every declared resource."
-      ]
-    },
-    {
-      "code": "explainer/native-count",
-      "severity": "error",
-      "message": "Native diagram payloads do not match canonical diagram blocks.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "Native diagram payloads do not match canonical diagram blocks.",
-        "example": "Embed one native payload per diagram block; zero diagrams is valid."
-      },
-      "supportedFixes": [
-        "Embed one native payload per diagram block; zero diagrams is valid."
-      ]
-    },
-    {
-      "code": "explainer/native-hash",
-      "severity": "error",
-      "message": "Native diagram payload is corrupt: ghost.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "diagram"
-      },
-      "evidence": {
-        "reason": "Native diagram payload is corrupt: ghost.",
-        "example": "Re-render the native diagram and freeze its original HTML bytes."
-      },
-      "supportedFixes": [
-        "Re-render the native diagram and freeze its original HTML bytes."
-      ]
-    }
-  ]
+  }
 }

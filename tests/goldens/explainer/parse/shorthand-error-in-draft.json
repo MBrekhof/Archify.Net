@@ -90,7 +90,8 @@
       "subject": {
         "component": "diagram",
         "line": 9,
-        "path": "/",
+        "path": "/panels/0/blocks/0",
+        "panelId": "q",
         "diagram": "flow",
         "diagramType": "sequence"
       },

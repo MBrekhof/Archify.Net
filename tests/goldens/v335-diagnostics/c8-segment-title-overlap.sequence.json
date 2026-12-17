@@ -1,0 +1,43 @@
+[
+  {
+    "code": "sequence/segment-title-overlap",
+    "severity": "error",
+    "message": "Segment \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\" change badge and segment \"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\" label overlap — leave more room between the segments near their shared border, or shorten a label.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "segments",
+      "index": 0,
+      "segment": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "path": "/segments/0/change"
+    },
+    "evidence": {
+      "part": "change badge",
+      "path": "/segments/0/change",
+      "segmentPath": "/segments/0",
+      "bounds": {
+        "x": 840,
+        "y": 203.5,
+        "width": 18,
+        "height": 13
+      },
+      "other": {
+        "segment": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+        "index": 1,
+        "part": "label",
+        "path": "/segments/1/label",
+        "segmentPath": "/segments/1",
+        "bounds": {
+          "x": 56,
+          "y": 207,
+          "width": 788.8,
+          "height": 18
+        }
+      }
+    },
+    "supportedFixes": [
+      "Leave more room between the segments near their shared border.",
+      "Shorten /segments/0/label while preserving its phase meaning.",
+      "Shorten /segments/1/label while preserving its phase meaning."
+    ]
+  }
+]

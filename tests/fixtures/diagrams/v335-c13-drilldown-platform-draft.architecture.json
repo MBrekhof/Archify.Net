@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Platform Overview",
+    "locale": "en",
+    "subtitle": "Single-child sample: click Integrations to open the sibling architecture HTML",
+    "output": "examples/drilldown-platform.html",
+    "quality_profile": "standard"
+  },
+  "components": [
+    {
+      "id": "portal",
+      "type": "frontend",
+      "label": "Customer Portal",
+      "sublabel": "Web / Mobile"
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "label": "Core API",
+      "sublabel": "orders / catalog"
+    },
+    {
+      "id": "integrations",
+      "type": "external",
+      "label": "Integrations",
+      "sublabel": "Click opens sibling HTML",
+      "tag": "href sugar",
+      "href": "drilldown-integrations.html"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Catalog DB",
+      "sublabel": "PostgreSQL"
+    }
+  ],
+  "connections": [
+    {
+      "from": "portal",
+      "to": "core",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "from": "core",
+      "to": "integrations",
+      "label": "webhooks",
+      "variant": "dashed"
+    },
+    {
+      "from": "core",
+      "to": "store",
+      "label": "SQL",
+      "variant": "default",
+      "labelDy": 24
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Single-child href",
+      "items": [
+        "Integrations uses href sugar (not a drilldowns array)",
+        "Click the node to open the sibling HTML",
+        "Alt-click focuses Passport without leaving this page"
+      ]
+    }
+  ],
+  "layout": {
+    "mode": "auto"
+  }
+}

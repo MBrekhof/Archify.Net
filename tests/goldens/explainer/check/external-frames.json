@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": false,
       "details": [
-        "13 unique DOM IDs"
+        "16 unique DOM IDs"
       ]
     },
     {
@@ -29,6 +29,59 @@
       "details": []
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/external-frame",
+      "severity": "error",
+      "message": "Frames must be created from immutable native payloads on demand.",
+      "subject": {
+        "input": "<html>",
+        "line": 532,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "Frames must be created from immutable native payloads on demand.",
+        "example": "Keep a static native SVG preview and the frozen child HTML payload."
+      },
+      "supportedFixes": [
+        "Keep a static native SVG preview and the frozen child HTML payload."
+      ]
+    },
+    {
+      "code": "explainer/external-frame",
+      "severity": "error",
+      "message": "Frames must be created from immutable native payloads on demand.",
+      "subject": {
+        "input": "<html>",
+        "line": 533,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "Frames must be created from immutable native payloads on demand.",
+        "example": "Keep a static native SVG preview and the frozen child HTML payload."
+      },
+      "supportedFixes": [
+        "Keep a static native SVG preview and the frozen child HTML payload."
+      ]
+    },
+    {
+      "code": "explainer/external-frame",
+      "severity": "error",
+      "message": "Frames must be created from immutable native payloads on demand.",
+      "subject": {
+        "input": "<html>",
+        "line": 534,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "Frames must be created from immutable native payloads on demand.",
+        "example": "Keep a static native SVG preview and the frozen child HTML payload."
+      },
+      "supportedFixes": [
+        "Keep a static native SVG preview and the frozen child HTML payload."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -44,7 +97,7 @@
         "message": "Frames must be created from immutable native payloads on demand.",
         "subject": {
           "input": "<html>",
-          "line": 474,
+          "line": 532,
           "component": "document"
         },
         "evidence": {
@@ -61,7 +114,7 @@
         "message": "Frames must be created from immutable native payloads on demand.",
         "subject": {
           "input": "<html>",
-          "line": 474,
+          "line": 533,
           "component": "document"
         },
         "evidence": {
@@ -78,7 +131,7 @@
         "message": "Frames must be created from immutable native payloads on demand.",
         "subject": {
           "input": "<html>",
-          "line": 474,
+          "line": 534,
           "component": "document"
         },
         "evidence": {
@@ -91,58 +144,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/external-frame",
-      "severity": "error",
-      "message": "Frames must be created from immutable native payloads on demand.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "Frames must be created from immutable native payloads on demand.",
-        "example": "Keep a static native SVG preview and the frozen child HTML payload."
-      },
-      "supportedFixes": [
-        "Keep a static native SVG preview and the frozen child HTML payload."
-      ]
-    },
-    {
-      "code": "explainer/external-frame",
-      "severity": "error",
-      "message": "Frames must be created from immutable native payloads on demand.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "Frames must be created from immutable native payloads on demand.",
-        "example": "Keep a static native SVG preview and the frozen child HTML payload."
-      },
-      "supportedFixes": [
-        "Keep a static native SVG preview and the frozen child HTML payload."
-      ]
-    },
-    {
-      "code": "explainer/external-frame",
-      "severity": "error",
-      "message": "Frames must be created from immutable native payloads on demand.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "Frames must be created from immutable native payloads on demand.",
-        "example": "Keep a static native SVG preview and the frozen child HTML payload."
-      },
-      "supportedFixes": [
-        "Keep a static native SVG preview and the frozen child HTML payload."
-      ]
-    }
-  ]
+  }
 }

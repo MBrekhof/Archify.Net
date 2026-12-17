@@ -196,7 +196,7 @@
   },
   "sourceText": "# What changes? {#patch-resources}\n\nOne panel changes.\n\n@meta locale=en\n\n## Why? {#first}\n\nOnly prose now.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n",
   "sourcePath": "<DIR>\\draft.archify.md",
-  "previousRevision": "36c83accb9d5d37c9e78b3ea7a268cfb403e409435210401553bb921e8caf7fc",
+  "previousRevision": "08689eb4cddc8ae0e208dd24a9a1774a23ab5b4de4cdb75649ac3fd5291309ac",
   "previousSourceSha256": "f6aa2518ff906090a5e06756c8c60872eed0551d4171108d57b4de1eea3050ed",
   "panelId": "first"
 }

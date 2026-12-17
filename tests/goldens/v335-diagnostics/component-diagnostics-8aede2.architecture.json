@@ -1,0 +1,39 @@
+[
+  {
+    "code": "layout/component-out-of-bounds",
+    "severity": "error",
+    "message": "Component \"worker\" falls outside the viewBox 640x360 — adjust pos/size or set a larger meta.viewBox.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "worker"
+    },
+    "evidence": {
+      "bounds": {
+        "id": "worker",
+        "type": "backend",
+        "label": "worker",
+        "x": -5,
+        "y": 70,
+        "width": 660,
+        "height": 60,
+        "pos": [
+          -5,
+          70
+        ]
+      },
+      "viewBox": [
+        640,
+        360
+      ],
+      "overflow": {
+        "left": 5,
+        "top": 0,
+        "right": 15,
+        "bottom": 0
+      }
+    },
+    "supportedFixes": [
+      "move component \"worker\" right by 5px and shrink its width by at least 20px"
+    ]
+  }
+]

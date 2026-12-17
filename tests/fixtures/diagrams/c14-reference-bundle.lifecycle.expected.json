@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Lifecycle validation failed:\n- Transition 4 references unknown target \"aproval\".\n- Transition 9 references unknown target \"blockd\".",
+  "diagnostics": [
+    {
+      "code": "lifecycle/unknown-endpoint",
+      "severity": "error",
+      "message": "Transition 4 references unknown target \"aproval\".",
+      "subject": {
+        "diagramType": "lifecycle",
+        "collection": "transitions",
+        "path": "/transitions/4/to",
+        "transition": "executing-approval",
+        "from": "executing",
+        "to": "aproval"
+      },
+      "evidence": {
+        "endpoint": "target",
+        "unknownNodeId": "aproval",
+        "candidates": [
+          "approval"
+        ],
+        "availableNodeIds": [
+          "queued",
+          "planning",
+          "executing",
+          "reviewing",
+          "completed",
+          "approval",
+          "failed",
+          "blocked",
+          "cancelled",
+          "expired"
+        ],
+        "verifiedStateId": "approval",
+        "verifiedNodeId": "approval",
+        "verifiedRepair": {
+          "kind": "optional-reference-bundle",
+          "scope": "complete-lifecycle-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/transitions/4/to",
+              "value": "approval"
+            },
+            {
+              "op": "replace",
+              "path": "/transitions/9/to",
+              "value": "blocked"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the source confirms all of these references, apply these edits together: set /transitions/4/to to \"approval\", set /transitions/9/to to \"blocked\".",
+        "Check the source for the intended target and validate the diagram after correcting the reference."
+      ]
+    },
+    {
+      "code": "lifecycle/unknown-endpoint",
+      "severity": "error",
+      "message": "Transition 9 references unknown target \"blockd\".",
+      "subject": {
+        "diagramType": "lifecycle",
+        "collection": "transitions",
+        "path": "/transitions/9/to",
+        "transition": "reviewing-blocked",
+        "from": "reviewing",
+        "to": "blockd"
+      },
+      "evidence": {
+        "endpoint": "target",
+        "unknownNodeId": "blockd",
+        "candidates": [
+          "blocked"
+        ],
+        "availableNodeIds": [
+          "queued",
+          "planning",
+          "executing",
+          "reviewing",
+          "completed",
+          "approval",
+          "failed",
+          "blocked",
+          "cancelled",
+          "expired"
+        ],
+        "verifiedStateId": "blocked",
+        "verifiedNodeId": "blocked",
+        "verifiedRepairAt": "/transitions/4/to"
+      },
+      "supportedFixes": [
+        "If the source confirms all of these references, apply the verifiedRepair bundle on /transitions/4/to together.",
+        "Check the source for the intended target and validate the diagram after correcting the reference."
+      ]
+    }
+  ]
+}

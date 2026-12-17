@@ -1,0 +1,14 @@
+{
+  "args": [
+    "validate",
+    "waterfall",
+    "checkout-request.waterfall.json",
+    "--layout-json"
+  ],
+  "files": {
+    "checkout-request.waterfall.json": "upstream/examples/checkout-request.waterfall.json"
+  },
+  "exit": 0,
+  "stdout": "{\n  \"ok\": true,\n  \"diagram_type\": \"waterfall\",\n  \"unit\": \"ms\",\n  \"viewBox\": [\n    1089,\n    308\n  ],\n  \"origin\": 0,\n  \"wall\": 1200,\n  \"pxPerUnit\": 0.6333333333333333,\n  \"axis\": {\n    \"x0\": 237,\n    \"x1\": 997\n  },\n  \"ticks\": [\n    {\n      \"t\": 0,\n      \"x\": 237\n    },\n    {\n      \"t\": 200,\n      \"x\": 363.67\n    },\n    {\n      \"t\": 400,\n      \"x\": 490.33\n    },\n    {\n      \"t\": 600,\n      \"x\": 617\n    },\n    {\n      \"t\": 800,\n      \"x\": 743.67\n    },\n    {\n      \"t\": 1000,\n      \"x\": 870.33\n    },\n    {\n      \"t\": 1200,\n      \"x\": 997\n    }\n  ],\n  \"rows\": [\n    {\n      \"id\": \"request\",\n      \"parent\": null,\n      \"depth\": 0,\n      \"start\": 0,\n      \"end\": 1200,\n      \"open\": false,\n      \"x0\": 237,\n      \"x1\": 997,\n      \"y\": 88,\n      \"label\": \"1,200 ms\",\n      \"placement\": \"after\"\n    },\n    {\n      \"id\": \"auth\",\n      \"parent\": \"request\",\n      \"depth\": 1,\n      \"start\": 0,\n      \"end\": 100,\n      \"open\": false,\n      \"x0\": 237,\n      \"x1\": 300.33,\n      \"y\": 113,\n      \"label\": \"100 ms\",\n      \"placement\": \"after\"\n    },\n    {\n      \"id\": \"inventory\",\n      \"parent\": \"request\",\n      \"depth\": 1,\n      \"start\": 100,\n      \"end\": 400,\n      \"open\": false,\n      \"x0\": 300.33,\n      \"x1\": 490.33,\n      \"y\": 138,\n      \"label\": \"300 ms\",\n      \"placement\": \"after\"\n    },\n    {\n      \"id\": \"discount\",\n      \"parent\": \"request\",\n      \"depth\": 1,\n      \"start\": 100,\n      \"end\": 300,\n      \"open\": false,\n      \"x0\": 300.33,\n      \"x1\": 427,\n      \"y\": 163,\n      \"label\": \"200 ms\",\n      \"placement\": \"after\"\n    },\n    {\n      \"id\": \"payment\",\n      \"parent\": \"request\",\n      \"depth\": 1,\n      \"start\": 400,\n      \"end\": 1050,\n      \"open\": false,\n      \"x0\": 490.33,\n      \"x1\": 902,\n      \"y\": 188,\n      \"label\": \"650 ms\",\n      \"placement\": \"after\"\n    },\n    {\n      \"id\": \"save\",\n      \"parent\": \"request\",\n      \"depth\": 1,\n      \"start\": 1050,\n      \"end\": 1200,\n      \"open\": false,\n      \"x0\": 902,\n      \"x1\": 997,\n      \"y\": 213,\n      \"label\": \"150 ms\",\n      \"placement\": \"after\"\n    }\n  ]\n}\n",
+  "stderr": ""
+}

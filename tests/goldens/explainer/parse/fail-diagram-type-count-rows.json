@@ -108,7 +108,8 @@
       "subject": {
         "component": "diagram",
         "line": 7,
-        "path": "/",
+        "path": "/panels/0/blocks/0",
+        "panelId": "q",
         "diagram": "d"
       },
       "evidence": {

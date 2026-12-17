@@ -1,0 +1,29 @@
+[
+  {
+    "code": "architecture/boundary-connection-label-overlap",
+    "severity": "error",
+    "message": "Boundary label \"Zone one\" overlaps connection label \"calls the downstream service api now\" — move the boundary title rail by adjusting wrapped component positions, or move the connection label with labelAt/labelDx/labelDy/labelSegment.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "path": "/connections/0/labelAt"
+    },
+    "evidence": {
+      "boundaryLabel": "Zone one",
+      "verifiedRepair": {
+        "kind": "optional-release-conflicting-label-anchors",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "remove",
+            "path": "/connections/0/labelAt"
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "if those connection label anchors are flexible, apply evidence.verifiedRepair together (remove /connections/0/labelAt) to allow automatic label placement while preserving nodes, route settings, sides, and remaining anchors"
+    ]
+  }
+]

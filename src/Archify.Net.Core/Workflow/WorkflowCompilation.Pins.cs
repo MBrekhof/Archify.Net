@@ -679,7 +679,7 @@ internal sealed partial class WorkflowCompilation
         if (invariant == "placed edge-label clearance")
         {
             var evidence = new JsonObject();
-            RouteClearsPlacedLabels(edge, points, evidence);
+            RouteClearsPlacedLabels(edge, points, CandidateLabelRect(edge, points), evidence);
             var result = Rejection(invariant);
             foreach (var (key, value) in evidence.ToList()) { evidence.Remove(key); result[key] = value; }
             return result;
@@ -800,6 +800,8 @@ internal sealed partial class WorkflowCompilation
             new JsonObject
             {
                 ["diagramType"] = "workflow", ["edge"] = edge["id"]?.DeepClone(), ["from"] = edge["from"]?.DeepClone(), ["to"] = edge["to"]?.DeepClone(), ["route"] = preset,
+                // workflow-routing.mjs:491, :531 (v3.3.5): the authored index.
+                ["path"] = $"/edges/{(sourceEdges.Has(edge) ? N(sourceEdges.Get(edge)) : "undefined")}/route",
             },
             evidence, supportedFixes, null)]);
     }
@@ -827,14 +829,18 @@ internal sealed partial class WorkflowCompilation
             return true;
         }).ToList();
         var hasAbsoluteRoutePins = edge["via"] is JsonArray || edge.ContainsKey("channelX") || edge.ContainsKey("channelY");
+        // workflow-routing.mjs:1195-1204: relative presets constrain the route family and endpoint directions, not one shared
+        // centre point. Reuse the already measured spread only on its matching side; absolute geometry keeps its anchors.
+        var ports = hasAbsoluteRoutePins ? null : automaticPorts.Get(edge);
+        var portSides = ports is not null ? AllocatedPortSides(edge) : null;
         var candidates = new List<Plan>();
         var diagnosticCandidates = new List<Plan>();
         var materializedCandidates = new List<Plan>();
         for (var ordinal = 0; ordinal < sidePairs.Count; ordinal++)
         {
             var (fromSide, toSide) = sidePairs[ordinal];
-            var start = Geometry.Anchor(from, fromSide);
-            var end = Geometry.Anchor(to, toSide);
+            var start = ports?.From is { } portFrom && fromSide == portSides!.FromSide ? portFrom : Geometry.Anchor(from, fromSide);
+            var end = ports?.To is { } portTo && toSide == portSides!.ToSide ? portTo : Geometry.Anchor(to, toSide);
             var via = RouteVia(edge, from, to, start, end, fromSide, toSide, validateReadablePreset: false);
             List<Pt> authoredPoints = [start, .. via, end];
             var points = hasAbsoluteRoutePins ? authoredPoints : Geometry.NormalizeRoutePoints(authoredPoints);

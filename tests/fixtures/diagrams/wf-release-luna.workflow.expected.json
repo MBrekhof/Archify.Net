@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Workflow node overlap:\n- Workflow nodes \"test_join\" and \"staging_deploy\" are less than 8px apart in lane \"ci\".\n- Workflow nodes \"metric_gate\" and \"rollback_stable\" are less than 8px apart in lane \"ci\".\n- Workflow nodes \"metric_gate\" and \"rollback_end\" are less than 8px apart in lane \"ci\".\n- Workflow nodes \"metric_gate\" and \"full_release\" are less than 8px apart in lane \"ci\".\n- Workflow nodes \"rollback_stable\" and \"rollback_end\" are less than 8px apart in lane \"ci\".\n- Workflow nodes \"rollback_stable\" and \"full_release\" are less than 8px apart in lane \"ci\".\n- Workflow nodes \"rollback_end\" and \"full_release\" are less than 8px apart in lane \"ci\".",
+  "error": "Workflow layout validation failed:\n- Workflow nodes \"test_join\" and \"staging_deploy\" are less than 8px apart in lane \"ci\".\n- Workflow nodes \"metric_gate\" and \"rollback_stable\" are less than 8px apart in lane \"ci\".\n- Workflow nodes \"metric_gate\" and \"rollback_end\" are less than 8px apart in lane \"ci\".\n- Workflow nodes \"metric_gate\" and \"full_release\" are less than 8px apart in lane \"ci\".\n- Workflow nodes \"rollback_stable\" and \"rollback_end\" are less than 8px apart in lane \"ci\".\n- Workflow nodes \"rollback_stable\" and \"full_release\" are less than 8px apart in lane \"ci\".\n- Workflow nodes \"rollback_end\" and \"full_release\" are less than 8px apart in lane \"ci\".\n- Phase \"approval_phase\" (2..4) overlaps phase \"build_phase\" (0..2) — phase ranges are inclusive and must be disjoint.\n- Phase \"release_phase\" (4..5) overlaps phase \"approval_phase\" (2..4) — phase ranges are inclusive and must be disjoint.\n- mainPath step \"submit_release\" -> \"test_join\" has no matching edge — consecutive mainPath entries require a direct edge.",
   "diagnostics": [
     {
       "code": "workflow/node-overlap",
@@ -248,6 +248,122 @@
         ]
       },
       "supportedFixes": []
+    },
+    {
+      "code": "workflow/phase-overlap",
+      "severity": "error",
+      "message": "Phase \"approval_phase\" (2..4) overlaps phase \"build_phase\" (0..2) — phase ranges are inclusive and must be disjoint.",
+      "subject": {
+        "diagramType": "workflow",
+        "path": "/phases/1"
+      },
+      "evidence": {
+        "phases": [
+          {
+            "id": "build_phase",
+            "fromCol": 0,
+            "toCol": 2,
+            "path": "/phases/0"
+          },
+          {
+            "id": "approval_phase",
+            "fromCol": 2,
+            "toCol": 4,
+            "path": "/phases/1"
+          }
+        ],
+        "sharedColumns": [
+          2,
+          2
+        ],
+        "sharedNodeIds": [
+          "test_join",
+          "staging_deploy"
+        ]
+      },
+      "supportedFixes": [
+        "Check which phase owns the shared steps and update the authored phase ranges to match.",
+        "To keep the shared steps in \"build_phase\", start at col 3 or later for \"approval_phase\".",
+        "To keep the shared steps in \"approval_phase\", end \"build_phase\" at col 1 or earlier."
+      ]
+    },
+    {
+      "code": "workflow/phase-overlap",
+      "severity": "error",
+      "message": "Phase \"release_phase\" (4..5) overlaps phase \"approval_phase\" (2..4) — phase ranges are inclusive and must be disjoint.",
+      "subject": {
+        "diagramType": "workflow",
+        "path": "/phases/2"
+      },
+      "evidence": {
+        "phases": [
+          {
+            "id": "approval_phase",
+            "fromCol": 2,
+            "toCol": 4,
+            "path": "/phases/1"
+          },
+          {
+            "id": "release_phase",
+            "fromCol": 4,
+            "toCol": 5,
+            "path": "/phases/2"
+          }
+        ],
+        "sharedColumns": [
+          4,
+          4
+        ],
+        "sharedNodeIds": [
+          "duty_approval",
+          "canary_5"
+        ]
+      },
+      "supportedFixes": [
+        "Check which phase owns the shared steps and update the authored phase ranges to match.",
+        "To keep the shared steps in \"approval_phase\", start at col 5 or later for \"release_phase\".",
+        "To keep the shared steps in \"release_phase\", end \"approval_phase\" at col 3 or earlier."
+      ]
+    },
+    {
+      "code": "workflow/main-path-missing-edge",
+      "severity": "error",
+      "message": "mainPath step \"submit_release\" -> \"test_join\" has no matching edge — consecutive mainPath entries require a direct edge.",
+      "subject": {
+        "diagramType": "workflow",
+        "from": "submit_release",
+        "to": "test_join",
+        "path": "/mainPath/0"
+      },
+      "evidence": {
+        "fromPath": "/mainPath/0",
+        "toPath": "/mainPath/1",
+        "adjacentEdges": [
+          {
+            "from": "submit_release",
+            "to": "unit_tests",
+            "path": "/edges/0"
+          },
+          {
+            "from": "submit_release",
+            "to": "security_scan",
+            "path": "/edges/1"
+          },
+          {
+            "from": "unit_tests",
+            "to": "test_join",
+            "path": "/edges/2"
+          },
+          {
+            "from": "security_scan",
+            "to": "test_join",
+            "path": "/edges/3"
+          }
+        ]
+      },
+      "supportedFixes": [
+        "Check the source for the intended mainPath steps and direct relationships."
+      ]
     }
   ]
 }

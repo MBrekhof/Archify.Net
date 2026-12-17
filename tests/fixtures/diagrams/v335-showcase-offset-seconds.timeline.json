@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Recorded local calendar boundaries",
+    "evidence": "observed",
+    "timezone": "Africa/Monrovia",
+    "quality_profile": "showcase",
+    "output": "timeline-showcase-offset-seconds.html"
+  },
+  "layout": {
+    "breaks": "none"
+  },
+  "events": [
+    {
+      "id": "start",
+      "at": "1972-01-07T00:39:30Z",
+      "title": "Start"
+    },
+    {
+      "id": "before",
+      "at": "1972-01-07T00:44:29Z",
+      "title": "Last instant before the change"
+    },
+    {
+      "id": "end",
+      "at": "1972-01-07T00:50:00Z",
+      "title": "End"
+    }
+  ]
+}

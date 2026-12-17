@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": false,
       "details": [
-        "13 unique DOM IDs"
+        "16 unique DOM IDs"
       ]
     },
     {
@@ -29,6 +29,26 @@
       "details": []
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/duplicate-id",
+      "severity": "error",
+      "message": "Duplicate DOM ID: first.",
+      "subject": {
+        "input": "<html>",
+        "line": 531,
+        "component": "document",
+        "id": "first"
+      },
+      "evidence": {
+        "reason": "Duplicate DOM ID: first.",
+        "example": "Give each panel, block, source and SVG preview a unique stable ID."
+      },
+      "supportedFixes": [
+        "Give each panel, block, source and SVG preview a unique stable ID."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -44,7 +64,7 @@
         "message": "Duplicate DOM ID: first.",
         "subject": {
           "input": "<html>",
-          "line": 474,
+          "line": 531,
           "component": "document",
           "id": "first"
         },
@@ -58,25 +78,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/duplicate-id",
-      "severity": "error",
-      "message": "Duplicate DOM ID: first.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "document",
-        "id": "first"
-      },
-      "evidence": {
-        "reason": "Duplicate DOM ID: first.",
-        "example": "Give each panel, block, source and SVG preview a unique stable ID."
-      },
-      "supportedFixes": [
-        "Give each panel, block, source and SVG preview a unique stable ID."
-      ]
-    }
-  ]
+  }
 }

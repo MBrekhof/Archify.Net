@@ -17,7 +17,7 @@ internal sealed record ExplainerParse(JsonNode? Document, JsonObject SourceMap, 
     };
 }
 
-// archify 3.2.0 explainer/parse.mjs: the restricted Markdown author grammar, and JSON drafts with exact value locations.
+// archify 3.3.5 explainer/parse.mjs: the restricted Markdown author grammar, and JSON drafts with exact value locations.
 // While a Markdown draft is built, a JsonObject member holding C# null is a JS `undefined` property: it is mapped in the
 // source map, as Object.entries sees it, and left out of the document and of every JSON.stringify, as JS leaves it out.
 internal static partial class ExplainerParser
@@ -41,7 +41,7 @@ internal static partial class ExplainerParser
     static readonly Regex ReRowEnd = new($@"\A(?:#{{1,2}}{Ws}|@)");
     static readonly Regex ReLineNumbers = new($@"\A({Ws}*)\|\|(?={Ws})");
     static readonly Regex ReBlockStart = new($@"\A(?:#{{1,2}}{Ws}|@|\||[-*+]{Ws}|[0-9]+\.{Ws}|```|~~~)");
-    static readonly Regex ReSourceCell = new(@"\Asource:[A-Za-z][A-Za-z0-9_-]*\z");
+    static readonly Regex ReReferenceCell = new(@"\A(source|block):([A-Za-z][A-Za-z0-9_-]*)\z");
     static readonly Regex ReNodePrefix = new($@"\A(?:actor|entity){Ws}+");
     static readonly Regex ReLines = new(@"\A([0-9]+):([0-9]+)\z");
     static readonly Regex ReAssessment = new($@"\A({Nl}*?){Ws}*\{{(good|caution|bad)(?::([^}}]+))?\}}((?:{Ws}*\[[^\]]*\]\([^){WsIn}]*\))*){Ws}*\z");
@@ -75,6 +75,7 @@ internal static partial class ExplainerParser
     {
         public List<string> Cells = cells;
         public readonly int Line = line;
+        public readonly List<(string Key, string Node)> References = [];   // the reference cells taken out of a diagram row
     }
 
     sealed class Run(string text, string? inputPath, string? output)
@@ -133,7 +134,8 @@ internal static partial class ExplainerParser
             {
                 var position = RePosition.Match(error);
                 var line = ReLine.Match(error);
-                Fail(position.Success ? Locate(int.Parse(position.Groups[1].Value)).GetLine() : line.Success ? Js.ToNumber(line.Groups[1].Value) : 1,
+                Fail(position.Success ? Locate(int.Parse(position.Groups[1].Value)).GetLine() : line.Success ? Js.ToNumber(line.Groups[1].Value)
+                        : string.Equals(error, "Unexpected end of JSON input", StringComparison.OrdinalIgnoreCase) ? Locate(text.Length).GetLine() : 1,
                     "json", "Input is not valid JSON.", "{\"schema_version\":1,\"diagram_type\":\"explainer\",...}");
                 return null;
             }
@@ -192,6 +194,7 @@ internal static partial class ExplainerParser
         JsonObject? panel;
         int panelIndex = -1, cursor;
         bool titleSeen, answerSeen, reasonsAllowed;
+        readonly List<(JsonObject Block, List<ShorthandRow> Input, ShorthandOptions Options)> workflowLocales = [];
         JsonArray Blocks => panel!["blocks"]!.AsArray();
 
         (string Title, string? Id, string? Span) Heading(string line, string prefix)
@@ -212,8 +215,18 @@ internal static partial class ExplainerParser
             if (block.Str("id") is { Length: > 0 } id && id == panelId && type != "diagram") block["id"] = $"{panelId}-{type}";
             if (string.IsNullOrEmpty(block.Str("id"))) block["id"] = Stable(type, $"{panelId}\0{Stringify(block)}");
             if (type == "comparison")
+            {   // Repeated labels are separate rows; the first keeps the ID it had before v3.3.5 (parse.mjs:115-125).
+                var occurrences = new Dictionary<string, int>(StringComparer.Ordinal);
                 foreach (var row in block["rows"]!.AsArray().Cast<JsonObject>())
-                    if (string.IsNullOrEmpty(row.Str("id"))) row["id"] = Stable("row", $"{block.Str("id")}\0{row.Str("label")}");
+                {
+                    if (!string.IsNullOrEmpty(row.Str("id"))) continue;
+                    var label = row.Str("label") ?? "undefined";
+                    var occurrence = occurrences.GetValueOrDefault(label);
+                    occurrences[label] = occurrence + 1;
+                    var key = $"{block.Str("id")}\0{label}";
+                    row["id"] = Stable("row", occurrence > 0 ? $"{key}\0{occurrence}" : key);
+                }
+            }
             var pointer = $"/panels/{panelIndex}/blocks/{Blocks.Count}";
             Blocks.Add(block);
             Map(pointer, block, Descriptor(at, until));
@@ -317,8 +330,8 @@ internal static partial class ExplainerParser
 
         static readonly Dictionary<string, string[]> Allowed = new(StringComparer.Ordinal)
         {
-            ["source"] = ["title", "url", "path", "lines", "revision"], ["meta"] = ["locale", "quality_profile", "style", "repo_url", "repo_revision", "repo_provider", "repo_link_mode"],
-            ["answer"] = ["scope"], ["prose"] = ["id", "text"], ["list"] = ["id", "ordered"], ["callout"] = ["id", "level", "title", "text"], ["facts"] = ["id"],
+            ["source"] = ["title", "url", "path", "lines", "revision"], ["meta"] = ["locale", "quality_profile", "style", "feedback_links", "repo_url", "repo_revision", "repo_provider", "repo_link_mode"],
+            ["answer"] = ["scope", "span"], ["prose"] = ["id", "text"], ["list"] = ["id", "ordered"], ["callout"] = ["id", "level", "title", "text"], ["facts"] = ["id"],
             ["metric"] = ["id", "label", "value", "limit", "unit", "note", "typical"], ["steps"] = ["id"], ["diagram"] = ["id", "source", "spec", "title", "changes"],
             ["code"] = ["id", "source", "language"], ["diff"] = ["id", "caption"], ["image"] = ["id", "path", "alt", "caption"], ["comparison"] = ["id", "columns", "label"],
             ["chart"] = ["id", "title", "type", "data", "x", "y", "unit"],
@@ -386,22 +399,37 @@ internal static partial class ExplainerParser
                 return;
             }
             if (type == "meta")
-            {
-                Assign(Meta, Select(a, "locale", "quality_profile", "style"));
+            {   // Each key is mapped at the @meta line that set it (parse.mjs:219-242).
+                var location = Descriptor(at, cursor);
+                foreach (var (key, value) in Select(a, "locale", "quality_profile", "style"))
+                {
+                    Meta[key] = value;
+                    Map($"/meta/{key}", value, location);
+                }
+                if (a.Get("feedback_links") is { } feedback)
+                {
+                    if (feedback is not ("false" or "true")) Fail(at + 1, type, "feedback_links must be true or false.", "@meta feedback_links=false");
+                    Meta["feedback_links"] = feedback == "true";
+                    Map("/meta/feedback_links", Meta["feedback_links"], location);
+                }
                 if (!string.IsNullOrEmpty(a.Get("repo_url")) || !string.IsNullOrEmpty(a.Get("repo_revision")))
                 {
                     var repository = new JsonObject { ["url"] = a.Get("repo_url"), ["revision"] = a.Get("repo_revision") };
                     if (!string.IsNullOrEmpty(a.Get("repo_provider"))) repository["provider"] = a.Get("repo_provider");
                     if (!string.IsNullOrEmpty(a.Get("repo_link_mode"))) repository["link_mode"] = a.Get("repo_link_mode");
                     Meta["repository"] = repository;
+                    Map("/meta/repository", repository, location);
                 }
-                foreach (var key in new[] { "locale", "quality_profile", "style", "repository" })
-                    if (Meta[key] is not null) Map($"/meta/{key}", Meta[key], Descriptor(at, cursor));
                 return;
             }
             if (type == "answer")
             {
-                if (a.Get("scope") is { } scope) { Answer["scope"] = scope; sourceMap["/answer/scope"] = Descriptor(at, cursor); }
+                foreach (var key in new[] { "scope", "span" })
+                    if (a.Get(key) is { } value)
+                    {
+                        Answer[key] = key == "span" ? Number(value, at, type) : value;
+                        sourceMap[$"/answer/{key}"] = Descriptor(at, cursor);
+                    }
                 return;
             }
             var block = new JsonObject { ["type"] = type };
@@ -492,6 +520,10 @@ internal static partial class ExplainerParser
                 Fail(at + 1, type, "This component accepts header arguments only.", $"@{type} {string.Join(" ", allowed.Where(k => k != "id").Select(k => $"{k}=..."))}");
             if (type != "diff") foreach (var row in rows) foreach (var cell in row.Cells) Unsupported(cell, row.Line + 1, type);
             AddBlock(block, at, cursor, rows);
+            if (type == "diagram" && panel is not null)
+                foreach (var row in rows)
+                    foreach (var (key, node) in row.References)
+                        sourceMap[$"/panels/{panelIndex}/blocks/{Blocks.Count - 1}/{key}/{PointerKey(node)}"] = Descriptor(row.Line, row.Line + 1);
             if (type == "diff" && panel is not null)
             {
                 var pointer = $"/panels/{panelIndex}/blocks/{Blocks.Count - 1}/text";
@@ -514,19 +546,23 @@ internal static partial class ExplainerParser
                 else Fail(at + 1, type, "Inline diagram spec must be valid JSON.", "@diagram sequence spec='{\"schema_version\":1,...}'");
             }
             if (rows.Count > 0 && (a.Has("spec") || a.Has("source"))) Fail(at + 1, type, "Choose shorthand rows, spec or source, not several.", "@diagram sequence source=cache.sequence.json");
-            // A "source:<id>" cell ties that row's node to a declared source; the reader shows it on hover.
+            // Reference cells ("source:<id>", "block:<id>") belong to the page, not to the native diagram spec (parse.mjs:258-272).
             foreach (var row in rows)
-            {
-                var index = row.Cells.FindIndex(ReSourceCell.IsMatch);
-                if (index < 0) continue;
-                var node = Js.Trim(ReNodePrefix.Replace(row.Cells[0], "", 1));
-                if (index > 0 && !row.Cells[0].Contains('>'))
+                for (var index = row.Cells.Count - 1; index >= 1; index--)
                 {
-                    if (block["nodeSources"] is not JsonObject nodeSources) block["nodeSources"] = nodeSources = [];
-                    nodeSources[node] = row.Cells[index][7..];
+                    var reference = ReReferenceCell.Match(row.Cells[index]);
+                    if (!reference.Success) continue;
+                    var node = Js.Trim(ReNodePrefix.Replace(row.Cells[0], "", 1));
+                    var key = reference.Groups[1].Value == "source" ? "nodeSources" : "nodeBlocks";
+                    var declaration = diagramType == "sequence" ? row.Cells[0].StartsWith("actor ", StringComparison.Ordinal)
+                        : diagramType != "erd" || row.Cells[0].StartsWith("entity ", StringComparison.Ordinal);
+                    if (!ReId.IsMatch(node) || !declaration) { Fail(row.Line + 1, type, "A content reference belongs to a node, actor or entity row.", "| api | API | backend | block:api-notes |"); continue; }
+                    if (block[key] is JsonObject existing && existing.ContainsKey(node)) { Fail(row.Line + 1, type, "A node accepts one reference of each kind.", "| api | API | backend | block:api-notes |"); continue; }
+                    if (block[key] is not JsonObject references) block[key] = references = [];
+                    references[node] = reference.Groups[2].Value;
+                    row.References.Add((key, node));
+                    row.Cells.RemoveAt(index);
                 }
-                row.Cells = [.. row.Cells.Where((_, i) => i != index)];
-            }
             if (rows.Count > 0 && !a.Has("spec") && !a.Has("source"))
             {
                 try
@@ -534,9 +570,12 @@ internal static partial class ExplainerParser
                     var id = !string.IsNullOrEmpty(a.Get("id")) ? a.Get("id")
                         : Stable("diagram", $"{panel?.Str("id") ?? "undefined"}\0{Js.Stringify(new JsonArray([.. rows.Select(r => (JsonNode?)Strings(r.Cells))]))}");
                     var title = new[] { a.Get("title"), panel?.Str("title"), Meta.Str("title") }.FirstOrDefault(t => !string.IsNullOrEmpty(t));
-                    block["spec"] = ExplainerShorthand.Compile(diagramType, [.. rows.Select(r => new ShorthandRow(r.Cells, r.Line + 1))],
-                        // Decision 2: the page locale reaches the shorthand (the fixed oracle's parse.mjs:208 edit).
-                        new(title, id, at + 1, Meta.Str("quality_profile") ?? "showcase", Meta.Str("locale")));
+                    var input = rows.Select(r => new ShorthandRow([.. r.Cells], r.Line + 1)).ToList();
+                    // Decision 2/3: compiled with the port's default locale (en); a zh page recompiles below (the fixed oracle's parse.mjs:352 edit).
+                    var options = new ShorthandOptions(title, id, at + 1, Meta.Str("quality_profile") ?? "showcase", null, inputPath, panel?.Str("id"),
+                        panel is null ? "/" : $"/panels/{panelIndex}/blocks/{Blocks.Count}");
+                    block["spec"] = ExplainerShorthand.Compile(diagramType, input, options);
+                    if (diagramType == "workflow") workflowLocales.Add((block, input, options));
                 }
                 catch (ArchifyDiagnosticException error)
                 {
@@ -718,11 +757,30 @@ internal static partial class ExplainerParser
                 else AddBlock(new JsonObject { ["type"] = "prose", ["text"] = paragraph }, at, cursor);
             }
             ClosePanel(text.Length);
+            // Workflow lane labels follow the page locale once the whole draft is read; the automatic block ID stays bound to
+            // the authored rows (parse.mjs:350-361). Decision 2/3: the port compiled with `en`, so a zh page recompiles.
+            foreach (var (block, input, options) in workflowLocales)
+                if (Meta["locale"] is JsonValue locale && locale.TryGetValue<string>(out var page) && page.StartsWith("zh", StringComparison.Ordinal))
+                {
+                    var pointer = $"{options.Pointer}/spec";
+                    try
+                    {
+                        block["spec"] = ExplainerShorthand.Compile("workflow", input, options with { Locale = page });
+                        if (sourceMap[pointer] is JsonObject location) Map(pointer, block["spec"], location);
+                    }
+                    catch (ArchifyDiagnosticException error) when (error.Diagnostics.Count > 0) { diagnostics.AddRange(error.Diagnostics); }
+                }
             if (!titleSeen) Fail(1, "title", "A document requires one # title.", "# What should we choose?");
             if (!answerSeen) Fail(1, "answer", "A short answer is required before question panels.", "# A title\n\nA direct answer.\n\n## Why?");
             if (document["panels"]!.AsArray().Count == 0) Fail(1, "panel", "At least one question panel is required.", "## Why does this happen?");
             if (!string.IsNullOrEmpty(output)) Meta["output"] = output;
-            return Defined(document)!.AsObject();
+            var result = Defined(document)!.AsObject();
+            // The copy's compiled specs keep their shorthand locations and automatic layouts (upstream keeps the same objects).
+            var (before, after) = (document["panels"]!.AsArray(), result["panels"]!.AsArray());
+            for (var pi = 0; pi < before.Count; pi++)
+                for (var bi = 0; bi < before[pi]!["blocks"]!.AsArray().Count; bi++)
+                    if (before[pi]!["blocks"]![bi]!["spec"] is JsonObject spec) ExplainerShorthand.Rebind(spec, after[pi]!["blocks"]![bi]!["spec"]!.AsObject());
+            return result;
         }
 
         // --- one ID namespace for the document, panels, blocks, diagrams and steps (parse.mjs:211-223) ---

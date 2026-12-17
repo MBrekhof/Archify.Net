@@ -2,13 +2,18 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using static Archify.Net.SvgTags;
 using Attrs = System.Collections.Generic.Dictionary<string, string>;
 
 namespace Archify.Net;
 
-// scripts/check-render-output.mjs. The argv/fs head becomes the `html` parameter; the final console.log becomes the
-// returned report (without `file`). Scanning stays regex-based, as upstream: report parity depends on the same matching.
-// Every JS regex goes through Rx(): ECMAScript mode (ASCII \w \d \b), JS `\s` spelled out, JS `$` (no m flag) as \z.
+// scripts/check-render-output.mjs at v3.3.5 (checkRenderOutputHtml). The report comes back without `file`. Scanning stays
+// regex-based, as upstream: report parity depends on the same matching. Every JS regex goes through Rx(): ECMAScript mode
+// (ASCII \w \d \b), JS `\s` spelled out, JS `$` (no m flag) as \z.
+// C11 not ported (PORT-029 decision 5, contrived input): scanDiagramMarkup's walkHtmlTags walk (U:67-207) and its
+// scanDomDiagramMarkup branch, with the artifact/dom-budget and artifact/svg-serialization-budget codes (U:287-315) and the
+// "root <svg> is not closed" text (U:319-321). The root-<svg> regex scan and ReaderContractFromHtml stand in for it; they
+// agree with the walk on every rendered page.
 public sealed class ArtifactChecker
 {
     // check-render-output.mjs:29-33: hash the file bytes, scan bytes.toString('utf8'). Encoding.UTF8.GetString keeps a BOM
@@ -22,89 +27,28 @@ public sealed class ArtifactChecker
     public static JsonObject Check(string html) => Check(new UTF8Encoding(false).GetBytes(html));
 
     // ---- regex plumbing -----------------------------------------------------------------------------------------------
-    // JS \s: WhiteSpace + LineTerminator (TAB VT FF SP NBSP ZWNBSP, Zs, LF CR LS PS). .NET ECMAScript \s is ASCII only.
-    // Built from code points so the source stays ASCII; declared before every Rx() field (static initializers run in order).
-    static readonly string JsSpace = @"\t\n\v\f\r " + new string([(char)0xA0, (char)0x1680, (char)0x2000, '-', (char)0x200A,
-        (char)0x2028, (char)0x2029, (char)0x202F, (char)0x205F, (char)0x3000, (char)0xFEFF]);
+    static Regex Rx(string js, bool ignoreCase = false) => JsRegex.Rx(js, ignoreCase);
 
-    // `ignoreCase` is JS /i without the u flag: it folds by toUpperCase and never maps a non-ASCII character onto ASCII.
-    // .NET IgnoreCase folds U+212A KELVIN SIGN onto k (and U+0130/U+0131 onto i), so it is never used: every ASCII letter
-    // is spelled in both cases instead, [kK] outside a class and each letter/range's other case appended inside one.
-    static Regex Rx(string js, bool ignoreCase = false)
-    {
-        var sb = new StringBuilder(js.Length * 2);
-        for (var i = 0; i < js.Length; i++)
-        {
-            var c = js[i];
-            if (c == '\\')
-            {
-                var n = js[i + 1];
-                sb.Append(n switch { 's' => "[" + JsSpace + "]", 'S' => "[^" + JsSpace + "]", _ => new string([c, n]) });
-                i++;
-                continue;
-            }
-            if (c == '[')
-            {
-                var end = i + 1;
-                while (js[end] != ']') end += js[end] == '\\' ? 2 : 1;
-                sb.Append(TranslateClass(js[(i + 1)..end], ignoreCase));
-                i = end;
-                continue;
-            }
-            if (c == '$') sb.Append(@"\z");
-            else if (ignoreCase && char.IsAsciiLetter(c)) sb.Append('[').Append(char.ToUpperInvariant(c)).Append(char.ToLowerInvariant(c)).Append(']');
-            else sb.Append(c);
-        }
-        return new Regex(sb.ToString(), RegexOptions.ECMAScript | RegexOptions.CultureInvariant);
-    }
-
-    // One JS character class body (between the brackets). A lone '-' is escaped so the folded ranges appended at the end
-    // can never join a preceding literal into a range.
-    static string TranslateClass(string body, bool ignoreCase)
-    {
-        var sb = new StringBuilder("[");
-        var folded = new StringBuilder();
-        var i = 0;
-        if (body.StartsWith('^')) { sb.Append('^'); i = 1; }
-        while (i < body.Length)
-        {
-            if (body[i] == '\\')
-            {
-                sb.Append(body[i + 1] == 's' ? JsSpace : body.Substring(i, 2));
-                i += 2;
-                continue;
-            }
-            var lo = body[i];
-            var hi = lo;
-            if (i + 2 < body.Length && body[i + 1] == '-' && body[i + 2] != '\\') { hi = body[i + 2]; sb.Append(lo).Append('-').Append(hi); i += 3; }
-            else { sb.Append(lo == '-' ? @"\-" : new string(lo, 1)); i++; }
-            if (!ignoreCase) continue;
-            Fold('a', 'z', 'A' - 'a');
-            Fold('A', 'Z', 'a' - 'A');
-
-            void Fold(char from, char to, int shift)
-            {
-                var a = Math.Max(lo, from);
-                var b = Math.Min(hi, to);
-                if (a <= b) folded.Append((char)(a + shift)).Append('-').Append((char)(b + shift));
-            }
-        }
-        return sb.Append(folded).Append(']').ToString();
-    }
+    // check-render-output.mjs:29-30. Constants, not upstream's ARCHIFY_CHECK_MAX_CROSSING_* environment overrides (no
+    // environment configuration in the port; the budget fix text still names upstream's variables).
+    const int DefaultMaxCrossingPairChecks = 50_000;
+    const int DefaultMaxCrossingSegmentPairChecks = 3_000_000;
 
     static readonly Regex NonFiniteToken = Rx(@"\b(?:NaN|undefined|Infinity)\b");
-    // Consume comments/CDATA as whole tokens, including any tag-like prose.
-    static readonly Regex SvgTagToken = Rx(@"<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<(/?)([A-Za-z][\w:-]*)(?=[\s/>])(?:[^>""']|""[^""]*""|'[^']*')*>");
-    static readonly Regex AutomaticCrossoverUnderlayTag = Rx(@"<path\b[^>]*\bdata-graph-role=""automatic-crossover-underlay""[^>]*/>", true);
-    static readonly Regex HtmlAttribute = Rx(@"([A-Za-z_:][\w:.-]*)\s*=\s*(?:""([^""]*)""|'([^']*)'|([^\s""'=<>`]+))");
+    static readonly Regex NonFiniteText = Rx("NaN|undefined|Infinity");
+    static readonly HashSet<string> RelationshipClasses = ["a-default", "a-emphasis", "a-security", "a-dashed"];
+    // ponytail: the root-<svg> regex scan stands in for scanDiagramMarkup (see the class comment).
     static readonly Regex SvgBlock = Rx(@"<svg\b[\s\S]*?</svg>", true);
-    static readonly Regex SvgRootTag = Rx(@"<svg\b[^>]*>", true);
     static readonly Regex SelfClosing = Rx(@"/\s*>$");
     static readonly Regex Blank = Rx(@"^\s*$");
-    static readonly Regex ArrowClass = Rx(@"\bclass=""[^""]*\ba-(?:default|emphasis|security|dashed)\b");
-    static readonly Regex MarkerEnd = Rx(@"\bmarker-end=");
-    static readonly Regex StraightD = Rx(@"^\s*M\s+[-+\d.eE]+\s+[-+\d.eE]+\s+L\s+[-+\d.eE]+\s+[-+\d.eE]+\s*$");
-    static readonly Regex VariantClass = Rx(@"\ba-(default|emphasis|security|dashed)\b");
+    static readonly Regex MarkerEndText = Rx("marker-end", true);
+    static readonly Regex ClassSeparator = Rx(@"[ \t\r\n\f]+");
+    static readonly Regex ArrowheadMarkerUrl = Rx(@"^url\(#(arrowhead(?:-[\w-]+)?)\)$");
+    static readonly Regex ErGlyph = Rx(@"^url\(#er-((?:one|many)(?:-optional)?)-(start|end)\)$");
+    static readonly Regex FrameKindMarker = Rx("data-composition-frame-kind", true);
+    static readonly Regex DrilldownTranslate = Rx(@"^\s*translate\(\s*([+-]?(?:\d+\.?\d*|\.\d+))(?:[\s,]+([+-]?(?:\d+\.?\d*|\.\d+)))?\s*\)\s*$");
+    static readonly Regex LegendGroup = Rx(@"<g\b[^>]*\sdata-legend=""""[^>]*>([\s\S]*?)</g>", true);
+    static readonly Regex TextOpenTag = Rx(@"<text\b[^>]*>", true);
     static readonly Regex EdgeLabelGroup = Rx(@"<g\b[^>]*\bdata-edge-(?:key|id|from)=""[^""]*""[^>]*>[\s\S]*?</g>", true);
     static readonly Regex GOpenTag = Rx(@"<g\b[^>]*>", true);
     static readonly Regex RectTag = Rx(@"<rect\b[^>]*>", true);
@@ -123,8 +67,6 @@ public sealed class ArtifactChecker
     static readonly Regex MetaTag = Rx(@"<meta\b[^>]*>", true);
     static readonly Regex ReadabilityToken = Rx(@"<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<text\b([^>]*)>([\s\S]*?)</text>|<g\b[^>]*>|</g\s*>", true);
     static readonly Regex GClose = Rx(@"^</g", true);
-    static readonly Regex NumericReference = Rx(@"&#(?:x([0-9a-f]+)|([0-9]+));?", true);
-    static readonly Regex AnyTag = Rx(@"<[^>]*>");
     static readonly Regex DataNodeLabel = Rx(@"(?:^|\s)data-node-label(?:\s*=|\s|$)", true);
     static readonly Regex DataBoundaryLabel = Rx(@"(?:^|\s)data-boundary-label(?:\s*=|\s|$)", true);
 
@@ -169,6 +111,13 @@ public sealed class ArtifactChecker
         public required List<Pt> RoutePoints { get; init; }
         public required List<List<Pt>> RouteSubpaths { get; init; }
         public int Offset { get; init; }
+        public double Width { get; init; }   // NaN when the stroke width is not a finite length
+        public required string Variant { get; init; }
+        public string? MarkerEnd { get; init; }
+        public Segment? MarkerApproach { get; init; }
+        public string?[]? ErMarkers { get; init; }
+        public List<CrossingPath>? VisiblePaths { get; init; }            // architecture only
+        public List<List<Pt>>? VisibleRouteSubpaths { get; init; }        // dataflow only
         public JsonObject Rel { get; private set; } = new();
         public string? From { get => Rel.Str("from"); set => Put("from", value); }
         public string? To { get => Rel.Str("to"); set => Put("to", value); }
@@ -183,6 +132,7 @@ public sealed class ArtifactChecker
     sealed record Entry(Arrow Relation, int RelationIndex, List<Pt> Points);
     sealed record Part(Arrow Relation, int RelationIndex, List<Pt> Points, int SegmentOffset, bool SourceEndpoint, bool TargetEndpoint);
     sealed record Crossing(Arrow Left, Arrow Right, Pt Point);
+    sealed record CrossingAnalysis(List<Crossing> Crossings, int AttemptedPairs, int AttemptedSegmentPairs, bool Exhausted, string? ExhaustedBudget);
     sealed class NodeRect(string id, string label, double[] box)
     {
         public string Id { get; } = id;
@@ -267,7 +217,8 @@ public sealed class ArtifactChecker
         AddCheck("single_svg", svgMatches.Count == 1, [$"found {Js.Num(svgMatches.Count)} <svg> block(s)"]);
         if (svgMatches.Count == 1) composition = CheckSvg(svgMatches[0].Value, readerContract);
 
-        if (pathDiagnostics.Count > 0) AddCheck("svg_path_data", false, pathDiagnostics.Select(item => item.Str("message")!));
+        var svgPathDiagnostics = pathDiagnostics.Where(item => item.Str("code") is "artifact/svg-path-malformed" or "artifact/svg-path-unsupported").ToList();
+        if (svgPathDiagnostics.Count > 0) AddCheck("svg_path_data", false, svgPathDiagnostics.Select(item => item.Str("message")!));
 
         var ok = checks.All(check => check!["ok"]!.GetValue<bool>()) && composition.Str("status") != "fail";
         var report = new JsonObject { ["ok"] = ok, ["artifact"] = artifact, ["checks"] = checks, ["composition"] = composition };
@@ -275,10 +226,16 @@ public sealed class ArtifactChecker
         return report;
     }
 
+    // The root opener of a block: everything through the first '>' outside a quoted attribute value (U:54-63).
+    static string SvgRootTag(string block)
+    {
+        var end = EndOfTag(block, 0);
+        return end >= 0 ? block[..(end + 1)] : "";
+    }
+
     JsonObject CheckSvg(string svg, string? readerContract)
     {
-        var svgRootMatch = SvgRootTag.Match(svg);
-        var svgAttrs = ParseAttrs(svgRootMatch.Success ? svgRootMatch.Value : "");
+        var svgAttrs = ParseHtmlSvgAttrs(SvgRootTag(svg));
         var qualityProfile = Or(A(svgAttrs, "data-quality-profile"), "standard")!;
         var workflowV2 = A(svgAttrs, "data-layout-contract") == "readable-v2";
         var qualityGatesEnforced = A(svgAttrs, "data-quality-gates") != "advisory";
@@ -286,16 +243,23 @@ public sealed class ArtifactChecker
         AddCheck("finite_svg", nonFiniteAttrs.Count == 0, nonFiniteAttrs);
         var legendStart = svg.IndexOf("<!-- Legend -->", StringComparison.Ordinal);
         var beforeLegend = legendStart >= 0 ? svg[..legendStart] : svg;
+        var legendFragment = legendStart < 0 ? null : svg[legendStart..];
         var (readabilityEvidence, desktopReadabilityIssue) = CollectDesktopReadability(svgAttrs, beforeLegend, readerContract);
         // The browser gate measures this later; the geometry is already certain here.
         var viewBoxSize = ViewBoxSize(svgAttrs);
         var viewportHeightIssue = DesktopReadability.PredictedFixedWidthOverflow(viewBoxSize[0], viewBoxSize[1],
             Or(A(svgAttrs, "data-reader-fit"), null), Or(A(svgAttrs, "data-diagram-type"), null));
-        var arrows = CollectArrows(beforeLegend, workflowV2);
+        var architecture = A(svgAttrs, "data-diagram-type") == "architecture" || A(svgAttrs, "data-reader-primary-text") == "14";
+        // Dataflow exports identify their SVG with the stream choreography marker.
+        var dataflow = A(svgAttrs, "data-motion-choreography") == "stream";
+        var arrows = CollectArrows(beforeLegend, workflowV2, architecture, dataflow);
         var diagonal = arrows.SelectMany(arrow => DiagonalStraightSegments(arrow).Select(segmentIndex => (Arrow: arrow, SegmentIndex: segmentIndex))).ToList();
         AddCheck("orthogonal_arrows", diagonal.Count == 0, diagonal.Select(d =>
             $"{d.Arrow.Kind} {Js.Num(d.Arrow.Index)} segment {Js.Num(d.SegmentIndex + 1)}: expected an orthogonal segment or an explicitly authored direct straight route; {d.Arrow.Raw}"));
-        var measuredRelationshipCrossings = CollectRelationshipCrossings(arrows, workflowV2);
+        var crossingAnalysis = CollectRelationshipCrossings(arrows, workflowV2, DefaultMaxCrossingPairChecks, DefaultMaxCrossingSegmentPairChecks, architecture);
+        var crossingBudgetFailure = crossingAnalysis.Exhausted
+            ? CrossingBudgetDetail(crossingAnalysis, DefaultMaxCrossingPairChecks, DefaultMaxCrossingSegmentPairChecks) : null;
+        var measuredRelationshipCrossings = crossingAnalysis.Crossings;
         var resolvedCrossovers = measuredRelationshipCrossings.Where(hit => hit.Left.CrossoverHalo && hit.Right.CrossoverHalo).ToList();
         var relationshipCrossings = measuredRelationshipCrossings.Where(hit => !hit.Left.CrossoverHalo || !hit.Right.CrossoverHalo).ToList();
         var compositionFrames = CollectCompositionFrames(beforeLegend);
@@ -309,8 +273,7 @@ public sealed class ArtifactChecker
         var nodeRects = T(A(svgAttrs, "transform")) ? [] : CollectUntransformedNodeRects(beforeLegend);
         var routeMetrics = SubpathBudgetMetrics(routedRelationships);
         // Architecture marks only one of its two Reader fits with its type.
-        var crowdedSides = A(svgAttrs, "data-diagram-type") == "architecture" || A(svgAttrs, "data-reader-primary-text") == "14"
-            ? CrowdedNodeSides(arrows, nodeRects) : [];
+        var crowdedSides = architecture ? CrowdedNodeSides(arrows, nodeRects) : [];
         var routeRhythmIssues = SubpathRhythmIssues(routedRelationships);
         var ambiguousCorridors = SubpathCorridors(routedRelationships,
             (left, right) => workflowV2 || (left.IndependentPorts && right.IndependentPorts),
@@ -320,10 +283,13 @@ public sealed class ArtifactChecker
             routedRelationships.Where(entry => workflowV2 || entry.Relation.IndependentPorts)
                 .SelectMany(entry => RouteParts(entry).Where(part => part.TargetEndpoint)).Select(ToRouted).ToList(),
             workflowV2);
+        var cardinalityPorts = T(A(svgAttrs, "data-erd-ui")) ? CoincidentCardinalityPorts(arrows) : [];
         var relationshipLabels = CollectRelationshipLabelMasks(beforeLegend, arrows);
+        var labelArrowheadMasks = architecture ? CollectLabelArrowheadMasks(relationshipLabels, arrows, svg) : [];
+        var labelOwnership = architecture ? CollectLabelOwnership(relationshipLabels, arrows) : [];
         var leadingSpace = CollectArchitectureLeadingSpace(svgAttrs, beforeLegend, nodeRects, compositionFrames, arrows, relationshipLabels);
         var sequenceColumnSpace = CollectSequenceColumnSpace(svgAttrs, beforeLegend, nodeRects, arrows);
-        var sequenceNoteBorders = CollectSequenceNoteBorders(svgAttrs, beforeLegend, compositionFrames, arrows);
+        var sequenceNoteBorders = CollectSequenceNoteBorders(svgAttrs, beforeLegend, legendFragment, compositionFrames, arrows);
         double labelClearanceThreshold = qualityProfile == "showcase" ? 4 : 2;
         var allRoutes = arrows.Select(arrow => new Entry(arrow, arrow.Index, arrow.RoutePoints)).ToList();
         var labelRouteMeasurements = SubpathLabelClearance(allRoutes, relationshipLabels, double.MaxValue);
@@ -340,7 +306,8 @@ public sealed class ArtifactChecker
         var desktopReadabilityIsError = showcase;
         // Certain geometry, but new: surface it as evidence first (CONTRIBUTING.md#product-and-compatibility-contracts).
         var viewportHeightIsError = false;
-        var compositionErrors = (qualityGatesEnforced ? containerBorderRuns.Count : 0)
+        var compositionErrors = (crossingAnalysis.Exhausted ? 1 : 0)
+            + (qualityGatesEnforced ? containerBorderRuns.Count : 0)
             + (crossingIsError ? relationshipCrossings.Count : 0)
             + (corridorIsError ? ambiguousCorridors.Count + arrowheadCollisions.Count : 0)
             + (labelClearanceIsError ? labelRouteClearance.Count : 0)
@@ -363,14 +330,15 @@ public sealed class ArtifactChecker
             ["resolvedCrossovers"] = resolvedCrossovers.Count,
             ["ambiguousCorridors"] = ambiguousCorridors.Count,
             ["arrowheadCollisions"] = arrowheadCollisions.Count,
-            ["containerBorderRuns"] = containerBorderRuns.Count,
-            ["labelRouteClearanceIssues"] = labelRouteClearance.Count,
-            ["labelCanvasOverflowIssues"] = labelCanvasOverflow.Count,
-            ["minLabelRouteClearance"] = Geometry.MinimumLabelRouteClearance(labelRouteMeasurements),
-            ["desktopReadabilityIssues"] = desktopReadabilityIssue is not null ? 1 : 0,
-            ["viewportHeightIssues"] = viewportHeightIssue is not null ? 1 : 0,
-            ["minProjectedNodeTextPx"] = readabilityEvidence["minimumProjectedTextPx"]?.DeepClone(),
         };
+        if (cardinalityPorts.Count > 0) metrics["coincidentCardinalityPorts"] = cardinalityPorts.Count;
+        metrics["containerBorderRuns"] = containerBorderRuns.Count;
+        metrics["labelRouteClearanceIssues"] = labelRouteClearance.Count;
+        metrics["labelCanvasOverflowIssues"] = labelCanvasOverflow.Count;
+        metrics["minLabelRouteClearance"] = Geometry.MinimumLabelRouteClearance(labelRouteMeasurements);
+        metrics["desktopReadabilityIssues"] = desktopReadabilityIssue is not null ? 1 : 0;
+        metrics["viewportHeightIssues"] = viewportHeightIssue is not null ? 1 : 0;
+        metrics["minProjectedNodeTextPx"] = readabilityEvidence["minimumProjectedTextPx"]?.DeepClone();
         AddRoundedRouteMetrics(metrics, routeMetrics);
 
         // Perceptual review needs the affected relationships, not just a total. These are review evidence, not new
@@ -391,6 +359,7 @@ public sealed class ArtifactChecker
             })]),
         };
         if (crowdedSides.Count > 0) routeReview["crowdedSides"] = new JsonArray([.. crowdedSides]);
+        if (cardinalityPorts.Count > 0) routeReview["coincidentCardinalityPorts"] = new JsonArray([.. cardinalityPorts]);
         var detours = new JsonArray();
         foreach (var entry in routedRelationships)
         {
@@ -423,7 +392,7 @@ public sealed class ArtifactChecker
         if (sequenceNoteBorders.Count > 0) composition["sequenceNoteBorders"] = new JsonArray([.. sequenceNoteBorders]);
         composition["desktopReadability"] = readabilityEvidence;
 
-        var issues = new JsonArray();
+        var issues = new JsonArray([.. labelArrowheadMasks, .. labelOwnership]);
         foreach (var hit in containerBorderRuns)
         {
             issues.Add(new JsonObject
@@ -486,6 +455,23 @@ public sealed class ArtifactChecker
                 ["relationship"] = RelationshipRecord(hit.Left),
                 ["otherRelationship"] = RelationshipRecord(hit.Right),
                 ["point"] = PtR1Json(hit.Point),
+            });
+        }
+        if (crossingAnalysis.Exhausted)
+        {
+            issues.Add(new JsonObject
+            {
+                ["severity"] = "error",
+                ["code"] = "composition/crossing-analysis-budget",
+                ["attemptedPairs"] = crossingAnalysis.AttemptedPairs,
+                ["attemptedSegmentPairs"] = crossingAnalysis.AttemptedSegmentPairs,
+                ["pairLimit"] = DefaultMaxCrossingPairChecks,
+                ["segmentPairLimit"] = DefaultMaxCrossingSegmentPairChecks,
+                ["exhaustedBudget"] = crossingAnalysis.ExhaustedBudget,
+                ["detail"] = crossingBudgetFailure,
+                ["supportedFixes"] = new JsonArray(crossingAnalysis.ExhaustedBudget == "segment-pairs"
+                    ? "increase ARCHIFY_CHECK_MAX_CROSSING_SEGMENT_PAIR_CHECKS for this known-large artifact and rerun the check"
+                    : "increase ARCHIFY_CHECK_MAX_CROSSING_PAIR_CHECKS for this known-large artifact and rerun the check"),
             });
         }
         foreach (var hit in ambiguousCorridors)
@@ -581,8 +567,12 @@ public sealed class ArtifactChecker
 
         AddCheck("label_route_clearance", !labelClearanceIsError || labelRouteClearance.Count == 0, labelRouteClearance.Select(hit =>
             $"[composition/label-route-clearance] {qualityProfile} label \"{ClearanceLabelText(hit)}\" on {RelationshipName(Of(hit.LabelRelation))} is {Js.Num(Round1(hit.Clearance))}px from {RelationshipName(Of(hit.OtherRelation))} segment {Js.Num(hit.SegmentIndex)} [{FormatPoint(hit.Start)}] -> [{FormatPoint(hit.End)}]{(hit.IntersectionLength > 0 ? $" with {Js.Num(Round1(hit.IntersectionLength.Value))}px hidden by the mask" : "")} (minimum {Js.Num(hit.Threshold)}px) — use renderer-supported label controls (message y for sequence; otherwise labelAt, labelDx, labelDy, or labelSegment), or adjust the other relationship route/via/channel."));
-        AddCheck("relationship_crossings", !crossingIsError || relationshipCrossings.Count == 0, relationshipCrossings.Select(hit =>
-            $"[composition/proper-crossing] {qualityProfile} {RelationshipName(hit.Left)} crosses {RelationshipName(hit.Right)} at [{FormatPoint(hit.Point)}]"));
+        AddCheck("relationship_crossings", !crossingAnalysis.Exhausted && (!crossingIsError || relationshipCrossings.Count == 0),
+        [
+            .. relationshipCrossings.Select(hit =>
+                $"[composition/proper-crossing] {qualityProfile} {RelationshipName(hit.Left)} crosses {RelationshipName(hit.Right)} at [{FormatPoint(hit.Point)}]"),
+            .. crossingBudgetFailure is null ? [] : new[] { $"[composition/crossing-analysis-budget] {crossingBudgetFailure}" },
+        ]);
         AddCheck("relationship_corridors", !corridorIsError || ambiguousCorridors.Count + arrowheadCollisions.Count == 0,
         [
             .. ambiguousCorridors.Select(hit =>
@@ -595,9 +585,8 @@ public sealed class ArtifactChecker
         AddCheck("route_rhythm", !rhythmIsError || routeRhythmIssues.Count == 0, routeRhythmIssues.Select(hit =>
             $"[{hit.Code}] {qualityProfile} {RelationshipName(Of(hit.Relation))} has a {Js.Num(Round1(hit.Length))}px {hit.Position} segment {Js.Num(hit.SegmentIndex)} [{FormatPoint(hit.Start)}] -> [{FormatPoint(hit.End)}]"));
 
-        if (legendStart >= 0)
+        if (legendFragment is not null)
         {
-            var legendFragment = svg[legendStart..];
             var legendBoxes = CollectLegendBoxes(legendFragment);
             var collisions = CollectLegendCollisions(arrows, legendBoxes);
             AddCheck("legend_clearance", collisions.Count == 0, collisions.Select(hit => $"{hit.Arrow.Kind} {Js.Num(hit.Arrow.Index)} crosses legend {hit.Box.Label}"));
@@ -610,31 +599,38 @@ public sealed class ArtifactChecker
     }
 
     // ---- arrows -----------------------------------------------------------------------------------------------------
-    List<Arrow> CollectArrows(string fragment, bool useActualPoints)
+    // check-render-output.mjs:703-794.
+    List<Arrow> CollectArrows(string fragment, bool useActualPoints, bool architecture, bool dataflow)
     {
         var arrows = new List<Arrow>();
+        if (!MarkerEndText.IsMatch(fragment)) return arrows;
         var index = 0;
         var pathIndex = 0;
         (string Name, Attrs? UnderlayAttrs)? previousTag = null;
         var previousTagEnd = 0;
 
-        foreach (Match tag in SvgTagToken.Matches(fragment))
+        foreach (var (tag, viewport, _) in SvgTagsWithViewports(fragment))
         {
             var name = TagName(tag);
             if (Closing(tag) || name is not ("path" or "line")) continue;
             if (name == "path") pathIndex += 1;
-            var kind = name!;
             var tagStart = tag.Index;
             var raw = tag.Value;
             var gap = previousTag is not null ? fragment[previousTagEnd..tagStart] : "";
             var precedingUnderlay = previousTag is { } prev && Blank.IsMatch(gap) && prev.Name == "path" ? prev.UnderlayAttrs : null;
-            previousTag = (kind, kind == "path" && AutomaticCrossoverUnderlayTag.IsMatch(raw) ? ParseAttrs(raw) : null);
+            var underlay = name == "path" && raw.Contains("automatic-crossover-underlay", StringComparison.Ordinal) && IsSelfClosingTag(raw)
+                ? ParseHtmlSvgAttrs(raw) : null;
+            previousTag = (name, underlay is not null && A(underlay, "data-graph-role") == "automatic-crossover-underlay" ? underlay : null);
             previousTagEnd = tagStart + raw.Length;
-            if (!ArrowClass.IsMatch(raw)) continue;
-            if (!MarkerEnd.IsMatch(raw)) continue;
-            var attrs = ParseAttrs(raw);
-            var routeStrokeWidth = NumberAttr(attrs, "stroke-width");
-            var underlayStrokeWidth = precedingUnderlay is not null ? NumberAttr(precedingUnderlay, "stroke-width") : double.NaN;
+            if (!MarkerEndText.IsMatch(raw)) continue;
+            var attrs = ParseHtmlSvgAttrs(raw);
+            if (!attrs.ContainsKey("marker-end")) continue;
+            var variant = ClassSeparator.Split(DecodeNumericReferences((A(attrs, "class") ?? "").Replace("&Tab;", "\t").Replace("&NewLine;", "\n")))
+                .FirstOrDefault(RelationshipClasses.Contains);
+            if (variant is null) continue;
+            var strokeWidthPercentageBasis = Js.Hypot(viewport[0], viewport[1]) / Math.Sqrt(2);
+            var routeStrokeWidth = ParseSvgLength(A(attrs, "stroke-width"), strokeWidthPercentageBasis);
+            var underlayStrokeWidth = ParseSvgLength(precedingUnderlay is null ? null : A(precedingUnderlay, "stroke-width"), strokeWidthPercentageBasis);
             var verifiedCrossoverHalo = A(attrs, "data-composition-crossover") == "halo"
                 && precedingUnderlay is not null
                 && A(precedingUnderlay, "d") == A(attrs, "d")
@@ -644,21 +640,21 @@ public sealed class ArtifactChecker
                 && double.IsFinite(routeStrokeWidth)
                 && double.IsFinite(underlayStrokeWidth)
                 && underlayStrokeWidth >= routeStrokeWidth + 3;
-            var line = name == "line";
-            var parsed = line ? null : InspectedPath(attrs, tag.Index, pathIndex, "relationship");
-            var segments = line ? LineSegments(attrs) : [.. parsed!.Subpaths.SelectMany(part => part.Segments)];
-            var borderSegments = line ? segments : [.. parsed!.Subpaths.SelectMany(part => part.StraightSegments)];
-            var routeSubpaths = line ? ContinuousRoutePoints(segments)
-                : [.. parsed!.Subpaths.SelectMany(part => ContinuousRoutePoints(part.StraightSegments))];
+            var subpaths = name == "path" ? InspectedPath(attrs, tag.Index, pathIndex, "relationship").Subpaths : null;
+            var segments = subpaths is not null ? [.. subpaths.SelectMany(part => part.Segments)] : LineSegments(attrs);
+            var borderSegments = subpaths is not null ? [.. subpaths.SelectMany(part => part.StraightSegments)] : segments;
+            var routeSubpaths = subpaths is not null ? [.. subpaths.SelectMany(part => ContinuousRoutePoints(part.StraightSegments))]
+                : ContinuousRoutePoints(segments);
             // Legacy single-path metadata remains supported. It cannot bridge actual moveto boundaries.
-            if (!useActualPoints && (line || parsed!.Subpaths.Count == 1))
+            if (!useActualPoints && (subpaths is null || subpaths.Count == 1))
             {
                 var authoredPoints = ParseRoutePoints(A(attrs, "data-composition-points"));
                 if (authoredPoints is not null) routeSubpaths = [authoredPoints];
             }
+            List<PathCommand> LineCommands() => [.. segments.Select(segment => new PathCommand(segment.Start, segment.End))];
             var arrow = new Arrow
             {
-                Kind = kind,
+                Kind = name,
                 Index = index += 1,
                 Raw = raw,
                 // Trust route intent only for a semantic edge with one visible direct segment. A stale marker on
@@ -666,23 +662,33 @@ public sealed class ArtifactChecker
                 AuthoredStraight = A(attrs, "data-composition-route") == "straight"
                     && T(A(attrs, "data-edge-from")) && T(A(attrs, "data-edge-to"))
                     && segments.Count == 1 && borderSegments.Count == 1
-                    && (name == "line" || StraightD.IsMatch(A(attrs, "d") ?? "")),
+                    && (subpaths is null || (subpaths.Count == 1 && !subpaths[0].Closed)),
                 CrossoverHalo = verifiedCrossoverHalo,
                 IndependentPorts = verifiedCrossoverHalo && A(attrs, "data-composition-independent") == "true",
                 // Compatibility with first-round exports lacking a root layout contract. Readable-v2's root contract
                 // supersedes this narrower automatic-pair rule. This marker never certifies a crossover halo or waives a
                 // quality rule.
                 AutomaticWorkflowRoute = A(attrs, "data-composition-routing") == "workflow-v2-auto",
+                Width = routeStrokeWidth,
+                MarkerEnd = A(attrs, "marker-end"),
+                MarkerApproach = Arrowhead.MarkerApproach(subpaths is not null ? (subpaths.Count > 0 ? subpaths[^1].Commands : null) : LineCommands()),
+                ErMarkers = T(A(attrs, "data-er-ends")) ? [A(attrs, "marker-start"), A(attrs, "marker-end")] : null,
+                Variant = variant[2..],
                 Segments = segments,
+                VisiblePaths = !architecture ? null
+                    : subpaths is not null ? [.. subpaths.Select(part => RouteCrossings.PrepareCrossingPath(part.Commands))]
+                    : [RouteCrossings.PrepareCrossingPath(LineCommands())],
+                VisibleRouteSubpaths = !dataflow ? null
+                    : subpaths is not null ? [.. subpaths.SelectMany(part => ContinuousRoutePoints(part.Segments))]
+                    : ContinuousRoutePoints(segments),
                 BorderSegments = borderSegments,
                 RoutePoints = routeSubpaths.Count == 1 ? routeSubpaths[0] : [],
                 RouteSubpaths = routeSubpaths,
                 Offset = tag.Index,
             };
-            var variant = VariantClass.Match(raw);
             arrow.Put("junction", Or(A(attrs, "data-composition-junction"), null));
             if (double.IsFinite(routeStrokeWidth)) arrow.Rel["width"] = routeStrokeWidth;   // NaN width reads as falsy upstream
-            arrow.Put("variant", variant.Success ? variant.Groups[1].Value : "default");
+            arrow.Put("variant", arrow.Variant);
             arrow.Put("role", A(attrs, "data-edge-role"));
             arrow.From = Or(A(attrs, "data-edge-from"), A(attrs, "data-composition-edge-from"));
             arrow.To = Or(A(attrs, "data-edge-to"), A(attrs, "data-composition-edge-to"));
@@ -693,6 +699,88 @@ public sealed class ArtifactChecker
             arrows.Add(arrow);
         }
         return arrows;
+    }
+
+    // check-render-output.mjs:796-824: a label nearer another relationship's drawn route than its own (architecture).
+    List<JsonNode?> CollectLabelOwnership(List<LabelRect> labels, List<Arrow> arrows)
+    {
+        static double Gap(Rect rect, Arrow route, double limit)
+        {
+            var nearest = limit;
+            foreach (var path in route.VisiblePaths!) nearest = Math.Min(nearest, RouteCrossings.DrawnPathRectClearance(path, rect, nearest));
+            return nearest;
+        }
+        var issues = new List<JsonNode?>();
+        foreach (var label in labels)
+        {
+            var relation = Of(label.Relation);
+            Rect rect = label;
+            var own = Gap(rect, relation, double.PositiveInfinity);
+            if (!double.IsFinite(own)) continue;
+            var nearest = own;
+            Arrow? competing = null;
+            foreach (var other in arrows)
+            {
+                if (ReferenceEquals(other, relation) || (other.Key is not null && other.Key == relation.Key)) continue;
+                var distance = Gap(rect, other, nearest);
+                if (distance + 0.0001 < nearest)
+                {
+                    nearest = distance;
+                    competing = other;
+                }
+            }
+            if (competing is null) continue;
+            issues.Add(new JsonObject
+            {
+                ["severity"] = "info",
+                ["code"] = "composition/label-route-ownership",
+                ["label"] = label.Label,
+                ["labelRelationship"] = RelationshipRecord(relation),
+                ["otherRelationship"] = RelationshipRecord(competing),
+                ["ownClearance"] = Round1(own),
+                ["otherClearance"] = Round1(nearest),
+                ["labelRect"] = RoundedRect(rect),
+                ["detail"] = $"Label \"{label.Label}\" is closer to {RelationshipName(competing)} than to its own route.",
+            });
+        }
+        return issues;
+    }
+
+    // check-render-output.mjs:826-848: a label mask over any relationship's arrowhead (architecture).
+    List<JsonNode?> CollectLabelArrowheadMasks(List<LabelRect> labels, List<Arrow> arrows, string svg)
+    {
+        if (labels.Count == 0) return [];
+        var definitions = Arrowhead.ArrowheadMarkerDefinitions(svg);
+        var markers = new List<(Arrow Arrow, ArrowheadMarker Marker)>();
+        foreach (var arrow in arrows)
+        {
+            var id = arrow.MarkerEnd is null ? null : ArrowheadMarkerUrl.Match(arrow.MarkerEnd) is { Success: true } m ? m.Groups[1].Value : null;
+            if (id is null || arrow.MarkerApproach is not { } end) continue;
+            var stroke = double.IsFinite(arrow.Width) ? arrow.Width : arrow.Variant == "emphasis" ? 1.8 : 1.5;
+            // definitions.get(id): a missing id is `undefined`, which takes the standard default; a stored null stays null.
+            var marker = Arrowhead.ArrowheadTriangle(end.End, end.Start, stroke, definitions.Has(id) ? definitions.Get(id) : Arrowhead.StandardArrowhead);
+            if (marker is not null) markers.Add((arrow, marker));
+        }
+        var issues = new List<JsonNode?>();
+        foreach (var label in labels)
+        {
+            Rect rect = label;
+            foreach (var (arrow, marker) in markers)
+            {
+                if (!Arrowhead.MaskCoversArrowhead(rect, marker)) continue;
+                issues.Add(new JsonObject
+                {
+                    ["severity"] = "info",
+                    ["code"] = "composition/label-arrowhead-mask",
+                    ["label"] = label.Label,
+                    ["labelRelationship"] = RelationshipRecord(Of(label.Relation)),
+                    ["otherRelationship"] = RelationshipRecord(arrow),
+                    ["labelRect"] = RoundedRect(rect),
+                    ["detail"] = $"Label \"{label.Label}\" covers an arrowhead of {RelationshipName(arrow)}.",
+                });
+            }
+        }
+        return issues;
     }
 
     static List<List<Pt>> ContinuousRoutePoints(List<Segment> segments)
@@ -924,35 +1012,75 @@ public sealed class ArtifactChecker
         return points.Count >= 2 && points.All(IsPoint) ? [.. points.Select(p => new Pt(p[0], p[1]))] : null;
     }
 
-    static List<Crossing> CollectRelationshipCrossings(List<Arrow> arrows, bool includeSharedEndpoints)
+    // check-render-output.mjs:1024-1098.
+    static CrossingAnalysis CollectRelationshipCrossings(List<Arrow> arrows, bool includeSharedEndpoints, int pairLimit, int segmentPairLimit,
+        bool architecture)
     {
-        // `{ ...arrow, segments }`: a copy taken now, before the label pass fills in key/id/label on the originals.
-        var relationships = arrows.Where(arrow => T(arrow.From) && T(arrow.To) && arrow.Segments.Count > 0).Select(arrow => (
-            Arrow: arrow.Snapshot(),
-            // Readable-v2 routePoints come from the visible path, never its metadata. A straight-through via is not a
-            // visual endpoint; preserve real bends.
-            Segments: includeSharedEndpoints
-                ? [.. arrow.RouteSubpaths.SelectMany(points => Geometry.ForwardCollinearAnalysisSegments(points)).Select(s => new Segment(s.Start, s.End))]
-                : arrow.Segments)).ToList();
+        // `{ ...arrow, segments }` is a copy taken now, before the label pass fills in key/id/label on the originals; the
+        // plain `arrow` branch keeps the original and sees those later writes.
+        var relationships = arrows.Where(arrow => T(arrow.From) && T(arrow.To)).Select(arrow =>
+            // A straight-through Dataflow via is part of the visible line's interior.
+            arrow.VisibleRouteSubpaths is { } visible
+                ? (Arrow: arrow.Snapshot(), Segments: visible.SelectMany(points => Geometry.PolylineSegments(Geometry.NormalizeRoutePoints(points))).ToList())
+                // Readable-v2 routePoints come from the visible path, never its metadata. A straight-through via is not
+                // a visual endpoint; preserve real bends.
+                : includeSharedEndpoints
+                    ? (Arrow: arrow.Snapshot(), Segments: [.. arrow.RouteSubpaths.SelectMany(points => Geometry.ForwardCollinearAnalysisSegments(points)).Select(s => new Segment(s.Start, s.End))])
+                    : (Arrow: arrow, Segments: arrow.Segments))
+            .Where(relationship => relationship.Segments.Count > 0).ToList();
         var crossings = new List<Crossing>();
+        var attemptedPairs = 0;
+        var attemptedSegmentPairs = 0;
         for (var leftIndex = 0; leftIndex < relationships.Count; leftIndex += 1)
         {
             var left = relationships[leftIndex];
             for (var rightIndex = leftIndex + 1; rightIndex < relationships.Count; rightIndex += 1)
             {
                 var right = relationships[rightIndex];
-                // A shared semantic endpoint does not make an interior X a junction when both paths opt into automatic
-                // workflow or independent-port checks.
+                // Architecture counts interior crossings even when arrows share a card. Other legacy layouts can opt in
+                // through their own contracts.
                 var shares = new[] { left.Arrow.From, left.Arrow.To }.Any(id => id == right.Arrow.From || id == right.Arrow.To);
                 if (shares
                     && !includeSharedEndpoints
+                    && !architecture
                     && !(left.Arrow.IndependentPorts && right.Arrow.IndependentPorts)
                     && !(left.Arrow.AutomaticWorkflowRoute && right.Arrow.AutomaticWorkflowRoute)) continue;
+                if (attemptedPairs >= pairLimit) return new(crossings, attemptedPairs, attemptedSegmentPairs, true, "relationship-pairs");
+                attemptedPairs += 1;
                 Pt? point = null;
+                if (architecture)
+                {
+                    var exhausted = false;
+                    bool Consume()
+                    {
+                        if (attemptedSegmentPairs >= segmentPairLimit)
+                        {
+                            exhausted = true;
+                            return false;
+                        }
+                        attemptedSegmentPairs += 1;
+                        return true;
+                    }
+                    foreach (var a in left.Arrow.VisiblePaths!)
+                    {
+                        foreach (var b in right.Arrow.VisiblePaths!)
+                        {
+                            var hits = RouteCrossings.VisibleCrossings(a, b, 1, Consume);
+                            point = hits.Count > 0 ? hits[0].Point : null;
+                            if (point is not null || exhausted) break;
+                        }
+                        if (point is not null || exhausted) break;
+                    }
+                    if (exhausted) return new(crossings, attemptedPairs, attemptedSegmentPairs, true, "segment-pairs");
+                    if (point is { } hit) crossings.Add(new(left.Arrow, right.Arrow, hit));
+                    continue;
+                }
                 foreach (var leftSegment in left.Segments)
                 {
                     foreach (var rightSegment in right.Segments)
                     {
+                        if (attemptedSegmentPairs >= segmentPairLimit) return new(crossings, attemptedPairs, attemptedSegmentPairs, true, "segment-pairs");
+                        attemptedSegmentPairs += 1;
                         point = ProperSegmentIntersection(leftSegment.Start, leftSegment.End, rightSegment.Start, rightSegment.End);
                         if (point is not null) break;
                     }
@@ -961,7 +1089,15 @@ public sealed class ArtifactChecker
                 if (point is { } p) crossings.Add(new(left.Arrow, right.Arrow, p));
             }
         }
-        return crossings;
+        return new(crossings, attemptedPairs, attemptedSegmentPairs, false, null);
+    }
+
+    static string CrossingBudgetDetail(CrossingAnalysis analysis, int pairLimit, int segmentPairLimit)
+    {
+        var attempted = analysis.ExhaustedBudget == "segment-pairs"
+            ? $"{Js.Num(analysis.AttemptedSegmentPairs)} segment pairs (limit {Js.Num(segmentPairLimit)}) after {Js.Num(analysis.AttemptedPairs)} relationship pairs"
+            : $"{Js.Num(analysis.AttemptedPairs)} relationship pairs (limit {Js.Num(pairLimit)}) after {Js.Num(analysis.AttemptedSegmentPairs)} segment pairs";
+        return $"Crossing analysis stopped after {attempted}; inspection is incomplete.";
     }
 
     static string RelationshipName(Arrow arrow) => T(arrow.Id)
@@ -1057,6 +1193,42 @@ public sealed class ArtifactChecker
         return sides;
     }
 
+    // check-render-output.mjs:1200-1227. A shared ERD trunk has no marker of its own. Its relationship paths still terminate
+    // at separate table ports. Measure the drawn ends, including split paths, instead of inferring ports from the placement
+    // or logical route points.
+    static List<JsonNode?> CoincidentCardinalityPorts(List<Arrow> arrows)
+    {
+        var ports = new JsMap<string, JsonObject>();
+        foreach (var arrow in arrows)
+        {
+            if (arrow.ErMarkers is null || !T(arrow.From) || !T(arrow.To) || arrow.Segments.Count == 0) continue;
+            var (first, last) = (arrow.Segments[0], arrow.Segments[^1]);
+            (string EntityId, string Field, Pt Point, Pt Neighbor, string? Marker, string End)[] ends =
+            [
+                (arrow.From!, "fromSide", first.Start, first.End, arrow.ErMarkers[0], "start"),
+                (arrow.To!, "toSide", last.End, last.Start, arrow.ErMarkers[1], "end"),
+            ];
+            foreach (var (entityId, field, point, neighbor, marker, end) in ends)
+            {
+                var glyph = marker is null ? null : ErGlyph.Match(marker);
+                if (glyph is not { Success: true } || glyph.Groups[2].Value != end) continue;
+                var dx = neighbor.X - point.X;
+                var dy = neighbor.Y - point.Y;
+                bool Truthy(double v) => v != 0 && !double.IsNaN(v);
+                if ((!Truthy(dx) && !Truthy(dy)) || (Truthy(dx) && Truthy(dy))) continue;
+                var side = Truthy(dx) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "top" : "bottom");
+                var key = Js.Stringify(new JsonArray(entityId, side, PtJson(point)));
+                var port = ports.Get(key) ?? new JsonObject { ["entityId"] = entityId, ["side"] = side, ["point"] = PtJson(point), ["ends"] = new JsonArray() };
+                port["ends"]!.AsArray().Add(new JsonObject
+                {
+                    ["relationship"] = RelationshipRecord(arrow), ["sideField"] = field, ["glyph"] = glyph.Groups[1].Value,
+                });
+                ports.Set(key, port);
+            }
+        }
+        return [.. ports.Values.Where(port => port["ends"]!.AsArray().Count > 1)];
+    }
+
     static JsonObject RelationshipRecord(Arrow arrow)
     {
         var stableIndex = arrow.Key is null ? double.NaN : Js.ToNumber(arrow.Key);
@@ -1073,13 +1245,15 @@ public sealed class ArtifactChecker
     List<Frame> CollectCompositionFrames(string fragment)
     {
         var frames = new List<Frame>();
+        if (!FrameKindMarker.IsMatch(fragment)) return frames;
         var pathIndex = 0;
         foreach (Match match in SvgTagToken.Matches(fragment))
         {
             var name = TagName(match);
             if (Closing(match) || name is not ("rect" or "path" or "line")) continue;
             if (name == "path") pathIndex += 1;
-            var attrs = ParseAttrs(match.Value);
+            if (!FrameKindMarker.IsMatch(match.Value)) continue;
+            var attrs = ParseHtmlSvgAttrs(match.Value);
             var kind = A(attrs, "data-composition-frame-kind");
             if (!T(kind)) continue;
             JsonNode identity = T(A(attrs, "data-composition-frame-id")) ? A(attrs, "data-composition-frame-id")! : frames.Count;
@@ -1163,6 +1337,20 @@ public sealed class ArtifactChecker
         };
     }
 
+    // check-render-output.mjs:1338-1348.
+    static bool DrilldownMarkFits(string? transform, double[]? box)
+    {
+        var translate = DrilldownTranslate.Match(transform ?? "");
+        if (!translate.Success || box is null) return false;
+        var mx = Js.ToNumber(translate.Groups[1].Value);
+        var my = translate.Groups[2].Success ? Js.ToNumber(translate.Groups[2].Value) : 0;
+        var (x, y, width, height) = (box[0], box[1], box[2], box[3]);
+        const double tolerance = 0.01;
+        return double.IsFinite(mx) && double.IsFinite(my)
+            && mx - 6 >= x - tolerance && mx + 6 <= x + width + tolerance
+            && my - 6 >= y - tolerance && my + 6 <= y + height + tolerance;
+    }
+
     // Advisory only: fixed columns are a compatibility contract. Measure semantic content, including long labels/notes,
     // rather than treating every wide canvas as wasted space. Auto-sized segment frames do not add a participant column.
     static JsonObject? CollectSequenceColumnSpace(Attrs svgAttrs, string fragment, List<NodeRect> nodeRects, List<Arrow> arrows)
@@ -1171,25 +1359,35 @@ public sealed class ArtifactChecker
         if (columnFit is not ("fixed" or "spread")) return null;
         var evidence = new JsonObject { ["measured"] = false, ["reviewSuggested"] = false, ["columnFit"] = columnFit };
         if (T(A(svgAttrs, "transform"))) return evidence;
-        // Brand badges stay inside their participant box. Ignore only that subtree's transforms, including the preset
-        // path or nested fallback icon's scale.
-        var brandGroups = new List<bool>();
+        // Brand badges stay inside their participant box. Drilldown marks use a translated 6px-radius icon, whose footprint
+        // must also stay inside that box.
+        var participantBoxes = new Dictionary<string, double[]>(StringComparer.Ordinal);   // lookup only; ids are unique
+        foreach (var node in nodeRects) participantBoxes[node.Id] = node.Box;
+        var groups = new List<(bool InBrand, double[]? Participant)>();
         foreach (Match token in SvgTagToken.Matches(fragment))
         {
             if (!token.Groups[2].Success) continue;
             var name = TagName(token);
             if (Closing(token))
             {
-                if (name == "g" && brandGroups.Count > 0) brandGroups.RemoveAt(brandGroups.Count - 1);
+                if (name == "g" && groups.Count > 0) groups.RemoveAt(groups.Count - 1);
                 continue;
             }
             var attrs = ParseAttrs(token.Value);
-            var inBrand = (brandGroups.Count > 0 && brandGroups[^1]) || (name == "g"
-                && T(A(attrs, "data-brand-mark"))
-                && ClassList(attrs).Contains("brand-mark"));
-            if (!inBrand && T(A(attrs, "transform")) && (name is "g" or "path" or "line" or "rect" or "text")
-                && !(name == "g" && T(A(attrs, "data-semantic-sigil")))) return evidence;
-            if (name == "g" && !SelfClosing.IsMatch(token.Value)) brandGroups.Add(inBrand);
+            (bool InBrand, double[]? Participant)? enclosing = groups.Count > 0 ? groups[^1] : null;
+            var group = name == "g";
+            var participant = group && T(A(attrs, "data-node-id")) ? participantBoxes.GetValueOrDefault(A(attrs, "data-node-id")!) : enclosing?.Participant;
+            var classes = ClassList(attrs);
+            var inBrand = enclosing is { InBrand: true } || (group && T(A(attrs, "data-brand-mark")) && classes.Contains("brand-mark"));
+            if (group && classes.Contains("archify-drilldown-mark"))
+            {
+                if (!DrilldownMarkFits(A(attrs, "transform"), enclosing?.Participant)) return evidence;
+            }
+            else if (!inBrand && T(A(attrs, "transform")) && !(group && T(A(attrs, "data-semantic-sigil"))))
+            {
+                return evidence;
+            }
+            if (group && !SelfClosing.IsMatch(token.Value)) groups.Add((inBrand, participant));
         }
         var viewBox = ViewBoxRect(svgAttrs);
         var (originX, width, height) = (viewBox[0], viewBox[2], viewBox[3]);
@@ -1250,11 +1448,16 @@ public sealed class ArtifactChecker
 
     // Sequence notes are direct text children of a semantic message group; message labels use a nested group. Inspect
     // the emitted lines without changing layout. This is advisory: phase ownership still belongs to the author.
-    static List<JsonNode?> CollectSequenceNoteBorders(Attrs svgAttrs, string fragment, List<Frame> frames, List<Arrow> arrows)
+    static List<JsonNode?> CollectSequenceNoteBorders(Attrs svgAttrs, string fragment, string? legendFragment, List<Frame> frames, List<Arrow> arrows)
     {
         if (!T(A(svgAttrs, "data-sequence-column-fit")) || T(A(svgAttrs, "transform"))) return [];
         var segments = frames.Where(frame => frame.Kind == "segment" && !T(frame.Shape)).ToList();
         if (segments.Count == 0) return [];
+        var automaticCanvas = A(svgAttrs, "data-reader-fit") == "width-first";
+        var visibleLegend = (legendFragment ?? fragment).Contains(" data-legend=\"\"", StringComparison.Ordinal);
+        var legendGroup = legendFragment is null ? null : LegendGroup.Match(legendFragment) is { Success: true } g ? g : null;
+        var legendTitle = legendGroup is null ? null : TextOpenTag.Match(legendGroup.Groups[1].Value) is { Success: true } t ? t : null;
+        var legendTitleY = legendTitle is not null ? NumberAttr(ParseAttrs(legendTitle.Value), "y") : double.NaN;
         var issues = new List<JsonNode?>();
         var stack = new List<Attrs>();
         foreach (Match tag in SvgTagToken.Matches(fragment))
@@ -1310,10 +1513,10 @@ public sealed class ArtifactChecker
                 var border = frame.Y + frame.Height;
                 if (!(arrowY >= frame.Y && arrowY < border && noteY < border && bottom > border + 0.5)) continue;
                 var requiredTo = Math.Ceiling(bottom + 4);
-                // A single-field fix may not swallow another message or stage, or push the frame beyond an authored
-                // canvas. Otherwise ask for a joint review.
+                // Keep 12px between the frame and the legend band, which starts 10px above its title baseline.
+                var legendFits = automaticCanvas || !visibleLegend || (double.IsFinite(legendTitleY) && requiredTo + 22 <= legendTitleY);
                 var viewBox = ViewBoxRect(svgAttrs);
-                var safe = Digits.IsMatch(IdText(frame.Id)) && requiredTo <= viewBox[1] + viewBox[3] - 45
+                var safe = legendFits && Digits.IsMatch(IdText(frame.Id)) && requiredTo <= viewBox[1] + viewBox[3] - 45
                     && !arrows.Any(other => other.RoutePoints.Any(point => point.Y > border - 4 && point.Y < requiredTo + 4))
                     && !segments.Any(other => !ReferenceEquals(other, frame) && other.Y < requiredTo && other.Y + other.Height > border);
                 var segmentPath = $"/segments/{IdText(frame.Id)}/to";
@@ -1356,10 +1559,7 @@ public sealed class ArtifactChecker
         if (arrow.AuthoredStraight) return [];
         var indexes = new List<int>();
         for (var segmentIndex = 0; segmentIndex < arrow.BorderSegments.Count; segmentIndex++)
-        {
-            var (start, end) = arrow.BorderSegments[segmentIndex];
-            if (Math.Abs(start.X - end.X) > 0.01 && Math.Abs(start.Y - end.Y) > 0.01) indexes.Add(segmentIndex);
-        }
+            if (SvgPathAnalysis.IsDiagonalSegment(arrow.BorderSegments[segmentIndex])) indexes.Add(segmentIndex);
         return indexes;
     }
 
@@ -1421,17 +1621,19 @@ public sealed class ArtifactChecker
     // read the trailing pair.
     static double[] ViewBoxRect(Attrs svgAttrs)
     {
-        var viewBox = ViewBoxSeparator.Split(Js.Trim(Or(A(svgAttrs, "viewBox"), "")!)).Select(Js.ToNumber).ToArray();
+        var viewBox = ViewBoxSeparator.Split(Js.Trim(Or(A(svgAttrs, "viewbox"), "")!)).Select(Js.ToNumber).ToArray();
         return viewBox.Length == 4 ? viewBox : [double.NaN, double.NaN, double.NaN, double.NaN];
     }
 
     static double[] ViewBoxSize(Attrs svgAttrs) => ViewBoxRect(svgAttrs)[2..];
 
+    // ponytail: scanDiagramMarkup's reader-contract read (U:120-131, 195-196) without the walk: every <meta> counts, with no
+    // head/body precedence; on rendered pages the one head meta is the only one. Name and content decode as upstream's.
     static string? ReaderContractFromHtml(string source)
     {
-        var markers = MetaTag.Matches(source).Select(match => ParseAttrs(match.Value))
-            .Where(attrs => A(attrs, "name") == "archify-reader-contract").ToList();
-        return markers.Count == 1 && A(markers[0], "content") == DesktopReadability.DECLARED_WIDE_READER_CONTRACT
+        var markers = MetaTag.Matches(source).Select(match => ParseHtmlSvgAttrs(match.Value))
+            .Where(attrs => A(attrs, "name") is { } name && HtmlFragments.DecodeHtmlAttr(name) == "archify-reader-contract").ToList();
+        return markers.Count == 1 && HtmlFragments.DecodeHtmlAttr(A(markers[0], "content") ?? "") == DesktopReadability.DECLARED_WIDE_READER_CONTRACT
             ? DesktopReadability.DECLARED_WIDE_READER_CONTRACT
             : null;
     }
@@ -1622,6 +1824,8 @@ public sealed class ArtifactChecker
     static List<string> CollectNonFiniteAttrs(string svg)
     {
         var details = new List<string>();
+        // Numeric references can spell a non-finite token absent from the raw SVG.
+        if (!svg.Contains("&#", StringComparison.Ordinal) && !NonFiniteText.IsMatch(svg)) return details;
         var stack = new List<(string Element, bool InSvg)>();
         foreach (Match match in SvgTagToken.Matches(svg))
         {
@@ -1637,51 +1841,19 @@ public sealed class ArtifactChecker
             var inSvg = element == "svg" || (parent is { } p && p.InSvg && !SvgHtmlIntegrationPoints.Contains(p.Element));
             if (inSvg)
             {
-                foreach (var (name, value) in AttrEntries(match.Value))
+                foreach (var (name, value, sourceName) in HtmlSvgAttrEntries(match.Value))
                 {
-                    if (!IsNumericAttr(element, name) || !NonFiniteToken.IsMatch(DecodeNumericReferences(value))) continue;
-                    details.Add($"{match.Groups[2].Value} {name}=\"{value}\"");
+                    if (!(NumericAttrs.Contains(name) || (ElementNumericAttrs.TryGetValue(element, out var extra) && extra.Contains(name)))
+                        || !NonFiniteToken.IsMatch(DecodeNumericReferences(value))) continue;
+                    details.Add($"{match.Groups[2].Value} {sourceName}=\"{value}\"");
                 }
             }
             // HTML void elements do not open a context; SVG self-closing tags do not either. A nested <svg> inside
-            // foreignObject restores SVG checking.
-            if (!(inSvg ? SelfClosing.IsMatch(match.Value) : HtmlVoidElements.Contains(element))) stack.Add((element, inSvg));
+            // foreignObject restores SVG checking. The self-closing test is attribute-aware: a '/' ending an unquoted
+            // attribute value is value text, not the self-closing flag.
+            if (!(inSvg ? IsSelfClosingTag(match.Value) : HtmlVoidElements.Contains(element))) stack.Add((element, inSvg));
         }
         return details;
-    }
-
-    static readonly string Replacement = new((char)0xFFFD, 1);
-
-    static string DecodeNumericReferences(string value) =>
-        // Numeric references can encode every letter of NaN/Infinity/undefined. Decode once, locally: other checks and
-        // diagnostic evidence keep raw values.
-        NumericReference.Replace(value, match =>
-        {
-            var hex = match.Groups[1];
-            var digits = hex.Success ? hex.Value : match.Groups[2].Value;
-            var radix = hex.Success ? 16 : 10;
-            double point = 0;   // Number.parseInt: comparisons below only need the magnitude
-            foreach (var c in digits) point = point * radix + (c <= '9' ? c - '0' : (c | 0x20) - 'a' + 10);
-            return point > 0 && point <= 0x10ffff && !(point >= 0xd800 && point <= 0xdfff) ? char.ConvertFromUtf32((int)point) : Replacement;
-        });
-
-    static bool IsNumericAttr(string elementName, string attrName)
-    {
-        var normalizedAttr = attrName.ToLowerInvariant();
-        return NumericAttrs.Contains(normalizedAttr)
-            || (ElementNumericAttrs.TryGetValue(elementName.ToLowerInvariant(), out var extra) && extra.Contains(normalizedAttr));
-    }
-
-    static List<(string Name, string Value)> AttrEntries(string tag) =>
-        [.. HtmlAttribute.Matches(tag).Select(match => (match.Groups[1].Value,
-            match.Groups[2].Success ? match.Groups[2].Value : match.Groups[3].Success ? match.Groups[3].Value : match.Groups[4].Value))];
-
-    // Object.fromEntries: the last duplicate wins. Lookup only, never enumerated.
-    static Attrs ParseAttrs(string tag)
-    {
-        var attrs = new Attrs(StringComparer.Ordinal);
-        foreach (var (name, value) in AttrEntries(tag)) attrs[name] = value;
-        return attrs;
     }
 
     // `{ ...left, ...right }`
@@ -1697,7 +1869,91 @@ public sealed class ArtifactChecker
     static bool IsPoint(Pt point) => double.IsFinite(point.X) && double.IsFinite(point.Y);
     static bool IsPoint(List<double> point) => point.Count == 2 && point.All(double.IsFinite);
 
-    static string StripTags(string value) => AnyTag.Replace(value, "");
+    // check-render-output.mjs:1848-1915: tags, comments and declarations dropped, CDATA kept as text, a stray '<' kept,
+    // character references decoded as HTML text.
+    static string StripTags(string value)
+    {
+        if (!value.Contains('<') && !value.Contains('&')) return value;
+        static string DecodeText(string chunk) => chunk.Contains('&') ? HtmlFragments.DecodeHtmlText(chunk) : chunk;
+        static bool IsTagNameEnd(char ch) => ch is ' ' or '\t' or '\n' or '\f' or '\r' or '/' or '>';
+        bool LetterAt(int i) => i < value.Length && char.IsAsciiLetter(value[i]);
+        bool At(int i, string text) => value.AsSpan(i).StartsWith(text, StringComparison.Ordinal);
+        var parts = new StringBuilder();
+        var pos = 0;
+        while (pos < value.Length)
+        {
+            var lt = value.IndexOf('<', pos);
+            if (lt == -1)
+            {
+                parts.Append(DecodeText(value[pos..]));
+                break;
+            }
+            if (lt > pos) parts.Append(DecodeText(value[pos..lt]));
+            if (At(lt, "<!--"))
+            {
+                var end = -1;
+                if (lt + 4 < value.Length && value[lt + 4] == '>') end = lt + 5;
+                else if (At(lt + 4, "->")) end = lt + 6;
+                else
+                {
+                    var p = lt + 4;
+                    while ((p = value.IndexOf("--", p, StringComparison.Ordinal)) != -1)
+                    {
+                        if (p + 2 < value.Length && value[p + 2] == '>') { end = p + 3; break; }
+                        if (p + 3 < value.Length && value[p + 2] == '!' && value[p + 3] == '>') { end = p + 4; break; }
+                        p += 1;
+                    }
+                }
+                pos = end == -1 ? value.Length : end;
+                continue;
+            }
+            if (At(lt, "<![CDATA["))
+            {
+                var end = value.IndexOf("]]>", lt + 9, StringComparison.Ordinal);
+                if (end == -1)
+                {
+                    parts.Append(value[(lt + 9)..]);
+                    break;
+                }
+                parts.Append(value[(lt + 9)..end]);
+                pos = end + 3;
+                continue;
+            }
+            if (At(lt, "<?") || At(lt, "<!"))
+            {
+                var end = value.IndexOf('>', lt + 2);
+                pos = end == -1 ? value.Length : end + 1;
+                continue;
+            }
+            if (lt + 1 < value.Length && value[lt + 1] == '/')
+            {
+                if (!LetterAt(lt + 2))
+                {
+                    var end = value.IndexOf('>', lt + 2);
+                    pos = end == -1 ? value.Length : end + 1;
+                    continue;
+                }
+                var j = lt + 2;
+                while (j < value.Length && !IsTagNameEnd(value[j])) j += 1;
+                var gt = EndOfTag(value, j);
+                if (gt == -1) break;
+                pos = gt + 1;
+                continue;
+            }
+            if (LetterAt(lt + 1))
+            {
+                var j = lt + 1;
+                while (j < value.Length && !IsTagNameEnd(value[j])) j += 1;
+                var gt = EndOfTag(value, j);
+                if (gt == -1) break;
+                pos = gt + 1;
+                continue;
+            }
+            parts.Append('<');
+            pos = lt + 1;
+        }
+        return parts.ToString();
+    }
 
     // ---- JS value helpers ---------------------------------------------------------------------------------------------
     static string? A(Attrs attrs, string name) => attrs.TryGetValue(name, out var value) ? value : null;

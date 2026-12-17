@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Lifecycle validation failed:\n- Label \"Needs Approval From The Security Review Board\" of state \"approval\" is wider than the widest 220px state: it needs ~270px at the 10px legible minimum, but 212px fit.",
+  "diagnostics": [
+    {
+      "code": "lifecycle/state-text-too-long",
+      "severity": "error",
+      "message": "Label \"Needs Approval From The Security Review Board\" of state \"approval\" is wider than the widest 220px state: it needs ~270px at the 10px legible minimum, but 212px fit.",
+      "subject": {
+        "diagramType": "lifecycle",
+        "collection": "states",
+        "path": "/states/5/label"
+      },
+      "evidence": {
+        "verifiedRepair": {
+          "kind": "optional-card-backed-label",
+          "scope": "complete-lifecycle-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/states/5/label",
+              "value": "approval"
+            },
+            {
+              "op": "add",
+              "path": "/cards/2",
+              "value": {
+                "dot": "slate",
+                "title": "approval",
+                "items": [
+                  "Needs Approval From The Security Review Board"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If showing \"approval\" on the state with the full label in a detail card is acceptable, apply these edits together: set /states/5/label to \"approval\", add {\"dot\":\"slate\",\"title\":\"approval\",\"items\":[\"Needs Approval From The Security Review Board\"]} at /cards/2.",
+        "To fit this text on the state, shorten the label while preserving its meaning and keeping any detail that readers need there."
+      ]
+    }
+  ]
+}

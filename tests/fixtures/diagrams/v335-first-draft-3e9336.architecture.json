@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Payment interaction",
+    "output": "architecture-first-draft-3e9336.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "Payment service",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        200,
+        74
+      ]
+    },
+    {
+      "id": "provider",
+      "type": "external",
+      "label": "Provider",
+      "pos": [
+        320,
+        40
+      ],
+      "size": [
+        190,
+        74
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "provider",
+      "to": "service",
+      "label": "支付回调",
+      "variant": "dashed"
+    },
+    {
+      "from": "service",
+      "to": "provider",
+      "label": "同步支付请求"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Internal",
+      "wraps": [
+        "service"
+      ],
+      "pad": 22
+    }
+  ]
+}

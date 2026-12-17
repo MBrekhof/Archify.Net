@@ -8,7 +8,7 @@ namespace Archify.Net.Cli.Commands;
 
 static partial class DeliverCommand
 {
-    static readonly string[] KnownOptions = ["--json", "--open"];
+    static readonly string[] KnownOptions = ["--json", "--open", "--no-update-notice"];   // the last has no effect: the port never polls (Q5)
 
     // commandDeliver (A:4400-5302 at v3.2.0) after the cut (Q5): stages input, prepare, render, check, receipt, commit, release. A
     // failure once the output is known goes through recordDeliveryFailure; one before it, or a lock failure, is reported as is.
@@ -36,6 +36,22 @@ static partial class DeliverCommand
         var receiptId = io.Services.NewGuid().ToString();
         var inputPath = NodePath.Resolve(io.Cwd, positional[1]);
         DeliveryAttempt? attempt = null;
+        var explainer = type == DiagramType.Explainer;
+        // protectedInputs (delivery-command.mjs:116): an explainer's are unknown until its draft is inspected.
+        List<string>? protectedInputs = explainer ? null : [inputPath];
+
+        // assertDeliveryInputPaths (:117-122): no delivery sidecar of an explainer page may name one of its inputs.
+        void AssertDeliveryInputPaths(string? output)
+        {
+            if (!explainer || string.IsNullOrEmpty(output) || !HtmlOutput().IsMatch(output)) return;
+            if (protectedInputs is null) throw new IOException("Explainer inputs could not be inspected; failure evidence was not written.");
+            foreach (var target in new[] { DeliveryStore.ProvenancePath(output), DeliveryStore.PendingPath(output),
+                SidecarPath.DeliverySidecarPath(output, ".delivery-lock.json"), Path.Join(Path.GetDirectoryName(output), DeliveryStore.DirectoryLockName) })
+                OutputPaths.Native.ResolveOutputPath(new OutputRequest(io.Cwd, target, null)
+                {
+                    RequiredExtension = ".json", InputPaths = protectedInputs, InputDescription = "an Explainer input",
+                });
+        }
 
         ArtifactFailure Failure(string stage, string? output, string error, IReadOnlyList<Diagnostic> diagnostics) =>
             new("deliver", stage, error, diagnostics) { Type = typeName, Input = inputPath, Output = output, ReceiptId = receiptId };
@@ -46,6 +62,20 @@ static partial class DeliverCommand
         // reportDeliveryFailure + writeDeliveryFailureReceipt (A:4275-4326): record the attempt, release the lock, then report.
         int ReportDelivery(ArtifactFailure failure)
         {
+            // An explainer whose inputs are unknown, or that a sidecar would overwrite, records nothing; upstream's options carry no
+            // `command` or `receiptId` here (:123-136).
+            try { AssertDeliveryInputPaths(failure.Output); }
+            catch (Exception error) when (error is not (CliArgumentException or CliFailException))
+            {
+                return ReportPrepared(failure with
+                {
+                    Command = null, ReceiptId = null, Error = error.Message,
+                    SpreadOrdered = [.. failure.SpreadOrdered, .. (error as ArchifyDiagnosticException)?.Diagnostics ?? []],
+                    Diagnostics = [.. failure.Diagnostics, .. error is ArchifyDiagnosticException { Diagnostics.Count: > 0 } diagnosed ? diagnosed.Diagnostics
+                        : [new Diagnostic("explainer/input-publication", Severity.Error, error.Message, new JsonObject { ["input"] = NodePath.Resolve(io.Cwd, positional[1]), ["output"] = failure.Output },
+                            new JsonObject(), ["repair the original draft and choose evidence paths distinct from its local inputs"], null)]],
+                });
+            }
             var held = attempt;
             attempt = null;
             var recorded = store.RecordFailure(failure.Output, failure.Stage, inputPath, failure.Error, receiptId, held);
@@ -62,10 +92,9 @@ static partial class DeliverCommand
             });
         }
 
-        var explainer = type == DiagramType.Explainer;
         try
         {
-            // 1. input; an explainer draft is prepared here (A:4480-4499)
+            // 1. input; an explainer draft's declared inputs are found, then it is prepared here (delivery-command.mjs:166-180)
             byte[] specification = [];
             JsonObject diagram;
             JsonObject? bundle = null;
@@ -74,14 +103,20 @@ static partial class DeliverCommand
                 if (explainer)
                 {
                     specification = RenderCommand.ReadInput(inputPath);
+                    protectedInputs = ExplainerPipeline.DeclaredInputPaths(Encoding.UTF8.GetString(specification), inputPath);
                     bundle = ExplainerInput.Prepare(specification, inputPath, repoRoot, quality, writingMode, prepared);
                     if (bundle.Str("sourcePath") is { Length: > 0 } sourcePath) inputPath = NodePath.Resolve(io.Cwd, sourcePath);
+                    protectedInputs = [.. protectedInputs.Append(inputPath).Concat(bundle["dependencies"].AsArrayOrEmpty().OfType<JsonObject>()
+                        .Where(entry => entry.Str("kind") != "repository" && !entry["inline"].Truthy() && entry.Str("path") is not null)
+                        .Select(entry => entry.Str("path")!)).Distinct()];
                     diagram = bundle["document"]!.AsObject();
                 }
                 else diagram = RenderCommand.ReadDiagram(inputPath, out specification);
             }
             catch (Exception error) when (error is ArchifyDiagnosticException || explainer && error is not (CliArgumentException or CliFailException))
             {
+                // A rejected prepared bundle may name resources outside the execution-only draft: trust none of its paths (:181-182).
+                if (explainer && prepared is not null) protectedInputs = null;
                 // `error.archifyDiagnostics || [inputDiagnostic(error)]`; a read or JSON failure's message is Node's own reason.
                 var diagnostics = error is ArchifyDiagnosticException diagnosed ? diagnosed.Diagnostics : [ExplainerInput.InputDiagnostic(error, inputPath)];
                 var reason = diagnostics is [{ Code: "input/read" or "input/json-parse" } input] ? input.Evidence["reason"]!.GetValue<string>() : error.Message;
@@ -91,7 +126,7 @@ static partial class DeliverCommand
 
             // 2. prepare: the authored path (validated even when absent, A:4506, except for an explainer), the output, its physical
             // spelling.
-            var request = new OutputRequest(io.Cwd, requestedOutput, $"{typeName}.html") { InputPaths = [inputPath] }.WithAuthored(diagram);
+            var request = new OutputRequest(io.Cwd, requestedOutput, $"{typeName}.html") { InputPaths = protectedInputs! }.WithAuthored(diagram);
             var authoredText = request.AuthoredOutput is JsonValue authored && authored.TryGetValue<string>(out var text) ? text : null;
             string? outputPath = null;
             try
@@ -123,10 +158,11 @@ static partial class DeliverCommand
             // The provenance path, once the directory exists for the namespace probe (A:4532-4565).
             try
             {
+                AssertDeliveryInputPaths(outputPath);
                 var defaultProvenance = DeliveryStore.ProvenancePath(outputPath);
                 OutputPaths.Native.ResolveOutputPath(new OutputRequest(io.Cwd, defaultProvenance, defaultProvenance)
                 {
-                    RequiredExtension = ".json", InputPaths = [inputPath], InputDescription = "the delivery input", OtherOutputPaths = [outputPath],
+                    RequiredExtension = ".json", InputPaths = protectedInputs!, InputDescription = "the delivery input", OtherOutputPaths = [outputPath],
                 });
             }
             catch (Exception error)
@@ -179,7 +215,7 @@ static partial class DeliverCommand
                 if (result.Error is not null)
                     return ReportDelivery(Failure("render", outputPath, result.Error, Cli.WithInput(result.Diagnostics, inputPath)));
                 html = result.Html;
-                localeWarnings = [.. result.Diagnostics.Where(d => d.Code.StartsWith("i18n/", StringComparison.Ordinal)).Select(d => d.ToJson())];
+                localeWarnings = Cli.SuccessWarnings(type, result);
             }
             foreach (var warning in localeWarnings) io.Err($"archify: {warning.Str("message")}");
 
@@ -201,16 +237,7 @@ static partial class DeliverCommand
             }
             var receipt = Receipt(receiptId, typeName, inputPath, outputPath, specification, artifact, check.Report, html, sourceEvidence, localeWarnings);
             if (bundle is not null)
-                receipt.Insert(receipt.IndexOf("specification"), "explainer", new JsonObject
-                {
-                    ["preparedSha256"] = bundle["digest"]?.DeepClone(),
-                    ["dependencies"] = new JsonArray([.. bundle["dependencies"].AsArrayOrEmpty().Select(entry =>
-                    {
-                        var copy = entry!.DeepClone().AsObject();   // ({contentBase64, ...entry}) => entry
-                        copy.Remove("contentBase64");
-                        return (JsonNode)copy;
-                    })]),
-                });
+                receipt.Insert(receipt.IndexOf("specification"), "explainer", ExplainerInput.DeliveryEvidence(bundle));
 
             // 8-9. commit: an explainer's frozen files re-checked (A:5120-5123), the artifact, then its provenance; the journal goes,
             // then the backup.
@@ -335,6 +362,9 @@ static partial class DeliverCommand
 
     [GeneratedRegex("""<script id="archify-source-evidence-data" type="application/json">([\s\S]*?)</script>""")]
     private static partial Regex SourceEvidenceData();
+
+    [GeneratedRegex(@"\.html?$", RegexOptions.IgnoreCase)]
+    private static partial Regex HtmlOutput();
 
     // sourceEvidenceFromArtifact (A:4346-4355)
     static JsonObject? SourceEvidence(string html)

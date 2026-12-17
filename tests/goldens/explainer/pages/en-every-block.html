@@ -95,7 +95,7 @@ h1{font:700 26px/1.35 var(--sans);color:var(--ink);letter-spacing:-.015em;max-wi
 .reasons li::before{content:counter(reason);position:absolute;left:2px;top:9px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font:600 10.5px/1 var(--sans);color:var(--muted);background:var(--sunk);box-shadow:inset 0 0 0 1px var(--rule-strong)}
 /* A full-width conclusion sets the verdict beside its reasons instead of in one long line. */
 .answer-panel{container-type:inline-size}
-@container (min-width:900px){.answer-panel .panel-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.answer-panel .reasons{margin-top:-5px}}
+@container (min-width:900px){.answer-panel .panel-body:has(.reasons){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.answer-panel .reasons{margin-top:-5px}}
 .answer-scope{padding:10px 20px 12px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;line-height:1.6;color:var(--muted)}
 .scope-label{flex-shrink:0;font-size:12px;font-weight:500;color:var(--muted);margin-right:2px}
 .scope-chip{display:inline-flex;align-items:center;padding:0 8px;border-radius:999px;background:var(--sunk);border:1px solid var(--rule);color:var(--secondary);font-size:12px;line-height:1.7}
@@ -239,6 +239,12 @@ meter{width:100%;height:8px;accent-color:var(--accent)}
 .diagram-semantics code,.changes code{font-size:10px}
 .diagram-fit-status:not([hidden]){margin-top:6px}
 .changes{font-size:11px;margin-top:8px}
+/* The preview outlines each node and edge a structural change marks, in the colour of its change: the marked shape itself, such as an edge's path, or the shapes a marked group draws. The native preview styles are more specific in both themes, so the outline is important. */
+.diagram svg [data-explainer-change="added"]{--explainer-change:var(--good)}
+.diagram svg [data-explainer-change="modified"]{--explainer-change:var(--caution)}
+.diagram svg [data-explainer-change="removed"]{--explainer-change:var(--bad);opacity:.62}
+.diagram svg :is([data-explainer-change]:is(rect,path,circle,ellipse,polygon,polyline,line),[data-explainer-change]>:is(rect,path,circle,ellipse,polygon,polyline,line):not(.c-mask)){stroke:var(--explainer-change)!important;stroke-width:2.5px!important}
+.diagram svg :is([data-explainer-change="removed"]:is(rect,path,circle,ellipse,polygon,polyline,line),[data-explainer-change="removed"]>:is(rect,path,circle,ellipse,polygon,polyline,line):not(.c-mask)){stroke-dasharray:6 4!important}
 .changes dd{margin-top:3px}
 .added{color:var(--good)}.removed{color:var(--bad)}.modified{color:var(--caution)}
 
@@ -283,7 +289,12 @@ footer{padding:28px 0 32px}
 .sources a:hover{color:var(--accent)}
 .sources code{display:block;margin-top:2px;font-size:11px;background:none;border:0;padding:0;color:var(--muted)}
 /* Colophon: the maker's mark, then what the reader can check on this page. */
-.colophon{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:28px;padding-top:18px;border-top:1px solid var(--rule)}
+.colophon{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:28px;padding-top:18px;border-top:1px solid var(--rule)}
+.colophon.colophon-has-feedback{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.colophon.colophon-has-feedback .colophon-brand{justify-self:start}
+.colophon.colophon-has-feedback .colophon-star-wrap{justify-self:center}
+.colophon.colophon-has-feedback .colophon-aside{justify-self:end;justify-content:flex-end;margin-left:0}
+@media(max-width:1080px){.colophon.colophon-has-feedback{display:flex;flex-wrap:wrap;justify-content:space-between}.colophon.colophon-has-feedback .colophon-aside{justify-content:flex-start}}
 .sources:has(ol:empty)+.colophon,.typical-footnotes+.colophon{margin-top:8px}
 .colophon-brand{display:inline-flex;align-items:center;gap:10px;min-width:0;color:var(--ink);text-decoration:none}
 .colophon-brand:hover{text-decoration:none}
@@ -293,15 +304,60 @@ footer{padding:28px 0 32px}
 .colophon-name{font:650 13.5px/1 var(--sans);letter-spacing:-.01em;transition:color .15s}
 .colophon-brand:hover .colophon-name{color:var(--accent)}
 .colophon-tagline{font-size:11.5px;line-height:1.3;color:var(--muted)}
-.colophon-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.colophon-aside{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 12px;margin-left:auto}
+.colophon-facts{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 0;margin:0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .colophon-facts span+span::before{content:"·";margin:0 8px;color:var(--faint)}
-@media(max-width:760px){.colophon-facts{margin-left:0}}
+@media(max-width:760px){.colophon-aside,.colophon-facts{margin-left:0;justify-content:flex-start}}
+.colophon-feedback{display:inline-flex;align-items:center;gap:8px}
+.colophon-feedback-menu{position:relative}
+.colophon-btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid var(--control-border,var(--rule));border-radius:999px;background:var(--panel);color:var(--ink);font-size:12px;font-weight:500;line-height:1;text-decoration:none;cursor:pointer;user-select:none;list-style:none;transition:border-color .15s,background-color .15s,color .15s}
+.colophon-btn::-webkit-details-marker{display:none}
+.colophon-btn:hover,.colophon-feedback-menu[open]>.colophon-btn{border-color:var(--rule-strong,var(--muted));text-decoration:none}
+.colophon-btn:focus-visible,.colophon-popover-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.colophon-btn-icon,.colophon-item-icon{display:inline-block;flex-shrink:0;background:currentColor;-webkit-mask:var(--fb-glyph) center/contain no-repeat;mask:var(--fb-glyph) center/contain no-repeat}
+.colophon-btn-icon{width:13px;height:13px;color:var(--muted)}
+.colophon-btn:hover .colophon-btn-icon,.colophon-feedback-menu[open]>.colophon-btn .colophon-btn-icon{color:var(--ink)}
+.colophon-btn-icon[data-icon="chat"]{--fb-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 3.5h11a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1H6.6L3.5 14v-2.3h-1a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E")}
+.colophon-item-icon{width:15px;height:15px;color:var(--muted);margin-top:1px}
+.colophon-item-icon[data-icon="issue"]{--fb-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Ccircle cx='8' cy='8' r='1.2' fill='black' stroke='none'/%3E%3C/svg%3E")}
+.colophon-item-icon[data-icon="mail"]{--fb-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3.2' width='12' height='9.6' rx='1.6'/%3E%3Cpath d='m2.6 4.2 5.4 4.1 5.4-4.1'/%3E%3C/svg%3E")}
+.colophon-item-icon[data-icon="copy"]{--fb-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5.5' y='5.5' width='8' height='8' rx='1.5'/%3E%3Cpath d='M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7'/%3E%3C/svg%3E")}
+.colophon-feedback-menu:not([open])>.colophon-popover{display:none}
+.colophon-popover{position:absolute;bottom:calc(100% + 8px);right:0;z-index:40;width:236px;padding:6px;border:1px solid var(--control-border,var(--rule-strong));border-radius:14px;background:var(--panel);box-shadow:0 14px 36px rgb(16 24 40/.16),0 2px 8px rgb(16 24 40/.06)}
+.colophon-popover-item{display:flex;align-items:flex-start;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:background-color .12s}
+.colophon-popover-item:hover,.colophon-popover-item:focus-visible{background:var(--surface,rgb(128 128 128/.08));text-decoration:none}
+.colophon-item-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.colophon-item-copy strong{font-size:12.5px;font-weight:550;line-height:1.3;color:var(--ink)}
+.colophon-item-copy span{font-size:11.5px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+.colophon-popover-copy.is-copied .colophon-item-copy strong,.colophon-popover-copy.is-copied .colophon-item-icon{color:var(--accent)}
+.colophon-popover-divider{height:1px;margin:4px 8px;background:var(--rule)}
+.colophon-star-wrap{position:relative;display:inline-flex}
+.colophon-star{display:inline-flex;align-items:center;gap:9px;padding:3px 4px 3px 12px;border:1px solid var(--control-border,var(--rule));border-radius:999px;background:var(--panel);color:var(--muted);font-size:12px;line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer;transition:border-color .15s,color .15s}
+.colophon-star:hover{border-color:color-mix(in srgb,#e2a421 55%,var(--rule));color:var(--ink);text-decoration:none}
+.colophon-star:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.colophon-gh{display:inline-block;width:14px;height:14px;flex-shrink:0;background:currentColor;opacity:.78;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.colophon-star:hover .colophon-gh{opacity:1}
+.colophon-star-pill{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 11px;border:1px solid color-mix(in srgb,#e2a421 38%,var(--rule));border-radius:999px;background:color-mix(in srgb,#e2a421 12%,var(--panel));color:var(--ink);font-size:12px;font-weight:600;transition:border-color .15s,background-color .15s}
+.colophon-star:hover .colophon-star-pill{border-color:color-mix(in srgb,#e2a421 68%,var(--rule));background:color-mix(in srgb,#e2a421 20%,var(--panel))}
+.colophon-star-arrow{opacity:.55;font-size:11px}
+.colophon-star-tip{position:absolute;bottom:calc(100% + 8px);left:50%;z-index:40;display:flex;flex-direction:column;gap:4px;width:256px;max-width:calc(100vw - 32px);padding:10px 12px;border:1px solid var(--control-border,var(--rule-strong));border-radius:14px;background:var(--panel);box-shadow:0 14px 36px rgb(16 24 40/.16),0 2px 8px rgb(16 24 40/.06);text-align:left;pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,4px);transition:opacity .16s ease,transform .16s ease,visibility .16s}
+.colophon-star-tip strong{font-size:12.5px;font-weight:600;line-height:1.3;color:var(--ink)}
+.colophon-star-tip span{font-size:11.5px;line-height:1.45;color:var(--muted)}
+.colophon-star-wrap:is(:hover,:focus-within) .colophon-star-tip{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.colophon-star-tip{transform:translateX(-50%);transition:opacity .12s ease,visibility .12s}}
+.colophon-star-icon{width:13px;height:13px;background:#e2a421;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M8 1.6l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.4l-3.8 2 .7-4.3-3.1-3 4.3-.6z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M8 1.6l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.4l-3.8 2 .7-4.3-3.1-3 4.3-.6z'/%3E%3C/svg%3E") center/contain no-repeat}
+.colophon-star:hover .colophon-star-icon{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.6l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.4l-3.8 2 .7-4.3-3.1-3 4.3-.6z' stroke='black' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.6l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.4l-3.8 2 .7-4.3-3.1-3 4.3-.6z' stroke='black' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html[data-style="swiss"] :is(.colophon-btn,.colophon-star,.colophon-star-pill,.colophon-popover,.colophon-popover-item,.colophon-star-tip){border-radius:2px}
+@media(max-width:560px){.colophon-popover{right:auto;left:0}.colophon-star-tip{left:0;transform:translateY(4px)}.colophon-star-wrap:is(:hover,:focus-within) .colophon-star-tip{transform:translateY(0)}}
+@media print{.colophon-feedback,.colophon-star-wrap{display:none}}
+@media(forced-colors:active){.colophon-star-icon{forced-color-adjust:none;background:LinkText}.colophon-gh,.colophon-btn-icon,.colophon-item-icon{forced-color-adjust:none;background:ButtonText}}
 
 /* Source cards */
 .diagram-preview .has-source{cursor:help}
 .diagram-preview .has-source:hover rect:not(.c-mask){stroke:var(--accent);stroke-width:2}
 /* Source card: what kind of source, where it is, the evidence itself, then how to open it. */
-.source-card{position:absolute;z-index:30;display:flex;flex-direction:column;gap:10px;padding:12px 14px;background:var(--panel);border:1px solid var(--control-border,var(--rule-strong));border-radius:12px;box-shadow:0 16px 40px rgb(16 24 40/.16);font-size:12.5px;color:var(--secondary)}
+.source-card{position:absolute;z-index:30;display:flex;flex-direction:column;gap:10px;padding:12px 14px;max-height:calc(100vh - 24px);overflow:auto;background:var(--panel);border:1px solid var(--control-border,var(--rule-strong));border-radius:12px;box-shadow:0 16px 40px rgb(16 24 40/.16);font-size:12.5px;color:var(--secondary)}
+.source-card>*{flex-shrink:0}
 .source-card header{display:flex;align-items:flex-start;gap:10px}
 .source-icon{display:grid;place-items:center;flex-shrink:0;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent-ink)}
 .source-icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
@@ -314,6 +370,7 @@ footer{padding:28px 0 32px}
 .source-card .line i{display:inline-block;width:3.2em;padding-right:10px;text-align:right;color:var(--faint);font-style:normal;user-select:none}
 .source-note{margin:0;padding:8px 12px;border-radius:8px;background:var(--sunk);box-shadow:inset 3px 0 0 var(--rule-strong);line-height:1.6}
 .source-note span{display:block;margin-top:2px;font-size:11.5px;color:var(--muted)}
+.source-content{white-space:pre-line;overflow-wrap:anywhere;max-height:280px;overflow:auto}
 .source-card footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 0;border-top:1px solid var(--rule);font-size:11.5px;color:var(--muted)}
 .source-pin code{font-size:11px}
 .source-card a{font-size:12px;font-weight:500}
@@ -449,7 +506,7 @@ dialog::backdrop{background:rgb(10 10 12/.55);backdrop-filter:blur(2px)}
 /* Narrow desktop windows */
 @media(max-width:1255px){.diagram-panel,.diagram-panel+.panel,.panel:has(+.diagram-panel){grid-column:span 12}}
 @media(max-width:1100px){.shell{width:calc(100% - 40px)}.masthead{align-items:flex-start;flex-wrap:wrap}.board{gap:12px}.panel-head{padding:12px 16px}.panel-body{padding:14px 16px 16px}.answer-scope{padding:10px 16px 12px}}
-@media(max-width:760px){.shell{width:calc(100% - 24px)}.board{display:flex;flex-direction:column}.sources ol{grid-template-columns:1fr}h1{font-size:22px}.verdict{font-size:18px}}
+@media(max-width:760px){.shell{width:calc(100% - 24px)}.board{display:flex;flex-direction:column}.sources ol{grid-template-columns:1fr}h1{font-size:22px}.verdict{font-size:18px}.js .tools{position:relative;min-width:0;max-width:100%;flex-wrap:wrap}.tools .tool-menu{position:static}.tools .menu-options{left:0;right:auto;max-width:100%;top:calc(100% + 6px)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 /* Print */
@@ -471,8 +528,9 @@ pre code,.diff-code code{white-space:pre-wrap;overflow-wrap:anywhere}
 .typical{border:0;padding:0;font-size:11px}
 a{color:inherit}
 }
-</style></head><body><a class="skip-link" href="#board">Skip to content</a><div class="shell"><header class="masthead"><h1>Which cache plan should we ship?</h1><div class="tools interactive"><div class="theme-controls" role="group" aria-label="Theme"><button type="button" data-theme-choice="auto" aria-pressed="true">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button></div><div class="tool-menu style-menu"><button type="button" class="tool-button" data-style-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Style"><span class="style-swatch" data-swatch="clean"></span><span data-style-label>Clean</span><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button><div class="menu-options style-options" role="menu" aria-label="Style" hidden><button type="button" role="menuitemradio" aria-checked="true" data-style-choice="clean" tabindex="-1"><span class="style-swatch" data-swatch="clean"></span><span>Clean</span><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></button><button type="button" role="menuitemradio" aria-checked="false" data-style-choice="editorial" tabindex="-1"><span class="style-swatch" data-swatch="editorial"></span><span>Editorial</span><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></button><button type="button" role="menuitemradio" aria-checked="false" data-style-choice="product" tabindex="-1"><span class="style-swatch" data-swatch="product"></span><span>Product</span><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></button><button type="button" role="menuitemradio" aria-checked="false" data-style-choice="swiss" tabindex="-1"><span class="style-swatch" data-swatch="swiss"></span><span>Swiss</span><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></button></div></div><div class="tool-menu export-menu"><button type="button" class="tool-button" data-export-toggle aria-haspopup="menu" aria-expanded="false"><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v7M5 6.5l3 3 3-3M3 11v2.5h10V11"/></svg><span>Export</span><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button><div class="menu-options" role="menu" aria-label="Export" hidden><p class="menu-label" role="presentation">Long image</p><button type="button" role="menuitem" tabindex="-1" data-export-image="png" aria-label="Long image PNG"><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 3.5h11v9h-11zM2.5 10.5l3-3 3 3 2-2 3 3M10.5 6.25a.75.75 0 1 0 0 .01"/></svg><span>PNG</span><small>Sharpest</small></button><button type="button" role="menuitem" tabindex="-1" data-export-image="webp" aria-label="Long image WebP"><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 3.5h11v9h-11zM2.5 10.5l3-3 3 3 2-2 3 3M10.5 6.25a.75.75 0 1 0 0 .01"/></svg><span>WebP</span><small>Smallest</small></button><button type="button" role="menuitem" tabindex="-1" data-export-image="jpeg" aria-label="Long image JPG"><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 3.5h11v9h-11zM2.5 10.5l3-3 3 3 2-2 3 3M10.5 6.25a.75.75 0 1 0 0 .01"/></svg><span>JPG</span><small>Opens anywhere</small></button><hr role="separator"><button type="button" role="menuitem" tabindex="-1" data-print><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 6V2.5h7V6M4.5 11.5h-2v-5h11v5h-2M4.5 9.5h7v4h-7z"/></svg><span>Print / PDF</span></button></div></div></div></header><main id="board"><div class="board"><section id="answer" class="panel answer-panel span5" data-row="0" data-span-min="4"><header class="panel-head"><span class="panel-id answer-id" aria-hidden="true">A</span><h2>Answer</h2></header><div class="panel-body"><p class="verdict">Ship the read-through cache: it <strong>halves</strong> read latency at a <span class="typical" title="measured on one staging host">typical<sup><a href="#explainer-typical-1" role="doc-noteref" class="typical-ref">[1]</a></sup></span> cost.<sup class="cite"><a href="#source-bench">1</a></sup></p><ol class="reasons"><li>Reads hit Redis first.<sup class="cite"><a href="#source-docs">2</a></sup></li><li>Writes stay on the database path.</li></ol></div><p class="answer-scope"><span class="scope-label">Applies to</span><span class="scope-chip">Order API</span><span class="scope-chip">read path</span><span class="scope-chip">staging numbers</span></p></section><section class="panel span7" id="options" data-row="0" data-span-min="6" data-title="What do the options cost?"><header class="panel-head"><a class="panel-id" href="#options" aria-label="What do the options cost?">1</a><h2>What do the options cost?</h2></header><div class="panel-body"><div class="block block-comparison" id="comparison-486f5cd6b2a9" data-block-type="comparison"><div class="table-scroll"><table><thead><tr><th scope="col">Criterion</th><th scope="col">Read-through</th><th scope="col">Write-behind</th></tr></thead><tbody><tr id="latency-row"><th scope="row">Latency</th><td><span class="assessment good"><span class="assessment-meter" aria-hidden="true"><i></i><i></i><i></i></span><b>Faster</b></span><span class="cell-text">12 ms</span></td><td><span class="assessment caution"><span class="assessment-meter" aria-hidden="true"><i></i><i></i><i></i></span><b>Tradeoff</b></span><span class="cell-text">20 ms</span></td></tr><tr id="row-96b90df3471c"><th scope="row">Risk</th><td><span class="cell-text">Stale reads</span></td><td><span class="assessment bad"><span class="assessment-meter" aria-hidden="true"><i></i><i></i><i></i></span><b>Data loss</b></span><span class="cell-text">Lost writes</span></td></tr><tr id="row-5c78a105a59c"><th scope="row">Effort</th><td><span class="cell-text">Low</span></td><td><span class="cell-text">High</span></td></tr></tbody></table></div></div><div class="block block-facts" id="facts" data-block-type="facts"><dl class="facts"><div><dt>Owner</dt><dd>Platform team</dd></div><div><dt>Rollout</dt><dd>One region first</dd></div></dl></div></div></section><section class="panel span4" id="limits" data-row="1" data-span-min="4" data-measure="text" data-title="How close are we to the limits?"><header class="panel-head"><a class="panel-id" href="#limits" aria-label="How close are we to the limits?">2</a><h2>How close are we to the limits?</h2></header><div class="panel-body"><div class="block block-metric" id="p99" data-block-type="metric"><div class="metric metric-over-limit" data-metric-status="over-limit"><span class="metric-label">P99 latency</span><p class="metric-value">180<span>ms</span><small> / 150ms</small></p><meter min="0" max="150" value="150" aria-label="P99 latency">180 / 150</meter><p class="metric-overflow">Over limit by 30 ms</p><span class="typical">Typical value</span><p class="fine">Peak hour</p></div></div><div class="block block-metric" id="capacity" data-block-type="metric"><div class="metric" data-metric-status="limit-only"><span class="metric-label">Capacity</span><p class="metric-value">Limit 10<span>requests</span></p></div></div><div class="block block-metric" id="float" data-block-type="metric"><div class="metric metric-over-limit" data-metric-status="over-limit"><span class="metric-label">Error budget</span><p class="metric-value">0.3<small> / 0.1</small></p><meter min="0" max="0.1" value="0.1" aria-label="Error budget">0.3 / 0.1</meter><p class="metric-overflow">Over limit by 0.19999999999999998</p></div></div><div class="block block-metric" id="within" data-block-type="metric"><div class="metric" data-metric-status="within-limit"><span class="metric-label">Hit rate</span><p class="metric-value">80<span>%</span><small> / 100%</small></p><meter min="0" max="100" value="80" aria-label="Hit rate">80 / 100</meter></div></div></div></section><section class="panel span8" id="first" data-row="1" data-span-min="4" data-measure="text" data-title="What do we do first?"><header class="panel-head"><a class="panel-id" href="#first" aria-label="What do we do first?">3</a><h2>What do we do first?</h2></header><div class="panel-body"><div class="block block-list" id="list-be871c2dd277" data-block-type="list"><ol class="text-list"><li>Deploy the cache behind a flag.</li><li>Measure the hit rate.</li></ol></div><div class="block block-steps" id="rollout" data-block-type="steps"><ol class="steps"><li id="enable"><b>Enable the flag</b><p>Start with 1% of reads.</p></li><li id="watch"><b>Watch the hit rate</b><p>Expect <span class="typical" title="median, one host">5 ms<sup><a href="#explainer-typical-2" role="doc-noteref" class="typical-ref">[2]</a></sup></span> reads.</p></li></ol></div><div class="block block-callout" id="callout-aff4f948fbcf" data-block-type="callout"><aside class="callout warning"><h3>Before rollout</h3><p>Check the eviction policy.
-A full cache evicts hot keys.</p></aside></div><div class="block block-list" id="list-1465afe31549" data-block-type="list"><ul class="checklist"><li><label><input type="checkbox"><span>Confirm the flag default</span></label></li><li><label><input type="checkbox"><span>Record the baseline</span></label></li></ul></div></div></section><section class="panel span7" id="code-change" data-row="2" data-span-min="7" data-title="What changes in the code?"><header class="panel-head"><a class="panel-id" href="#code-change" aria-label="What changes in the code?">4</a><h2>What changes in the code?</h2></header><div class="panel-body"><div class="block block-diff" id="change" data-block-type="diff"><figure class="diff" data-diff-format="unified"><figcaption><span>Read through the cache</span><span class="diff-summary"><span class="added">+2 Added</span> · <span class="removed">−1 Removed</span></span></figcaption><div class="diff-scroll"><table class="diff-code" aria-label="Read through the cache"><thead><tr><th scope="col">Old</th><th scope="col">New</th><th scope="col">Change</th></tr></thead><tbody><tr class="diff-line header" data-diff-kind="header"><td class="diff-number"></td><td class="diff-number"></td><td><code>--- a/src/read.js</code></td></tr><tr class="diff-line header" data-diff-kind="header"><td class="diff-number"></td><td class="diff-number"></td><td><code>+++ b/src/read.js</code></td></tr><tr class="diff-line hunk" data-diff-kind="hunk"><td class="diff-number"></td><td class="diff-number"></td><td><code>@@ -1,2 +1,3 @@</code></td></tr><tr class="diff-line removed" data-diff-kind="removed" data-old-line="1"><td class="diff-number">1</td><td class="diff-number"></td><td><code>-return db.get(key);</code></td></tr><tr class="diff-line added" data-diff-kind="added" data-new-line="1"><td class="diff-number"></td><td class="diff-number">1</td><td><code>+const hit = await cache.get(key);</code></td></tr><tr class="diff-line added" data-diff-kind="added" data-new-line="2"><td class="diff-number"></td><td class="diff-number">2</td><td><code>+return hit ?? db.get(key);</code></td></tr><tr class="diff-line context" data-diff-kind="context" data-old-line="2" data-new-line="3"><td class="diff-number">2</td><td class="diff-number">3</td><td><code> // done</code></td></tr></tbody></table></div></figure></div><div class="block block-snippet" id="snippet-3aefe2c8100a" data-block-type="snippet"><figure class="snippet"><figcaption><span class="snippet-label">Run the cache tests<code class="snippet-language">bash</code></span><button class="text-button interactive" type="button" data-copy>Copy</button></figcaption><pre><code class="language-bash">npm test -- cache</code></pre></figure></div></div></section><section class="panel span5" id="numbers" data-row="2" data-span-min="5" data-title="How do the numbers compare?"><header class="panel-head"><a class="panel-id" href="#numbers" aria-label="How do the numbers compare?">5</a><h2>How do the numbers compare?</h2></header><div class="panel-body"><div class="block block-chart" id="chart-451d481a08f1" data-block-type="chart"><figure class="chart" style="--native-width:480px"><svg xmlns="http://www.w3.org/2000/svg" class="pele pele-xychart" viewBox="0 0 480 260" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_fm:var(--pele-font-mono,monospace);font:13px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="xychart"><path class="pele-grid" d="M59.35,227H395.59M59.35,177H395.59M59.35,127H395.59M59.35,77H395.59M59.35,27H395.59" stroke="var(--_a)"/><g class="pele-plot"><g class="pele-series pele-bars" data-id="Before" fill="var(--pele-series-1,#4c78a8)"><rect x="77.16" y="187" width="37.23" height="40"/><rect x="189.24" y="197" width="37.23" height="30"/><rect x="301.32" y="47" width="37.23" height="180"/></g><g class="pele-series pele-bars" data-id="After" fill="var(--pele-series-2,#f58518)"><rect x="116.39" y="207" width="37.23" height="20"/><rect x="228.47" y="212" width="37.23" height="15"/><rect x="340.55" y="137" width="37.23" height="90"/></g></g><path class="pele-axis" d="M59.35,27V227M59.35,227H395.59M59.35,227h-4M59.35,177h-4M59.35,127h-4M59.35,77h-4M59.35,27h-4M115.39,227v4M227.47,227v4M339.55,227v4" fill="none" stroke="var(--_b)"/><g class="pele-axis-labels" font-size="11" fill="var(--_m)"><text x="49.35" y="230.85" text-anchor="end">0</text><text x="49.35" y="180.85" text-anchor="end">50</text><text x="49.35" y="130.85" text-anchor="end">100</text><text x="49.35" y="80.85" text-anchor="end">150</text><text x="49.35" y="30.85" text-anchor="end">200</text><text x="115.39" y="247.35" text-anchor="middle">Mean</text><text x="227.47" y="247.35" text-anchor="middle">P50</text><text x="339.55" y="247.35" text-anchor="middle">P99</text></g><g class="pele-axis-titles" font-size="11"><g transform="translate(16.5,127) rotate(-90)"><text x="0" y="3.85" text-anchor="middle">ms</text></g></g><g class="pele-data-labels" font-size="10"><text x="95.77" y="181" text-anchor="middle">40</text><text x="207.86" y="191" text-anchor="middle">30</text><text x="319.94" y="41" text-anchor="middle">180</text><text x="135" y="201" text-anchor="middle">20</text><text x="247.09" y="206" text-anchor="middle">15</text><text x="359.17" y="131" text-anchor="middle">90</text></g><g class="pele-legend" font-size="11"><g class="pele-legend-item" data-id="Before"><rect x="419.59" y="108" width="12" height="12" rx="2" fill="var(--pele-series-1,#4c78a8)"/><text x="455.8" y="117.85" text-anchor="middle">Before</text></g><g class="pele-legend-item" data-id="After"><rect x="419.59" y="134" width="12" height="12" rx="2" fill="var(--pele-series-2,#f58518)"/><text x="451.21" y="143.85" text-anchor="middle">After</text></g></g></svg><figcaption>Latency before and after (ms)</figcaption></figure></div><div class="block block-chart" id="daily" data-block-type="chart"><figure class="chart" style="--native-width:480px"><svg xmlns="http://www.w3.org/2000/svg" class="pele pele-xychart" viewBox="0 0 480 260" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_fm:var(--pele-font-mono,monospace);font:13px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="xychart"><path class="pele-grid" d="M53.23,227H409.65M53.23,160.33H409.65M53.23,93.67H409.65M53.23,27H409.65" stroke="var(--_a)"/><g class="pele-plot"><g class="pele-series pele-line" data-id="p50" fill="var(--pele-series-1,#4c78a8)"><path d="M112.64,187L231.44,180.33L350.25,183.67" fill="none" stroke="var(--pele-series-1,#4c78a8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="112.64" cy="187" r="3"/><circle cx="231.44" cy="180.33" r="3"/><circle cx="350.25" cy="183.67" r="3"/></g><g class="pele-series pele-line" data-id="p99" fill="var(--pele-series-2,#f58518)"><path d="M112.64,93.67L231.44,43.67L350.25,67" fill="none" stroke="var(--pele-series-2,#f58518)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="112.64" cy="93.67" r="3"/><circle cx="231.44" cy="43.67" r="3"/><circle cx="350.25" cy="67" r="3"/></g></g><path class="pele-axis" d="M53.23,27V227M53.23,227H409.65M53.23,227h-4M53.23,160.33h-4M53.23,93.67h-4M53.23,27h-4M112.64,227v4M231.44,227v4M350.25,227v4" fill="none" stroke="var(--_b)"/><g class="pele-axis-labels" font-size="11" fill="var(--_m)"><text x="43.23" y="230.85" text-anchor="end">0</text><text x="43.23" y="164.18" text-anchor="end">20</text><text x="43.23" y="97.52" text-anchor="end">40</text><text x="43.23" y="30.85" text-anchor="end">60</text><text x="112.64" y="247.35" text-anchor="middle">Mon</text><text x="231.44" y="247.35" text-anchor="middle">Tue</text><text x="350.25" y="247.35" text-anchor="middle">Wed</text></g><g class="pele-axis-titles" font-size="11"><g transform="translate(16.5,127) rotate(-90)"><text x="0" y="3.85" text-anchor="middle">ms</text></g></g><g class="pele-legend" font-size="11"><g class="pele-legend-item" data-id="p50"><path d="M433.65,114h12" stroke="var(--pele-series-1,#4c78a8)" stroke-width="2" stroke-linecap="round"/><text x="462.83" y="117.85" text-anchor="middle">p50</text></g><g class="pele-legend-item" data-id="p99"><path d="M433.65,140h12" stroke="var(--pele-series-2,#f58518)" stroke-width="2" stroke-linecap="round"/><text x="462.83" y="143.85" text-anchor="middle">p99</text></g></g></svg><figcaption>Daily latency</figcaption></figure></div><div class="block block-image" id="shot" data-block-type="image"><figure class="image"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1EAAAAASUVORK5CYII=" alt="Dashboard &quot;before&quot;"><figcaption>The staging dashboard</figcaption></figure></div></div></section></div></main><footer><section class="typical-footnotes"><h2>Typical value notes</h2><ol><li id="explainer-typical-1">typical: measured on one staging host</li><li id="explainer-typical-2">5 ms: median, one host</li></ol></section><section class="sources"><h2>Sources</h2><ol><li id="source-bench" value="1">Staging benchmark</li><li id="source-docs" value="2"><a href="https://example.com/cache" target="_blank" rel="noopener noreferrer">Cache design notes</a></li><li id="source-unused" value="3">Background reading</li></ol></section><div class="colophon"><a class="colophon-brand" href="https://github.com/tt-a1i/archify" target="_blank" rel="noopener noreferrer"><span class="colophon-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 360" fill="none"><path d="M151 94 81 164C67 178 60 191 60 212V248H97V212C97 204 100 199 106 193L179 120Z" fill="#0856F5"/><path d="M238 135C252 132 261 126 270 116L321 167C334 180 339 194 339 213V248H303V213C303 204 300 199 294 193Z" fill="#1DBBB7"/><rect x="146" y="16" width="110" height="104" rx="30" fill="#0856F5"/><rect x="18" y="238" width="110" height="104" rx="28" fill="#0856F5"/><rect x="274" y="238" width="108" height="104" rx="28" fill="#1DBBB7"/></svg></span><span class="colophon-words"><span class="colophon-name">Archify</span><span class="colophon-tagline">Turn anything you want to understand, plan, or share into an interactive visual.</span></span></a><p class="colophon-facts"><span>5 panels</span><span>3 sources</span></p></div></footer></div><dialog class="viewer-dialog" id="diagram-dialog" aria-labelledby="diagram-dialog-title"><header><h2 id="diagram-dialog-title"></h2><button type="button" class="viewer-close" data-close-diagram><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8"/></svg><span>Close</span><kbd>Esc</kbd></button></header><p class="dialog-loading" role="status">Opening diagram…</p></dialog><div id="toast" role="status" aria-live="polite"></div><script type="application/json" id="archify-explainer-prepared">{"schemaVersion":1,"kind":"archify-explainer-prepared","document":{"schema_version":1,"diagram_type":"explainer","meta":{"title":"Which cache plan should we ship?","id":"cache-plan","locale":"en"},"answer":{"summary":"Ship the read-through cache: it **halves** read latency at a [typical](typical:measured on one staging host) cost.[](source:bench)","reasons":["Reads hit Redis first.[](source:docs)","Writes stay on the database path."],"scope":"Order API · read path · staging numbers"},"panels":[{"id":"options","title":"What do the options cost?","blocks":[{"type":"comparison","labelColumn":"Criterion","columns":["Read-through","Write-behind"],"rows":[{"label":"Latency","id":"latency-row","cells":[{"text":"12 ms","assessment":"good","verdict":"Faster"},{"text":"20 ms","assessment":"caution"}]},{"label":"Risk","cells":[{"text":"Stale reads"},{"text":"Lost writes","assessment":"bad","verdict":"Data loss"}],"id":"row-96b90df3471c"},{"label":"Effort","cells":[{"text":"Low"},{"text":"High"}],"id":"row-5c78a105a59c"}],"id":"comparison-486f5cd6b2a9"},{"type":"facts","id":"facts","entries":[{"key":"Owner","value":"Platform team"},{"key":"Rollout","value":"One region first"}]}]},{"id":"limits","title":"How close are we to the limits?","blocks":[{"type":"metric","id":"p99","label":"P99 latency","unit":"ms","note":"Peak hour","value":180,"limit":150,"typical":true},{"type":"metric","id":"capacity","label":"Capacity","unit":"requests","limit":10},{"type":"metric","id":"float","label":"Error budget","value":0.3,"limit":0.1},{"type":"metric","id":"within","label":"Hit rate","unit":"%","value":80,"limit":100}]},{"id":"first","title":"What do we do first?","blocks":[{"type":"list","ordered":true,"items":["Deploy the cache behind a flag.","Measure the hit rate."],"id":"list-be871c2dd277"},{"type":"steps","id":"rollout","items":[{"id":"enable","text":"Enable the flag","detail":"Start with 1% of reads."},{"id":"watch","text":"Watch the hit rate","detail":"Expect [5 ms](typical:median, one host) reads."}]},{"type":"callout","level":"warning","title":"Before rollout","text":"Check the eviction policy.\nA full cache evicts hot keys.","id":"callout-aff4f948fbcf"},{"type":"list","ordered":false,"checklist":true,"items":["Confirm the flag default","Record the baseline"],"id":"list-1465afe31549"}]},{"id":"code-change","title":"What changes in the code?","blocks":[{"type":"diff","id":"change","text":"--- a/src/read.js\n+++ b/src/read.js\n@@ -1,2 +1,3 @@\n-return db.get(key);\n+const hit = await cache.get(key);\n+return hit ?? db.get(key);\n // done","caption":"Read through the cache"},{"type":"snippet","language":"bash","title":"Run the cache tests","text":"npm test -- cache","id":"snippet-3aefe2c8100a"}]},{"id":"numbers","title":"How do the numbers compare?","blocks":[{"type":"chart","title":"Latency before and after (ms)","text":"xychart-beta\n  x-axis [\"Mean\", \"P50\", \"P99\"]\n  y-axis \"ms\" 0 --\u003e 200\n  bar \"Before\" [40, 30, 180]\n  bar \"After\" [20, 15, 90]","id":"chart-451d481a08f1"},{"type":"chart","id":"daily","title":"Daily latency","data":{"path":"latency.csv","kind":"line","x":"day","y":["p50","p99"],"unit":"ms"}},{"type":"image","id":"shot","path":"shot.png","alt":"Dashboard \"before\"","caption":"The staging dashboard"}]}],"sources":[{"id":"docs","title":"Cache design notes","url":"https://example.com/cache"},{"id":"bench","title":"Staging benchmark"},{"id":"unused","title":"Background reading"}]},"sourceMap":{"/meta":{"line":1,"column":1,"start":0,"end":49},"/meta/title":{"line":1,"column":1,"start":0,"end":49},"/meta/id":{"line":1,"column":1,"start":0,"end":49},"/answer":{"line":3,"column":1,"start":50,"end":181},"/answer/summary":{"line":3,"column":1,"start":50,"end":181},"/answer/reasons":{"line":5,"column":1,"start":182,"end":258},"/answer/reasons/0":{"line":5,"column":1,"start":182,"end":222},"/answer/reasons/1":{"line":6,"column":1,"start":222,"end":258},"/answer/scope":{"line":8,"column":1,"start":259,"end":315},"/meta/locale":{"line":9,"column":1,"start":315,"end":331},"/sources/0":{"line":10,"column":1,"start":331,"end":401},"/sources/0/id":{"line":10,"column":1,"start":331,"end":401},"/sources/0/title":{"line":10,"column":1,"start":331,"end":401},"/sources/0/url":{"line":10,"column":1,"start":331,"end":401},"/sources/1":{"line":11,"column":1,"start":401,"end":441},"/sources/1/id":{"line":11,"column":1,"start":401,"end":441},"/sources/1/title":{"line":11,"column":1,"start":401,"end":441},"/sources/2":{"line":12,"column":1,"start":441,"end":483},"/sources/2/id":{"line":12,"column":1,"start":441,"end":483},"/sources/2/title":{"line":12,"column":1,"start":441,"end":483},"/panels/0":{"line":14,"column":1,"start":484,"end":808},"/panels/0/id":{"line":14,"column":1,"start":484,"end":2260},"/panels/0/title":{"line":14,"column":1,"start":484,"end":2260},"/panels/0/blocks":{"line":14,"column":1,"start":484,"end":2260},"/panels/0/blocks/0":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/0/type":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/0/labelColumn":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/0/columns":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/0/columns/0":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/0/columns/1":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/0/rows":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/0/rows/0":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/label":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/id":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells/0":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells/0/text":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells/0/assessment":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells/0/verdict":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells/1":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells/1/text":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells/1/assessment":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/1":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/label":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/cells":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/cells/0":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/cells/0/text":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/cells/1":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/cells/1/text":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/cells/1/assessment":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/cells/1/verdict":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/id":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/2":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/rows/2/label":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/rows/2/cells":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/rows/2/cells/0":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/rows/2/cells/0/text":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/rows/2/cells/1":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/rows/2/cells/1/text":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/rows/2/id":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/id":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/1":{"line":22,"column":1,"start":734,"end":807},"/panels/0/blocks/1/type":{"line":22,"column":1,"start":734,"end":807},"/panels/0/blocks/1/id":{"line":22,"column":1,"start":734,"end":807},"/panels/0/blocks/1/entries":{"line":22,"column":1,"start":734,"end":807},"/panels/0/blocks/1/entries/0":{"line":23,"column":1,"start":750,"end":776},"/panels/0/blocks/1/entries/0/key":{"line":23,"column":1,"start":750,"end":776},"/panels/0/blocks/1/entries/0/value":{"line":23,"column":1,"start":750,"end":776},"/panels/0/blocks/1/entries/1":{"line":24,"column":1,"start":776,"end":807},"/panels/0/blocks/1/entries/1/key":{"line":24,"column":1,"start":776,"end":807},"/panels/0/blocks/1/entries/1/value":{"line":24,"column":1,"start":776,"end":807},"/panels/1":{"line":26,"column":1,"start":808,"end":1130},"/panels/1/id":{"line":26,"column":1,"start":808,"end":2260},"/panels/1/title":{"line":26,"column":1,"start":808,"end":2260},"/panels/1/blocks":{"line":26,"column":1,"start":808,"end":2260},"/panels/1/blocks/0":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/type":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/id":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/label":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/unit":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/note":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/value":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/limit":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/typical":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/1":{"line":30,"column":1,"start":948,"end":1008},"/panels/1/blocks/1/type":{"line":30,"column":1,"start":948,"end":1008},"/panels/1/blocks/1/id":{"line":30,"column":1,"start":948,"end":1008},"/panels/1/blocks/1/label":{"line":30,"column":1,"start":948,"end":1008},"/panels/1/blocks/1/unit":{"line":30,"column":1,"start":948,"end":1008},"/panels/1/blocks/1/limit":{"line":30,"column":1,"start":948,"end":1008},"/panels/1/blocks/2":{"line":32,"column":1,"start":1009,"end":1067},"/panels/1/blocks/2/type":{"line":32,"column":1,"start":1009,"end":1067},"/panels/1/blocks/2/id":{"line":32,"column":1,"start":1009,"end":1067},"/panels/1/blocks/2/label":{"line":32,"column":1,"start":1009,"end":1067},"/panels/1/blocks/2/value":{"line":32,"column":1,"start":1009,"end":1067},"/panels/1/blocks/2/limit":{"line":32,"column":1,"start":1009,"end":1067},"/panels/1/blocks/3":{"line":34,"column":1,"start":1068,"end":1129},"/panels/1/blocks/3/type":{"line":34,"column":1,"start":1068,"end":1129},"/panels/1/blocks/3/id":{"line":34,"column":1,"start":1068,"end":1129},"/panels/1/blocks/3/label":{"line":34,"column":1,"start":1068,"end":1129},"/panels/1/blocks/3/unit":{"line":34,"column":1,"start":1068,"end":1129},"/panels/1/blocks/3/value":{"line":34,"column":1,"start":1068,"end":1129},"/panels/1/blocks/3/limit":{"line":34,"column":1,"start":1068,"end":1129},"/panels/2":{"line":36,"column":1,"start":1130,"end":1549},"/panels/2/id":{"line":36,"column":1,"start":1130,"end":2260},"/panels/2/title":{"line":36,"column":1,"start":1130,"end":2260},"/panels/2/blocks":{"line":36,"column":1,"start":1130,"end":2260},"/panels/2/blocks/0":{"line":38,"column":1,"start":1164,"end":1224},"/panels/2/blocks/0/type":{"line":38,"column":1,"start":1164,"end":1224},"/panels/2/blocks/0/ordered":{"line":38,"column":1,"start":1164,"end":1224},"/panels/2/blocks/0/items":{"line":38,"column":1,"start":1164,"end":1224},"/panels/2/blocks/0/items/0":{"line":38,"column":1,"start":1164,"end":1199},"/panels/2/blocks/0/items/1":{"line":39,"column":1,"start":1199,"end":1224},"/panels/2/blocks/0/id":{"line":38,"column":1,"start":1164,"end":1224},"/panels/2/blocks/1":{"line":41,"column":1,"start":1225,"end":1378},"/panels/2/blocks/1/type":{"line":41,"column":1,"start":1225,"end":1378},"/panels/2/blocks/1/id":{"line":41,"column":1,"start":1225,"end":1378},"/panels/2/blocks/1/items":{"line":41,"column":1,"start":1225,"end":1378},"/panels/2/blocks/1/items/0":{"line":42,"column":1,"start":1243,"end":1298},"/panels/2/blocks/1/items/0/id":{"line":42,"column":1,"start":1243,"end":1298},"/panels/2/blocks/1/items/0/text":{"line":42,"column":1,"start":1243,"end":1298},"/panels/2/blocks/1/items/0/detail":{"line":42,"column":1,"start":1243,"end":1298},"/panels/2/blocks/1/items/1":{"line":43,"column":1,"start":1298,"end":1378},"/panels/2/blocks/1/items/1/id":{"line":43,"column":1,"start":1298,"end":1378},"/panels/2/blocks/1/items/1/text":{"line":43,"column":1,"start":1298,"end":1378},"/panels/2/blocks/1/items/1/detail":{"line":43,"column":1,"start":1298,"end":1378},"/panels/2/blocks/2":{"line":45,"column":1,"start":1379,"end":1490},"/panels/2/blocks/2/type":{"line":45,"column":1,"start":1379,"end":1490},"/panels/2/blocks/2/level":{"line":45,"column":1,"start":1379,"end":1490},"/panels/2/blocks/2/title":{"line":45,"column":1,"start":1379,"end":1490},"/panels/2/blocks/2/text":{"line":45,"column":1,"start":1379,"end":1490},"/panels/2/blocks/2/id":{"line":45,"column":1,"start":1379,"end":1490},"/panels/2/blocks/3":{"line":49,"column":1,"start":1491,"end":1548},"/panels/2/blocks/3/type":{"line":49,"column":1,"start":1491,"end":1548},"/panels/2/blocks/3/ordered":{"line":49,"column":1,"start":1491,"end":1548},"/panels/2/blocks/3/checklist":{"line":49,"column":1,"start":1491,"end":1548},"/panels/2/blocks/3/items":{"line":49,"column":1,"start":1491,"end":1548},"/panels/2/blocks/3/items/0":{"line":49,"column":1,"start":1491,"end":1522},"/panels/2/blocks/3/items/1":{"line":50,"column":1,"start":1522,"end":1548},"/panels/2/blocks/3/id":{"line":49,"column":1,"start":1491,"end":1548},"/panels/3":{"line":52,"column":1,"start":1549,"end":1860},"/panels/3/id":{"line":52,"column":1,"start":1549,"end":2260},"/panels/3/title":{"line":52,"column":1,"start":1549,"end":2260},"/panels/3/blocks":{"line":52,"column":1,"start":1549,"end":2260},"/panels/3/blocks/0":{"line":54,"column":1,"start":1594,"end":1800},"/panels/3/blocks/0/type":{"line":54,"column":1,"start":1594,"end":1800},"/panels/3/blocks/0/id":{"line":54,"column":1,"start":1594,"end":1800},"/panels/3/blocks/0/text":{"line":56,"column":1,"start":1651,"end":1795},"/panels/3/blocks/0/caption":{"line":54,"column":1,"start":1594,"end":1800},"/panels/3/blocks/1":{"line":65,"column":1,"start":1801,"end":1859},"/panels/3/blocks/1/type":{"line":65,"column":1,"start":1801,"end":1859},"/panels/3/blocks/1/language":{"line":65,"column":1,"start":1801,"end":1859},"/panels/3/blocks/1/title":{"line":65,"column":1,"start":1801,"end":1859},"/panels/3/blocks/1/text":{"line":66,"column":1,"start":1837,"end":1854},"/panels/3/blocks/1/id":{"line":65,"column":1,"start":1801,"end":1859},"/panels/4":{"line":69,"column":1,"start":1860,"end":2260},"/panels/4/id":{"line":69,"column":1,"start":1860,"end":2260},"/panels/4/title":{"line":69,"column":1,"start":1860,"end":2260},"/panels/4/blocks":{"line":69,"column":1,"start":1860,"end":2260},"/panels/4/blocks/0":{"line":71,"column":1,"start":1903,"end":2081},"/panels/4/blocks/0/type":{"line":71,"column":1,"start":1903,"end":2081},"/panels/4/blocks/0/title":{"line":71,"column":1,"start":1903,"end":2081},"/panels/4/blocks/0/text":{"line":72,"column":1,"start":1952,"end":2076},"/panels/4/blocks/0/id":{"line":71,"column":1,"start":1903,"end":2081},"/panels/4/blocks/1":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/type":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/id":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/title":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data/path":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data/kind":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data/x":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data/y":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data/y/0":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data/y/1":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data/unit":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/2":{"line":81,"column":1,"start":2172,"end":2260},"/panels/4/blocks/2/type":{"line":81,"column":1,"start":2172,"end":2260},"/panels/4/blocks/2/id":{"line":81,"column":1,"start":2172,"end":2260},"/panels/4/blocks/2/path":{"line":81,"column":1,"start":2172,"end":2260},"/panels/4/blocks/2/alt":{"line":81,"column":1,"start":2172,"end":2260},"/panels/4/blocks/2/caption":{"line":81,"column":1,"start":2172,"end":2260}},"format":"markdown","sourceText":"# Which cache plan should we ship? {#cache-plan}\n\nShip the read-through cache: it **halves** read latency at a [typical](typical:measured on one staging host) cost.[](source:bench)\n\n- Reads hit Redis first.[](source:docs)\n- Writes stay on the database path.\n\n@answer scope=\"Order API · read path · staging numbers\"\n@meta locale=en\n@source docs title=\"Cache design notes\" url=https://example.com/cache\n@source bench title=\"Staging benchmark\"\n@source unused title=\"Background reading\"\n\n## What do the options cost? {#options}\n\n| Criterion | Read-through | Write-behind |\n| --- | --- | --- |\n| Latency {#latency-row} | 12 ms {good:Faster} | 20 ms {caution} |\n| Risk | Stale reads | Lost writes {bad:Data loss} |\n| Effort | Low | High |\n\n@facts id=facts\n| Owner | Platform team |\n| Rollout | One region first |\n\n## How close are we to the limits? {#limits}\n\n@metric id=p99 label=\"P99 latency\" value=180 limit=150 unit=ms typical=true note=\"Peak hour\"\n\n@metric id=capacity label=\"Capacity\" limit=10 unit=requests\n\n@metric id=float label=\"Error budget\" value=0.3 limit=0.1\n\n@metric id=within label=\"Hit rate\" value=80 limit=100 unit=%\n\n## What do we do first? {#first}\n\n1. Deploy the cache behind a flag.\n2. Measure the hit rate.\n\n@steps id=rollout\n| enable | Enable the flag | Start with 1% of reads. |\n| watch | Watch the hit rate | Expect [5 ms](typical:median, one host) reads. |\n\n@callout level=warning title=\"Before rollout\"\n| Check the eviction policy. |\n| A full cache evicts hot keys. |\n\n- [ ] Confirm the flag default\n- [ ] Record the baseline\n\n## What changes in the code? {#code-change}\n\n@diff id=change caption=\"Read through the cache\"\n```diff\n--- a/src/read.js\n+++ b/src/read.js\n@@ -1,2 +1,3 @@\n-return db.get(key);\n+const hit = await cache.get(key);\n+return hit ?? db.get(key);\n // done\n```\n\n```bash title=\"Run the cache tests\"\nnpm test -- cache\n```\n\n## How do the numbers compare? {#numbers}\n\n```mermaid title=\"Latency before and after (ms)\"\nxychart-beta\n  x-axis [\"Mean\", \"P50\", \"P99\"]\n  y-axis \"ms\" 0 --\u003e 200\n  bar \"Before\" [40, 30, 180]\n  bar \"After\" [20, 15, 90]\n```\n\n@chart id=daily type=line data=latency.csv x=day y=p50,p99 unit=ms title=\"Daily latency\"\n\n@image id=shot path=shot.png alt=\"Dashboard \\\"before\\\"\" caption=\"The staging dashboard\"\n","diagnostics":[],"sourcePath":"draft.archify.md","baseDir":".","quality":"standard","writingMode":"warn","source":{"sha256":"c1ecfeb7e5cc3f224513d0f5abfbf3c215cf9da5a6bb0d57b6b52318e9d111a8","bytes":2262},"preparedSources":{"sources":{"docs":{"id":"docs","title":"Cache design notes","url":"https://example.com/cache"},"bench":{"id":"bench","title":"Staging benchmark"},"unused":{"id":"unused","title":"Background reading"}},"assets":{"shot":{"id":"shot","alt":"Dashboard \"before\"","path":"shot.png","mime":"image/png","sha256":"f8f4da97cfb06ded4cf44589751267e14ba0500a5856532cf0048470306215f0","bytes":68,"contentBase64":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1EAAAAASUVORK5CYII=","dataUrl":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1EAAAAASUVORK5CYII="}},"charts":{"daily":"xychart-beta\n  x-axis [\"Mon\", \"Tue\", \"Wed\"]\n  y-axis \"ms\"\n  line \"p50\" [12, 14, 13]\n  line \"p99\" [40, 55, 48]"}},"preparedDiagrams":{"diagrams":{}},"dependencies":[{"kind":"image","id":"shot","path":"shot.png","sha256":"f8f4da97cfb06ded4cf44589751267e14ba0500a5856532cf0048470306215f0","bytes":68,"contentBase64":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1EAAAAASUVORK5CYII="},{"kind":"data","id":"daily","path":"latency.csv","sha256":"29d00e82888925fd5527834b468aa273b5260836d1b9f207cb4d3ade0791c10e","bytes":42,"contentBase64":"ZGF5LHA1MCxwOTkKTW9uLDEyLDQwClR1ZSwxNCw1NQpXZWQsMTMsNDgK"}],"digest":"3889e0593fccc19ca58488a6963d9ea8808ab385736936f37a6d9b5f50e537da"}</script><script type="application/json" id="explainer-manifest">{"version":1,"artifactId":"cache-plan","revision":"1b0390affa70f14cb700181df22a7c4c871df923ef49f83ecefe036191469c18","documentSha256":"056ddac5006384746a07d597ee9c3ca0d32aabb529fbfaea01f2ee17c0251e54","sourceSha256":"c1ecfeb7e5cc3f224513d0f5abfbf3c215cf9da5a6bb0d57b6b52318e9d111a8","dependencies":[{"kind":"image","id":"shot","path":"shot.png","sha256":"f8f4da97cfb06ded4cf44589751267e14ba0500a5856532cf0048470306215f0","bytes":68},{"kind":"data","id":"daily","path":"latency.csv","sha256":"29d00e82888925fd5527834b468aa273b5260836d1b9f207cb4d3ade0791c10e","bytes":42}],"children":{},"sources":{"docs":{"id":"docs","title":"Cache design notes","url":"https://example.com/cache"},"bench":{"id":"bench","title":"Staging benchmark"},"unused":{"id":"unused","title":"Background reading"}},"assets":{"shot":{"sha256":"f8f4da97cfb06ded4cf44589751267e14ba0500a5856532cf0048470306215f0","bytes":68,"mime":"image/png"}},"diagnostics":[]}</script><script type="application/json" id="explainer-reader-words">{"answer":"Answer","answerMark":"A","scope":"Applies to","sources":"Sources","print":"Print / PDF","image":"Long image","imageHints":["Sharpest","Smallest","Opens anywhere"],"export":"Export","style":"Style","styles":{"clean":"Clean","editorial":"Editorial","product":"Product","swiss":"Swiss"},"auto":"System","light":"Light","dark":"Dark","typical":"Typical value","explore":"Open interactive view","exploreTitle":"Zoom, find nodes, trace paths, upstream and downstream, export images or motion","close":"Close","loading":"Opening diagram…","graph":"Diagram structure","changes":"Structure changes","added":"Added","removed":"Removed","modified":"Modified","copy":"Copy","copied":"Copied","walk":"Step through","walkMessages":"Play messages","walkFlow":"Walk the flow","prev":"Back","next":"Next","end":"Done","ask":"Ask","askQuote":"Ask about this","askPlaceholder":"What is unclear, or what should this part cover?","askCopy":"Copy question","askCopied":"Copied. Paste it to your agent.","askCancel":"Cancel","askChips":["I do not follow this part","Go deeper","Give an example","What is this based on?"],"askPage":"Page","askFile":"File","askWhere":"Where","askQuoteLabel":"Quote","askQuestion":"Question","askNote":"Copies the page, the panel and its ID, so your agent can revise just this part.","askPatch":"Revise only this panel with Archify panel replacement (patch explainer), keeping its ID.","tagline":"Turn anything you want to understand, plan, or share into an interactive visual.","facts":{}}</script><script>(() => {
+</style><script type="application/json" id="archify-software-notices">"NOTICE\nArchify\nCopyright (c) 2026 tt-a1i (Archify)\nCopyright (c) 2025 Cocoon AI\n\nArchify is distributed under the Apache License, Version 2.0 (LICENSE),\nexcept where a file, package manifest, or third-party notice specifies otherwise.\nThe separately versioned DeepSeek Harness adapter remains MIT; its bundled\nSkill retains the license of the immutable source selected in release.json.\n\nCode and contributions received under the MIT License through pre-transition\ncommit 82c7e0f089a02a4d514714adf37dc2061682da5f remain available under their\noriginal terms. Previously published releases keep their existing licenses. The complete historical MIT\ncopyright and permission notice is preserved in LICENSE-MIT. This transition\ndoes not revoke existing MIT grants or assert a new patent grant on behalf\nof historical contributors.\n\nArchify originated from Cocoon-AI/architecture-diagram-generator:\nhttps://github.com/Cocoon-AI/architecture-diagram-generator\n\nThird-party components retain their own licenses; see THIRD_PARTY_NOTICES.md\nand the license files beside those components. Names and logos do not imply\nofficial endorsement, and the software license grants no general trademark\npermission.\n\nThese software licenses cover Archify's embedded runtime and templates, not\nownership of a user's authored content, business data, or source repository.\n\nLICENSE\n\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n\nLICENSE-MIT\nMIT License\n\nCopyright (c) 2026 tt-a1i (Archify)\nCopyright (c) 2025 Cocoon AI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\nTHIRD_PARTY_NOTICES.md\n# Third-party notices\n\nArchify includes optional vector data for third-party brand marks. These marks\nare provided only to identify technologies and services in user-authored\ndiagrams. Their inclusion does not imply sponsorship, endorsement, partnership,\nor affiliation with Archify.\n\nArchify's license and historical MIT grants are described in LICENSE, NOTICE,\nand LICENSE-MIT. The software license does not\nreplace the copyright licenses, trademark policies, or brand guidelines that\napply to third-party marks. Users are responsible for confirming that their\nparticular use is permitted.\n\n## Simple Icons\n\nMost of the built-in vector paths and their metadata were generated from\n[Simple Icons 16.28.0](https://github.com/simple-icons/simple-icons/tree/16.28.0).\nSimple Icons makes its collection work available under\n[CC0 1.0 Universal](https://github.com/simple-icons/simple-icons/blob/16.28.0/LICENSE.md).\n\nAs Simple Icons explains in its\n[disclaimer](https://github.com/simple-icons/simple-icons/blob/16.28.0/DISCLAIMER.md),\nCC0 for the collection does not mean that every underlying icon is CC0. License\nand brand-guideline metadata may be incomplete or change over time. The absence\nof an individual license entry is not a grant of permission.\n\nArchify embeds the selected icons as vector-path data and may render them in a\nuser-selected color. The following individual licenses were recorded in the\npinned Simple Icons 16.28.0 metadata:\n\n| Mark | Recorded source | Recorded license | Archify treatment |\n|---|---|---|---|\n| Angular | [Angular press kit](https://angular.dev/press-kit) | [`CC-BY-4.0`](https://creativecommons.org/licenses/by/4.0/) | Embedded as vector-path data; color may be changed by the authored diagram. |\n| Apache Airflow | [Apache logos](https://apache.org/logos) | [`Apache-2.0`](https://www.apache.org/licenses/LICENSE-2.0) | Embedded as vector-path data; Apache trademarks remain subject to the [ASF trademark policy](https://www.apache.org/foundation/marks/). |\n| Apache Kafka | [Apache logos](https://apache.org/logos) | [`Apache-2.0`](https://www.apache.org/licenses/LICENSE-2.0) | Embedded as vector-path data; Apache trademarks remain subject to the [ASF trademark policy](https://www.apache.org/foundation/marks/). |\n| .NET | [.NET brand repository](https://github.com/dotnet/brand/blob/c7d0f51b8ec59531332d05fb27a5b758a7a3d689/logo/dotnet-logo.svg) | [`CC0-1.0`](https://creativecommons.org/publicdomain/zero/1.0/) | Embedded as vector-path data; color may be changed by the authored diagram. |\n| JavaScript | [JS community logo](https://github.com/voodootikigod/logo.js/blob/1544bdeed6d618a6cfe4f0650d04ab8d9cfa76d9/js.svg) | [`MIT`](https://github.com/voodootikigod/logo.js/blob/1544bdeed6d618a6cfe4f0650d04ab8d9cfa76d9/LICENSE) | Embedded as vector-path data; color may be changed by the authored diagram. |\n| Jenkins | [Jenkins artwork source](https://get.jenkins.io/art/) | [`CC-BY-SA-3.0`](https://creativecommons.org/licenses/by-sa/3.0/) | Embedded as vector-path data; color may be changed by the authored diagram. Jenkins retains its trademark rights. |\n| Rust | [Rust project](https://www.rust-lang.org) | [`CC-BY-SA-4.0`](https://creativecommons.org/licenses/by-sa/4.0/) | Embedded as vector-path data; color may be changed by the authored diagram. See the [Rust media guide](https://www.rust-lang.org/policies/media-guide). |\n| Vue.js | [Vue logo source](https://github.com/vuejs/art/blob/a1c78b74569b70a25300925b4eacfefcc143b8f6/logo.svg) | [`CC-BY-NC-SA-4.0`](https://creativecommons.org/licenses/by-nc-sa/4.0/) | Embedded as vector-path data; color may be changed by the authored diagram. The non-commercial and share-alike conditions remain applicable; see the [Vue artwork terms](https://github.com/vuejs/art/blob/a1c78b74569b70a25300925b4eacfefcc143b8f6/README.md). |\n\nThe source, guideline, and known license fields for every packaged mark are\npreserved in `renderers/shared/generated-brand-marks.mjs`.\n\n## OpenAI mark\n\nThe OpenAI vector path is recorded from the\n[OpenAI brand guidelines](https://openai.com/brand/), not from Simple Icons.\nUse remains subject to those current guidelines and any applicable trademark\nrights. Its inclusion does not state or imply endorsement by OpenAI.\n\n## JetBrains Mono\n\nDelivered Archify viewer artifacts embed the JetBrains Mono variable font\nsubsets served by Google Fonts. For characters covered by these subsets, font\nselection does not depend on a network request or a locally installed copy.\nUncovered characters (including CJK) still use the system fallback stack;\nbrowser and operating-system rasterization can differ.\nJetBrains Mono is maintained at\n[github.com/JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono)\nand is distributed under the SIL Open Font License 1.1. The complete license\ntext is preserved in `assets/JetBrainsMono-OFL.txt` in the packaged Skill and\nin the font CSS carried by standalone HTML and SVG exports.\n\n## Pele\n\nThe explainer renders Mermaid chart fences with an unmodified subset of\n[Pele 1.3.0](https://github.com/obsidianmd/pele), copyright (c) 2026 kepano,\ndistributed under the MIT License. The subset and its license text are in\n`explainer/vendor/pele/` in the packaged Skill. Charts are rendered to static\nSVG when a page is built; delivered pages contain no Pele code.\n\n## No additional rights granted\n\nBrand names, logos, and trademarks remain the property of their respective\nowners. This notice records provenance and known terms; it does not grant rights\nthat Archify does not hold, and it does not state that every packaged mark has\nbeen cleared for every commercial, promotional, or redistributive use.\n\n## Story HTML parser\n\nThe Node story scanner and builder include parse5 7.3.0 (MIT) and entities\n6.0.1 (BSD-2-Clause), bundled into `story/vendor/html-parser.mjs`. The parser is\nnot embedded in generated HTML. Pinned sources, rebuild instructions and the\ncomplete licenses are in `story/vendor/`.\n\n## Code Analysis external diagnostics\n\nThe Code Analysis module includes the unmodified\n[OASIS SARIF 2.1.0 schema](https://github.com/oasis-tcs/sarif-spec/blob/1742a253eb654bf8a4ed7c60eaef7412b2c23553/sarif-2.1/schema/sarif-schema-2.1.0.json)\nfrom revision `1742a253`. Its repository content is governed by the\n[OASIS license terms and policies](https://github.com/oasis-tcs/sarif-spec/blob/1742a253eb654bf8a4ed7c60eaef7412b2c23553/LICENSE.md),\nincluding RF on RAND Terms Mode. The original terms are preserved in\n`modules/code-analysis/import/vendor/OASIS-LICENSE.md` in the packaged Skill.\n\nThe line-context fingerprint algorithm is adapted from\n[github/codeql-action](https://github.com/github/codeql-action/blob/592d162ba3b2f5a3411d2cbf01df9f82c492f269/src/fingerprints.ts),\nrevision `592d162b`, copyright (c) 2020 GitHub, under the MIT License.\nThe complete license is preserved in\n`modules/code-analysis/import/vendor/CODEQL-LICENSE.txt` in the packaged Skill.\n\n## Code Analysis Atlas 3D\n\nThe Atlas 3D view includes the unmodified minified build of\n[three.js](https://github.com/mrdoob/three.js) r128 (`three@0.128.0` on npm,\n`build/three.min.js`), copyright 2010-2021 three.js authors, under the MIT\nLicense. It is embedded in the analysis page and runs only when Atlas 3D is\nopened. The complete license is preserved in\n`modules/code-analysis/overlay/vendor/THREE-LICENSE.txt` in the packaged Skill."</script></head><body><a class="skip-link" href="#board">Skip to content</a><div class="shell"><header class="masthead" data-title="Which cache plan should we ship?"><h1>Which cache plan should we ship?</h1><div class="tools interactive"><div class="theme-controls" role="group" aria-label="Theme"><button type="button" data-theme-choice="auto" aria-pressed="true">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button></div><div class="tool-menu style-menu"><button type="button" class="tool-button" data-style-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Style"><span class="style-swatch" data-swatch="clean"></span><span data-style-label>Clean</span><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button><div class="menu-options style-options" role="menu" aria-label="Style" hidden><button type="button" role="menuitemradio" aria-checked="true" data-style-choice="clean" tabindex="-1"><span class="style-swatch" data-swatch="clean"></span><span>Clean</span><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></button><button type="button" role="menuitemradio" aria-checked="false" data-style-choice="editorial" tabindex="-1"><span class="style-swatch" data-swatch="editorial"></span><span>Editorial</span><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></button><button type="button" role="menuitemradio" aria-checked="false" data-style-choice="product" tabindex="-1"><span class="style-swatch" data-swatch="product"></span><span>Product</span><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></button><button type="button" role="menuitemradio" aria-checked="false" data-style-choice="swiss" tabindex="-1"><span class="style-swatch" data-swatch="swiss"></span><span>Swiss</span><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg></button></div></div><div class="tool-menu export-menu"><button type="button" class="tool-button" data-export-toggle aria-haspopup="menu" aria-expanded="false"><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v7M5 6.5l3 3 3-3M3 11v2.5h10V11"/></svg><span>Export</span><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button><div class="menu-options" role="menu" aria-label="Export" hidden><p class="menu-label" role="presentation">Long image</p><button type="button" role="menuitem" tabindex="-1" data-export-image="png" aria-label="Long image PNG"><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 3.5h11v9h-11zM2.5 10.5l3-3 3 3 2-2 3 3M10.5 6.25a.75.75 0 1 0 0 .01"/></svg><span>PNG</span><small>Sharpest</small></button><button type="button" role="menuitem" tabindex="-1" data-export-image="webp" aria-label="Long image WebP"><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 3.5h11v9h-11zM2.5 10.5l3-3 3 3 2-2 3 3M10.5 6.25a.75.75 0 1 0 0 .01"/></svg><span>WebP</span><small>Smallest</small></button><button type="button" role="menuitem" tabindex="-1" data-export-image="jpeg" aria-label="Long image JPG"><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 3.5h11v9h-11zM2.5 10.5l3-3 3 3 2-2 3 3M10.5 6.25a.75.75 0 1 0 0 .01"/></svg><span>JPG</span><small>Opens anywhere</small></button><hr role="separator"><button type="button" role="menuitem" tabindex="-1" data-print><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 6V2.5h7V6M4.5 11.5h-2v-5h11v5h-2M4.5 9.5h7v4h-7z"/></svg><span>Print / PDF</span></button></div></div></div></header><main id="board"><div class="board"><section id="answer" class="panel answer-panel span5" data-row="0" data-span-min="4"><header class="panel-head"><span class="panel-id answer-id" aria-hidden="true">A</span><h2>Answer</h2></header><div class="panel-body"><p class="verdict">Ship the read-through cache: it <strong>halves</strong> read latency at a <span class="typical" title="measured on one staging host">typical<sup><a href="#explainer-typical-1" role="doc-noteref" class="typical-ref">[1]</a></sup></span> cost.<sup class="cite"><a href="#source-bench">1</a></sup></p><ol class="reasons"><li>Reads hit Redis first.<sup class="cite"><a href="#source-docs">2</a></sup></li><li>Writes stay on the database path.</li></ol></div><p class="answer-scope"><span class="scope-label">Applies to</span><span class="scope-chip">Order API</span><span class="scope-chip">read path</span><span class="scope-chip">staging numbers</span></p></section><section class="panel span7" id="options" data-row="0" data-span-min="6" data-title="What do the options cost?"><header class="panel-head"><a class="panel-id" href="#options" aria-label="What do the options cost?">1</a><h2>What do the options cost?</h2></header><div class="panel-body"><div class="block block-comparison" id="comparison-486f5cd6b2a9" data-block-type="comparison"><div class="table-scroll"><table><thead><tr><th scope="col">Criterion</th><th scope="col">Read-through</th><th scope="col">Write-behind</th></tr></thead><tbody><tr id="latency-row"><th scope="row">Latency</th><td><span class="assessment good"><span class="assessment-meter" aria-hidden="true"><i></i><i></i><i></i></span><b>Faster</b></span><span class="cell-text">12 ms</span></td><td><span class="assessment caution"><span class="assessment-meter" aria-hidden="true"><i></i><i></i><i></i></span><b>Tradeoff</b></span><span class="cell-text">20 ms</span></td></tr><tr id="row-96b90df3471c"><th scope="row">Risk</th><td><span class="cell-text">Stale reads</span></td><td><span class="assessment bad"><span class="assessment-meter" aria-hidden="true"><i></i><i></i><i></i></span><b>Data loss</b></span><span class="cell-text">Lost writes</span></td></tr><tr id="row-5c78a105a59c"><th scope="row">Effort</th><td><span class="cell-text">Low</span></td><td><span class="cell-text">High</span></td></tr></tbody></table></div></div><div class="block block-facts" id="facts" data-block-type="facts"><dl class="facts"><div><dt>Owner</dt><dd>Platform team</dd></div><div><dt>Rollout</dt><dd>One region first</dd></div></dl></div></div></section><section class="panel span4" id="limits" data-row="1" data-span-min="4" data-measure="text" data-title="How close are we to the limits?"><header class="panel-head"><a class="panel-id" href="#limits" aria-label="How close are we to the limits?">2</a><h2>How close are we to the limits?</h2></header><div class="panel-body"><div class="block block-metric" id="p99" data-block-type="metric"><div class="metric metric-over-limit" data-metric-status="over-limit"><span class="metric-label">P99 latency</span><p class="metric-value">180<span>ms</span><small> / 150ms</small></p><meter min="0" max="150" value="150" aria-label="P99 latency">180 / 150</meter><p class="metric-overflow">Over limit by 30 ms</p><span class="typical">Typical value</span><p class="fine">Peak hour</p></div></div><div class="block block-metric" id="capacity" data-block-type="metric"><div class="metric" data-metric-status="limit-only"><span class="metric-label">Capacity</span><p class="metric-value">Limit 10<span>requests</span></p></div></div><div class="block block-metric" id="float" data-block-type="metric"><div class="metric metric-over-limit" data-metric-status="over-limit"><span class="metric-label">Error budget</span><p class="metric-value">0.3<small> / 0.1</small></p><meter min="0" max="0.1" value="0.1" aria-label="Error budget">0.3 / 0.1</meter><p class="metric-overflow">Over limit by 0.19999999999999998</p></div></div><div class="block block-metric" id="within" data-block-type="metric"><div class="metric" data-metric-status="within-limit"><span class="metric-label">Hit rate</span><p class="metric-value">80<span>%</span><small> / 100%</small></p><meter min="0" max="100" value="80" aria-label="Hit rate">80 / 100</meter></div></div></div></section><section class="panel span8" id="first" data-row="1" data-span-min="4" data-measure="text" data-title="What do we do first?"><header class="panel-head"><a class="panel-id" href="#first" aria-label="What do we do first?">3</a><h2>What do we do first?</h2></header><div class="panel-body"><div class="block block-list" id="list-be871c2dd277" data-block-type="list"><ol class="text-list"><li>Deploy the cache behind a flag.</li><li>Measure the hit rate.</li></ol></div><div class="block block-steps" id="rollout" data-block-type="steps"><ol class="steps"><li id="enable"><b>Enable the flag</b><p>Start with 1% of reads.</p></li><li id="watch"><b>Watch the hit rate</b><p>Expect <span class="typical" title="median, one host">5 ms<sup><a href="#explainer-typical-2" role="doc-noteref" class="typical-ref">[2]</a></sup></span> reads.</p></li></ol></div><div class="block block-callout" id="callout-aff4f948fbcf" data-block-type="callout"><aside class="callout warning"><h3>Before rollout</h3><p>Check the eviction policy.
+A full cache evicts hot keys.</p></aside></div><div class="block block-list" id="list-1465afe31549" data-block-type="list"><ul class="checklist"><li><label><input type="checkbox"><span>Confirm the flag default</span></label></li><li><label><input type="checkbox"><span>Record the baseline</span></label></li></ul></div></div></section><section class="panel span7" id="code-change" data-row="2" data-span-min="7" data-title="What changes in the code?"><header class="panel-head"><a class="panel-id" href="#code-change" aria-label="What changes in the code?">4</a><h2>What changes in the code?</h2></header><div class="panel-body"><div class="block block-diff" id="change" data-block-type="diff"><figure class="diff" data-diff-format="unified"><figcaption><span>Read through the cache</span><span class="diff-summary"><span class="added">+2 Added</span> · <span class="removed">−1 Removed</span></span></figcaption><div class="diff-scroll"><table class="diff-code" aria-label="Read through the cache"><thead><tr><th scope="col">Old</th><th scope="col">New</th><th scope="col">Change</th></tr></thead><tbody><tr class="diff-line header" data-diff-kind="header"><td class="diff-number"></td><td class="diff-number"></td><td><code>--- a/src/read.js</code></td></tr><tr class="diff-line header" data-diff-kind="header"><td class="diff-number"></td><td class="diff-number"></td><td><code>+++ b/src/read.js</code></td></tr><tr class="diff-line hunk" data-diff-kind="hunk"><td class="diff-number"></td><td class="diff-number"></td><td><code>@@ -1,2 +1,3 @@</code></td></tr><tr class="diff-line removed" data-diff-kind="removed" data-old-line="1"><td class="diff-number">1</td><td class="diff-number"></td><td><code>-return db.get(key);</code></td></tr><tr class="diff-line added" data-diff-kind="added" data-new-line="1"><td class="diff-number"></td><td class="diff-number">1</td><td><code>+const hit = await cache.get(key);</code></td></tr><tr class="diff-line added" data-diff-kind="added" data-new-line="2"><td class="diff-number"></td><td class="diff-number">2</td><td><code>+return hit ?? db.get(key);</code></td></tr><tr class="diff-line context" data-diff-kind="context" data-old-line="2" data-new-line="3"><td class="diff-number">2</td><td class="diff-number">3</td><td><code> // done</code></td></tr></tbody></table></div></figure></div><div class="block block-snippet" id="snippet-3aefe2c8100a" data-block-type="snippet"><figure class="snippet"><figcaption><span class="snippet-label">Run the cache tests<code class="snippet-language">bash</code></span><button class="text-button interactive" type="button" data-copy>Copy</button></figcaption><pre><code class="language-bash">npm test -- cache</code></pre></figure></div></div></section><section class="panel span5" id="numbers" data-row="2" data-span-min="5" data-title="How do the numbers compare?"><header class="panel-head"><a class="panel-id" href="#numbers" aria-label="How do the numbers compare?">5</a><h2>How do the numbers compare?</h2></header><div class="panel-body"><div class="block block-chart" id="chart-451d481a08f1" data-block-type="chart"><figure class="chart" style="--native-width:480px"><svg xmlns="http://www.w3.org/2000/svg" class="pele pele-xychart" viewBox="0 0 480 260" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_fm:var(--pele-font-mono,monospace);font:13px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="xychart"><path class="pele-grid" d="M59.35,227H395.59M59.35,177H395.59M59.35,127H395.59M59.35,77H395.59M59.35,27H395.59" stroke="var(--_a)"/><g class="pele-plot"><g class="pele-series pele-bars" data-id="Before" fill="var(--pele-series-1,#4c78a8)"><rect x="77.16" y="187" width="37.23" height="40"/><rect x="189.24" y="197" width="37.23" height="30"/><rect x="301.32" y="47" width="37.23" height="180"/></g><g class="pele-series pele-bars" data-id="After" fill="var(--pele-series-2,#f58518)"><rect x="116.39" y="207" width="37.23" height="20"/><rect x="228.47" y="212" width="37.23" height="15"/><rect x="340.55" y="137" width="37.23" height="90"/></g></g><path class="pele-axis" d="M59.35,27V227M59.35,227H395.59M59.35,227h-4M59.35,177h-4M59.35,127h-4M59.35,77h-4M59.35,27h-4M115.39,227v4M227.47,227v4M339.55,227v4" fill="none" stroke="var(--_b)"/><g class="pele-axis-labels" font-size="11" fill="var(--_m)"><text x="49.35" y="230.85" text-anchor="end">0</text><text x="49.35" y="180.85" text-anchor="end">50</text><text x="49.35" y="130.85" text-anchor="end">100</text><text x="49.35" y="80.85" text-anchor="end">150</text><text x="49.35" y="30.85" text-anchor="end">200</text><text x="115.39" y="247.35" text-anchor="middle">Mean</text><text x="227.47" y="247.35" text-anchor="middle">P50</text><text x="339.55" y="247.35" text-anchor="middle">P99</text></g><g class="pele-axis-titles" font-size="11"><g transform="translate(16.5,127) rotate(-90)"><text x="0" y="3.85" text-anchor="middle">ms</text></g></g><g class="pele-data-labels" font-size="10"><text x="95.77" y="181" text-anchor="middle">40</text><text x="207.86" y="191" text-anchor="middle">30</text><text x="319.94" y="41" text-anchor="middle">180</text><text x="135" y="201" text-anchor="middle">20</text><text x="247.09" y="206" text-anchor="middle">15</text><text x="359.17" y="131" text-anchor="middle">90</text></g><g class="pele-legend" font-size="11"><g class="pele-legend-item" data-id="Before"><rect x="419.59" y="108" width="12" height="12" rx="2" fill="var(--pele-series-1,#4c78a8)"/><text x="455.8" y="117.85" text-anchor="middle">Before</text></g><g class="pele-legend-item" data-id="After"><rect x="419.59" y="134" width="12" height="12" rx="2" fill="var(--pele-series-2,#f58518)"/><text x="451.21" y="143.85" text-anchor="middle">After</text></g></g></svg><figcaption>Latency before and after (ms)</figcaption></figure></div><div class="block block-chart" id="daily" data-block-type="chart"><figure class="chart" style="--native-width:480px"><svg xmlns="http://www.w3.org/2000/svg" class="pele pele-xychart" viewBox="0 0 480 260" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_fm:var(--pele-font-mono,monospace);font:13px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="xychart"><path class="pele-grid" d="M53.23,227H409.65M53.23,160.33H409.65M53.23,93.67H409.65M53.23,27H409.65" stroke="var(--_a)"/><g class="pele-plot"><g class="pele-series pele-line" data-id="p50" fill="var(--pele-series-1,#4c78a8)"><path d="M112.64,187L231.44,180.33L350.25,183.67" fill="none" stroke="var(--pele-series-1,#4c78a8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="112.64" cy="187" r="3"/><circle cx="231.44" cy="180.33" r="3"/><circle cx="350.25" cy="183.67" r="3"/></g><g class="pele-series pele-line" data-id="p99" fill="var(--pele-series-2,#f58518)"><path d="M112.64,93.67L231.44,43.67L350.25,67" fill="none" stroke="var(--pele-series-2,#f58518)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="112.64" cy="93.67" r="3"/><circle cx="231.44" cy="43.67" r="3"/><circle cx="350.25" cy="67" r="3"/></g></g><path class="pele-axis" d="M53.23,27V227M53.23,227H409.65M53.23,227h-4M53.23,160.33h-4M53.23,93.67h-4M53.23,27h-4M112.64,227v4M231.44,227v4M350.25,227v4" fill="none" stroke="var(--_b)"/><g class="pele-axis-labels" font-size="11" fill="var(--_m)"><text x="43.23" y="230.85" text-anchor="end">0</text><text x="43.23" y="164.18" text-anchor="end">20</text><text x="43.23" y="97.52" text-anchor="end">40</text><text x="43.23" y="30.85" text-anchor="end">60</text><text x="112.64" y="247.35" text-anchor="middle">Mon</text><text x="231.44" y="247.35" text-anchor="middle">Tue</text><text x="350.25" y="247.35" text-anchor="middle">Wed</text></g><g class="pele-axis-titles" font-size="11"><g transform="translate(16.5,127) rotate(-90)"><text x="0" y="3.85" text-anchor="middle">ms</text></g></g><g class="pele-legend" font-size="11"><g class="pele-legend-item" data-id="p50"><path d="M433.65,114h12" stroke="var(--pele-series-1,#4c78a8)" stroke-width="2" stroke-linecap="round"/><text x="462.83" y="117.85" text-anchor="middle">p50</text></g><g class="pele-legend-item" data-id="p99"><path d="M433.65,140h12" stroke="var(--pele-series-2,#f58518)" stroke-width="2" stroke-linecap="round"/><text x="462.83" y="143.85" text-anchor="middle">p99</text></g></g></svg><figcaption>Daily latency</figcaption></figure></div><div class="block block-image" id="shot" data-block-type="image"><figure class="image"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1EAAAAASUVORK5CYII=" alt="Dashboard &quot;before&quot;"><figcaption>The staging dashboard</figcaption></figure></div></div></section></div></main><footer><section class="typical-footnotes"><h2>Typical value notes</h2><ol><li id="explainer-typical-1">typical: measured on one staging host</li><li id="explainer-typical-2">5 ms: median, one host</li></ol></section><section class="sources"><h2>Sources</h2><ol><li id="source-bench" value="1">Staging benchmark</li><li id="source-docs" value="2"><a href="https://example.com/cache" target="_blank" rel="noopener noreferrer">Cache design notes</a></li><li id="source-unused" value="3">Background reading</li></ol></section><div class="colophon colophon-has-feedback"><a class="colophon-brand" href="https://github.com/tt-a1i/archify" target="_blank" rel="noopener noreferrer"><span class="colophon-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 360" fill="none"><path d="M151 94 81 164C67 178 60 191 60 212V248H97V212C97 204 100 199 106 193L179 120Z" fill="#0856F5"/><path d="M238 135C252 132 261 126 270 116L321 167C334 180 339 194 339 213V248H303V213C303 204 300 199 294 193Z" fill="#1DBBB7"/><rect x="146" y="16" width="110" height="104" rx="30" fill="#0856F5"/><rect x="18" y="238" width="110" height="104" rx="28" fill="#0856F5"/><rect x="274" y="238" width="108" height="104" rx="28" fill="#1DBBB7"/></svg></span><span class="colophon-words"><span class="colophon-name">Archify</span><span class="colophon-tagline">Turn anything you want to understand, plan, or share into an interactive visual.</span></span></a><span class="colophon-star-wrap"><a class="colophon-star" href="https://github.com/tt-a1i/archify" target="_blank" rel="noopener noreferrer" aria-label="Star Archify on GitHub" aria-describedby="colophon-star-tip"><span class="colophon-gh" aria-hidden="true"></span><span class="colophon-star-prompt">If Archify helped you</span><span class="colophon-star-pill"><span class="colophon-star-icon" aria-hidden="true"></span><span>Star</span><span class="colophon-star-arrow" aria-hidden="true">&#8599;</span></span></a><span class="colophon-star-tip" id="colophon-star-tip" role="tooltip"><strong>Support Archify on GitHub</strong><span>Every star helps us keep building and sharing it openly.</span></span></span><div class="colophon-aside"><p class="colophon-facts"><span>5 panels</span><span>3 sources</span></p><div class="colophon-feedback"><details class="colophon-feedback-menu" data-feedback-menu><summary class="colophon-btn"><span class="colophon-btn-icon" data-icon="chat" aria-hidden="true"></span><span>Feedback</span></summary><div class="colophon-popover" role="menu" aria-label="Feedback"><a class="colophon-popover-item" role="menuitem" href="https://github.com/tt-a1i/archify/issues/new/choose" target="_blank" rel="noopener noreferrer"><span class="colophon-item-icon" data-icon="issue" aria-hidden="true"></span><span class="colophon-item-copy"><strong>Open an issue</strong><span>Bug report or suggestion</span></span></a><a class="colophon-popover-item" role="menuitem" href="mailto:2801884530@qq.com?subject=Archify%20feedback"><span class="colophon-item-icon" data-icon="mail" aria-hidden="true"></span><span class="colophon-item-copy"><strong>Send email</strong><span>2801884530@qq.com</span></span></a><div class="colophon-popover-divider interactive" role="separator"></div><button class="colophon-popover-item colophon-popover-copy interactive" type="button" role="menuitem" data-copy-email="2801884530@qq.com"><span class="colophon-item-icon" data-icon="copy" aria-hidden="true"></span><span class="colophon-item-copy"><strong data-copy-label>Copy email address</strong></span></button></div></details></div></div></div></footer></div><dialog class="viewer-dialog" id="diagram-dialog" aria-labelledby="diagram-dialog-title"><header><h2 id="diagram-dialog-title"></h2><button type="button" class="viewer-close" data-close-diagram><svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8"/></svg><span>Close</span><kbd>Esc</kbd></button></header><p class="dialog-loading" role="status">Opening diagram…</p></dialog><div id="toast" role="status" aria-live="polite"></div><script type="application/json" id="archify-explainer-prepared">{"schemaVersion":1,"kind":"archify-explainer-prepared","document":{"schema_version":1,"diagram_type":"explainer","meta":{"title":"Which cache plan should we ship?","id":"cache-plan","locale":"en"},"answer":{"summary":"Ship the read-through cache: it **halves** read latency at a [typical](typical:measured on one staging host) cost.[](source:bench)","reasons":["Reads hit Redis first.[](source:docs)","Writes stay on the database path."],"scope":"Order API · read path · staging numbers"},"panels":[{"id":"options","title":"What do the options cost?","blocks":[{"type":"comparison","labelColumn":"Criterion","columns":["Read-through","Write-behind"],"rows":[{"label":"Latency","id":"latency-row","cells":[{"text":"12 ms","assessment":"good","verdict":"Faster"},{"text":"20 ms","assessment":"caution"}]},{"label":"Risk","cells":[{"text":"Stale reads"},{"text":"Lost writes","assessment":"bad","verdict":"Data loss"}],"id":"row-96b90df3471c"},{"label":"Effort","cells":[{"text":"Low"},{"text":"High"}],"id":"row-5c78a105a59c"}],"id":"comparison-486f5cd6b2a9"},{"type":"facts","id":"facts","entries":[{"key":"Owner","value":"Platform team"},{"key":"Rollout","value":"One region first"}]}]},{"id":"limits","title":"How close are we to the limits?","blocks":[{"type":"metric","id":"p99","label":"P99 latency","unit":"ms","note":"Peak hour","value":180,"limit":150,"typical":true},{"type":"metric","id":"capacity","label":"Capacity","unit":"requests","limit":10},{"type":"metric","id":"float","label":"Error budget","value":0.3,"limit":0.1},{"type":"metric","id":"within","label":"Hit rate","unit":"%","value":80,"limit":100}]},{"id":"first","title":"What do we do first?","blocks":[{"type":"list","ordered":true,"items":["Deploy the cache behind a flag.","Measure the hit rate."],"id":"list-be871c2dd277"},{"type":"steps","id":"rollout","items":[{"id":"enable","text":"Enable the flag","detail":"Start with 1% of reads."},{"id":"watch","text":"Watch the hit rate","detail":"Expect [5 ms](typical:median, one host) reads."}]},{"type":"callout","level":"warning","title":"Before rollout","text":"Check the eviction policy.\nA full cache evicts hot keys.","id":"callout-aff4f948fbcf"},{"type":"list","ordered":false,"checklist":true,"items":["Confirm the flag default","Record the baseline"],"id":"list-1465afe31549"}]},{"id":"code-change","title":"What changes in the code?","blocks":[{"type":"diff","id":"change","text":"--- a/src/read.js\n+++ b/src/read.js\n@@ -1,2 +1,3 @@\n-return db.get(key);\n+const hit = await cache.get(key);\n+return hit ?? db.get(key);\n // done","caption":"Read through the cache"},{"type":"snippet","language":"bash","title":"Run the cache tests","text":"npm test -- cache","id":"snippet-3aefe2c8100a"}]},{"id":"numbers","title":"How do the numbers compare?","blocks":[{"type":"chart","title":"Latency before and after (ms)","text":"xychart-beta\n  x-axis [\"Mean\", \"P50\", \"P99\"]\n  y-axis \"ms\" 0 --\u003e 200\n  bar \"Before\" [40, 30, 180]\n  bar \"After\" [20, 15, 90]","id":"chart-451d481a08f1"},{"type":"chart","id":"daily","title":"Daily latency","data":{"path":"latency.csv","kind":"line","x":"day","y":["p50","p99"],"unit":"ms"}},{"type":"image","id":"shot","path":"shot.png","alt":"Dashboard \"before\"","caption":"The staging dashboard"}]}],"sources":[{"id":"docs","title":"Cache design notes","url":"https://example.com/cache"},{"id":"bench","title":"Staging benchmark"},{"id":"unused","title":"Background reading"}]},"sourceMap":{"/meta":{"line":1,"column":1,"start":0,"end":49},"/meta/title":{"line":1,"column":1,"start":0,"end":49},"/meta/id":{"line":1,"column":1,"start":0,"end":49},"/answer":{"line":3,"column":1,"start":50,"end":181},"/answer/summary":{"line":3,"column":1,"start":50,"end":181},"/answer/reasons":{"line":5,"column":1,"start":182,"end":258},"/answer/reasons/0":{"line":5,"column":1,"start":182,"end":222},"/answer/reasons/1":{"line":6,"column":1,"start":222,"end":258},"/answer/scope":{"line":8,"column":1,"start":259,"end":315},"/meta/locale":{"line":9,"column":1,"start":315,"end":331},"/sources/0":{"line":10,"column":1,"start":331,"end":401},"/sources/0/id":{"line":10,"column":1,"start":331,"end":401},"/sources/0/title":{"line":10,"column":1,"start":331,"end":401},"/sources/0/url":{"line":10,"column":1,"start":331,"end":401},"/sources/1":{"line":11,"column":1,"start":401,"end":441},"/sources/1/id":{"line":11,"column":1,"start":401,"end":441},"/sources/1/title":{"line":11,"column":1,"start":401,"end":441},"/sources/2":{"line":12,"column":1,"start":441,"end":483},"/sources/2/id":{"line":12,"column":1,"start":441,"end":483},"/sources/2/title":{"line":12,"column":1,"start":441,"end":483},"/panels/0":{"line":14,"column":1,"start":484,"end":808},"/panels/0/id":{"line":14,"column":1,"start":484,"end":2260},"/panels/0/title":{"line":14,"column":1,"start":484,"end":2260},"/panels/0/blocks":{"line":14,"column":1,"start":484,"end":2260},"/panels/0/blocks/0":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/0/type":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/0/labelColumn":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/0/columns":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/0/columns/0":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/0/columns/1":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/0/rows":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/0/rows/0":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/label":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/id":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells/0":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells/0/text":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells/0/assessment":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells/0/verdict":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells/1":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells/1/text":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/0/cells/1/assessment":{"line":18,"column":1,"start":589,"end":656},"/panels/0/blocks/0/rows/1":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/label":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/cells":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/cells/0":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/cells/0/text":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/cells/1":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/cells/1/text":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/cells/1/assessment":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/cells/1/verdict":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/1/id":{"line":19,"column":1,"start":656,"end":709},"/panels/0/blocks/0/rows/2":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/rows/2/label":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/rows/2/cells":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/rows/2/cells/0":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/rows/2/cells/0/text":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/rows/2/cells/1":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/rows/2/cells/1/text":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/rows/2/id":{"line":20,"column":1,"start":709,"end":733},"/panels/0/blocks/0/id":{"line":16,"column":1,"start":525,"end":733},"/panels/0/blocks/1":{"line":22,"column":1,"start":734,"end":807},"/panels/0/blocks/1/type":{"line":22,"column":1,"start":734,"end":807},"/panels/0/blocks/1/id":{"line":22,"column":1,"start":734,"end":807},"/panels/0/blocks/1/entries":{"line":22,"column":1,"start":734,"end":807},"/panels/0/blocks/1/entries/0":{"line":23,"column":1,"start":750,"end":776},"/panels/0/blocks/1/entries/0/key":{"line":23,"column":1,"start":750,"end":776},"/panels/0/blocks/1/entries/0/value":{"line":23,"column":1,"start":750,"end":776},"/panels/0/blocks/1/entries/1":{"line":24,"column":1,"start":776,"end":807},"/panels/0/blocks/1/entries/1/key":{"line":24,"column":1,"start":776,"end":807},"/panels/0/blocks/1/entries/1/value":{"line":24,"column":1,"start":776,"end":807},"/panels/1":{"line":26,"column":1,"start":808,"end":1130},"/panels/1/id":{"line":26,"column":1,"start":808,"end":2260},"/panels/1/title":{"line":26,"column":1,"start":808,"end":2260},"/panels/1/blocks":{"line":26,"column":1,"start":808,"end":2260},"/panels/1/blocks/0":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/type":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/id":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/label":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/unit":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/note":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/value":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/limit":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/0/typical":{"line":28,"column":1,"start":854,"end":947},"/panels/1/blocks/1":{"line":30,"column":1,"start":948,"end":1008},"/panels/1/blocks/1/type":{"line":30,"column":1,"start":948,"end":1008},"/panels/1/blocks/1/id":{"line":30,"column":1,"start":948,"end":1008},"/panels/1/blocks/1/label":{"line":30,"column":1,"start":948,"end":1008},"/panels/1/blocks/1/unit":{"line":30,"column":1,"start":948,"end":1008},"/panels/1/blocks/1/limit":{"line":30,"column":1,"start":948,"end":1008},"/panels/1/blocks/2":{"line":32,"column":1,"start":1009,"end":1067},"/panels/1/blocks/2/type":{"line":32,"column":1,"start":1009,"end":1067},"/panels/1/blocks/2/id":{"line":32,"column":1,"start":1009,"end":1067},"/panels/1/blocks/2/label":{"line":32,"column":1,"start":1009,"end":1067},"/panels/1/blocks/2/value":{"line":32,"column":1,"start":1009,"end":1067},"/panels/1/blocks/2/limit":{"line":32,"column":1,"start":1009,"end":1067},"/panels/1/blocks/3":{"line":34,"column":1,"start":1068,"end":1129},"/panels/1/blocks/3/type":{"line":34,"column":1,"start":1068,"end":1129},"/panels/1/blocks/3/id":{"line":34,"column":1,"start":1068,"end":1129},"/panels/1/blocks/3/label":{"line":34,"column":1,"start":1068,"end":1129},"/panels/1/blocks/3/unit":{"line":34,"column":1,"start":1068,"end":1129},"/panels/1/blocks/3/value":{"line":34,"column":1,"start":1068,"end":1129},"/panels/1/blocks/3/limit":{"line":34,"column":1,"start":1068,"end":1129},"/panels/2":{"line":36,"column":1,"start":1130,"end":1549},"/panels/2/id":{"line":36,"column":1,"start":1130,"end":2260},"/panels/2/title":{"line":36,"column":1,"start":1130,"end":2260},"/panels/2/blocks":{"line":36,"column":1,"start":1130,"end":2260},"/panels/2/blocks/0":{"line":38,"column":1,"start":1164,"end":1224},"/panels/2/blocks/0/type":{"line":38,"column":1,"start":1164,"end":1224},"/panels/2/blocks/0/ordered":{"line":38,"column":1,"start":1164,"end":1224},"/panels/2/blocks/0/items":{"line":38,"column":1,"start":1164,"end":1224},"/panels/2/blocks/0/items/0":{"line":38,"column":1,"start":1164,"end":1199},"/panels/2/blocks/0/items/1":{"line":39,"column":1,"start":1199,"end":1224},"/panels/2/blocks/0/id":{"line":38,"column":1,"start":1164,"end":1224},"/panels/2/blocks/1":{"line":41,"column":1,"start":1225,"end":1378},"/panels/2/blocks/1/type":{"line":41,"column":1,"start":1225,"end":1378},"/panels/2/blocks/1/id":{"line":41,"column":1,"start":1225,"end":1378},"/panels/2/blocks/1/items":{"line":41,"column":1,"start":1225,"end":1378},"/panels/2/blocks/1/items/0":{"line":42,"column":1,"start":1243,"end":1298},"/panels/2/blocks/1/items/0/id":{"line":42,"column":1,"start":1243,"end":1298},"/panels/2/blocks/1/items/0/text":{"line":42,"column":1,"start":1243,"end":1298},"/panels/2/blocks/1/items/0/detail":{"line":42,"column":1,"start":1243,"end":1298},"/panels/2/blocks/1/items/1":{"line":43,"column":1,"start":1298,"end":1378},"/panels/2/blocks/1/items/1/id":{"line":43,"column":1,"start":1298,"end":1378},"/panels/2/blocks/1/items/1/text":{"line":43,"column":1,"start":1298,"end":1378},"/panels/2/blocks/1/items/1/detail":{"line":43,"column":1,"start":1298,"end":1378},"/panels/2/blocks/2":{"line":45,"column":1,"start":1379,"end":1490},"/panels/2/blocks/2/type":{"line":45,"column":1,"start":1379,"end":1490},"/panels/2/blocks/2/level":{"line":45,"column":1,"start":1379,"end":1490},"/panels/2/blocks/2/title":{"line":45,"column":1,"start":1379,"end":1490},"/panels/2/blocks/2/text":{"line":45,"column":1,"start":1379,"end":1490},"/panels/2/blocks/2/id":{"line":45,"column":1,"start":1379,"end":1490},"/panels/2/blocks/3":{"line":49,"column":1,"start":1491,"end":1548},"/panels/2/blocks/3/type":{"line":49,"column":1,"start":1491,"end":1548},"/panels/2/blocks/3/ordered":{"line":49,"column":1,"start":1491,"end":1548},"/panels/2/blocks/3/checklist":{"line":49,"column":1,"start":1491,"end":1548},"/panels/2/blocks/3/items":{"line":49,"column":1,"start":1491,"end":1548},"/panels/2/blocks/3/items/0":{"line":49,"column":1,"start":1491,"end":1522},"/panels/2/blocks/3/items/1":{"line":50,"column":1,"start":1522,"end":1548},"/panels/2/blocks/3/id":{"line":49,"column":1,"start":1491,"end":1548},"/panels/3":{"line":52,"column":1,"start":1549,"end":1860},"/panels/3/id":{"line":52,"column":1,"start":1549,"end":2260},"/panels/3/title":{"line":52,"column":1,"start":1549,"end":2260},"/panels/3/blocks":{"line":52,"column":1,"start":1549,"end":2260},"/panels/3/blocks/0":{"line":54,"column":1,"start":1594,"end":1800},"/panels/3/blocks/0/type":{"line":54,"column":1,"start":1594,"end":1800},"/panels/3/blocks/0/id":{"line":54,"column":1,"start":1594,"end":1800},"/panels/3/blocks/0/text":{"line":56,"column":1,"start":1651,"end":1795},"/panels/3/blocks/0/caption":{"line":54,"column":1,"start":1594,"end":1800},"/panels/3/blocks/1":{"line":65,"column":1,"start":1801,"end":1859},"/panels/3/blocks/1/type":{"line":65,"column":1,"start":1801,"end":1859},"/panels/3/blocks/1/language":{"line":65,"column":1,"start":1801,"end":1859},"/panels/3/blocks/1/title":{"line":65,"column":1,"start":1801,"end":1859},"/panels/3/blocks/1/text":{"line":66,"column":1,"start":1837,"end":1854},"/panels/3/blocks/1/id":{"line":65,"column":1,"start":1801,"end":1859},"/panels/4":{"line":69,"column":1,"start":1860,"end":2260},"/panels/4/id":{"line":69,"column":1,"start":1860,"end":2260},"/panels/4/title":{"line":69,"column":1,"start":1860,"end":2260},"/panels/4/blocks":{"line":69,"column":1,"start":1860,"end":2260},"/panels/4/blocks/0":{"line":71,"column":1,"start":1903,"end":2081},"/panels/4/blocks/0/type":{"line":71,"column":1,"start":1903,"end":2081},"/panels/4/blocks/0/title":{"line":71,"column":1,"start":1903,"end":2081},"/panels/4/blocks/0/text":{"line":72,"column":1,"start":1952,"end":2076},"/panels/4/blocks/0/id":{"line":71,"column":1,"start":1903,"end":2081},"/panels/4/blocks/1":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/type":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/id":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/title":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data/path":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data/kind":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data/x":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data/y":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data/y/0":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data/y/1":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/1/data/unit":{"line":79,"column":1,"start":2082,"end":2171},"/panels/4/blocks/2":{"line":81,"column":1,"start":2172,"end":2260},"/panels/4/blocks/2/type":{"line":81,"column":1,"start":2172,"end":2260},"/panels/4/blocks/2/id":{"line":81,"column":1,"start":2172,"end":2260},"/panels/4/blocks/2/path":{"line":81,"column":1,"start":2172,"end":2260},"/panels/4/blocks/2/alt":{"line":81,"column":1,"start":2172,"end":2260},"/panels/4/blocks/2/caption":{"line":81,"column":1,"start":2172,"end":2260}},"format":"markdown","sourceText":"# Which cache plan should we ship? {#cache-plan}\n\nShip the read-through cache: it **halves** read latency at a [typical](typical:measured on one staging host) cost.[](source:bench)\n\n- Reads hit Redis first.[](source:docs)\n- Writes stay on the database path.\n\n@answer scope=\"Order API · read path · staging numbers\"\n@meta locale=en\n@source docs title=\"Cache design notes\" url=https://example.com/cache\n@source bench title=\"Staging benchmark\"\n@source unused title=\"Background reading\"\n\n## What do the options cost? {#options}\n\n| Criterion | Read-through | Write-behind |\n| --- | --- | --- |\n| Latency {#latency-row} | 12 ms {good:Faster} | 20 ms {caution} |\n| Risk | Stale reads | Lost writes {bad:Data loss} |\n| Effort | Low | High |\n\n@facts id=facts\n| Owner | Platform team |\n| Rollout | One region first |\n\n## How close are we to the limits? {#limits}\n\n@metric id=p99 label=\"P99 latency\" value=180 limit=150 unit=ms typical=true note=\"Peak hour\"\n\n@metric id=capacity label=\"Capacity\" limit=10 unit=requests\n\n@metric id=float label=\"Error budget\" value=0.3 limit=0.1\n\n@metric id=within label=\"Hit rate\" value=80 limit=100 unit=%\n\n## What do we do first? {#first}\n\n1. Deploy the cache behind a flag.\n2. Measure the hit rate.\n\n@steps id=rollout\n| enable | Enable the flag | Start with 1% of reads. |\n| watch | Watch the hit rate | Expect [5 ms](typical:median, one host) reads. |\n\n@callout level=warning title=\"Before rollout\"\n| Check the eviction policy. |\n| A full cache evicts hot keys. |\n\n- [ ] Confirm the flag default\n- [ ] Record the baseline\n\n## What changes in the code? {#code-change}\n\n@diff id=change caption=\"Read through the cache\"\n```diff\n--- a/src/read.js\n+++ b/src/read.js\n@@ -1,2 +1,3 @@\n-return db.get(key);\n+const hit = await cache.get(key);\n+return hit ?? db.get(key);\n // done\n```\n\n```bash title=\"Run the cache tests\"\nnpm test -- cache\n```\n\n## How do the numbers compare? {#numbers}\n\n```mermaid title=\"Latency before and after (ms)\"\nxychart-beta\n  x-axis [\"Mean\", \"P50\", \"P99\"]\n  y-axis \"ms\" 0 --\u003e 200\n  bar \"Before\" [40, 30, 180]\n  bar \"After\" [20, 15, 90]\n```\n\n@chart id=daily type=line data=latency.csv x=day y=p50,p99 unit=ms title=\"Daily latency\"\n\n@image id=shot path=shot.png alt=\"Dashboard \\\"before\\\"\" caption=\"The staging dashboard\"\n","diagnostics":[],"sourcePath":"draft.archify.md","baseDir":".","quality":"standard","writingMode":"warn","source":{"sha256":"c1ecfeb7e5cc3f224513d0f5abfbf3c215cf9da5a6bb0d57b6b52318e9d111a8","bytes":2262},"preparedSources":{"sources":{"docs":{"id":"docs","title":"Cache design notes","url":"https://example.com/cache"},"bench":{"id":"bench","title":"Staging benchmark"},"unused":{"id":"unused","title":"Background reading"}},"assets":{"shot":{"id":"shot","alt":"Dashboard \"before\"","path":"shot.png","mime":"image/png","sha256":"f8f4da97cfb06ded4cf44589751267e14ba0500a5856532cf0048470306215f0","bytes":68,"contentBase64":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1EAAAAASUVORK5CYII=","dataUrl":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1EAAAAASUVORK5CYII="}},"charts":{"daily":"xychart-beta\n  x-axis [\"Mon\", \"Tue\", \"Wed\"]\n  y-axis \"ms\"\n  line \"p50\" [12, 14, 13]\n  line \"p99\" [40, 55, 48]"}},"preparedDiagrams":{"diagrams":{}},"dependencies":[{"kind":"image","id":"shot","path":"shot.png","sha256":"f8f4da97cfb06ded4cf44589751267e14ba0500a5856532cf0048470306215f0","bytes":68,"contentBase64":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1EAAAAASUVORK5CYII="},{"kind":"data","id":"daily","path":"latency.csv","sha256":"29d00e82888925fd5527834b468aa273b5260836d1b9f207cb4d3ade0791c10e","bytes":42,"contentBase64":"ZGF5LHA1MCxwOTkKTW9uLDEyLDQwClR1ZSwxNCw1NQpXZWQsMTMsNDgK"}],"digest":"3889e0593fccc19ca58488a6963d9ea8808ab385736936f37a6d9b5f50e537da"}</script><script type="application/json" id="explainer-manifest">{"version":1,"artifactId":"cache-plan","revision":"1b0390affa70f14cb700181df22a7c4c871df923ef49f83ecefe036191469c18","documentSha256":"056ddac5006384746a07d597ee9c3ca0d32aabb529fbfaea01f2ee17c0251e54","sourceSha256":"c1ecfeb7e5cc3f224513d0f5abfbf3c215cf9da5a6bb0d57b6b52318e9d111a8","dependencies":[{"kind":"image","id":"shot","path":"shot.png","sha256":"f8f4da97cfb06ded4cf44589751267e14ba0500a5856532cf0048470306215f0","bytes":68},{"kind":"data","id":"daily","path":"latency.csv","sha256":"29d00e82888925fd5527834b468aa273b5260836d1b9f207cb4d3ade0791c10e","bytes":42}],"children":{},"sources":{"docs":{"id":"docs","title":"Cache design notes","url":"https://example.com/cache"},"bench":{"id":"bench","title":"Staging benchmark"},"unused":{"id":"unused","title":"Background reading"}},"assets":{"shot":{"sha256":"f8f4da97cfb06ded4cf44589751267e14ba0500a5856532cf0048470306215f0","bytes":68,"mime":"image/png"}},"diagnostics":[]}</script><script type="application/json" id="explainer-reader-words">{"answer":"Answer","feedback":{"trigger":"Feedback","issue":"Open an issue","issueHint":"Bug report or suggestion","email":"Send email","copyEmail":"Copy email address","starPrompt":"If Archify helped you","star":"Star","starLabel":"Star Archify on GitHub","starTitle":"Support Archify on GitHub","starBody":"Every star helps us keep building and sharing it openly."},"answerMark":"A","scope":"Applies to","sources":"Sources","print":"Print / PDF","image":"Long image","imageHints":["Sharpest","Smallest","Opens anywhere"],"export":"Export","style":"Style","styles":{"clean":"Clean","editorial":"Editorial","product":"Product","swiss":"Swiss"},"auto":"System","light":"Light","dark":"Dark","typical":"Typical value","explore":"Open interactive view","exploreTitle":"Zoom, find nodes, trace paths, upstream and downstream, export images or motion","close":"Close","loading":"Opening diagram…","graph":"Diagram structure","changes":"Structure changes","added":"Added","removed":"Removed","modified":"Modified","copy":"Copy","copied":"Copied","walk":"Step through","walkMessages":"Play messages","walkFlow":"Walk the flow","prev":"Back","next":"Next","end":"Done","ask":"Ask","askQuote":"Ask about this","askPlaceholder":"What is unclear, or what should this part cover?","askCopy":"Copy question","askCopied":"Copied. Paste it to your agent.","askCancel":"Cancel","askChips":["I do not follow this part","Go deeper","Give an example","What is this based on?"],"askPage":"Page","askFile":"File","askWhere":"Where","askQuoteLabel":"Quote","askQuestion":"Question","askNote":"Copies the page, the panel and its ID, so your agent can revise just this part.","askPatch":"Revise only this panel with Archify panel replacement (patch explainer), keeping its ID.","tagline":"Turn anything you want to understand, plan, or share into an interactive visual."}</script><script id="explainer-reader">const ARCHIFY_EXPORT_CONTRACT={"omitSelector":"dialog,#toast,.skip-link,.tools,.ask-button,.ask-floating,.walk-bar,.walk-start,.interactive,.diagram-fit-status,.source-card,[data-archify-update-notice],[data-archify-update-notice-style]"};
+(() => {
   'use strict';
   const root = document.documentElement;
   const read = id => JSON.parse(document.getElementById(id).textContent);
@@ -482,9 +540,11 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
   const english = !root.lang.startsWith('zh');
   const say = (en,zh) => english ? en : zh;
   const byId = id => document.getElementById(id);
-  const all = (selector, within = document) => [...within.querySelectorAll(selector)];
+  const all = (selector, within = document) => Array.from(within.querySelectorAll(selector));
   let toastTimer;
   function notify(text) { const toast=byId('toast');toast.textContent=text;toast.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('visible'),3000); }
+  // Call during user activation; async also routes unavailable APIs and synchronous throws to failure handlers.
+  async function copyText(text) { await navigator.clipboard.writeText(text); }
   // Measured board layout. Each panel is measured at every column width, then each column template is
   // simulated and the one with the least page height and blank area wins. Panels keep source order on
   // a 1px row grid, so the DOM and reading order never change.
@@ -508,6 +568,7 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
     });
     const reset = () => { board.classList.remove('measured'); panels.forEach(panel=>{panel.style.gridColumn = '';panel.style.gridRow = '';}); };
     if (window.innerWidth <= 760 || panels.length < 2) { reset(); return; }
+    if (!board.clientWidth) return;
     const gap = parseFloat(getComputedStyle(board).columnGap) || 0;
     const column = (board.clientWidth - gap * 11) / 12;
     const px = span => span * column + (span - 1) * gap;
@@ -524,21 +585,24 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
     const items = panels.map(panel=>{
       const fixed = Number(panel.dataset.spanFixed) || 0;
       const wide = fixed >= 9 || Number((panel.className.match(/\bspan(\d+)\b/) || [])[1]) >= 9;
-      const min = Math.max(4,Number(panel.dataset.spanMin) || 4,fixed && fixed < 9 ? fixed : 0,readableSpan(panel));
+      const min = fixed || Math.max(4,Number(panel.dataset.spanMin) || 4,readableSpan(panel));
       const height = {}, fits = {};
-      for (const span of SPANS) {
+      // Authored widths are exact, including widths outside the automatic templates.
+      // Narrow tables and code keep their local scrolling instead of widening the panel.
+      for (const span of fixed ? [fixed] : SPANS) {
         panel.style.width = px(span) + 'px';
         height[span] = Math.ceil(panel.getBoundingClientRect().height);
-        fits[span] = span >= min && !all('.table-scroll,.diff-scroll,pre',panel).some(element=>element.scrollWidth > element.clientWidth + 1);
+        fits[span] = fixed ? true : span >= min && !all('.table-scroll,.diff-scroll,pre',panel).some(element=>element.scrollWidth > element.clientWidth + 1);
       }
       panel.style.width = '';
-      return {panel,wide,height,fits,text:panel.dataset.measure === 'text'};
+      return {panel,fixed,wide,height,fits,text:panel.dataset.measure === 'text'};
     });
     board.classList.remove('measuring');
     const width = board.clientWidth;
     const excess = (item,span) => item.text ? Math.max(0,px(span) - 720) / 720 * px(span) * item.height[span] * .6 : 0;
     // One set of column lines per section. Panels fill the shortest fitting column in source
-    // order; a panel that fits no column takes the full width and closes the section above it. The
+    // order; a panel that fits no column closes the section above it and uses its authored width,
+    // or the full width when automatic. The
     // last panel of every column stretches to the section bottom, so column edges and bottoms align.
     function simulate(template, section, forced = []) {
       const lines = template.reduce((acc,span)=>[...acc,acc[acc.length - 1] + span],[1]);
@@ -549,7 +613,7 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
       const close = () => {
         // A conclusion alone in its section takes the full width rather than leaving blank columns beside it.
         const alone = last.filter(Boolean);
-        if (alone.length === 1 && alone[0] === placed[0] && placed.length === 1 && template.length > 1) {
+        if (alone.length === 1 && !alone[0].item.fixed && alone[0] === placed[0] && placed.length === 1 && template.length > 1) {
           Object.assign(alone[0],{line:1,span:12,height:alone[0].item.height[12]});
           cursor += alone[0].height + gap;
           open();
@@ -572,9 +636,10 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
         if (!choices.length) {
           chosen.push(0);
           close();
-          placed.push({item,line:1,span:12,top:cursor,height:item.height[12]});
-          wide += excess(item,12);
-          cursor += item.height[12] + gap;
+          const span = item.fixed || 12;
+          placed.push({item,line:1,span,top:cursor,height:item.height[span]});
+          wide += excess(item,span);
+          cursor += item.height[span] + gap;
           continue;
         }
         // Reading order is top to bottom, then left to right: a panel never starts above the previous
@@ -677,15 +742,24 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
       const widened = smallest > 0 && smallest < minimumText && needed <= preview.clientWidth;
       if (widened) preview.style.setProperty('--native-width',Math.ceil(needed / 1.25) + 'px');
       const insufficient = smallest > 0 && smallest < minimumText && !widened;
-      if (insufficient) {
-        preview.dataset.diagramRequiredWidth = String(Math.ceil(svg.getBoundingClientRect().width * minimumText / smallest));
+      // On a phone, preserve the reading floor inside a local scroll surface.
+      // Desktop keeps the complete-fit contract and its actionable fit warning.
+      const scrolling = insufficient && window.innerWidth <= 760;
+      if (scrolling) {
+        svg.style.minWidth = Math.ceil(needed) + 'px';
+        preview.tabIndex = 0;
+      } else preview.removeAttribute('tabindex');
+      if (insufficient && !scrolling) {
+        preview.dataset.diagramRequiredWidth = String(Math.ceil(needed));
       } else delete preview.dataset.diagramRequiredWidth;
-      preview.dataset.diagramFit = insufficient ? 'insufficient' : 'fit';
+      preview.dataset.diagramFit = scrolling ? 'scroll' : insufficient ? 'insufficient' : 'fit';
       preview.dataset.diagramMinimumText = String(minimumText);
       const status = svg.closest('.block-diagram').querySelector('.diagram-fit-status');
       changed ||= status.hidden === insufficient;
       status.hidden = !insufficient;
-      status.textContent = insufficient ? say('This diagram cannot fit this page width with readable text. Open the interactive view to inspect it.','此图在当前页宽下放不下且文字会太小，请打开交互图查看。') : '';
+      status.textContent = scrolling
+        ? say('Scroll the diagram sideways, or focus it and use the arrow keys. Open the interactive view for the full diagram.','左右滑动查看图表；也可聚焦图框后按方向键。打开交互图可查看全图。')
+        : insufficient ? say('This diagram cannot fit this page width with readable text. Open the interactive view to inspect it.','此图在当前页宽下放不下且文字会太小，请打开交互图查看。') : '';
     });
     return changed;
   }
@@ -715,6 +789,12 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
     document.addEventListener('click',event=>{ if (!panel.hidden && !container.contains(event.target)) set(false); });
   }
   // The author picks a default style; a reader's own choice is kept for every explainer page.
+  let exportingCount = 0, pendingRelayout = false;
+  const relayout = () => {
+    if (exportingCount) { pendingRelayout = true; return; }
+    layoutBoard();
+    ensureDiagramReadability();
+  };
   const styleToggle = document.querySelector('[data-style-toggle]'), styleMenu = document.querySelector('.style-options');
   const styleItems = all('[data-style-choice]',styleMenu || document);
   const setStyle = (style, remember) => {
@@ -723,48 +803,458 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
     styleItems.forEach(item=>item.setAttribute('aria-checked',String(item.dataset.styleChoice === style)));
     styleToggle.querySelector('[data-style-label]').textContent = words.styles[style];
     styleToggle.querySelector('.style-swatch').dataset.swatch = style;
-    if (remember) { try { localStorage.setItem('archify-explainer-style',style); } catch {} requestAnimationFrame(()=>{ layoutBoard(); ensureDiagramReadability(); }); }
+    if (remember) { try { localStorage.setItem('archify-explainer-style',style); } catch {} requestAnimationFrame(relayout); }
   };
   try { const saved = localStorage.getItem('archify-explainer-style'); if (saved) setStyle(saved,false); } catch {}
   toolMenu(document.querySelector('.style-menu'),item=>setStyle(item.dataset.styleChoice,true),()=>styleItems.find(item=>item.getAttribute('aria-checked') === 'true'));
   toolMenu(document.querySelector('.export-menu'),item=>item.matches('[data-print]') ? window.print() : exportImage(item.dataset.exportImage));
-  // Long image: the page as laid out now, drawn through an SVG foreignObject at twice the pixel
+  // Long image: keep complete tables and code in a static image, at up to twice the pixel
   // density. Controls, dialogs and walk-through bars are left out. Browsers that refuse to export a
   // foreignObject canvas (Safari) get a notice pointing to Print / PDF.
   async function pageImage(format = 'png') {
-    const shell = document.querySelector('.shell'), width = document.documentElement.clientWidth, height = Math.ceil(shell.getBoundingClientRect().height + 48);
-    const clone = root.cloneNode(true);
-    clone.querySelectorAll('script,dialog,#toast,.skip-link,.tools,.ask-button,.ask-floating,.walk-bar,.walk-start,.interactive,.diagram-fit-status').forEach(element=>element.remove());
-    clone.querySelectorAll('.reader-highlight').forEach(element=>element.classList.remove('reader-highlight'));
-    clone.querySelectorAll('.focusing').forEach(element=>element.classList.remove('focusing'));
-    // Inside a foreignObject the page's <html> is not :root, so theme and style rules would drop out;
-    // the root's own attribute selects the same element with the same specificity.
-    const sheet = clone.querySelector('head>style'); if (sheet) sheet.textContent = sheet.textContent.replace(/:root\b/g,'[data-archify-artifact]');
-    clone.style.width = `${width}px`;
-    const xhtml = new XMLSerializer().serializeToString(clone);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject x="0" y="0" width="${width}" height="${height}">${xhtml}</foreignObject></svg>`;
-    const image = new Image();
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    await image.decode();
-    const scale = Math.min(2,16000 / height), canvas = document.createElement('canvas');
-    canvas.width = Math.round(width * scale); canvas.height = Math.round(height * scale);
-    const context = canvas.getContext('2d');
-    context.fillStyle = getComputedStyle(document.body).backgroundColor; context.fillRect(0,0,canvas.width,canvas.height);
-    context.drawImage(image,0,0,canvas.width,canvas.height);
-    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob ? resolve(blob) : reject(new Error('empty')),`image/${format}`,.92));
+    exportingCount++;
+    try {
+      const shell = document.querySelector('.shell'), liveWidth = root.clientWidth;
+      const liveShellWidth = shell.getBoundingClientRect().width;
+      const omitLightControls = new Set(all(ARCHIFY_EXPORT_CONTRACT.omitSelector,root));
+      const readingElements = selector => all(selector,shell).filter(el=>!el.closest(ARCHIFY_EXPORT_CONTRACT.omitSelector));
+      const maxOverflow = tables => {
+        let overflow = 0;
+        for (const table of tables) overflow = Math.max(overflow,table.scrollWidth - table.clientWidth);
+        return Math.ceil(overflow);
+      };
+      const expandingTables = new Set(readingElements('.table-scroll').filter(el=>el.scrollWidth > el.clientWidth));
+      const tableAncestors = new Set();
+      for (const table of readingElements('table')) {
+        if (table.closest('pre,.diff-scroll,.diagram-preview')) continue;
+        for (let el = table.parentElement; el && el !== shell; el = el.parentElement) {
+          if (el.scrollWidth > el.clientWidth + 1 && ['auto','scroll'].includes(getComputedStyle(el).overflowX)) expandingTables.add(el);
+        }
+      }
+      for (const table of expandingTables) {
+        for (let el = table.parentElement; el && el !== shell && !el.matches('.panel-body,.panel,.board'); el = el.parentElement) tableAncestors.add(el);
+      }
+      let width = liveWidth + maxOverflow(expandingTables);
+      let height = Math.ceil(shell.getBoundingClientRect().height + 48);
+      const wrap = new Set(readingElements('pre,.diff-scroll').filter(el=>el.scrollWidth > el.clientWidth + 1));
+      const wrapAncestors = new Set();
+      for (const item of wrap) {
+        for (let el = item.parentElement; el && el !== shell; el = el.parentElement) wrapAncestors.add(el);
+      }
+      if (board && (wrap.size || width > liveWidth)) {
+        for (const spacer of all(':scope>.board-spacer',board)) omitLightControls.add(spacer);
+      }
+
+      // Keep the live scripting mode when an inline media rule moves into a scriptless image.
+      // Width and height conditions still belong to the viewport used for layout.
+      const pinScriptingMedia = media => media.replace(/\(\s*scripting(?:\s*:\s*[\w-]+)?\s*\)/gi,
+        feature=>window.matchMedia(feature).matches ? '(min-width: 0px)' : '(max-width: -1px)');
+      const inlineRule = rule => {
+        if (rule.cssRules && rule.selectorText === undefined) {
+          const header = rule.type === CSSRule.MEDIA_RULE
+            ? `@media ${pinScriptingMedia(rule.conditionText)}`
+            : rule.cssText.slice(0,rule.cssText.indexOf('{'));
+          return `${header}{${Array.from(rule.cssRules,inlineRule).join('\n')}}`;
+        }
+        // In a foreignObject the document element no longer matches :root. Rewrite the
+        // selector only, keeping declaration values (including generated content) intact.
+        if (rule.type === CSSRule.STYLE_RULE && rule.selectorText.includes(':root')) {
+          const selector = rule.selectorText.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|:root\b/g,
+            token=>token === ':root' ? '[data-archify-artifact]' : token);
+          return selector + rule.cssText.slice(rule.selectorText.length);
+        }
+        return rule.cssText;
+      };
+
+      // Copy the light tree once, skipping payload scripts and reader UI before their
+      // descendants are copied. Only the clone receives export layout and serialized form state.
+      const clone = root.cloneNode(false);
+      const parents = [[root,clone]];
+      while (parents.length) {
+        const [source,parent] = parents.pop();
+        for (const node of source.childNodes) {
+          if (node.nodeType !== Node.ELEMENT_NODE) {
+            parent.append(node.cloneNode(false));
+            continue;
+          }
+          if (omitLightControls.has(node) || node.matches('script,noscript,iframe,link[rel~=stylesheet i]')) continue;
+          if (node.localName === 'style' && (node.disabled || node.sheet?.disabled)) continue;
+          const copy = node.cloneNode(false);
+          parent.append(copy);
+          if (node.localName === 'style') {
+            copy.textContent = node.sheet ? Array.from(node.sheet.cssRules,inlineRule).join('\n') : node.textContent;
+            if (node.media) copy.setAttribute('media',pinScriptingMedia(node.media));
+            continue;
+          }
+          if (node.localName === 'textarea') {
+            copy.textContent = node.value;
+            continue;
+          }
+          if (node.localName === 'input') {
+            copy.toggleAttribute('checked',node.checked);
+            if (node.type !== 'file' && (node.value || node.hasAttribute('value'))) copy.setAttribute('value',node.value);
+          } else if (node.localName === 'option') {
+            copy.toggleAttribute('selected',node.selected);
+          }
+          if (expandingTables.has(node)) copy.setAttribute('data-export-table-scroll','');
+          if (tableAncestors.has(node)) copy.setAttribute('data-export-table-ancestor','');
+          if (wrap.has(node)) copy.classList.add(node.localName === 'pre' ? 'export-code' : 'export-diff');
+          if (wrapAncestors.has(node)) copy.setAttribute('data-export-wrap-ancestor','');
+          if (node.childNodes.length) parents.push([node,copy]);
+        }
+      }
+
+      const svgNamespace = 'http://www.w3.org/2000/svg';
+      const svgDocumentUrl = document.URL.split('#')[0];
+      const svgBaseUrl = document.baseURI;
+      const explicitBase = document.querySelector('base[href]');
+      const svgUrlAttrs = new Set(['fill','stroke','filter','clip-path','mask','marker','marker-start','marker-mid','marker-end','cursor','shape-inside','shape-subtract','offset-path','color-profile']);
+      const svgPerShapeGeom = [['x','0px'],['y','0px'],['cx','0px'],['cy','0px'],['r','0px'],['rx','auto'],['ry','auto'],['d','none']];
+      const svgSizeTags = new Set(['svg','rect','image','foreignObject','use']);
+      const paintServerTags = new Set(['linearGradient','radialGradient','pattern','filter','clipPath','mask','marker']);
+      const inheritedSvgProps = ['fill','fill-opacity','fill-rule','stroke','stroke-opacity','stroke-width','stroke-dasharray','stroke-dashoffset','stroke-linecap','stroke-linejoin','stroke-miterlimit','color','visibility','clip-rule','color-interpolation','color-interpolation-filters','paint-order','shape-rendering','font-family','font-size','font-weight','font-style','font-stretch','font-variant','letter-spacing','word-spacing','text-anchor','dominant-baseline'];
+      const paintSvgProps = [['stop-color','rgb(0, 0, 0)'],['stop-opacity','1'],['flood-color','rgb(0, 0, 0)'],['flood-opacity','1'],['lighting-color','rgb(255, 255, 255)'],['opacity','1'],['mask-type','luminance'],['vector-effect','none'],['filter','none'],['clip-path','none'],['mask','none'],['marker-start','none'],['marker-mid','none'],['marker-end','none'],['transform','none']];
+
+      const resolveSvgFragment = (raw,fromCss = false) => {
+        const value = raw.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g,'').replace(/[\t\n\r]/g,'');
+        if (!value.includes('#')) return raw;
+        if (value.startsWith('#') && (fromCss || !explicitBase)) return value;
+        try {
+          const resolved = new URL(value,svgBaseUrl).href;
+          const index = resolved.indexOf('#');
+          if (resolved.slice(0,index) === svgDocumentUrl) return resolved.slice(index);
+          return resolved;
+        } catch {
+          return raw;
+        }
+      };
+      const decodeSvgCssUrl = value => value.replace(/\\(?:([0-9a-f]{1,6})(?:\r\n|[ \t\n\r\f])?|(\r\n|[\s\S]))/gi,(_,hex,ch)=>{
+        if (!hex) return /[\r\n\f]/.test(ch) ? '' : ch;
+        const code = parseInt(hex,16);
+        return !code || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff) ? '\ufffd' : String.fromCodePoint(code);
+      });
+      const mapSvgCssUrls = (css,visit) => {
+        if (!/url\(/i.test(css)) return css;
+        // Skip comments and ordinary strings, including strings in content declarations.
+        const tokens = /\/\*[\s\S]*?(?:\*\/|$)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|url\(\s*(?:"((?:\\[\s\S]|[^"\\])*)"|'((?:\\[\s\S]|[^'\\])*)'|((?:\\(?:[0-9a-f]{1,6}(?:\r\n|[ \t\n\r\f])?|[^\n\r\f])|[^\s"'()\\])*))\s*\)|(?:\\[\s\S]|[\w\u0080-\uffff-])+/gi;
+        return css.replace(tokens,(token,double,single,bare)=>{
+          const raw = double ?? single ?? bare;
+          if (raw === undefined) return token;
+          const url = decodeSvgCssUrl(raw);
+          const mapped = visit(url);
+          if (mapped === undefined || mapped === url) return token;
+          return 'url("' + mapped.replace(/["\\\n\r\f]/g,ch=>'\\' + ch.codePointAt(0).toString(16) + ' ') + '")';
+        });
+      };
+      const svgHrefAttr = (el,attr) => el.namespaceURI === svgNamespace && el.localName !== 'a' && (attr.localName === 'href' || attr.name === 'xlink:href');
+      const svgCssAttr = (el,attr) => attr.name === 'style' || (el.namespaceURI === svgNamespace && svgUrlAttrs.has(attr.name));
+
+      const snapshotRetainedSvgStyles = (liveRoot,copyRoot) => {
+        for (const stack = [[liveRoot,copyRoot,false]]; stack.length;) {
+          const [lEl,copy,inPaintServer] = stack.pop();
+          if (lEl.matches('style,script,noscript')) continue;
+          const painted = inPaintServer || paintServerTags.has(lEl.localName);
+          if (lEl.namespaceURI === svgNamespace) {
+            const cs = window.getComputedStyle(lEl);
+            const parentStyle = !painted && lEl !== liveRoot && window.getComputedStyle(lEl.parentElement);
+            for (const prop of inheritedSvgProps) {
+              const value = cs.getPropertyValue(prop);
+              if (value && (painted || (parentStyle && value !== parentStyle.getPropertyValue(prop)))) copy.style.setProperty(prop,value,painted ? 'important' : '');
+            }
+            for (const [prop,initial] of paintSvgProps) {
+              const value = cs.getPropertyValue(prop);
+              if (value && (painted || value !== initial)) copy.style.setProperty(prop,value,painted ? 'important' : '');
+            }
+            // The relocated copy may no longer match the selectors that set its geometry.
+            for (const [prop,initial] of svgPerShapeGeom) {
+              const value = cs.getPropertyValue(prop);
+              if (value && (value !== initial || lEl.hasAttribute(prop))) copy.style.setProperty(prop,value,'important');
+            }
+            if (svgSizeTags.has(lEl.localName)) {
+              const computed = lEl.computedStyleMap?.();
+              for (const prop of ['width','height']) {
+                // Computed style preserves percentages in the original viewport.
+                const value = computed?.get(prop)?.toString() || cs.getPropertyValue(prop);
+                if (value && (value !== 'auto' || lEl.hasAttribute(prop))) copy.style.setProperty(prop,value,'important');
+              }
+            }
+          }
+          for (let i = lEl.children.length - 1; i >= 0; i--) stack.push([lEl.children[i],copy.children[i],painted]);
+        }
+        if (/currentcolor/i.test(copyRoot.outerHTML) && !copyRoot.style.color) {
+          copyRoot.style.color = window.getComputedStyle(liveRoot).color;
+        }
+      };
+
+      const scanRefIdsInCss = (css,addRef) => mapSvgCssUrls(css,raw=>{ addRef(resolveSvgFragment(raw,true)); });
+      const scanSvgElementRefs = (el,addRef) => {
+        for (const attr of el.attributes) {
+          if (svgHrefAttr(el,attr)) addRef(resolveSvgFragment(attr.value));
+          else if (svgCssAttr(el,attr)) scanRefIdsInCss(attr.value,addRef);
+        }
+      };
+      const buildRetainedOmittedSvgDefs = exportRoot => {
+        const candidates = new Map();
+        for (const control of omitLightControls) {
+          for (const el of [control,...all('[id]',control)]) {
+            if (el.namespaceURI === svgNamespace && el.id && !el.matches('script,style') && !candidates.has(el.id)) candidates.set(el.id,el);
+          }
+        }
+        if (!candidates.size) return null;
+        const keptIds = new Set(all('[id]',exportRoot).map(el=>el.id)), pending = new Set();
+        if (exportRoot.id) keptIds.add(exportRoot.id);
+        const addRef = fragment => {
+          if (!fragment.startsWith('#') || fragment.length === 1) return;
+          const id = fragment.slice(1);
+          pending.add(id);
+          try { pending.add(decodeURIComponent(id)); } catch {}
+        };
+        for (const el of [exportRoot,...all('style,[style],svg,svg *',exportRoot)]) {
+          if (el.localName === 'style') scanRefIdsInCss(el.textContent,addRef);
+          scanSvgElementRefs(el,addRef);
+        }
+        const retained = new Map();
+        // Iterating a Set visits IDs added while scanning a retained definition.
+        for (const id of pending) {
+          const candidate = candidates.get(id);
+          if (!candidate || keptIds.has(id) || retained.has(candidate)) continue;
+          const copy = candidate.cloneNode(true);
+          snapshotRetainedSvgStyles(candidate,copy);
+          for (const child of all('script,noscript,style,iframe,link[rel~=stylesheet i]',copy)) child.remove();
+          for (const el of [copy,...all('*',copy)]) scanSvgElementRefs(el,addRef);
+          retained.set(candidate,copy);
+        }
+        if (!retained.size) return null;
+
+        const holder = document.createElement('div');
+        holder.setAttribute('data-archify-retained-defs','');
+        holder.setAttribute('aria-hidden','true');
+        holder.style.cssText = 'position:fixed!important;left:-100000px!important;top:0!important;width:0!important;height:0!important;overflow:hidden!important;contain:layout paint style!important;pointer-events:none!important';
+        const byViewport = new Map();
+        const seenIds = new Set(keptIds);
+        for (const candidate of candidates.values()) {
+          const copy = retained.get(candidate);
+          if (!copy || seenIds.has(candidate.id)) continue;
+          let ancestor = candidate.parentElement;
+          while (ancestor && !retained.has(ancestor)) ancestor = ancestor.parentElement;
+          if (ancestor) continue;
+          for (const el of [copy,...all('*',copy)]) {
+            el.removeAttribute('class');
+            for (const {name} of [...el.attributes]) {
+              if (name.startsWith('data-') || ['role','tabindex','aria-haspopup'].includes(name)) el.removeAttribute(name);
+            }
+            if (!el.id) continue;
+            if (seenIds.has(el.id)) el.removeAttribute('id');
+            else seenIds.add(el.id);
+          }
+          const owner = candidate.ownerSVGElement;
+          let defs = byViewport.get(owner);
+          if (!defs) {
+            const viewport = document.createElementNS(svgNamespace,'svg');
+            let width = 0, height = 0;
+            if (owner) {
+              for (const name of ['viewBox','preserveAspectRatio']) {
+                if (owner.hasAttribute(name)) viewport.setAttribute(name,owner.getAttribute(name));
+              }
+              const cs = window.getComputedStyle(owner), rect = owner.getBoundingClientRect();
+              width = parseFloat(cs.width) || rect.width || owner.width?.baseVal?.value || owner.viewBox?.baseVal?.width || 0;
+              height = parseFloat(cs.height) || rect.height || owner.height?.baseVal?.value || owner.viewBox?.baseVal?.height || 0;
+            }
+            viewport.setAttribute('width',String(width));
+            viewport.setAttribute('height',String(height));
+            viewport.style.cssText = `display:block!important;width:${width}px!important;height:${height}px!important;overflow:hidden!important`;
+            defs = document.createElementNS(svgNamespace,'defs');
+            viewport.append(defs);
+            holder.append(viewport);
+            byViewport.set(owner,defs);
+          }
+          defs.append(copy);
+        }
+        return holder;
+      };
+
+      const normalizeSameDocRefsInTree = treeRoot => {
+        for (const el of [treeRoot,...all('svg,svg *,[style],style',treeRoot)]) {
+          if (el.localName === 'style') el.textContent = mapSvgCssUrls(el.textContent,url=>resolveSvgFragment(url,true));
+          for (const attr of [...el.attributes]) {
+            if (svgHrefAttr(el,attr)) {
+              const resolved = resolveSvgFragment(attr.value);
+              if (attr.value.trim().startsWith('#') && !resolved.startsWith('#')) el.removeAttributeNode(attr);
+              else attr.value = resolved;
+            } else if (svgCssAttr(el,attr)) attr.value = mapSvgCssUrls(attr.value,url=>resolveSvgFragment(url,true));
+          }
+        }
+        for (const base of all('base[href]',treeRoot)) base.removeAttribute('href');
+      };
+
+      const retainedDefs = buildRetainedOmittedSvgDefs(clone);
+      if (retainedDefs) clone.querySelector('body').append(retainedDefs);
+      normalizeSameDocRefsInTree(clone);
+      for (const el of all('.reader-highlight,.focusing',clone)) el.classList.remove('reader-highlight','focusing');
+      for (const svg of all('.diagram-preview>svg',clone)) svg.style.setProperty('min-width','0px','important');
+
+      const exportStyle = document.createElement('style');
+      exportStyle.textContent = `
+        *,*::before,*::after{animation:none!important;transition:none!important}
+        [data-export-table-scroll],[data-export-table-ancestor]{width:auto!important;inline-size:auto!important;max-width:none!important;max-inline-size:none!important;flex-basis:auto!important;height:auto!important;max-height:none!important;block-size:auto!important;max-block-size:none!important;overflow:visible!important}
+        [data-export-table-scroll]{overflow-x:auto!important}
+        [data-export-wrap-ancestor],.export-code,.export-diff{height:auto!important;max-height:none!important;block-size:auto!important;max-block-size:none!important;overflow-y:visible!important}
+        .export-code,.export-diff{overflow:visible!important}
+        .export-code,.export-code *,.export-diff code,.export-diff code *{white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+      `;
+      clone.querySelector('head').append(exportStyle);
+      const copyBoard = clone.querySelector('.board');
+      if (wrap.size) {
+        copyBoard.classList.remove('measured');
+        all(':scope>.panel',copyBoard).forEach(panel=>panel.style.gridRow='');
+      }
+      const copyShell = clone.querySelector('.shell');
+      if (width > liveWidth) {
+        copyBoard.style.display = 'flex';
+        copyBoard.style.flexDirection = 'column';
+        copyShell.style.width = `${liveShellWidth + width - liveWidth}px`;
+        copyShell.style.maxWidth = 'none';
+      }
+      clone.style.width = `${width}px`;
+
+      const pictureMedia = all('picture>source[media]',clone).map(source=>[source,pinScriptingMedia(source.media)]);
+      const syncPictureMedia = win => {
+        if (pictureMedia.length && win !== window) {
+          // Flush changes to the embedding frame before querying its resized viewport.
+          win.frameElement.getBoundingClientRect();
+          clone.getBoundingClientRect();
+        }
+        for (const [source,query] of pictureMedia) {
+          if (query.trim()) source.media = win.matchMedia(query).matches ? 'all' : 'not all';
+        }
+      };
+      const waitStagedImages = async doc => {
+        const images = all('img',doc);
+        if (!images.length) return;
+        // Give responsive sources a rendering opportunity to update currentSrc before decode.
+        await Promise.race([
+          new Promise(resolve=>doc.defaultView.requestAnimationFrame(()=>doc.defaultView.requestAnimationFrame(resolve))),
+          new Promise(resolve=>setTimeout(resolve,40)),
+        ]);
+        let timer;
+        try {
+          await Promise.race([
+            Promise.all(images.map(img=>img.decode().catch(()=>{
+              if (img.complete) return;
+              return new Promise(resolve=>{
+                img.addEventListener('load',resolve,{once:true});
+                img.addEventListener('error',resolve,{once:true});
+              });
+            }))),
+            new Promise((_,reject)=>{ timer = setTimeout(()=>reject(new Error('Export image load timed out')),10000); }),
+          ]);
+        } finally { clearTimeout(timer); }
+      };
+      const refineFrameTables = frame => {
+        const tables = all('.table-scroll,[data-export-table-scroll]',copyShell);
+        const widen = extra => {
+          width += extra;
+          frame.style.width = clone.style.width = `${width}px`;
+          copyShell.style.width = `${liveShellWidth + width - liveWidth}px`;
+        };
+        const remaining = maxOverflow(tables);
+        if (remaining) widen(remaining);
+        for (const table of tables) {
+          if (!table.hasAttribute('data-export-table-scroll') || table.scrollWidth <= table.clientWidth + 1) continue;
+          table.style.setProperty('min-width',`${table.scrollWidth}px`,'important');
+          table.style.setProperty('overflow-x','visible','important');
+          const panel = table.closest('.panel');
+          if (panel) {
+            const clipped = Math.ceil(table.getBoundingClientRect().right - panel.getBoundingClientRect().right + 20);
+            if (clipped > 0) widen(clipped);
+          }
+        }
+        if (tables.some(table=>table.scrollWidth > table.clientWidth + 1)) throw new Error('Export table does not fit');
+      };
+      if (width > liveWidth || wrap.size || clone.querySelector('[data-diagram-fit="scroll"]')) {
+        // Measure the clone at the export viewport. Its styles, focus and layout stay
+        // isolated from the reader, including while images settle after a second resize.
+        const frame = document.createElement('iframe');
+        frame.setAttribute('sandbox','allow-same-origin');
+        frame.style.cssText = `position:fixed;left:-100000px;top:0;width:${width}px;height:${window.innerHeight}px;border:0;visibility:hidden;pointer-events:none`;
+        const loaded = new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
+        frame.srcdoc = '<!doctype html>';
+        root.append(frame);
+        try {
+          await loaded;
+          const doc = frame.contentDocument;
+          doc.replaceChild(clone,doc.documentElement);
+          syncPictureMedia(frame.contentWindow);
+          await Promise.all([doc.fonts.ready,waitStagedImages(doc)]);
+          if (width > liveWidth) {
+            const previousWidth = width;
+            refineFrameTables(frame);
+            if (width !== previousWidth) {
+              syncPictureMedia(frame.contentWindow);
+              await waitStagedImages(doc);
+            }
+          }
+          height = Math.ceil(copyShell.getBoundingClientRect().height + 48);
+        } finally { frame.remove(); }
+      } else {
+        syncPictureMedia(window);
+      }
+
+      const xmlNcNameRe = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
+      for (const el of [clone,...clone.querySelectorAll('*')]) {
+        for (const attr of [...el.attributes]) {
+          if (attr.namespaceURI) continue;
+          const name = attr.name, colon = name.indexOf(':');
+          if (colon < 0) continue;
+          const prefix = name.slice(0,colon), local = name.slice(colon + 1);
+          el.removeAttributeNode(attr);
+          if (!xmlNcNameRe.test(prefix) || !xmlNcNameRe.test(local)) continue;
+          if (prefix.toLowerCase() === 'xmlns') {
+            if (attr.value && local.toLowerCase() !== 'xml' && local.toLowerCase() !== 'xmlns') {
+              try { el.setAttributeNS('http://www.w3.org/2000/xmlns/',name,attr.value); } catch {}
+            }
+            continue;
+          }
+          let ns = prefix === 'xml' ? 'http://www.w3.org/XML/1998/namespace' : prefix === 'xlink' ? 'http://www.w3.org/1999/xlink' : '';
+          if (!ns) {
+            for (let anc = el; anc; anc = anc.parentElement) {
+              const decl = anc.getAttributeNS('http://www.w3.org/2000/xmlns/',prefix) || anc.getAttribute(`xmlns:${prefix}`);
+              if (decl) { ns = decl; break; }
+            }
+            if (!ns) ns = `urn:archify-ns:${prefix}`;
+          }
+          if (!el.hasAttributeNS(ns,local)) {
+            try { el.setAttributeNS(ns,name,attr.value); } catch {}
+          }
+        }
+      }
+      const xhtml = new XMLSerializer().serializeToString(clone);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject x="0" y="0" width="${width}" height="${height}">${xhtml}</foreignObject></svg>`;
+      const image = new Image();
+      image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      await image.decode();
+      const scale = Math.min(2,16000 / Math.max(width,height)), canvas = document.createElement('canvas');
+      canvas.width = Math.round(width * scale); canvas.height = Math.round(height * scale);
+      const context = canvas.getContext('2d');
+      context.fillStyle = getComputedStyle(document.body).backgroundColor; context.fillRect(0,0,canvas.width,canvas.height);
+      context.drawImage(image,0,0,canvas.width,canvas.height);
+      return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob ? resolve(blob) : reject(new Error('empty')),`image/${format}`,.92));
+    } finally {
+      if (!--exportingCount && pendingRelayout) { pendingRelayout = false; relayout(); }
+    }
   }
   const exportToggle = document.querySelector('[data-export-toggle]');
   // PNG keeps text sharpest; WebP and JPG are smaller to share. A browser that cannot encode the
   // chosen format returns PNG, and the file is named for what it actually holds.
   async function exportImage(format) {
-    exportToggle.disabled = true;
+    if (exportToggle) exportToggle.disabled = true;
     try {
       const blob = await pageImage(format), link = document.createElement('a'), extension = {'image/jpeg':'jpg','image/webp':'webp'}[blob.type] || 'png';
       if (blob.type !== `image/${format}`) notify(say(`This browser cannot save ${format.toUpperCase()}; saved as PNG.`,`当前浏览器不支持导出 ${format.toUpperCase()}，已改存为 PNG。`));
       link.href = URL.createObjectURL(blob); link.download = `${(document.querySelector('h1')?.textContent || 'explainer').trim().replace(/[\\/:*?"<>|]+/g,' ').slice(0,80)}.${extension}`;
       document.body.append(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(link.href),4000);
     } catch { notify(say('This browser cannot export the page as an image. Use Print / PDF instead.','当前浏览器无法导出长图，请用"打印 / PDF"。')); }
-    finally { exportToggle.disabled = false; }
+    finally { if (exportToggle) exportToggle.disabled = false; }
   }
   window.ArchifyExplainer = {pageImage};
   // Only the isolated srcdoc copy receives this bridge. The payload remains byte-for-byte native.
@@ -799,6 +1289,8 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
     const frame = document.createElement('iframe'); frame.addEventListener('load',()=>{viewerDialog.dataset.nativeLoaded = id;}); frame.title = byId('diagram-dialog-title').textContent;
     frame.setAttribute('sandbox','allow-scripts allow-downloads allow-modals');
     const script = `<script>(()=>{
+      // The page around this Viewer names the diagram, so the preset's standalone badges stay off.
+      document.documentElement.dataset.hosted='explainer';
       const token=${JSON.stringify(token)};
       let pending=null;
       const settle=data=>requestAnimationFrame(()=>{
@@ -837,7 +1329,7 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
     viewerDialog.append(frame);
     nativeHtml(diagram).then(html=>{
       if (viewer?.frame !== frame) return;
-      const end = html.toLowerCase().lastIndexOf('</body>');
+      const end = html.toLowerCase().lastIndexOf('<\/body>');
       frame.srcdoc = end < 0 ? html + script : html.slice(0,end) + script + html.slice(end);
     },()=>notify(say('This diagram could not be opened.','无法打开此交互图。')));
   }
@@ -854,8 +1346,8 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
   all('[data-open-diagram]').forEach(button=>button.addEventListener('click',()=>openViewer(button.dataset.openDiagram,'',button)));
   // A node clicked in the preview opens the interactive view focused on it, with its links.
   all('.diagram-preview').forEach(preview=>preview.addEventListener('click',event=>{
-    const node = event.target.closest('[data-node-id]')?.dataset.nodeId, block = preview.closest('.block');
-    if (node) openViewer(block.id,`focus=${encodeURIComponent(node)}`,block.querySelector('[data-open-diagram]'));
+    const node = event.target.closest('[data-node-id]'), block = preview.closest('.block');
+    if (node) openViewer(block.id,`focus=${encodeURIComponent(node.dataset.nodeId)}`,node.hasAttribute('tabindex') ? node : block.querySelector('[data-open-diagram]'));
   }));
   // One spotlight for every text-to-diagram link: the named nodes and edges stay lit, the rest dims.
   const previewOf = id => byId(id)?.querySelector('.diagram-preview');
@@ -917,6 +1409,23 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
       preview.addEventListener('mouseleave',()=>all('.term-lit').forEach(term=>term.classList.remove('term-lit')));
     });
   }
+  const domEl = (tag,attrs = {},...kids) => {
+    const node = document.createElement(tag);
+    for (const [k,v] of Object.entries(attrs)) {
+      if (v === true) node.setAttribute(k,'');
+      else if (v !== false && v !== null && v !== undefined) node.setAttribute(k,String(v));
+    }
+    for (const kid of kids) if (kid !== false && kid !== null && kid !== undefined) node.append(kid);
+    return node;
+  };
+  const svgIconEl = pathData => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 16 16');
+    const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',pathData);
+    svg.append(p);
+    return svg;
+  };
   // Walk-through: step lists that point into a diagram, and sequence diagrams message by message.
   // Each step lights its part of the diagram; arrow keys move, Escape ends.
   let walking = null;
@@ -925,8 +1434,13 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
     if (walking?.control === control) { stop(); return; }
     stop();
     let index = 0;
-    const bar = document.createElement('div'); bar.className = 'walk-bar';
-    bar.innerHTML = `<button type="button" data-walk="prev">← ${words.prev}</button><span class="walk-count"></span><button type="button" data-walk="next">${words.next} →</button><span class="walk-text" aria-live="polite"></span><button type="button" data-walk="end">${words.end}</button>`;
+    const bar = domEl('div',{class:'walk-bar'},
+      domEl('button',{type:'button','data-walk':'prev'},`← ${words.prev}`),
+      domEl('span',{class:'walk-count'}),
+      domEl('button',{type:'button','data-walk':'next'},`${words.next} →`),
+      domEl('span',{class:'walk-text','aria-live':'polite'}),
+      domEl('button',{type:'button','data-walk':'end'},words.end),
+    );
     // A diagram's bar sits above the diagram, so it stays in view while a tall diagram scrolls past.
     const figure = control.closest('figcaption')?.closest('figure'); if (figure) figure.before(bar); else control.after(bar);
     // The bar takes the start button's place while the walk runs, so one set of controls shows.
@@ -997,37 +1511,64 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
   }
   all('[data-copy]').forEach(button=>button.addEventListener('click',()=>{
     const text = button.closest('figure').querySelector('pre code').textContent;
-    Promise.resolve(navigator.clipboard?.writeText(text)).then(()=>{button.textContent = words.copied;setTimeout(()=>{button.textContent = words.copy;},1600);},()=>notify(say('Copy failed.','复制失败。')));
+    copyText(text).then(()=>{button.textContent = words.copied;setTimeout(()=>{button.textContent = words.copy;},1600);},()=>notify(say('Copy failed. Select the code and copy it manually.','复制失败，请选中代码后手动复制。')));
   }));
   // Follow-up questions: a reader asks about a panel, or about selected text in it, and copies a
   // message that names the page, the panel ID and the quote, so the agent can revise just that panel.
   function setupAsk() {
-    const dialog = document.createElement('dialog'); dialog.className = 'ask-dialog';
     const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-    dialog.innerHTML = `<form method="dialog"><header><div><h2 id="ask-title">${words.ask}</h2><p class="ask-where"></p></div><button type="button" class="ask-close" data-ask-cancel aria-label="${words.askCancel}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></header><blockquote hidden></blockquote><div class="ask-chips" role="group" aria-label="${words.askQuestion}">${words.askChips.map(chip=>`<button type="button" data-chip>${chip}</button>`).join('')}</div><textarea rows="4" aria-labelledby="ask-title" placeholder="${words.askPlaceholder}"></textarea><footer><p class="ask-note">${words.askNote}</p><button type="button" data-ask-cancel>${words.askCancel}</button><button type="submit" class="primary">${words.askCopy}<kbd>${mac ? '⌘↵' : 'Ctrl ↵'}</kbd></button></footer></form>`;
+    const closeIcon = svgIconEl('M4 4l8 8M12 4l-8 8');
+    closeIcon.setAttribute('aria-hidden','true');
+    const chipButtons = Array.isArray(words.askChips)
+      ? words.askChips.map(chip=>domEl('button',{type:'button','data-chip':true},String(chip)))
+      : [];
+    const dialog = domEl('dialog',{class:'ask-dialog'},
+      domEl('form',{method:'dialog'},
+        domEl('header',{},
+          domEl('div',{},domEl('h2',{id:'ask-title'},words.ask),domEl('p',{class:'ask-where'})),
+          domEl('button',{type:'button',class:'ask-close','data-ask-cancel':true,'aria-label':words.askCancel},closeIcon),
+        ),
+        domEl('blockquote',{hidden:true}),
+        domEl('div',{class:'ask-chips',role:'group','aria-label':words.askQuestion},...chipButtons),
+        domEl('textarea',{rows:'4','aria-labelledby':'ask-title',placeholder:words.askPlaceholder}),
+        domEl('footer',{},
+          domEl('p',{class:'ask-note',role:'status'},words.askNote),
+          domEl('button',{type:'button','data-ask-cancel':true},words.askCancel),
+          domEl('button',{type:'submit',class:'primary'},words.askCopy,domEl('kbd',{},mac ? '⌘↵' : 'Ctrl ↵')),
+        ),
+      ),
+    );
     document.body.append(dialog);
-    const area = dialog.querySelector('textarea'), quoteBox = dialog.querySelector('blockquote');
-    let context = null;
+    const area = dialog.querySelector('textarea'), quoteBox = dialog.querySelector('blockquote'), note = dialog.querySelector('.ask-note');
+    // The generated message left in the textarea after a failed copy; a retry copies it unchanged,
+    // while editing or clicking a chip strips its outer envelope instead of nesting a second copy.
+    let context = null, manual = null;
     const open = (panel, quote = '') => {
       const number = panel.id === 'answer' ? words.answer : panel.querySelector('.panel-id')?.textContent.trim();
       const title = panel.id === 'answer' ? words.answer : panel.dataset.title || panel.querySelector('h2')?.textContent.trim();
-      context = {panel,quote,number,title};
+      context = {panel,quote,number,title}; manual = null;
       dialog.querySelector('.ask-where').textContent = panel.id === 'answer' ? title : say(`Panel ${number} · ${title}`,`面板 ${number} · ${title}`);
       all('[data-chip]',dialog).forEach(chip=>chip.setAttribute('aria-pressed','false'));
       quoteBox.hidden = !quote; quoteBox.textContent = quote;
-      area.value = ''; dialog.showModal(); area.focus();
+      area.value = ''; note.textContent = words.askNote; dialog.showModal(); area.focus();
     };
+    function questionBody() {
+      const value = area.value;
+      if (!manual) return value;
+      const body = manual.prefix && value.startsWith(manual.prefix) ? value.slice(manual.prefix.length) : value;
+      return manual.suffix && body.endsWith(manual.suffix) ? body.slice(0, -manual.suffix.length) : body;
+    }
     // A suggested question is added once; choosing it again takes it back out.
     dialog.querySelectorAll('[data-chip]').forEach(chip=>chip.addEventListener('click',()=>{
-      const lines = area.value.split('\n').filter(line=>line.trim()), on = !lines.includes(chip.textContent);
+      const lines = questionBody().split('\n').filter(line=>line.trim()), on = !lines.includes(chip.textContent);
+      manual = null;
       area.value = (on ? [...lines,chip.textContent] : lines.filter(line=>line !== chip.textContent)).join('\n');
       chip.setAttribute('aria-pressed',String(on)); area.focus();
     }));
     area.addEventListener('keydown',event=>{ if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); dialog.querySelector('form').requestSubmit(); } });
     dialog.querySelectorAll('[data-ask-cancel]').forEach(button=>button.addEventListener('click',()=>dialog.close()));
-    dialog.querySelector('form').addEventListener('submit',event=>{
-      event.preventDefault();
-      const {panel,quote,number,title} = context, page = document.querySelector('h1')?.textContent.trim();
+    function buildMessage(question) {
+      const {panel,quote,number,title} = context, page = document.querySelector('.masthead')?.dataset.title || document.querySelector('h1')?.textContent.trim();
       const file = location.protocol === 'file:' ? decodeURIComponent(location.pathname) : location.href.split('#')[0];
       const quoteMark = text => english ? `"${text}"` : `「${text}」`;
       const lines = [
@@ -1035,11 +1576,15 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
         `${words.askFile}${say(': ','：')}${file}`,
         `${words.askWhere}${say(': ','：')}${panel.id === 'answer' ? title : say(`Panel ${number} ${quoteMark(title)}`,`面板 ${number}${quoteMark(title)}`)}${say(` (ID: ${panel.id})`,`（ID: ${panel.id}）`)}`,
         ...(quote ? [`${words.askQuoteLabel}${say(': ','：')}${quoteMark(quote)}`] : []),
-        `${words.askQuestion}${say(': ','：')}${area.value.trim() || words.askChips[0]}`,
-        ...(panel.id === 'answer' ? [] : [words.askPatch]),
       ];
-      const text = lines.join('\n');
-      Promise.resolve(navigator.clipboard?.writeText(text)).then(()=>{ dialog.close(); notify(words.askCopied); },()=>{ area.value = text; area.select(); });
+      const prefix = `${lines.join('\n')}\n${words.askQuestion}${say(': ','：')}`;
+      const suffix = panel.id === 'answer' ? '' : `\n${words.askPatch}`;
+      return { prefix, suffix, text: `${prefix}${question}${suffix}` };
+    }
+    dialog.querySelector('form').addEventListener('submit',event=>{
+      event.preventDefault();
+      const payload = manual !== null && area.value === manual.text ? manual : buildMessage(questionBody().trim() || words.askChips[0]);
+      copyText(payload.text).then(()=>{ manual = null; dialog.close(); notify(words.askCopied); },()=>{ manual = payload; area.value = payload.text; area.focus(); area.select(); note.textContent = say('Copy failed. The text is selected; copy it manually.','复制失败，已选中文本，请手动复制。'); });
     });
     all('.panel').forEach(panel=>{
       const button = document.createElement('button'); button.type = 'button'; button.className = 'ask-button interactive'; button.textContent = words.ask;
@@ -1064,55 +1609,103 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
   }
   // Source cards: hovering or focusing a citation shows where the claim comes from, with the pinned
   // code excerpt for a repository source, so a reader can check it without leaving the page.
-  const glyph = path => `<svg viewBox="0 0 16 16"><path d="${path}"/></svg>`;
-  const sourceIcons = {
-    code:glyph('M5.5 5 2.5 8l3 3M10.5 5l3 3-3 3M9 3.5 7 12.5'),
-    web:glyph('M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM2 8h12M8 2c1.7 1.6 2.5 3.6 2.5 6S9.7 12.4 8 14C6.3 12.4 5.5 10.4 5.5 8S6.3 3.6 8 2z'),
-    note:glyph('M4 2.5h5.5l2.5 2.5v8.5H4zM9.5 2.5V5H12M6 8h4M6 10.5h4'),
+  const sourceIconPaths = {
+    code:'M5.5 5 2.5 8l3 3M10.5 5l3 3-3 3M9 3.5 7 12.5',
+    web:'M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM2 8h12M8 2c1.7 1.6 2.5 3.6 2.5 6S9.7 12.4 8 14C6.3 12.4 5.5 10.4 5.5 8S6.3 3.6 8 2z',
+    note:'M4 2.5h5.5l2.5 2.5v8.5H4zM9.5 2.5V5H12M6 8h4M6 10.5h4',
   };
   function setupSourceCards() {
     const sources = prepared.preparedSources?.sources || {};
-    const card = document.createElement('div'); card.className = 'source-card'; card.hidden = true; card.setAttribute('role','tooltip');
+    const card = document.createElement('div'); card.className = 'source-card'; card.hidden = true; card.setAttribute('role','group'); card.setAttribute('aria-label',say('Source details','来源详情'));
     document.body.append(card);
-    let hideTimer;
-    const hide = () => { hideTimer = setTimeout(()=>{ card.hidden = true; },160); };
+    let hideTimer, opener;
+    const hide = () => { clearTimeout(hideTimer); hideTimer = setTimeout(()=>{ if (!card.contains(document.activeElement)) card.hidden = true; },160); };
     card.addEventListener('mouseenter',()=>clearTimeout(hideTimer)); card.addEventListener('mouseleave',hide);
-    const show = (link, id = decodeURIComponent(link.getAttribute('href').slice('#source-'.length))) => {
-      const source = sources[id] || prepared.document?.sources?.find(entry=>entry.id === id);
-      if (!source) return;
+    card.addEventListener('focusin',()=>clearTimeout(hideTimer)); card.addEventListener('focusout',hide);
+    const show = (link, id = decodeURIComponent(link.getAttribute('href').slice('#source-'.length)), blockId) => {
+      const content = blockId && byId(blockId);
+      const source = sources[id] || prepared.document?.sources?.find(entry=>entry.id === id) || {};
+      if (!Object.keys(source).length && !content) return;
       clearTimeout(hideTimer);
-      const escapeText = value => String(value ?? '').replace(/[&<>"]/g,character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[character]));
+      opener = link;
       // A repository source shows its pinned excerpt; a web page its host; any other note its text.
       const host = (()=>{ try { return new URL(source.url).host.replace(/^www\./,''); } catch { return ''; } })();
-      const where = source.path ? `${source.path}${source.lines ? `:${source.lines.join('–')}` : ''}` : host;
+      const where = source.path ? `${source.path}${source.lines ? `:${source.lines.join('–')}` : ''}` : host || (content ? source.title || '' : '');
       const kind = source.path ? 'code' : source.url ? 'web' : 'note';
       const lines = source.path && typeof source.text === 'string' ? source.text.split('\n') : [];
       const first = source.lines?.[0] || 1;
-      const excerpt = lines.length ? `<pre><code>${lines.slice(0,14).map((line,index)=>`<span class="line"><i>${first + index}</i>${escapeText(line) || ' '}</span>`).join('')}${lines.length > 14 ? `<span class="line more"><i></i>…</span>` : ''}</code></pre>` : '';
-      const note = !source.path && (source.text || source.method) ? `<p class="source-note">${escapeText(source.text || '')}${source.method ? `<span>${escapeText(source.method)}</span>` : ''}</p>` : '';
+      const excerptEl = lines.length
+        ? domEl('pre',{},domEl('code',{},
+            ...lines.slice(0,14).map((line,idx)=>domEl('span',{class:'line'},domEl('i',{},String(first + idx)),line || ' ')),
+            lines.length > 14 ? domEl('span',{class:'line more'},domEl('i',{}),'…') : null,
+          ))
+        : null;
+      const noteEl = !source.path && (source.text || source.method)
+        ? domEl('p',{class:'source-note'},source.text || '',source.method ? domEl('span',{},source.method) : null)
+        : null;
+      const contentNoteEl = content
+        ? domEl('p',{class:'source-note source-content'},(content.innerText || content.textContent).trim())
+        : null;
+      const title = content ? link.getAttribute('data-node-label') || content.closest('.panel')?.querySelector('h2')?.textContent : source.title || source.path || id;
       const number = /^\d+$/.test(link.textContent.trim()) ? link.textContent.trim() : '';
-      card.innerHTML = `<header><span class="source-icon" data-kind="${kind}" aria-hidden="true">${sourceIcons[kind]}</span><span class="source-head"><b>${escapeText(source.title || source.path || id)}</b>${where ? `<span class="source-where">${escapeText(where)}</span>` : ''}</span>${number ? `<span class="source-number">${number}</span>` : ''}</header>${excerpt}${note}${source.revision || source.url ? `<footer>${source.revision ? `<span class="source-pin">${say('Pinned at','固定在')} <code>${escapeText(String(source.revision).slice(0,7))}</code></span>` : '<span></span>'}${source.url ? `<a href="${escapeText(source.url)}" target="_blank" rel="noopener noreferrer">${say('Open source','打开原文')} ↗</a>` : ''}</footer>` : ''}`;
+      const safeUrl = typeof source.url === 'string' && /^https?:/i.test(source.url.trim()) ? source.url.trim() : '';
+      const footerEl = (source.revision || safeUrl || content)
+        ? domEl('footer',{},
+            content ? domEl('a',{href:`#${encodeURIComponent(blockId)}`},`${say('Read this paragraph','阅读这段')} ↗`) : null,
+            source.revision ? domEl('span',{class:'source-pin'},`${say('Pinned at','固定在')} `,domEl('code',{},String(source.revision).slice(0,7))) : null,
+            safeUrl ? domEl('a',{href:safeUrl,target:'_blank',rel:'noopener noreferrer'},`${say('Open source','打开原文')} ↗`) : null,
+          )
+        : null;
+      card.replaceChildren(
+        domEl('header',{},
+          domEl('span',{class:'source-icon','data-kind':kind,'aria-hidden':'true'},svgIconEl(sourceIconPaths[kind])),
+          domEl('span',{class:'source-head'},domEl('b',{},title || ''),where ? domEl('span',{class:'source-where'},where) : null),
+          number ? domEl('span',{class:'source-number'},number) : null,
+        ),
+        ...[contentNoteEl,excerptEl,noteEl,footerEl].filter(Boolean),
+      );
       card.hidden = false;
+      card.scrollTop = 0;
       const box = link.getBoundingClientRect(), width = Math.min(520,innerWidth - 24);
       card.style.width = `${width}px`;
       card.style.left = `${Math.max(12,Math.min(innerWidth - width - 12,box.left - 24)) + scrollX}px`;
       const below = box.bottom + 8 + card.offsetHeight < innerHeight;
-      card.style.top = `${(below ? box.bottom + 8 : box.top - 8 - card.offsetHeight) + scrollY}px`;
+      const top = below ? box.bottom + 8 : box.top - 8 - card.offsetHeight;
+      card.style.top = `${Math.max(12,Math.min(innerHeight - card.offsetHeight - 12,top)) + scrollY}px`;
     };
     all('.cite a[href^="#source-"]').forEach(link=>{
       link.addEventListener('mouseenter',()=>show(link)); link.addEventListener('focus',()=>show(link));
       link.addEventListener('mouseleave',hide); link.addEventListener('blur',hide);
     });
     // A diagram node tied to a source opens the same card, so a code diagram doubles as a code tour.
-    all('.diagram-preview[data-node-sources]').forEach(preview=>{
-      let map = {}; try { map = JSON.parse(preview.dataset.nodeSources); } catch {}
+    all('.diagram-preview[data-node-sources],.diagram-preview[data-node-blocks]').forEach(preview=>{
+      let map = {}, blocks = {}; try { map = JSON.parse(preview.dataset.nodeSources || '{}'); blocks = JSON.parse(preview.dataset.nodeBlocks || '{}'); } catch {}
       all('[data-node-id]',preview).forEach(node=>{
-        const id = map[node.dataset.nodeId]; if (!id) return;
+        const nodeId = node.dataset.nodeId;
+        const id = Object.hasOwn(map,nodeId) ? map[nodeId] : '', blockId = Object.hasOwn(blocks,nodeId) ? blocks[nodeId] : ''; if (!id && !blockId) return;
         node.classList.add('has-source');
-        node.addEventListener('mouseenter',()=>show(node,id)); node.addEventListener('mouseleave',hide);
+        node.addEventListener('mouseenter',()=>show(node,id || '',blockId)); node.addEventListener('mouseleave',hide);
+        node.addEventListener('focus',()=>show(node,id || '',blockId)); node.addEventListener('blur',hide);
+        if (blockId) {
+          node.setAttribute('tabindex','0'); node.setAttribute('role','button');
+          node.setAttribute('aria-label',node.getAttribute('data-node-label') || node.dataset.nodeId);
+          node.setAttribute('aria-describedby',blockId);
+          node.addEventListener('keydown',event=>{ if (event.key==='Enter'||event.key===' ') { event.preventDefault(); node.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
+        }
       });
     });
-    document.addEventListener('keydown',event=>{ if (event.key === 'Escape') card.hidden = true; });
+    document.addEventListener('keydown',event=>{
+      if (event.key === 'Escape') {
+        if (card.contains(document.activeElement)) opener?.focus();
+        clearTimeout(hideTimer); card.hidden = true;
+      } else if (event.key === 'Tab' && !card.hidden && opener) {
+        // Visit the floating links after their opener, then resume the document's normal tab order.
+        const links = all('a[href]',card);
+        if (!event.shiftKey && event.target === opener && links.length) { event.preventDefault(); links[0].focus(); }
+        else if (event.shiftKey && event.target === links[0]) { event.preventDefault(); opener.focus(); }
+        else if (!event.shiftKey && event.target === links.at(-1)) { opener.focus(); card.hidden = true; }
+      }
+    });
   }
   // Checklist ticks are the reader's own progress; keep them per page and block across reloads.
   all('.checklist').forEach(list=>{
@@ -1132,8 +1725,32 @@ A full cache evicts hot keys.</p></aside></div><div class="block block-list" id=
   setupWalks();
   setupAsk();
   setupSourceCards();
+  all('[data-feedback-menu]').forEach(menu=>{
+    const summary = menu.querySelector('summary'), copyBtn = menu.querySelector('[data-copy-email]');
+    let copyTimer;
+    document.addEventListener('click',event=>{ if (menu.open && !menu.contains(event.target)) menu.open = false; });
+    menu.addEventListener('keydown',event=>{
+      if (event.key === 'Escape' && menu.open) { event.stopPropagation(); menu.open = false; summary?.focus({preventScroll:true}); }
+    });
+    if (copyBtn) {
+      const label = copyBtn.querySelector('[data-copy-label]'), initialText = label?.textContent || '';
+      copyBtn.addEventListener('click',async()=>{
+        const email = copyBtn.dataset.copyEmail || '';
+        let ok = false;
+        try { await copyText(email); ok = true; } catch {
+          const area = document.createElement('textarea'); area.value = email; area.setAttribute('readonly','');
+          area.style.cssText = 'position:fixed;opacity:0;pointer-events:none'; document.body.appendChild(area); area.select();
+          try { ok = document.execCommand('copy'); } catch {} area.remove();
+        }
+        if (!label || !ok) return;
+        label.textContent = words.copied;
+        copyBtn.classList.add('is-copied');
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(()=>{ label.textContent = initialText; copyBtn.classList.remove('is-copied'); },1800);
+      });
+    }
+  });
   layoutBoard();
-  const relayout = () => { layoutBoard(); ensureDiagramReadability(); };
   Promise.resolve(document.fonts?.ready).then(()=>requestAnimationFrame(()=>requestAnimationFrame(relayout)));
   let resizeFrame;
   window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame = requestAnimationFrame(relayout);});

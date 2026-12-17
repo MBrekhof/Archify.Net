@@ -3,23 +3,20 @@ using System.Text.RegularExpressions;
 
 namespace Archify.Net;
 
-// archify 3.2.0 explainer/validate.mjs: structural and semantic author validation. Resource preparation owns byte and Git
+// archify 3.3.5 explainer/validate.mjs: structural and semantic author validation. Resource preparation owns byte and Git
 // verification; deferred references into external native files are checked after the diagrams are prepared. The document is
 // a JsonNode: a JSON-format draft can parse to an array, which the schema then rejects.
 internal static class ExplainerValidator
 {
     static readonly Regex Id = new(@"\A[A-Za-z][A-Za-z0-9_-]*\z");
     static readonly Regex BlockPath = new(@"^/panels/[0-9]+/blocks/[0-9]+");
-    static readonly HashSet<string> ReaderIds = new(StringComparer.Ordinal) { "board", "diagram-dialog", "diagram-dialog-title", "toast" };
-    static readonly Dictionary<string, string> NodeKeys = new(StringComparer.Ordinal)
-    {
-        ["architecture"] = "components", ["sequence"] = "participants", ["lifecycle"] = "states", ["erd"] = "entities", ["class"] = "types",
-        ["timeline"] = "events", ["waterfall"] = "spans", ["workflow"] = "nodes", ["dataflow"] = "nodes", ["tree"] = "nodes",
-    };
+    static readonly Regex PanelPath = new(@"^/panels/[0-9]+");
+    static readonly Regex SpecPath = new("^(/panels/[0-9]+/blocks/[0-9]+)/spec(/[^\n\r\u2028\u2029]*)$");
+    static readonly HashSet<string> ReaderIds = new(StringComparer.Ordinal) { "board", "diagram-dialog", "diagram-dialog-title", "toast", "archify-explainer-prepared" };
     static readonly Dictionary<string, string> EdgeKeys = new(StringComparer.Ordinal)
     {
         ["architecture"] = "connections", ["sequence"] = "messages", ["lifecycle"] = "transitions", ["erd"] = "relationships",
-        ["class"] = "relationships", ["workflow"] = "edges", ["dataflow"] = "edges",
+        ["class"] = "relationships", ["workflow"] = "edges", ["dataflow"] = "flows",
     };
 
     // `at` (validate.mjs:12): a JSON pointer walked with optional chaining.
@@ -42,20 +39,24 @@ internal static class ExplainerValidator
     sealed record Target(string Pointer, JsonNode Component, string? PanelId);
     sealed record DiagramEntry(JsonObject Block, string Pointer, string? PanelId);
 
-    /// <summary>validateExplainer (validate.mjs:17-138). A front-matter PeleException from a chart fence propagates.</summary>
-    public static (bool Ok, List<Diagnostic> Diagnostics) Validate(JsonNode document, JsonObject? sourceMap, string? inputPath, string writingMode = "warn")
+    /// <summary>validateExplainer (validate.mjs:19-184). A front-matter PeleException from a chart fence propagates.
+    /// `diagramOrigins` (the patch's) locates an inline spec's schema errors where the author wrote the block.</summary>
+    public static (bool Ok, List<Diagnostic> Diagnostics) Validate(JsonNode document, JsonObject? sourceMap, string? inputPath, string writingMode = "warn", string? quality = null,
+        IReadOnlyDictionary<string, DiagramOrigin>? diagramOrigins = null)
     {
         sourceMap ??= [];
         var diagnostics = new List<Diagnostic>();
         var entries = new List<WritingEntry>();
-        JsonObject Location(string pointer, JsonNode component, string? panelId)
+        JsonObject Location(string pointer, JsonNode component, string? panelId, DiagramOrigin? origin = null)
         {
+            var map = origin?.SourceMap ?? sourceMap;
+            var input = origin is null ? inputPath : origin.SourcePath ?? inputPath;
             var key = pointer;
             JsonNode? value = null;
             var found = false;
             while (!found)
             {
-                found = sourceMap.TryGetPropertyValue(key, out value);
+                found = map.TryGetPropertyValue(key, out value);
                 if (key.Length == 0) break;
                 var slash = key.LastIndexOf('/');
                 key = slash < 0 ? key[..^1] : key[..slash];
@@ -68,12 +69,36 @@ internal static class ExplainerValidator
                 ["component"] = component.DeepClone(), ["path"] = pointer,
             };
             if (!string.IsNullOrEmpty(panelId)) subject["panelId"] = panelId;
-            if (!string.IsNullOrEmpty(inputPath)) subject["input"] = inputPath;
+            if (!string.IsNullOrEmpty(input)) subject["input"] = input;
             return subject;
         }
         void Fail(string code, string pointer, JsonNode component, string reason, string example, string? panelId = null) =>
             diagnostics.Add(new($"explainer/{code}", Severity.Error, reason, Location(pointer, component, panelId),
                 new JsonObject { ["reason"] = reason, ["example"] = example }, [$"Use a valid form, for example: {example}"], null));
+
+        // Showcase text is checked for NUL and lone surrogates first; a shorthand spec's text points at its shorthand row.
+        if ((!string.IsNullOrEmpty(quality) ? quality : ((document as JsonObject)?["meta"] as JsonObject)?["quality_profile"] is JsonValue q && q.TryGetValue<string>(out var profile) ? profile : null) == "showcase")
+        {
+            var malformed = EngineeringProfiles.MalformedTextDiagnostics(document, "explainer/malformed-text", pointer =>
+            {
+                var panelPath = PanelPath.Match(pointer);
+                var blockPath = BlockPath.Match(pointer);
+                JsonNode component = blockPath.Success ? (At(document, blockPath.Value) is JsonObject block && block["type"].Truthy() ? block["type"]!.DeepClone() : "block")
+                    : panelPath.Success ? "panel" : pointer.StartsWith("/answer/", StringComparison.Ordinal) ? "answer" : pointer.StartsWith("/sources/", StringComparison.Ordinal) ? "source" : "document";
+                return Location(pointer, component, panelPath.Success && At(document, panelPath.Value)?["id"] is JsonValue id && id.TryGetValue<string>(out var panelId) ? panelId : null);
+            }).Select(entry =>
+            {
+                var match = SpecPath.Match(entry.Subject.Str("path")!);
+                if (!match.Success) return entry;
+                var blockPath = match.Groups[1].Value;
+                if (ExplainerShorthand.ShorthandLineFor(At(document, blockPath)?["spec"], match.Groups[2].Value) is not { } line) return entry;
+                var subject = Location(blockPath, entry.Subject["component"]!, entry.Subject.Str("panelId"));
+                subject["line"] = line;
+                subject["column"] = 1;
+                return entry with { Subject = subject, SupportedFixes = [$"Edit the diagram shorthand on line {line} to remove or replace the malformed character, then rerun validation."] };
+            }).ToList();
+            if (malformed.Count > 0) return (false, malformed);
+        }
 
         var errors = SchemaValidator.Errors(DiagramType.Explainer, document);
         if (errors.Count > 0)
@@ -127,13 +152,17 @@ internal static class ExplainerValidator
         targets.Set("answer", new("/answer", "answer", null));
         var sourceIds = new JsMap<string, Target>();
         var diagrams = new JsMap<string, DiagramEntry>();
+        var invalidNative = new HashSet<JsonObject>(ReferenceEqualityComparer.Instance);
+        // The colophon's star tooltip owns this id unless the page turns feedback links off; read on the raw value, not through
+        // TemplateWriter.FeedbackLinksWhenAbsent (validate.mjs:81).
+        var starTipReserved = !(meta["feedback_links"] is JsonValue feedback && feedback.GetValueKind() == System.Text.Json.JsonValueKind.False);
         void Identity(string value, string pointer, string component, string? panelId, JsMap<string, Target>? registry = null)
         {
             registry ??= targets;
             if (!Id.IsMatch(value) || value.Length > 100) Fail("id", pointer, component, "IDs require an ASCII letter followed by letters, digits, hyphens or underscores.", "id=request-path", panelId);
             if (registry.Has(value)) Fail("duplicate-id", pointer, component, "This identity is already used. Use an explicit distinct ID.", "id=request-path-branch", panelId);
             registry.Set(value, new(pointer, component, panelId));
-            if (registry == targets && (value.StartsWith("explainer-", StringComparison.Ordinal) || ReaderIds.Contains(value)))
+            if (registry == targets && (value.StartsWith("explainer-", StringComparison.Ordinal) || ReaderIds.Contains(value) || (value == "colophon-star-tip" && starTipReserved)))
                 Fail("reserved-id", pointer, component, "This identity is reserved for reader controls or generated footnotes.", "id=request-path", panelId);
         }
         for (var si = 0; si < sources.Count; si++) Identity(sources[si].Str("id")!, $"/sources/{si}/id", "source", null, sourceIds);
@@ -149,7 +178,33 @@ internal static class ExplainerValidator
                 var bp = $"{pp}/blocks/{bi}";
                 var type = block.Str("type")!;
                 Identity(block.Str("id")!, $"{bp}/id", type, panel.Str("id"));
-                if (type == "diagram") diagrams.Set(block.Str("id")!, new(block, bp, panel.Str("id")));
+                if (type == "diagram")
+                {
+                    diagrams.Set(block.Str("id")!, new(block, bp, panel.Str("id")));
+                    if (block["spec"] is JsonObject spec)
+                    {   // Native schema errors come first, located on the inline spec; the block's targets are not checked against it.
+                        var diagramType = block.Str("diagramType")!;
+                        if (!(spec["diagram_type"] is JsonValue dt && dt.TryGetValue<string>(out var declared) && declared == diagramType))
+                            Fail("diagram-type", $"{bp}/spec/diagram_type", type, "The native specification must match the declared diagram type.", "@sequence source=request.sequence.json", panel.Str("id"));
+                        try { SchemaValidator.Validate(DiagramTypes.Parse(diagramType), spec, new DiagnosticSink()); }
+                        catch (ArchifyDiagnosticException error)
+                        {
+                            invalidNative.Add(block);
+                            var origin = diagramOrigins?.GetValueOrDefault(bp);
+                            foreach (var native in error.Diagnostics)
+                            {
+                                var entry = native.ToJson();
+                                var (pointer, _, _, fixes) = ExplainerShorthand.InlineDiagramDiagnostic(entry, origin?.Pointer ?? bp, spec);
+                                var evidence = native.Evidence.DeepClone().AsObject();
+                                evidence["reason"] = native.Message;
+                                evidence["example"] = $"Use valid native {diagramType} JSON.";
+                                evidence["native"] = entry;
+                                if (origin is not null && origin.Pointer != bp) evidence["assembledPath"] = bp + pointer[origin.Pointer.Length..];
+                                diagnostics.Add(native with { Code = $"explainer/native-{native.Code}", Subject = Location(pointer, type, panel.Str("id"), origin), Evidence = evidence, SupportedFixes = fixes });
+                            }
+                        }
+                    }
+                }
                 if (type is "comparison" or "steps")
                 {
                     var property = block["rows"].Truthy() ? "rows" : "items";
@@ -165,13 +220,14 @@ internal static class ExplainerValidator
         {
             if (value is null || !registry.Has(value)) Fail("unresolved-reference", pointer, component, "The referenced identity does not exist or has the wrong component type.", example, panelId);
         }
-        void References<T>(JsonArray? values, string pointer, string component, string? panelId, JsMap<string, T> registry, string example)
+        // Without a registry only duplicates are checked (external edge IDs resolve against the prepared diagram).
+        void References<T>(JsonArray? values, string pointer, string component, string? panelId, JsMap<string, T>? registry, string example = "")
         {
             var seen = new HashSet<string>(StringComparer.Ordinal);
             for (var i = 0; i < (values?.Count ?? 0); i++)
             {
                 var value = values![i] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
-                Reference(value, $"{pointer}/{i}", component, panelId, registry, example);
+                if (registry is not null) Reference(value, $"{pointer}/{i}", component, panelId, registry, example);
                 if (value is not null && !seen.Add(value)) Fail("duplicate-reference", $"{pointer}/{i}", component, "Each reference may occur only once.", "Use each ID once.", panelId);
             }
         }
@@ -184,10 +240,14 @@ internal static class ExplainerValidator
             var diagramId = target.Str("diagram");
             Reference(diagramId, $"{pointer}/diagram", component, panelId, diagrams, "Use the ID of a diagram block, such as request-path.");
             var diagram = diagramId is null ? null : diagrams.Get(diagramId);
-            if (diagram is null || !diagram.Block["spec"].Truthy()) return;
+            if (diagram is null || !diagram.Block["spec"].Truthy() || invalidNative.Contains(diagram.Block))
+            {
+                if (target["edges"].Truthy()) References<JsonObject>(target.Arr("edges"), $"{pointer}/edges", component, panelId, null);
+                return;
+            }
             var spec = diagram.Block["spec"]!;
             var diagramType = diagram.Block.Str("diagramType") ?? "undefined";
-            var nodes = new HashSet<string>(spec.Arr(NodeKeys.GetValueOrDefault(diagramType, "undefined"))?.Select(node => (node as JsonObject).Str("id")).OfType<string>() ?? [], StringComparer.Ordinal);
+            var nodes = new HashSet<string>(spec.Arr(NodeCollections.Of(diagramType) ?? "undefined")?.Select(node => (node as JsonObject).Str("id")).OfType<string>() ?? [], StringComparer.Ordinal);
             var edges = spec.Arr(EdgeKeys.GetValueOrDefault(diagramType, "undefined"))?.OfType<JsonObject>().ToList() ?? [];
             if (target.ContainsKey("node") && !(target.Str("node") is { } node && nodes.Contains(node)))
                 Fail("diagram-node", $"{pointer}/node", component, "The node does not exist in the authored native diagram.", "node=api", panelId);
@@ -325,24 +385,18 @@ internal static class ExplainerValidator
                 if (component == "diagram" && block["nodeSources"] is JsonObject nodeSources)
                     foreach (var (node, source) in nodeSources)
                         Reference(source is JsonValue nv && nv.TryGetValue<string>(out var ns) ? ns : null, $"{bp}/nodeSources/{node}", component, panelId, sourceIds, $"| {node} | Label | backend | source:router |");
-                if (component == "diagram" && block["spec"] is JsonObject spec)
-                {
-                    var diagramType = block.Str("diagramType")!;
-                    if (!(spec["diagram_type"] is JsonValue dt && dt.TryGetValue<string>(out var declared) && declared == diagramType))
-                        Fail("diagram-type", $"{bp}/spec/diagram_type", component, "The native specification must match the declared diagram type.", "@sequence source=request.sequence.json", panelId);
-                    try { SchemaValidator.Validate(DiagramTypes.Parse(diagramType), spec, new DiagnosticSink()); }
-                    catch (ArchifyDiagnosticException error)
-                    {
-                        foreach (var entry in error.Diagnostics)
-                        {
-                            var path = entry.Subject.Str("path");
-                            var evidence = entry.Evidence.DeepClone().AsObject();
-                            evidence["reason"] = entry.Message;
-                            evidence["example"] = $"Use valid native {diagramType} JSON.";
-                            diagnostics.Add(entry with { Code = $"explainer/native-{entry.Code}", Subject = Location($"{bp}/spec{(path == "/" ? "" : path ?? "")}", component, panelId), Evidence = evidence });
-                        }
+                if (component == "diagram" && block["nodeBlocks"] is JsonObject nodeBlocks)
+                    foreach (var (node, value) in nodeBlocks)
+                    {   // A node's content reference names a prose, callout, list or facts block.
+                        var targetId = value is JsonValue tv && tv.TryGetValue<string>(out var t) ? t : null;
+                        Reference(targetId, $"{bp}/nodeBlocks/{node}", component, panelId, targets, $"@prose id={Js.String(value)}\nThe node's explanation.");
+                        if (targetId is not null && targets.Get(targetId) is { } found && Js.String(found.Component) is not ("prose" or "callout" or "list" or "facts"))
+                            Fail("content-reference", $"{bp}/nodeBlocks/{node}", component, "Node content must reference a prose, callout, list or facts block.", "@prose id=node-notes\nThe node's explanation.", panelId);
                     }
-                }
+                if (component == "diagram")
+                    foreach (var key in new[] { "nodeSources", "nodeBlocks" })
+                        foreach (var (node, _) in block[key] as JsonObject ?? [])
+                            DiagramTarget(new JsonObject { ["diagram"] = block.Str("id"), ["node"] = node }, $"{bp}/{key}/{node}", component, panelId);
             }
         }
         diagnostics.AddRange(ExplainerWriting.Lint(entries, writingMode, meta.Str("locale") is { Length: > 0 } locale ? locale : "auto").Select(entry =>

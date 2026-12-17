@@ -2,18 +2,179 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Cannot read properties of undefined (reading '0')",
+  "error": "Entity-relationship layout validation failed:\n- Domain \"accounts\" is named but cannot be drawn: \"customer\" have no grid cells, and a band is measured from them. Give every member row/col cells, or drop the tag.\n- Domain \"checkout\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"order\", \"payment\". Move the domain clear of the canvas edge, or drop the tag.\n- Domain \"line items\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"order_item\". Move the domain clear of the canvas edge, or drop the tag.\n- Domain \"catalog\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"product\", \"inventory\". Move the domain clear of the canvas edge, or drop the tag.\n- Entity \"customer\" needs pos [x,y] or grid row/col when layout.mode is \"grid\".\n- Relationship 0 id \"order_customer\" \"order\" -> \"customer\" is too short (0px; minimum 24px) — place the entities farther apart.",
   "diagnostics": [
     {
-      "code": "internal/unclassified",
+      "code": "erd/domain-not-drawn",
       "severity": "error",
-      "message": "Cannot read properties of undefined (reading '0')",
+      "message": "Domain \"accounts\" is named but cannot be drawn: \"customer\" have no grid cells, and a band is measured from them. Give every member row/col cells, or drop the tag.",
       "subject": {
-        "input": "tests/fixtures/diagrams/erd-unplaced-labelled.erd.json"
+        "diagramType": "erd",
+        "entityId": "customer",
+        "domain": "accounts",
+        "path": "/entities/0/tag"
       },
       "evidence": {
-        "errorName": "TypeError"
+        "domain": "accounts",
+        "entities": [
+          "customer"
+        ],
+        "reason": "no-grid",
+        "offGrid": [
+          "customer"
+        ]
       },
+      "supportedFixes": [
+        "Give every domain member row/col cells.",
+        "Drop the tag to group nothing."
+      ]
+    },
+    {
+      "code": "erd/domain-not-drawn",
+      "severity": "error",
+      "message": "Domain \"checkout\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"order\", \"payment\". Move the domain clear of the canvas edge, or drop the tag.",
+      "subject": {
+        "diagramType": "erd",
+        "entityId": "order",
+        "domain": "checkout",
+        "path": "/entities/1/tag"
+      },
+      "evidence": {
+        "domain": "checkout",
+        "entities": [
+          "order",
+          "payment"
+        ],
+        "reason": "off-canvas",
+        "caption": {
+          "x": 338,
+          "y": 35
+        },
+        "band": {
+          "x": 328,
+          "y": 22,
+          "width": 603,
+          "height": 202
+        },
+        "captionBounds": {
+          "x": 336,
+          "y": 15,
+          "width": 64,
+          "height": 15
+        },
+        "viewBox": [
+          null,
+          null
+        ]
+      },
+      "supportedFixes": [
+        "Move the domain clear of the canvas edge.",
+        "Drop the tag to group nothing."
+      ]
+    },
+    {
+      "code": "erd/domain-not-drawn",
+      "severity": "error",
+      "message": "Domain \"line items\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"order_item\". Move the domain clear of the canvas edge, or drop the tag.",
+      "subject": {
+        "diagramType": "erd",
+        "entityId": "order_item",
+        "domain": "line items",
+        "path": "/entities/2/tag"
+      },
+      "evidence": {
+        "domain": "line items",
+        "entities": [
+          "order_item"
+        ],
+        "reason": "off-canvas",
+        "caption": {
+          "x": 670,
+          "y": 249
+        },
+        "band": {
+          "x": 660,
+          "y": 236,
+          "width": 278,
+          "height": 182
+        },
+        "captionBounds": {
+          "x": 668,
+          "y": 229,
+          "width": 76,
+          "height": 15
+        },
+        "viewBox": [
+          null,
+          null
+        ]
+      },
+      "supportedFixes": [
+        "Move the domain clear of the canvas edge.",
+        "Drop the tag to group nothing."
+      ]
+    },
+    {
+      "code": "erd/domain-not-drawn",
+      "severity": "error",
+      "message": "Domain \"catalog\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"product\", \"inventory\". Move the domain clear of the canvas edge, or drop the tag.",
+      "subject": {
+        "diagramType": "erd",
+        "entityId": "product",
+        "domain": "catalog",
+        "path": "/entities/3/tag"
+      },
+      "evidence": {
+        "domain": "catalog",
+        "entities": [
+          "product",
+          "inventory"
+        ],
+        "reason": "off-canvas",
+        "caption": {
+          "x": 30,
+          "y": 249
+        },
+        "band": {
+          "x": 20,
+          "y": 236,
+          "width": 582,
+          "height": 202
+        },
+        "captionBounds": {
+          "x": 28,
+          "y": 229,
+          "width": 58,
+          "height": 15
+        },
+        "viewBox": [
+          null,
+          null
+        ]
+      },
+      "supportedFixes": [
+        "Move the domain clear of the canvas edge.",
+        "Drop the tag to group nothing."
+      ]
+    },
+    {
+      "code": "layout/constraint",
+      "severity": "error",
+      "message": "Entity \"customer\" needs pos [x,y] or grid row/col when layout.mode is \"grid\".",
+      "subject": {
+        "diagramType": "erd"
+      },
+      "evidence": {},
+      "supportedFixes": []
+    },
+    {
+      "code": "layout/constraint",
+      "severity": "error",
+      "message": "Relationship 0 id \"order_customer\" \"order\" -> \"customer\" is too short (0px; minimum 24px) — place the entities farther apart.",
+      "subject": {
+        "diagramType": "erd"
+      },
+      "evidence": {},
       "supportedFixes": []
     }
   ]

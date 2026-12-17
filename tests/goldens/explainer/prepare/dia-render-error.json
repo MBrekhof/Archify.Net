@@ -35,44 +35,16 @@
               "unknownNodeId": "missing",
               "availableNodeIds": [
                 "api"
-              ]
+              ],
+              "candidates": []
             },
-            "supportedFixes": []
+            "supportedFixes": [
+              "Check the source for the intended target and validate the diagram after correcting the reference."
+            ]
           }
         },
         "supportedFixes": [
-          "Repair the native diagnostic and render again."
-        ]
-      },
-      {
-        "code": "explainer/diagram-render",
-        "severity": "error",
-        "message": "Connection \"Request\" endpoint \"missing\" does not name a declared component.",
-        "subject": {
-          "component": "diagram",
-          "line": 31,
-          "path": "/panels/0/blocks/0",
-          "input": "/draft.md",
-          "panelId": "mechanism",
-          "diagramType": "architecture",
-          "diagram": "architecture"
-        },
-        "evidence": {
-          "reason": "diagram-render",
-          "example": "Use a valid native architecture JSON specification.",
-          "native": {
-            "code": "layout/constraint",
-            "severity": "error",
-            "message": "Connection \"Request\" endpoint \"missing\" does not name a declared component.",
-            "subject": {
-              "diagramType": "architecture"
-            },
-            "evidence": {},
-            "supportedFixes": []
-          }
-        },
-        "supportedFixes": [
-          "Repair the native diagnostic and render again."
+          "Check the source for the intended target and validate the diagram after correcting the reference."
         ]
       }
     ]

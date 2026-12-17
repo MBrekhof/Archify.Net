@@ -131,5 +131,9 @@ public class BrandMarkTests
             BrandMarks.BrandTopRailProblem(mark, "claude", "A very long component label here", 138, 8, "Component"));
         Assert.Null(BrandMarks.BrandTopRailProblem(mark, "claude", "Claude", 400, 8));
         Assert.Null(BrandMarks.BrandTopRailProblem(null, "claude", "A very long component label here", 138, 8));
+        // v3.3.5 measureBrandTopRailProblem (brand-marks.mjs:724-732): 32 units * 8 * 0.6 = 153.6, ceil 154, plus the 48 px reserve.
+        var measured = BrandMarks.MeasureBrandTopRailProblem(mark, "claude", "A very long component label here", 138, 8, "Component")!;
+        Assert.Equal(BrandMarks.BrandTopRailProblem(mark, "claude", "A very long component label here", 138, 8, "Component"), measured.Message);
+        Assert.Equal((138d, 202d), (measured.WidthPx, measured.MinimumWidthPx));
     }
 }

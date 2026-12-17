@@ -1,0 +1,165 @@
+{
+  "duplicateDeclarations": [
+    [
+      "architecture",
+      "components",
+      [
+        "a",
+        "b",
+        "a"
+      ],
+      [
+        {
+          "code": "layout/constraint",
+          "severity": "error",
+          "message": "Duplicate components id \"a\".",
+          "subject": {
+            "diagramType": "architecture",
+            "path": "/components/2/id"
+          },
+          "evidence": {
+            "duplicateId": "a",
+            "firstPath": "/components/0/id",
+            "duplicatePath": "/components/2/id"
+          }
+        }
+      ]
+    ],
+    [
+      "erd",
+      "entities",
+      [
+        "x",
+        "x",
+        "x"
+      ],
+      [
+        {
+          "code": "layout/constraint",
+          "severity": "error",
+          "message": "Duplicate entities id \"x\".",
+          "subject": {
+            "diagramType": "erd",
+            "path": "/entities/1/id"
+          },
+          "evidence": {
+            "duplicateId": "x",
+            "firstPath": "/entities/0/id",
+            "duplicatePath": "/entities/1/id"
+          }
+        },
+        {
+          "code": "layout/constraint",
+          "severity": "error",
+          "message": "Duplicate entities id \"x\".",
+          "subject": {
+            "diagramType": "erd",
+            "path": "/entities/2/id"
+          },
+          "evidence": {
+            "duplicateId": "x",
+            "firstPath": "/entities/0/id",
+            "duplicatePath": "/entities/2/id"
+          }
+        }
+      ]
+    ],
+    [
+      "class",
+      "types",
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      []
+    ],
+    [
+      "lifecycle",
+      "states",
+      [],
+      []
+    ],
+    [
+      "sequence",
+      "participants",
+      [
+        "a",
+        "A",
+        "a",
+        "b",
+        "A"
+      ],
+      [
+        {
+          "code": "layout/constraint",
+          "severity": "error",
+          "message": "Duplicate participants id \"a\".",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/participants/2/id"
+          },
+          "evidence": {
+            "duplicateId": "a",
+            "firstPath": "/participants/0/id",
+            "duplicatePath": "/participants/2/id"
+          }
+        },
+        {
+          "code": "layout/constraint",
+          "severity": "error",
+          "message": "Duplicate participants id \"A\".",
+          "subject": {
+            "diagramType": "sequence",
+            "path": "/participants/4/id"
+          },
+          "evidence": {
+            "duplicateId": "A",
+            "firstPath": "/participants/1/id",
+            "duplicatePath": "/participants/4/id"
+          }
+        }
+      ]
+    ],
+    [
+      "dataflow",
+      "nodes",
+      [
+        "constructor",
+        "__proto__",
+        "constructor",
+        "__proto__"
+      ],
+      [
+        {
+          "code": "layout/constraint",
+          "severity": "error",
+          "message": "Duplicate nodes id \"constructor\".",
+          "subject": {
+            "diagramType": "dataflow",
+            "path": "/nodes/2/id"
+          },
+          "evidence": {
+            "duplicateId": "constructor",
+            "firstPath": "/nodes/0/id",
+            "duplicatePath": "/nodes/2/id"
+          }
+        },
+        {
+          "code": "layout/constraint",
+          "severity": "error",
+          "message": "Duplicate nodes id \"__proto__\".",
+          "subject": {
+            "diagramType": "dataflow",
+            "path": "/nodes/3/id"
+          },
+          "evidence": {
+            "duplicateId": "__proto__",
+            "firstPath": "/nodes/1/id",
+            "duplicatePath": "/nodes/3/id"
+          }
+        }
+      ]
+    ]
+  ]
+}

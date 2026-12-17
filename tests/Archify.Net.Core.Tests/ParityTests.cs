@@ -304,7 +304,7 @@ public class ParityTests
     {
         var d = DiagramLoader.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/dst-new-york.timeline.json")));
         var r = ArchifyNet.Render(DiagramType.Timeline, d);
-        Assert.Contains("America/New_York (UTC-05:00)", r.Svg);                      // header uses the first event's offset (EST)
+        Assert.Contains("Time: America/New_York · 1 quiet period(s) compressed", r.Svg);   // v3.3.5 Showcase header: no offset (PORT-021)
         Assert.Contains("01:30:00 UTC-04:00", r.Svg); Assert.Contains("01:30:00 UTC-05:00", r.Svg);   // the repeated hour, both offsets
         Assert.True(r.Layout!.Report["breaks"]!.AsArray().Count >= 1);
     }
@@ -356,6 +356,35 @@ public class ParityTests
         Assert.Contains(r.Diagnostics, x => x.Code == "sequence/unknown-endpoint" && x.Path == "/messages/0/to");
     }
 
+    // PORT-021 review round 3 (S1): two faults at once. Order from `node archify.mjs validate sequence` at v3.3.5 on this input:
+    // the participant problem before the geometry problems, because upstream records inside an isolated recording.
+    [Fact] public void Sequence_failure_lists_diagnostics_in_upstream_order()
+    {
+        var d = DiagramLoader.Parse("""
+            {"schema_version":1,"diagram_type":"sequence","meta":{"title":"T","subtitle":"S","output":"order.html","quality_profile":"showcase","viewBox":[920,520]},
+             "participants":[{"id":"a","label":"A participant with a very long label indeed","type":"frontend"},{"id":"b","label":"B","type":"backend"},{"id":"c","label":"C","type":"database"}],
+             "segments":[{"label":"phase","from":200,"to":300}],
+             "messages":[{"from":"a","to":"c","label":"on border","y":200},{"from":"a","to":"b","label":"ok","y":260}]}
+            """);
+        var r = ArchifyNet.Render(DiagramType.Sequence, d);
+        Assert.Equal("", r.Html);
+        Assert.Equal(["sequence/participant-label-overflow", "composition/container-border-run", "sequence/segment-message-border-run"],
+            r.Diagnostics.Where(x => x.Severity == Severity.Error).Select(x => x.Code).Distinct());
+    }
+
+    // PORT-021 review round 2 (finding 1): floor(log10(target)) = 126, the one exponent where ucrtbase pow(10, k) is 1 ulp above
+    // V8's `10 ** k`. Labels from `node archify.mjs render waterfall` at v3.3.5 on this input.
+    [Fact] public void Waterfall_tick_step_at_exponent_126_matches_upstream()
+    {
+        var d = DiagramLoader.Parse("""
+            {"schema_version":1,"diagram_type":"waterfall","meta":{"title":"T","evidence":"measured","unit":"ms"},
+             "spans":[{"id":"a","name":"a","start":0,"end":1e127},{"id":"b","name":"b","start":5e126,"duration":1e111}]}
+            """);
+        var r = ArchifyNet.Render(DiagramType.Waterfall, d);
+        Assert.Contains(">2e+126 ms<", r.Svg);
+        Assert.DoesNotContain("2.0000000000000002e+126", r.Svg);
+    }
+
     [Theory, MemberData(nameof(Targets))]
     public void Render_is_byte_identical_to_upstream(string type, string input, string golden)
     {
@@ -365,6 +394,67 @@ public class ParityTests
         var expected = Fixtures.Lf(golden);
         if (expected != result.Html) Assert.Fail(FirstDifference(expected, result.Html));
         Assert.Equal(Fixtures.Bytes(golden), new System.Text.UTF8Encoding(false).GetBytes(result.Html));   // BOM/encoding guard
+    }
+
+    // PORT-014: the v3.3.5 rows tools/capture-fixtures.mjs mints (change marks, emphasis, explanations, payloads, legend modes,
+    // ru/th, layout.mode auto, drilldowns). The manifest names each row's input and golden, and the chain card that turns it green.
+    public static IEnumerable<object[]> V335Targets() =>
+        JsonNode.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/v335-manifest.json")))!.AsArray().Select(row => new object[]
+        {
+            (string)row!["type"]!, Path.Combine(Fixtures.RepoRoot, (string)row["input"]!), Path.Combine(Fixtures.RepoRoot, (string)row["golden"]!),
+        });
+
+    [Theory, MemberData(nameof(V335Targets))]
+    public void V335_render_is_byte_identical_to_upstream(string type, string input, string golden) =>
+        Render_is_byte_identical_to_upstream(type, input, golden);
+
+    // PORT-021: inputs that reach v3.3.5 branches no example reaches (tools/v335-seeds). Only the diagram's <svg> element is
+    // compared; the page around it is the template the other rows of the type already pin.
+    // PORT-033 (Martin, 2026-12-17, 1 (a)): two C3 rows are stated deviations (docs/deviations.md, word breaks and time zones)
+    // until their cards land; whoever builds WB-001 or TZ-001 takes its row out of this set.
+    public static readonly HashSet<string> HostDeviationSvgs =
+    [
+        "tests/goldens/v335-svg/han-note.sequence.svg",              // WB-001 (CARD-3587): ICU dictionary word breaks
+        "tests/goldens/v335-svg/showcase-offset-seconds.timeline.svg", // TZ-001 (CARD-2172): zone history (Monrovia LMT seconds)
+    ];
+
+    public static IEnumerable<object[]> V335SvgTargets() =>
+        JsonNode.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/v335-svg-manifest.json")))!.AsArray()
+            .Where(row => !ClassMarkerDefinitionTests.KnownDeviationSvgs.Contains((string)row!["svg"]!))   // a stated deviation, pinned there
+            .Where(row => !HostDeviationSvgs.Contains((string)row!["svg"]!))
+            .Select(row => new object[]
+        {
+            (string)row!["type"]!, Path.Combine(Fixtures.RepoRoot, (string)row["input"]!), Path.Combine(Fixtures.RepoRoot, (string)row["svg"]!),
+        });
+
+    [Theory, MemberData(nameof(V335SvgTargets))]
+    public void V335_svg_is_byte_identical_to_upstream(string type, string input, string svg)
+    {
+        var result = ArchifyNet.Render(DiagramTypes.Parse(type), DiagramLoader.Parse(Fixtures.Lf(input)));
+        Assert.DoesNotContain(result.Diagnostics, d => d.Severity == Severity.Error);
+        var start = result.Html.IndexOf("<svg viewBox=", StringComparison.Ordinal);
+        var drawn = result.Html[start..result.Html.IndexOf("</svg>", start, StringComparison.Ordinal)] + "</svg>\n";
+        var expected = Fixtures.Lf(svg);
+        if (expected != drawn) Assert.Fail(FirstDifference(expected, drawn));
+    }
+
+    // PORT-022 to PORT-026: inputs v3.3.5 rejects (tools/v335-seeds/C4-C8, fails: true). Since PORT-032 (decision 10) the
+    // goldens are the real CLI's JSON receipts, repair content and supportedFixes included, compared as the fault receipts are.
+    // PORT-024: a row with "ok": true (C6 workflow warnings) renders, and its diagnostics are the receipt's warnings.
+    public static IEnumerable<object[]> V335DiagnosticTargets() =>
+        JsonNode.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/v335-diagnostics-manifest.json")))!.AsArray().Select(row => new object[]
+        {
+            (string)row!["type"]!, Path.GetFileName((string)row["input"]!), (string)row["diagnostics"]!, row["ok"]?.GetValue<bool>() ?? false,
+        });
+
+    // The input is the bare file name so the row's display name says which seed it is.
+    [Theory, MemberData(nameof(V335DiagnosticTargets))]
+    public void V335_architecture_diagnostics_match_upstream(string type, string input, string diagnostics, bool ok)
+    {
+        var r = ArchifyNet.Render(DiagramTypes.Parse(type), DiagramLoader.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/" + input))));
+        if (ok) Assert.DoesNotContain(r.Diagnostics, d => d.Severity == Severity.Error);
+        Assert.Equal(ok, r.Html != "");
+        AssertReceipt(new JsonObject { ["diagnostics"] = JsonNode.Parse(Fixtures.Lf(Path.Combine(Fixtures.RepoRoot, diagnostics))) }, r.Diagnostics);
     }
 
     // Phase 4, task 6: each type's T/repository-evidence-types.test.mjs example with meta.repository and sources on its first node,
@@ -385,6 +475,9 @@ public class ParityTests
     [InlineData("lifecycle", "lifecycle.evidence-narrow")]
     [InlineData("lifecycle", "lifecycle.evidence-width")]   // preferredWidth + SourceBadgeFootprint: 154px, 140 without
     [InlineData("workflow", "workflow.evidence-shift")]     // 92px node: compact leading under the badge (probed)
+    [InlineData("timeline", "v335-c8-evidence-timeline")]   // PORT-026: a change badge beside the source badge (C8.json `evidence`)
+    [InlineData("tree", "v335-c8-evidence-tree")]
+    [InlineData("class", "v335-c8-evidence-class")]
     public void Evidence_render_is_byte_identical_to_upstream(string type, string name)
     {
         var (repo, _) = EvidenceRepo.Create("git@github.com:example/evidence-repo.git");

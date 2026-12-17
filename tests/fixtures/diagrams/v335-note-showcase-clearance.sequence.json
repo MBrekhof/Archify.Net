@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Note clearance",
+    "output": "sequence-note-clearance.html",
+    "quality_profile": "showcase",
+    "column_fit": "fixed"
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "backend",
+      "label": "CLIENT"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API"
+    },
+    {
+      "id": "db",
+      "type": "backend",
+      "label": "DB"
+    }
+  ],
+  "messages": [
+    {
+      "from": "client",
+      "to": "api",
+      "y": 200,
+      "label": "request",
+      "note": "aaaaaaaaaaaaaaa"
+    },
+    {
+      "from": "api",
+      "to": "db",
+      "y": 233,
+      "label": "bbbbbbbbbbbbbbbbbbbb"
+    }
+  ]
+}

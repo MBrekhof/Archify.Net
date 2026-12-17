@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Direct handoff",
+    "output": "diagram.html",
+    "quality_profile": "standard"
+  },
+  "stages": [
+    {
+      "label": "Input"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "type": "frontend",
+      "label": "Client",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "end",
+      "type": "database",
+      "label": "Store",
+      "stage": 1,
+      "row": 1
+    }
+  ],
+  "flows": [
+    {
+      "id": "direct",
+      "from": "start",
+      "to": "end",
+      "label": "payload",
+      "route": "straight",
+      "via": [
+        [
+          156,
+          157
+        ],
+        [
+          200,
+          200
+        ]
+      ]
+    }
+  ]
+}

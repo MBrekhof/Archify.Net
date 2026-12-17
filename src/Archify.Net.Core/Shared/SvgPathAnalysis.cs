@@ -8,6 +8,8 @@ public sealed class SvgSubpath
     public List<Pt> Points { get; } = [];
     public List<Segment> Segments { get; } = [];
     public List<Segment> StraightSegments { get; } = [];
+    // The drawn commands, lines and quadratics, unsampled (`subpath.commands`).
+    public List<PathCommand> Commands { get; } = [];
     public bool Closed { get; set; }
 }
 
@@ -63,6 +65,24 @@ public static class SvgPathAnalysis
 
     /// <summary>Each step consumes one command or one complete parameter group; a failure returns no partial geometry.
     /// Offsets are into the passed d string.</summary>
+    public static bool IsDiagonalSegment(Segment segment) =>
+        Math.Abs(segment.Start.X - segment.End.X) > 0.01 && Math.Abs(segment.Start.Y - segment.End.Y) > 0.01;
+
+    // /^\s*M\s+[-+\d.eE]+\s+[-+\d.eE]+\s+L\s+[-+\d.eE]+\s+[-+\d.eE]+\s*$/ with JS \s.
+    public static bool IsDirectStraightPath(string d)
+    {
+        var parts = Js.SplitOnSpaces(Js.Trim(d));
+        static bool Number(string s) => s.Length > 0 && s.All(c => c is '-' or '+' or '.' or 'e' or 'E' or (>= '0' and <= '9'));
+        return parts.Length == 6 && parts[0] == "M" && parts[3] == "L" && Number(parts[1]) && Number(parts[2]) && Number(parts[4]) && Number(parts[5]);
+    }
+
+    public static bool SvgPathIsOrthogonal(string d, bool authoredStraight = false)
+    {
+        var parsed = AnalyzeSvgPath(d);
+        return parsed.Ok && ((authoredStraight && IsDirectStraightPath(d))
+            || parsed.Subpaths.All(subpath => subpath.StraightSegments.All(segment => !IsDiagonalSegment(segment))));
+    }
+
     public static SvgPathAnalysisResult AnalyzeSvgPath(string source)
     {
         var (tokens, failure) = Tokenize(source);
@@ -84,7 +104,8 @@ public static class SvgPathAnalysis
         void Line(Pt point)
         {
             var segment = new Segment(current, point);
-            subpath!.Segments.Add(segment);
+            subpath!.Commands.Add(new PathCommand(current, point));
+            subpath.Segments.Add(segment);
             subpath.StraightSegments.Add(segment);
             subpath.Points.Add(point);
             current = point;
@@ -150,6 +171,7 @@ public static class SvgPathAnalysis
 
             var start = current;
             var ctl = control!.Value;
+            subpath!.Commands.Add(new PathCommand(start, end, ctl));
             var cross = (ctl.X - start.X) * (end.Y - start.Y) - (ctl.Y - start.Y) * (end.X - start.X);
             if (Math.Abs(cross) <= 1e-9) subpath!.StraightSegments.Add(new(start, end));
             // Keep the existing eight-step Q sampling; a non-collinear curve never poses as a frame's straight border.

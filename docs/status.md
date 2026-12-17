@@ -2,7 +2,7 @@
 
 Summary table in [`README.md`](../README.md#status).
 
-The full suite (`dotnet test`) runs 7465 tests: 6390 in `Archify.Net.Core.Tests`, 1058 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests`.
+The full suite (`dotnet test`) runs 8445 tests: 7272 in `Archify.Net.Core.Tests`, 1156 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-033, 2026-12-17, Browser category included, 0 failed). The sections below record each phase's state when it closed.
 
 ## Phase 1 — Foundation, validation gates, architecture renderer, artifact checker
 
@@ -66,8 +66,8 @@ The full suite (`dotnet test`) runs 7465 tests: 6390 in `Archify.Net.Core.Tests`
 
 - `src/Archify.Net.Mcp` is the `archify-mcp` stdio MCP server (`ModelContextProtocol` 2.2.0), exposing `archify_guide`,
   `archify_validate`, `archify_render` and `archify_finalize` in-process over `Archify.Net.Cli`.
-- `skill/archify/` is the self-contained agent skill package (`SKILL.md`, the 6 supported `references/*.md` files with
-  `node bin/archify.mjs` replaced by `archify`, the 12 `schemas/*` files and the 32 `examples/**/*.json` files).
+- `skill/archify/` is the self-contained agent skill package (`SKILL.md`, the 7 supported `references/*.md` files with
+  `node bin/archify.mjs` replaced by `archify`, the 13 `schemas/*` files and the 40 `examples/**/*.json` files at v3.3.5).
 - `tests/Archify.Net.Mcp.Tests` tests the 4-tool catalog, `archify_guide`, `archify_validate` (including `--layout-json`),
   `archify_render` (byte-identical HTML output), `archify_finalize` with real headless Chromium and with Chromium unavailable,
   the `StdioClientTransport` subprocess smoke test and `skill/archify/` parity.
@@ -132,16 +132,26 @@ The full suite (`dotnet test`) runs 7465 tests: 6390 in `Archify.Net.Core.Tests`
   `finalize-delivery`) rendered by the port with `archify deliver explainer <case>.archify.md <case>.html --quality standard`,
   served by GitHub Pages (https://mbrekhof.github.io/Archify.Net/showcase/explainer/). Upstream's `first-rental`,
   `p99-tail-latency` and `finalize-delivery` are Chinese; the showcase drafts are English translations (TRANS-001).
-  `Showcase_pages_match_upstream` compares each page with the `showcase` golden, which v3.2.0 minted from the same draft; the
-  Chinese originals stay in the `cases` group. Upstream's own committed `docs/cases/explainer/*.html` are not the
-  reference: they came from an older build, and each native child carries `<meta name="generator" content="archify 3.1.1-dev.1">`
-  where v3.2.0 writes `archify 3.2.0`. So their children's SHA-256, the manifest, the bundle digest and `data-revision` differ from
-  a v3.2.0 render; every other child byte is equal.
-- Browser gate: compared with upstream by verdicts, group statuses and diagnostic codes (`Verdicts_match_node`). Of upstream's four
-  case drafts, `tls-first-visit` passes `finalize explainer --browser-check`; `first-rental`, `p99-tail-latency` and
-  `finalize-delivery` fail it on `explainer/browser-readability` (small workflow text) in the port. Upstream v3.2.0 on its default Chrome fails the same
-  three cases with the same codes and pixel values (`first-rental` and `finalize-delivery`: `explainer/browser-readability`;
-  `p99-tail-latency`: readability, `explainer/browser-diagram-fit` and `explainer/browser-diagram-text`), so it is not a port defect;
-  tracked as UPSTREAM-015 (unfiled).
+  At v3.3.5 (PORT-033) the drafts follow upstream's changed v3.3.5 cases; the `showcase` golden is Node's render of the same
+  draft, and the committed page is the port's render at its public defaults (`Showcase_pages_are_the_ports_render_of_their_drafts`).
+  The Chinese originals stay in the `cases` group.
+- Browser gate: compared with upstream by verdicts, group statuses and diagnostic codes (`Verdicts_match_node`). At v3.2.0,
+  of upstream's four case drafts only `tls-first-visit` passed `finalize explainer --browser-check`; the other three failed on
+  `explainer/browser-readability` (small workflow text), in upstream on its default Chrome as in the port (UPSTREAM-015,
+  unfiled). At v3.3.5 the four English showcase drafts pass it except `first-rental`, which fails
+  `explainer/browser-readability` in the port and in upstream alike (PORT-033, 2026-12-17).
 - Test totals (`dotnet test`, Browser category included): Core 6390, Cli 1058, Mcp 17, 0 failed, 0 warnings. Without the
   Browser category: Core 6390, Cli 985, Mcp 14. (TRANS-001 added the four `showcase` parity rows; PERF-003 the 46 `perf3-*` and `WorkflowProbeTests` rows; UPSTREAM-002 the 21 `sidecar-failure` rows; PORT-013 the `validate/portable-output-component-bytes` and `check/revision-child-html-number` rows and `Image_header_with_high_bit_bytes_is_refused`.)
+
+## PORT-014 to PORT-034 — re-pin to upstream 3.3.5
+
+- `upstream/` and every fixture and golden are re-minted from tag `v3.3.5` (commit `9045d283`); `upstream/UPSTREAM.md` lists
+  what was not copied (Code Analysis, stories, PR review packs). The chain plan is
+  `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`; each card's plan, outcome and reviews are linked from it.
+- New parity groups: the `v335` manifest (example inputs, drilldowns, `ru`/`th`, auto layout), `v335-svg` (seed inputs per
+  chain card, SVG compared byte for byte), `v335-diagnostics` (the real CLI's JSON receipts, verified repair included), the
+  C14 receipts (`C14ReceiptTests`), and fixtures for the shared layer, the class/ERD router, change marks and the dataflow model.
+- Two `v335-svg` rows are stated host deviations left out by name (`ParityTests.HostDeviationSvgs`): `v335-han-note`
+  (WB-001) and `v335-showcase-offset-seconds` (TZ-001).
+- Test totals at the close (`dotnet test`, Browser category included): Core 7272, Cli 1156, Mcp 17, 0 failed. Without the
+  Browser category: Core 7272, Cli 1066, Mcp 14.

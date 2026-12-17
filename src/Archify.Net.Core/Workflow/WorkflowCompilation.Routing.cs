@@ -45,7 +45,7 @@ internal sealed partial class WorkflowCompilation
     static bool HasAny(JsonObject edge, params string[] fields) => fields.Any(edge.ContainsKey);
     bool SharesEndpoint(JsonObject edge, JsonObject other) =>
         ((JsonNode?[])[edge["from"], edge["to"]]).Any(id => StrictEquals(id, other["from"]) || StrictEquals(id, other["to"]));
-    static double StrokeWidth(JsonObject relation) => Js.Or(relation.Num("width"), relation.Str("variant") == "emphasis" ? 1.8 : 1.4);
+    static double StrokeWidth(JsonObject relation) => WorkflowEdgeStrokeWidth(relation);
     static JsonObject ArrowRelation(JsonObject relation)
     {
         var copy = relation.DeepClone().AsObject();
@@ -493,12 +493,10 @@ internal sealed partial class WorkflowCompilation
         return true;
     }
 
-    bool RouteLabelClearsNodes(JsonObject edge, IReadOnlyList<Pt> points)
+    // routeLabelClearsNodes (workflow-route-candidates.mjs:213-226) takes the candidate label rect; its caller exempts labelAt.
+    bool RouteLabelClearsNodes(Rect? label)
     {
-        if (!edge["label"].Truthy() || edge["labelAt"].Truthy()) return true;
-        var (lx, ly) = WorkflowEdgeLabelPoint(edge, points);
-        var width = WorkflowLabelWidth(edge.Str("label"));
-        var rect = new Rect(lx - width / 2, ly - 10, width, 14);
+        if (label is not { } rect) return true;
         // The comparison shrinks the rect by two pixels, so only nodes inside the
         // shrunk box can fail it.
         var queryBox = new GridBox(rect.X + 2, rect.X + rect.Width - 2, rect.Y + 2, rect.Y + rect.Height - 2);
@@ -514,7 +512,7 @@ internal sealed partial class WorkflowCompilation
     {
         if (!edge["label"].Truthy()) return null;
         var (lx, ly) = WorkflowEdgeLabelPoint(edge, points);
-        var width = WorkflowLabelWidth(edge.Str("label"));
+        var width = WorkflowLabelWidth(edge.Str("label"), edge);
         return new Rect(lx - width / 2, ly - 10, width, 14);
     }
 
@@ -559,14 +557,13 @@ internal sealed partial class WorkflowCompilation
     }
 
     // `evidence` (readablePresetRejection only) receives placedLabelConflictEvidence (:3516-3545, in Pins.cs) for the first conflict.
-    bool RouteClearsPlacedLabels(JsonObject edge, IReadOnlyList<Pt> points, JsonObject? evidence = null)
+    bool RouteClearsPlacedLabels(JsonObject edge, IReadOnlyList<Pt> points, Rect? candidateLabel, JsonObject? evidence = null)
     {
         void Assign(JsonObject conflict)
         {
             if (evidence is null) return;
             foreach (var (key, value) in conflict.ToList()) { conflict.Remove(key); evidence[key] = value; }
         }
-        var candidateLabel = CandidateLabelRect(edge, points);
         var extent = RouteBounds(points);
         double minX = extent.MinX - 4, minY = extent.MinY - 4, maxX = extent.MaxX + 4, maxY = extent.MaxY + 4;
         if (candidateLabel is { } label)
@@ -618,7 +615,7 @@ internal sealed partial class WorkflowCompilation
         return true;
     }
 
-    bool RouteClearsLegend(JsonObject edge, IReadOnlyList<Pt> points)
+    bool RouteClearsLegend(IReadOnlyList<Pt> points, Rect? label)
     {
         if (workflowLegendEntries.Count == 0) return true;
         foreach (var (_, rect) in WorkflowLegendRects())
@@ -627,7 +624,7 @@ internal sealed partial class WorkflowCompilation
             {
                 if (Geometry.SegmentIntersectsRect(new(points[index], points[index + 1]), rect)) return false;
             }
-            if (CandidateLabelRect(edge, points) is { } label && Geometry.RectsOverlap(label, rect)) return false;
+            if (label is { } own && Geometry.RectsOverlap(own, rect)) return false;
         }
         return true;
     }
@@ -645,11 +642,10 @@ internal sealed partial class WorkflowCompilation
         return cachedSceneLabelObstacles;
     }
 
-    bool RouteClearsSceneLabelObstacles(JsonObject edge, IReadOnlyList<Pt> points)
+    bool RouteClearsSceneLabelObstacles(IReadOnlyList<Pt> points, Rect? label)
     {
         // Asking for the cached list also publishes it to the grid.
         SceneLabelObstacles();
-        var label = CandidateLabelRect(edge, points);
         var extent = RouteBounds(points);
         double minX = extent.MinX, minY = extent.MinY, maxX = extent.MaxX, maxY = extent.MaxY;
         if (label is { } l)
@@ -685,13 +681,13 @@ internal sealed partial class WorkflowCompilation
         return Geometry.CollectBorderRuns([new RoutedRelation([.. points])], nearFrames).Count == 0;
     }
 
-    bool RouteFitsCanvasOrigin(JsonObject edge, IReadOnlyList<Pt> points)
+    bool RouteFitsCanvasOrigin(IReadOnlyList<Pt> points, Rect? label)
     {
         var coordinates = new List<Pt>(points);
-        if (!edge["labelAt"].Truthy() && CandidateLabelRect(edge, points) is { } label)
+        if (label is { } own)
         {
-            coordinates.Add(new(label.X, label.Y));
-            coordinates.Add(new(label.X + label.Width, label.Y + label.Height));
+            coordinates.Add(new(own.X, own.Y));
+            coordinates.Add(new(own.X + own.Width, own.Y + own.Height));
         }
         return coordinates.All(point => point.X >= 0 && point.Y >= 0);
     }
@@ -706,13 +702,16 @@ internal sealed partial class WorkflowCompilation
         if (!RouteMeetsHardRhythm(points)) return "readable segment rhythm";
         if (!Geometry.RouteHonorsEndpointSides(points, fromSide, toSide)) return "perpendicular endpoint-side direction";
         if (!RouteClearsEndpointNodes(points, from, to)) return "node clearance";
-        if (!RouteLabelClearsNodes(edge, points)) return "edge-label node clearance";
-        if (!RouteClearsSceneLabelObstacles(edge, points)) return "lane/phase/group label clearance";
+        // The candidate label rect is computed once (workflow-route-candidates.mjs:443); labelAt exempts the node-clearance
+        // and canvas-origin label checks.
+        var label = CandidateLabelRect(edge, points);
+        if (!edge["labelAt"].Truthy() && !RouteLabelClearsNodes(label)) return "edge-label node clearance";
+        if (!RouteClearsSceneLabelObstacles(points, label)) return "lane/phase/group label clearance";
         if (!RouteClearsUnrelatedNodes(edge, points)) return "node clearance";
-        if (!RouteClearsPlacedLabels(edge, points)) return "placed edge-label clearance";
-        if (!RouteFitsCanvasOrigin(edge, points)) return "canvas origin";
+        if (!RouteClearsPlacedLabels(edge, points, label)) return "placed edge-label clearance";
+        if (!RouteFitsCanvasOrigin(points, edge["labelAt"].Truthy() ? null : label)) return "canvas origin";
         if (!RouteClearsFrameBorders(points)) return "structural-frame border clearance";
-        if (!RouteClearsLegend(edge, points)) return "legend clearance";
+        if (!RouteClearsLegend(points, label)) return "legend clearance";
         return null;
     }
 
@@ -727,10 +726,11 @@ internal sealed partial class WorkflowCompilation
         return [startStub, new(startStub.X, y), new(endStub.X, y), endStub];
     }
 
-    static List<Pt> CorridorViaX(Pt start, Pt end, string fromSide, string toSide, double x)
+    // corridorViaX (workflow-route-candidates.mjs:81-85): `stub` shortens both endpoint stubs for the short-stub families.
+    static List<Pt> CorridorViaX(Pt start, Pt end, string fromSide, string toSide, double x, double stub = 16)
     {
-        var startStub = OutwardStub(start, fromSide);
-        var endStub = OutwardStub(end, toSide);
+        var startStub = OutwardStub(start, fromSide, stub);
+        var endStub = OutwardStub(end, toSide, stub);
         return [startStub, new(x, startStub.Y), new(x, endStub.Y), endStub];
     }
 
@@ -944,6 +944,14 @@ internal sealed partial class WorkflowCompilation
             ("top-corridor", CorridorViaY(start, end, fromSide, toSide, topY)),
             ("bottom-corridor", CorridorViaY(start, end, fromSide, toSide, bottomY)),
         };
+        // workflow-route-candidates.mjs:703-707: a full 16px stub may put a cross-lane arrival through a lane title. On the fork
+        // retry, try the existing hard minimum too; the same feasibility and route interaction checks decide whether this opens
+        // a clear outer corridor.
+        if (layoutFeedback["reverseSourcePorts"].Truthy())
+        {
+            families.Add(("outside-left-short-stubs", CorridorViaX(start, end, fromSide, toSide, outsideLeft, HardRouteRhythm.Endpoint)));
+            families.Add(("outside-right-short-stubs", CorridorViaX(start, end, fromSide, toSide, outsideRight, HardRouteRhythm.Endpoint)));
+        }
         // Offset tracks let several routes through one gap run side by side.
         foreach (var offset in (double[])[-12, 12, -24, 24])
         {
@@ -1086,11 +1094,10 @@ internal sealed partial class WorkflowCompilation
     }
 
     // ---------------------------------------------------------------- K5: ports, endpoint repairs, detours, free space (:4470-4691)
-    List<Pt> AutomaticPortCandidates(JsonObject edge, Box node, string side, Pt preferred, Box counterpart)
+    // automaticPortClearance (workflow-routing.mjs:663-680): whether a port point keeps clear of the routed endpoints on this face.
+    Func<Pt, bool> AutomaticPortClearance(JsonObject edge, Box node, string side)
     {
-        if (!IndependentAutomaticRoute(edge)) return [preferred];
-        var verticalSide = side is "left" or "right";
-        var axis = verticalSide ? 1 : 0;
+        var axis = side is "left" or "right" ? 1 : 0;
         var center = Geometry.Anchor(node, side);
         var occupied = new List<(double Coordinate, double Clearance)>();
         foreach (var (other, routed) in nodeRoutes.Get(node.Id)?.Entries ?? [])
@@ -1105,8 +1112,20 @@ internal sealed partial class WorkflowCompilation
                     occupied.Add((Ax(point, axis), Math.Max(16, 3.5 * (ownWidth + otherWidth))));
             }
         }
-        bool Clear(Pt point) => occupied.All(entry => Math.Abs(entry.Coordinate - Ax(point, axis)) >= entry.Clearance - 0.0001);
+        return point => occupied.All(entry => Math.Abs(entry.Coordinate - Ax(point, axis)) >= entry.Clearance - 0.0001);
+    }
+
+    // automaticPortCandidates (workflow-routing.mjs:682-702). The fork retry (reverseSourcePorts) also slides ports of edges that
+    // are not independent. The probe walk keeps the port's NextProbeOffset (PERF-003 deviation, archify#1072).
+    List<Pt> AutomaticPortCandidates(JsonObject edge, Box node, string side, Pt preferred, Box counterpart)
+    {
+        if ((!IndependentAutomaticRoute(edge) && !layoutFeedback["reverseSourcePorts"].Truthy())
+            || !IsReadableAutomaticRoute(edge) || edge["labelAt"].Truthy()) return [preferred];
+        var Clear = AutomaticPortClearance(edge, node, side);
         if (Clear(preferred)) return [preferred];
+        var verticalSide = side is "left" or "right";
+        var axis = verticalSide ? 1 : 0;
+        var center = Geometry.Anchor(node, side);
         var candidates = new List<Pt>();
         var extent = verticalSide ? node.Height : node.Width;
         var direction = (verticalSide ? counterpart.Cy : counterpart.Cx) >= Ax(center, axis) ? 1 : -1;
@@ -1491,10 +1510,11 @@ internal sealed partial class WorkflowCompilation
             plans.AddRange(ReadableInternalDetourPlans(edge, plans[0], from, to, naturalFromSide, naturalToSide));
             Js.Sort(plans, (a, b) => CompareCost(a.Cost, b.Cost));
             var endpointRepairs = AutomaticEndpointRepairs(edge, plans[0], from, to, naturalFromSide, naturalToSide);
-            // `String(point)` equality: Pt value equality ("x,y").
+            // `String(point) === String(other)` (workflow-routing.mjs:1046): "x,y" in JS number text, so NaN matches NaN.
+            static string PointText(Pt point) => $"{N(point.X)},{N(point.Y)}";
             var repairSeeds = plans[0].Cost.SharedCorridorPx > 0
                 ? plans.Where((plan, index) => plans.FindIndex(other => other.FromSide == plan.FromSide && other.ToSide == plan.ToSide
-                    && other.Points[0] == plan.Points[0] && other.Points[^1] == plan.Points[^1]) == index).Take(8).ToList()
+                    && PointText(other.Points[0]) == PointText(plan.Points[0]) && PointText(other.Points[^1]) == PointText(plan.Points[^1])) == index).Take(8).ToList()
                 : [];
             // A crowded fan-out can exhaust the fixed corridor coordinates even with
             // distinct ports. Repair only interior segments of this automatic route;
@@ -1534,6 +1554,32 @@ internal sealed partial class WorkflowCompilation
             plans.AddRange(ReadableFreeSpacePlans(edge, plans[0], from, to, naturalFromSide, naturalToSide));
             Js.Sort(plans, (a, b) => CompareCost(a.Cost, b.Cost));
             var best = plans[0];
+            // workflow-routing.mjs:1081-1103: a same-column cross-lane route that bends five or more times also tries a
+            // straight vertical inside both nodes' shared span. `new Set([from.cx, to.cx, low, high])`: ordered, de-duplicated.
+            if (IndependentAutomaticRoute(edge) && best.Points.Count > 4 && !StrictEquals(Lane(from), Lane(to))
+                && StrictEquals(from.Source["col"], to.Source["col"]) && !HasAny(edge, "labelDx", "labelDy", "labelSegment", "bias"))
+            {
+                var low = Math.Max(from.X, to.X) + 16;
+                var high = Math.Min(from.X + from.Width, to.X + to.Width) - 16;
+                var down = to.Cy > from.Cy;
+                var fromSide = down ? "bottom" : "top";
+                var toSide = down ? "top" : "bottom";
+                var startY = Geometry.Anchor(from, fromSide).Y;
+                var endY = Geometry.Anchor(to, toSide).Y;
+                var clearsSourcePort = AutomaticPortClearance(edge, from, fromSide);
+                var clearsTargetPort = AutomaticPortClearance(edge, to, toSide);
+                var xs = new JsSet<double>();
+                foreach (var x in (double[])[from.Cx, to.Cx, low, high]) xs.Add(x);
+                foreach (var x in xs)
+                {
+                    if (x < low || x > high) continue;
+                    List<Pt> points = [new(x, startY), new(x, endY)];
+                    if (!clearsSourcePort(points[0]) || !clearsTargetPort(points[1])
+                        || !ReadableCandidateIsFeasible(edge, points, from, to, fromSide, toSide)) continue;
+                    var cost = ReadableCandidateCost(edge, points, best.Cost.StableCandidateOrdinal, naturalFromSide, naturalToSide);
+                    if (CompareCost(cost, best.Cost) < 0) best = new Plan { Points = points, FromSide = fromSide, ToSide = toSide, Cost = cost };
+                }
+            }
             return new Plan { Points = best.Points, FromSide = best.FromSide, ToSide = best.ToSide };
         }
 

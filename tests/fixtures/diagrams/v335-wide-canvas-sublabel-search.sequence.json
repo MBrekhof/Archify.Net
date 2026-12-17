@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Wide canvas sublabel search",
+    "output": "sequence-wide-canvas-sublabel-search.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "type": "backend",
+      "label": "P0",
+      "sublabel": "xxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "p1",
+      "type": "backend",
+      "label": "P1",
+      "sublabel": "xxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "p2",
+      "type": "backend",
+      "label": "P2",
+      "sublabel": "xxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "p3",
+      "type": "backend",
+      "label": "P3",
+      "sublabel": "xxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "p4",
+      "type": "backend",
+      "label": "P4",
+      "sublabel": "xxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "p5",
+      "type": "backend",
+      "label": "P5",
+      "sublabel": "xxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "p6",
+      "type": "backend",
+      "label": "P6",
+      "sublabel": "xxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "id": "p7",
+      "type": "backend",
+      "label": "P7",
+      "sublabel": "xxxxxxxxxxxxxxxxxxxx"
+    }
+  ],
+  "messages": [
+    {
+      "from": "p0",
+      "to": "p1",
+      "y": 200,
+      "label": "go"
+    }
+  ],
+  "segments": [
+    {
+      "from": 160,
+      "to": 250,
+      "label": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ]
+}

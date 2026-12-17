@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": false,
       "details": [
-        "13 unique DOM IDs"
+        "16 unique DOM IDs"
       ]
     },
     {
@@ -29,6 +29,76 @@
       "details": []
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/unsafe-url",
+      "severity": "error",
+      "message": "An executable URL is not allowed.",
+      "subject": {
+        "input": "<html>",
+        "line": 532,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "An executable URL is not allowed.",
+        "example": "Use an https URL or a stable #anchor."
+      },
+      "supportedFixes": [
+        "Use an https URL or a stable #anchor."
+      ]
+    },
+    {
+      "code": "explainer/unsafe-url",
+      "severity": "error",
+      "message": "An executable URL is not allowed.",
+      "subject": {
+        "input": "<html>",
+        "line": 533,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "An executable URL is not allowed.",
+        "example": "Use an https URL or a stable #anchor."
+      },
+      "supportedFixes": [
+        "Use an https URL or a stable #anchor."
+      ]
+    },
+    {
+      "code": "explainer/external-image",
+      "severity": "error",
+      "message": "Images must use embedded image data or a same-document fragment.",
+      "subject": {
+        "input": "<html>",
+        "line": 533,
+        "component": "image"
+      },
+      "evidence": {
+        "reason": "Images must use embedded image data or a same-document fragment.",
+        "example": "Use a prepared local image or a reference to an image in this document."
+      },
+      "supportedFixes": [
+        "Use a prepared local image or a reference to an image in this document."
+      ]
+    },
+    {
+      "code": "explainer/unsafe-url",
+      "severity": "error",
+      "message": "An executable URL is not allowed.",
+      "subject": {
+        "input": "<html>",
+        "line": 534,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "An executable URL is not allowed.",
+        "example": "Use an https URL or a stable #anchor."
+      },
+      "supportedFixes": [
+        "Use an https URL or a stable #anchor."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -44,7 +114,7 @@
         "message": "An executable URL is not allowed.",
         "subject": {
           "input": "<html>",
-          "line": 474,
+          "line": 532,
           "component": "document"
         },
         "evidence": {
@@ -61,7 +131,7 @@
         "message": "An executable URL is not allowed.",
         "subject": {
           "input": "<html>",
-          "line": 474,
+          "line": 533,
           "component": "document"
         },
         "evidence": {
@@ -75,18 +145,18 @@
       {
         "code": "explainer/external-image",
         "severity": "error",
-        "message": "Images must contain their frozen local bytes.",
+        "message": "Images must use embedded image data or a same-document fragment.",
         "subject": {
           "input": "<html>",
-          "line": 474,
+          "line": 533,
           "component": "image"
         },
         "evidence": {
-          "reason": "Images must contain their frozen local bytes.",
-          "example": "Use a prepared local image with a data:image URL."
+          "reason": "Images must use embedded image data or a same-document fragment.",
+          "example": "Use a prepared local image or a reference to an image in this document."
         },
         "supportedFixes": [
-          "Use a prepared local image with a data:image URL."
+          "Use a prepared local image or a reference to an image in this document."
         ]
       },
       {
@@ -95,7 +165,7 @@
         "message": "An executable URL is not allowed.",
         "subject": {
           "input": "<html>",
-          "line": 474,
+          "line": 534,
           "component": "document"
         },
         "evidence": {
@@ -108,75 +178,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/unsafe-url",
-      "severity": "error",
-      "message": "An executable URL is not allowed.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "An executable URL is not allowed.",
-        "example": "Use an https URL or a stable #anchor."
-      },
-      "supportedFixes": [
-        "Use an https URL or a stable #anchor."
-      ]
-    },
-    {
-      "code": "explainer/unsafe-url",
-      "severity": "error",
-      "message": "An executable URL is not allowed.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "An executable URL is not allowed.",
-        "example": "Use an https URL or a stable #anchor."
-      },
-      "supportedFixes": [
-        "Use an https URL or a stable #anchor."
-      ]
-    },
-    {
-      "code": "explainer/external-image",
-      "severity": "error",
-      "message": "Images must contain their frozen local bytes.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "image"
-      },
-      "evidence": {
-        "reason": "Images must contain their frozen local bytes.",
-        "example": "Use a prepared local image with a data:image URL."
-      },
-      "supportedFixes": [
-        "Use a prepared local image with a data:image URL."
-      ]
-    },
-    {
-      "code": "explainer/unsafe-url",
-      "severity": "error",
-      "message": "An executable URL is not allowed.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "An executable URL is not allowed.",
-        "example": "Use an https URL or a stable #anchor."
-      },
-      "supportedFixes": [
-        "Use an https URL or a stable #anchor."
-      ]
-    }
-  ]
+  }
 }

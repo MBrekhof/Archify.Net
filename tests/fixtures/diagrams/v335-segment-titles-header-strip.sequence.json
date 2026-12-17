@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "History phases",
+    "output": "phase.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      920,
+      760
+    ]
+  },
+  "participants": [
+    {
+      "id": "build",
+      "type": "backend",
+      "label": "build"
+    },
+    {
+      "id": "snapshot",
+      "type": "backend",
+      "label": "snapshot"
+    },
+    {
+      "id": "page",
+      "type": "backend",
+      "label": "page"
+    },
+    {
+      "id": "browser",
+      "type": "backend",
+      "label": "browser"
+    },
+    {
+      "id": "reader",
+      "type": "backend",
+      "label": "reader"
+    }
+  ],
+  "messages": [
+    {
+      "from": "build",
+      "to": "snapshot",
+      "y": 175,
+      "label": "ping",
+      "note": "keep this annotation"
+    }
+  ],
+  "segments": [
+    {
+      "from": 145,
+      "to": 400,
+      "label": "构建期：读取固定文件；两种构建分支"
+    }
+  ]
+}

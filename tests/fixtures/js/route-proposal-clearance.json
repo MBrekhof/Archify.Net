@@ -1,0 +1,5828 @@
+{
+  "strokeWidths": [
+    [
+      {},
+      1.25,
+      1.25
+    ],
+    [
+      {
+        "emphasis": true
+      },
+      2.4,
+      2.4
+    ],
+    [
+      {
+        "emphasis": "true"
+      },
+      1.25,
+      1.25
+    ],
+    [
+      {
+        "change": "added"
+      },
+      1.75,
+      1.75
+    ],
+    [
+      {
+        "change": "modified",
+        "emphasis": false
+      },
+      1.75,
+      1.75
+    ],
+    [
+      {
+        "change": "removed"
+      },
+      1.6,
+      1.6
+    ],
+    [
+      {
+        "change": "removed",
+        "emphasis": true
+      },
+      2.4,
+      1.6
+    ],
+    [
+      {
+        "change": "unchanged"
+      },
+      1.25,
+      1.25
+    ],
+    [
+      {
+        "emphasis": true,
+        "change": "added"
+      },
+      2.4,
+      2.4
+    ]
+  ],
+  "scenes": [
+    {
+      "name": "base",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "short-stub",
+      "points": [
+        [
+          287,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            287,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 0
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "short-stub-allowed",
+      "points": [
+        [
+          287,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "requireMarkerStub": false,
+      "segments": [
+        {
+          "start": [
+            287,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 0
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "stub-exact",
+      "points": [
+        [
+          286.5,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            286.5,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 0
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "wide-marker",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "markerStroke": 12,
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            192,
+            192
+          ],
+          [
+            312,
+            150
+          ],
+          [
+            192,
+            108
+          ]
+        ],
+        "bounds": {
+          "x": 192,
+          "y": 108,
+          "width": 120,
+          "height": 84
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "wide-marker-no-stub-rule",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "markerStroke": 12,
+      "requireMarkerStub": false,
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            192,
+            192
+          ],
+          [
+            312,
+            150
+          ],
+          [
+            192,
+            108
+          ]
+        ],
+        "bounds": {
+          "x": 192,
+          "y": 108,
+          "width": 120,
+          "height": 84
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "node-across",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "c",
+          "x": 180,
+          "y": 80,
+          "width": 40,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "node-near",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "c",
+          "x": 203.4,
+          "y": 80,
+          "width": 40,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "node-just-clear",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "c",
+          "x": 203.5,
+          "y": 80,
+          "width": 40,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "node-near-arc",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "c",
+          "x": 201,
+          "y": 20,
+          "width": 30,
+          "height": 28
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "node-under-marker",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "c",
+          "x": 288,
+          "y": 153,
+          "width": 8,
+          "height": 30
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "source-overlaps-second-segment",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 110,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "target-overlaps-middle",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 190,
+          "y": 100,
+          "width": 170,
+          "height": 70
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "loop",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          140,
+          50
+        ],
+        [
+          140,
+          0
+        ],
+        [
+          70,
+          0
+        ],
+        [
+          70,
+          30
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            132,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            132,
+            50
+          ],
+          "end": [
+            140,
+            42
+          ],
+          "control": [
+            140,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            140,
+            42
+          ],
+          "end": [
+            140,
+            8
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            140,
+            8
+          ],
+          "end": [
+            132,
+            0
+          ],
+          "control": [
+            140,
+            0
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            132,
+            0
+          ],
+          "end": [
+            78,
+            0
+          ],
+          "sourceSegment": 2
+        },
+        {
+          "start": [
+            78,
+            0
+          ],
+          "end": [
+            70,
+            8
+          ],
+          "control": [
+            70,
+            0
+          ],
+          "sourceSegment": 2,
+          "nextSourceSegment": 3
+        },
+        {
+          "start": [
+            70,
+            8
+          ],
+          "end": [
+            70,
+            30
+          ],
+          "sourceSegment": 3
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            64.75,
+            16.5
+          ],
+          [
+            70,
+            31.5
+          ],
+          [
+            75.25,
+            16.5
+          ]
+        ],
+        "bounds": {
+          "x": 64.75,
+          "y": 16.5,
+          "width": 10.5,
+          "height": 15
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "loop-through-card",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          140,
+          50
+        ],
+        [
+          140,
+          60
+        ],
+        [
+          70,
+          60
+        ],
+        [
+          70,
+          30
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            135,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            135,
+            50
+          ],
+          "end": [
+            140,
+            55
+          ],
+          "control": [
+            140,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            140,
+            55
+          ],
+          "end": [
+            140,
+            55
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            140,
+            55
+          ],
+          "end": [
+            135,
+            60
+          ],
+          "control": [
+            140,
+            60
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            135,
+            60
+          ],
+          "end": [
+            78,
+            60
+          ],
+          "sourceSegment": 2
+        },
+        {
+          "start": [
+            78,
+            60
+          ],
+          "end": [
+            70,
+            52
+          ],
+          "control": [
+            70,
+            60
+          ],
+          "sourceSegment": 2,
+          "nextSourceSegment": 3
+        },
+        {
+          "start": [
+            70,
+            52
+          ],
+          "end": [
+            70,
+            30
+          ],
+          "sourceSegment": 3
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            75.25,
+            43.5
+          ],
+          [
+            70,
+            28.5
+          ],
+          [
+            64.75,
+            43.5
+          ]
+        ],
+        "bounds": {
+          "x": 64.75,
+          "y": 28.5,
+          "width": 10.5,
+          "height": 15
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "no-endpoints",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "viewbox-ok",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "viewBox": [
+        400,
+        200
+      ],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "viewbox-narrow",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "viewBox": [
+        301,
+        200
+      ],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "viewbox-marker-fits",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "viewBox": [
+        301.5,
+        200
+      ],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "viewbox-short",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "viewBox": [
+        400,
+        150.5
+      ],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "viewbox-origin",
+      "points": [
+        [
+          0.5,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "viewBox": [
+        400,
+        200
+      ],
+      "segments": [
+        {
+          "start": [
+            0.5,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "frame-crossed-cleanly",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [
+        {
+          "x": 150,
+          "y": 20,
+          "width": 200,
+          "height": 100,
+          "radius": 10
+        }
+      ],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "frame-square-crossed",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [
+        {
+          "x": 150,
+          "y": 20,
+          "width": 200,
+          "height": 100
+        }
+      ],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "frame-border-along-route",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [
+        {
+          "x": 120,
+          "y": 50,
+          "width": 60,
+          "height": 60
+        }
+      ],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "frame-border-close-parallel",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [
+        {
+          "x": 120,
+          "y": 51.2,
+          "width": 60,
+          "height": 60
+        }
+      ],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "frame-corner-hit",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [
+        {
+          "x": 196,
+          "y": 100,
+          "width": 100,
+          "height": 40,
+          "radius": 12
+        }
+      ],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "frame-corner-at-crossing",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [
+        {
+          "x": 150,
+          "y": 60,
+          "width": 60,
+          "height": 60,
+          "radius": 14
+        }
+      ],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "frame-under-marker",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [
+        {
+          "x": 295,
+          "y": 100,
+          "width": 100,
+          "height": 100
+        }
+      ],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "frame-crossed-at-arc",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [
+        {
+          "x": 120,
+          "y": 20,
+          "width": 76,
+          "height": 100
+        }
+      ],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "frame-line",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [
+        {
+          "shape": "line",
+          "start": [
+            150,
+            100
+          ],
+          "end": [
+            250,
+            100
+          ]
+        }
+      ],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "frame-line-along",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [
+        {
+          "shape": "line",
+          "start": [
+            200,
+            60
+          ],
+          "end": [
+            200,
+            140
+          ]
+        }
+      ],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "frame-degenerate",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 10
+        },
+        {
+          "x": 10,
+          "y": 10,
+          "width": 500,
+          "height": 300,
+          "radius": 999
+        }
+      ],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "own-label-interrupts",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [
+        {
+          "rect": {
+            "x": 180,
+            "y": 90,
+            "width": 40,
+            "height": 14
+          },
+          "belongsToRoute": true,
+          "mayInterrupt": true
+        }
+      ],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "own-label-overlaps",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [
+        {
+          "rect": {
+            "x": 180,
+            "y": 90,
+            "width": 40,
+            "height": 14
+          },
+          "belongsToRoute": true
+        }
+      ],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "own-label-touching",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [
+        {
+          "rect": {
+            "x": 200.75,
+            "y": 90,
+            "width": 40,
+            "height": 14
+          },
+          "belongsToRoute": true
+        }
+      ],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "other-label-near",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [
+        {
+          "rect": {
+            "x": 204.7,
+            "y": 90,
+            "width": 40,
+            "height": 14
+          }
+        }
+      ],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "other-label-clear",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [
+        {
+          "rect": {
+            "x": 204.75,
+            "y": 90,
+            "width": 40,
+            "height": 14
+          }
+        }
+      ],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "label-over-marker",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [
+        {
+          "rect": {
+            "x": 284,
+            "y": 144,
+            "width": 12,
+            "height": 12
+          },
+          "belongsToRoute": true,
+          "mayInterrupt": true
+        }
+      ],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "label-beside-marker",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [
+        {
+          "rect": {
+            "x": 284,
+            "y": 156,
+            "width": 12,
+            "height": 12
+          },
+          "belongsToRoute": true,
+          "mayInterrupt": true
+        }
+      ],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            286.5,
+            155.25
+          ],
+          [
+            301.5,
+            150
+          ],
+          [
+            286.5,
+            144.75
+          ]
+        ],
+        "bounds": {
+          "x": 286.5,
+          "y": 144.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "ends-in-curve",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            200,
+            50
+          ]
+        },
+        {
+          "start": [
+            200,
+            50
+          ],
+          "control": [
+            260,
+            50
+          ],
+          "end": [
+            260,
+            110
+          ]
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            254.75,
+            96.5
+          ],
+          [
+            260,
+            111.5
+          ],
+          [
+            265.25,
+            96.5
+          ]
+        ],
+        "bounds": {
+          "x": 254.75,
+          "y": 96.5,
+          "width": 10.5,
+          "height": 15
+        }
+      },
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "straight-quadratic",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "control": [
+            150,
+            50
+          ],
+          "end": [
+            200,
+            50
+          ]
+        },
+        {
+          "start": [
+            200,
+            50
+          ],
+          "end": [
+            260,
+            50
+          ]
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            246.5,
+            55.25
+          ],
+          [
+            261.5,
+            50
+          ],
+          [
+            246.5,
+            44.75
+          ]
+        ],
+        "bounds": {
+          "x": 246.5,
+          "y": 44.75,
+          "width": 15,
+          "height": 10.5
+        }
+      },
+      "raw": true,
+      "prepared": true
+    },
+    {
+      "name": "empty",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 1.5,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [],
+      "marker": null,
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "zero-stroke",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 0,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": null,
+      "raw": false,
+      "prepared": false
+    },
+    {
+      "name": "thick-stroke",
+      "points": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          150
+        ],
+        [
+          300,
+          150
+        ]
+      ],
+      "radius": 8,
+      "stroke": 9,
+      "from": "a",
+      "to": "b",
+      "nodes": [
+        {
+          "id": "a",
+          "x": 40,
+          "y": 30,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "b",
+          "x": 300,
+          "y": 130,
+          "width": 60,
+          "height": 40
+        },
+        {
+          "id": "c",
+          "x": 208,
+          "y": 80,
+          "width": 40,
+          "height": 40
+        }
+      ],
+      "frames": [],
+      "labels": [],
+      "segments": [
+        {
+          "start": [
+            100,
+            50
+          ],
+          "end": [
+            192,
+            50
+          ],
+          "sourceSegment": 0
+        },
+        {
+          "start": [
+            192,
+            50
+          ],
+          "end": [
+            200,
+            58
+          ],
+          "control": [
+            200,
+            50
+          ],
+          "sourceSegment": 0,
+          "nextSourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            58
+          ],
+          "end": [
+            200,
+            142
+          ],
+          "sourceSegment": 1
+        },
+        {
+          "start": [
+            200,
+            142
+          ],
+          "end": [
+            208,
+            150
+          ],
+          "control": [
+            200,
+            150
+          ],
+          "sourceSegment": 1,
+          "nextSourceSegment": 2
+        },
+        {
+          "start": [
+            208,
+            150
+          ],
+          "end": [
+            300,
+            150
+          ],
+          "sourceSegment": 2
+        }
+      ],
+      "marker": {
+        "points": [
+          [
+            219,
+            181.5
+          ],
+          [
+            309,
+            150
+          ],
+          [
+            219,
+            118.5
+          ]
+        ],
+        "bounds": {
+          "x": 219,
+          "y": 118.5,
+          "width": 90,
+          "height": 63
+        }
+      },
+      "raw": false,
+      "prepared": false
+    }
+  ]
+}

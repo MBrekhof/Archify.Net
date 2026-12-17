@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "diagram_type": "waterfall",
+  "meta": {
+    "title": "Checkout request execution",
+    "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+    "output": "waterfall-extra-statuses-us.html",
+    "evidence": "illustrative",
+    "unit": "us",
+    "quality_profile": "showcase"
+  },
+  "spans": [
+    {
+      "id": "request",
+      "name": "POST /checkout",
+      "service": "checkout-api",
+      "start": 0,
+      "end": 1200,
+      "detail": "Parent of every step below; its duration is not added to theirs."
+    },
+    {
+      "id": "auth",
+      "name": "Authenticate caller",
+      "service": "identity",
+      "start": 0,
+      "duration": 100,
+      "parent": "request"
+    },
+    {
+      "id": "inventory",
+      "name": "Look up inventory",
+      "service": "inventory",
+      "start": 100,
+      "duration": 300,
+      "parent": "request"
+    },
+    {
+      "id": "discount",
+      "name": "Calculate discount",
+      "service": "checkout-api",
+      "start": 100,
+      "duration": 200,
+      "parent": "request"
+    },
+    {
+      "id": "payment",
+      "name": "Charge payment",
+      "service": "payments",
+      "start": 400,
+      "duration": 650,
+      "parent": "request"
+    },
+    {
+      "id": "save",
+      "name": "Write order",
+      "service": "checkout-api",
+      "start": 1050,
+      "duration": 150,
+      "parent": "request"
+    },
+    {
+      "id": "retry",
+      "name": "Retry payment",
+      "service": "payments",
+      "start": 1050,
+      "duration": 60,
+      "parent": "request",
+      "status": "error"
+    },
+    {
+      "id": "notify",
+      "name": "Notify customer",
+      "service": "identity",
+      "start": 1100,
+      "duration": 40,
+      "parent": "request",
+      "status": "cancelled"
+    },
+    {
+      "id": "webhook",
+      "name": "Await webhook",
+      "start": 1100,
+      "parent": "request",
+      "status": "incomplete"
+    }
+  ]
+}

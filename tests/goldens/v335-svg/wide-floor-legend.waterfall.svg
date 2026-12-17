@@ -1,0 +1,551 @@
+<svg viewBox="0 0 1937 1283" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-motion-choreography="replay" data-waterfall-ui="" data-waterfall-unit="ms" data-reader-fit="width-first" data-reader-min-text="7.5">
+        <title id="archify-diagram-title">Checkout request execution</title>
+        <desc id="archify-diagram-description">Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-waterfall-ui] .wf-axis { stroke: var(--text-dim); }
+          svg[data-waterfall-ui] .wf-grid { stroke: var(--lane-stroke); stroke-dasharray: 2 4; opacity: .7; }
+          svg[data-waterfall-ui] .wf-grid-origin { stroke-dasharray: none; opacity: .9; }
+          svg[data-waterfall-ui] .wf-row { fill: transparent; }
+          svg[data-waterfall-ui] .wf-row-alt { fill: var(--lane-fill); fill-opacity: 1; opacity: .7; }
+          svg[data-waterfall-ui] .wf-guide { stroke: var(--lane-stroke); }
+          svg[data-waterfall-ui] .wf-span { fill-opacity: .9; }
+          svg[data-waterfall-ui] .wf-open { stroke-dasharray: 3 2.5; fill-opacity: .6; }
+          svg[data-waterfall-ui] .wf-open-edge { fill: none !important; }
+          svg[data-waterfall-ui] .wf-num { font-variant-numeric: tabular-nums; }
+          svg[data-waterfall-ui] .wf-caps { letter-spacing: .06em; }
+          svg[data-waterfall-ui] .wf-solid { stroke: none; }
+          /* Thin bars stay crisp: the classic preset's card shadow blurs their edges. */
+          svg[data-waterfall-ui] [data-node-id] > rect { filter: none !important; }
+          svg[data-waterfall-ui] .wf-solid.c-frontend { fill: var(--frontend-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-frontend { stroke: var(--frontend-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-backend { fill: var(--backend-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-backend { stroke: var(--backend-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-database { fill: var(--database-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-database { stroke: var(--database-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-cloud { fill: var(--cloud-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-cloud { stroke: var(--cloud-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-messagebus { fill: var(--messagebus-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-messagebus { stroke: var(--messagebus-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-security { fill: var(--security-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-security { stroke: var(--security-stroke); }
+          svg[data-waterfall-ui] .wf-solid.c-external { fill: var(--external-stroke); }
+          svg[data-waterfall-ui] .wf-open-edge.t-external { stroke: var(--external-stroke); }
+          svg[data-waterfall-ui] [data-node-id][data-emphasis] > :is(.wf-solid, .wf-span, .wf-open) { stroke-width: 2.4; }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <g data-waterfall-evidence="illustrative">
+          <rect x="28" y="14" width="144" height="22" rx="11" class="c-messagebus" stroke-width="1"/>
+          <circle cx="39" cy="25" r="3" class="t-messagebus"/>
+          <text x="105" y="29" class="t-messagebus" font-size="10.5" font-weight="700" text-anchor="middle">Illustrative timing</text>
+        </g>
+        <text data-waterfall-total="1000000000" x="186" y="29.5" class="t-primary wf-num" font-size="13" font-weight="700">Wall-clock 1,000,000,000 ms<tspan class="t-muted" font-weight="500" dx="10">0 → 1,000,000,000 ms</tspan></text>
+
+        <!-- Time axis (bar position and length come only from recorded timing) -->
+        <text x="28" y="72" class="t-muted wf-caps" font-size="10" font-weight="700">Operation</text>
+        <line x1="1050" y1="82" x2="1792" y2="82" class="wf-axis" stroke-width="1"/>
+        <line x1="1050" y1="82" x2="1050" y2="1221" class="wf-grid wf-grid-origin" stroke-width="1"/>
+        <line x1="1050" y1="78" x2="1050" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="1050" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">0 ms</text>
+        <line x1="1198.4" y1="82" x2="1198.4" y2="1221" class="wf-grid" stroke-width="1"/>
+        <line x1="1198.4" y1="78" x2="1198.4" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="1198.4" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">200,000,000 ms</text>
+        <line x1="1346.8" y1="82" x2="1346.8" y2="1221" class="wf-grid" stroke-width="1"/>
+        <line x1="1346.8" y1="78" x2="1346.8" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="1346.8" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">400,000,000 ms</text>
+        <line x1="1495.2" y1="82" x2="1495.2" y2="1221" class="wf-grid" stroke-width="1"/>
+        <line x1="1495.2" y1="78" x2="1495.2" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="1495.2" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">600,000,000 ms</text>
+        <line x1="1643.6" y1="82" x2="1643.6" y2="1221" class="wf-grid" stroke-width="1"/>
+        <line x1="1643.6" y1="78" x2="1643.6" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="1643.6" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">800,000,000 ms</text>
+        <line x1="1792" y1="82" x2="1792" y2="1221" class="wf-grid" stroke-width="1"/>
+        <line x1="1792" y1="78" x2="1792" y2="82" class="wf-axis" stroke-width="1"/>
+        <text x="1792" y="72" class="t-muted wf-num" font-size="10.5" text-anchor="middle">1,000,000,000 ms</text>
+
+        <!-- Parent / child guides -->
+        <path data-edge-from="s0" data-edge-to="s1" data-edge-key="1" d="M 32 106.5 V 121.5 Q 32 125.5 36 125.5 H 43" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s1" data-edge-to="s2" data-edge-key="2" d="M 50 131.5 V 146.5 Q 50 150.5 54 150.5 H 61" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s2" data-edge-to="s3" data-edge-key="3" d="M 68 156.5 V 171.5 Q 68 175.5 72 175.5 H 79" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s3" data-edge-to="s4" data-edge-key="4" d="M 86 181.5 V 196.5 Q 86 200.5 90 200.5 H 97" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s4" data-edge-to="s5" data-edge-key="5" d="M 104 206.5 V 221.5 Q 104 225.5 108 225.5 H 115" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s5" data-edge-to="s6" data-edge-key="6" d="M 122 231.5 V 246.5 Q 122 250.5 126 250.5 H 133" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s6" data-edge-to="s7" data-edge-key="7" d="M 140 256.5 V 271.5 Q 140 275.5 144 275.5 H 151" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s7" data-edge-to="s8" data-edge-key="8" d="M 158 281.5 V 296.5 Q 158 300.5 162 300.5 H 169" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s8" data-edge-to="s9" data-edge-key="9" d="M 176 306.5 V 321.5 Q 176 325.5 180 325.5 H 187" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s9" data-edge-to="s10" data-edge-key="10" d="M 194 331.5 V 346.5 Q 194 350.5 198 350.5 H 205" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s10" data-edge-to="s11" data-edge-key="11" d="M 212 356.5 V 371.5 Q 212 375.5 216 375.5 H 223" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s11" data-edge-to="s12" data-edge-key="12" d="M 230 381.5 V 396.5 Q 230 400.5 234 400.5 H 241" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s12" data-edge-to="s13" data-edge-key="13" d="M 248 406.5 V 421.5 Q 248 425.5 252 425.5 H 259" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s13" data-edge-to="s14" data-edge-key="14" d="M 266 431.5 V 446.5 Q 266 450.5 270 450.5 H 277" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s14" data-edge-to="s15" data-edge-key="15" d="M 284 456.5 V 471.5 Q 284 475.5 288 475.5 H 295" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s15" data-edge-to="s16" data-edge-key="16" d="M 302 481.5 V 496.5 Q 302 500.5 306 500.5 H 313" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s16" data-edge-to="s17" data-edge-key="17" d="M 320 506.5 V 521.5 Q 320 525.5 324 525.5 H 331" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s17" data-edge-to="s18" data-edge-key="18" d="M 338 531.5 V 546.5 Q 338 550.5 342 550.5 H 349" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s18" data-edge-to="s19" data-edge-key="19" d="M 356 556.5 V 571.5 Q 356 575.5 360 575.5 H 367" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s19" data-edge-to="s20" data-edge-key="20" d="M 374 581.5 V 596.5 Q 374 600.5 378 600.5 H 385" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s20" data-edge-to="s21" data-edge-key="21" d="M 392 606.5 V 621.5 Q 392 625.5 396 625.5 H 403" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s21" data-edge-to="s22" data-edge-key="22" d="M 410 631.5 V 646.5 Q 410 650.5 414 650.5 H 421" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s22" data-edge-to="s23" data-edge-key="23" d="M 428 656.5 V 671.5 Q 428 675.5 432 675.5 H 439" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s23" data-edge-to="s24" data-edge-key="24" d="M 446 681.5 V 696.5 Q 446 700.5 450 700.5 H 457" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s24" data-edge-to="s25" data-edge-key="25" d="M 464 706.5 V 721.5 Q 464 725.5 468 725.5 H 475" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s25" data-edge-to="s26" data-edge-key="26" d="M 482 731.5 V 746.5 Q 482 750.5 486 750.5 H 493" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s26" data-edge-to="s27" data-edge-key="27" d="M 500 756.5 V 771.5 Q 500 775.5 504 775.5 H 511" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s27" data-edge-to="s28" data-edge-key="28" d="M 518 781.5 V 796.5 Q 518 800.5 522 800.5 H 529" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s28" data-edge-to="s29" data-edge-key="29" d="M 536 806.5 V 821.5 Q 536 825.5 540 825.5 H 547" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s29" data-edge-to="s30" data-edge-key="30" d="M 554 831.5 V 846.5 Q 554 850.5 558 850.5 H 565" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s30" data-edge-to="s31" data-edge-key="31" d="M 572 856.5 V 871.5 Q 572 875.5 576 875.5 H 583" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s31" data-edge-to="s32" data-edge-key="32" d="M 590 881.5 V 896.5 Q 590 900.5 594 900.5 H 601" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s32" data-edge-to="s33" data-edge-key="33" d="M 608 906.5 V 921.5 Q 608 925.5 612 925.5 H 619" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s33" data-edge-to="s34" data-edge-key="34" d="M 626 931.5 V 946.5 Q 626 950.5 630 950.5 H 637" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s34" data-edge-to="s35" data-edge-key="35" d="M 644 956.5 V 971.5 Q 644 975.5 648 975.5 H 655" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s35" data-edge-to="s36" data-edge-key="36" d="M 662 981.5 V 996.5 Q 662 1000.5 666 1000.5 H 673" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s36" data-edge-to="s37" data-edge-key="37" d="M 680 1006.5 V 1021.5 Q 680 1025.5 684 1025.5 H 691" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s37" data-edge-to="s38" data-edge-key="38" d="M 698 1031.5 V 1046.5 Q 698 1050.5 702 1050.5 H 709" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s38" data-edge-to="s39" data-edge-key="39" d="M 716 1056.5 V 1071.5 Q 716 1075.5 720 1075.5 H 727" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s39" data-edge-to="s40" data-edge-key="40" d="M 734 1081.5 V 1096.5 Q 734 1100.5 738 1100.5 H 745" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s40" data-edge-to="s41" data-edge-key="41" d="M 752 1106.5 V 1121.5 Q 752 1125.5 756 1125.5 H 763" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s41" data-edge-to="s42" data-edge-key="42" d="M 770 1131.5 V 1146.5 Q 770 1150.5 774 1150.5 H 781" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s42" data-edge-to="s43" data-edge-key="43" d="M 788 1156.5 V 1171.5 Q 788 1175.5 792 1175.5 H 799" class="wf-guide" stroke-width="1" fill="none"/>
+        <path data-edge-from="s43" data-edge-to="s44" data-edge-key="44" d="M 806 1181.5 V 1196.5 Q 806 1200.5 810 1200.5 H 817" class="wf-guide" stroke-width="1" fill="none"/>
+
+        <!-- Spans, depth-first by start time -->
+        <g id="node-s0" data-node-id="s0" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="0" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker</title>
+          <rect x="20" y="89" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="93.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:0" stroke-width="1.2"/>
+          
+          <circle cx="32" cy="100.5" r="4.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="42" y="104.8" class="t-primary" font-size="12.5" font-weight="750">Nested service operation</text>
+          <text x="1799" y="104.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s1" data-node-id="s1" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="1" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="114" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="118.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:1" stroke-width="1.2"/>
+          
+          <circle cx="50" cy="125.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="60" y="129.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="129.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s2" data-node-id="s2" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="2" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="139" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="143.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:2" stroke-width="1.2"/>
+          
+          <circle cx="68" cy="150.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="78" y="154.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="154.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s3" data-node-id="s3" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="3" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="164" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="168.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:3" stroke-width="1.2"/>
+          
+          <circle cx="86" cy="175.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="96" y="179.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="179.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s4" data-node-id="s4" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="4" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="189" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="193.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:4" stroke-width="1.2"/>
+          
+          <circle cx="104" cy="200.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="114" y="204.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="204.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s5" data-node-id="s5" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="5" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="214" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="218.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:5" stroke-width="1.2"/>
+          
+          <circle cx="122" cy="225.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="132" y="229.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="229.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s6" data-node-id="s6" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="6" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="239" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="243.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:6" stroke-width="1.2"/>
+          
+          <circle cx="140" cy="250.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="150" y="254.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="254.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s7" data-node-id="s7" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="7" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="264" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="268.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:7" stroke-width="1.2"/>
+          
+          <circle cx="158" cy="275.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="168" y="279.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="279.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s8" data-node-id="s8" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="8" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="289" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="293.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:8" stroke-width="1.2"/>
+          
+          <circle cx="176" cy="300.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="186" y="304.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="304.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s9" data-node-id="s9" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="9" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="314" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="318.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:9" stroke-width="1.2"/>
+          
+          <circle cx="194" cy="325.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="204" y="329.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="329.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s10" data-node-id="s10" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="10" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="339" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="343.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:10" stroke-width="1.2"/>
+          
+          <circle cx="212" cy="350.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="222" y="354.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="354.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s11" data-node-id="s11" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="11" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="364" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="368.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:11" stroke-width="1.2"/>
+          
+          <circle cx="230" cy="375.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="240" y="379.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="379.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s12" data-node-id="s12" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="12" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="389" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="393.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="248" cy="400.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="258" y="404.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="404.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s13" data-node-id="s13" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="13" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="414" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="418.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="266" cy="425.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="276" y="429.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="429.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s14" data-node-id="s14" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="14" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="439" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="443.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="284" cy="450.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="294" y="454.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="454.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s15" data-node-id="s15" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="15" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="464" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="468.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="302" cy="475.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="312" y="479.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="479.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s16" data-node-id="s16" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="16" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="489" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="493.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="320" cy="500.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="330" y="504.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="504.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s17" data-node-id="s17" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="17" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="514" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="518.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="338" cy="525.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="348" y="529.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="529.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s18" data-node-id="s18" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="18" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="539" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="543.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="356" cy="550.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="366" y="554.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="554.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s19" data-node-id="s19" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="19" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="564" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="568.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="374" cy="575.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="384" y="579.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="579.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s20" data-node-id="s20" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="20" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="589" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="593.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="392" cy="600.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="402" y="604.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="604.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s21" data-node-id="s21" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="21" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="614" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="618.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="410" cy="625.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="420" y="629.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="629.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s22" data-node-id="s22" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="22" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="639" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="643.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="428" cy="650.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="438" y="654.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="654.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s23" data-node-id="s23" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="23" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="664" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="668.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="446" cy="675.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="456" y="679.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="679.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s24" data-node-id="s24" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="24" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="689" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="693.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="464" cy="700.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="474" y="704.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="704.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s25" data-node-id="s25" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="25" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="714" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="718.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="482" cy="725.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="492" y="729.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="729.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s26" data-node-id="s26" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="26" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="739" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="743.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="500" cy="750.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="510" y="754.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="754.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s27" data-node-id="s27" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="27" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="764" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="768.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="518" cy="775.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="528" y="779.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="779.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s28" data-node-id="s28" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="28" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="789" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="793.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="536" cy="800.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="546" y="804.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="804.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s29" data-node-id="s29" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="29" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="814" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="818.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="554" cy="825.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="564" y="829.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="829.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s30" data-node-id="s30" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="30" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="839" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="843.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="572" cy="850.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="582" y="854.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="854.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s31" data-node-id="s31" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="31" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="864" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="868.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="590" cy="875.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="600" y="879.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="879.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s32" data-node-id="s32" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="32" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="889" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="893.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="608" cy="900.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="618" y="904.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="904.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s33" data-node-id="s33" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="33" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="914" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="918.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="626" cy="925.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="636" y="929.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="929.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s34" data-node-id="s34" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="34" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="939" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="943.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="644" cy="950.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="654" y="954.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="954.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s35" data-node-id="s35" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="35" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="964" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="968.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="662" cy="975.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="672" y="979.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="979.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s36" data-node-id="s36" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="36" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="989" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="993.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="680" cy="1000.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="690" y="1004.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="1004.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s37" data-node-id="s37" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="37" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="1014" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="1018.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="698" cy="1025.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="708" y="1029.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="1029.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s38" data-node-id="s38" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="38" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="1039" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="1043.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="716" cy="1050.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="726" y="1054.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="1054.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s39" data-node-id="s39" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="39" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="1064" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="1068.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="734" cy="1075.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="744" y="1079.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="1079.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s40" data-node-id="s40" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="40" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="1089" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="1093.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="752" cy="1100.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="762" y="1104.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="1104.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s41" data-node-id="s41" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="41" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="1114" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="1118.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="770" cy="1125.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="780" y="1129.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="1129.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s42" data-node-id="s42" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="42" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="1139" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="1143.5" width="742" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="788" cy="1150.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="798" y="1154.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="1154.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s43" data-node-id="s43" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, api › Nested service operation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="api › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="43" data-waterfall-status="ok" data-waterfall-service="api">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · api › Nested service operation</title>
+          <rect x="20" y="1164" width="1897" height="23" rx="6" class="c-mask wf-row wf-row-alt"/>
+          <rect x="1050" y="1168.5" width="742" height="14" rx="4" class="c-backend wf-span" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="806" cy="1175.5" r="3.5" class="t-backend wf-dot"/>
+          <text data-node-label="" x="816" y="1179.8" class="t-primary" font-size="12.5" font-weight="650">Nested service operation</text>
+          <text x="1799" y="1179.3" class="t-primary wf-num" font-size="11" font-weight="700">1,000,000,000 ms</text>
+        </g>
+        <g id="node-s44" data-node-id="s44" data-node-label="Nested service operation" tabindex="0" role="button" aria-label="Focus Nested service operation, 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock, worker › Nested service operation" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock" data-node-context="worker › Nested service operation" data-waterfall-start="0" data-waterfall-end="1000000000" data-waterfall-duration="1000000000" data-waterfall-depth="44" data-waterfall-status="ok" data-waterfall-service="worker">
+          <title>Nested service operation · 0–1,000,000,000 ms · 1,000,000,000 ms · 100% of 1,000,000,000 ms wall-clock · worker › Nested service operation</title>
+          <rect x="20" y="1189" width="1897" height="23" rx="6" class="c-mask wf-row"/>
+          <rect x="1050" y="1193.5" width="742" height="14" rx="4" class="c-frontend wf-solid" data-animate="node" style="--step:12" stroke-width="1.2"/>
+          
+          <circle cx="824" cy="1200.5" r="3.5" class="t-frontend wf-dot"/>
+          <text data-node-label="" x="834" y="1204.8" class="t-primary" font-size="12.5" font-weight="500">Nested service operation</text>
+          <text x="1799" y="1204.3" class="t-muted wf-num" font-size="11" font-weight="600">1,000,000,000 ms</text>
+        </g>
+
+        <!-- Legend -->
+        <g data-legend="">
+          <text x="28" y="1247" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="service:worker" data-legend-x="28" data-legend-baseline="1267" data-legend-width="71">
+            <rect x="28" y="1257" width="14" height="10" rx="2.5" class="c-frontend wf-solid" stroke-width="1.2"/>
+            <text x="50" y="1267" class="t-muted" font-size="13" font-weight="500">worker</text>
+          </g>
+          <g data-legend-semantic-kind="service:api" data-legend-x="121" data-legend-baseline="1267" data-legend-width="47">
+            <rect x="121" y="1257" width="14" height="10" rx="2.5" class="c-backend wf-solid" stroke-width="1.2"/>
+            <text x="143" y="1267" class="t-muted" font-size="13" font-weight="500">api</text>
+          </g>
+        </g>
+      </svg>

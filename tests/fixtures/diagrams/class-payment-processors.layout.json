@@ -1,9 +1,12 @@
 {
+  "ok": true,
   "diagram_type": "class",
   "viewBox": [
     1640,
     918
   ],
+  "routedOverlapProbes": 0,
+  "boxSeparationPairs": 0,
   "types": [
     {
       "id": "checkout_orchestrator",

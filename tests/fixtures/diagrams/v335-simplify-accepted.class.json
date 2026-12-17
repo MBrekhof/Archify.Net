@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Generated",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "types": [
+    {
+      "id": "t0",
+      "label": "Type0",
+      "kind": "class",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "t1",
+      "label": "Type1",
+      "kind": "class",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "a0",
+          "type": "string",
+          "visibility": "private"
+        },
+        {
+          "name": "a1",
+          "type": "string",
+          "visibility": "private"
+        },
+        {
+          "name": "a2",
+          "type": "string",
+          "visibility": "private"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "label": "Type2",
+      "kind": "interface",
+      "row": 1,
+      "col": 2
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r0",
+      "from": "t0",
+      "to": "t2",
+      "kind": "realization"
+    },
+    {
+      "id": "r1",
+      "from": "t0",
+      "to": "t1",
+      "kind": "association"
+    },
+    {
+      "id": "r3",
+      "from": "t1",
+      "to": "t0",
+      "kind": "composition",
+      "label": "uses"
+    },
+    {
+      "id": "r5",
+      "from": "t1",
+      "to": "t2",
+      "kind": "realization"
+    }
+  ]
+}

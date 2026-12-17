@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Output"
+    },
+    {
+      "label": "Input"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "external",
+      "label": "Regional replication coordinator",
+      "stage": 0,
+      "row": 3
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "Queue",
+      "stage": 1,
+      "row": 2
+    }
+  ],
+  "flows": []
+}

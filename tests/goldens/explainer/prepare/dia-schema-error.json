@@ -37,7 +37,7 @@
           }
         },
         "supportedFixes": [
-          "use \"array\" at /nodes"
+          "use \"array\" at /panels/0/blocks/0/spec/nodes"
         ]
       }
     ]

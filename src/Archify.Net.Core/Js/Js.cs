@@ -172,12 +172,52 @@ public static partial class Js
     };
 
     public static void Sort<T>(List<T> list, Func<T, T, double> cmp)
-    {   // ponytail: stable sort via OrderBy; equals V8 TimSort for every consistent comparator. Differs only when the
-        // comparator returns NaN (inconsistent order) — schema-validated input gives finite keys. Port V8 TimSort
-        // (binary insertion + galloping merge) if a parity golden ever shows it.
+    {
         // V8 comparator contract: the SIGN of the returned double decides; NaN counts as 0. Never truncate to int.
+        if (list.Count < 64)
+        {
+            // V8 TimSort below its minimum run (64), third_party/v8/builtins/array-sort.tq: CountAndMakeRun, then
+            // BinaryInsertionSort. An inconsistent comparator (reference-repair.mjs compareAuthoredPointers on a pointer and
+            // its own prefix) orders exactly as V8 does. This also changes the order under a NaN-returning comparator for
+            // n < 64 (now V8's; the parked PORT-035 family); n >= 64 keeps OrderBy below.
+            V8SmallSort(list, cmp);
+            return;
+        }
+        // ponytail: stable sort via OrderBy for 64+ entries; equals V8 TimSort for every consistent comparator. Port the
+        // galloping merge if a parity golden ever sorts that many under an inconsistent comparator.
         var sorted = list.OrderBy(x => x, Comparer<T>.Create((p, q) => { var r = cmp(p, q); return double.IsNaN(r) ? 0 : Math.Sign(r); })).ToList();
         list.Clear(); list.AddRange(sorted);
+    }
+
+    // third_party/v8/builtins/array-sort.tq: CountAndMakeRun, then BinaryInsertionSort over the whole array (n < 64 is one run).
+    static void V8SmallSort<T>(List<T> a, Func<T, T, double> cmp)
+    {
+        var high = a.Count;
+        if (high < 2) return;
+        var runLength = 2;
+        var isDescending = cmp(a[1], a[0]) < 0;
+        var previous = a[1];
+        for (var index = 2; index < high; index++)
+        {
+            var order = cmp(a[index], previous);
+            if (isDescending ? order >= 0 : order < 0) break;
+            previous = a[index];
+            runLength++;
+        }
+        if (isDescending) a.Reverse(0, runLength);
+        for (var start = runLength; start < high; start++)
+        {
+            var pivot = a[start];
+            int left = 0, right = start;
+            while (left < right)
+            {
+                var mid = left + ((right - left) >> 1);
+                if (cmp(pivot, a[mid]) < 0) right = mid;
+                else left = mid + 1;
+            }
+            for (var p = start; p > left; p--) a[p] = a[p - 1];
+            a[left] = pivot;
+        }
     }
     public static void SortDefault(List<string> list) => Sort(list, (p, q) => string.CompareOrdinal(p, q));   // UTF-16 code units
     // JS Number(string): ES §7.1.4.1.1 StringToNumber. JS parseFloat: §19.2.4 — longest StrDecimalLiteral prefix.

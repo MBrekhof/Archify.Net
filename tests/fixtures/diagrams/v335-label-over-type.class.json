@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Label",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "types": [
+    {
+      "id": "a",
+      "label": "A",
+      "kind": "class",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "b",
+      "label": "B",
+      "kind": "class",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "c",
+      "label": "C",
+      "kind": "class",
+      "row": 1,
+      "col": 0
+    }
+  ],
+  "relationships": [
+    {
+      "id": "uses",
+      "from": "a",
+      "to": "b",
+      "kind": "dependency",
+      "label": "uses",
+      "labelAt": [
+        122,
+        180
+      ]
+    },
+    {
+      "id": "owns",
+      "from": "a",
+      "to": "c",
+      "kind": "association"
+    }
+  ]
+}

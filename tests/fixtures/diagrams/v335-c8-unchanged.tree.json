@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Payment platform capabilities",
+    "subtitle": "Illustrative decomposition: each capability belongs to exactly one parent. Links show containment, not calls.",
+    "output": "payment-platform-tree.html",
+    "quality_profile": "showcase"
+  },
+  "nodes": [
+    {
+      "id": "platform",
+      "label": "Payment platform",
+      "sublabel": "Decomposed by capability",
+      "change": "unchanged"
+    },
+    {
+      "id": "orders",
+      "label": "Orders",
+      "parent": "platform",
+      "sublabel": "Order lifecycle",
+      "change": "unchanged"
+    },
+    {
+      "id": "payments",
+      "label": "Payments",
+      "parent": "platform",
+      "sublabel": "Money movement",
+      "change": "unchanged"
+    },
+    {
+      "id": "operations",
+      "label": "Operations",
+      "parent": "platform",
+      "sublabel": "Back-office work",
+      "change": "unchanged"
+    },
+    {
+      "id": "create_order",
+      "label": "Create order",
+      "parent": "orders",
+      "change": "unchanged"
+    },
+    {
+      "id": "cancel_order",
+      "label": "Cancel order",
+      "parent": "orders",
+      "change": "unchanged"
+    },
+    {
+      "id": "card_payment",
+      "label": "Card payment",
+      "parent": "payments",
+      "change": "unchanged"
+    },
+    {
+      "id": "wallet_payment",
+      "label": "Wallet payment",
+      "parent": "payments",
+      "change": "unchanged"
+    },
+    {
+      "id": "refunds",
+      "label": "Refund handling",
+      "parent": "operations",
+      "change": "unchanged"
+    },
+    {
+      "id": "reconciliation",
+      "label": "Transaction reconciliation",
+      "parent": "operations",
+      "change": "unchanged"
+    }
+  ]
+}

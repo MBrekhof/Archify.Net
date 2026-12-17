@@ -1,0 +1,63 @@
+[
+  {
+    "code": "layout/component-overlap",
+    "severity": "error",
+    "message": "Components \"export\" and \"mirror\" are less than 8px apart. \"export\" [505, 170, 120, 80]; \"mirror\" [510, 170, 120, 80].\n  Suggested fix: move \"export\" pos to [366, 170] (left of \"mirror\") or move \"export\" pos to [505, 66] (above). Revalidate routes and boundaries.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "export",
+      "path": "/components/1/pos"
+    },
+    "evidence": {
+      "otherId": "mirror",
+      "minimumGapPx": 8,
+      "boxes": [
+        {
+          "id": "export",
+          "type": "backend",
+          "label": "Archive export",
+          "x": 505,
+          "y": 170,
+          "width": 120,
+          "height": 80,
+          "pos": [
+            505,
+            170
+          ]
+        },
+        {
+          "id": "mirror",
+          "type": "database",
+          "label": "Archive mirror",
+          "x": 510,
+          "y": 170,
+          "width": 120,
+          "height": 80,
+          "pos": [
+            510,
+            170
+          ]
+        }
+      ],
+      "verifiedRepair": {
+        "kind": "optional-component-position",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/1/pos",
+            "value": [
+              366,
+              170
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the component positions are flexible, apply these edits together: set /components/1/pos to [366,170].",
+      "move component \"export\" pos to [366, 170] (left of \"mirror\")",
+      "move component \"export\" pos to [505, 66] (above)"
+    ]
+  }
+]

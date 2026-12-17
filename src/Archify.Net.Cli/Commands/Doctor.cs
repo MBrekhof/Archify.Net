@@ -8,12 +8,13 @@ static class DoctorCommand
     // in TYPES order (A:12).
     static readonly (string Type, string[] Examples)[] Types =
     [
-        ("architecture", ["web-app", "brand-aware-delivery", "checkout-platform.base", "checkout-platform.head", "production-deployment"]),
+        ("architecture", ["web-app", "brand-aware-delivery", "checkout-platform.base", "checkout-platform.head", "production-deployment",
+            "checkout-ledger", "drilldown-overview", "drilldown-platform", "drilldown-integrations"]),
         ("workflow", ["agent-tool-call", "holiday-planning", "incident-response", "release-delivery"]),
-        ("sequence", ["cache-miss-request", "async-job-roundtrip"]),
-        ("dataflow", ["product-analytics", "event-stream"]),
+        ("sequence", ["cache-miss-request", "async-job-roundtrip", "checkout-ledger", "drilldown-api"]),
+        ("dataflow", ["product-analytics", "event-stream", "drilldown-api"]),
         ("lifecycle", ["agent-run", "deployment-release"]),
-        ("erd", ["orders", "subscription-billing"]),
+        ("erd", ["orders", "subscription-billing", "checkout-ledger"]),
         ("tree", ["payment-platform", "archify-repository"]),
         ("class", ["payments", "payment-processors"]),
         ("timeline", ["payment-incident", "archify-dev-activity"]),
@@ -21,12 +22,13 @@ static class DoctorCommand
         ("explainer", ["delivery"]),
     ];
 
-    // The explainer runtime line (A:6168-6170 at v3.2.0) under Q3: the reader assets Core embeds and the two page functions of the
+    // The explainer runtime line (A:6168-6170 at v3.2.0) under Q3: the reader assets Core embeds and the three page functions of the
     // explainer browser gate the CLI embeds; the .mjs runtime is compiled in.
     static readonly string[] ExplainerRuntime =
-        ["explainer/reader.css", "explainer/reader.js", "explainer-gate/measure-native-previews.js", "explainer-gate/measure-public-html.js"];
+        ["explainer/reader.css", "explainer/reader.js", "explainer-gate/measure-native-previews.js", "explainer-gate/measure-public-html.js",
+         "explainer-gate/showcase-reading-contract.js"];
 
-    static readonly string[] Locales = ["manifest", "en", "es", "ko", "zh-CN", "zh-TW", "ar"];
+    static readonly string[] Locales = ["manifest", "en", "es", "ko", "zh-CN", "zh-TW", "ar", "ru", "th"];
 
     // commandDoctor (A:5873-6052) under Q3: the .NET runtime, the embedded resources, git on PATH and Playwright's Chromium, in
     // upstream's line format and exit contract. A missing resource counts as a missing file, a failed probe as a failed runtime check.

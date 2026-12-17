@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Store"
+    },
+    {
+      "label": "Prepare"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "backend",
+      "label": "Ledger",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "n1",
+      "type": "messagebus",
+      "label": "Queue",
+      "stage": 1,
+      "row": 0
+    },
+    {
+      "id": "n2",
+      "type": "external",
+      "label": "Billing service",
+      "stage": 2,
+      "row": 1
+    },
+    {
+      "id": "n3",
+      "type": "messagebus",
+      "label": "Queue",
+      "stage": 1,
+      "row": 4
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "n1",
+      "to": "n3",
+      "label": "token"
+    },
+    {
+      "id": "f1",
+      "from": "n2",
+      "to": "n1",
+      "label": "x"
+    },
+    {
+      "id": "f2",
+      "from": "n2",
+      "to": "n0",
+      "label": "batch"
+    },
+    {
+      "id": "f3",
+      "from": "n1",
+      "to": "n3",
+      "label": "audit trail"
+    },
+    {
+      "id": "f4",
+      "from": "n0",
+      "to": "n2",
+      "label": "retry"
+    }
+  ]
+}

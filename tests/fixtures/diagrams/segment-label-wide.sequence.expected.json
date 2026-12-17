@@ -43,9 +43,7 @@
           }
         }
       },
-      "supportedFixes": [
-        "set /segments/2/from to 230"
-      ]
+      "supportedFixes": []
     }
   ]
 }

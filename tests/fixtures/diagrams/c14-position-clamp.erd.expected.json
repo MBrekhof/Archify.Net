@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Entity-relationship layout validation failed:\n- Entity \"account\" is clipped by the canvas.",
+  "diagnostics": [
+    {
+      "code": "erd/entity-outside-canvas",
+      "severity": "error",
+      "message": "Entity \"account\" is clipped by the canvas.",
+      "subject": {
+        "diagramType": "erd",
+        "entityId": "account",
+        "path": "/entities/0/pos"
+      },
+      "evidence": {
+        "bounds": {
+          "x": -64,
+          "y": 32,
+          "width": 120,
+          "height": 56
+        },
+        "overflow": {
+          "left": 64,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "verifiedRepair": {
+          "kind": "optional-position-clamp",
+          "scope": "complete-erd-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/entities/0/pos",
+              "value": [
+                2,
+                32
+              ]
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the negative positions are flexible, apply these edits together: set /entities/0/pos to [2,32].",
+        "Place the full entity inside the canvas and revalidate its relationships and domain."
+      ]
+    }
+  ]
+}

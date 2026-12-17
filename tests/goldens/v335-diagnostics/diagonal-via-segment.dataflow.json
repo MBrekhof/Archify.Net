@@ -1,0 +1,60 @@
+[
+  {
+    "code": "dataflow/diagonal-via-segment",
+    "severity": "error",
+    "message": "Flow \"payload\" has a diagonal segment from (156, 157) to (200, 200) — align via[1] with its adjacent point by sharing the same x or y coordinate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "collection": "flows",
+      "index": 0,
+      "path": "/flows/0/via/1",
+      "id": "direct",
+      "from": "start",
+      "to": "end"
+    },
+    "evidence": {
+      "segmentIndex": 0,
+      "viaIndex": 1,
+      "start": [
+        156,
+        157
+      ],
+      "end": [
+        200,
+        200
+      ]
+    },
+    "supportedFixes": [
+      "Align the waypoint in via with its adjacent route point so they share the same x or y coordinate."
+    ]
+  },
+  {
+    "code": "dataflow/diagonal-via-segment",
+    "severity": "error",
+    "message": "Flow \"payload\" has a diagonal segment from (200, 200) to (259, 271) — align via[1] with its adjacent point by sharing the same x or y coordinate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "collection": "flows",
+      "index": 0,
+      "path": "/flows/0/via/1",
+      "id": "direct",
+      "from": "start",
+      "to": "end"
+    },
+    "evidence": {
+      "segmentIndex": 1,
+      "viaIndex": 1,
+      "start": [
+        200,
+        200
+      ],
+      "end": [
+        259,
+        271
+      ]
+    },
+    "supportedFixes": [
+      "Align the waypoint in via with its adjacent route point so they share the same x or y coordinate."
+    ]
+  }
+]

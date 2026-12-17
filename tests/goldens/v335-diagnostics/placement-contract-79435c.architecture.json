@@ -1,0 +1,22 @@
+[
+  {
+    "code": "architecture/non-finite-component-geometry",
+    "severity": "error",
+    "message": "Component \"store\" must include pos [x, y] when layout.mode is omitted (free placement).",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "store",
+      "path": "/components/0"
+    },
+    "evidence": {
+      "pos": null,
+      "size": [
+        154,
+        72
+      ]
+    },
+    "supportedFixes": [
+      "Add a finite [x, y] pos array on component \"store\"."
+    ]
+  }
+]

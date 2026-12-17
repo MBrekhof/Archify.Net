@@ -276,7 +276,7 @@
       "tamper": [
         {
           "from": "</main>",
-          "to": "<iframe src=\"https://example.com/\"></iframe><object data=\"x\"></object><embed src=\"y\"></main>"
+          "to": "\n<iframe src=\"https://example.com/\"></iframe>\n<object data=\"x\"></object>\n<embed src=\"y\"></main>"
         }
       ]
     }
@@ -292,7 +292,7 @@
       "tamper": [
         {
           "from": "</main>",
-          "to": "<a href=\"JavaScript:alert(1)\">a</a><img src=\"vbscript:x\" alt=\"\"><use xlink:href=\"javascript:y\"></use></main>"
+          "to": "\n<a href=\"JavaScript:alert(1)\">a</a>\n<img src=\"vbscript:x\" alt=\"\">\n<use xlink:href=\"javascript:y\"></use></main>"
         }
       ]
     }
@@ -308,7 +308,7 @@
       "tamper": [
         {
           "from": "</main>",
-          "to": "<img src=\"https://example.com/x.png\" alt=\"x\"><img src=\"data:image/svg+xml;base64,AAAA\" alt=\"y\"><img alt=\"z\"></main>"
+          "to": "\n<img src=\"https://example.com/x.png\" alt=\"x\">\n<img src=\"data:image/svg+xml;base64,AAAA\" alt=\"y\">\n<img alt=\"z\">\n<img src=\"data:image/png;base64,AAAA\" srcset=\"https://example.com/x2.png 2x\" alt=\"s\"></main>"
         }
       ]
     }
@@ -325,6 +325,108 @@
         {
           "from": "</main>",
           "to": "\n<a href=\"#nowhere\">a</a>\n<a href=\"#fir%73t\">b</a>\n<a href=\"#%E0%A4%A\">c</a>\n<a href=\"#\">d</a>\n<a href=\"#a&amp;b\">e</a><b id=\"a&amp;b\"></b></main>"
+        }
+      ]
+    }
+  },
+  {
+    "name": "shadow-dom",
+    "call": "checkExplainerHtml",
+    "args": [],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#check-page}\n\nThe cache answers first.[](source:docs)\n\n@meta locale=en\n@source docs title=\"Docs\"\n\n## Why? {#first}\n\nBecause reads hit Redis.\n\n## What stays? {#second}\n\nWrites stay on the database.\n"
+      },
+      "tamper": [
+        {
+          "from": "</main>",
+          "to": "\n<div>\n  <template shadowrootmode=\"open\"><p>x</p></template></div>\n<noscript><template shadowrootmode=\"closed\"></template></noscript></main>"
+        }
+      ]
+    }
+  },
+  {
+    "name": "external-style",
+    "call": "checkExplainerHtml",
+    "args": [],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#check-page}\n\nThe cache answers first.[](source:docs)\n\n@meta locale=en\n@source docs title=\"Docs\"\n\n## Why? {#first}\n\nBecause reads hit Redis.\n\n## What stays? {#second}\n\nWrites stay on the database.\n"
+      },
+      "tamper": [
+        {
+          "from": "</main>",
+          "to": "\n<style>@import \"https://example.com/a.css\";</style>\n<p style=\"background:url(https://example.com/b.png)\">x</p>\n<link rel=\"stylesheet\" href=\"https://example.com/c.css\">\n<p style=\"background:image-set('x.png' 1x)\">y</p>\n<p style=\"background:url(data:image/png;base64,AAAA)\">ok</p></main>"
+        }
+      ]
+    }
+  },
+  {
+    "name": "svg-references",
+    "call": "checkExplainerHtml",
+    "args": [],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#check-page}\n\nThe cache answers first.[](source:docs)\n\n@meta locale=en\n@source docs title=\"Docs\"\n\n## Why? {#first}\n\nBecause reads hit Redis.\n\n## What stays? {#second}\n\nWrites stay on the database.\n"
+      },
+      "tamper": [
+        {
+          "from": "</main>",
+          "to": "\n<svg><use href=\"#missing\"></use>\n<use href=\"#first\"></use>\n<image href=\"https://example.com/x.png\"></image>\n<feImage href=\"#first\"/></svg>\n<img src=\"#first\" alt=\"f\">\n<input type=\"image\" alt=\"i\"></main>"
+        }
+      ]
+    }
+  },
+  {
+    "name": "base-href",
+    "call": "checkExplainerHtml",
+    "args": [],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#check-page}\n\nThe cache answers first.[](source:docs)\n\n@meta locale=en\n@source docs title=\"Docs\"\n\n## Why? {#first}\n\nBecause reads hit Redis.\n\n## What stays? {#second}\n\nWrites stay on the database.\n"
+      },
+      "tamper": [
+        {
+          "from": "</main>",
+          "to": "\n<base href=\"https://example.com/\">\n<a href=\"#nowhere\">a</a>\n<img src=\"#first\" alt=\"f\"></main>"
+        }
+      ]
+    }
+  },
+  {
+    "name": "noscript-view",
+    "call": "checkExplainerHtml",
+    "args": [],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#check-page}\n\nThe cache answers first.[](source:docs)\n\n@meta locale=en\n@source docs title=\"Docs\"\n\n## Why? {#first}\n\nBecause reads hit Redis.\n\n## What stays? {#second}\n\nWrites stay on the database.\n"
+      },
+      "tamper": [
+        {
+          "from": "</main>",
+          "to": "<noscript><a href=\"#ghost\">g</a></noscript></main>"
+        }
+      ]
+    }
+  },
+  {
+    "name": "caption-targets",
+    "call": "checkExplainerHtml",
+    "args": [],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#check-page}\n\nThe cache answers first.[](source:docs)\n\n@meta locale=en\n@source docs title=\"Docs\"\n\n## Why? {#first}\n\nBecause reads hit Redis.\n\n## What stays? {#second}\n\nWrites stay on the database.\n"
+      },
+      "resign": [
+        {
+          "from": "\"quality\":\"standard\"",
+          "to": "\"quality\":\"showcase\""
+        }
+      ],
+      "tamper": [
+        {
+          "from": "</main>",
+          "to": "\n<p aria-labelledby=\"first nowhere\" aria-describedby=\" second \">x</p></main>"
         }
       ]
     }

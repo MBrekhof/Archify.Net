@@ -10,7 +10,7 @@ namespace Archify.Net;
 // validateExplainerDiagramTarget's options: where a failing reference is reported.
 internal sealed record TargetOptions(JsonObject? SourceMap = null, string? SourcePath = null, string Pointer = "/", int Line = 1);
 
-// archify 3.2.0 explainer/diagrams.mjs:354-517: native diagram blocks frozen, validated, rendered and checked, and references
+// archify 3.3.5 explainer/diagrams.mjs:740-1141: native diagram blocks frozen, validated, rendered and checked, and references
 // resolved against the native SVG graph.
 internal static partial class ExplainerDiagrams
 {
@@ -132,8 +132,11 @@ internal static partial class ExplainerDiagrams
         return Tag().Replace(svg, match =>
         {
             var values = Attrs(match.Value);
+            // An edge is matched by the identity semanticOf gives it: its id, its key, or from~to.
+            var edgeId = Truthy(values, "data-edge-from") is { } from && Truthy(values, "data-edge-to") is { } to
+                ? Truthy(values, "data-edge-id") ?? Truthy(values, "data-edge-key") ?? $"{from}~{to}" : null;
             var change = (values.TryGetValue("data-node-id", out var node) ? byTarget.GetValueOrDefault(node) : null)
-                ?? (values.TryGetValue("data-edge-id", out var edge) ? byTarget.GetValueOrDefault(edge) : null);
+                ?? (edgeId is not null ? byTarget.GetValueOrDefault(edgeId) : null);
             return change is null ? match.Value : TagEnd().Replace(match.Value, $" data-explainer-change=\"{change}\"$1", 1);
         });
     }
@@ -146,74 +149,232 @@ internal static partial class ExplainerDiagrams
     /// <remarks>Stated deviation: upstream renders and checks each child in a Node child process inside an owned temp directory
     /// (120 s timeout). Here they run in process (no timeout); the checker receipt's <c>file</c> names
     /// <c>%TEMP%\archify-explainer-diagram-&lt;8 hex&gt;\diagram.html</c>, which is never written.</remarks>
-    public static JsonObject Prepare(JsonObject document, ResourceOptions o)
+    /// <param name="blockPointers">patch.mjs: a diagram id's pointer in the assembled draft (the patch prepares a partial document).</param>
+    /// <param name="origins">patch.mjs `diagramOrigins`: where the author wrote the block at an assembled pointer.</param>
+    /// <param name="retained">patch.mjs `retainedDiagramSources`: a file-backed diagram frozen from the original page, its file
+    /// and its origin.</param>
+    public static JsonObject Prepare(JsonObject document, ResourceOptions o, IReadOnlyDictionary<string, string>? blockPointers = null,
+        IReadOnlyDictionary<string, DiagramOrigin>? origins = null, IReadOnlyDictionary<string, (string Path, DiagramOrigin Origin)>? retained = null,
+        JsonObject? targetDocument = null)
     {
+        targetDocument ??= document;
+        JsMap<string, HashSet<string>>? targetIdsByDiagram = null;
+        // referencedTargetIds (:979-1012): the ids the page's text, sources, steps and change marks point at in one diagram; a JSON
+        // file may back more than one diagram block in the page.
+        IReadOnlySet<string> ReferencedTargetIds(JsonObject block)
+        {
+            if (targetIdsByDiagram is null)
+            {
+                var byDiagram = targetIdsByDiagram = new JsMap<string, HashSet<string>>();
+                void Reserve(JsonNode? diagram, params IEnumerable<JsonNode?> ids)
+                {
+                    // ponytail: ids are strings in a valid page; a non-string diagram or id can never match a renamed id.
+                    if (Text(diagram) is not { } key) return;
+                    if (!byDiagram.Has(key)) byDiagram.Set(key, new HashSet<string>(StringComparer.Ordinal));   // lookup only
+                    foreach (var id in ids) if (Text(id) is { } value) byDiagram.Get(key)!.Add(value);
+                }
+                void ReserveTarget(JsonNode? target) => Reserve(target?["diagram"],
+                    [target?["node"], .. target?["route"].AsArrayOrEmpty() ?? [], .. target?["edges"].AsArrayOrEmpty() ?? []]);
+                ExplainerPrepare.VisitDiagramTargets(targetDocument, (target, _, _, _, _) => ReserveTarget(target));
+                foreach (var source in targetDocument["sources"].AsArrayOrEmpty())
+                    foreach (var reference in ExplainerInline.Parse(source?["title"] is { } title ? Js.String(title) : "", new InlineOptions()).References.OfType<JsonObject>())
+                    {
+                        if (reference.Str("kind") == "node") ReserveTarget(reference);
+                        if (reference.Str("kind") == "route") Reserve(reference["diagram"], reference["from"], reference["to"]);
+                    }
+                var diagramBlocks = targetDocument["blocks"].AsArrayOrEmpty()
+                    .Concat(targetDocument["panels"].AsArrayOrEmpty().SelectMany(panel => panel.Arr("blocks").AsArrayOrEmpty()))
+                    .Where(candidate => candidate.Str("type") == "diagram").ToList();
+                var externalIds = new JsMap<string, HashSet<string>>();
+                foreach (var candidate in diagramBlocks)
+                {
+                    if (candidate?["changes"] is JsonArray changes) Reserve(candidate["id"], [.. changes.Select(change => change?["target"])]);
+                    if (Text(candidate?["source"]) is not { } source) continue;
+                    if (!externalIds.Has(source)) externalIds.Set(source, new HashSet<string>(StringComparer.Ordinal));
+                    foreach (var value in (Text(candidate?["id"]) is { } candidateId ? byDiagram.Get(candidateId) : null) ?? []) externalIds.Get(source)!.Add(value);
+                }
+                foreach (var candidate in diagramBlocks)
+                    if (Text(candidate?["source"]) is { } source && Text(candidate?["id"]) is { } candidateId && externalIds.Get(source) is { } shared)
+                        byDiagram.Set(candidateId, shared);
+            }
+            return (Text(block["id"]) is { } blockId ? targetIdsByDiagram.Get(blockId) : null) ?? new HashSet<string>();
+        }
         var diagrams = new JsonObject();
         var dependencies = new JsonArray();
         var blocks = new List<(JsonObject Block, string Pointer, string? PanelId)>();
         foreach (var (panel, panelIndex) in document["panels"].AsArrayOrEmpty().Select((p, i) => (p, i)))
             foreach (var (block, blockIndex) in panel.Arr("blocks").AsArrayOrEmpty().Select((b, i) => (b, i)))
-                if (block.Str("type") == "diagram") blocks.Add((block!.AsObject(), $"/panels/{panelIndex}/blocks/{blockIndex}", panel.Str("id")));
+                if (block.Str("type") == "diagram")
+                    blocks.Add((block!.AsObject(), (block.Str("id") is { } bid ? blockPointers?.GetValueOrDefault(bid) : null) ?? $"/panels/{panelIndex}/blocks/{blockIndex}", panel.Str("id")));
         // Legacy flat draft shapes are accepted only as adapter inputs; canonical explainer validation remains the parent
         // pipeline's responsibility.
         foreach (var (block, blockIndex) in document["blocks"].AsArrayOrEmpty().Select((b, i) => (b, i)))
             if (block.Str("type") == "diagram") blocks.Add((block!.AsObject(), $"/blocks/{blockIndex}", null));
 
+        // Upstream runs up to two jobs at once; one after another gives the same output (plan decision 4).
         foreach (var (block, pointer, panelId) in blocks)
         {
             var id = block.Str("id");
             var diagramType = block.Str("diagramType");
-            var context = new Context(null, pointer, id, diagramType, SourceMap: o.SourceMap, SourcePath: o.SourcePath, PanelId: panelId);
+            // preflight (:1014-1052)
+            var context = new Context(null, pointer, id, diagramType, SourceMap: o.SourceMap, SourcePath: o.SourcePath, PanelId: panelId)
+                { ReferencedTargetIds = () => ReferencedTargetIds(block) };
+            (string Path, DiagramOrigin Origin)? kept = id is not null && retained?.TryGetValue(id, out var r) == true ? r : null;
+            var blockContext = ExplainerShorthand.DiagramInputContext(context, origins?.GetValueOrDefault(pointer) ?? kept?.Origin);
+            var specContext = kept is { Origin.FrozenPanel: null } ? ExplainerShorthand.DiagramInputContext(context, kept.Value.Origin) : blockContext;
             if (string.IsNullOrEmpty(id) || diagrams.ContainsKey(id))
-                throw Fail(context, "diagram-id", "Diagram blocks need unique stable identities.", "{id:\"request\",type:\"diagram\",diagramType:\"sequence\",spec:{...}}");
-            if (diagramType is null || !Types.Contains(diagramType)) throw Fail(context, "diagram-type", "Unknown native diagram type.", "sequence");
-            var inline = block.ContainsKey("spec");
-            if (inline == block.ContainsKey("source"))
-                throw Fail(context, "diagram-input", "Provide exactly one inline spec or relative source.", "source: request.sequence.json");
+                throw Fail(blockContext, "diagram-id", "Diagram blocks need unique stable identities.", "{id:\"request\",type:\"diagram\",diagramType:\"sequence\",spec:{...}}");
+            if (diagramType is null || !Types.Contains(diagramType)) throw Fail(blockContext, "diagram-type", "Unknown native diagram type.", "sequence");
+            var hasSource = block.ContainsKey("source");
+            if (block.ContainsKey("spec") == hasSource)
+                throw Fail(blockContext, "diagram-input", "Provide exactly one inline spec or relative source.", "source: request.sequence.json");
+            var sourceContext = blockContext with
+            {
+                Pointer = $"{blockContext.Pointer}/source",
+                AssembledPointer = blockContext.AssembledPointer is { Length: > 0 } assembled ? $"{assembled}/source" : blockContext.AssembledPointer,
+            };
+            var inputContext = hasSource ? sourceContext : blockContext;
             byte[] originalBytes;
-            if (!inline) originalBytes = ReadSpec(o.BaseDir, block["source"], context with { Pointer = $"{pointer}/source" });
+            if (hasSource) originalBytes = ReadSpec(o.BaseDir, block["source"], sourceContext);
             else
             {
                 originalBytes = Encoding.UTF8.GetBytes(Js.Stringify(block["spec"]));
-                if (originalBytes.Length > MaxSpecBytes) throw Fail(context, "diagram-source-size", "Inline diagram JSON exceeds 4 MiB.", "Use a smaller native JSON specification.");
+                if (originalBytes.Length > MaxSpecBytes) throw Fail(blockContext, "diagram-source-size", "Inline diagram JSON exceeds 4 MiB.", "Use a smaller native JSON specification.");
             }
-            var original = ExplainerJson.Parse(Utf8(originalBytes), out string? syntax);
+            var originalText = Utf8(originalBytes);
+            var parsedSpec = ExplainerJson.Parse(originalText, out string? syntax);
             if (syntax is not null)
-                throw Fail(context, "diagram-json", "Diagram source is not valid JSON.", "{\"schema_version\":1,\"diagram_type\":\"sequence\",\"meta\":{\"title\":\"Request\"},\"participants\":[],\"messages\":[]}");
-            if (original is not JsonObject spec || spec.Str("diagram_type") != diagramType)
-                throw Fail(context, "diagram-type-mismatch", "Native specification diagram_type must match its explainer block.", $"diagram_type: {diagramType}");
+                throw Fail(inputContext, "diagram-json", "Diagram source is not valid JSON.", "{\"schema_version\":1,\"diagram_type\":\"sequence\",\"meta\":{\"title\":\"Request\"},\"participants\":[],\"messages\":[]}");
+            if (parsedSpec is not JsonObject original || original.Str("diagram_type") != diagramType)
+                throw Fail(inputContext, "diagram-type-mismatch", "Native specification diagram_type must match its explainer block.", $"diagram_type: {diagramType}");
+            var externalPath = block["source"].Truthy() ? Path.GetFullPath(Path.Combine(o.BaseDir!, block.Str("source")!)) : null;
+            var external = externalPath is not null ? new ExternalSource(externalPath, true) : kept is { } k ? new ExternalSource(k.Path, false) : null;
+            var inline = external is null;
+            var shorthand = ExplainerShorthand.ShorthandFor(block["spec"], originalText);
+            var type = DiagramTypes.Parse(diagramType);
+            if (inline || o.Quality == "showcase")
+            {   // Report authored schema errors before render-time metadata overrides.
+                try { SchemaValidator.Validate(type, original, new DiagnosticSink()); }
+                catch (ArchifyDiagnosticException error)
+                {
+                    throw ExplainerShorthand.RethrowNative(ExplainerShorthand.NativeError(error),
+                        specContext with { BlockContext = blockContext, Original = original, External = external, Shorthand = shorthand }, "diagram-schema");
+                }
+            }
             var dependency = new JsonObject { ["kind"] = "diagram-spec", ["id"] = id };
-            if (block["source"].Truthy())
+            if (externalPath is not null)
             {
-                dependency["path"] = Path.GetFullPath(Path.Combine(o.BaseDir!, block.Str("source")!));
+                dependency["path"] = externalPath;
                 dependency["relativePath"] = block["source"]!.DeepClone();
             }
             else dependency["inline"] = true;
             foreach (var (key, value) in Freeze(originalBytes)) dependency[key] = value!.DeepClone();
+            // A shorthand spec of a cyclic graph also tries its automatic alternative layout, cheaper first (:1048-1050).
+            var candidates = new List<JsonObject> { original };
+            if (ExplainerShorthand.AutomaticLayout(block["spec"]) is { } automatic && automatic.Source == originalText)
+            {
+                candidates.Add(automatic.Spec);
+                Js.Sort(candidates, (left, right) => LayoutCost(left) - LayoutCost(right));
+            }
+            diagrams[id] = RenderJob(document, block, original, originalBytes, candidates, blockContext, specContext, external, inline, shorthand, type, o);
             dependencies.Add(dependency);
+        }
+        return new JsonObject { ["diagrams"] = diagrams, ["dependencies"] = dependencies };
+    }
 
-            var output = Path.Join(Path.GetTempPath(), $"archify-explainer-diagram-{Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(4))}", "diagram.html");
+    // GROUP_LENS (diagrams.mjs:29-36): the lens texts a diagram with custom role kinds gets in the page's locale.
+    static readonly Dictionary<string, (string Title, string Instruction)> GroupLens = new(StringComparer.Ordinal)
+    {
+        ["en"] = ("Compare groups", "Choose a group to highlight."),
+        ["zh-CN"] = ("比较分组", "选择一个分组以高亮对应元素。"),
+        ["zh-TW"] = ("比較分組", "選擇一個分組以反白對應元素。"),
+        ["es"] = ("Comparar grupos", "Elige un grupo para resaltarlo."),
+        ["ko"] = ("그룹 비교", "강조할 그룹을 선택하세요."),
+        ["ar"] = ("مقارنة المجموعات", "اختر مجموعةً لتمييز عناصرها."),
+    };
+
+    // layoutCost (:838-841): same-column edges, which the native router has to bend around.
+    static int LayoutCost(JsonObject spec)
+    {
+        var columns = new Dictionary<string, JsonNode?>(StringComparer.Ordinal);
+        foreach (var node in (spec["components"] ?? spec["nodes"]).AsArrayOrEmpty()) if (node.Str("id") is { } nodeId) columns[nodeId] = node?["col"];
+        int? Col(JsonNode? edge, string key) => edge.Str(key) is { } k && columns.TryGetValue(k, out var col) && col is not null ? (int)col.D() : null;
+        return (spec["connections"] ?? spec["edges"]).AsArrayOrEmpty().Count(edge => edge.Str("from") != edge.Str("to") && Col(edge, "from") == Col(edge, "to"));
+    }
+
+    // retryableLayoutFailure (:843-849): a layout or composition failure another candidate may pass.
+    static bool RetryableLayoutFailure(JsonObject result)
+    {
+        var diagnostics = (result["diagnostics"] as JsonArray ?? result["archifyDiagnostics"] as JsonArray ?? []).Where(entry => entry.Str("severity") != "warning").ToList();
+        if (diagnostics.Count > 0)
+            return diagnostics.All(entry => entry.Str("code") is { } code && (Regex.IsMatch(code, "^(?:layout|composition|clean-flow|workflow)/") || code == "architecture/connection-label-overlap"));
+        return result["composition"]?.Str("status") == "fail" && result["checks"] is JsonArray checks
+            && checks.All(check => check?["ok"].Truthy() == true || check.Str("name") is not ("file_readable" or "single_svg" or "finite_svg" or "svg_path_data"));
+    }
+
+    // renderPreparedJob (:1064-1123): each candidate rendered and checked in turn; a non-retryable failure is reported at once,
+    // otherwise the original's failure (or the last) once every candidate failed.
+    static JsonObject RenderJob(JsonObject document, JsonObject block, JsonObject original, byte[] originalBytes, List<JsonObject> candidates, Context context,
+        Context specContext, ExternalSource? external, bool inline, ShorthandLocation? shorthand, DiagramType type, ResourceOptions o)
+    {
+        var diagramType = block.Str("diagramType")!;
+        var temporary = Path.Join(Path.GetTempPath(), $"archify-explainer-diagram-{Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(4))}");
+        var failures = new List<(JsonObject Candidate, JsonObject Result, string Stage, Context Context)>();
+        for (var index = 0; index < candidates.Count; index++)
+        {
+            var candidate = candidates[index];
+            var output = index > 0 ? Path.Join(temporary, index.ToString(CultureInfo.InvariantCulture), "diagram.html") : Path.Join(temporary, "diagram.html");
             // Inline diagrams belong to the explainer's reading context. Keep the original author bytes frozen; apply inheritance
             // only to native render input. Referenced standalone specs retain their own locale defaults.
+            var candidateMeta = candidate["meta"] as JsonObject;
+            var translations = candidateMeta?["translations"] as JsonObject ?? [];
+            var customKinds = translations.Any(kv => kv.Key.StartsWith("viewer.kind.", StringComparison.Ordinal));
+            // Decision 3: the page default is en (upstream: zh-CN for an explainer).
+            var effectiveLocale = Defined(candidateMeta?["locale"]) ?? Defined(document["meta"]?["locale"]) ?? (inline && translations.Count > 0 ? "en" : null);
+            var lensLocale = effectiveLocale is JsonValue lv && lv.TryGetValue<string>(out var l) ? l : null;
             var meta = new JsonObject();
-            foreach (var (key, value) in spec.Obj("meta") ?? []) meta[key] = value?.DeepClone();
-            if (inline && spec.Obj("meta")?.ContainsKey("locale") != true &&document["meta"] is JsonObject parent && parent.ContainsKey("locale"))
-                meta["locale"] = parent["locale"]?.DeepClone();
+            foreach (var (key, value) in candidateMeta ?? []) meta[key] = value?.DeepClone();
+            if (inline && candidateMeta?.ContainsKey("locale") != true && effectiveLocale is not null) meta["locale"] = effectiveLocale.DeepClone();
+            if (inline && customKinds)
+            {
+                var lensKey = lensLocale is null ? null : GroupLens.Keys.FirstOrDefault(key => Js.ToLowerCase(key) == Js.ToLowerCase(lensLocale));
+                var lens = lensKey is not null ? GroupLens[lensKey] : Js.ToLowerCase(lensLocale ?? "").StartsWith("zh", StringComparison.Ordinal) ? GroupLens["zh-CN"] : GroupLens["en"];
+                var merged = new JsonObject { ["viewer.lens.title"] = lens.Title, ["viewer.lens.instruction"] = lens.Instruction };
+                foreach (var (key, value) in translations) merged[key] = value?.DeepClone();
+                meta["translations"] = merged;
+            }
             meta["output"] = "diagram.html";
             meta["quality_profile"] = o.Quality;
-            var input = spec.DeepClone().AsObject();
+            var input = candidate.DeepClone().AsObject();
             input["meta"] = meta;
-            var type = DiagramTypes.Parse(diagramType);
+            var nativeContext = specContext with
+            {
+                BlockContext = context, Original = original, Rendered = input, External = external,
+                Shorthand = ReferenceEquals(candidate, original) ? shorthand : ExplainerShorthand.ShorthandFor(candidate),
+            };
             try { SchemaValidator.Validate(type, input, new DiagnosticSink()); }
-            catch (ArchifyDiagnosticException error) { throw ExplainerShorthand.RethrowNative(ExplainerShorthand.NativeError(error), context, "diagram-schema"); }
+            catch (ArchifyDiagnosticException error) { throw ExplainerShorthand.RethrowNative(ExplainerShorthand.NativeError(error), nativeContext, "diagram-schema"); }
             var render = ArchifyNet.Render(type, input, new RenderOptions(Quality(o.Quality), string.IsNullOrEmpty(o.RepoRoot) ? null : Path.GetFullPath(o.RepoRoot)));
+            JsonObject? result = null;
+            var stage = "diagram-render";
+            JsonObject? check = null;
+            byte[] bytes = [];
             if (render.Error is not null)   // the JSON-mode renderer failure, {schemaVersion, ok, source, error, diagnostics}
-                throw ExplainerShorthand.RethrowNative(new JsonObject { ["diagnostics"] = new JsonArray([.. render.Diagnostics.Select(d => (JsonNode?)d.ToJson())]) },
-                    context, "diagram-render");
-            var bytes = Encoding.UTF8.GetBytes(render.Html);
-            var check = ArchifyNet.Check(bytes).Report;
-            check.Insert(1, "file", output);   // check-render-output.mjs puts `file` second
-            if (check["ok"]?.GetValue<bool>() != true) throw ExplainerShorthand.RethrowNative(check, context, "diagram-check");
+                result = new JsonObject { ["diagnostics"] = new JsonArray([.. render.Diagnostics.Select(d => (JsonNode?)d.ToJson())]) };
+            else
+            {
+                stage = "diagram-check";
+                bytes = Encoding.UTF8.GetBytes(render.Html);
+                check = ArchifyNet.Check(bytes).Report;
+                check.Insert(1, "file", output);   // check-render-output.mjs puts `file` second
+                if (check["ok"]?.GetValue<bool>() == false) result = check;
+            }
+            if (result is not null)
+            {
+                if (!RetryableLayoutFailure(result)) throw ExplainerShorthand.RethrowNative(result, nativeContext, stage);
+                failures.Add((candidate, result, stage, nativeContext));
+                continue;
+            }
             if (bytes.Length > MaxDiagramBytes) throw Fail(context, "diagram-artifact-size", "The native diagram artifact exceeds 32 MiB.", "Use a smaller native diagram.");
             var svgMatch = PrimarySvg().Match(render.Html);
             if (!svgMatch.Success) throw Fail(context, "diagram-svg", "The native renderer produced no primary semantic SVG.", "Use a supported native diagram renderer.");
@@ -222,16 +383,23 @@ internal static partial class ExplainerDiagrams
             // Preview styles are derived from html at render time; storing them again would double the page.
             var entry = new JsonObject
             {
-                ["diagramType"] = diagramType, ["spec"] = spec.DeepClone(), ["html"] = render.Html, ["svg"] = svg,
-                ["sha256"] = ExplainerSources.Sha256(bytes), ["bytes"] = bytes.Length, ["specification"] = Freeze(originalBytes),
-                ["checks"] = new JsonObject { ["validate"] = new JsonObject { ["ok"] = true }, ["render"] = new JsonObject { ["ok"] = true }, ["check"] = check },
-                ["semantic"] = semantic,
+                ["diagramType"] = diagramType, ["spec"] = original.DeepClone(), ["html"] = render.Html, ["svg"] = svg,
+                ["sha256"] = ExplainerSources.Sha256(bytes), ["bytes"] = bytes.Length,
             };
+            if (input["lanes"].Truthy()) entry["previewLanes"] = input["lanes"]!.DeepClone();
+            entry["specification"] = Freeze(originalBytes);
+            entry["checks"] = new JsonObject { ["validate"] = new JsonObject { ["ok"] = true }, ["render"] = new JsonObject { ["ok"] = true }, ["check"] = check };
+            entry["semantic"] = semantic;
             if (block["changes"].Truthy()) entry["changes"] = block["changes"]!.DeepClone();
-            diagrams[id] = entry;
+            return entry;
         }
-        return new JsonObject { ["diagrams"] = diagrams, ["dependencies"] = dependencies };
+        var failure = failures.FirstOrDefault(entry => ReferenceEquals(entry.Candidate, original));
+        if (failure.Candidate is null) failure = failures[^1];
+        throw ExplainerShorthand.RethrowNative(failure.Result, failure.Context, failure.Stage);
     }
+
+    // A JS value `?? ` treats as present: neither missing nor null.
+    static JsonNode? Defined(JsonNode? value) => value is null || value.GetValueKind() == System.Text.Json.JsonValueKind.Null ? null : value;
 
     /// <summary>validateExplainerDiagramTarget (diagrams.mjs:502-517): a reference resolved against the native SVG graph, real
     /// routes included. Throws on a failing reference.</summary>

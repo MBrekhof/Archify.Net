@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Recorded local calendar boundaries",
+    "evidence": "observed",
+    "timezone": "America/New_York",
+    "quality_profile": "showcase",
+    "output": "timeline-showcase-offsets-dst.html"
+  },
+  "layout": {
+    "breaks": "none"
+  },
+  "events": [
+    {
+      "id": "start",
+      "at": "2026-11-01T00:45:00-04:00",
+      "title": "Start"
+    },
+    {
+      "id": "first",
+      "at": "2026-11-01T01:15:00-04:00",
+      "title": "First reconciliation fails"
+    },
+    {
+      "id": "retry",
+      "at": "2026-11-01T01:15:00-05:00",
+      "title": "Retry reconciles the ledger"
+    },
+    {
+      "id": "end",
+      "at": "2026-11-01T02:20:00-05:00",
+      "title": "End"
+    }
+  ]
+}

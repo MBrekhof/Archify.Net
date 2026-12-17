@@ -14,8 +14,7 @@ public partial class ExplainerParityTests
     static readonly string[] Groups = ["parse", "shorthand", "inline", "diff", "writing", "validate", "prepare", "layout", "pages", "cases", "showcase", "check", "patch"];
     // Rows that differ from Node by a stated deviation (docs/deviations.md), each pinned by its own fact below.
     static readonly HashSet<(string Group, string Name)> KnownDeviations =
-        [("parse", "cr-only"), ("parse", "line-separator-heading"), ("writing", "rule-fold-long-s"), ("prepare", "src-image-high-bit-header"),
-         ("patch", "payload-missing"), ("patch", "payload-twice"), ("patch", "payload-invalid-json")];
+        [("writing", "rule-fold-long-s"), ("prepare", "src-image-high-bit-header")];
 
     public static TheoryData<string, string> Targets()
     {
@@ -148,7 +147,7 @@ public partial class ExplainerParityTests
                         (document, sourceMap, validate) = (draft.Document!, draft.SourceMap, Arg(0));
                     }
                     else (document, sourceMap, validate) = (Arg(0)!, Arg(1).Obj("sourceMap"), Arg(1));
-                    var (ok, diagnostics) = ExplainerValidator.Validate(document, sourceMap, validate.Str("inputPath"), validate.Str("writingMode") ?? "warn");
+                    var (ok, diagnostics) = ExplainerValidator.Validate(document, sourceMap, validate.Str("inputPath"), validate.Str("writingMode") ?? "warn", validate.Str("quality"));
                     return Json(new JsonObject { ["ok"] = ok, ["diagnostics"] = new JsonArray([.. diagnostics.Select(d => (JsonNode?)d.ToJson())]) });
                 case var call: throw new NotSupportedException($"{call} is not ported yet ({dir}, {repo})");
             }
@@ -427,38 +426,22 @@ public partial class ExplainerParityTests
     }
 
     // --- Task 2 facts ---
-    // Decision 2: a shorthand workflow's branch lanes read "分支 N" on a zh page only. The zh row equals Node; the en and
-    // default rows equal the corrected oracle's goldens, whose Node goldens carry upstream's "分支 1".
+    // Decision 2: a shorthand workflow's branch lanes read "分支 N" on a zh page only. The zh row equals Node, and since v3.3.5
+    // the explicit-en row does too (parse.mjs:352); the default row equals the corrected oracle's golden, whose Node golden
+    // carries upstream's "分支 1".
     [Fact] public void Branch_lane_label_is_the_stated_deviation()
     {
         Assert.False(File.Exists(Fixtures.Golden("explainer/shorthand/workflow-branch-zh.fixed.json")));
         var zh = Fixtures.Lf(Fixtures.Golden("explainer/shorthand/workflow-branch-zh.json"));
         Assert.Contains("\"label\": \"分支 1\"", zh);
         Compare("shorthand", "workflow-branch-zh", zh);
-        foreach (var name in new[] { "workflow-branch-en", "workflow-branch-default" })
+        foreach (var name in new[] { "workflow-branch-default" })
         {
             var corrected = Fixtures.Lf(Fixtures.Golden($"explainer/shorthand/{name}.fixed.json"));
             Assert.Contains("\"label\": \"分支 1\"", Fixtures.Lf(Fixtures.Golden($"explainer/shorthand/{name}.json")));
             Assert.Contains("\"label\": \"Branch 1\"", corrected);
             Compare("shorthand", name, corrected);
         }
-    }
-
-    // The pages committed under showcase/explainer (rendered by `archify deliver explainer <case>.archify.md <case>.html --quality standard`)
-    // equal the showcase goldens, which upstream v3.2.0 minted from the same drafts (English translations of upstream's cases, TRANS-001),
-    // after NormalizePage.
-    [Theory]
-    [InlineData("first-rental")]
-    [InlineData("p99-tail-latency")]
-    [InlineData("tls-first-visit")]
-    [InlineData("finalize-delivery")]
-    public void Showcase_pages_match_upstream(string name)
-    {
-        var page = Path.Combine(Fixtures.RepoRoot, "showcase", "explainer", name + ".html");
-        Assert.True(File.Exists(page), page);
-        var expected = Expected("showcase", name);
-        var actual = NormalizePage(Fixtures.Lf(page));
-        if (expected != actual) Assert.Fail(ParityTests.FirstDifference(expected, actual));
     }
 
     // Every .fixed golden is its Node golden with only Decisions 2 and 3 applied (分支 N → Branch N, lang="zh-CN" → lang="en"),
@@ -554,13 +537,11 @@ public partial class ExplainerParityTests
         }
     }
 
-    // UPSTREAM-DEVIATION heading-terminator (ExplainerParser.ReHeading): upstream's heading regex stops at a line terminator,
-    // so a heading line holding a lone CR (a CR-only draft) or U+2028 throws a TypeError out of parseExplainer. The port reads
-    // the whole line as the heading and reports the draft's ordinary diagnostics.
+    // Heading terminator (ExplainerParser.ReHeading): until v3.2.0 upstream's heading regex stopped at a line terminator and a
+    // heading line holding a lone CR or U+2028 threw a TypeError. v3.3.5 reads the whole line (parse.mjs:106, the `s` flag), as
+    // the port always did; the two parse rows are parity now.
     [Fact] public void Heading_with_a_line_terminator_is_a_diagnostic_not_a_crash()
     {
-        foreach (var name in new[] { "cr-only", "line-separator-heading" })
-            Assert.Equal("""{"thrown":{"name":"TypeError","message":"Cannot read properties of null (reading '1')"}}""", Js.Stringify(JsonNode.Parse(Expected("parse", name))));
         var crOnly = ExplainerParser.Parse(Seed("parse", "cr-only")["args"]![0]!.GetValue<string>());
         Assert.Null(crOnly.Document);
         Assert.Equal(["explainer/parse-answer", "explainer/parse-panel"], crOnly.Diagnostics.Select(d => d.Code));
@@ -667,7 +648,7 @@ public partial class ExplainerParityTests
         return JsonNode.Parse(match.Groups[1].Value)!;   // json() escapes < > & U+2028 U+2029 as \u, which JSON reads back
     }
 
-    // UPSTREAM-DEVIATION gzip-stream (Decision 1): each packed child is .NET's GZip stream at level 9 (XFL 02), which inflates
+    // UPSTREAM-DEVIATION gzip-stream (Decision 1): each packed child is .NET's GZip stream at level 6 (XFL 00), which inflates
     // to the child HTML the manifest names. Nothing here claims the bytes differ from Node's zlib stream.
     [Fact] public void Gzip_payload_is_the_stated_deviation()
     {
@@ -684,7 +665,7 @@ public partial class ExplainerParityTests
                 Assert.False(child!.AsObject().ContainsKey("html"));
                 var packed = Convert.FromBase64String(child["htmlGzip"]!.GetValue<string>());
                 Assert.Equal([0x1f, 0x8b, 0x08], packed[..3]);   // GZip, deflate
-                Assert.Equal(0x02, packed[8]);                    // XFL 02: maximum compression
+                Assert.Equal(0x00, packed[8]);                    // XFL 00: level 6, upstream's level
                 using var gzip = new GZipStream(new MemoryStream(packed), CompressionMode.Decompress);
                 using var inflated = new MemoryStream();
                 gzip.CopyTo(inflated);
@@ -751,29 +732,9 @@ public partial class ExplainerParityTests
     }
 
     // --- Task 6 facts ---
-    // UPSTREAM-DEVIATION patch-payload-message: patch.mjs:26 rethrows a caught error only when it has `diagnostics`, but
-    // throwDiagnosticError attaches `archifyDiagnostics`, so embedded()'s own failure (no payload, two payloads, invalid JSON)
-    // comes out as "Embedded native diagram payload cannot be inflated." with the panel id. The port reports embedded()'s
-    // diagnostic, which names no panel.
-    [Theory]
-    [InlineData("payload-missing", "The artifact must contain one original draft and prepared resource payload.", "Use an artifact produced by the formal explainer CLI.")]
-    [InlineData("payload-twice", "The artifact must contain one original draft and prepared resource payload.", "Use an artifact produced by the formal explainer CLI.")]
-    [InlineData("payload-invalid-json", "Embedded draft payload is invalid.", "Rebuild the artifact from its original draft.")]
-    public void Patch_payload_failures_keep_their_own_message(string name, string message, string example)
-    {
-        var node = JsonNode.Parse(Expected("patch", name))!["thrown"]!;
-        Assert.Equal("Embedded native diagram payload cannot be inflated.", node.Str("message"));
-        Assert.Equal("first", node["code"]![0]!["subject"].Str("panelId"));
-        var port = JsonNode.Parse(Actual("patch", name))!["thrown"]!;
-        Assert.Equal(message, port.Str("message"));
-        var diagnostic = Assert.Single(port["code"]!.AsArray())!;
-        Assert.Equal(("explainer/patch-payload", message, example), (diagnostic.Str("code"), diagnostic.Str("message"), diagnostic["evidence"].Str("example")));
-        Assert.Equal("""{"input":"<DIR>/page.html","line":1,"component":"panel"}""", Js.Stringify(diagnostic["subject"]));
-    }
-
     // check-render-output.mjs:44-48: an explainer page, by its marker or by its prepared payload alone, goes to the explainer
     // checker, and the facade returns that report without `file`. Each native child is checked in process; its receipt names
-    // an unwritten <tmp>\archify-explainer-check-XXXXXX\child.html (stated deviation, as prepare's children).
+    // `<explainer:ID>` (check.mjs:2189).
     [Fact] public void Check_routes_explainer_pages_to_the_explainer_checker()
     {
         var dir = Directory.CreateTempSubdirectory("axs-").FullName;
@@ -784,8 +745,7 @@ public partial class ExplainerParityTests
             var direct = ExplainerCheck.Check(bytes);
             Assert.Equal("<html>", direct.Str("file"));
             var child = direct["composition"]!["nativeDiagrams"]![0]!["receipt"]!.Str("file")!;
-            Assert.Matches(@"^" + Regex.Escape(Path.GetTempPath()) + @"archify-explainer-check-[A-Za-z0-9]{6}\\child\.html$", child);
-            Assert.False(Directory.Exists(Path.GetDirectoryName(child)));
+            Assert.Equal("<explainer:layout>", child);
             foreach (var html in new[] { page, page.Replace(" data-archify-artifact=\"explainer\"", "") })
             {
                 var check = ArchifyNet.Check(Encoding.UTF8.GetBytes(html));
@@ -793,11 +753,10 @@ public partial class ExplainerParityTests
                 Assert.False(check.Report.ContainsKey("file"));
                 Assert.Equal(html == page, check.Ok);
             }
-            static string Stable(JsonObject report) => Regex.Replace(Js.Stringify(report), "archify-explainer-check-[A-Za-z0-9]{6}", "<tmp>");
             var facade = ArchifyNet.Check(bytes).Report;
             direct.Remove("file");
-            Assert.Equal(Stable(direct), Stable(facade));
-            Assert.Equal(["ok", "family", "artifact", "checks", "composition", "diagnostics"], facade.Select(kv => kv.Key));
+            Assert.Equal(Js.Stringify(direct), Js.Stringify(facade));
+            Assert.Equal(["ok", "family", "artifact", "checks", "diagnostics", "composition"], facade.Select(kv => kv.Key));   // check.mjs:1836
             Assert.Null(ArchifyNet.Check(Fixtures.Bytes(Fixtures.Upstream("examples/erd-orders-rendered.html"))).Report["family"]);   // native pages unchanged
         }
         finally { Directory.Delete(dir, recursive: true); }

@@ -1,0 +1,76 @@
+[
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"production release authorization\" overlaps component \"a\". To keep the label beside its connection, set /connections/0/labelAt to [334, 308].\n  label rect: [42, 200, 164, 14]\n  component \"a\" rect: [70, 172, 100, 80]\n  Suggested fix: no placement directly above or below \"a\" stays clear inside the 640x360 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "from": "a",
+      "to": "b",
+      "path": "/connections/0/labelAt"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 42.2,
+        "y": 200,
+        "width": 163.6,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "a",
+        "type": "backend",
+        "label": "Release",
+        "x": 70,
+        "y": 172,
+        "width": 100,
+        "height": 80,
+        "pos": [
+          70,
+          172
+        ]
+      }
+    },
+    "supportedFixes": [
+      "set /connections/0/labelAt to [334, 308]"
+    ]
+  },
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"production release authorization\" overlaps component \"b\". To keep the label beside its connection, set /connections/0/labelAt to [334, 308].\n  label rect: [42, 200, 164, 14]\n  component \"b\" rect: [194, 172, 100, 80]\n  Suggested fix: no placement directly above or below \"b\" stays clear inside the 640x360 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "from": "a",
+      "to": "b",
+      "path": "/connections/0/labelAt"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 42.2,
+        "y": 200,
+        "width": 163.6,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "b",
+        "type": "backend",
+        "label": "Authorize",
+        "x": 194,
+        "y": 172,
+        "width": 100,
+        "height": 80,
+        "pos": [
+          194,
+          172
+        ]
+      }
+    },
+    "supportedFixes": [
+      "set /connections/0/labelAt to [334, 308]"
+    ]
+  }
+]

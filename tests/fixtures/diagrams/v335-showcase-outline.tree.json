@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Source tree of archify/renderers/",
+    "quality_profile": "showcase",
+    "output": "tree-showcase-outline.html"
+  },
+  "nodes": [
+    {
+      "id": "node_0",
+      "label": "renderers/",
+      "sublabel": "Source directory"
+    },
+    {
+      "id": "node_1",
+      "label": "architecture/",
+      "parent": "node_0"
+    },
+    {
+      "id": "node_2",
+      "label": "automatic-placement-candidates.mjs",
+      "parent": "node_1"
+    },
+    {
+      "id": "node_3",
+      "label": "class/",
+      "parent": "node_0"
+    },
+    {
+      "id": "node_4",
+      "label": "render-class.mjs",
+      "parent": "node_3"
+    },
+    {
+      "id": "node_5",
+      "label": "dataflow/",
+      "parent": "node_0"
+    },
+    {
+      "id": "node_6",
+      "label": "dataflow-compiler.mjs",
+      "parent": "node_5"
+    },
+    {
+      "id": "node_7",
+      "label": "erd/",
+      "parent": "node_0"
+    },
+    {
+      "id": "node_8",
+      "label": "grid.mjs",
+      "parent": "node_7"
+    },
+    {
+      "id": "node_9",
+      "label": "explainer/",
+      "parent": "node_0"
+    },
+    {
+      "id": "node_10",
+      "label": "render-explainer.mjs",
+      "parent": "node_9"
+    },
+    {
+      "id": "node_11",
+      "label": "lifecycle/",
+      "parent": "node_0"
+    },
+    {
+      "id": "node_12",
+      "label": "render-lifecycle.mjs",
+      "parent": "node_11"
+    },
+    {
+      "id": "node_13",
+      "label": "sequence/",
+      "parent": "node_0"
+    },
+    {
+      "id": "node_14",
+      "label": "render-sequence.mjs",
+      "parent": "node_13"
+    },
+    {
+      "id": "node_15",
+      "label": "shared/",
+      "parent": "node_0"
+    },
+    {
+      "id": "node_16",
+      "label": "arrowhead.mjs",
+      "parent": "node_15"
+    },
+    {
+      "id": "node_17",
+      "label": "timeline/",
+      "parent": "node_0"
+    },
+    {
+      "id": "node_18",
+      "label": "render-timeline.mjs",
+      "parent": "node_17"
+    },
+    {
+      "id": "node_19",
+      "label": "tree/",
+      "parent": "node_0"
+    },
+    {
+      "id": "node_20",
+      "label": "render-tree.mjs",
+      "parent": "node_19"
+    },
+    {
+      "id": "node_21",
+      "label": "waterfall/",
+      "parent": "node_0"
+    },
+    {
+      "id": "node_22",
+      "label": "render-waterfall.mjs",
+      "parent": "node_21"
+    },
+    {
+      "id": "node_23",
+      "label": "workflow/",
+      "parent": "node_0"
+    },
+    {
+      "id": "node_24",
+      "label": "render-workflow.mjs",
+      "parent": "node_23"
+    }
+  ]
+}

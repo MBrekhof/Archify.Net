@@ -1,0 +1,23 @@
+{
+  "args": [
+    "deliver",
+    "dataflow",
+    "drilldown-api.dataflow.json",
+    "--json"
+  ],
+  "files": {
+    "drilldown-api.dataflow.json": "upstream/examples/drilldown-api.dataflow.json"
+  },
+  "exit": 0,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"dataflow\",\n  \"input\": \"<WORK>\\\\drilldown-api.dataflow.json\",\n  \"output\": \"<WORK>\\\\examples\\\\drilldown-api-dataflow.html\",\n  \"specification\": {\n    \"sha256\": \"689d0db8ad9d88d5b60547932e78d55a12f40bbae1e3b92e67018a3eaf03ffe4\",\n    \"bytes\": 1601\n  },\n  \"artifact\": {\n    \"sha256\": \"9c7686f1c49fa02b4ff580ca22edf2b2c91ed752e0ac6ceb05c8b2432609b8c7\",\n    \"bytes\": 928240\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"standard\",\n    \"compositionStatus\": \"pass\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
+  "stderr": "",
+  "entries": [
+    "drilldown-api.dataflow.json",
+    "examples",
+    "examples\\drilldown-api-dataflow.delivery.json",
+    "examples\\drilldown-api-dataflow.html"
+  ],
+  "sidecars": {
+    "examples\\drilldown-api-dataflow.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"dataflow\",\n  \"input\": \"<WORK>\\\\drilldown-api.dataflow.json\",\n  \"output\": \"<WORK>\\\\examples\\\\drilldown-api-dataflow.html\",\n  \"specification\": {\n    \"sha256\": \"689d0db8ad9d88d5b60547932e78d55a12f40bbae1e3b92e67018a3eaf03ffe4\",\n    \"bytes\": 1601\n  },\n  \"artifact\": {\n    \"sha256\": \"9c7686f1c49fa02b4ff580ca22edf2b2c91ed752e0ac6ceb05c8b2432609b8c7\",\n    \"bytes\": 928240\n  }\n}\n"
+  }
+}

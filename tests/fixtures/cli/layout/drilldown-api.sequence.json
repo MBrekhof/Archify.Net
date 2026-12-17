@@ -1,0 +1,14 @@
+{
+  "args": [
+    "validate",
+    "sequence",
+    "drilldown-api.sequence.json",
+    "--layout-json"
+  ],
+  "files": {
+    "drilldown-api.sequence.json": "upstream/examples/drilldown-api.sequence.json"
+  },
+  "exit": 0,
+  "stdout": "{\n  \"ok\": true,\n  \"diagram_type\": \"sequence\",\n  \"contract\": \"archify-sequence-layout-v1\",\n  \"viewBox\": [\n    920,\n    564\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"client\",\n      \"label\": \"Client\",\n      \"kind\": \"frontend\",\n      \"x\": 62,\n      \"y\": 72,\n      \"width\": 175,\n      \"height\": 60\n    },\n    {\n      \"id\": \"api\",\n      \"label\": \"API\",\n      \"kind\": \"backend\",\n      \"x\": 276.33333333333337,\n      \"y\": 72,\n      \"width\": 175,\n      \"height\": 60\n    },\n    {\n      \"id\": \"cache\",\n      \"label\": \"Cache\",\n      \"kind\": \"database\",\n      \"x\": 490.66666666666674,\n      \"y\": 72,\n      \"width\": 175,\n      \"height\": 60\n    },\n    {\n      \"id\": \"db\",\n      \"label\": \"DB\",\n      \"kind\": \"database\",\n      \"x\": 705,\n      \"y\": 72,\n      \"width\": 175,\n      \"height\": 60\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"0\",\n      \"from\": \"client\",\n      \"to\": \"api\",\n      \"label\": \"GET /resource\",\n      \"points\": [\n        [\n          156.5,\n          180\n        ],\n        [\n          356.83333333333337,\n          180\n        ]\n      ]\n    },\n    {\n      \"id\": \"1\",\n      \"from\": \"api\",\n      \"to\": \"cache\",\n      \"label\": \"GET key\",\n      \"points\": [\n        [\n          370.83333333333337,\n          240\n        ],\n        [\n          571.1666666666667,\n          240\n        ]\n      ]\n    },\n    {\n      \"id\": \"2\",\n      \"from\": \"cache\",\n      \"to\": \"api\",\n      \"label\": \"miss\",\n      \"points\": [\n        [\n          571.1666666666667,\n          290\n        ],\n        [\n          370.83333333333337,\n          290\n        ]\n      ]\n    },\n    {\n      \"id\": \"3\",\n      \"from\": \"api\",\n      \"to\": \"db\",\n      \"label\": \"SELECT\",\n      \"points\": [\n        [\n          370.83333333333337,\n          350\n        ],\n        [\n          785.5,\n          350\n        ]\n      ]\n    },\n    {\n      \"id\": \"4\",\n      \"from\": \"db\",\n      \"to\": \"api\",\n      \"label\": \"row\",\n      \"points\": [\n        [\n          785.5,\n          400\n        ],\n        [\n          370.83333333333337,\n          400\n        ]\n      ]\n    },\n    {\n      \"id\": \"5\",\n      \"from\": \"api\",\n      \"to\": \"client\",\n      \"label\": \"200 OK\",\n      \"points\": [\n        [\n          356.83333333333337,\n          460\n        ],\n        [\n          156.5,\n          460\n        ]\n      ]\n    }\n  ]\n}\n",
+  "stderr": ""
+}

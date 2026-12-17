@@ -1,0 +1,368 @@
+diff --git a/README.md b/README.md
+index 036383d..5c93246 100644
+--- a/README.md
++++ b/README.md
+@@ -385,5 +385,5 @@ were published under MIT; that notice is kept in [`LICENSE-MIT`](LICENSE-MIT). T
+ (MIT, © 2026 kepano); its notice, the V8/fdlibm notice and Archify's own third-party notices are in
+ [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+ 
+-Every rendered page carries Archify's four licence and notice files in a `<script id="archify-software-notices">` block,
+-as upstream's pages do: a page embeds Archify's viewer.
++Every rendered page carries Archify.Net's four licence and notice files (which include Archify's notices) in a
++`<script id="archify-software-notices">` block, as upstream's pages carry Archify's: a page embeds Archify's viewer.
+diff --git a/docs/deviations.md b/docs/deviations.md
+index ffb8d40..6f48de6 100644
+--- a/docs/deviations.md
++++ b/docs/deviations.md
+@@ -459,6 +459,15 @@ In flight on the integration branch `repin-335`; rows are added card by card.
+   encoding names. Not ported, hostile pages only: Chrome's customizable-`<select>` cloning with `explainer/dom-budget`, the
+   `<meta>` CSP `base-uri` veto of `<base href>`, `@supports` preludes (scanned as ordinary CSS), the interpolating-reader
+   dictionary comparison. Same reports on every rendered page and on the `check` seeds. No upstream issue.
++- *The notices block carries the port's own four files (Martin, 2026-12-15, decision 3; PORT-034):* upstream's pages carry
++  Archify's `NOTICE`, `LICENSE`, `LICENSE-MIT` and `THIRD_PARTY_NOTICES.md` in `<script id="archify-software-notices">`
++  (`renderers/shared/software-notices.mjs`); the port's diagram pages, explainer pages (and the diagram pages embedded in
++  them, so their `data-revision` and payload too) and contact sheets carry the repo-root files, whose `NOTICE` and
++  `THIRD_PARTY_NOTICES.md` include Archify's. Same order, same encoding. The test assemblies switch the block to upstream's
++  files (`SoftwareNotices.Override`, set in `UpstreamDefaults`) so that every golden, receipt byte count and hash stays Node's
++  output; `Notices_block_carries_the_ports_four_files`, `Diagram_page_carries_the_ports_block`,
++  `Explainer_page_carries_the_ports_block` and `Contact_sheet_carries_the_ports_block` pin the port's block, each page equal
++  to the upstream-block page with that one block swapped. No upstream issue.
+ - *`--no-update-notice` has no effect:* `deliver` and `finalize` accept the option; the port never polls `archify.si`
+   (decision 4), so there is no notice to leave out.
+ - *No `codeAnalysisOffer` after an architecture finalize (PORT-029 decision 2):* upstream adds `codeAnalysisOffer` to the
+diff --git a/docs/superpowers/plans/2026-12-17-port034-notices-block.md b/docs/superpowers/plans/2026-12-17-port034-notices-block.md
+new file mode 100644
+index 0000000..30682fa
+--- /dev/null
++++ b/docs/superpowers/plans/2026-12-17-port034-notices-block.md
+@@ -0,0 +1,70 @@
++# PORT-034: the notices block carries the port's own four files
++
++Card PORT-034 (CARD-3588). Branch `repin-335`. Martin, 2026-12-15: follow decision 3 of
++`2026-12-14-port014-upstream-335.md` ("Apache-2.0 accepted; the port emits its own notices block"). C1 built it the
++other way: `src/Archify.Net.Core/Archify.Net.Core.csproj:17-21` embeds `upstream/{NOTICE,LICENSE,LICENSE-MIT,THIRD_PARTY_NOTICES.md}`,
++so every page's `<script id="archify-software-notices">` is upstream's byte for byte and names no Archify.Net.
++
++Already in place (C1, not touched here): the repo-root four files (the port's: `NOTICE` +22 lines, `THIRD_PARTY_NOTICES.md`
+++55, `LICENSE-MIT` +1 copyright line, `LICENSE` identical to upstream's), LF, no `$`, no `<`; byte-identical copies in
++`skill/archify/`; packed into `archify` and `archify-mcp` (`Archify.Net.Cli.csproj:16`, `Archify.Net.Mcp.csproj:15`).
++
++## Decision: a seam, not a golden rewrite (changes the card's test (b))
++
++The card's test (b) asks for a parity helper that replaces upstream's block in each golden by the port's block, with
++every page-level comparison routed through it. That fails on more than pages: CLI receipts record the page's `bytes`
++(e.g. `tests/fixtures/cli/finalize-exit/outcomes.json`, 946,936) and delivery sidecars its sha256, so every receipt
++comparison would need its own rewrite, and a comparison site missed by the helper fails silently only if it is never
++reached.
++
++Instead, the same seam C1 used for the feedback footer (decision 8, `TemplateWriter.FeedbackLinksWhenAbsent`):
++
++- `SoftwareNotices.Html` returns an internal `Override` when set, else the embedded block.
++- Each test assembly's `UpstreamDefaults` module initializer sets `Override` to the block built from `upstream/`'s four
++  files. Every parity comparison (pages, receipts, hashes, byte counts) then stays a whole-output comparison against
++  Node's bytes, with no helper and no site to miss. No test compares page bytes across a subprocess (checked:
++  `InvariantGlobalizationTests` asserts only exit code and file existence; the two MCP stdio tests assert receipt
++  `ok`/`status`/tool count).
++- The port's real block is pinned by tests that run with `Override` cleared (Core's `PortDefaultsCollection`, which
++  already disables parallelisation for the feedback seam).
++
++The plan review's concern on C1 (replace the block, never skip a byte range, so any other `<head>` change still fails)
++holds: parity pages are compared whole, and the port-default tests compare the whole port page with the seam page
++after swapping exactly one block.
++
++## Changes
++
++1. `Archify.Net.Core.csproj`: the four `notices/*` resources come from `..\..\{NOTICE,LICENSE,LICENSE-MIT,THIRD_PARTY_NOTICES.md}`.
++2. `Shared/SoftwareNotices.cs`: `internal static string? Override;` `Html => Override ?? Embedded.Value`;
++   `internal static string FromDirectory(string dir)` (the block from four files on disk; used by the three
++   `UpstreamDefaults` and the tests).
++3. `Archify.cs`: `ArchifyNet.Template` caches the raw template and inserts `SoftwareNotices.Html` per call (one
++   `IndexOf` and concat per render), so clearing `Override` in a test takes effect. `ExplainerRender.cs:579` and
++   `BrowserReceipt.cs:251` already read `Html` per call.
++4. `UpstreamDefaults.cs` in Core, Cli and Mcp tests: also set `SoftwareNotices.Override = SoftwareNotices.FromDirectory(<repo>/upstream)`.
++5. Core `FeedbackLinksDefaultTests` (the port-default collection): its constructor also clears `Override`; `Dispose`
++   restores it. Its `Showcase_pages_are_the_ports_render_of_their_drafts` then needs the four
++   `showcase/explainer/*.html` pages re-rendered with the port's block (`archify deliver explainer <case>.archify.md
++   <case>.html --quality standard`, the built exe, sidecars not committed, as C12 did).
++6. Tests (`SoftwareNoticesTests` and the port-default collection):
++   - (a) kept: `Script_equals_upstreams_bytes` (upstream's files through `Script(Text(...))` equal the captured length
++     and sha256); its `Html` comparison now reads "the seam is on".
++   - new, port default: `Html` equals `FromDirectory(repo root)`, differs from upstream's, contains `Archify.Net`, and
++     its JSON parses back to `Text(repo-root files)`.
++   - new, port default, (b) once per page kind: a workflow diagram page, an explainer page and the contact sheet
++     (`BrowserReceipt`, if callable from Core tests; else one Cli test in a non-parallel collection) rendered with the
++     port's block equal the seam page with upstream's block (found exactly once) replaced by the port's.
++   - (c) kept: `Script_round_trips_and_cannot_close_its_element` (synthetic `</script>` in a notice file).
++   - `Notice_files_hold_no_dollar_sign` checks the repo-root files too (`InTemplate` does not expand `$` patterns).
++7. `docs/deviations.md`: one row (the port's pages carry Archify.Net's four files; upstream's carry Archify's; tests
++   render with upstream's through the seam). `README.md:388`: the block carries the port's files.
++
++## Assumptions
++
++- A1: no parity comparison runs the renderer in a subprocess. Checked by reading the three subprocess tests above.
++- A2: nothing caches `SoftwareNotices.Html` before the module initializer runs. The `Embedded` lazy is only read through
++  `Html`; `ArchifyNet.Template` stops caching it (change 3).
++
++## Not in this card
++
++Re-translating the showcase drafts (PORT-033); the skill package (PORT-033).
+diff --git a/src/Archify.Net.Core/Archify.Net.Core.csproj b/src/Archify.Net.Core/Archify.Net.Core.csproj
+index db6c063..40b01bb 100644
+--- a/src/Archify.Net.Core/Archify.Net.Core.csproj
++++ b/src/Archify.Net.Core/Archify.Net.Core.csproj
+@@ -14,11 +14,13 @@
+     <EmbeddedResource Include="..\..\upstream\recipes\scenarios.json" LogicalName="recipes/scenarios.json" />
+     <EmbeddedResource Include="..\..\upstream\explainer\reader.js" LogicalName="explainer/reader.js" />
+     <EmbeddedResource Include="..\..\upstream\explainer\reader.css" LogicalName="explainer/reader.css" />
+-    <!-- The four files of the software-notices block (renderers/shared/software-notices.mjs), Archify's own. -->
+-    <EmbeddedResource Include="..\..\upstream\NOTICE" LogicalName="notices/NOTICE" />
+-    <EmbeddedResource Include="..\..\upstream\LICENSE" LogicalName="notices/LICENSE" />
+-    <EmbeddedResource Include="..\..\upstream\LICENSE-MIT" LogicalName="notices/LICENSE-MIT" />
+-    <EmbeddedResource Include="..\..\upstream\THIRD_PARTY_NOTICES.md" LogicalName="notices/THIRD_PARTY_NOTICES.md" />
++    <!-- The four files of the software-notices block (renderers/shared/software-notices.mjs): the port's own (PORT-034;
++         its NOTICE and THIRD_PARTY_NOTICES.md carry Archify's). The test suites switch to upstream's through
++         SoftwareNotices.Override. -->
++    <EmbeddedResource Include="..\..\NOTICE" LogicalName="notices/NOTICE" />
++    <EmbeddedResource Include="..\..\LICENSE" LogicalName="notices/LICENSE" />
++    <EmbeddedResource Include="..\..\LICENSE-MIT" LogicalName="notices/LICENSE-MIT" />
++    <EmbeddedResource Include="..\..\THIRD_PARTY_NOTICES.md" LogicalName="notices/THIRD_PARTY_NOTICES.md" />
+   </ItemGroup>
+   <ItemGroup>
+     <!-- The HTML parser behind decodeHtmlText/decodeHtmlAttr (upstream: parse5, story/vendor/html-parser.mjs). -->
+diff --git a/src/Archify.Net.Core/Archify.cs b/src/Archify.Net.Core/Archify.cs
+index 22e301b..a793626 100644
+--- a/src/Archify.Net.Core/Archify.cs
++++ b/src/Archify.Net.Core/Archify.cs
+@@ -32,8 +32,9 @@ internal static class Renderers
+ public static class ArchifyNet
+ {
+     // cli.mjs loadDiagram (v3.3.5 :91): the template with the software-notices script before its first `</head>`.
+-    static readonly Lazy<string> Template = new(() =>
+-        Shared.SoftwareNotices.InTemplate(Resources.Text("assets/template.html"), Shared.SoftwareNotices.Html));
++    // ponytail: inserted per render (one IndexOf and concat) so the test seam SoftwareNotices.Override takes effect.
++    static readonly Lazy<string> RawTemplate = new(() => Resources.Text("assets/template.html"));
++    static string Template => Shared.SoftwareNotices.InTemplate(RawTemplate.Value, Shared.SoftwareNotices.Html);
+ 
+     /// <summary>Runs the load gates and the typed renderer; problems come back as diagnostics, never as exceptions.</summary>
+     /// <remarks>
+@@ -79,7 +80,7 @@ public static class ArchifyNet
+     {
+         var root = ctx.Diagram;
+         var meta = root["meta"]!.AsObject();
+-        return TemplateWriter.Apply(Template.Value, meta.Str("title")!, meta.Str("subtitle"), svg, cardsHtml,
++        return TemplateWriter.Apply(Template, meta.Str("title")!, meta.Str("subtitle"), svg, cardsHtml,
+             meta.Str("locale"), string.IsNullOrEmpty(meta.Str("visual_preset")) ? "classic" : meta.Str("visual_preset")!, ctx.SourceEvidence, ctx.Locale,
+             diagramButton: ctx.Type == DiagramType.Architecture && meta["repository"].Truthy(),   // cli.mjs:245
+             feedbackLinks: TemplateWriter.FeedbackLinks(meta["feedback_links"]),
+diff --git a/src/Archify.Net.Core/Shared/SoftwareNotices.cs b/src/Archify.Net.Core/Shared/SoftwareNotices.cs
+index 16ba9cb..d67638e 100644
+--- a/src/Archify.Net.Core/Shared/SoftwareNotices.cs
++++ b/src/Archify.Net.Core/Shared/SoftwareNotices.cs
+@@ -18,10 +18,18 @@ public static class SoftwareNotices
+         "<script type=\"application/json\" id=\"archify-software-notices\">"
+         + Js.Stringify(JsonValue.Create(notices)).Replace("<", "\\u003c") + "</script>";
+ 
++    // The port's four files (repo root), not upstream's: a stated deviation (PORT-034).
+     static readonly Lazy<string> Embedded = new(() => Script(Text(name => Resources.Text($"notices/{name}"))));
+ 
++    // Test seam (PORT-034): each test assembly sets it to upstream's block (FromDirectory) so that the goldens, receipt
++    // byte counts and hashes stay Node's output. Null in every real run.
++    internal static string? Override;
++
++    internal static string FromDirectory(string directory) =>
++        Script(Text(name => File.ReadAllText(Path.Combine(directory, name))));
++
+     // Public for the CLI: the contact sheet carries the block too (bin/visual-check-observation.mjs:124).
+-    public static string Html => Embedded.Value;
++    public static string Html => Override ?? Embedded.Value;
+ 
+     // cli.mjs loadDiagram: `template.replace('</head>', `${softwareNoticesHtml}\n</head>`)`, the first `</head>` only.
+     // The notice files hold no `$`, so JS's replacement patterns never apply (SoftwareNoticesTests pins that).
+diff --git a/tests/Archify.Net.Cli.Tests/UpstreamDefaults.cs b/tests/Archify.Net.Cli.Tests/UpstreamDefaults.cs
+index 0f2ce67..c5e3493 100644
+--- a/tests/Archify.Net.Cli.Tests/UpstreamDefaults.cs
++++ b/tests/Archify.Net.Cli.Tests/UpstreamDefaults.cs
+@@ -1,10 +1,49 @@
+ using System.Runtime.CompilerServices;
++using System.Text.Json.Nodes;
++using Archify.Net.Cli.Browser;
++using Archify.Net.Shared;
++using Xunit;
+ 
+ namespace Archify.Net.Cli.Tests;
+ 
+ // Decision 8 (PORT-014): the fixtures are Node's unmodified output, feedback footer included, so every test in this assembly
+-// renders with upstream's default. The port's own default is pinned by Core's FeedbackLinksDefaultTests.
++// renders with upstream's default. The port's own default is pinned by Core's FeedbackLinksDefaultTests. PORT-034: the same
++// for the software-notices block, which carries upstream's four files here and the port's in a real run.
+ static class UpstreamDefaults
+ {
+-    [ModuleInitializer] internal static void Use() => TemplateWriter.FeedbackLinksWhenAbsent = true;
++    internal static readonly string UpstreamNotices = SoftwareNotices.FromDirectory(Path.Combine(CliTestHost.RepoRoot, "upstream"));
++
++    [ModuleInitializer]
++    internal static void Use()
++    {
++        TemplateWriter.FeedbackLinksWhenAbsent = true;
++        SoftwareNotices.Override = UpstreamNotices;
++    }
++}
++
++[CollectionDefinition(nameof(PortNoticesCollection), DisableParallelization = true)]
++public class PortNoticesCollection;
++
++// The contact sheet with the port's own block (PORT-034): the seam page with upstream's block swapped, nothing else.
++[Collection(nameof(PortNoticesCollection))]
++public sealed class PortNoticesContactSheetTests
++{
++    [Fact]
++    public void Contact_sheet_carries_the_ports_block()
++    {
++        var receipt = new JsonObject { ["containment"] = new JsonObject { ["status"] = "pass" } };
++        ContactCard[] cards = [new("light", 1440, 900, true, false, "light-1440x900.png")];
++        var upstreamSheet = BrowserReceipt.ContactSheetHtml("out.html", receipt, cards);
++        SoftwareNotices.Override = null;
++        try
++        {
++            var portSheet = BrowserReceipt.ContactSheetHtml("out.html", receipt, cards);
++            var at = upstreamSheet.IndexOf(UpstreamDefaults.UpstreamNotices, StringComparison.Ordinal);
++            Assert.True(at > 0);
++            Assert.Equal(-1, upstreamSheet.IndexOf(UpstreamDefaults.UpstreamNotices, at + 1, StringComparison.Ordinal));
++            Assert.NotEqual(UpstreamDefaults.UpstreamNotices, SoftwareNotices.Html);
++            Assert.Equal(upstreamSheet[..at] + SoftwareNotices.Html + upstreamSheet[(at + UpstreamDefaults.UpstreamNotices.Length)..], portSheet);
++        }
++        finally { SoftwareNotices.Override = UpstreamDefaults.UpstreamNotices; }
++    }
+ }
+diff --git a/tests/Archify.Net.Core.Tests/SoftwareNoticesTests.cs b/tests/Archify.Net.Core.Tests/SoftwareNoticesTests.cs
+index 46945e1..e4a8547 100644
+--- a/tests/Archify.Net.Core.Tests/SoftwareNoticesTests.cs
++++ b/tests/Archify.Net.Core.Tests/SoftwareNoticesTests.cs
+@@ -21,7 +21,7 @@ public class SoftwareNoticesTests
+         var bytes = Encoding.UTF8.GetBytes(html);
+         Assert.Equal(expected["length"]!.GetValue<int>(), bytes.Length);
+         Assert.Equal(expected["sha256"]!.GetValue<string>(), Convert.ToHexStringLower(SHA256.HashData(bytes)));
+-        Assert.Equal(html, SoftwareNotices.Html);   // the embedded files are upstream's
++        Assert.Equal(html, SoftwareNotices.Html);   // the seam is on: this assembly renders with upstream's block (PORT-034)
+     }
+ 
+     [Fact]
+@@ -47,10 +47,14 @@ public class SoftwareNoticesTests
+     }
+ 
+     // JS `String.replace` with a string replacement expands `$&`, `$1`, `$$`…; InTemplate does not. Safe while no notice
+-    // file holds a `$`.
++    // file holds a `$`: upstream's, and the port's own (repo root, PORT-034).
+     [Fact]
+     public void Notice_files_hold_no_dollar_sign() =>
+-        Assert.All(SoftwareNotices.Files, name => Assert.DoesNotContain("$", Upstream(name)));
++        Assert.All(SoftwareNotices.Files, name =>
++        {
++            Assert.DoesNotContain("$", Upstream(name));
++            Assert.DoesNotContain("$", File.ReadAllText(Path.Combine(Fixtures.RepoRoot, name)));
++        });
+ 
+     [Fact]
+     public void A_rendered_diagram_carries_the_script_once_before_head_end()
+diff --git a/tests/Archify.Net.Core.Tests/UpstreamDefaults.cs b/tests/Archify.Net.Core.Tests/UpstreamDefaults.cs
+index 37a9b11..6884f43 100644
+--- a/tests/Archify.Net.Core.Tests/UpstreamDefaults.cs
++++ b/tests/Archify.Net.Core.Tests/UpstreamDefaults.cs
+@@ -1,24 +1,33 @@
+ using System.Runtime.CompilerServices;
+ using System.Text.Json.Nodes;
++using Archify.Net.Shared;
+ using Xunit;
+ namespace Archify.Net.Tests;
+ 
+ // Decision 8 (PORT-014): the port's pages carry no feedback footer unless the input asks for one. The goldens are Node's
+-// unmodified output, footer included, so every test in this assembly renders with upstream's default.
++// unmodified output, footer included, so every test in this assembly renders with upstream's default. PORT-034: the same for
++// the software-notices block, which carries upstream's four files here and the port's in a real run.
+ static class UpstreamDefaults
+ {
+-    [ModuleInitializer] internal static void Use() => TemplateWriter.FeedbackLinksWhenAbsent = true;
++    internal static readonly string UpstreamNotices = SoftwareNotices.FromDirectory(Path.Combine(Fixtures.RepoRoot, "upstream"));
++
++    [ModuleInitializer]
++    internal static void Use()
++    {
++        TemplateWriter.FeedbackLinksWhenAbsent = true;
++        SoftwareNotices.Override = UpstreamNotices;
++    }
+ }
+ 
+ [CollectionDefinition(nameof(PortDefaultsCollection), DisableParallelization = true)]
+ public class PortDefaultsCollection;
+ 
+-// The public default, with the seam switched back for the duration; the collection runs alone.
++// The public default, with the seams switched back for the duration; the collection runs alone.
+ [Collection(nameof(PortDefaultsCollection))]
+ public sealed class FeedbackLinksDefaultTests : IDisposable
+ {
+-    public FeedbackLinksDefaultTests() => TemplateWriter.FeedbackLinksWhenAbsent = false;
+-    public void Dispose() => TemplateWriter.FeedbackLinksWhenAbsent = true;
++    public FeedbackLinksDefaultTests() => (TemplateWriter.FeedbackLinksWhenAbsent, SoftwareNotices.Override) = (false, null);
++    public void Dispose() => (TemplateWriter.FeedbackLinksWhenAbsent, SoftwareNotices.Override) = (true, UpstreamDefaults.UpstreamNotices);
+ 
+     static string Page(bool? feedbackLinks)
+     {
+@@ -105,6 +114,34 @@ public sealed class FeedbackLinksDefaultTests : IDisposable
+         if (expected != actual) Assert.Fail(ParityTests.FirstDifference(expected, actual));
+     }
+ 
++    // PORT-034: the port's pages carry the port's four files (repo root), whose NOTICE names Archify.Net.
++    [Fact] public void Notices_block_carries_the_ports_four_files()
++    {
++        Assert.Equal(SoftwareNotices.FromDirectory(Fixtures.RepoRoot), SoftwareNotices.Html);
++        Assert.NotEqual(UpstreamDefaults.UpstreamNotices, SoftwareNotices.Html);
++        const string open = "<script type=\"application/json\" id=\"archify-software-notices\">";
++        var text = System.Text.Json.JsonSerializer.Deserialize<string>(SoftwareNotices.Html[open.Length..^"</script>".Length])!;
++        Assert.Equal(SoftwareNotices.Text(name => File.ReadAllText(Path.Combine(Fixtures.RepoRoot, name))), text);
++        Assert.Contains("Archify.Net", text);
++    }
++
++    // The port's page is the seam's (upstream's block) with that one block swapped, so nothing else in <head> differs.
++    static void SwappedOnce(Func<string> render)
++    {
++        SoftwareNotices.Override = UpstreamDefaults.UpstreamNotices;
++        var upstreamPage = render();
++        SoftwareNotices.Override = null;
++        var portPage = render();
++        var at = upstreamPage.IndexOf(UpstreamDefaults.UpstreamNotices, StringComparison.Ordinal);
++        Assert.True(at > 0);
++        Assert.Equal(-1, upstreamPage.IndexOf(UpstreamDefaults.UpstreamNotices, at + 1, StringComparison.Ordinal));
++        Assert.Equal(upstreamPage[..at] + SoftwareNotices.Html + upstreamPage[(at + UpstreamDefaults.UpstreamNotices.Length)..], portPage);
++    }
++
++    [Fact] public void Diagram_page_carries_the_ports_block() => SwappedOnce(() => Page(null));
++
++    [Fact] public void Explainer_page_carries_the_ports_block() => SwappedOnce(() => Explainer(null));
++
+     [Fact] public void Only_an_architecture_with_a_repository_keeps_the_diagnosis_blocks()
+     {
+         Assert.DoesNotContain("ARCHIFY:DIAGNOSIS", Page(null));
+diff --git a/tests/Archify.Net.Mcp.Tests/UpstreamDefaults.cs b/tests/Archify.Net.Mcp.Tests/UpstreamDefaults.cs
+index fabedda..626926f 100644
+--- a/tests/Archify.Net.Mcp.Tests/UpstreamDefaults.cs
++++ b/tests/Archify.Net.Mcp.Tests/UpstreamDefaults.cs
+@@ -1,10 +1,17 @@
+ using System.Runtime.CompilerServices;
++using Archify.Net.Shared;
+ 
+ namespace Archify.Net.Mcp.Tests;
+ 
+ // Decision 8 (PORT-014): the fixtures are Node's unmodified output, feedback footer included, so every test in this assembly
+-// renders with upstream's default. The port's own default is pinned by Core's FeedbackLinksDefaultTests.
++// renders with upstream's default. The port's own default is pinned by Core's FeedbackLinksDefaultTests. PORT-034: the same
++// for the software-notices block, which carries upstream's four files here and the port's in a real run.
+ static class UpstreamDefaults
+ {
+-    [ModuleInitializer] internal static void Use() => TemplateWriter.FeedbackLinksWhenAbsent = true;
++    [ModuleInitializer]
++    internal static void Use()
++    {
++        TemplateWriter.FeedbackLinksWhenAbsent = true;
++        SoftwareNotices.Override = SoftwareNotices.FromDirectory(Path.Combine(McpTestHost.RepoRoot, "upstream"));
++    }
+ }

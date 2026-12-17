@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Data-flow layout validation failed:\n- Node \"source\" exceeds the readable diagram area — keep y within [104, 228] so that y + height does not pass 286. Raising meta.viewBox[1] to at least 374 and at most 593 also fits it and still fits the target viewport.\n- Node \"transform\" exceeds the readable diagram area — keep y within [104, 176] so that y + height does not pass 286. Raising meta.viewBox[1] to at least 426 and at most 593 also fits it and still fits the target viewport.\n- Node \"store\" exceeds the readable diagram area — keep y within [104, 176] so that y + height does not pass 286. Raising meta.viewBox[1] to at least 426 and at most 593 also fits it and still fits the target viewport.",
+  "diagnostics": [
+    {
+      "code": "dataflow/node-below-area",
+      "severity": "error",
+      "message": "Node \"source\" exceeds the readable diagram area — keep y within [104, 228] so that y + height does not pass 286. Raising meta.viewBox[1] to at least 374 and at most 593 also fits it and still fits the target viewport.",
+      "subject": {
+        "diagramType": "dataflow",
+        "node": "source",
+        "path": "/nodes/0"
+      },
+      "evidence": {
+        "y": 242,
+        "height": 58,
+        "areaBottom": 286,
+        "requiredViewBoxHeight": 374,
+        "requiredViewBoxFitsViewport": true,
+        "maximumViewBoxHeight": 593,
+        "viewBoxHeight": 360,
+        "verifiedRepair": {
+          "kind": "optional-viewbox-height",
+          "scope": "complete-dataflow-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/meta/viewBox",
+              "value": [
+                920,
+                426
+              ]
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the authored canvas height is flexible, apply these edits together: set /meta/viewBox to [920,426].",
+        "lower yOffset on node \"source\"",
+        "reduce node \"source\" height to at most 44",
+        "raise meta.viewBox[1] to at least 374 and at most 593, then rerun deliver and visual-check"
+      ]
+    },
+    {
+      "code": "dataflow/node-below-area",
+      "severity": "error",
+      "message": "Node \"transform\" exceeds the readable diagram area — keep y within [104, 176] so that y + height does not pass 286. Raising meta.viewBox[1] to at least 426 and at most 593 also fits it and still fits the target viewport.",
+      "subject": {
+        "diagramType": "dataflow",
+        "node": "transform",
+        "path": "/nodes/1"
+      },
+      "evidence": {
+        "y": 242,
+        "height": 110,
+        "areaBottom": 286,
+        "requiredViewBoxHeight": 426,
+        "requiredViewBoxFitsViewport": true,
+        "maximumViewBoxHeight": 593,
+        "viewBoxHeight": 360,
+        "verifiedRepairAt": "/nodes/0"
+      },
+      "supportedFixes": [
+        "If the authored canvas height is flexible, apply the verifiedRepair bundle on /nodes/0 together.",
+        "lower yOffset on node \"transform\"",
+        "reduce node \"transform\" height to at most 44",
+        "raise meta.viewBox[1] to at least 426 and at most 593, then rerun deliver and visual-check"
+      ]
+    },
+    {
+      "code": "dataflow/node-below-area",
+      "severity": "error",
+      "message": "Node \"store\" exceeds the readable diagram area — keep y within [104, 176] so that y + height does not pass 286. Raising meta.viewBox[1] to at least 426 and at most 593 also fits it and still fits the target viewport.",
+      "subject": {
+        "diagramType": "dataflow",
+        "node": "store",
+        "path": "/nodes/2"
+      },
+      "evidence": {
+        "y": 242,
+        "height": 110,
+        "areaBottom": 286,
+        "requiredViewBoxHeight": 426,
+        "requiredViewBoxFitsViewport": true,
+        "maximumViewBoxHeight": 593,
+        "viewBoxHeight": 360,
+        "verifiedRepairAt": "/nodes/0"
+      },
+      "supportedFixes": [
+        "If the authored canvas height is flexible, apply the verifiedRepair bundle on /nodes/0 together.",
+        "lower yOffset on node \"store\"",
+        "reduce node \"store\" height to at most 44",
+        "raise meta.viewBox[1] to at least 426 and at most 593, then rerun deliver and visual-check"
+      ]
+    }
+  ]
+}

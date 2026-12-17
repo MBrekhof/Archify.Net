@@ -14,7 +14,7 @@
         },
         "evidence": {
           "reason": "asset-root",
-          "example": "{\"id\":\"router\",\"title\":\"Router\",\"path\":\"src/router.js\",\"lines\":[1,3]}"
+          "example": "@chart type=bar data=latency.csv x=day y=p50,p99"
         },
         "supportedFixes": [
           "Run finalize on the draft file next to its data."

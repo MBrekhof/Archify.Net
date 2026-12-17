@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Data-flow layout validation failed:\n- Node \"consent\" starts above the readable diagram area — keep y at or above 104.\n- Flow \"identity + consent\" has a diagonal segment from (450, 157) to (474, -243) — align via[2] with its adjacent point by sharing the same x or y coordinate.\n- [clean-flow/endpoint-side-direction] dataflow flows[2] id \"consent-enrichment\" \"edge\" -> \"consent\" final segment 3 [450, 157] -> [474, -243] does not honor toSide \"left\" — it must run horizontal rightward from the left; keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly.",
+  "error": "Data-flow layout validation failed:\n- Node \"consent\" starts above the readable diagram area — keep y at or above 104.\n- Flow \"identity + consent\" has a diagonal segment from (315, 157) to (474, -243) — align via[0] with its adjacent point by sharing the same x or y coordinate.\n- [clean-flow/endpoint-side-direction] dataflow flows[2] id \"consent-enrichment\" \"edge\" -> \"consent\" final segment 1 [315, 157] -> [474, -243] does not honor toSide \"left\" — it must run horizontal rightward from the left; keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly.",
   "diagnostics": [
     {
       "code": "clean-flow/endpoint-side-direction",
       "severity": "error",
-      "message": "[clean-flow/endpoint-side-direction] dataflow flows[2] id \"consent-enrichment\" \"edge\" -> \"consent\" final segment 3 [450, 157] -> [474, -243] does not honor toSide \"left\" — it must run horizontal rightward from the left; keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly.",
+      "message": "[clean-flow/endpoint-side-direction] dataflow flows[2] id \"consent-enrichment\" \"edge\" -> \"consent\" final segment 1 [315, 157] -> [474, -243] does not honor toSide \"left\" — it must run horizontal rightward from the left; keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly.",
       "subject": {
         "diagramType": "dataflow",
         "collection": "flows",
@@ -21,9 +21,9 @@
         "authoredField": "toSide",
         "sideOrigin": "authored",
         "side": "left",
-        "segmentIndex": 3,
+        "segmentIndex": 1,
         "from": [
-          450,
+          315,
           157
         ],
         "to": [
@@ -43,7 +43,8 @@
       "message": "Node \"consent\" starts above the readable diagram area — keep y at or above 104.",
       "subject": {
         "diagramType": "dataflow",
-        "node": "consent"
+        "node": "consent",
+        "path": "/nodes/3/yOffset"
       },
       "evidence": {
         "y": -272,
@@ -55,14 +56,33 @@
       ]
     },
     {
-      "code": "layout/constraint",
+      "code": "dataflow/diagonal-via-segment",
       "severity": "error",
-      "message": "Flow \"identity + consent\" has a diagonal segment from (450, 157) to (474, -243) — align via[2] with its adjacent point by sharing the same x or y coordinate.",
+      "message": "Flow \"identity + consent\" has a diagonal segment from (315, 157) to (474, -243) — align via[0] with its adjacent point by sharing the same x or y coordinate.",
       "subject": {
-        "diagramType": "dataflow"
+        "diagramType": "dataflow",
+        "collection": "flows",
+        "index": 2,
+        "path": "/flows/2/via/0",
+        "id": "consent-enrichment",
+        "from": "edge",
+        "to": "consent"
       },
-      "evidence": {},
-      "supportedFixes": []
+      "evidence": {
+        "segmentIndex": 1,
+        "viaIndex": 0,
+        "start": [
+          315,
+          157
+        ],
+        "end": [
+          474,
+          -243
+        ]
+      },
+      "supportedFixes": [
+        "Align the waypoint in via with its adjacent route point so they share the same x or y coordinate."
+      ]
     }
   ]
 }

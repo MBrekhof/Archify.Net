@@ -1,0 +1,27 @@
+{
+  "thrown": {
+    "name": "Error",
+    "message": "Unknown node role \"widget\".",
+    "code": [
+      {
+        "code": "explainer/diagram-role",
+        "severity": "error",
+        "message": "Unknown node role \"widget\".",
+        "subject": {
+          "component": "diagram",
+          "line": 1,
+          "path": "/",
+          "diagram": "roles",
+          "diagramType": "architecture"
+        },
+        "evidence": {
+          "reason": "diagram-role",
+          "example": "role frontend | Draft state"
+        },
+        "supportedFixes": [
+          "Use this form: role frontend | Draft state"
+        ]
+      }
+    ]
+  }
+}

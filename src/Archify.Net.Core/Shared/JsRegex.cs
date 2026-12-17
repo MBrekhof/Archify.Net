@@ -10,7 +10,7 @@ namespace Archify.Net;
 //   [^…] (negated class)           → (?>pair|[^…]) (under /u a negated class consumes a whole pair, so [^/]{256} counts code points)
 // ponytail: `.`, \D \S \W and positive classes holding astral ranges keep code-unit semantics; no schema pattern uses them.
 // Rewrite them the same way if one ever does. Sources with \u{…} or \p{…} are rejected for the same reason.
-public static class JsRegex
+public static partial class JsRegex
 {
     const string LoneSurrogate = @"(?:[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF])";
     const string SurrogatePair = @"[\uD800-\uDBFF][\uDC00-\uDFFF]";

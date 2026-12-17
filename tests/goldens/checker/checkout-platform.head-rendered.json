@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "5b1c1ef21a98cb188fc0ee9cec8175cc895cbfb435a576eefa2f75a628212d49",
-    "bytes": 821195
+    "sha256": "491a2fdf7da70057afbf95c8e29ff330ad0f978b763ce2ceea4c6c3082879be7",
+    "bytes": 941206
   },
   "checks": [
     {
@@ -72,7 +72,7 @@
       "minLabelRouteClearance": 55,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
-      "minProjectedNodeTextPx": 7.5,
+      "minProjectedNodeTextPx": 8.205882352941176,
       "maxBends": 2,
       "routesOverSuggestedBends": 0,
       "maxStretch": 1,
@@ -107,10 +107,10 @@
     "desktopReadability": {
       "budgetBasis": "recognized-declared-wide",
       "readerContract": "declared-wide-v1",
-      "availableDiagramWidth": 956.25,
-      "actualBudgetPx": 956.25,
-      "actualReaderWidth": 986.25,
-      "desiredReaderWidth": 986.25,
+      "availableDiagramWidth": 930,
+      "actualBudgetPx": 930,
+      "actualReaderWidth": 960,
+      "desiredReaderWidth": 960,
       "viewportCap": 1376,
       "limit": "source-size",
       "requestedTargetPx": 7.5,
@@ -118,15 +118,42 @@
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "edge",
-        "id": "buyer-request",
-        "from": "buyers",
-        "to": "edge"
+        "kind": "node",
+        "id": "fraud"
       },
-      "minimumSourceTextPx": 8,
-      "minimumProjectedTextPx": 7.5,
+      "minimumSourceTextPx": 9,
+      "minimumProjectedTextPx": 8.205882352941176,
       "semanticTextCount": 23
     },
-    "issues": []
+    "issues": [
+      {
+        "severity": "info",
+        "code": "composition/label-arrowhead-mask",
+        "label": "HTTPS",
+        "labelRelationship": {
+          "id": "buyer-request",
+          "from": "buyers",
+          "to": "edge",
+          "label": "HTTPS",
+          "collectionIndex": 0,
+          "artifactIndex": 1
+        },
+        "otherRelationship": {
+          "id": "buyer-request",
+          "from": "buyers",
+          "to": "edge",
+          "label": "HTTPS",
+          "collectionIndex": 0,
+          "artifactIndex": 1
+        },
+        "labelRect": {
+          "x": 173,
+          "y": 260,
+          "width": 34,
+          "height": 14
+        },
+        "detail": "Label \"HTTPS\" covers an arrowhead of relationship id \"buyer-request\" (\"buyers\" -> \"edge\")."
+      }
+    ]
   }
 }

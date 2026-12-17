@@ -8,8 +8,9 @@ namespace Archify.Net;
 // The resource options prepare.mjs passes to resolveExplainerSources and prepareExplainerDiagrams (`common`).
 internal sealed record ResourceOptions(string? RepoRoot, string? BaseDir, JsonObject? SourceMap, string? SourcePath, string Quality = "showcase");
 
-// archify 3.2.0 explainer/sources.mjs: containsExplainerSecret, and resolveExplainerSources, which binds pinned Git lines and
-// freezes the bytes of code excerpts, local images and chart data files.
+// archify 3.3.5 explainer/sources.mjs: containsExplainerSecret, resolveExplainerSources, which binds pinned Git lines and
+// freezes the bytes of code excerpts, local images and chart data files, and validateRetainedExplainerCharts. Not ported:
+// readPinnedBytes/freezePinnedBytes (#1592, a read reuse with no output change).
 internal static class ExplainerSources
 {
     const int MaxCodeBytes = 16 * 1024 * 1024, MaxImageBytes = 8 * 1024 * 1024, MaxDataBytes = 2 * 1024 * 1024, MaxAssetBytes = 32 * 1024 * 1024;
@@ -30,7 +31,9 @@ internal static class ExplainerSources
         ["source"] = "{\"id\":\"router\",\"title\":\"Router\",\"path\":\"src/router.js\",\"lines\":[1,3]}",
         ["code"] = "{\"id\":\"code\",\"type\":\"code\",\"source\":\"router\"}",
         ["image"] = "{\"id\":\"image\",\"type\":\"image\",\"path\":\"images/figure.png\",\"alt\":\"Figure\"}",
+        ["chart"] = ChartExample,
     };
+    const string ChartExample = "@chart type=bar data=latency.csv x=day y=p50,p99";   // CHART_EXAMPLE (:43)
 
     static readonly Dictionary<string, string> RepositoryExamples = new(StringComparer.Ordinal)
     {
@@ -380,6 +383,9 @@ internal static class ExplainerSources
             catch (Exception) { }   // `catch {}`
             foreach (var (entry, index) in metadata is null ? [] : cited)
             {
+                // Keep the plain citation if this checkout would supply another commit's excerpt.
+                if (o.Quality == "showcase" && entry["revision"].Truthy()
+                    && Js.ToLowerCase(Js.String(entry["revision"])) != Js.ToLowerCase(metadata!["revision"].Truthy() ? Js.String(metadata["revision"]) : "")) continue;
                 try
                 {
                     var verified = Verify(metadata!, [(entry, index)], o.RepoRoot);
@@ -436,16 +442,47 @@ internal static class ExplainerSources
             var bytes = ReadContained(o, o.BaseDir, relative, pointer, "chart", MaxDataBytes, "2 MiB");
             // ponytail: upstream's catch also turns a TypeError from a malformed `data` (y not a list) into the not-UTF-8 message;
             // the schema rules that shape out, so only the decoder failure maps here.
-            var built = ExplainerCharts.FromData(bytes, relative, new(Key(data["kind"]), Key(data["x"]),
-                [.. data["y"].AsArrayOrEmpty().Select(Key)], data["unit"].Truthy() ? Js.String(data["unit"]) : null));
+            var built = ExplainerCharts.FromData(bytes, relative, DataSpec(data), o.Quality);
             var error = built.NotUtf8 ? "The data file is not UTF-8 text." : built.Error ?? ExplainerCharts.Compile(built.Text!).Error;
-            if (error is not null) throw Fail(o, pointer, "chart", "chart-data", error, "@chart type=bar data=latency.csv x=day y=p50,p99");
+            if (error is not null) throw Fail(o, pointer, "chart", "chart-data", error, built.Fix ?? ChartExample);
             charts[Key(block["id"])] = built.Text;
             var dependency = new JsonObject { ["kind"] = "data", ["id"] = block["id"]?.DeepClone(), ["path"] = relative };
             foreach (var (key, value) in Digest(bytes)) dependency[key] = value!.DeepClone();
             dependencies.Add(dependency);
         }
         return new JsonObject { ["sources"] = sources, ["assets"] = assets, ["charts"] = charts, ["dependencies"] = dependencies, ["repository"] = repository };
+    }
+
+    static ChartDataSpec DataSpec(JsonNode data) => new(Key(data["kind"]), Key(data["x"]),
+        [.. data["y"].AsArrayOrEmpty().Select(Key)], data["unit"].Truthy() ? Js.String(data["unit"]) : null);
+
+    /// <summary>validateRetainedExplainerCharts (sources.mjs:340-373): under showcase, each data chart the patch did not rebuild
+    /// is rebuilt from its frozen bytes and must still compile. `locate` maps each diagnostic (patch's replacement span).</summary>
+    public static void ValidateRetainedCharts(JsonObject document, JsonArray? dependencies, HashSet<string> rebuiltIds, string quality,
+        ResourceOptions o, Func<Diagnostic, Diagnostic> locate)
+    {
+        if (quality != "showcase") return;
+        var dataById = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+        foreach (var dep in dependencies.AsArrayOrEmpty().OfType<JsonObject>().Where(dep => dep.Str("kind") == "data")) dataById[Key(dep["id"])] = dep;
+        foreach (var (block, pointer) in Blocks(document))
+        {
+            if (block.Str("type") != "chart" || !block["data"].Truthy() || rebuiltIds.Contains(Key(block["id"]))) continue;
+            if (dataById.GetValueOrDefault(Key(block["id"])) is not { } frozen || frozen["contentBase64"] is not JsonValue c || !c.TryGetValue<string>(out var base64))
+            {
+                const string message = "The original chart has no frozen data evidence.", fix = "Rebuild the original artifact before patching.";
+                throw new ArchifyDiagnosticException(message, [Diagnostic.Normalize(locate(new("explainer/patch-payload", Severity.Error, message, Location(o, pointer, "chart"),
+                    new JsonObject { ["reason"] = "payload", ["example"] = fix }, [fix], null)))]);
+            }
+            // ponytail: Buffer.from(…, 'base64') skips characters outside the alphabet; invalid base64 here reads as no bytes.
+            var bytes = new byte[base64.Length];
+            bytes = Convert.TryFromBase64String(base64, bytes, out var length) ? bytes[..length] : [];
+            var relative = frozen["path"].Truthy() ? Js.String(frozen["path"]) : Key(block["data"]!["path"]);
+            var built = ExplainerCharts.FromData(bytes, relative, DataSpec(block["data"]!), quality);
+            var error = built.NotUtf8 ? "The data file is not UTF-8 text." : built.Error ?? ExplainerCharts.Compile(built.Text!).Error;
+            if (error is null) continue;
+            var failure = (ArchifyDiagnosticException)Fail(o, pointer, "chart", "chart-data", error, built.Fix ?? ChartExample);
+            throw new ArchifyDiagnosticException(failure.Message, [.. failure.Diagnostics.Select(entry => Diagnostic.Normalize(locate(entry)))]);
+        }
     }
 
     // A JS property key from a value: String(value), undefined for a missing one.

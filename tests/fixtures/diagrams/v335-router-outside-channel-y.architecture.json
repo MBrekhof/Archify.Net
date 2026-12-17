@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "seed",
+    "output": "chart.html"
+  },
+  "components": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "pos": [
+        100,
+        100
+      ],
+      "size": [
+        1e-15,
+        60
+      ]
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "B",
+      "pos": [
+        300,
+        104
+      ],
+      "size": [
+        1e-15,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "a",
+      "to": "b",
+      "fromSide": "bottom",
+      "toSide": "bottom"
+    }
+  ]
+}

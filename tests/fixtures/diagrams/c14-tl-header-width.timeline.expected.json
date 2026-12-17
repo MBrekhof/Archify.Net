@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Timeline validation failed:\n- The timeline header reaches at least x=754 beyond the 643px canvas.",
+  "diagnostics": [
+    {
+      "code": "timeline/header-overflow",
+      "severity": "error",
+      "message": "The timeline header reaches at least x=754 beyond the 643px canvas.",
+      "subject": {
+        "diagramType": "timeline",
+        "path": "/meta/translations/timeline.axis"
+      },
+      "evidence": {
+        "minimumRenderedRightPx": 754,
+        "headerRightPx": 885,
+        "canvasWidthPx": 643,
+        "requiredCanvasWidthPx": 913,
+        "candidateAxisWidthPx": 750,
+        "verifiedRepair": {
+          "kind": "optional-layout-width",
+          "scope": "complete-timeline-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/layout/width",
+              "value": 750
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the time axis can grow, apply these edits together: set /layout/width to 750.",
+        "Set /layout/width to 750 if the time axis can grow. This fits the full timeline header."
+      ]
+    }
+  ]
+}

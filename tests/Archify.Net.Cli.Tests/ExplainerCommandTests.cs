@@ -18,7 +18,7 @@ public partial class ExplainerCommandTests
     [
         "explainer/render-front-matter",      // render-uncaught: Node prints a raw stack
         "explainer/patch-native-page-json",   // patch-payload-message (Task 6): upstream reports the gzip message
-        "explainer/patch-json",               // patch-binding (UPSTREAM-016, #1085): upstream's page embeds the temp draft
+        "explainer/patch-json",               // patch-binding (UPSTREAM-016, #1085): upstream's receipt names the temp draft
         "explainer/patch-human",              // patch-binding
     ];
 
@@ -64,9 +64,9 @@ public partial class ExplainerCommandTests
         Assert.Equal("Front matter is not valid YAML. YAML: unexpected end of the stream within a flow collection\n", stderr);
     }
 
-    // UPSTREAM-DEVIATION patch-payload-message (Task 6): patching a native page. Upstream's patch.mjs:26 tests `error.diagnostics`,
-    // so embedded()'s own failure becomes "Embedded native diagram payload cannot be inflated."; the port keeps embedded()'s
-    // diagnostic. Everything else in the receipt is Node's.
+    // patch-payload-message (Task 6): patching a native page. Until v3.2.0 upstream's patch.mjs tested `error.diagnostics` and
+    // embedded()'s own failure became "Embedded native diagram payload cannot be inflated."; v3.3.5 keeps embedded()'s
+    // diagnostic (patch.mjs:55, archify#1084), as the port always did. Node's message is the port's now.
     [Fact]
     public void Patch_of_a_native_page_keeps_the_ports_payload_message()
     {
@@ -76,9 +76,9 @@ public partial class ExplainerCommandTests
         Assert.Equal(fixture.Entries, entries);
         Assert.Equal(fixture.Sidecars, sidecars);
         var node = JsonNode.Parse(fixture.Cli.Stdout)!;
-        Assert.Equal("Embedded native diagram payload cannot be inflated.", node["error"]!.GetValue<string>());
-        var port = JsonNode.Parse(stdout)!;
         const string message = "The artifact must contain one original draft and prepared resource payload.";
+        Assert.Equal(message, node["error"]!.GetValue<string>());
+        var port = JsonNode.Parse(stdout)!;
         Assert.Equal(message, port["error"]!.GetValue<string>());
         var diagnostic = Assert.Single(port["diagnostics"]!.AsArray())!;
         Assert.Equal(("explainer/patch-payload", message, "Use an artifact produced by the formal explainer CLI."),
@@ -89,8 +89,8 @@ public partial class ExplainerCommandTests
     }
 
     // UPSTREAM-DEVIATION patch-binding (UPSTREAM-016, tt-a1i/archify#1085): commandPatch rebinds the bundle to its temporary
-    // patched-draft.json (A:5333-5334) so the in-process deliver accepts it, and upstream's page then carries that `inputPath` and a
-    // digest over it. The port's patched page is bound as a delivered page is: `sourcePath` only.
+    // patched-draft.json (A:5333-5334) so the in-process deliver accepts it, and upstream's receipt and provenance then name that
+    // draft as `input`. The port names the original draft. The page is parity since v3.3.5: both carry `sourcePath` only.
     static readonly Dictionary<string, string> PatchFiles = new()
     {
         ["author.json"] = "tests/fixtures/cli/inputs/explainer/patch-author.json",
@@ -101,9 +101,9 @@ public partial class ExplainerCommandTests
 
     static readonly string[] DeliverPage = ["deliver", "explainer", "author.json", "page.html", "--json"];
 
-    // Node's patched rows: the receipt, the provenance sidecar and the page carry the temporary draft in Node and the original
-    // draft (`<WORK>\author.json`, `sourcePath` only in the page) in the port; the bundle digest (which follows the binding,
-    // masked in Node's golden) is compared by Patched_page_passes_check_and_patches_again instead.
+    // Node's patched rows. The page is parity since v3.3.5 (portableBundle drops `inputPath`, render.mjs:164). Still a deviation:
+    // the receipt and the provenance sidecar name the temporary draft (`<TMP>\patched-draft.json`) in Node and the original draft
+    // (`<WORK>\author.json`) in the port.
     [Theory, InlineData("explainer/patch-json"), InlineData("explainer/patch-human")]
     public void Patched_rows_match_node_but_the_temp_binding(string name)
     {
@@ -116,11 +116,7 @@ public partial class ExplainerCommandTests
         fixture.Sidecars["out.delivery.json"] = fixture.Sidecars["out.delivery.json"].Replace(tempInput, workInput);
         Assert.Equal(fixture.Entries, entries);
         Assert.Equal(fixture.Sidecars, sidecars);
-        const string binding = "\"digest\":\"<digest>\",\"inputPath\":\"<TMP>\\\\patched-draft.json\"}</script>";
-        Assert.Equal(2, fixture.Page!.Split(binding).Length);
-        var digest = new Regex("\"digest\":\"[0-9a-f]{64}\"}</script>");
-        Assert.Single(digest.Matches(page!));
-        Assert.Equal(fixture.Page.Replace(binding, "\"digest\":\"<digest>\"}</script>"), digest.Replace(page!, "\"digest\":\"<digest>\"}</script>"));
+        Assert.Equal(fixture.Page, page);
     }
 
     static string[] Patch(string from, string to) => ["patch", "explainer", from, "first", "replacement.json", to, "--json"];
@@ -284,7 +280,7 @@ public partial class ExplainerCommandTests
         _ => value?.DeepClone(),
     };
 
-    // NormalizePage (Decision 1). No path is masked: the port's patched page carries none (UPSTREAM-016).
+    // NormalizePage (Decision 1). No path is masked: a patched page carries none (render.mjs:164).
     static string PortablePage(string html) => PackedChild().Replace(html, m =>
     {
         using var gzip = new GZipStream(new MemoryStream(Convert.FromBase64String(m.Groups[1].Value)), CompressionMode.Decompress);

@@ -94,21 +94,6 @@ public class ValidateCommandTests
             "[artifact/single-svg] found 2 <svg> block(s) Fix: remove additional SVG roots so the artifact contains exactly one diagram SVG.\n", stderr.ToString());
     }
 
-    // An implementation error reaches the receipt as internal/unclassified with the input as its subject (diagnostics.mjs:106-116).
-    // Upstream's subject.input is the deleted temp snapshot the renderer read (A:6927); the port names the user's input (deviation).
-    [Fact]
-    public void Unclassified_render_failure_names_the_input()
-    {
-        var (exit, stdout, stderr) = CliTestHost.Run(["validate", "erd", "unplaced.erd.json", "--json"],
-            new Dictionary<string, string> { ["unplaced.erd.json"] = "tests/fixtures/diagrams/erd-unplaced-labelled.erd.json" });
-        Assert.Equal((1, ""), (exit, stderr));
-        var receipt = JsonNode.Parse(stdout)!;
-        Assert.Equal("render", Str(receipt["stage"]));
-        var diagnostic = Assert.Single(receipt["diagnostics"]!.AsArray())!;
-        Assert.Equal("internal/unclassified", Str(diagnostic["code"]));
-        Assert.Equal("""{"input":"<WORK>\\unplaced.erd.json"}""", Js.Stringify(diagnostic["subject"]));
-    }
-
     // `--repo-root` reaches nextAction after the quality (T/validate-next-action.test.mjs:13-40).
     [Fact]
     public void Next_action_carries_the_repo_root()

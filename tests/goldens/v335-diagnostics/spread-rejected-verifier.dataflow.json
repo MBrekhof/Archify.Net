@@ -1,0 +1,40 @@
+[
+  {
+    "code": "composition/ambiguous-corridor",
+    "severity": "error",
+    "message": "[composition/ambiguous-corridor] showcase dataflow flows[1] id \"f1\" \"n2\" -> \"n5\" shares a 105px corridor with flows[2] id \"f2\" \"n3\" -> \"n6\" at [637.5, 166] -> [637.5, 271] (segments 1 and 1; minimum 8px) — adjust route/via or channelX/channelY so unrelated flows do not visually merge.",
+    "subject": {
+      "diagramType": "dataflow",
+      "collection": "flows",
+      "index": 1,
+      "id": "f1",
+      "from": "n2",
+      "to": "n5"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "dataflow",
+        "collection": "flows",
+        "index": 2,
+        "id": "f2",
+        "from": "n3",
+        "to": "n6"
+      },
+      "overlapLengthPx": 105,
+      "minimumPx": 8,
+      "from": [
+        637.5,
+        166
+      ],
+      "to": [
+        637.5,
+        271
+      ],
+      "segmentIndex": 1,
+      "otherSegmentIndex": 1
+    },
+    "supportedFixes": [
+      "adjust route/via or channelX/channelY so unrelated flows do not visually merge"
+    ]
+  }
+]

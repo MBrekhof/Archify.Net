@@ -1,0 +1,33 @@
+[
+  {
+    "code": "workflow/group-caption-obscured",
+    "severity": "warning",
+    "message": "Workflow group \"blocking_checks\" caption \"Blocking checks\" may be obscured by node cards: \"build\".",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/groups/1",
+      "group": "blocking_checks",
+      "label": "Blocking checks"
+    },
+    "evidence": {
+      "caption": {
+        "x": 260,
+        "y": 218,
+        "width": 84,
+        "height": 14
+      },
+      "obscuringNodes": [
+        {
+          "id": "build",
+          "path": "/nodes/7",
+          "overlapWidth": 84,
+          "overlapHeight": 14
+        }
+      ],
+      "coordinateUnit": "svg"
+    },
+    "supportedFixes": [
+      "If the group and its steps allow it, shift the group's fromCol/toCol or adjust lane or column placement so the caption clears the node cards."
+    ]
+  }
+]

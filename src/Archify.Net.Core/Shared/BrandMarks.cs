@@ -122,14 +122,21 @@ public static class BrandMarks
 
     // Upstream reads node.id and node.label; the caller passes them beside the resolved mark. A missing label measures as
     // '' (textUnits(undefined)) and prints as `undefined`, exactly as the template literal does (brand-marks.mjs:671-674).
-    public static string? BrandTopRailProblem(ResolvedBrand? mark, string id, string? label, double width, double minimumFontSize, string subject = "Node")
+    public static string? BrandTopRailProblem(ResolvedBrand? mark, string id, string? label, double width, double minimumFontSize, string subject = "Node") =>
+        MeasureBrandTopRailProblem(mark, id, label, width, minimumFontSize, subject)?.Message;
+
+    public sealed record BrandTopRail(string Message, double WidthPx, double MinimumWidthPx);
+
+    public static BrandTopRail? MeasureBrandTopRailProblem(ResolvedBrand? mark, string id, string? label, double width, double minimumFontSize,
+        string subject = "Node")
     {
         if (mark is null) return null;
         var available = width - 48;
         var required = Utils.TextUnits(label) * minimumFontSize * 0.6;
         if (available >= required) return null;
-        return $"{subject} \"{id}\" brand top rail leaves {Js.Num(Math.Max(0, available))}px for its label, but "
+        var message = $"{subject} \"{id}\" brand top rail leaves {Js.Num(Math.Max(0, available))}px for its label, but "
             + $"\"{label ?? "undefined"}\" needs ~{Js.Num(Math.Ceiling(required))}px at the {Js.Num(minimumFontSize)}px legible minimum — widen the node or shorten the label.";
+        return new(message, width, Math.Ceiling(required) + 48);
     }
 
     static string MarkAttrs(ResolvedBrand mark) => string.Join(" ", ((string[])[
@@ -159,6 +166,21 @@ public static class BrandMarks
 public sealed class BrandMarkResolver
 {
     readonly JsMap<JsonObject, ResolvedBrand> resolvedByNode = new();
+
+    // brand-marks.mjs:698 cloneDiagramWithBrandMarks: a deep clone whose nodes keep the marks resolved for the originals.
+    public JsonObject CloneDiagramWithBrandMarks(DiagramType type, JsonObject diagram)
+    {
+        var clone = diagram.DeepClone().AsObject();
+        var collection = Collection(type);
+        if (collection is not null && diagram[collection] is JsonArray nodes && clone[collection] is JsonArray copies)
+        {
+            for (var index = 0; index < nodes.Count; index++)
+            {
+                if (nodes[index] is JsonObject node && copies[index] is JsonObject copy) CopyMark(node, copy);
+            }
+        }
+        return clone;
+    }
 
     static string? Collection(DiagramType type) => type switch
     {
@@ -217,4 +239,10 @@ public sealed class BrandMarkResolver
     }
 
     public ResolvedBrand? BrandMarkFor(JsonObject authoredNode) => resolvedByNode.Get(authoredNode);
+
+    // `{ ...node, row }`: object spread copies the RESOLVED_MARK symbol property, so the copy keeps the original's mark.
+    public void CopyMark(JsonObject from, JsonObject to)
+    {
+        if (resolvedByNode.Get(from) is { } mark) resolvedByNode.Set(to, mark);
+    }
 }

@@ -53,7 +53,7 @@ public class DispatchTests
     {
         Assert.Equal(Cli.Usage(), UsageEdit.Edited);
         Assert.DoesNotContain("brands", UsageEdit.Edited);
-        Assert.Contains("  archify deliver <type> <input.json> [output.html] [--json] [--open] [--quality standard|showcase] [--repo-root path]\n  archify patch explainer ", UsageEdit.Edited);
+        Assert.Contains("  archify deliver <type> <input.json> [output.html] [--json] [--open] [--no-update-notice] [--quality standard|showcase] [--repo-root path]\n  archify patch explainer ", UsageEdit.Edited);
         Assert.EndsWith("waterfall, explainer\n\nExplainer writing checks (validate, deliver, finalize, patch):\n  --writing warn|strict|off (default: warn)\n", UsageEdit.Edited);
         Assert.Contains("  archify doctor\n  archify install-browser\n  archify demo [output-directory]\n", UsageEdit.Edited);
     }

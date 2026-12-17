@@ -1,0 +1,70 @@
+[
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"change set\" overlaps component \"claude\". To keep the label beside its connection, set /connections/1/labelAt to [164, 274].\n  label rect: [98, 188, 58, 14]\n  component \"claude\" rect: [67, 176, 120, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 1,
+      "id": "claude-to-github",
+      "from": "claude",
+      "to": "github",
+      "path": "/connections/1"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 97.5,
+        "y": 188,
+        "width": 58,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "claude",
+        "type": "frontend",
+        "label": "Claude",
+        "x": 66.5,
+        "y": 176,
+        "width": 120,
+        "height": 60
+      }
+    },
+    "supportedFixes": [
+      "set /connections/1/labelAt to [164, 274]"
+    ]
+  },
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"approved build\" overlaps component \"github\". To keep the label beside its connection, set /connections/2/labelAt to [174, 402].\n  label rect: [88, 316, 77, 14]\n  component \"github\" rect: [67, 304, 120, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 2,
+      "id": "github-to-container",
+      "from": "github",
+      "to": "container",
+      "path": "/connections/2"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 87.9,
+        "y": 316,
+        "width": 77.2,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "github",
+        "type": "messagebus",
+        "label": "GitHub",
+        "x": 66.5,
+        "y": 304,
+        "width": 120,
+        "height": 60
+      }
+    },
+    "supportedFixes": [
+      "set /connections/2/labelAt to [174, 402]"
+    ]
+  }
+]

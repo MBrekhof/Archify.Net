@@ -3,23 +3,42 @@ using static Archify.Net.WorkflowModel;
 
 namespace Archify.Net;
 
-// workflow-compiler.mjs cluster I2: validateReadableInputsBeforeRouting (:3038-3258), the v2-only typed input diagnostics. Every
-// supported fix is verified by recompiling the candidate (AcceptsFix); `.filter(acceptsFix).slice(0, 3)` evaluates every
-// candidate before slicing, so each list is materialised before it is cut.
+// workflow-validation.mjs (v3.3.5) validateReadableInputsBeforeRouting (:653-875), the v2-only typed input diagnostics. Every
+// supported fix is verified by recompiling the candidate (AcceptsFix, workflow-compiler.mjs:485).
 internal sealed partial class WorkflowCompilation
 {
+    string UnusedWorkflowId(string collection, string @base) => UnusedWorkflowId(workflow, collection, @base);
+
+    // unusedWorkflowId (workflow-validation.mjs:21-38): unresolved references are reserved too, so the rename cannot take them over.
+    internal static string UnusedWorkflowId(WorkflowDoc workflow, string collection, string @base)
+    {
+        var used = new JsSet<string>();
+        foreach (var item in collection == "lanes" ? workflow.Lanes : workflow.Nodes) used.Add(IdKey(item["id"]));
+        if (collection == "lanes")
+        {
+            foreach (var node in workflow.Nodes) used.Add(IdKey(node["lane"]));
+            foreach (var group in workflow.Groups ?? []) used.Add(IdKey(group["lane"]));
+        }
+        else
+        {
+            foreach (var edge in workflow.Edges)
+            {
+                used.Add(IdKey(edge["from"]));
+                used.Add(IdKey(edge["to"]));
+            }
+            foreach (var id in workflow.MainPath.AsArrayOrEmpty()) used.Add(IdKey(id));
+        }
+        for (var suffix = 2; ; suffix += 1)
+        {
+            var candidate = $"{@base}-{N(suffix)}";
+            if (!used.Has(candidate)) return candidate;
+        }
+    }
+
     void ValidateReadableInputsBeforeRouting()
     {
         if (workflow.SchemaVersion != 2) return;
         Exception Fail(Diagnostic diagnostic) => ctx.Diagnostics.ThrowDiagnosticError(diagnostic.Message, [diagnostic]);
-        static string UnusedId(string @base, JsSet<string> used)
-        {
-            for (var suffix = 2; ; suffix += 1)
-            {
-                var candidate = $"{@base}-{N(suffix)}";
-                if (!used.Has(candidate)) return candidate;
-            }
-        }
         static JsSet<string> IdSet(IEnumerable<JsonObject> items)
         {
             var set = new JsSet<string>();
@@ -41,7 +60,7 @@ internal sealed partial class WorkflowCompilation
             if (firstLaneIndex.Has(IdKey(lane["id"])))
             {
                 var message = $"Workflow lane id \"{Tpl(lane, "id")}\" is duplicated.";
-                var replacement = UnusedId(Tpl(lane, "id"), IdSet(workflow.Lanes));
+                var replacement = UnusedWorkflowId("lanes", Tpl(lane, "id"));
                 var canonicalLaneIndex = workflow.Lanes.FindIndex(candidate => ReferenceEquals(candidate, lane));
                 List<string> supportedFixes = AcceptsFix(document => document.Lanes[canonicalLaneIndex]["id"] = replacement)
                     ? [$"rename /lanes/{N(laneIndex)}/id to verified unique id \"{replacement}\""] : [];
@@ -65,7 +84,7 @@ internal sealed partial class WorkflowCompilation
             if (firstNodeIndex.Has(IdKey(node["id"])))
             {
                 var message = $"Workflow node id \"{Tpl(node, "id")}\" is duplicated.";
-                var replacement = UnusedId(Tpl(node, "id"), IdSet(workflow.Nodes));
+                var replacement = UnusedWorkflowId("nodes", Tpl(node, "id"));
                 var canonicalNodeIndex = workflow.Nodes.FindIndex(candidate => ReferenceEquals(candidate, node));
                 List<string> supportedFixes = AcceptsFix(document => document.Nodes[canonicalNodeIndex]["id"] = replacement)
                     ? [$"rename /nodes/{N(nodeIndex)}/id to verified unique id \"{replacement}\""] : [];
@@ -82,19 +101,17 @@ internal sealed partial class WorkflowCompilation
             firstNodeIndex.Set(IdKey(node["id"]), nodeIndex);
         }
 
-        var availableNodeIds = nodes.Keys.ToList();
-        Js.Sort(availableNodeIds, StableCompare);
+        // :718-750: unknown edge endpoints and unknown mainPath nodes are reported together.
+        var availableNodeIds = SortedNodeIds();
+        var references = new List<Diagnostic>();
         foreach (var edge in authoredEdges)
         {
             var edgeIndex = sourceEdges.Get(edge);
             foreach (var (field, endpoint) in ((string, string)[])[("from", "source"), ("to", "target")])
             {
                 if (Has(edge[field])) continue;
-                var unknownId = edge[field];
                 var message = $"Workflow edge \"{WorkflowEdgeName(edge)}\" references unknown {endpoint} \"{Tpl(edge, field)}\".";
-                var verified = availableNodeIds.Where(nodeId => AcceptsFix(document => RepointReferences(document, unknownId, nodeId))).ToList();
-                var supportedFixes = verified.Take(3).SelectMany(nodeId => UnknownIdReferenceFixes(unknownId, nodeId)).ToList();
-                throw Fail(new("workflow/unknown-edge-endpoint", Severity.Error, message,
+                references.Add(new("workflow/unknown-edge-endpoint", Severity.Error, message,
                     new JsonObject
                     {
                         ["diagramType"] = "workflow", ["edge"] = edge["id"]?.DeepClone(), ["path"] = $"/edges/{N(edgeIndex)}/{field}",
@@ -103,12 +120,18 @@ internal sealed partial class WorkflowCompilation
                     new JsonObject
                     {
                         ["endpoint"] = endpoint,
-                        ["unknownNodeId"] = unknownId?.DeepClone(),
-                        ["availableNodeIds"] = new JsonArray([.. availableNodeIds.Select(nodeId => (JsonNode?)nodeId)]),
-                        ["fixVerification"] = "each candidate was verified by applying every listed repoint together and recompiling",
+                        ["unknownNodeId"] = edge[field]?.DeepClone(),
+                        ["availableNodeIds"] = StringArray(availableNodeIds),
+                        ["fixVerification"] = ENDPOINT_FIX_VERIFICATION,
                     },
-                    supportedFixes, null));
+                    [], null));
             }
+        }
+        references.AddRange(UnknownMainPathDiagnostics(availableNodeIds));
+        if (references.Count > 0)
+        {
+            AddReadableReferenceFixes(references, availableNodeIds);
+            throw ctx.Diagnostics.ThrowDiagnosticError(string.Join("\n", references.Select(reference => reference.Message)), references);
         }
         var laneIds = IdSet(workflow.Lanes);
         var availableLaneIds = new List<JsonNode?>();
@@ -129,7 +152,17 @@ internal sealed partial class WorkflowCompilation
             {
                 var message = $"Workflow node \"{node.Id}\" uses unknown lane \"{Tpl(node.Source, "lane")}\".";
                 var canonicalNodeIndex = workflow.Nodes.FindIndex(candidate => StrictEquals(candidate["id"], node.Source["id"]));
-                var supportedFixes = availableLaneIds.SelectMany(laneId =>
+                // Prefer lanes where this column and vertical band have room. Recompile
+                // only a short list because changing lanes can affect routing anywhere (:765-777).
+                var occupiedLanes = new JsSet<string>();
+                foreach (var other in nodes.Values)
+                {
+                    if (other.Id != node.Id && Col(other) == Col(node) && MeasuredIntervalsOverlap(node, other, 8)) occupiedLanes.Add(IdKey(Lane(other)));
+                }
+                var candidates = availableLaneIds.ToList();
+                // `occupiedLanes.has(a) - occupiedLanes.has(b)`: booleans as 0 / 1 (review F6).
+                Js.Sort(candidates, (a, b) => (occupiedLanes.Has(IdKey(a)) ? 1 : 0) - (occupiedLanes.Has(IdKey(b)) ? 1 : 0));
+                var supportedFixes = candidates.Take(6).SelectMany(laneId =>
                     AcceptsFix(document => document.Nodes[canonicalNodeIndex]["lane"] = laneId?.DeepClone())
                         ? (string[])[$"set /nodes/{N(nodeIndex)}/lane to verified lane id \"{Js.PrimitiveString(laneId)}\""]
                         : []).ToList();
@@ -217,9 +250,18 @@ internal sealed partial class WorkflowCompilation
         }
         if (overlaps.Count > 0)
         {
-            throw ctx.Diagnostics.ThrowDiagnosticError(overlaps.Count == 1
-                ? overlaps[0].Message
-                : $"Workflow node overlap:\n- {string.Join("\n- ", overlaps.Select(entry => entry.Message))}", overlaps);
+            List<Diagnostic> diagnostics = [.. overlaps, .. PhaseIntervalConflicts(), .. MissingMainPathEdges()];
+            throw ctx.Diagnostics.ThrowDiagnosticError(diagnostics.Count == 1
+                ? diagnostics[0].Message
+                : $"Workflow layout validation failed:\n- {string.Join("\n- ", diagnostics.Select(entry => entry.Message))}", diagnostics);
         }
+    }
+
+    // verticalIntervalsOverlap (workflow-layout.mjs:294-299) over measured nodes: `{ ...node }` keeps the authored yOffset, and
+    // authoredNodeHeight reads the measured height.
+    static bool MeasuredIntervalsOverlap(Box a, Box b, double clearance)
+    {
+        static double Height(Box node) => double.IsFinite(node.Height) ? node.Height : node.Source["tag"].Truthy() ? 68 : 52;
+        return Math.Abs(NumberOr0(a.Source["yOffset"]) - NumberOr0(b.Source["yOffset"])) < Height(a) / 2 + Height(b) / 2 + clearance;
     }
 }

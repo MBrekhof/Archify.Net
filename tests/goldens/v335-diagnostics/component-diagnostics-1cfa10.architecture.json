@@ -1,0 +1,39 @@
+[
+  {
+    "code": "layout/component-out-of-bounds",
+    "severity": "error",
+    "message": "Component \"tall\" falls outside the viewBox 640x360 — adjust pos/size or set a larger meta.viewBox.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "tall"
+    },
+    "evidence": {
+      "bounds": {
+        "id": "tall",
+        "type": "backend",
+        "label": "T",
+        "x": 40,
+        "y": -20,
+        "width": 120,
+        "height": 800,
+        "pos": [
+          40,
+          -20
+        ]
+      },
+      "viewBox": [
+        640,
+        360
+      ],
+      "overflow": {
+        "left": 0,
+        "top": 20,
+        "right": 0,
+        "bottom": 420
+      }
+    },
+    "supportedFixes": [
+      "move component \"tall\" down by 20px and shrink its height by at least 440px"
+    ]
+  }
+]

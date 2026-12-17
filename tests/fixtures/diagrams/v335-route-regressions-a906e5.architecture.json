@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Facing cards",
+    "viewBox": [
+      560,
+      360
+    ],
+    "output": "architecture-route-regressions-a906e5.html"
+  },
+  "components": [
+    {
+      "id": "source",
+      "type": "backend",
+      "label": "Source",
+      "pos": [
+        80,
+        80
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "target",
+      "type": "backend",
+      "label": "Target",
+      "pos": [
+        240,
+        80
+      ],
+      "size": [
+        120,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "source",
+      "to": "target",
+      "width": 8,
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ]
+}

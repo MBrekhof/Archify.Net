@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Payment processor hierarchy, full legend",
+    "subtitle": "The legend lists every relationship kind, including those the model does not use.",
+    "legend": {
+      "mode": "all"
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "types": [
+    {
+      "id": "processor",
+      "label": "PaymentProcessor",
+      "kind": "abstract",
+      "row": 0,
+      "col": 1,
+      "methods": [
+        {
+          "name": "authorize",
+          "parameters": "payment: Payment",
+          "returns": "Authorization",
+          "visibility": "public",
+          "abstract": true
+        }
+      ]
+    },
+    {
+      "id": "stripe",
+      "label": "StripeProcessor",
+      "kind": "class",
+      "row": 1,
+      "col": 0,
+      "methods": [
+        {
+          "name": "authorize",
+          "parameters": "payment: Payment",
+          "returns": "Authorization",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "id": "adyen",
+      "label": "AdyenProcessor",
+      "kind": "class",
+      "row": 1,
+      "col": 2,
+      "methods": [
+        {
+          "name": "authorize",
+          "parameters": "payment: Payment",
+          "returns": "Authorization",
+          "visibility": "public"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "stripe",
+      "to": "processor",
+      "kind": "inheritance"
+    },
+    {
+      "from": "adyen",
+      "to": "processor",
+      "kind": "inheritance"
+    }
+  ]
+}

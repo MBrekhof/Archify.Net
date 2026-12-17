@@ -1,0 +1,1701 @@
+{
+  "labelRouteClearance": [
+    [
+      [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "reads",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              200,
+              0
+            ]
+          ],
+          "labelAt": [
+            100,
+            46
+          ]
+        },
+        {
+          "id": "other",
+          "from": "c",
+          "to": "d",
+          "pts": [
+            [
+              0,
+              50
+            ],
+            [
+              200,
+              50
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "relationIndex": 0,
+          "label": "reads",
+          "x": 80,
+          "y": 36,
+          "width": 40,
+          "height": 12,
+          "lx": 100,
+          "ly": 46
+        }
+      ],
+      {
+        "problems": [
+          "[composition/label-route-clearance] showcase architecture label \"reads\" on connections[0] \"a\" -> \"b\" label \"reads\" is 2px from connections[1] id \"other\" \"c\" -> \"d\" segment 0 [0, 50] -> [200, 50] (label rect [80, 36, 40, 12]; minimum 4px) — if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel."
+        ],
+        "diagnostics": [
+          {
+            "code": "composition/label-route-clearance",
+            "severity": "error",
+            "message": "[composition/label-route-clearance] showcase architecture label \"reads\" on connections[0] \"a\" -> \"b\" label \"reads\" is 2px from connections[1] id \"other\" \"c\" -> \"d\" segment 0 [0, 50] -> [200, 50] (label rect [80, 36, 40, 12]; minimum 4px) — if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 0,
+              "from": "a",
+              "to": "b"
+            },
+            "evidence": {
+              "label": "reads",
+              "otherRelationship": {
+                "diagramType": "architecture",
+                "collection": "connections",
+                "index": 1,
+                "id": "other",
+                "from": "c",
+                "to": "d"
+              },
+              "segmentIndex": 0,
+              "clearancePx": 2,
+              "minimumPx": 4,
+              "labelRect": {
+                "relation": {
+                  "from": "a",
+                  "to": "b",
+                  "label": "reads",
+                  "pts": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      200,
+                      0
+                    ]
+                  ],
+                  "labelAt": [
+                    100,
+                    46
+                  ]
+                },
+                "relationIndex": 0,
+                "label": "reads",
+                "x": 80,
+                "y": 36,
+                "width": 40,
+                "height": 12,
+                "lx": 100,
+                "ly": 46
+              },
+              "from": [
+                0,
+                50
+              ],
+              "to": [
+                200,
+                50
+              ]
+            },
+            "supportedFixes": [
+              "If the label position is optional, remove labelAt from connections[0] and validate again.",
+              "if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "reads",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              200,
+              0
+            ]
+          ],
+          "labelAt": [
+            100,
+            46
+          ],
+          "labelDx": 0
+        },
+        {
+          "id": "other",
+          "from": "c",
+          "to": "d",
+          "pts": [
+            [
+              0,
+              50
+            ],
+            [
+              200,
+              50
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "relationIndex": 0,
+          "label": "reads",
+          "x": 80,
+          "y": 36,
+          "width": 40,
+          "height": 12,
+          "lx": 100,
+          "ly": 46
+        }
+      ],
+      {
+        "problems": [
+          "[composition/label-route-clearance] showcase architecture label \"reads\" on connections[0] \"a\" -> \"b\" label \"reads\" is 2px from connections[1] id \"other\" \"c\" -> \"d\" segment 0 [0, 50] -> [200, 50] (label rect [80, 36, 40, 12]; minimum 4px) — if the authored labelAt/labelDx are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel."
+        ],
+        "diagnostics": [
+          {
+            "code": "composition/label-route-clearance",
+            "severity": "error",
+            "message": "[composition/label-route-clearance] showcase architecture label \"reads\" on connections[0] \"a\" -> \"b\" label \"reads\" is 2px from connections[1] id \"other\" \"c\" -> \"d\" segment 0 [0, 50] -> [200, 50] (label rect [80, 36, 40, 12]; minimum 4px) — if the authored labelAt/labelDx are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 0,
+              "from": "a",
+              "to": "b"
+            },
+            "evidence": {
+              "label": "reads",
+              "otherRelationship": {
+                "diagramType": "architecture",
+                "collection": "connections",
+                "index": 1,
+                "id": "other",
+                "from": "c",
+                "to": "d"
+              },
+              "segmentIndex": 0,
+              "clearancePx": 2,
+              "minimumPx": 4,
+              "labelRect": {
+                "relation": {
+                  "from": "a",
+                  "to": "b",
+                  "label": "reads",
+                  "pts": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      200,
+                      0
+                    ]
+                  ],
+                  "labelAt": [
+                    100,
+                    46
+                  ],
+                  "labelDx": 0
+                },
+                "relationIndex": 0,
+                "label": "reads",
+                "x": 80,
+                "y": 36,
+                "width": 40,
+                "height": 12,
+                "lx": 100,
+                "ly": 46
+              },
+              "from": [
+                0,
+                50
+              ],
+              "to": [
+                200,
+                50
+              ]
+            },
+            "supportedFixes": [
+              "if the authored labelAt/labelDx are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "reads",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              200,
+              0
+            ]
+          ],
+          "labelAt": [
+            100,
+            46
+          ],
+          "labelSegment": 1
+        },
+        {
+          "id": "other",
+          "from": "c",
+          "to": "d",
+          "pts": [
+            [
+              0,
+              50
+            ],
+            [
+              200,
+              50
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "relationIndex": 0,
+          "label": "reads",
+          "x": 80,
+          "y": 36,
+          "width": 40,
+          "height": 12,
+          "lx": 100,
+          "ly": 46
+        }
+      ],
+      {
+        "problems": [
+          "[composition/label-route-clearance] showcase architecture label \"reads\" on connections[0] \"a\" -> \"b\" label \"reads\" is 2px from connections[1] id \"other\" \"c\" -> \"d\" segment 0 [0, 50] -> [200, 50] (label rect [80, 36, 40, 12]; minimum 4px) — if the authored labelAt/labelSegment are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel."
+        ],
+        "diagnostics": [
+          {
+            "code": "composition/label-route-clearance",
+            "severity": "error",
+            "message": "[composition/label-route-clearance] showcase architecture label \"reads\" on connections[0] \"a\" -> \"b\" label \"reads\" is 2px from connections[1] id \"other\" \"c\" -> \"d\" segment 0 [0, 50] -> [200, 50] (label rect [80, 36, 40, 12]; minimum 4px) — if the authored labelAt/labelSegment are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 0,
+              "from": "a",
+              "to": "b"
+            },
+            "evidence": {
+              "label": "reads",
+              "otherRelationship": {
+                "diagramType": "architecture",
+                "collection": "connections",
+                "index": 1,
+                "id": "other",
+                "from": "c",
+                "to": "d"
+              },
+              "segmentIndex": 0,
+              "clearancePx": 2,
+              "minimumPx": 4,
+              "labelRect": {
+                "relation": {
+                  "from": "a",
+                  "to": "b",
+                  "label": "reads",
+                  "pts": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      200,
+                      0
+                    ]
+                  ],
+                  "labelAt": [
+                    100,
+                    46
+                  ],
+                  "labelSegment": 1
+                },
+                "relationIndex": 0,
+                "label": "reads",
+                "x": 80,
+                "y": 36,
+                "width": 40,
+                "height": 12,
+                "lx": 100,
+                "ly": 46
+              },
+              "from": [
+                0,
+                50
+              ],
+              "to": [
+                200,
+                50
+              ]
+            },
+            "supportedFixes": [
+              "if the authored labelAt/labelSegment are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "reads",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              200,
+              0
+            ]
+          ],
+          "labelAt": null
+        },
+        {
+          "id": "other",
+          "from": "c",
+          "to": "d",
+          "pts": [
+            [
+              0,
+              50
+            ],
+            [
+              200,
+              50
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "relationIndex": 0,
+          "label": "reads",
+          "x": 80,
+          "y": 36,
+          "width": 40,
+          "height": 12,
+          "lx": 100,
+          "ly": 46
+        }
+      ],
+      {
+        "problems": [
+          "[composition/label-route-clearance] showcase architecture label \"reads\" on connections[0] \"a\" -> \"b\" label \"reads\" is 2px from connections[1] id \"other\" \"c\" -> \"d\" segment 0 [0, 50] -> [200, 50] (label rect [80, 36, 40, 12]; minimum 4px) — if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel."
+        ],
+        "diagnostics": [
+          {
+            "code": "composition/label-route-clearance",
+            "severity": "error",
+            "message": "[composition/label-route-clearance] showcase architecture label \"reads\" on connections[0] \"a\" -> \"b\" label \"reads\" is 2px from connections[1] id \"other\" \"c\" -> \"d\" segment 0 [0, 50] -> [200, 50] (label rect [80, 36, 40, 12]; minimum 4px) — if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 0,
+              "from": "a",
+              "to": "b"
+            },
+            "evidence": {
+              "label": "reads",
+              "otherRelationship": {
+                "diagramType": "architecture",
+                "collection": "connections",
+                "index": 1,
+                "id": "other",
+                "from": "c",
+                "to": "d"
+              },
+              "segmentIndex": 0,
+              "clearancePx": 2,
+              "minimumPx": 4,
+              "labelRect": {
+                "relation": {
+                  "from": "a",
+                  "to": "b",
+                  "label": "reads",
+                  "pts": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      200,
+                      0
+                    ]
+                  ],
+                  "labelAt": null
+                },
+                "relationIndex": 0,
+                "label": "reads",
+                "x": 80,
+                "y": 36,
+                "width": 40,
+                "height": 12,
+                "lx": 100,
+                "ly": 46
+              },
+              "from": [
+                0,
+                50
+              ],
+              "to": [
+                200,
+                50
+              ]
+            },
+            "supportedFixes": [
+              "If the label position is optional, remove labelAt from connections[0] and validate again.",
+              "if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "reads",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              200,
+              0
+            ]
+          ],
+          "labelDy": 2
+        },
+        {
+          "id": "other",
+          "from": "c",
+          "to": "d",
+          "pts": [
+            [
+              0,
+              50
+            ],
+            [
+              200,
+              50
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "relationIndex": 0,
+          "label": "reads",
+          "x": 80,
+          "y": 36,
+          "width": 40,
+          "height": 12,
+          "lx": 100,
+          "ly": 46
+        }
+      ],
+      {
+        "problems": [
+          "[composition/label-route-clearance] showcase architecture label \"reads\" on connections[0] \"a\" -> \"b\" label \"reads\" is 2px from connections[1] id \"other\" \"c\" -> \"d\" segment 0 [0, 50] -> [200, 50] (label rect [80, 36, 40, 12]; minimum 4px) — if the authored labelDy are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel."
+        ],
+        "diagnostics": [
+          {
+            "code": "composition/label-route-clearance",
+            "severity": "error",
+            "message": "[composition/label-route-clearance] showcase architecture label \"reads\" on connections[0] \"a\" -> \"b\" label \"reads\" is 2px from connections[1] id \"other\" \"c\" -> \"d\" segment 0 [0, 50] -> [200, 50] (label rect [80, 36, 40, 12]; minimum 4px) — if the authored labelDy are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 0,
+              "from": "a",
+              "to": "b"
+            },
+            "evidence": {
+              "label": "reads",
+              "otherRelationship": {
+                "diagramType": "architecture",
+                "collection": "connections",
+                "index": 1,
+                "id": "other",
+                "from": "c",
+                "to": "d"
+              },
+              "segmentIndex": 0,
+              "clearancePx": 2,
+              "minimumPx": 4,
+              "labelRect": {
+                "relation": {
+                  "from": "a",
+                  "to": "b",
+                  "label": "reads",
+                  "pts": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      200,
+                      0
+                    ]
+                  ],
+                  "labelDy": 2
+                },
+                "relationIndex": 0,
+                "label": "reads",
+                "x": 80,
+                "y": 36,
+                "width": 40,
+                "height": 12,
+                "lx": 100,
+                "ly": 46
+              },
+              "from": [
+                0,
+                50
+              ],
+              "to": [
+                200,
+                50
+              ]
+            },
+            "supportedFixes": [
+              "if the authored labelDy are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "reads",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              200,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "other",
+          "from": "c",
+          "to": "d",
+          "pts": [
+            [
+              0,
+              50
+            ],
+            [
+              200,
+              50
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "relationIndex": 0,
+          "label": "reads",
+          "x": 80,
+          "y": 36,
+          "width": 40,
+          "height": 12,
+          "lx": 100,
+          "ly": 46
+        }
+      ],
+      {
+        "problems": [
+          "[composition/label-route-clearance] showcase architecture label \"reads\" on connections[0] \"a\" -> \"b\" label \"reads\" is 2px from connections[1] id \"other\" \"c\" -> \"d\" segment 0 [0, 50] -> [200, 50] (label rect [80, 36, 40, 12]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel."
+        ],
+        "diagnostics": [
+          {
+            "code": "composition/label-route-clearance",
+            "severity": "error",
+            "message": "[composition/label-route-clearance] showcase architecture label \"reads\" on connections[0] \"a\" -> \"b\" label \"reads\" is 2px from connections[1] id \"other\" \"c\" -> \"d\" segment 0 [0, 50] -> [200, 50] (label rect [80, 36, 40, 12]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 0,
+              "from": "a",
+              "to": "b"
+            },
+            "evidence": {
+              "label": "reads",
+              "otherRelationship": {
+                "diagramType": "architecture",
+                "collection": "connections",
+                "index": 1,
+                "id": "other",
+                "from": "c",
+                "to": "d"
+              },
+              "segmentIndex": 0,
+              "clearancePx": 2,
+              "minimumPx": 4,
+              "labelRect": {
+                "relation": {
+                  "from": "a",
+                  "to": "b",
+                  "label": "reads",
+                  "pts": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      200,
+                      0
+                    ]
+                  ]
+                },
+                "relationIndex": 0,
+                "label": "reads",
+                "x": 80,
+                "y": 36,
+                "width": 40,
+                "height": 12,
+                "lx": 100,
+                "ly": 46
+              },
+              "from": [
+                0,
+                50
+              ],
+              "to": [
+                200,
+                50
+              ]
+            },
+            "supportedFixes": [
+              "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+            ]
+          }
+        ]
+      }
+    ]
+  ],
+  "portSpread": {
+    "boxes": [
+      {
+        "id": "hub",
+        "x": 200,
+        "y": 200,
+        "width": 120,
+        "height": 80,
+        "cx": 260,
+        "cy": 240
+      },
+      {
+        "id": "n1",
+        "x": 0,
+        "y": 0,
+        "width": 80,
+        "height": 40,
+        "cx": 40,
+        "cy": 20
+      },
+      {
+        "id": "n2",
+        "x": 0,
+        "y": 120,
+        "width": 80,
+        "height": 40,
+        "cx": 40,
+        "cy": 140
+      },
+      {
+        "id": "n3",
+        "x": 0,
+        "y": 240,
+        "width": 80,
+        "height": 40,
+        "cx": 40,
+        "cy": 260
+      },
+      {
+        "id": "n4",
+        "x": 0,
+        "y": 360,
+        "width": 80,
+        "height": 40,
+        "cx": 40,
+        "cy": 380
+      },
+      {
+        "id": "t1",
+        "x": 220,
+        "y": 0,
+        "width": 80,
+        "height": 40,
+        "cx": 260,
+        "cy": 20
+      },
+      {
+        "id": "t2",
+        "x": 360,
+        "y": 0,
+        "width": 80,
+        "height": 40,
+        "cx": 400,
+        "cy": 20
+      }
+    ],
+    "rows": [
+      [
+        [
+          {
+            "from": "n1",
+            "to": "hub",
+            "rank": 3
+          },
+          {
+            "from": "n2",
+            "to": "hub",
+            "rank": 2
+          },
+          {
+            "from": "n3",
+            "to": "hub",
+            "rank": 1
+          },
+          {
+            "from": "n4",
+            "to": "hub",
+            "rank": 0
+          }
+        ],
+        null,
+        [
+          {
+            "from": null,
+            "to": [
+              200,
+              219
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              233
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              247
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              261
+            ]
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "from": "n1",
+            "to": "hub",
+            "rank": 3
+          },
+          {
+            "from": "n2",
+            "to": "hub",
+            "rank": 2
+          },
+          {
+            "from": "n3",
+            "to": "hub",
+            "rank": 1
+          },
+          {
+            "from": "n4",
+            "to": "hub",
+            "rank": 0
+          }
+        ],
+        "rank",
+        [
+          {
+            "from": null,
+            "to": [
+              200,
+              261
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              247
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              233
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              219
+            ]
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "from": "n1",
+            "to": "hub",
+            "rank": 3
+          },
+          {
+            "from": "n2",
+            "to": "hub",
+            "rank": 2
+          },
+          {
+            "from": "n3",
+            "to": "hub",
+            "rank": 1
+          },
+          {
+            "from": "n4",
+            "to": "hub",
+            "rank": 0
+          }
+        ],
+        "sourceOnly",
+        [
+          {
+            "from": null,
+            "to": [
+              200,
+              219
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              233
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              247
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              261
+            ]
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "from": "n1",
+            "to": "hub",
+            "rank": 3
+          },
+          {
+            "from": "n2",
+            "to": "hub",
+            "rank": 2
+          },
+          {
+            "from": "n3",
+            "to": "hub",
+            "rank": 1
+          },
+          {
+            "from": "n4",
+            "to": "hub",
+            "rank": 0
+          }
+        ],
+        "leftOnly",
+        [
+          {
+            "from": null,
+            "to": [
+              200,
+              219
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              233
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              247
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              261
+            ]
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "from": "hub",
+            "to": "t1",
+            "rank": 2,
+            "id": "b"
+          },
+          {
+            "from": "hub",
+            "to": "t2",
+            "rank": 2,
+            "id": "a"
+          },
+          {
+            "from": "n1",
+            "to": "hub"
+          },
+          {
+            "from": "n2",
+            "to": "hub",
+            "rank": -1
+          }
+        ],
+        null,
+        [
+          {
+            "from": [
+              253,
+              200
+            ],
+            "to": null
+          },
+          {
+            "from": [
+              267,
+              200
+            ],
+            "to": null
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              233
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              247
+            ]
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "from": "hub",
+            "to": "t1",
+            "rank": 2,
+            "id": "b"
+          },
+          {
+            "from": "hub",
+            "to": "t2",
+            "rank": 2,
+            "id": "a"
+          },
+          {
+            "from": "n1",
+            "to": "hub"
+          },
+          {
+            "from": "n2",
+            "to": "hub",
+            "rank": -1
+          }
+        ],
+        "rank",
+        [
+          {
+            "from": [
+              267,
+              200
+            ],
+            "to": null
+          },
+          {
+            "from": [
+              253,
+              200
+            ],
+            "to": null
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              247
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              233
+            ]
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "from": "hub",
+            "to": "t1",
+            "rank": 2,
+            "id": "b"
+          },
+          {
+            "from": "hub",
+            "to": "t2",
+            "rank": 2,
+            "id": "a"
+          },
+          {
+            "from": "n1",
+            "to": "hub"
+          },
+          {
+            "from": "n2",
+            "to": "hub",
+            "rank": -1
+          }
+        ],
+        "sourceOnly",
+        [
+          {
+            "from": [
+              267,
+              200
+            ],
+            "to": null
+          },
+          {
+            "from": [
+              253,
+              200
+            ],
+            "to": null
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              233
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              247
+            ]
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "from": "hub",
+            "to": "t1",
+            "rank": 2,
+            "id": "b"
+          },
+          {
+            "from": "hub",
+            "to": "t2",
+            "rank": 2,
+            "id": "a"
+          },
+          {
+            "from": "n1",
+            "to": "hub"
+          },
+          {
+            "from": "n2",
+            "to": "hub",
+            "rank": -1
+          }
+        ],
+        "leftOnly",
+        [
+          {
+            "from": [
+              253,
+              200
+            ],
+            "to": null
+          },
+          {
+            "from": [
+              267,
+              200
+            ],
+            "to": null
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              247
+            ]
+          },
+          {
+            "from": null,
+            "to": [
+              200,
+              233
+            ]
+          }
+        ]
+      ]
+    ]
+  },
+  "visibleCrossings": [
+    [
+      [
+        {
+          "from": "a",
+          "to": "b",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              100,
+              100
+            ]
+          ]
+        },
+        {
+          "from": "c",
+          "to": "d",
+          "pts": [
+            [
+              0,
+              100
+            ],
+            [
+              100,
+              0
+            ]
+          ]
+        }
+      ],
+      true,
+      {
+        "problems": [],
+        "diagnostics": []
+      }
+    ],
+    [
+      [
+        {
+          "from": "a",
+          "to": "b",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              100,
+              100
+            ]
+          ]
+        },
+        {
+          "from": "c",
+          "to": "d",
+          "pts": [
+            [
+              0,
+              100
+            ],
+            [
+              100,
+              0
+            ]
+          ]
+        }
+      ],
+      false,
+      {
+        "problems": [
+          "[composition/proper-crossing] showcase class relationships[0] \"a\" -> \"b\" crosses relationships[1] \"c\" -> \"d\" at [50, 50] (segments 0 and 0) — adjust route/via or channel coordinates so the relationships use separate corridors."
+        ],
+        "diagnostics": [
+          {
+            "code": "composition/proper-crossing",
+            "severity": "error",
+            "message": "[composition/proper-crossing] showcase class relationships[0] \"a\" -> \"b\" crosses relationships[1] \"c\" -> \"d\" at [50, 50] (segments 0 and 0) — adjust route/via or channel coordinates so the relationships use separate corridors.",
+            "subject": {
+              "diagramType": "class",
+              "collection": "relationships",
+              "index": 0,
+              "from": "a",
+              "to": "b"
+            },
+            "evidence": {
+              "otherRelationship": {
+                "diagramType": "class",
+                "collection": "relationships",
+                "index": 1,
+                "from": "c",
+                "to": "d"
+              },
+              "point": [
+                50,
+                50
+              ],
+              "segmentIndex": 0,
+              "otherSegmentIndex": 0
+            },
+            "supportedFixes": [
+              "adjust route/via or channel coordinates so the relationships use separate corridors"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      [
+        {
+          "from": "a",
+          "to": "b",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              100,
+              0
+            ]
+          ]
+        },
+        {
+          "from": "c",
+          "to": "d",
+          "pts": [
+            [
+              0,
+              50
+            ],
+            [
+              100,
+              50
+            ]
+          ]
+        }
+      ],
+      true,
+      {
+        "problems": [],
+        "diagnostics": []
+      }
+    ],
+    [
+      [
+        {
+          "from": "a",
+          "to": "b",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              100,
+              0
+            ]
+          ]
+        },
+        {
+          "from": "c",
+          "to": "d",
+          "pts": [
+            [
+              0,
+              50
+            ],
+            [
+              100,
+              50
+            ]
+          ]
+        }
+      ],
+      false,
+      {
+        "problems": [],
+        "diagnostics": []
+      }
+    ],
+    [
+      [
+        {
+          "from": "a",
+          "to": "b",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              100,
+              100
+            ]
+          ],
+          "hidden": true
+        },
+        {
+          "from": "c",
+          "to": "d",
+          "pts": [
+            [
+              0,
+              100
+            ],
+            [
+              100,
+              0
+            ]
+          ]
+        }
+      ],
+      true,
+      {
+        "problems": [],
+        "diagnostics": []
+      }
+    ],
+    [
+      [
+        {
+          "from": "a",
+          "to": "b",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              100,
+              100
+            ]
+          ],
+          "hidden": true
+        },
+        {
+          "from": "c",
+          "to": "d",
+          "pts": [
+            [
+              0,
+              100
+            ],
+            [
+              100,
+              0
+            ]
+          ]
+        }
+      ],
+      false,
+      {
+        "problems": [
+          "[composition/proper-crossing] showcase class relationships[0] \"a\" -> \"b\" crosses relationships[1] \"c\" -> \"d\" at [50, 50] (segments 0 and 0) — adjust route/via or channel coordinates so the relationships use separate corridors."
+        ],
+        "diagnostics": [
+          {
+            "code": "composition/proper-crossing",
+            "severity": "error",
+            "message": "[composition/proper-crossing] showcase class relationships[0] \"a\" -> \"b\" crosses relationships[1] \"c\" -> \"d\" at [50, 50] (segments 0 and 0) — adjust route/via or channel coordinates so the relationships use separate corridors.",
+            "subject": {
+              "diagramType": "class",
+              "collection": "relationships",
+              "index": 0,
+              "from": "a",
+              "to": "b"
+            },
+            "evidence": {
+              "otherRelationship": {
+                "diagramType": "class",
+                "collection": "relationships",
+                "index": 1,
+                "from": "c",
+                "to": "d"
+              },
+              "point": [
+                50,
+                50
+              ],
+              "segmentIndex": 0,
+              "otherSegmentIndex": 0
+            },
+            "supportedFixes": [
+              "adjust route/via or channel coordinates so the relationships use separate corridors"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      [
+        {
+          "from": "a",
+          "to": "b",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              100,
+              0
+            ]
+          ]
+        },
+        {
+          "from": "c",
+          "to": "d",
+          "pts": [
+            [
+              0,
+              50
+            ],
+            [
+              100,
+              50
+            ]
+          ]
+        },
+        {
+          "from": "e",
+          "to": "f",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              100,
+              100
+            ]
+          ]
+        }
+      ],
+      true,
+      {
+        "problems": [
+          "[composition/proper-crossing] showcase class relationships[0] \"a\" -> \"b\" crosses relationships[2] \"e\" -> \"f\" at [50, 5] (segments 0 and 1) — adjust route/via or channel coordinates so the relationships use separate corridors."
+        ],
+        "diagnostics": [
+          {
+            "code": "composition/proper-crossing",
+            "severity": "error",
+            "message": "[composition/proper-crossing] showcase class relationships[0] \"a\" -> \"b\" crosses relationships[2] \"e\" -> \"f\" at [50, 5] (segments 0 and 1) — adjust route/via or channel coordinates so the relationships use separate corridors.",
+            "subject": {
+              "diagramType": "class",
+              "collection": "relationships",
+              "index": 0,
+              "from": "a",
+              "to": "b"
+            },
+            "evidence": {
+              "otherRelationship": {
+                "diagramType": "class",
+                "collection": "relationships",
+                "index": 2,
+                "from": "e",
+                "to": "f"
+              },
+              "point": [
+                50,
+                5
+              ],
+              "segmentIndex": 0,
+              "otherSegmentIndex": 1
+            },
+            "supportedFixes": [
+              "adjust route/via or channel coordinates so the relationships use separate corridors"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      [
+        {
+          "from": "a",
+          "to": "b",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              100,
+              0
+            ]
+          ]
+        },
+        {
+          "from": "c",
+          "to": "d",
+          "pts": [
+            [
+              0,
+              50
+            ],
+            [
+              100,
+              50
+            ]
+          ]
+        },
+        {
+          "from": "e",
+          "to": "f",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              100,
+              100
+            ]
+          ]
+        }
+      ],
+      false,
+      {
+        "problems": [
+          "[composition/proper-crossing] showcase class relationships[1] \"c\" -> \"d\" crosses relationships[2] \"e\" -> \"f\" at [50, 50] (segments 0 and 0) — adjust route/via or channel coordinates so the relationships use separate corridors."
+        ],
+        "diagnostics": [
+          {
+            "code": "composition/proper-crossing",
+            "severity": "error",
+            "message": "[composition/proper-crossing] showcase class relationships[1] \"c\" -> \"d\" crosses relationships[2] \"e\" -> \"f\" at [50, 50] (segments 0 and 0) — adjust route/via or channel coordinates so the relationships use separate corridors.",
+            "subject": {
+              "diagramType": "class",
+              "collection": "relationships",
+              "index": 1,
+              "from": "c",
+              "to": "d"
+            },
+            "evidence": {
+              "otherRelationship": {
+                "diagramType": "class",
+                "collection": "relationships",
+                "index": 2,
+                "from": "e",
+                "to": "f"
+              },
+              "point": [
+                50,
+                50
+              ],
+              "segmentIndex": 0,
+              "otherSegmentIndex": 0
+            },
+            "supportedFixes": [
+              "adjust route/via or channel coordinates so the relationships use separate corridors"
+            ]
+          }
+        ]
+      }
+    ]
+  ]
+}

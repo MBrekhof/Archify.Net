@@ -31,6 +31,26 @@
       ]
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/native-check",
+      "severity": "error",
+      "message": "Native diagram failed its existing composition checks: diagram.",
+      "subject": {
+        "input": "<html>",
+        "line": 1,
+        "component": "diagram",
+        "id": "diagram"
+      },
+      "evidence": {
+        "reason": "Native diagram failed its existing composition checks: diagram.",
+        "example": "Fix the nested diagram using the native checker diagnostics."
+      },
+      "supportedFixes": [
+        "Fix the nested diagram using the native checker diagnostics."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -64,7 +84,7 @@
         "id": "diagram",
         "receipt": {
           "ok": true,
-          "file": "<TMP>\\child.html",
+          "file": "<explainer:diagram>",
           "artifact": "<artifact>",
           "checks": [
             {
@@ -186,25 +206,5 @@
         }
       }
     ]
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/native-check",
-      "severity": "error",
-      "message": "Native diagram failed its existing composition checks: diagram.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "diagram",
-        "id": "diagram"
-      },
-      "evidence": {
-        "reason": "Native diagram failed its existing composition checks: diagram.",
-        "example": "Fix the nested diagram using the native checker diagnostics."
-      },
-      "supportedFixes": [
-        "Fix the nested diagram using the native checker diagnostics."
-      ]
-    }
-  ]
+  }
 }

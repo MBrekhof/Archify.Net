@@ -1,0 +1,93 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "output": "dense.html",
+    "title": "Dense overlapping phases",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "team",
+      "label": "Team"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p0",
+      "label": "P0",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "p1",
+      "label": "P1",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "p2",
+      "label": "P2",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "p3",
+      "label": "P3",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "p4",
+      "label": "P4",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "p5",
+      "label": "P5",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "p6",
+      "label": "P6",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "p7",
+      "label": "P7",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "p8",
+      "label": "P8",
+      "fromCol": 0,
+      "toCol": 1
+    }
+  ],
+  "nodes": [
+    {
+      "id": "s0",
+      "type": "backend",
+      "label": "S0",
+      "col": 0,
+      "lane": "team"
+    },
+    {
+      "id": "s1",
+      "type": "backend",
+      "label": "S1",
+      "col": 1,
+      "lane": "team"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s0",
+      "to": "s1"
+    }
+  ]
+}

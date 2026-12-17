@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Header",
+    "quality_profile": "showcase"
+  },
+  "entities": [
+    {
+      "id": "subscription",
+      "label": "Transaction history",
+      "pos": [
+        40,
+        120
+      ],
+      "width": 80,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "label": "Account",
+      "pos": [
+        196.5,
+        120
+      ],
+      "width": 100,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "subscription",
+      "to": "account",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromSide": "top",
+      "toSide": "top"
+    }
+  ]
+}

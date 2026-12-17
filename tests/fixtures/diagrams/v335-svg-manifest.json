@@ -1,0 +1,1773 @@
+[
+  {
+    "name": "v335-uneven-down.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-uneven-down.tree.json",
+    "svg": "tests/goldens/v335-svg/uneven-down.tree.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-tall-right.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-tall-right.tree.json",
+    "svg": "tests/goldens/v335-svg/tall-right.tree.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-narrow-gap-right.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-narrow-gap-right.tree.json",
+    "svg": "tests/goldens/v335-svg/narrow-gap-right.tree.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-emoji-label.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-emoji-label.tree.json",
+    "svg": "tests/goldens/v335-svg/emoji-label.tree.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-showcase-leaf-pairs.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-showcase-leaf-pairs.tree.json",
+    "svg": "tests/goldens/v335-svg/showcase-leaf-pairs.tree.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-showcase-outline.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-showcase-outline.tree.json",
+    "svg": "tests/goldens/v335-svg/showcase-outline.tree.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-showcase-mixed-pairs.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-showcase-mixed-pairs.tree.json",
+    "svg": "tests/goldens/v335-svg/showcase-mixed-pairs.tree.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-showcase-fallback-none.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-showcase-fallback-none.tree.json",
+    "svg": "tests/goldens/v335-svg/showcase-fallback-none.tree.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-extra-authored-viewbox.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-extra-authored-viewbox.tree.json",
+    "svg": "tests/goldens/v335-svg/extra-authored-viewbox.tree.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-extra-right-single-node.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-extra-right-single-node.tree.json",
+    "svg": "tests/goldens/v335-svg/extra-right-single-node.tree.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-extra-right-explicit-gap.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-extra-right-explicit-gap.tree.json",
+    "svg": "tests/goldens/v335-svg/extra-right-explicit-gap.tree.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-extra-cjk-labels.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-extra-cjk-labels.tree.json",
+    "svg": "tests/goldens/v335-svg/extra-cjk-labels.tree.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-narrow-axis.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-narrow-axis.timeline.json",
+    "svg": "tests/goldens/v335-svg/narrow-axis.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-showcase-stems.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-showcase-stems.timeline.json",
+    "svg": "tests/goldens/v335-svg/showcase-stems.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-showcase-cleared-stems.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-showcase-cleared-stems.timeline.json",
+    "svg": "tests/goldens/v335-svg/showcase-cleared-stems.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-showcase-years.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-showcase-years.timeline.json",
+    "svg": "tests/goldens/v335-svg/showcase-years.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-showcase-offsets.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-showcase-offsets.timeline.json",
+    "svg": "tests/goldens/v335-svg/showcase-offsets.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-showcase-repeated-wall-time.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-showcase-repeated-wall-time.timeline.json",
+    "svg": "tests/goldens/v335-svg/showcase-repeated-wall-time.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-showcase-offsets-dst.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-showcase-offsets-dst.timeline.json",
+    "svg": "tests/goldens/v335-svg/showcase-offsets-dst.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-showcase-offset-seconds.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-showcase-offset-seconds.timeline.json",
+    "svg": "tests/goldens/v335-svg/showcase-offset-seconds.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-emoji-title.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-emoji-title.timeline.json",
+    "svg": "tests/goldens/v335-svg/emoji-title.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-showcase-header.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-showcase-header.timeline.json",
+    "svg": "tests/goldens/v335-svg/showcase-header.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-showcase-header-auto.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-showcase-header-auto.timeline.json",
+    "svg": "tests/goldens/v335-svg/showcase-header-auto.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-plain-legend-hidden.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-plain-legend-hidden.timeline.json",
+    "svg": "tests/goldens/v335-svg/plain-legend-hidden.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-extra-no-lanes.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-extra-no-lanes.timeline.json",
+    "svg": "tests/goldens/v335-svg/extra-no-lanes.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-extra-single-instant.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-extra-single-instant.timeline.json",
+    "svg": "tests/goldens/v335-svg/extra-single-instant.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-extra-subsecond.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-extra-subsecond.timeline.json",
+    "svg": "tests/goldens/v335-svg/extra-subsecond.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-extra-crowded-breaks.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-extra-crowded-breaks.timeline.json",
+    "svg": "tests/goldens/v335-svg/extra-crowded-breaks.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-plain-legend-all.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-plain-legend-all.timeline.json",
+    "svg": "tests/goldens/v335-svg/plain-legend-all.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-far-span.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-far-span.timeline.json",
+    "svg": "tests/goldens/v335-svg/far-span.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-far-span-fixed-zone.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-far-span-fixed-zone.timeline.json",
+    "svg": "tests/goldens/v335-svg/far-span-fixed-zone.timeline.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-legend-default.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-legend-default.waterfall.json",
+    "svg": "tests/goldens/v335-svg/legend-default.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-legend-hidden-statuses.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-legend-hidden-statuses.waterfall.json",
+    "svg": "tests/goldens/v335-svg/legend-hidden-statuses.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-astral-caption.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-astral-caption.waterfall.json",
+    "svg": "tests/goldens/v335-svg/astral-caption.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-wide-floor.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-wide-floor.waterfall.json",
+    "svg": "tests/goldens/v335-svg/wide-floor.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-wide-floor-legend.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-wide-floor-legend.waterfall.json",
+    "svg": "tests/goldens/v335-svg/wide-floor-legend.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-showcase-caption.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-showcase-caption.waterfall.json",
+    "svg": "tests/goldens/v335-svg/showcase-caption.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-flag-18.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-flag-18.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-flag-18.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-flag-19.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-flag-19.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-flag-19.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-modifier-18.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-modifier-18.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-modifier-18.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-modifier-19.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-modifier-19.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-modifier-19.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-zwj-18.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-zwj-18.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-zwj-18.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-zwj-19.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-zwj-19.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-zwj-19.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-pictograph-18.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-pictograph-18.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-pictograph-18.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-pictograph-19.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-pictograph-19.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-pictograph-19.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-astral-letter-29.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-astral-letter-29.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-astral-letter-29.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-astral-letter-30.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-astral-letter-30.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-astral-letter-30.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-mark-29.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-mark-29.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-mark-29.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-caption-mark-30.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-caption-mark-30.waterfall.json",
+    "svg": "tests/goldens/v335-svg/caption-mark-30.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-plain-legend-hidden.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-plain-legend-hidden.waterfall.json",
+    "svg": "tests/goldens/v335-svg/plain-legend-hidden.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-extra-statuses-us.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-extra-statuses-us.waterfall.json",
+    "svg": "tests/goldens/v335-svg/extra-statuses-us.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-extra-zero-wall.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-extra-zero-wall.waterfall.json",
+    "svg": "tests/goldens/v335-svg/extra-zero-wall.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-extra-nonzero-origin.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-extra-nonzero-origin.waterfall.json",
+    "svg": "tests/goldens/v335-svg/extra-nonzero-origin.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-extra-services-over-five.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-extra-services-over-five.waterfall.json",
+    "svg": "tests/goldens/v335-svg/extra-services-over-five.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-extra-wide-legend.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-extra-wide-legend.waterfall.json",
+    "svg": "tests/goldens/v335-svg/extra-wide-legend.waterfall.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-grapheme-members.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-grapheme-members.class.json",
+    "svg": "tests/goldens/v335-svg/grapheme-members.class.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-ascii-members-control.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-ascii-members-control.class.json",
+    "svg": "tests/goldens/v335-svg/ascii-members-control.class.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-note-large.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-note-large.sequence.json",
+    "svg": "tests/goldens/v335-svg/note-large.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-note-small.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-note-small.sequence.json",
+    "svg": "tests/goldens/v335-svg/note-small.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-note-showcase-clearance.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-note-showcase-clearance.sequence.json",
+    "svg": "tests/goldens/v335-svg/note-showcase-clearance.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-note-showcase-clearance-control.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-note-showcase-clearance-control.sequence.json",
+    "svg": "tests/goldens/v335-svg/note-showcase-clearance-control.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-note-cluster-break.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-note-cluster-break.sequence.json",
+    "svg": "tests/goldens/v335-svg/note-cluster-break.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-note-cluster-break-run.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-note-cluster-break-run.sequence.json",
+    "svg": "tests/goldens/v335-svg/note-cluster-break-run.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-note-han-run.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-note-han-run.sequence.json",
+    "svg": "tests/goldens/v335-svg/note-han-run.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-note-han-long.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-note-han-long.sequence.json",
+    "svg": "tests/goldens/v335-svg/note-han-long.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-wide-canvas-header-row.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-wide-canvas-header-row.sequence.json",
+    "svg": "tests/goldens/v335-svg/wide-canvas-header-row.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-wide-canvas-sublabel-search.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-wide-canvas-sublabel-search.sequence.json",
+    "svg": "tests/goldens/v335-svg/wide-canvas-sublabel-search.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-wide-canvas-timeline-search.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-wide-canvas-timeline-search.sequence.json",
+    "svg": "tests/goldens/v335-svg/wide-canvas-timeline-search.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-wide-canvas-sublabel.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-wide-canvas-sublabel.sequence.json",
+    "svg": "tests/goldens/v335-svg/wide-canvas-sublabel.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-wide-canvas-timeline-label.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-wide-canvas-timeline-label.sequence.json",
+    "svg": "tests/goldens/v335-svg/wide-canvas-timeline-label.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-two-participants.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-two-participants.sequence.json",
+    "svg": "tests/goldens/v335-svg/two-participants.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-three-participants.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-three-participants.sequence.json",
+    "svg": "tests/goldens/v335-svg/three-participants.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-two-participants-pack-640.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-two-participants-pack-640.sequence.json",
+    "svg": "tests/goldens/v335-svg/two-participants-pack-640.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-three-participants-pack-640.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-three-participants-pack-640.sequence.json",
+    "svg": "tests/goldens/v335-svg/three-participants-pack-640.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-two-participants-pack-720.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-two-participants-pack-720.sequence.json",
+    "svg": "tests/goldens/v335-svg/two-participants-pack-720.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-three-participants-pack-720.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-three-participants-pack-720.sequence.json",
+    "svg": "tests/goldens/v335-svg/three-participants-pack-720.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-two-participants-pack-800.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-two-participants-pack-800.sequence.json",
+    "svg": "tests/goldens/v335-svg/two-participants-pack-800.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-three-participants-pack-800.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-three-participants-pack-800.sequence.json",
+    "svg": "tests/goldens/v335-svg/three-participants-pack-800.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-two-participants-pack-920.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-two-participants-pack-920.sequence.json",
+    "svg": "tests/goldens/v335-svg/two-participants-pack-920.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-three-participants-pack-920.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-three-participants-pack-920.sequence.json",
+    "svg": "tests/goldens/v335-svg/three-participants-pack-920.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-header-mixed.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-header-mixed.sequence.json",
+    "svg": "tests/goldens/v335-svg/header-mixed.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-segment-titles.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-segment-titles.sequence.json",
+    "svg": "tests/goldens/v335-svg/segment-titles.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-segment-titles-activation.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-segment-titles-activation.sequence.json",
+    "svg": "tests/goldens/v335-svg/segment-titles-activation.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-segment-titles-exhausted.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-segment-titles-exhausted.sequence.json",
+    "svg": "tests/goldens/v335-svg/segment-titles-exhausted.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-segment-titles-header-strip.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-segment-titles-header-strip.sequence.json",
+    "svg": "tests/goldens/v335-svg/segment-titles-header-strip.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-participant-spread-widened.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-participant-spread-widened.sequence.json",
+    "svg": "tests/goldens/v335-svg/participant-spread-widened.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-han-note.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-han-note.sequence.json",
+    "svg": "tests/goldens/v335-svg/han-note.sequence.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-tall-arc-labels.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-tall-arc-labels.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/tall-arc-labels.lifecycle.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-tall-arc-labels-nested.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-tall-arc-labels-nested.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/tall-arc-labels-nested.lifecycle.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-tall-arc-labels-mixed.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-tall-arc-labels-mixed.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/tall-arc-labels-mixed.lifecycle.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-label-clearance-retry.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-label-clearance-retry.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/label-clearance-retry.lifecycle.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-label-clearance-retry-wide-return.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-label-clearance-retry-wide-return.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/label-clearance-retry-wide-return.lifecycle.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-label-clearance-retry-return-endpoint.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-label-clearance-retry-return-endpoint.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/label-clearance-retry-return-endpoint.lifecycle.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-top-self-loop.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-top-self-loop.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/top-self-loop.lifecycle.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-top-self-loop-even.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-top-self-loop-even.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/top-self-loop-even.lifecycle.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-loop-lanes.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-loop-lanes.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/loop-lanes.lifecycle.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-loop-lanes-even.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-loop-lanes-even.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/loop-lanes-even.lifecycle.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-loop-lanes-bypass.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-loop-lanes-bypass.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/loop-lanes-bypass.lifecycle.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-loop-lanes-horizontal-only.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-loop-lanes-horizontal-only.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/loop-lanes-horizontal-only.lifecycle.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-outside-return.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-outside-return.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/outside-return.lifecycle.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-terminal-bypass.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-terminal-bypass.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/terminal-bypass.lifecycle.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-compact-spine.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-compact-spine.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/compact-spine.lifecycle.svg",
+    "card": "C3"
+  },
+  {
+    "name": "v335-return-margin-f2ef0b.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-return-margin-f2ef0b.architecture.json",
+    "svg": "tests/goldens/v335-svg/return-margin-f2ef0b.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-60b2e2.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-60b2e2.architecture.json",
+    "svg": "tests/goldens/v335-svg/component-diagnostics-60b2e2.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-route-bends-c39e1e.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-route-bends-c39e1e.architecture.json",
+    "svg": "tests/goldens/v335-svg/route-bends-c39e1e.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-route-regressions-a906e5.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-route-regressions-a906e5.architecture.json",
+    "svg": "tests/goldens/v335-svg/route-regressions-a906e5.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-route-regressions-ad2bc2.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-route-regressions-ad2bc2.architecture.json",
+    "svg": "tests/goldens/v335-svg/route-regressions-ad2bc2.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-first-draft-3e9336.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-first-draft-3e9336.architecture.json",
+    "svg": "tests/goldens/v335-svg/first-draft-3e9336.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-first-draft-1c7d75.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-first-draft-1c7d75.architecture.json",
+    "svg": "tests/goldens/v335-svg/first-draft-1c7d75.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-repair-evidence-b91e8a.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-repair-evidence-b91e8a.architecture.json",
+    "svg": "tests/goldens/v335-svg/repair-evidence-b91e8a.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-route-bends-e55290.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-route-bends-e55290.architecture.json",
+    "svg": "tests/goldens/v335-svg/route-bends-e55290.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-route-bends-104404.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-route-bends-104404.architecture.json",
+    "svg": "tests/goldens/v335-svg/route-bends-104404.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-automatic-labels-667833.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-automatic-labels-667833.architecture.json",
+    "svg": "tests/goldens/v335-svg/automatic-labels-667833.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-router-finished-jog.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-router-finished-jog.architecture.json",
+    "svg": "tests/goldens/v335-svg/router-finished-jog.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-router-keep-sides-near-bypass.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-router-keep-sides-near-bypass.architecture.json",
+    "svg": "tests/goldens/v335-svg/router-keep-sides-near-bypass.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-router-keep-sides-small.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-router-keep-sides-small.architecture.json",
+    "svg": "tests/goldens/v335-svg/router-keep-sides-small.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-router-outside-channel-x.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-router-outside-channel-x.architecture.json",
+    "svg": "tests/goldens/v335-svg/router-outside-channel-x.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-router-outside-channel-y.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-router-outside-channel-y.architecture.json",
+    "svg": "tests/goldens/v335-svg/router-outside-channel-y.architecture.svg",
+    "card": "C4"
+  },
+  {
+    "name": "v335-c13-checkout-platform.base-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-checkout-platform.base-draft.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-checkout-platform.base-draft.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-checkout-platform.base-sides.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-checkout-platform.base-sides.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-checkout-platform.base-sides.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-checkout-platform.head-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-checkout-platform.head-draft.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-checkout-platform.head-draft.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-checkout-ledger-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-checkout-ledger-draft.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-checkout-ledger-draft.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-checkout-ledger-sides.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-checkout-ledger-sides.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-checkout-ledger-sides.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-drilldown-overview-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-drilldown-overview-draft.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-drilldown-overview-draft.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-drilldown-platform-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-drilldown-platform-draft.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-drilldown-platform-draft.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-drilldown-integrations-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-drilldown-integrations-draft.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-drilldown-integrations-draft.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-drilldown-integrations-sides.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-drilldown-integrations-sides.architecture.json",
+    "svg": "tests/goldens/v335-svg/c13-drilldown-integrations-sides.architecture.svg",
+    "card": "C13"
+  },
+  {
+    "name": "v335-outer-rail-kept.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-outer-rail-kept.erd.json",
+    "svg": "tests/goldens/v335-svg/outer-rail-kept.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-outer-rail-rejected.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-outer-rail-rejected.erd.json",
+    "svg": "tests/goldens/v335-svg/outer-rail-rejected.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-depth-order-rejected.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-depth-order-rejected.erd.json",
+    "svg": "tests/goldens/v335-svg/depth-order-rejected.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-depth-order-kept.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-depth-order-kept.erd.json",
+    "svg": "tests/goldens/v335-svg/depth-order-kept.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-depth-order-kept-reversed.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-depth-order-kept-reversed.erd.json",
+    "svg": "tests/goldens/v335-svg/depth-order-kept-reversed.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-shorten-approach.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-shorten-approach.erd.json",
+    "svg": "tests/goldens/v335-svg/shorten-approach.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-domain-grown-canvas.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-domain-grown-canvas.erd.json",
+    "svg": "tests/goldens/v335-svg/domain-grown-canvas.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-width-fit.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-width-fit.erd.json",
+    "svg": "tests/goldens/v335-svg/width-fit.erd.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-bus-rejected.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-bus-rejected.class.json",
+    "svg": "tests/goldens/v335-svg/bus-rejected.class.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-corridor-repaired.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-corridor-repaired.class.json",
+    "svg": "tests/goldens/v335-svg/corridor-repaired.class.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-corridor-ambiguous.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-corridor-ambiguous.class.json",
+    "svg": "tests/goldens/v335-svg/corridor-ambiguous.class.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-simplify-considered.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-simplify-considered.class.json",
+    "svg": "tests/goldens/v335-svg/simplify-considered.class.svg",
+    "card": "C5"
+  },
+  {
+    "name": "v335-stack-auto.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-auto.workflow.json",
+    "svg": "tests/goldens/v335-svg/stack-auto.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-stack-wide-labels.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-wide-labels.workflow.json",
+    "svg": "tests/goldens/v335-svg/stack-wide-labels.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-stack-heading-dominates.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-heading-dominates.workflow.json",
+    "svg": "tests/goldens/v335-svg/stack-heading-dominates.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-stack-authored-column.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-authored-column.workflow.json",
+    "svg": "tests/goldens/v335-svg/stack-authored-column.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-stack-side-pinned.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-side-pinned.workflow.json",
+    "svg": "tests/goldens/v335-svg/stack-side-pinned.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-stack-reversed-offsets.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-reversed-offsets.workflow.json",
+    "svg": "tests/goldens/v335-svg/stack-reversed-offsets.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-stack-clearance.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-clearance.workflow.json",
+    "svg": "tests/goldens/v335-svg/stack-clearance.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-inward-gap.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-inward-gap.workflow.json",
+    "svg": "tests/goldens/v335-svg/inward-gap.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-inward-gap-upward.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-inward-gap-upward.workflow.json",
+    "svg": "tests/goldens/v335-svg/inward-gap-upward.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-inward-gap-restored.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-inward-gap-restored.workflow.json",
+    "svg": "tests/goldens/v335-svg/inward-gap-restored.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-inward-gap-restored-straight.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-inward-gap-restored-straight.workflow.json",
+    "svg": "tests/goldens/v335-svg/inward-gap-restored-straight.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-occupied-ranks-fit.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-occupied-ranks-fit.workflow.json",
+    "svg": "tests/goldens/v335-svg/occupied-ranks-fit.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-occupied-ranks-right-corridor.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-occupied-ranks-right-corridor.workflow.json",
+    "svg": "tests/goldens/v335-svg/occupied-ranks-right-corridor.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-caption-pack.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-caption-pack.workflow.json",
+    "svg": "tests/goldens/v335-svg/caption-pack.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-caption-search-8.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-caption-search-8.workflow.json",
+    "svg": "tests/goldens/v335-svg/caption-search-8.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-caption-search-9.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-caption-search-9.workflow.json",
+    "svg": "tests/goldens/v335-svg/caption-search-9.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-vertical-shortcut.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-vertical-shortcut.workflow.json",
+    "svg": "tests/goldens/v335-svg/vertical-shortcut.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-fork-retry.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-fork-retry.workflow.json",
+    "svg": "tests/goldens/v335-svg/fork-retry.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-label-pinned.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-label-pinned.workflow.json",
+    "svg": "tests/goldens/v335-svg/label-pinned.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-caption-obscured-release.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-caption-obscured-release.workflow.json",
+    "svg": "tests/goldens/v335-svg/caption-obscured-release.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-caption-obscured-incident.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-caption-obscured-incident.workflow.json",
+    "svg": "tests/goldens/v335-svg/caption-obscured-incident.workflow.svg",
+    "card": "C6"
+  },
+  {
+    "name": "v335-rows-baseline-only.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-rows-baseline-only.dataflow.json",
+    "svg": "tests/goldens/v335-svg/rows-baseline-only.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-rows-ordered-rejected.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-rows-ordered-rejected.dataflow.json",
+    "svg": "tests/goldens/v335-svg/rows-ordered-rejected.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-rows-baseline-clean.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-rows-baseline-clean.dataflow.json",
+    "svg": "tests/goldens/v335-svg/rows-baseline-clean.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-rows-ordered-after-failure.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-rows-ordered-after-failure.dataflow.json",
+    "svg": "tests/goldens/v335-svg/rows-ordered-after-failure.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-spread-accepted.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-spread-accepted.dataflow.json",
+    "svg": "tests/goldens/v335-svg/spread-accepted.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-bypass-accepted.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-bypass-accepted.dataflow.json",
+    "svg": "tests/goldens/v335-svg/bypass-accepted.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-bypass-width.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-bypass-width.dataflow.json",
+    "svg": "tests/goldens/v335-svg/bypass-width.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-bypass-height.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-bypass-height.dataflow.json",
+    "svg": "tests/goldens/v335-svg/bypass-height.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-bypass-bends.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-bypass-bends.dataflow.json",
+    "svg": "tests/goldens/v335-svg/bypass-bends.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-bypass-stretch.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-bypass-stretch.dataflow.json",
+    "svg": "tests/goldens/v335-svg/bypass-stretch.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-bypass-budget.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-bypass-budget.dataflow.json",
+    "svg": "tests/goldens/v335-svg/bypass-budget.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-compact-budget.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-compact-budget.dataflow.json",
+    "svg": "tests/goldens/v335-svg/compact-budget.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-compact-second-pass.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-compact-second-pass.dataflow.json",
+    "svg": "tests/goldens/v335-svg/compact-second-pass.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-bypass-ink-unclear.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-bypass-ink-unclear.dataflow.json",
+    "svg": "tests/goldens/v335-svg/bypass-ink-unclear.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-probe-label-rejected.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-probe-label-rejected.dataflow.json",
+    "svg": "tests/goldens/v335-svg/probe-label-rejected.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-compact-bypass-option.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-compact-bypass-option.dataflow.json",
+    "svg": "tests/goldens/v335-svg/compact-bypass-option.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-compact-bypass-crossings.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-compact-bypass-crossings.dataflow.json",
+    "svg": "tests/goldens/v335-svg/compact-bypass-crossings.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-corridor-occupied-rails.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-corridor-occupied-rails.dataflow.json",
+    "svg": "tests/goldens/v335-svg/corridor-occupied-rails.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-channel-locale-tie.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-channel-locale-tie.dataflow.json",
+    "svg": "tests/goldens/v335-svg/channel-locale-tie.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-width-label.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-width-label.dataflow.json",
+    "svg": "tests/goldens/v335-svg/width-label.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-width-context-clamped.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-width-context-clamped.dataflow.json",
+    "svg": "tests/goldens/v335-svg/width-context-clamped.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-intersection-normalized.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-intersection-normalized.dataflow.json",
+    "svg": "tests/goldens/v335-svg/intersection-normalized.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-rebalance-ports.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-rebalance-ports.dataflow.json",
+    "svg": "tests/goldens/v335-svg/rebalance-ports.dataflow.svg",
+    "card": "C7"
+  },
+  {
+    "name": "v335-c8-frames.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-frames.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-frames.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-frame-fallback.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-frame-fallback.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-frame-fallback.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-emphasis-fixed.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-emphasis-fixed.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-emphasis-fixed.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-brand.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-brand.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-brand.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-labels.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-labels.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-labels.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-avoid.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-avoid.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-avoid.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-all.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-all.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-all.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-hidden.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-hidden.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-hidden.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-auto.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-auto.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-auto.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-visible.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-visible.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-visible.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-drilldowns.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-drilldowns.architecture.json",
+    "svg": "tests/goldens/v335-svg/c8-drilldowns.architecture.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-frames.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-frames.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-frames.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-frame-fallback.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-frame-fallback.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-frame-fallback.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-emphasis-fixed.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-emphasis-fixed.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-emphasis-fixed.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-brand.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-brand.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-brand.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-labels.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-labels.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-labels.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-avoid.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-avoid.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-avoid.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-all.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-all.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-all.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-hidden.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-hidden.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-hidden.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-auto.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-auto.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-auto.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-visible.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-visible.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-visible.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-drilldowns.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-c8-drilldowns.workflow.json",
+    "svg": "tests/goldens/v335-svg/c8-drilldowns.workflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-segments.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-segments.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-segments.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-segment-detached.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-segment-detached.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-segment-detached.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-emphasis-fixed.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-emphasis-fixed.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-emphasis-fixed.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-brand.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-brand.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-brand.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-labels.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-labels.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-labels.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-all.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-all.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-all.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-hidden.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-hidden.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-hidden.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-auto.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-auto.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-auto.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-drilldowns.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-drilldowns.sequence.json",
+    "svg": "tests/goldens/v335-svg/c8-drilldowns.sequence.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-marks.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-marks.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-marks.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-emphasis-fixed.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-emphasis-fixed.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-emphasis-fixed.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-brand.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-brand.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-brand.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-labels.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-labels.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-labels.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-all.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-all.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-all.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-hidden.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-hidden.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-hidden.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-auto.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-auto.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-auto.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-visible.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-visible.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-visible.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-drilldowns.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-drilldowns.dataflow.json",
+    "svg": "tests/goldens/v335-svg/c8-drilldowns.dataflow.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-marks.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-marks.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-marks.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-emphasis-fixed.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-emphasis-fixed.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-emphasis-fixed.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-brand.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-brand.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-brand.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-labels.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-labels.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-labels.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-all.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-all.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-all.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-hidden.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-hidden.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-hidden.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-auto.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-auto.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-auto.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-visible.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-visible.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-visible.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-drilldowns.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-c8-drilldowns.lifecycle.json",
+    "svg": "tests/goldens/v335-svg/c8-drilldowns.lifecycle.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-columns.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-c8-columns.erd.json",
+    "svg": "tests/goldens/v335-svg/c8-columns.erd.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-emphasis.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-c8-emphasis.erd.json",
+    "svg": "tests/goldens/v335-svg/c8-emphasis.erd.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.erd.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.erd.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-labels.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-c8-labels.erd.json",
+    "svg": "tests/goldens/v335-svg/c8-labels.erd.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-members.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-c8-members.class.json",
+    "svg": "tests/goldens/v335-svg/c8-members.class.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-emphasis.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-c8-emphasis.class.json",
+    "svg": "tests/goldens/v335-svg/c8-emphasis.class.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.class.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.class.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-labels.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-c8-labels.class.json",
+    "svg": "tests/goldens/v335-svg/c8-labels.class.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-marks.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-c8-marks.tree.json",
+    "svg": "tests/goldens/v335-svg/c8-marks.tree.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.tree.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.tree.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-lanes.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-c8-lanes.timeline.json",
+    "svg": "tests/goldens/v335-svg/c8-lanes.timeline.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.timeline.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.timeline.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-wrap.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-wrap.timeline.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-wrap.timeline.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-marks.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-c8-marks.waterfall.json",
+    "svg": "tests/goldens/v335-svg/c8-marks.waterfall.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-unchanged.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-c8-unchanged.waterfall.json",
+    "svg": "tests/goldens/v335-svg/c8-unchanged.waterfall.svg",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-wrap.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-wrap.waterfall.json",
+    "svg": "tests/goldens/v335-svg/c8-legend-wrap.waterfall.svg",
+    "card": "C8"
+  }
+]

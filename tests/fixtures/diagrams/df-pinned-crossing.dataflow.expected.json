@@ -105,6 +105,7 @@
         ]
       },
       "supportedFixes": [
+        "If the label position is optional, remove labelAt from flows[5] and validate again.",
         "if the authored via/fromSide/toSide/labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY"
       ]
     }

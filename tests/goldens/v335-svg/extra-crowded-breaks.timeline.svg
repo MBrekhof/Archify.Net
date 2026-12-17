@@ -1,0 +1,336 @@
+<svg viewBox="0 0 643 1030" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-motion-choreography="sweep" data-timeline-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5">
+        <title id="archify-diagram-title">Payment failure incident</title>
+        <desc id="archify-diagram-description">Illustrative incident: release, monitoring, and response events on one clock.</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+          <pattern id="tl-break-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="tl-hatch" stroke-width="1"/></pattern>
+        </defs>
+        <style>
+          svg[data-timeline-ui] .tl-grid { stroke: var(--lane-stroke); stroke-dasharray: 2 4; opacity: .7; }
+          svg[data-timeline-ui] .tl-axis { stroke: var(--text-dim); }
+          svg[data-timeline-ui] .tl-lane { fill: var(--lane-fill); stroke: none; opacity: .75; }
+          svg[data-timeline-ui] .tl-lane-alt { opacity: 0; }
+          svg[data-timeline-ui] .tl-lane-line { stroke: var(--lane-stroke); }
+          svg[data-timeline-ui] .tl-stem { stroke: var(--text-dim); }
+          svg[data-timeline-ui] .tl-card { fill-opacity: .55; stroke-opacity: .5; }
+          svg[data-timeline-ui] .tl-card.c-external { fill: var(--mask); stroke: var(--lane-stroke); stroke-opacity: 1; }
+          svg[data-timeline-ui] .tl-dot { stroke: var(--mask); }
+          svg[data-timeline-ui] .tl-halo { fill: var(--mask); }
+          svg[data-timeline-ui] .tl-break-band { opacity: .55; }
+          svg[data-timeline-ui] .tl-break-chip { fill: var(--mask); stroke: var(--lane-stroke); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-hatch { stroke: var(--lane-stroke); }
+          svg[data-timeline-ui] .tl-break-zig { stroke: var(--text-dim); }
+          svg[data-timeline-ui] .tl-accent-external { stroke: var(--external-stroke); }
+          svg[data-timeline-ui] .tl-stem-external { stroke: color-mix(in srgb, var(--external-stroke) 45%, var(--lane-stroke)); }
+          svg[data-timeline-ui] .tl-pin-external { fill: var(--external-fill); stroke: color-mix(in srgb, var(--external-stroke) 35%, transparent); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-accent-frontend { stroke: var(--frontend-stroke); }
+          svg[data-timeline-ui] .tl-stem-frontend { stroke: color-mix(in srgb, var(--frontend-stroke) 45%, var(--lane-stroke)); }
+          svg[data-timeline-ui] .tl-pin-frontend { fill: var(--frontend-fill); stroke: color-mix(in srgb, var(--frontend-stroke) 35%, transparent); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-accent-security { stroke: var(--security-stroke); }
+          svg[data-timeline-ui] .tl-stem-security { stroke: color-mix(in srgb, var(--security-stroke) 45%, var(--lane-stroke)); }
+          svg[data-timeline-ui] .tl-pin-security { fill: var(--security-fill); stroke: color-mix(in srgb, var(--security-stroke) 35%, transparent); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-accent-messagebus { stroke: var(--messagebus-stroke); }
+          svg[data-timeline-ui] .tl-stem-messagebus { stroke: color-mix(in srgb, var(--messagebus-stroke) 45%, var(--lane-stroke)); }
+          svg[data-timeline-ui] .tl-pin-messagebus { fill: var(--messagebus-fill); stroke: color-mix(in srgb, var(--messagebus-stroke) 35%, transparent); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-accent-backend { stroke: var(--backend-stroke); }
+          svg[data-timeline-ui] .tl-stem-backend { stroke: color-mix(in srgb, var(--backend-stroke) 45%, var(--lane-stroke)); }
+          svg[data-timeline-ui] .tl-pin-backend { fill: var(--backend-fill); stroke: color-mix(in srgb, var(--backend-stroke) 35%, transparent); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-tick, svg[data-timeline-ui] .tl-time { font-variant-numeric: tabular-nums; }
+          svg[data-timeline-ui] [data-node-id][data-emphasis] > .tl-card { stroke-opacity: 1; stroke-width: 2.4; }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <g data-timeline-evidence="illustrative">
+          <rect x="28" y="14" width="132" height="22" rx="11" class="c-messagebus" stroke-width="1"/>
+          <circle cx="39" cy="25" r="3" class="t-messagebus"/>
+          <text x="99" y="29" class="t-messagebus" font-size="10.5" font-weight="700" text-anchor="middle">Illustrative data</text>
+        </g>
+        <text data-timeline-axis-caption="" x="174" y="29.5" class="t-muted" font-size="11.5">Time: Asia/Shanghai (UTC+08:00) · 2 quiet period(s) compressed (≈)</text>
+
+        <!-- Lanes -->
+        <g data-timeline-lane="release">
+          <rect x="20" y="112" width="595" height="758" rx="10" class="tl-lane" data-graph-role="structural-frame"/>
+          <line x1="143" y1="491" x2="607" y2="491" class="tl-lane-line" stroke-width="1.5" stroke-linecap="round"/>
+          <text x="28" y="495.5" class="t-primary" font-size="13" font-weight="700">Release</text>
+        </g>
+        <g data-timeline-lane="monitoring">
+          <rect x="20" y="880" width="595" height="56" rx="10" class="tl-lane tl-lane-alt" data-graph-role="structural-frame"/>
+          <line x1="143" y1="904" x2="607" y2="904" class="tl-lane-line" stroke-width="1.5" stroke-linecap="round"/>
+          <text x="28" y="908.5" class="t-primary" font-size="13" font-weight="700">Monitoring</text>
+        </g>
+        <g data-timeline-lane="response">
+          <rect x="20" y="946" width="595" height="56" rx="10" class="tl-lane" data-graph-role="structural-frame"/>
+          <line x1="143" y1="970" x2="607" y2="970" class="tl-lane-line" stroke-width="1.5" stroke-linecap="round"/>
+          <text x="28" y="974.5" class="t-primary" font-size="13" font-weight="700">Response</text>
+        </g>
+
+        <!-- Time axis (proportional within each segment; breaks are disclosed) -->
+          <line x1="221" y1="102" x2="221" y2="1002" class="tl-grid" stroke-width="1"/>
+          <line x1="221" y1="98" x2="221" y2="102" class="tl-axis" stroke-width="1"/>
+          <text x="221" y="92" class="t-muted tl-tick" font-size="10.5" text-anchor="middle">01-01 08:00</text>
+          <line x1="330.0712589073634" y1="102" x2="330.0712589073634" y2="1002" class="tl-grid" stroke-width="1"/>
+          <line x1="330.0712589073634" y1="98" x2="330.0712589073634" y2="102" class="tl-axis" stroke-width="1"/>
+          <text x="330.0712589073634" y="92" class="t-muted tl-tick" font-size="10.5" text-anchor="middle">01-02 19:00</text>
+          <line x1="477.62" y1="102" x2="477.62" y2="1002" class="tl-grid" stroke-width="1"/>
+          <line x1="477.62" y1="98" x2="477.62" y2="102" class="tl-axis" stroke-width="1"/>
+          <text x="477.62" y="92" class="t-muted tl-tick" font-size="10.5" text-anchor="middle">01-08 00:00</text>
+          <line x1="143" y1="102" x2="235.07125890736341" y2="102" class="tl-axis" stroke-width="1"/>
+          <line x1="316.0712589073634" y1="102" x2="344.14251781472683" y2="102" class="tl-axis" stroke-width="1"/>
+          <line x1="425.14251781472683" y1="102" x2="607" y2="102" class="tl-axis" stroke-width="1"/>
+          <g data-timeline-break="" data-break-ms="125400000" aria-label="Axis break: 1 d 10 h without events omitted" role="img">
+            <rect x="241.07125890736341" y="102" width="69" height="900" fill="url(#tl-break-hatch)" class="tl-break-band"/>
+            <path d="M 238.57125890736341 96 L 243.57125890736341 108 M 242.57125890736341 96 L 247.57125890736341 108 M 303.5712589073634 96 L 308.5712589073634 108 M 307.5712589073634 96 L 312.5712589073634 108" class="tl-break-zig" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+            <rect x="239.07125890736341" y="61" width="73" height="17" rx="8.5" class="tl-break-chip"/>
+            <text x="275.5712589073634" y="73" class="t-muted" font-size="10" font-weight="700" text-anchor="middle">≈ 1 d 11 h</text>
+          </g>
+          <g data-timeline-break="" data-break-ms="125400000" aria-label="Axis break: 1 d 10 h without events omitted" role="img">
+            <rect x="350.14251781472683" y="102" width="69" height="900" fill="url(#tl-break-hatch)" class="tl-break-band"/>
+            <path d="M 347.64251781472683 96 L 352.64251781472683 108 M 351.64251781472683 96 L 356.64251781472683 108 M 412.64251781472683 96 L 417.64251781472683 108 M 416.64251781472683 96 L 421.64251781472683 108" class="tl-break-zig" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+            <rect x="348.14251781472683" y="61" width="73" height="17" rx="8.5" class="tl-break-chip"/>
+            <text x="384.64251781472683" y="73" class="t-muted" font-size="10" font-weight="700" text-anchor="middle">≈ 1 d 11 h</text>
+          </g>
+
+        <!-- Stems sit behind every card, so a stacked card is never crossed by
+             another event's connector -->
+        <line data-detail="context" data-timeline-stem="event_0" x1="221" y1="491" x2="221" y2="507" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_1" x1="221.07" y1="491" x2="221.07" y2="475" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_2" x1="330.07" y1="491" x2="330.07" y2="507" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_3" x1="330.14" y1="491" x2="330.14" y2="475" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_4" x1="439.14" y1="491" x2="439.14" y2="507" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_5" x1="439.21" y1="491" x2="439.21" y2="475" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_6" x1="454.11" y1="491" x2="454.11" y2="558" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_7" x1="454.18" y1="491" x2="454.18" y2="424" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_8" x1="469.07" y1="491" x2="469.07" y2="609" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_9" x1="469.14" y1="491" x2="469.14" y2="373" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_10" x1="484.04" y1="491" x2="484.04" y2="660" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_11" x1="484.11" y1="491" x2="484.11" y2="322" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_12" x1="499" y1="491" x2="499" y2="711" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_13" x1="499.07" y1="491" x2="499.07" y2="271" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_14" x1="513.96" y1="491" x2="513.96" y2="762" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_15" x1="514.04" y1="491" x2="514.04" y2="220" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_16" x1="528.93" y1="491" x2="528.93" y2="813" class="tl-stem tl-stem-external" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="event_17" x1="529" y1="491" x2="529" y2="169" class="tl-stem tl-stem-external" stroke-width="1"/>
+
+        <!-- One halo layer under every dot, so events seconds apart merge into
+             one outlined capsule instead of cutting crescents into each other -->
+        <circle data-detail="context" cx="221" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="221.07" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="330.07" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="330.14" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="439.14" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="439.21" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="454.11" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="454.18" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="469.07" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="469.14" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="484.04" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="484.11" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="499" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="499.07" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="513.96" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="514.04" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="528.93" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="529" cy="491" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="221" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="221.07" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="330.07" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="330.14" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="439.14" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="439.21" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="454.11" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="454.18" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="469.07" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="469.14" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="484.04" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="484.11" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="499" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="499.07" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="513.96" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="514.04" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="528.93" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+        <circle data-detail="context" cx="529" cy="491" r="6.5" class="tl-pin tl-pin-external"/>
+
+        <!-- Events in time order -->
+        <g id="node-event_0" data-node-id="event_0" data-node-label="Event 0" tabindex="0" role="button" aria-label="Focus Event 0, Release › 01-01 08:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-01 08:00:00 UTC+08:00" data-timeline-at="2026-01-01T00:00:00.000Z" data-timeline-ms="1767225600000" data-timeline-x="221">
+          <title>Event 0 · Release › 01-01 08:00:00 UTC+08:00</title>
+          <rect x="174" y="507" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="174" y="507" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:0" stroke-width="1"/>
+          <line x1="180" y1="514" x2="180" y2="543" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="188" y="526" class="t-external tl-time" font-size="10.5" font-weight="600">01-01 08:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="188" y="543">Event 0</tspan></text>
+          <circle cx="221" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_1" data-node-id="event_1" data-node-label="Event 1" tabindex="0" role="button" aria-label="Focus Event 1, Release › 01-01 08:10:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-01 08:10:00 UTC+08:00" data-timeline-at="2026-01-01T00:10:00.000Z" data-timeline-ms="1767226200000" data-timeline-x="221.07">
+          <title>Event 1 · Release › 01-01 08:10:00 UTC+08:00</title>
+          <rect x="174.07" y="432" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="174.07" y="432" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:1" stroke-width="1"/>
+          <line x1="180.07" y1="439" x2="180.07" y2="468" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="188.07" y="451" class="t-external tl-time" font-size="10.5" font-weight="600">01-01 08:10</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="188.07" y="468">Event 1</tspan></text>
+          <circle cx="221.07" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_2" data-node-id="event_2" data-node-label="Event 2" tabindex="0" role="button" aria-label="Focus Event 2, Release › 01-02 19:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-02 19:00:00 UTC+08:00" data-timeline-at="2026-01-02T11:00:00.000Z" data-timeline-ms="1767351600000" data-timeline-x="330.07">
+          <title>Event 2 · Release › 01-02 19:00:00 UTC+08:00</title>
+          <rect x="283.07" y="507" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="283.07" y="507" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:2" stroke-width="1"/>
+          <line x1="289.07" y1="514" x2="289.07" y2="543" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="297.07" y="526" class="t-external tl-time" font-size="10.5" font-weight="600">01-02 19:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="297.07" y="543">Event 2</tspan></text>
+          <circle cx="330.07" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_3" data-node-id="event_3" data-node-label="Event 3" tabindex="0" role="button" aria-label="Focus Event 3, Release › 01-02 19:10:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-02 19:10:00 UTC+08:00" data-timeline-at="2026-01-02T11:10:00.000Z" data-timeline-ms="1767352200000" data-timeline-x="330.14">
+          <title>Event 3 · Release › 01-02 19:10:00 UTC+08:00</title>
+          <rect x="283.14" y="432" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="283.14" y="432" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:3" stroke-width="1"/>
+          <line x1="289.14" y1="439" x2="289.14" y2="468" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="297.14" y="451" class="t-external tl-time" font-size="10.5" font-weight="600">01-02 19:10</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="297.14" y="468">Event 3</tspan></text>
+          <circle cx="330.14" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_4" data-node-id="event_4" data-node-label="Event 4" tabindex="0" role="button" aria-label="Focus Event 4, Release › 01-04 06:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-04 06:00:00 UTC+08:00" data-timeline-at="2026-01-03T22:00:00.000Z" data-timeline-ms="1767477600000" data-timeline-x="439.14">
+          <title>Event 4 · Release › 01-04 06:00:00 UTC+08:00</title>
+          <rect x="392.14" y="507" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="392.14" y="507" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:4" stroke-width="1"/>
+          <line x1="398.14" y1="514" x2="398.14" y2="543" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="406.14" y="526" class="t-external tl-time" font-size="10.5" font-weight="600">01-04 06:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="406.14" y="543">Event 4</tspan></text>
+          <circle cx="439.14" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_5" data-node-id="event_5" data-node-label="Event 5" tabindex="0" role="button" aria-label="Focus Event 5, Release › 01-04 06:10:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-04 06:10:00 UTC+08:00" data-timeline-at="2026-01-03T22:10:00.000Z" data-timeline-ms="1767478200000" data-timeline-x="439.21">
+          <title>Event 5 · Release › 01-04 06:10:00 UTC+08:00</title>
+          <rect x="392.21" y="432" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="392.21" y="432" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:5" stroke-width="1"/>
+          <line x1="398.21" y1="439" x2="398.21" y2="468" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="406.21" y="451" class="t-external tl-time" font-size="10.5" font-weight="600">01-04 06:10</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="406.21" y="468">Event 5</tspan></text>
+          <circle cx="439.21" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_6" data-node-id="event_6" data-node-label="Event 6" tabindex="0" role="button" aria-label="Focus Event 6, Release › 01-05 17:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-05 17:00:00 UTC+08:00" data-timeline-at="2026-01-05T09:00:00.000Z" data-timeline-ms="1767603600000" data-timeline-x="454.11">
+          <title>Event 6 · Release › 01-05 17:00:00 UTC+08:00</title>
+          <rect x="407.11" y="558" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="407.11" y="558" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:6" stroke-width="1"/>
+          <line x1="413.11" y1="565" x2="413.11" y2="594" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="421.11" y="577" class="t-external tl-time" font-size="10.5" font-weight="600">01-05 17:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="421.11" y="594">Event 6</tspan></text>
+          <circle cx="454.11" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_7" data-node-id="event_7" data-node-label="Event 7" tabindex="0" role="button" aria-label="Focus Event 7, Release › 01-05 17:10:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-05 17:10:00 UTC+08:00" data-timeline-at="2026-01-05T09:10:00.000Z" data-timeline-ms="1767604200000" data-timeline-x="454.18">
+          <title>Event 7 · Release › 01-05 17:10:00 UTC+08:00</title>
+          <rect x="407.18" y="381" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="407.18" y="381" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:7" stroke-width="1"/>
+          <line x1="413.18" y1="388" x2="413.18" y2="417" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="421.18" y="400" class="t-external tl-time" font-size="10.5" font-weight="600">01-05 17:10</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="421.18" y="417">Event 7</tspan></text>
+          <circle cx="454.18" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_8" data-node-id="event_8" data-node-label="Event 8" tabindex="0" role="button" aria-label="Focus Event 8, Release › 01-07 04:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-07 04:00:00 UTC+08:00" data-timeline-at="2026-01-06T20:00:00.000Z" data-timeline-ms="1767729600000" data-timeline-x="469.07">
+          <title>Event 8 · Release › 01-07 04:00:00 UTC+08:00</title>
+          <rect x="422.07" y="609" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="422.07" y="609" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:8" stroke-width="1"/>
+          <line x1="428.07" y1="616" x2="428.07" y2="645" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="436.07" y="628" class="t-external tl-time" font-size="10.5" font-weight="600">01-07 04:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="436.07" y="645">Event 8</tspan></text>
+          <circle cx="469.07" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_9" data-node-id="event_9" data-node-label="Event 9" tabindex="0" role="button" aria-label="Focus Event 9, Release › 01-07 04:10:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-07 04:10:00 UTC+08:00" data-timeline-at="2026-01-06T20:10:00.000Z" data-timeline-ms="1767730200000" data-timeline-x="469.14">
+          <title>Event 9 · Release › 01-07 04:10:00 UTC+08:00</title>
+          <rect x="422.14" y="330" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="422.14" y="330" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:9" stroke-width="1"/>
+          <line x1="428.14" y1="337" x2="428.14" y2="366" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="436.14" y="349" class="t-external tl-time" font-size="10.5" font-weight="600">01-07 04:10</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="436.14" y="366">Event 9</tspan></text>
+          <circle cx="469.14" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_10" data-node-id="event_10" data-node-label="Event 10" tabindex="0" role="button" aria-label="Focus Event 10, Release › 01-08 15:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-08 15:00:00 UTC+08:00" data-timeline-at="2026-01-08T07:00:00.000Z" data-timeline-ms="1767855600000" data-timeline-x="484.04">
+          <title>Event 10 · Release › 01-08 15:00:00 UTC+08:00</title>
+          <rect x="437.04" y="660" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="437.04" y="660" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:10" stroke-width="1"/>
+          <line x1="443.04" y1="667" x2="443.04" y2="696" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="451.04" y="679" class="t-external tl-time" font-size="10.5" font-weight="600">01-08 15:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="451.04" y="696">Event 10</tspan></text>
+          <circle cx="484.04" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_11" data-node-id="event_11" data-node-label="Event 11" tabindex="0" role="button" aria-label="Focus Event 11, Release › 01-08 15:10:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-08 15:10:00 UTC+08:00" data-timeline-at="2026-01-08T07:10:00.000Z" data-timeline-ms="1767856200000" data-timeline-x="484.11">
+          <title>Event 11 · Release › 01-08 15:10:00 UTC+08:00</title>
+          <rect x="437.11" y="279" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="437.11" y="279" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:11" stroke-width="1"/>
+          <line x1="443.11" y1="286" x2="443.11" y2="315" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="451.11" y="298" class="t-external tl-time" font-size="10.5" font-weight="600">01-08 15:10</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="451.11" y="315">Event 11</tspan></text>
+          <circle cx="484.11" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_12" data-node-id="event_12" data-node-label="Event 12" tabindex="0" role="button" aria-label="Focus Event 12, Release › 01-10 02:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-10 02:00:00 UTC+08:00" data-timeline-at="2026-01-09T18:00:00.000Z" data-timeline-ms="1767981600000" data-timeline-x="499">
+          <title>Event 12 · Release › 01-10 02:00:00 UTC+08:00</title>
+          <rect x="452" y="711" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="452" y="711" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="458" y1="718" x2="458" y2="747" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="466" y="730" class="t-external tl-time" font-size="10.5" font-weight="600">01-10 02:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="466" y="747">Event 12</tspan></text>
+          <circle cx="499" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_13" data-node-id="event_13" data-node-label="Event 13" tabindex="0" role="button" aria-label="Focus Event 13, Release › 01-10 02:10:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-10 02:10:00 UTC+08:00" data-timeline-at="2026-01-09T18:10:00.000Z" data-timeline-ms="1767982200000" data-timeline-x="499.07">
+          <title>Event 13 · Release › 01-10 02:10:00 UTC+08:00</title>
+          <rect x="452.07" y="228" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="452.07" y="228" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="458.07" y1="235" x2="458.07" y2="264" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="466.07" y="247" class="t-external tl-time" font-size="10.5" font-weight="600">01-10 02:10</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="466.07" y="264">Event 13</tspan></text>
+          <circle cx="499.07" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_14" data-node-id="event_14" data-node-label="Event 14" tabindex="0" role="button" aria-label="Focus Event 14, Release › 01-11 13:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-11 13:00:00 UTC+08:00" data-timeline-at="2026-01-11T05:00:00.000Z" data-timeline-ms="1768107600000" data-timeline-x="513.96">
+          <title>Event 14 · Release › 01-11 13:00:00 UTC+08:00</title>
+          <rect x="466.96000000000004" y="762" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="466.96000000000004" y="762" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="472.96000000000004" y1="769" x2="472.96000000000004" y2="798" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="480.96000000000004" y="781" class="t-external tl-time" font-size="10.5" font-weight="600">01-11 13:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="480.96000000000004" y="798">Event 14</tspan></text>
+          <circle cx="513.96" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_15" data-node-id="event_15" data-node-label="Event 15" tabindex="0" role="button" aria-label="Focus Event 15, Release › 01-11 13:10:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-11 13:10:00 UTC+08:00" data-timeline-at="2026-01-11T05:10:00.000Z" data-timeline-ms="1768108200000" data-timeline-x="514.04">
+          <title>Event 15 · Release › 01-11 13:10:00 UTC+08:00</title>
+          <rect x="467.03999999999996" y="177" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="467.03999999999996" y="177" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="473.03999999999996" y1="184" x2="473.03999999999996" y2="213" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="481.03999999999996" y="196" class="t-external tl-time" font-size="10.5" font-weight="600">01-11 13:10</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="481.03999999999996" y="213">Event 15</tspan></text>
+          <circle cx="514.04" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_16" data-node-id="event_16" data-node-label="Event 16" tabindex="0" role="button" aria-label="Focus Event 16, Release › 01-13 00:00:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-13 00:00:00 UTC+08:00" data-timeline-at="2026-01-12T16:00:00.000Z" data-timeline-ms="1768233600000" data-timeline-x="528.93">
+          <title>Event 16 · Release › 01-13 00:00:00 UTC+08:00</title>
+          <rect x="481.92999999999995" y="813" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="481.92999999999995" y="813" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="487.92999999999995" y1="820" x2="487.92999999999995" y2="849" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="495.92999999999995" y="832" class="t-external tl-time" font-size="10.5" font-weight="600">01-13 00:00</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="495.92999999999995" y="849">Event 16</tspan></text>
+          <circle cx="528.93" cy="491" r="4.75" class="t-external"/>
+        </g>
+        <g id="node-event_17" data-node-id="event_17" data-node-label="Event 17" tabindex="0" role="button" aria-label="Focus Event 17, Release › 01-13 00:10:00 UTC+08:00" aria-pressed="false" data-node-kind="external" data-node-context="Release › 01-13 00:10:00 UTC+08:00" data-timeline-at="2026-01-12T16:10:00.000Z" data-timeline-ms="1768234200000" data-timeline-x="529">
+          <title>Event 17 · Release › 01-13 00:10:00 UTC+08:00</title>
+          <rect x="482" y="126" width="94" height="43" rx="7" class="c-mask"/>
+          <rect x="482" y="126" width="94" height="43" rx="7" class="c-external tl-card" data-animate="node" style="--step:12" stroke-width="1"/>
+          <line x1="488" y1="133" x2="488" y2="162" class="tl-accent tl-accent-external" stroke-width="3" stroke-linecap="round"/>
+          <text x="496" y="145" class="t-external tl-time" font-size="10.5" font-weight="600">01-13 00:10</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="496" y="162">Event 17</tspan></text>
+          <circle cx="529" cy="491" r="4.75" class="t-external"/>
+        </g>
+
+        <!-- Legend -->
+
+      </svg>

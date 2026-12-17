@@ -31,6 +31,11 @@ internal static class Renderers
 // (`Archify.Render` binds to the root namespace, CS0234).
 public static class ArchifyNet
 {
+    // cli.mjs loadDiagram (v3.3.5 :91): the template with the software-notices script before its first `</head>`.
+    // ponytail: inserted per render (one IndexOf and concat) so the test seam SoftwareNotices.Override takes effect.
+    static readonly Lazy<string> RawTemplate = new(() => Resources.Text("assets/template.html"));
+    static string Template => Shared.SoftwareNotices.InTemplate(RawTemplate.Value, Shared.SoftwareNotices.Html);
+
     /// <summary>Runs the load gates and the typed renderer; problems come back as diagnostics, never as exceptions.</summary>
     /// <remarks>
     /// Known deviations from upstream (full list in docs/deviations.md):
@@ -40,16 +45,13 @@ public static class ArchifyNet
     /// syllable) while the port splits across clusters V8 joins (a ZWJ before a pictograph after a letter, UAX #29 WB3c; a Format/Prepend-led
     /// cluster after a letter), and a non-POSIX host locale is assumed (under <c>LANG=C</c> V8 splits <c>api.example.com</c>
     /// at the dots). Every other text path, zh-CN included, is byte-exact.
-    /// A workflow render returns the compiler receipt (upstream's <c>--layout-json</c>) as <c>Layout</c>; dataflow returns null.
+    /// <c>Layout</c> is the report upstream's <c>--layout-json</c> prints (for workflow the compiler receipt).
     /// Time zones use the operating system's zone table, not Node's tzdata: before a zone's first transition the port shows the base
     /// offset (an <c>Asia/Shanghai</c> event at <c>0001-01-01T00:00:00Z</c> is <c>UTC+08:06</c> upstream, <c>UTC+08:00</c> here), and before
     /// the table's first adjustment rule that rule is extrapolated backwards (<c>Pacific/Chatham</c> and <c>Australia/Lord_Howe</c> in 1970
     /// read +13:45/+11:00 instead of +12:45/+10:00). UTC and fixed offsets are exact for every year.
     /// <c>Date.parse</c> outside the timeline schema's timestamp shape is NaN in the port; the schema gate rejects such strings before
     /// any renderer runs.
-    /// An erd entity with neither <c>row</c>/<c>col</c> nor <c>pos</c> whose relationships carry labels fails with <c>internal/unclassified</c>
-    /// as upstream does, but the message and evidence carry the .NET exception where upstream has <c>Cannot read properties of undefined (reading '0')</c>
-    /// and the JS <c>TypeError</c>.
     /// Repository evidence (<c>RenderOptions.RepoRoot</c>): <c>repository-evidence/root-identity-indeterminate</c> is unreachable (the root is
     /// compared with <c>git rev-parse --show-prefix</c>; upstream reaches it only through a mocked stat); Node's spawn error strings are
     /// synthesised (<c>spawnSync git ENOENT</c>, <c>spawnSync git ENOBUFS</c>) and an errno outside the port's table prints its number;
@@ -69,24 +71,43 @@ public static class ArchifyNet
         Run(type, diagram, options, afterLoadGates, (ctx, root) =>
         {
             var (svg, cards, layout) = Renderers.For(type).Render(ctx);
-            var meta = root["meta"]!.AsObject();
             var cardsHtml = Utils.RenderCards(cards);
-            var html = TemplateWriter.Apply(Resources.Text("assets/template.html"), meta.Str("title")!, meta.Str("subtitle"), svg, cardsHtml,
-                meta.Str("locale"), string.IsNullOrEmpty(meta.Str("visual_preset")) ? "classic" : meta.Str("visual_preset")!, ctx.SourceEvidence, ctx.Locale);
-            return new RenderResult(html, svg, cardsHtml, ctx.Diagnostics.Recorded, layout, null, []);
+            return new RenderResult(RenderDiagramHtml(ctx, svg, cardsHtml), svg, cardsHtml, ctx.Diagnostics.Recorded, layout, null, []);
         }, (error, diagnostics, thrown) => new RenderResult("", "", "", diagnostics, null, error, thrown));
 
-    /// <summary><c>validate &lt;type&gt; &lt;input&gt; --layout-json</c>: the same gates as <see cref="Render"/>, then the layout
-    /// report without SVG or HTML. Architecture and workflow only, as upstream (A:6849-6855).</summary>
-    public static LayoutOutcome Layout(DiagramType type, JsonNode diagram, RenderOptions? options = null)
+    // cli.mjs renderDiagramHtml: the page around a rendered SVG. Also the lifecycle compactSpine and loop-lane rechecks.
+    internal static string RenderDiagramHtml(RenderContext ctx, string svg, string cardsHtml)
     {
-        NativeOnly(type);
-        if (type is not (DiagramType.Architecture or DiagramType.Workflow))
-            throw new ArgumentOutOfRangeException(nameof(type), type, "--layout-json supports architecture and workflow only");
-        return Run(type, diagram, options, null,
-            (ctx, _) => type == DiagramType.Architecture ? ArchitectureRenderer.LayoutMode(ctx) : WorkflowRenderer.LayoutMode(ctx),
-            (error, diagnostics, _) => new LayoutOutcome(false, null, error, diagnostics));
+        var root = ctx.Diagram;
+        var meta = root["meta"]!.AsObject();
+        return TemplateWriter.Apply(Template, meta.Str("title")!, meta.Str("subtitle"), svg, cardsHtml,
+            meta.Str("locale"), string.IsNullOrEmpty(meta.Str("visual_preset")) ? "classic" : meta.Str("visual_preset")!, ctx.SourceEvidence, ctx.Locale,
+            diagramButton: ctx.Type == DiagramType.Architecture && meta["repository"].Truthy(),   // cli.mjs:245
+            feedbackLinks: TemplateWriter.FeedbackLinks(meta["feedback_links"]),
+            // cli.mjs:247-248. Upstream collects only when the renderer passes `diagram`; the types that do not have no
+            // `explanation` or `payload` in their schema, so collecting for every type gives the same page.
+            explanations: DiagramLoader.CollectExplanations(ctx.Type, root), payloads: DiagramLoader.CollectPayloads(ctx.Type, root));
     }
+
+    /// <summary><c>validate &lt;type&gt; &lt;input&gt; --layout-json</c>: the same gates as <see cref="Render"/>, then the layout
+    /// report each renderer's `--layout-json` branch prints (v3.3.5): tree, timeline and waterfall without rendering the SVG,
+    /// dataflow, lifecycle and sequence read back from the rendered SVG.</summary>
+    public static LayoutOutcome Layout(DiagramType type, JsonNode diagram, RenderOptions? options = null) =>
+        Run(type, diagram, options, null, (ctx, _) =>
+        {
+            LayoutOutcome Report(JsonObject report) => new(true, report, null, ctx.Diagnostics.Recorded);
+            return type switch
+            {
+                DiagramType.Architecture => ArchitectureRenderer.LayoutMode(ctx),
+                DiagramType.Workflow => WorkflowRenderer.LayoutMode(ctx),
+                DiagramType.Class => ClassRenderer.LayoutMode(ctx),
+                DiagramType.Erd => Report(ErdRenderer.BuildLayoutReport(ctx)),
+                DiagramType.Tree => Report(TreeRenderer.LayoutJson(ctx)),
+                DiagramType.Timeline => Report(TimelineRenderer.LayoutJson(ctx)),
+                DiagramType.Waterfall => Report(WaterfallRenderer.LayoutJson(ctx)),
+                _ => Report(Renderers.For(type).Render(ctx).Layout!.Report),
+            };
+        }, (error, diagnostics, _) => new LayoutOutcome(false, null, error, diagnostics));
 
     // cli.mjs loadDiagramWithBrandMarks, then `body`; anything thrown becomes `failure(error, diagnostics, thrown)` as
     // installRendererDiagnosticBoundary's rendererFailure does (an unclassified error becomes internal/unclassified).
@@ -161,9 +182,9 @@ public static class ArchifyNet
         if (options?.RequireProvenance == true) throw new NotSupportedException("provenance checks are in the archify CLI (check --require-provenance)");
         ArgumentNullException.ThrowIfNull(html);
         JsonObject report;
-        if (ExplainerCheck.IsExplainerHtml(Encoding.UTF8.GetString(html)))
+        if (ExplainerCheck.FindExplainerMarkup(Encoding.UTF8.GetString(html)) is { } markup)
         {
-            report = ExplainerCheck.Check(html);
+            report = ExplainerCheck.Check(html, markup: markup);
             report.Remove("file");
         }
         else report = ArtifactChecker.Check(html);
@@ -231,7 +252,7 @@ public static class CheckerDiagnostics
                 ? new JsonObject { ["relationship"] = issue["relationship"]!.DeepClone() }
                 : new JsonObject { ["check"] = "composition" };
             if (!issue["relationship"].Truthy() && issue["nodeId"].Truthy()) subject["nodeId"] = issue["nodeId"]!.DeepClone();
-            diagnostics.Add(new(code, Severity.Error, $"Final artifact failed {code}.", subject, evidence, CompositionFixes(issue), null));
+            diagnostics.Add(new(code, Severity.Error, $"Final artifact failed {code}.", subject, evidence, [.. CompositionFixes(issue)], null));
         }
         foreach (var node in checker.Arr("checks").AsArrayOrEmpty())
         {
@@ -254,7 +275,7 @@ public static class CheckerDiagnostics
             diagnostics.Add(new($"artifact/{name.Replace('_', '-')}", Severity.Error,
                 firstDetail is not null ? Js.PrimitiveString(firstDetail) : $"Final artifact failed {name}.",
                 new JsonObject { ["check"] = name }, new JsonObject { ["details"] = details },
-                CHECK_FIXES.GetValueOrDefault(name) ?? [], null));
+                [.. CHECK_FIXES.GetValueOrDefault(name) ?? []], null));
         }
         return diagnostics.Count > 0 ? diagnostics : [new("artifact/check-failed", Severity.Error,
             "Final artifact check failed without a classified diagnostic.", new JsonObject { ["check"] = "unknown" }, new JsonObject(), [], null)];

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Waterfall validation failed:\n- Span \"auth\" names parent \"requset\", which is not declared.",
+  "diagnostics": [
+    {
+      "code": "waterfall/missing-parent",
+      "severity": "error",
+      "message": "Span \"auth\" names parent \"requset\", which is not declared.",
+      "subject": {
+        "diagramType": "waterfall",
+        "path": "/spans/1/parent",
+        "nodeId": "auth"
+      },
+      "evidence": {
+        "parent": "requset",
+        "candidates": [
+          "request"
+        ],
+        "verifiedParentId": "request",
+        "verifiedRepair": {
+          "kind": "source-confirmed-reference",
+          "scope": "complete-waterfall-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/spans/1/parent",
+              "value": "request"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If span \"request\" is the recorded parent in the trace, apply these edits together: set /spans/1/parent to \"request\".",
+        "Check the trace and name its declared parent span."
+      ]
+    }
+  ]
+}

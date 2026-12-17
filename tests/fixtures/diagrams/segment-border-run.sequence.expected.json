@@ -30,9 +30,21 @@
         "to": [
           695.1666666666666,
           270
-        ]
+        ],
+        "verifiedRepair": {
+          "kind": "optional-vertical-schedule",
+          "scope": "complete-sequence-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/segments/1/from",
+              "value": 266
+            }
+          ]
+        }
       },
       "supportedFixes": [
+        "if message and region y coordinates are flexible, set /segments/1/from to 266 together to clear the crowding and preserve region membership",
         "move the message y so it crosses a segment boundary perpendicularly or stays clearly inside the segment"
       ]
     },

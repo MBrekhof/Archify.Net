@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Note Han run",
+    "output": "sequence-note-han-run.html",
+    "quality_profile": "showcase",
+    "column_fit": "spread"
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "backend",
+      "label": "CLIENT"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API"
+    },
+    {
+      "id": "db",
+      "type": "backend",
+      "label": "DB"
+    },
+    {
+      "id": "cache",
+      "type": "backend",
+      "label": "CACHE"
+    },
+    {
+      "id": "queue",
+      "type": "backend",
+      "label": "QUEUE"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "WORKER"
+    },
+    {
+      "id": "store",
+      "type": "backend",
+      "label": "STORE"
+    }
+  ],
+  "messages": [
+    {
+      "from": "client",
+      "to": "api",
+      "y": 200,
+      "label": "request",
+      "note": "评分：会话 ID 匹配 +4、匹配 file-edit seq +4、非空事件 +1；取最高且大于 0 的结果。"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Generated",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "types": [
+    {
+      "id": "t0",
+      "label": "Type0",
+      "kind": "abstract",
+      "row": 0,
+      "col": 0,
+      "methods": [
+        {
+          "name": "run",
+          "parameters": "",
+          "returns": "void",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "id": "t1",
+      "label": "Type1",
+      "kind": "class",
+      "row": 1,
+      "col": 0,
+      "methods": [
+        {
+          "name": "run",
+          "parameters": "",
+          "returns": "void",
+          "visibility": "public"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "label": "Type2",
+      "kind": "abstract",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "a0",
+          "type": "string",
+          "visibility": "private"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r0",
+      "from": "t2",
+      "to": "t0",
+      "kind": "dependency",
+      "label": "creates"
+    },
+    {
+      "id": "r1",
+      "from": "t1",
+      "to": "t2",
+      "kind": "inheritance",
+      "label": "uses"
+    },
+    {
+      "id": "r2",
+      "from": "t1",
+      "to": "t0",
+      "kind": "dependency",
+      "label": "creates"
+    },
+    {
+      "id": "r3",
+      "from": "t2",
+      "to": "t1",
+      "kind": "aggregation"
+    },
+    {
+      "id": "r4",
+      "from": "t2",
+      "to": "t0",
+      "kind": "inheritance"
+    }
+  ]
+}

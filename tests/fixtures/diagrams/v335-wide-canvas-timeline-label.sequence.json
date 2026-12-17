@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Complete timeline",
+    "output": "sequence-complete-timeline.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API"
+    }
+  ],
+  "messages": [
+    {
+      "id": "request",
+      "from": "client",
+      "to": "api",
+      "y": 200,
+      "label": "POST /api/v1/accounts/{accountId}/transactions/{transactionId}/settlement?include=balance,ledger"
+    }
+  ]
+}

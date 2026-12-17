@@ -1,0 +1,20 @@
+{
+  "diagnostics": [
+    {
+      "code": "repository-evidence/revision-not-commit",
+      "severity": "error",
+      "message": "Evidence revision 91bf2de4ad1e381173df42ef3f1909cf540bb7b8 must identify a commit object.",
+      "subject": {
+        "surface": "repository-evidence",
+        "repoRoot": "<ROOT>"
+      },
+      "evidence": {
+        "revision": "91bf2de4ad1e381173df42ef3f1909cf540bb7b8",
+        "objectType": "tree"
+      },
+      "supportedFixes": [
+        "pin the full peeled commit SHA instead of a tag, tree or blob object ID"
+      ]
+    }
+  ]
+}

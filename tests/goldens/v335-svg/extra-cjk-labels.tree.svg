@@ -1,0 +1,228 @@
+<svg viewBox="0 0 1593 361" role="img" lang="zh-TW" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-tree-ui="" data-tree-direction="down" data-reader-fit="intrinsic-height" data-reader-min-text="10">
+        <title id="archify-diagram-title">商戶付款營運管理手冊</title>
+        <desc id="archify-diagram-description">由 Archify 產生的階層圖。</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-tree-ui] .tree-hue-root { --tree-hue: var(--text-muted); --tree-wash: transparent; }
+          svg[data-tree-ui] .tree-hue-backend { --tree-hue: var(--backend-stroke); --tree-wash: var(--backend-fill); }
+          svg[data-tree-ui] .tree-hue-database { --tree-hue: var(--database-stroke); --tree-wash: var(--database-fill); }
+          svg[data-tree-ui] .tree-hue-cloud { --tree-hue: var(--cloud-stroke); --tree-wash: var(--cloud-fill); }
+          svg[data-tree-ui] .tree-hue-frontend { --tree-hue: var(--frontend-stroke); --tree-wash: var(--frontend-fill); }
+          svg[data-tree-ui] .tree-hue-messagebus { --tree-hue: var(--messagebus-stroke); --tree-wash: var(--messagebus-fill); }
+          svg[data-tree-ui] .tree-hue-external { --tree-hue: var(--external-stroke); --tree-wash: var(--external-fill); }
+          svg[data-tree-ui] .tree-edge { stroke-linejoin: round; stroke-linecap: round; }
+          svg[data-tree-ui] .tree-edge-trunk { stroke: color-mix(in srgb, var(--text) 18%, var(--arrow)); }
+          svg[data-tree-ui] .tree-edge-hued { stroke: color-mix(in srgb, var(--tree-hue) 42%, var(--arrow)); }
+          svg[data-tree-ui] .tree-root { fill: var(--text); stroke: none; }
+          svg[data-tree-ui] [data-tree-depth="0"] .tree-label { fill: var(--mask); }
+          svg[data-tree-ui] [data-tree-depth="0"] .tree-sublabel { fill: var(--mask); opacity: 0.68; }
+          svg[data-tree-ui] .tree-branch { fill: var(--tree-wash); stroke: color-mix(in srgb, var(--tree-hue) 48%, var(--lane-stroke)); }
+          svg[data-tree-ui] .tree-leaf { fill: var(--mask); stroke: color-mix(in srgb, var(--tree-hue) 22%, var(--lane-stroke)); }
+          svg[data-tree-ui] .tree-socket { fill: var(--mask); stroke: var(--tree-hue); pointer-events: none; }
+          svg[data-tree-ui] .tree-accent { stroke: var(--tree-hue); pointer-events: none; }
+          svg[data-tree-ui] [data-tree-stack] { display: none; fill: var(--mask); stroke: color-mix(in srgb, var(--tree-hue) 70%, var(--lane-stroke)); }
+          svg[data-tree-ui] [data-tree-collapsed] [data-tree-stack] { display: inline; }
+          svg[data-tree-ui] [data-tree-hidden] { display: none; }
+          svg[data-tree-ui] .tree-toggle-hit { fill: transparent; }
+          svg[data-tree-ui] .tree-toggle-disc { fill: var(--mask); stroke: color-mix(in srgb, var(--tree-hue) 55%, var(--lane-stroke)); transition: stroke 0.15s ease, fill 0.15s ease; }
+          svg[data-tree-ui] .tree-toggle-glyph { stroke: var(--text-muted); fill: none; transition: stroke 0.15s ease; }
+          svg[data-tree-ui] .tree-toggle-count { display: none; }
+          svg[data-tree-ui] .tree-count-pill { fill: var(--tree-hue); stroke: none; }
+          svg[data-tree-ui] .tree-toggle-count text { fill: var(--mask); }
+          svg[data-tree-ui] [data-tree-toggle] { cursor: pointer; outline: none; }
+          svg[data-tree-ui] [data-tree-toggle][aria-expanded="true"] .tree-toggle-plus { display: none; }
+          svg[data-tree-ui] [data-tree-toggle][aria-expanded="false"] .tree-toggle-count { display: inline; }
+          svg[data-tree-ui] [data-tree-toggle][aria-expanded="false"] .tree-toggle-disc { fill: var(--tree-hue); stroke: var(--tree-hue); }
+          svg[data-tree-ui] [data-tree-toggle][aria-expanded="false"] .tree-toggle-glyph { stroke: var(--mask); }
+          svg[data-tree-ui] [data-tree-toggle]:hover .tree-toggle-disc,
+          svg[data-tree-ui] [data-tree-toggle]:focus-visible .tree-toggle-disc { stroke: var(--tree-hue); stroke-width: 2; }
+          svg[data-tree-ui] [data-tree-toggle]:hover .tree-toggle-glyph,
+          svg[data-tree-ui] [data-tree-toggle]:focus-visible .tree-toggle-glyph { stroke: var(--text); }
+          svg[data-tree-ui] [data-tree-expand-all] { cursor: pointer; outline: none; }
+          svg[data-tree-ui] [data-tree-expand-all] rect { fill: var(--mask); stroke: var(--lane-stroke); }
+          svg[data-tree-ui] [data-tree-expand-all]:is(:hover, :focus-visible) rect { stroke: var(--arrow-emphasis); stroke-width: 2; }
+          svg[data-tree-ui]:not([data-tree-any-collapsed]) [data-tree-expand-all] { display: none; }
+          svg[data-tree-ui] [data-node-id][data-emphasis] > :is(.tree-root, .tree-branch, .tree-leaf) { stroke-width: 2.4; }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Containment links -->
+        <path data-edge-from="operations" data-edge-to="onboarding" data-edge-key="0" data-tree-ancestors="operations" data-composition-points="796.5,123;796.5,151;292,151;292,179" d="M 796.5 123 L 796.5 141 Q 796.5 151 786.5 151 L 302 151 Q 292 151 292 161 L 292 179" class="a-default tree-edge tree-edge-trunk" data-animate="edge" style="--step:1" stroke-width="1.8"/>
+        <path data-edge-from="onboarding" data-edge-to="review" data-edge-key="1" data-tree-ancestors="onboarding operations" data-composition-points="292,220;292,248;163,248;163,276" d="M 292 220 L 292 238 Q 292 248 282 248 L 173 248 Q 163 248 163 258 L 163 276" class="a-default tree-edge tree-edge-hued tree-hue-backend" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="onboarding" data-edge-to="activate" data-edge-key="2" data-tree-ancestors="onboarding operations" data-composition-points="292,220;292,248;420,248;420,276" d="M 292 220 L 292 238 Q 292 248 302 248 L 410 248 Q 420 248 420 258 L 420 276" class="a-default tree-edge tree-edge-hued tree-hue-backend" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="operations" data-edge-to="acceptance" data-edge-key="3" data-tree-ancestors="operations" data-composition-points="797,123;797,179" d="M 797 123 L 797 179" class="a-default tree-edge tree-edge-trunk" data-animate="edge" style="--step:1" stroke-width="1.8"/>
+        <path data-edge-from="acceptance" data-edge-to="authorize" data-edge-key="4" data-tree-ancestors="acceptance operations" data-composition-points="797,220;797,248;668.5,248;668.5,276" d="M 797 220 L 797 238 Q 797 248 787 248 L 678.5 248 Q 668.5 248 668.5 258 L 668.5 276" class="a-default tree-edge tree-edge-hued tree-hue-database" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="acceptance" data-edge-to="capture" data-edge-key="5" data-tree-ancestors="acceptance operations" data-composition-points="797,220;797,248;925,248;925,276" d="M 797 220 L 797 238 Q 797 248 807 248 L 915 248 Q 925 248 925 258 L 925 276" class="a-default tree-edge tree-edge-hued tree-hue-database" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="operations" data-edge-to="fraud" data-edge-key="6" data-tree-ancestors="operations" data-composition-points="796.5,123;796.5,151;1314,151;1314,179" d="M 796.5 123 L 796.5 141 Q 796.5 151 806.5 151 L 1304 151 Q 1314 151 1314 161 L 1314 179" class="a-default tree-edge tree-edge-trunk" data-animate="edge" style="--step:1" stroke-width="1.8"/>
+        <path data-edge-from="fraud" data-edge-to="block" data-edge-key="7" data-tree-ancestors="fraud operations" data-composition-points="1314,220;1314,248;1181.5,248;1181.5,276" d="M 1314 220 L 1314 238 Q 1314 248 1304 248 L 1191.5 248 Q 1181.5 248 1181.5 258 L 1181.5 276" class="a-default tree-edge tree-edge-hued tree-hue-cloud" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="fraud" data-edge-to="allow" data-edge-key="8" data-tree-ancestors="fraud operations" data-composition-points="1314,220;1314,248;1446.5,248;1446.5,276" d="M 1314 220 L 1314 238 Q 1314 248 1324 248 L 1436.5 248 Q 1446.5 248 1446.5 258 L 1446.5 276" class="a-default tree-edge tree-edge-hued tree-hue-cloud" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+
+        <!-- Nodes -->
+        <g id="node-operations" data-node-id="operations" data-node-label="商戶付款營運管理手冊" tabindex="0" role="button" aria-label="聚焦商戶付款營運管理手冊，依負責團隊查閱各項作業流程, 根節點" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="依負責團隊查閱各項作業流程" data-node-context="根節點" data-tree-depth="0" class="tree-hue-root">
+          <title>商戶付款營運管理手冊 · 依負責團隊查閱各項作業流程 · 根節點</title>
+          <rect data-tree-stack="" x="694" y="69" width="215" height="59" rx="10" class="tree-stack-frontend" stroke-width="1.2"/>
+          <rect x="689" y="64" width="215" height="59" rx="10" class="c-mask"/>
+          <rect x="689" y="64" width="215" height="59" rx="10" class="c-frontend tree-root" data-animate="node" style="--step:0" stroke-width="0"/>
+
+
+          <text data-node-label="" x="796.5" class="t-primary tree-label" font-size="14.5" font-weight="750" text-anchor="middle"><tspan x="796.5" y="88.5">商戶付款營運管理手冊</tspan></text>
+          <text data-detail="context" x="796.5" class="t-muted tree-sublabel" font-size="11" text-anchor="middle"><tspan x="796.5" y="107.5">依負責團隊查閱各項作業流程</tspan></text>
+        </g>
+        <g id="node-onboarding" data-node-id="onboarding" data-node-label="商戶服務開通" tabindex="0" role="button" aria-label="聚焦商戶服務開通，分支節點" aria-pressed="false" data-node-kind="backend" data-node-context="分支節點" data-tree-depth="1" data-tree-ancestors="operations" class="tree-hue-backend">
+          <title>商戶服務開通 · 分支節點</title>
+          <rect data-tree-stack="" x="227" y="184" width="140" height="41" rx="10" class="tree-stack-backend" stroke-width="1.2"/>
+          <rect x="222" y="179" width="140" height="41" rx="10" class="c-mask"/>
+          <rect x="222" y="179" width="140" height="41" rx="10" class="c-backend tree-branch" data-animate="node" style="--step:1" stroke-width="1.2"/>
+
+          <circle cx="292" cy="179" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="292" class="t-primary tree-label" font-size="13" font-weight="700" text-anchor="middle"><tspan x="292" y="203.5">商戶服務開通</tspan></text>
+
+        </g>
+        <g id="node-review" data-node-id="review" data-node-label="查核申請商戶及實際受益人身分" tabindex="0" role="button" aria-label="聚焦查核申請商戶及實際受益人身分，葉節點" aria-pressed="false" data-node-kind="external" data-node-context="葉節點" data-tree-depth="2" data-tree-ancestors="onboarding operations" class="tree-hue-backend">
+          <title>查核申請商戶及實際受益人身分 · 葉節點</title>
+
+          <rect x="32" y="276" width="262" height="41" rx="10" class="c-mask"/>
+          <rect x="32" y="276" width="262" height="41" rx="10" class="c-external tree-leaf" data-animate="node" style="--step:2" stroke-width="1"/>
+
+          <circle cx="163" cy="276" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="163" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="163" y="300.5">查核申請商戶及實際受益人身分</tspan></text>
+
+        </g>
+        <g id="node-activate" data-node-id="activate" data-node-label="啟用商戶正式付款服務" tabindex="0" role="button" aria-label="聚焦啟用商戶正式付款服務，葉節點" aria-pressed="false" data-node-kind="external" data-node-context="葉節點" data-tree-depth="2" data-tree-ancestors="onboarding operations" class="tree-hue-backend">
+          <title>啟用商戶正式付款服務 · 葉節點</title>
+
+          <rect x="322" y="276" width="196" height="41" rx="10" class="c-mask"/>
+          <rect x="322" y="276" width="196" height="41" rx="10" class="c-external tree-leaf" data-animate="node" style="--step:2" stroke-width="1"/>
+
+          <circle cx="420" cy="276" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="420" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="420" y="300.5">啟用商戶正式付款服務</tspan></text>
+
+        </g>
+        <g id="node-acceptance" data-node-id="acceptance" data-node-label="付款受理作業" tabindex="0" role="button" aria-label="聚焦付款受理作業，分支節點" aria-pressed="false" data-node-kind="backend" data-node-context="分支節點" data-tree-depth="1" data-tree-ancestors="operations" class="tree-hue-database">
+          <title>付款受理作業 · 分支節點</title>
+          <rect data-tree-stack="" x="732" y="184" width="140" height="41" rx="10" class="tree-stack-backend" stroke-width="1.2"/>
+          <rect x="727" y="179" width="140" height="41" rx="10" class="c-mask"/>
+          <rect x="727" y="179" width="140" height="41" rx="10" class="c-backend tree-branch" data-animate="node" style="--step:1" stroke-width="1.2"/>
+
+          <circle cx="797" cy="179" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="797" class="t-primary tree-label" font-size="13" font-weight="700" text-anchor="middle"><tspan x="797" y="203.5">付款受理作業</tspan></text>
+
+        </g>
+        <g id="node-authorize" data-node-id="authorize" data-node-label="查明信用卡交易授權失敗原因" tabindex="0" role="button" aria-label="聚焦查明信用卡交易授權失敗原因，葉節點" aria-pressed="false" data-node-kind="external" data-node-context="葉節點" data-tree-depth="2" data-tree-ancestors="acceptance operations" class="tree-hue-database">
+          <title>查明信用卡交易授權失敗原因 · 葉節點</title>
+
+          <rect x="546" y="276" width="245" height="41" rx="10" class="c-mask"/>
+          <rect x="546" y="276" width="245" height="41" rx="10" class="c-external tree-leaf" data-animate="node" style="--step:2" stroke-width="1"/>
+
+          <circle cx="668.5" cy="276" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="668.5" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="668.5" y="300.5">查明信用卡交易授權失敗原因</tspan></text>
+
+        </g>
+        <g id="node-capture" data-node-id="capture" data-node-label="補登延遲入帳的付款交易" tabindex="0" role="button" aria-label="聚焦補登延遲入帳的付款交易，葉節點" aria-pressed="false" data-node-kind="external" data-node-context="葉節點" data-tree-depth="2" data-tree-ancestors="acceptance operations" class="tree-hue-database">
+          <title>補登延遲入帳的付款交易 · 葉節點</title>
+
+          <rect x="819" y="276" width="212" height="41" rx="10" class="c-mask"/>
+          <rect x="819" y="276" width="212" height="41" rx="10" class="c-external tree-leaf" data-animate="node" style="--step:2" stroke-width="1"/>
+
+          <circle cx="925" cy="276" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="925" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="925" y="300.5">補登延遲入帳的付款交易</tspan></text>
+
+        </g>
+        <g id="node-fraud" data-node-id="fraud" data-node-label="防制付款詐欺" tabindex="0" role="button" aria-label="聚焦防制付款詐欺，分支節點" aria-pressed="false" data-node-kind="backend" data-node-context="分支節點" data-tree-depth="1" data-tree-ancestors="operations" class="tree-hue-cloud">
+          <title>防制付款詐欺 · 分支節點</title>
+          <rect data-tree-stack="" x="1249" y="184" width="140" height="41" rx="10" class="tree-stack-backend" stroke-width="1.2"/>
+          <rect x="1244" y="179" width="140" height="41" rx="10" class="c-mask"/>
+          <rect x="1244" y="179" width="140" height="41" rx="10" class="c-backend tree-branch" data-animate="node" style="--step:1" stroke-width="1.2"/>
+
+          <circle cx="1314" cy="179" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="1314" class="t-primary tree-label" font-size="13" font-weight="700" text-anchor="middle"><tspan x="1314" y="203.5">防制付款詐欺</tspan></text>
+
+        </g>
+        <g id="node-block" data-node-id="block" data-node-label="暫停異常可疑的商戶收款資格" tabindex="0" role="button" aria-label="聚焦暫停異常可疑的商戶收款資格，葉節點" aria-pressed="false" data-node-kind="external" data-node-context="葉節點" data-tree-depth="2" data-tree-ancestors="fraud operations" class="tree-hue-cloud">
+          <title>暫停異常可疑的商戶收款資格 · 葉節點</title>
+
+          <rect x="1059" y="276" width="245" height="41" rx="10" class="c-mask"/>
+          <rect x="1059" y="276" width="245" height="41" rx="10" class="c-external tree-leaf" data-animate="node" style="--step:2" stroke-width="1"/>
+
+          <circle cx="1181.5" cy="276" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="1181.5" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="1181.5" y="300.5">暫停異常可疑的商戶收款資格</tspan></text>
+
+        </g>
+        <g id="node-allow" data-node-id="allow" data-node-label="解除已完成風險審查的交易" tabindex="0" role="button" aria-label="聚焦解除已完成風險審查的交易，葉節點" aria-pressed="false" data-node-kind="external" data-node-context="葉節點" data-tree-depth="2" data-tree-ancestors="fraud operations" class="tree-hue-cloud">
+          <title>解除已完成風險審查的交易 · 葉節點</title>
+
+          <rect x="1332" y="276" width="229" height="41" rx="10" class="c-mask"/>
+          <rect x="1332" y="276" width="229" height="41" rx="10" class="c-external tree-leaf" data-animate="node" style="--step:2" stroke-width="1"/>
+
+          <circle cx="1446.5" cy="276" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="1446.5" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="1446.5" y="300.5">解除已完成風險審查的交易</tspan></text>
+
+        </g>
+
+        <!-- Branch toggles -->
+        <g data-tree-toggle="operations" data-tree-count="9" data-tree-label-collapse="收合 商戶付款營運管理手冊（下方 9 項）" data-tree-label-expand="展開 商戶付款營運管理手冊（已隱藏 9 項）" role="button" tabindex="0" aria-expanded="true" aria-label="收合 商戶付款營運管理手冊（下方 9 項）" class="tree-hue-root">
+          <circle cx="796.5" cy="123" r="14.5" class="tree-toggle-hit"/>
+          <circle cx="796.5" cy="123" r="7.5" class="tree-toggle-disc" stroke-width="1.2"/>
+          <path class="tree-toggle-glyph" d="M 793.35 123 H 799.65" stroke-width="1.5" stroke-linecap="round"/>
+          <path class="tree-toggle-glyph tree-toggle-plus" d="M 796.5 119.85 V 126.15" stroke-width="1.5" stroke-linecap="round"/>
+          <g class="tree-toggle-count">
+            <rect x="807" y="115.5" width="17.2" height="15" rx="7.5" class="tree-count-pill"/>
+            <text x="815.6" y="126.6" class="t-primary" font-size="10" font-weight="700" text-anchor="middle">9</text>
+          </g>
+        </g>
+        <g data-tree-toggle="onboarding" data-tree-count="2" data-tree-ancestors="operations" data-tree-label-collapse="收合 商戶服務開通（下方 2 項）" data-tree-label-expand="展開 商戶服務開通（已隱藏 2 項）" role="button" tabindex="0" aria-expanded="true" aria-label="收合 商戶服務開通（下方 2 項）" class="tree-hue-backend">
+          <circle cx="292" cy="220" r="14.5" class="tree-toggle-hit"/>
+          <circle cx="292" cy="220" r="7.5" class="tree-toggle-disc" stroke-width="1.2"/>
+          <path class="tree-toggle-glyph" d="M 288.85 220 H 295.15" stroke-width="1.5" stroke-linecap="round"/>
+          <path class="tree-toggle-glyph tree-toggle-plus" d="M 292 216.85 V 223.15" stroke-width="1.5" stroke-linecap="round"/>
+          <g class="tree-toggle-count">
+            <rect x="302.5" y="212.5" width="17.2" height="15" rx="7.5" class="tree-count-pill"/>
+            <text x="311.1" y="223.6" class="t-primary" font-size="10" font-weight="700" text-anchor="middle">2</text>
+          </g>
+        </g>
+        <g data-tree-toggle="acceptance" data-tree-count="2" data-tree-ancestors="operations" data-tree-label-collapse="收合 付款受理作業（下方 2 項）" data-tree-label-expand="展開 付款受理作業（已隱藏 2 項）" role="button" tabindex="0" aria-expanded="true" aria-label="收合 付款受理作業（下方 2 項）" class="tree-hue-database">
+          <circle cx="797" cy="220" r="14.5" class="tree-toggle-hit"/>
+          <circle cx="797" cy="220" r="7.5" class="tree-toggle-disc" stroke-width="1.2"/>
+          <path class="tree-toggle-glyph" d="M 793.85 220 H 800.15" stroke-width="1.5" stroke-linecap="round"/>
+          <path class="tree-toggle-glyph tree-toggle-plus" d="M 797 216.85 V 223.15" stroke-width="1.5" stroke-linecap="round"/>
+          <g class="tree-toggle-count">
+            <rect x="807.5" y="212.5" width="17.2" height="15" rx="7.5" class="tree-count-pill"/>
+            <text x="816.1" y="223.6" class="t-primary" font-size="10" font-weight="700" text-anchor="middle">2</text>
+          </g>
+        </g>
+        <g data-tree-toggle="fraud" data-tree-count="2" data-tree-ancestors="operations" data-tree-label-collapse="收合 防制付款詐欺（下方 2 項）" data-tree-label-expand="展開 防制付款詐欺（已隱藏 2 項）" role="button" tabindex="0" aria-expanded="true" aria-label="收合 防制付款詐欺（下方 2 項）" class="tree-hue-cloud">
+          <circle cx="1314" cy="220" r="14.5" class="tree-toggle-hit"/>
+          <circle cx="1314" cy="220" r="7.5" class="tree-toggle-disc" stroke-width="1.2"/>
+          <path class="tree-toggle-glyph" d="M 1310.85 220 H 1317.15" stroke-width="1.5" stroke-linecap="round"/>
+          <path class="tree-toggle-glyph tree-toggle-plus" d="M 1314 216.85 V 223.15" stroke-width="1.5" stroke-linecap="round"/>
+          <g class="tree-toggle-count">
+            <rect x="1324.5" y="212.5" width="17.2" height="15" rx="7.5" class="tree-count-pill"/>
+            <text x="1333.1" y="223.6" class="t-primary" font-size="10" font-weight="700" text-anchor="middle">2</text>
+          </g>
+        </g>
+
+        <!-- Expand all (shown only while a branch is collapsed) -->
+        <g data-tree-expand-all="" role="button" tabindex="0" aria-label="全部展開">
+          <rect x="32" y="18" width="75" height="24" rx="12" stroke-width="1.2"/>
+          <text x="44" y="34" class="t-primary" font-size="10.5" font-weight="650">全部展開</text>
+        </g>
+      </svg>

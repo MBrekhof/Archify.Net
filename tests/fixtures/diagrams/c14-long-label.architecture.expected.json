@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Architecture layout validation failed:\n- Label \"Notification preferences and delivery scheduling service\" needs ~269px at the 8px legible minimum, but component \"api\" provides 248px — shorten the label or provide a wider size.",
+  "diagnostics": [
+    {
+      "code": "architecture/component-label-overflow",
+      "severity": "error",
+      "message": "Label \"Notification preferences and delivery scheduling service\" needs ~269px at the 8px legible minimum, but component \"api\" provides 248px — shorten the label or provide a wider size.",
+      "subject": {
+        "diagramType": "architecture",
+        "nodeId": "api",
+        "path": "/components/0/label"
+      },
+      "evidence": {
+        "text": "Notification preferences and delivery scheduling service",
+        "minimumFontPx": 8,
+        "requiredWidthPx": 269,
+        "availableWidthPx": 248,
+        "verifiedRepair": {
+          "kind": "optional-card-backed-label",
+          "scope": "complete-architecture-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/components/0/label",
+              "value": "api"
+            },
+            {
+              "op": "add",
+              "path": "/cards",
+              "value": [
+                {
+                  "dot": "slate",
+                  "title": "api",
+                  "items": [
+                    "Notification preferences and delivery scheduling service"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If showing \"api\" on the component with the full label in a detail card is acceptable, apply these edits together: set /components/0/label to \"api\", add [{\"dot\":\"slate\",\"title\":\"api\",\"items\":[\"Notification preferences and delivery scheduling service\"]}] at /cards.",
+        "shorten component \"api\" label \"Notification preferences and delivery scheduling service\" while preserving its meaning",
+        "or set component \"api\" size to [362, 60]"
+      ]
+    }
+  ]
+}

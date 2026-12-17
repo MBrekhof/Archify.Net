@@ -1,0 +1,50 @@
+[
+  {
+    "code": "clean-flow/edge-through-node",
+    "severity": "error",
+    "message": "[clean-flow/edge-through-node] dataflow flows[0] \"b\" -> \"c\" crosses node \"a\" (unrelated to this relationship) on segment 0 [156, 157] -> [474, 157] (2px clearance) — if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.",
+    "subject": {
+      "diagramType": "dataflow",
+      "collection": "flows",
+      "index": 0,
+      "from": "b",
+      "to": "c"
+    },
+    "evidence": {
+      "obstacleKind": "node",
+      "obstacleId": "a",
+      "segmentIndex": 0,
+      "from": [
+        156,
+        157
+      ],
+      "to": [
+        474,
+        157
+      ],
+      "clearancePx": 2
+    },
+    "supportedFixes": [
+      "if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row"
+    ]
+  },
+  {
+    "code": "dataflow/node-overlap",
+    "severity": "error",
+    "message": "Nodes \"a\" and \"b\" are less than 10px apart. Node \"a\" can move to row 1 in its current stage.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "a",
+      "path": "/nodes/0/row"
+    },
+    "evidence": {
+      "otherId": "b",
+      "minimumGapPx": 10,
+      "stage": 0,
+      "row": 0
+    },
+    "supportedFixes": [
+      "set /nodes/0/row to verified row 1"
+    ]
+  }
+]

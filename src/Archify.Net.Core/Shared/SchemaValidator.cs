@@ -65,7 +65,7 @@ public static class SchemaValidator
             var evidence = new JsonObject { ["keyword"] = error.Keyword };
             foreach (var (key, value) in error.Params) evidence[key] = value?.DeepClone();
             return new Diagnostic($"schema/{error.Keyword}", Severity.Error, $"{AnnotatePath(error.InstancePath, data)} {error.Message}",
-                subject, evidence, SupportedFixes(error, path), null);
+                subject, evidence, [.. SupportedFixes(error, path)], null);
         }).ToList();
         throw sink.ThrowDiagnosticError($"{diagramType} schema validation failed:\n{FormatErrors(errors, data)}", diagnostics);
     }
@@ -96,6 +96,7 @@ public static class SchemaValidator
         return error.Keyword switch
         {
             "additionalProperties" => [$"remove unsupported property {Param("additionalProperty")}"],
+            "false schema" => [$"remove unsupported value at {path}"],
             "required" => [$"add required property {Param("missingProperty")}"],
             "type" => [$"use {Param("type")} at {path}"],
             "enum" => ["choose one of the allowed values"],

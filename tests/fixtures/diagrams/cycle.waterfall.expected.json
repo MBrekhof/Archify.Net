@@ -17,6 +17,10 @@
         "cycle": [
           "request",
           "auth"
+        ],
+        "parentPaths": [
+          "/spans/0/parent",
+          "/spans/1/parent"
         ]
       },
       "supportedFixes": [
@@ -35,6 +39,9 @@
       "evidence": {
         "cycle": [
           "save"
+        ],
+        "parentPaths": [
+          "/spans/5/parent"
         ]
       },
       "supportedFixes": [

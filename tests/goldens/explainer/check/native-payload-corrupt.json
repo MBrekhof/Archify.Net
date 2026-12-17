@@ -27,6 +27,31 @@
       "name": "explainer_native_diagrams",
       "ok": false,
       "details": []
+    },
+    {
+      "name": "explainer_caption_targets",
+      "ok": true,
+      "details": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "explainer/native-hash",
+      "severity": "error",
+      "message": "Native diagram payload is corrupt: diagram.",
+      "subject": {
+        "input": "<html>",
+        "line": 1,
+        "component": "diagram",
+        "id": "diagram"
+      },
+      "evidence": {
+        "reason": "Native diagram payload is corrupt: diagram.",
+        "example": "Re-render the native diagram and freeze its original HTML bytes."
+      },
+      "supportedFixes": [
+        "Re-render the native diagram and freeze its original HTML bytes."
+      ]
     }
   ],
   "composition": {
@@ -58,25 +83,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/native-hash",
-      "severity": "error",
-      "message": "Native diagram payload is corrupt: diagram.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "diagram",
-        "id": "diagram"
-      },
-      "evidence": {
-        "reason": "Native diagram payload is corrupt: diagram.",
-        "example": "Re-render the native diagram and freeze its original HTML bytes."
-      },
-      "supportedFixes": [
-        "Re-render the native diagram and freeze its original HTML bytes."
-      ]
-    }
-  ]
+  }
 }

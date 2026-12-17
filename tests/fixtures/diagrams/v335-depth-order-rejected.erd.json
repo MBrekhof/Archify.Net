@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Generated",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "entities": [
+    {
+      "id": "t0",
+      "label": "T0",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "field_with_a_longer_name_0",
+          "type": "timestamp"
+        }
+      ]
+    },
+    {
+      "id": "t1",
+      "label": "T1",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "f0",
+          "type": "timestamp"
+        },
+        {
+          "name": "field_with_a_longer_name_1",
+          "type": "uuid"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "label": "T2",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "f0",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r1",
+      "from": "t1",
+      "to": "t0",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "r2",
+      "from": "t2",
+      "to": "t1",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "billed to"
+    },
+    {
+      "id": "r3",
+      "from": "t1",
+      "to": "t2",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "billed to",
+      "width": 4
+    },
+    {
+      "id": "r4",
+      "from": "t0",
+      "to": "t1",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    }
+  ]
+}

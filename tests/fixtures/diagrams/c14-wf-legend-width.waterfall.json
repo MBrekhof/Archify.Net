@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "diagram_type": "waterfall",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "c14-wf-legend-width.html",
+    "quality_profile": "showcase",
+    "evidence": "measured"
+  },
+  "layout": {
+    "width": 360
+  },
+  "spans": [
+    {
+      "id": "order-0",
+      "name": "Process order",
+      "service": "production-edge-order-management-admission-gateway",
+      "start": 0,
+      "duration": 80
+    },
+    {
+      "id": "order-1",
+      "name": "Process order",
+      "service": "auth",
+      "start": 60,
+      "duration": 80
+    },
+    {
+      "id": "order-2",
+      "name": "Process order",
+      "service": "pricing",
+      "start": 120,
+      "duration": 80
+    },
+    {
+      "id": "order-3",
+      "name": "Process order",
+      "service": "inventory",
+      "start": 180,
+      "duration": 80
+    },
+    {
+      "id": "order-4",
+      "name": "Process order",
+      "service": "orders",
+      "start": 240,
+      "duration": 80
+    },
+    {
+      "id": "order-5",
+      "name": "Process order",
+      "service": "production-regional-order-store-and-event-ledger",
+      "start": 300,
+      "duration": 80
+    }
+  ]
+}

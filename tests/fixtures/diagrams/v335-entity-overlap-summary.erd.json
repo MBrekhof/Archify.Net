@@ -1,0 +1,347 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Overlaps",
+    "quality_profile": "standard"
+  },
+  "entities": [
+    {
+      "id": "entity-0",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-1",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-2",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-3",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-4",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-5",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-6",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-7",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-8",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-9",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-10",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-11",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-12",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-13",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-14",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-15",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-16",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-17",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-18",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-19",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-20",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-21",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-22",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "entity-23",
+      "label": "Entity",
+      "pos": [
+        40,
+        40
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    }
+  ],
+  "relationships": []
+}

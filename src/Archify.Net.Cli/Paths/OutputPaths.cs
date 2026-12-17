@@ -32,7 +32,7 @@ internal sealed partial class OutputPaths(PathSemantics semantics)
 
     static ArchifyDiagnosticException Failure(string message, string code, string diagnosticMessage, JsonObject subject, JsonObject? evidence,
         params string[] supportedFixes) =>
-        new(message, [new Diagnostic(code, Severity.Error, diagnosticMessage, subject, evidence ?? new JsonObject(), supportedFixes, null)]);
+        new(message, [new Diagnostic(code, Severity.Error, diagnosticMessage, subject, evidence ?? new JsonObject(), [.. supportedFixes], null)]);
 
     static JsonObject Relation(JsonObject reason) => new() { ["relation"] = reason.DeepClone() };
 

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "components": [
+    {
+      "id": "left",
+      "label": "left",
+      "type": "backend",
+      "pos": [
+        -32.5,
+        100.25
+      ]
+    },
+    {
+      "id": "top",
+      "label": "top",
+      "type": "backend",
+      "pos": [
+        300.75,
+        -12.5
+      ]
+    }
+  ],
+  "connections": [],
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "architecture-component-diagnostics-989195.html"
+  }
+}

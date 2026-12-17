@@ -10,8 +10,9 @@
       "message": "Domain \"checkout\" is named but cannot be drawn: \"payment\" have no grid cells, and a band is measured from them. Give every member row/col cells, or drop the tag.",
       "subject": {
         "diagramType": "erd",
-        "entityId": "order",
-        "domain": "checkout"
+        "entityId": "payment",
+        "domain": "checkout",
+        "path": "/entities/5/tag"
       },
       "evidence": {
         "domain": "checkout",

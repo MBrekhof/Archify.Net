@@ -29,6 +29,25 @@
       "details": []
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/asset-content",
+      "severity": "error",
+      "message": "Rendered image bytes differ from the frozen asset: image.",
+      "subject": {
+        "input": "<html>",
+        "line": 1,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "Rendered image bytes differ from the frozen asset: image.",
+        "example": "Render the frozen data URL without replacing its bytes."
+      },
+      "supportedFixes": [
+        "Render the frozen data URL without replacing its bytes."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -57,24 +76,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/asset-content",
-      "severity": "error",
-      "message": "Rendered image bytes differ from the frozen asset: image.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "Rendered image bytes differ from the frozen asset: image.",
-        "example": "Render the frozen data URL without replacing its bytes."
-      },
-      "supportedFixes": [
-        "Render the frozen data URL without replacing its bytes."
-      ]
-    }
-  ]
+  }
 }

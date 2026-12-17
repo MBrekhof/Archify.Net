@@ -13,7 +13,8 @@
         "edge": "ab",
         "from": "a",
         "to": "b",
-        "route": "drop"
+        "route": "drop",
+        "path": "/edges/0/route"
       },
       "evidence": {
         "invariant": "readable segment rhythm",
@@ -43,9 +44,20 @@
         "toSide": "top",
         "requiredEndpointStubPx": 8,
         "requiredInteriorSegmentPx": 16,
-        "requiredDirectClearancePx": 28
+        "requiredDirectClearancePx": 28,
+        "verifiedRepair": {
+          "kind": "optional-route-preset",
+          "scope": "complete-workflow-compile",
+          "changes": [
+            {
+              "op": "remove",
+              "path": "/edges/0/route"
+            }
+          ]
+        }
       },
       "supportedFixes": [
+        "If the authored route preset is flexible, apply these edits together: remove /edges/0/route.",
         "set edge \"ab\" route to verified preset \"up-channel\"",
         "remove route from edge \"ab\" so readable-v2 can use its verified automatic candidate"
       ]

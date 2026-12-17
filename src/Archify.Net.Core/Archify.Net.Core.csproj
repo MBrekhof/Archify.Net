@@ -14,8 +14,22 @@
     <EmbeddedResource Include="..\..\upstream\recipes\scenarios.json" LogicalName="recipes/scenarios.json" />
     <EmbeddedResource Include="..\..\upstream\explainer\reader.js" LogicalName="explainer/reader.js" />
     <EmbeddedResource Include="..\..\upstream\explainer\reader.css" LogicalName="explainer/reader.css" />
+    <!-- The four files of the software-notices block (renderers/shared/software-notices.mjs): the port's own (PORT-034;
+         its NOTICE and THIRD_PARTY_NOTICES.md carry Archify's). The test suites switch to upstream's through
+         SoftwareNotices.Override. -->
+    <EmbeddedResource Include="..\..\NOTICE" LogicalName="notices/NOTICE" />
+    <EmbeddedResource Include="..\..\LICENSE" LogicalName="notices/LICENSE" />
+    <EmbeddedResource Include="..\..\LICENSE-MIT" LogicalName="notices/LICENSE-MIT" />
+    <EmbeddedResource Include="..\..\THIRD_PARTY_NOTICES.md" LogicalName="notices/THIRD_PARTY_NOTICES.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The HTML parser behind decodeHtmlText/decodeHtmlAttr (upstream: parse5, story/vendor/html-parser.mjs). -->
+    <PackageReference Include="AngleSharp" Version="1.11.1" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Archify.Net.Core.Tests" />
+    <!-- the parity seam TemplateWriter.FeedbackLinksWhenAbsent -->
+    <InternalsVisibleTo Include="Archify.Net.Cli.Tests" />
+    <InternalsVisibleTo Include="Archify.Net.Mcp.Tests" />
   </ItemGroup>
 </Project>

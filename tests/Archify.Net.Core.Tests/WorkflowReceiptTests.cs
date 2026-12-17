@@ -12,6 +12,11 @@ public class WorkflowReceiptTests
     internal static void AssertReceiptEquals(string name, WorkflowCompileResult result)
     {
         var node = JsonNode.Parse(Fixtures.Lf(Fixtures.Fixture($"workflow/{name}.receipt.json")))!.AsObject();
+        // The golden is layoutReport (render-workflow.mjs:46): `ok` and `diagram_type` lead the compiler's receipt.
+        Assert.Equal(result.Ok, node["ok"]!.GetValue<bool>());
+        Assert.Equal("workflow", node["diagram_type"]!.GetValue<string>());
+        node.Remove("ok");
+        node.Remove("diagram_type");
         Assert.Equal(Js.Stringify(WithoutDiagnostics(node), 2), Js.Stringify(WithoutDiagnostics(result.Receipt), 2));
         var codes = node["diagnostics"]!.AsArray().Select(d => d!["code"]!.GetValue<string>()).ToList();
         Assert.Equal(codes, result.Diagnostics.Select(d => d.Code).ToList());

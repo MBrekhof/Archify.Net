@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Workflow edge \"follow-up\" cannot satisfy route preset \"outside-right\": candidate violates edge-label node clearance: its label intersects node \"receipt\".",
+  "diagnostics": [
+    {
+      "code": "workflow/route-preset-conflict",
+      "severity": "error",
+      "message": "Workflow edge \"follow-up\" cannot satisfy route preset \"outside-right\": candidate violates edge-label node clearance: its label intersects node \"receipt\".",
+      "subject": {
+        "diagramType": "workflow",
+        "edge": "follow-up",
+        "from": "receipt",
+        "to": "rescan",
+        "route": "outside-right",
+        "path": "/edges/0/route"
+      },
+      "evidence": {
+        "invariant": "edge-label node clearance",
+        "labelRect": {
+          "x": 701.4,
+          "y": 99,
+          "width": 101.2,
+          "height": 14
+        },
+        "obstacleNode": "receipt",
+        "attemptedCandidateFamily": "outside-right",
+        "points": [
+          [
+            740,
+            119
+          ],
+          [
+            764,
+            119
+          ],
+          [
+            764,
+            243
+          ],
+          [
+            740,
+            243
+          ]
+        ],
+        "fromSide": "right",
+        "toSide": "right",
+        "requiredEndpointStubPx": 8,
+        "requiredInteriorSegmentPx": 16,
+        "requiredDirectClearancePx": 28,
+        "verifiedRepair": {
+          "kind": "optional-label-segment",
+          "scope": "complete-workflow-compile",
+          "changes": [
+            {
+              "op": "add",
+              "path": "/edges/0/labelSegment",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the connection label segment is flexible, apply these edits together: add 1 at /edges/0/labelSegment.",
+        "set labelSegment on edge \"follow-up\" to 1",
+        "remove route from edge \"follow-up\" so readable-v2 can use its verified automatic candidate"
+      ]
+    }
+  ]
+}

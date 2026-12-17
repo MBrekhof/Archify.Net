@@ -24,6 +24,11 @@ public sealed partial class SkillPackageTests
         "bin/archify.mjs",
         "update-awareness.md",
         "brand-marks.md",
+        "story-authoring.md",
+        "pr-review.md",
+        "export-svg.mjs",
+        "modules/code-analysis",
+        "codeAnalysisOffer",
         "archify_deliver",
         "archify_check",
         "archify_browser_check",
@@ -41,6 +46,11 @@ public sealed partial class SkillPackageTests
         "`migrate`",
         "`bin/recover-output.mjs`",
         "`deliver --open`",
+        "`code-analysis`",
+        "`start`",
+        "`story`",
+        "`pr`",
+        "`export-svg`",
     ];
 
     [GeneratedRegex(@"(?:references|schemas|examples)/[A-Za-z0-9._/-]+\.(?:md|json)")]

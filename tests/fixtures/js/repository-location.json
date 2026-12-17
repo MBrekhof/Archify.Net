@@ -19317,6 +19317,77 @@
       "href": "https://gitee.com/example/evidence-repo/blob/ffffffffffffffffffffffffffffffffffffffff/src/router.js#L1-3"
     },
     {
+      "provider": "github",
+      "url": "https://github.com/example/evidence-repo",
+      "revision": "ffffffffffffffffffffffffffffffffffffffff",
+      "source": {
+        "path": "docs/guide.md",
+        "line": 1,
+        "endLine": 3
+      },
+      "href": "https://github.com/example/evidence-repo/blob/ffffffffffffffffffffffffffffffffffffffff/docs/guide.md?plain=1#L1-L3"
+    },
+    {
+      "provider": "github",
+      "url": "https://github.com/example/evidence-repo",
+      "revision": "ffffffffffffffffffffffffffffffffffffffff",
+      "source": {
+        "path": "docs/guide.md"
+      },
+      "href": "https://github.com/example/evidence-repo/blob/ffffffffffffffffffffffffffffffffffffffff/docs/guide.md"
+    },
+    {
+      "provider": "gitee",
+      "url": "https://gitee.com/example/evidence-repo",
+      "revision": "ffffffffffffffffffffffffffffffffffffffff",
+      "source": {
+        "path": "docs/guide.md",
+        "line": 1
+      },
+      "href": "https://gitee.com/example/evidence-repo/blob/ffffffffffffffffffffffffffffffffffffffff/docs/guide.md#L1"
+    },
+    {
+      "provider": "github",
+      "url": "https://github.com/example/evidence-repo",
+      "revision": "ffffffffffffffffffffffffffffffffffffffff",
+      "source": {
+        "path": "src/a b",
+        "kind": "directory"
+      },
+      "href": "https://github.com/example/evidence-repo/tree/ffffffffffffffffffffffffffffffffffffffff/src/a%20b"
+    },
+    {
+      "provider": "github",
+      "url": "https://github.com/example/evidence-repo",
+      "revision": "ffffffffffffffffffffffffffffffffffffffff",
+      "source": {
+        "path": ".",
+        "kind": "directory"
+      },
+      "href": "https://github.com/example/evidence-repo/tree/ffffffffffffffffffffffffffffffffffffffff"
+    },
+    {
+      "provider": "gitlab",
+      "url": "https://gitlab.com/example/platform/evidence-repo",
+      "revision": "ffffffffffffffffffffffffffffffffffffffff",
+      "source": {
+        "path": "docs",
+        "kind": "directory",
+        "line": 3
+      },
+      "href": "https://gitlab.com/example/platform/evidence-repo/-/tree/ffffffffffffffffffffffffffffffffffffffff/docs"
+    },
+    {
+      "provider": "gitee",
+      "url": "https://gitee.com/example/evidence-repo",
+      "revision": "ffffffffffffffffffffffffffffffffffffffff",
+      "source": {
+        "path": ".",
+        "kind": "directory"
+      },
+      "href": "https://gitee.com/example/evidence-repo/tree/ffffffffffffffffffffffffffffffffffffffff"
+    },
+    {
       "provider": "gitee",
       "url": "https://gitee.com/example/evidence-repo",
       "revision": "ffffffffffffffffffffffffffffffffffffffff",

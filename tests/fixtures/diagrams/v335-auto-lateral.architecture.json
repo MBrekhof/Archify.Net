@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Lateral subtree",
+    "output": "out.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "cfg",
+      "type": "external",
+      "label": "Config CLI",
+      "sublabel": "Admin API"
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "label": "Core Runtime",
+      "sublabel": "Lifecycle"
+    },
+    {
+      "id": "http",
+      "type": "backend",
+      "label": "HTTP App",
+      "sublabel": "Routing chain"
+    },
+    {
+      "id": "proxy",
+      "type": "backend",
+      "label": "Reverse Proxy",
+      "sublabel": "Upstream pool"
+    },
+    {
+      "id": "up",
+      "type": "external",
+      "label": "Upstream",
+      "sublabel": "Origin"
+    },
+    {
+      "id": "files",
+      "type": "backend",
+      "label": "File Server",
+      "sublabel": "Static files"
+    },
+    {
+      "id": "disk",
+      "type": "database",
+      "label": "Local Disk",
+      "sublabel": "OS filesystem"
+    },
+    {
+      "id": "tls",
+      "type": "security",
+      "label": "TLS Manager",
+      "sublabel": "Handshake & certs"
+    },
+    {
+      "id": "acme",
+      "type": "external",
+      "label": "ACME CA",
+      "sublabel": "Certificate issuer"
+    },
+    {
+      "id": "pki",
+      "type": "security",
+      "label": "Internal PKI",
+      "sublabel": "Local CA"
+    },
+    {
+      "id": "vault",
+      "type": "database",
+      "label": "Cert Storage",
+      "sublabel": "Keys & PEM"
+    }
+  ],
+  "connections": [
+    {
+      "from": "cfg",
+      "to": "core",
+      "label": "Load JSON"
+    },
+    {
+      "from": "core",
+      "to": "http",
+      "label": "Start HTTP"
+    },
+    {
+      "from": "http",
+      "to": "proxy",
+      "label": "Route proxy",
+      "variant": "emphasis"
+    },
+    {
+      "from": "proxy",
+      "to": "up",
+      "label": "Forward",
+      "variant": "emphasis"
+    },
+    {
+      "from": "http",
+      "to": "files",
+      "label": "Serve files"
+    },
+    {
+      "from": "files",
+      "to": "disk",
+      "label": "Read file"
+    },
+    {
+      "from": "http",
+      "to": "tls",
+      "label": "Manage TLS domains",
+      "variant": "security"
+    },
+    {
+      "from": "tls",
+      "to": "acme",
+      "label": "Request ACME",
+      "variant": "security"
+    },
+    {
+      "from": "tls",
+      "to": "pki",
+      "label": "Sign internal",
+      "variant": "security"
+    },
+    {
+      "from": "tls",
+      "to": "vault",
+      "label": "Store certs"
+    }
+  ]
+}

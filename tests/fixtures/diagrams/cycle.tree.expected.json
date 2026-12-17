@@ -17,10 +17,14 @@
         "cycle": [
           "orders",
           "create_order"
+        ],
+        "parentPaths": [
+          "/nodes/1/parent",
+          "/nodes/4/parent"
         ]
       },
       "supportedFixes": [
-        "Point one node in the cycle at a parent outside it."
+        "Check the source hierarchy and correct the parent of the affected cycle member."
       ]
     }
   ]

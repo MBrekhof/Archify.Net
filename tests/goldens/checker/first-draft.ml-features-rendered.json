@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "b09ccd4a5bd955959949281eea3ab1abea2ca1f50e7bb64118f6b63461fbcce8",
-    "bytes": 812951
+    "sha256": "ecb0765ac5ca9442e5d1414420630b9ad1b275b08423554d72c189ac46008c0f",
+    "bytes": 931925
   },
   "checks": [
     {
@@ -63,21 +63,21 @@
     },
     "metrics": {
       "properCrossings": 0,
-      "resolvedCrossovers": 1,
+      "resolvedCrossovers": 0,
       "ambiguousCorridors": 0,
       "arrowheadCollisions": 0,
       "containerBorderRuns": 0,
       "labelRouteClearanceIssues": 0,
       "labelCanvasOverflowIssues": 0,
-      "minLabelRouteClearance": 6,
+      "minLabelRouteClearance": 36.8,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
       "minProjectedNodeTextPx": 7,
       "maxBends": 2,
       "routesOverSuggestedBends": 0,
-      "maxStretch": 1,
+      "maxStretch": 1.088,
       "routesOverSuggestedStretch": 0,
-      "minSegmentPx": 51.5,
+      "minSegmentPx": 24,
       "minInteriorSegmentPx": 105,
       "shortSegmentCount": 0,
       "shortEndpointSegmentCount": 0,
@@ -91,28 +91,7 @@
       "microSegmentPx": 8
     },
     "routeReview": {
-      "crossings": [
-        {
-          "left": {
-            "from": "train",
-            "to": "registry",
-            "label": "model",
-            "collectionIndex": 4,
-            "artifactIndex": 5
-          },
-          "right": {
-            "from": "store",
-            "to": "serve",
-            "label": "online lookup",
-            "collectionIndex": 6,
-            "artifactIndex": 7
-          },
-          "point": [
-            530,
-            394
-          ]
-        }
-      ],
+      "crossings": [],
       "detours": []
     },
     "leadingSpace": {

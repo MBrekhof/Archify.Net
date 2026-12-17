@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "3 participants",
+    "output": "sequence-3-participants.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "type": "backend",
+      "label": "P0"
+    },
+    {
+      "id": "p1",
+      "type": "backend",
+      "label": "P1"
+    },
+    {
+      "id": "p2",
+      "type": "backend",
+      "label": "P2"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m0",
+      "from": "p0",
+      "to": "p2",
+      "y": 200,
+      "label": "ping"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "code": "layout/component-overlap",
+    "severity": "error",
+    "message": "Components \"source\" and \"target\" are less than 8px apart. \"source\" [80, 80, 120, 80]; \"target\" [90, 80, 120, 80].\n  Suggested fix: move \"target\" pos to [90, 184] (below). Revalidate routes and boundaries.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "source",
+      "path": "/components/0/pos"
+    },
+    "evidence": {
+      "otherId": "target",
+      "minimumGapPx": 8,
+      "boxes": [
+        {
+          "id": "source",
+          "type": "backend",
+          "label": "Source",
+          "x": 80,
+          "y": 80,
+          "width": 120,
+          "height": 80,
+          "pos": [
+            80,
+            80
+          ]
+        },
+        {
+          "id": "target",
+          "type": "database",
+          "label": "Target",
+          "x": 90,
+          "y": 80,
+          "width": 120,
+          "height": 80,
+          "pos": [
+            90,
+            80
+          ]
+        }
+      ],
+      "verifiedRepair": {
+        "kind": "optional-component-position",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/1/pos",
+            "value": [
+              90,
+              184
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the component positions are flexible, apply these edits together: set /components/1/pos to [90,184].",
+      "move component \"target\" pos to [90, 184] (below)"
+    ]
+  }
+]

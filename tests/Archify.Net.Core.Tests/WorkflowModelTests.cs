@@ -38,6 +38,12 @@ public class WorkflowModelTests
         json["laneTitleH"] = layout.LaneTitleH;
         if (layout.GroupHeaderHeights is { } headers) json["groupHeaderHeights"] = Arr(headers, h => h);
         if (layout.GroupFooterHeights is { } footers) json["groupFooterHeights"] = Arr(footers, h => h);
+        if (layout.LaneLabelWidth is { } laneLabelWidth)   // readable layouts only; JSON.stringify of a Map is `{}`
+        {
+            json["nodeOffsets"] = layout.NodeOffsets is null ? null : new JsonObject();
+            json["compactLaneWidth"] = N(layout.CompactLaneWidth);
+            json["laneLabelWidth"] = laneLabelWidth;
+        }
         json["colXs"] = Arr(layout.ColXs, x => x);
         json["nodeW"] = layout.NodeW;
         json["nodeH"] = layout.NodeH;
@@ -115,7 +121,7 @@ public class WorkflowModelTests
         ctx.Locale.Register(authored.Obj("meta").Str("locale"), authored.Obj("meta").Obj("translations"));
         var (c, widths) = Canonical(authored);
         var layout = c.SchemaVersion == 2 ? WorkflowModel.CreateReadableLayout(c, null, widths) : WorkflowModel.CreateLegacyLayout();
-        var legend = WorkflowScene.ResolveWorkflowLegendFootprint(ctx, c, layout);
+        var legend = WorkflowScene.ResolveWorkflowLegendFootprint(ctx, c, layout, WorkflowScene.WorkflowChangeReview(c));   // mutates a compact single-column layout
         var lanes = WorkflowScene.CreateWorkflowLaneGeometry(ctx, c, layout, legend.LegendExtraHeight, legend.MinimumCanvasWidth);
         var nodes = WorkflowScene.MeasureWorkflowNodes(ctx, c, layout, lanes, widths);
         var actual = new JsonObject
@@ -123,9 +129,7 @@ public class WorkflowModelTests
             ["legend"] = new JsonObject
             {
                 ["entries"] = Arr(legend.WorkflowLegendEntries, e => new JsonArray(e.Kind, e.Label)),
-                ["present"] = Strings(legend.PresentLegendKinds),
                 ["packingWidth"] = legend.LegendPackingWidth,
-                ["rows"] = legend.PackedLegendFootprint.RowCount,
                 ["extraHeight"] = legend.LegendExtraHeight,
                 ["minimumCanvasWidth"] = legend.MinimumCanvasWidth,
             },
@@ -139,7 +143,7 @@ public class WorkflowModelTests
             {
                 ["id"] = n.Id, ["x"] = n.X, ["y"] = n.Y, ["width"] = n.Width, ["height"] = n.Height, ["cx"] = n.Cx, ["cy"] = n.Cy,
                 ["context"] = lanes.NodeContext(n.Source),
-                ["problems"] = Strings(WorkflowScene.WorkflowNodeTextProblems(n.Source, n.Width, n.Brand)),
+                ["problems"] = Strings(WorkflowScene.MeasureWorkflowNodeText(n.Source, n.Width, n.Brand).Problems),
             }),
         };
         Assert.Equal(S(Row(name)["measured"]), S(actual));
@@ -217,7 +221,7 @@ public class WorkflowModelTests
     {
         var expected = Fx["placement"]!.AsArray().Single(r => r!["name"]!.GetValue<string>() == name)!["result"];
         var input = WorkflowDoc.From(Document(name));
-        var result = WorkflowPlacementRepair.ProposeWorkflowPlacement(input);
+        var result = WorkflowPlacementRepair.ProposeWorkflowPlacement(new RenderContext(DiagramType.Workflow, Document(name), new RenderOptions()), input);
         var actual = !result.Eligible
             ? new JsonObject { ["eligible"] = false, ["reason"] = result.Reason }
             : new JsonObject

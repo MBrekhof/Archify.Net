@@ -1,0 +1,228 @@
+<svg viewBox="0 0 1639 413" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="standard" data-tree-ui="" data-tree-direction="down" data-reader-fit="intrinsic-height" data-reader-min-text="10">
+        <title id="archify-diagram-title">Payment platform capabilities (emoji labels)</title>
+        <desc id="archify-diagram-description">Illustrative decomposition: each capability belongs to exactly one parent. Links show containment, not calls.</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-tree-ui] .tree-hue-root { --tree-hue: var(--text-muted); --tree-wash: transparent; }
+          svg[data-tree-ui] .tree-hue-backend { --tree-hue: var(--backend-stroke); --tree-wash: var(--backend-fill); }
+          svg[data-tree-ui] .tree-hue-database { --tree-hue: var(--database-stroke); --tree-wash: var(--database-fill); }
+          svg[data-tree-ui] .tree-hue-cloud { --tree-hue: var(--cloud-stroke); --tree-wash: var(--cloud-fill); }
+          svg[data-tree-ui] .tree-hue-frontend { --tree-hue: var(--frontend-stroke); --tree-wash: var(--frontend-fill); }
+          svg[data-tree-ui] .tree-hue-messagebus { --tree-hue: var(--messagebus-stroke); --tree-wash: var(--messagebus-fill); }
+          svg[data-tree-ui] .tree-hue-external { --tree-hue: var(--external-stroke); --tree-wash: var(--external-fill); }
+          svg[data-tree-ui] .tree-edge { stroke-linejoin: round; stroke-linecap: round; }
+          svg[data-tree-ui] .tree-edge-trunk { stroke: color-mix(in srgb, var(--text) 18%, var(--arrow)); }
+          svg[data-tree-ui] .tree-edge-hued { stroke: color-mix(in srgb, var(--tree-hue) 42%, var(--arrow)); }
+          svg[data-tree-ui] .tree-root { fill: var(--text); stroke: none; }
+          svg[data-tree-ui] [data-tree-depth="0"] .tree-label { fill: var(--mask); }
+          svg[data-tree-ui] [data-tree-depth="0"] .tree-sublabel { fill: var(--mask); opacity: 0.68; }
+          svg[data-tree-ui] .tree-branch { fill: var(--tree-wash); stroke: color-mix(in srgb, var(--tree-hue) 48%, var(--lane-stroke)); }
+          svg[data-tree-ui] .tree-leaf { fill: var(--mask); stroke: color-mix(in srgb, var(--tree-hue) 22%, var(--lane-stroke)); }
+          svg[data-tree-ui] .tree-socket { fill: var(--mask); stroke: var(--tree-hue); pointer-events: none; }
+          svg[data-tree-ui] .tree-accent { stroke: var(--tree-hue); pointer-events: none; }
+          svg[data-tree-ui] [data-tree-stack] { display: none; fill: var(--mask); stroke: color-mix(in srgb, var(--tree-hue) 70%, var(--lane-stroke)); }
+          svg[data-tree-ui] [data-tree-collapsed] [data-tree-stack] { display: inline; }
+          svg[data-tree-ui] [data-tree-hidden] { display: none; }
+          svg[data-tree-ui] .tree-toggle-hit { fill: transparent; }
+          svg[data-tree-ui] .tree-toggle-disc { fill: var(--mask); stroke: color-mix(in srgb, var(--tree-hue) 55%, var(--lane-stroke)); transition: stroke 0.15s ease, fill 0.15s ease; }
+          svg[data-tree-ui] .tree-toggle-glyph { stroke: var(--text-muted); fill: none; transition: stroke 0.15s ease; }
+          svg[data-tree-ui] .tree-toggle-count { display: none; }
+          svg[data-tree-ui] .tree-count-pill { fill: var(--tree-hue); stroke: none; }
+          svg[data-tree-ui] .tree-toggle-count text { fill: var(--mask); }
+          svg[data-tree-ui] [data-tree-toggle] { cursor: pointer; outline: none; }
+          svg[data-tree-ui] [data-tree-toggle][aria-expanded="true"] .tree-toggle-plus { display: none; }
+          svg[data-tree-ui] [data-tree-toggle][aria-expanded="false"] .tree-toggle-count { display: inline; }
+          svg[data-tree-ui] [data-tree-toggle][aria-expanded="false"] .tree-toggle-disc { fill: var(--tree-hue); stroke: var(--tree-hue); }
+          svg[data-tree-ui] [data-tree-toggle][aria-expanded="false"] .tree-toggle-glyph { stroke: var(--mask); }
+          svg[data-tree-ui] [data-tree-toggle]:hover .tree-toggle-disc,
+          svg[data-tree-ui] [data-tree-toggle]:focus-visible .tree-toggle-disc { stroke: var(--tree-hue); stroke-width: 2; }
+          svg[data-tree-ui] [data-tree-toggle]:hover .tree-toggle-glyph,
+          svg[data-tree-ui] [data-tree-toggle]:focus-visible .tree-toggle-glyph { stroke: var(--text); }
+          svg[data-tree-ui] [data-tree-expand-all] { cursor: pointer; outline: none; }
+          svg[data-tree-ui] [data-tree-expand-all] rect { fill: var(--mask); stroke: var(--lane-stroke); }
+          svg[data-tree-ui] [data-tree-expand-all]:is(:hover, :focus-visible) rect { stroke: var(--arrow-emphasis); stroke-width: 2; }
+          svg[data-tree-ui]:not([data-tree-any-collapsed]) [data-tree-expand-all] { display: none; }
+          svg[data-tree-ui] [data-node-id][data-emphasis] > :is(.tree-root, .tree-branch, .tree-leaf) { stroke-width: 2.4; }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Containment links -->
+        <path data-edge-from="platform" data-edge-to="orders" data-edge-key="0" data-tree-ancestors="platform" data-composition-points="910,123;910,151;376,151;376,179" d="M 910 123 L 910 141 Q 910 151 900 151 L 386 151 Q 376 151 376 161 L 376 179" class="a-default tree-edge tree-edge-trunk" data-animate="edge" style="--step:1" stroke-width="1.8"/>
+        <path data-edge-from="platform" data-edge-to="payments" data-edge-key="1" data-tree-ancestors="platform" data-composition-points="910,123;910,151;1046,151;1046,179" d="M 910 123 L 910 141 Q 910 151 920 151 L 1036 151 Q 1046 151 1046 161 L 1046 179" class="a-default tree-edge tree-edge-trunk" data-animate="edge" style="--step:1" stroke-width="1.8"/>
+        <path data-edge-from="platform" data-edge-to="operations" data-edge-key="2" data-tree-ancestors="platform" data-composition-points="910,123;910,151;1445,151;1445,179" d="M 910 123 L 910 141 Q 910 151 920 151 L 1435 151 Q 1445 151 1445 161 L 1445 179" class="a-default tree-edge tree-edge-trunk" data-animate="edge" style="--step:1" stroke-width="1.8"/>
+        <path data-edge-from="orders" data-edge-to="create_order" data-edge-key="3" data-tree-ancestors="orders platform" data-composition-points="376,238;376,266;197,266;197,294" d="M 376 238 L 376 256 Q 376 266 366 266 L 207 266 Q 197 266 197 276 L 197 294" class="a-default tree-edge tree-edge-hued tree-hue-backend" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="orders" data-edge-to="cancel_order" data-edge-key="4" data-tree-ancestors="orders platform" data-composition-points="376,238;376,266;555,266;555,294" d="M 376 238 L 376 256 Q 376 266 386 266 L 545 266 Q 555 266 555 276 L 555 294" class="a-default tree-edge tree-edge-hued tree-hue-backend" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="payments" data-edge-to="card_payment" data-edge-key="5" data-tree-ancestors="payments platform" data-composition-points="1046,238;1046,266;913,266;913,294" d="M 1046 238 L 1046 256 Q 1046 266 1036 266 L 923 266 Q 913 266 913 276 L 913 294" class="a-default tree-edge tree-edge-hued tree-hue-database" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="payments" data-edge-to="wallet_payment" data-edge-key="6" data-tree-ancestors="payments platform" data-composition-points="1046,238;1046,266;1178,266;1178,294" d="M 1046 238 L 1046 256 Q 1046 266 1056 266 L 1168 266 Q 1178 266 1178 276 L 1178 294" class="a-default tree-edge tree-edge-hued tree-hue-database" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="operations" data-edge-to="refunds" data-edge-key="7" data-tree-ancestors="operations platform" data-composition-points="1445,238;1445,266;1355.5,266;1355.5,294" d="M 1445 238 L 1445 256 Q 1445 266 1435 266 L 1365.5 266 Q 1355.5 266 1355.5 276 L 1355.5 294" class="a-default tree-edge tree-edge-hued tree-hue-cloud" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="operations" data-edge-to="reconciliation" data-edge-key="8" data-tree-ancestors="operations platform" data-composition-points="1445,238;1445,266;1534,266;1534,294" d="M 1445 238 L 1445 256 Q 1445 266 1455 266 L 1524 266 Q 1534 266 1534 276 L 1534 294" class="a-default tree-edge tree-edge-hued tree-hue-cloud" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+
+        <!-- Nodes -->
+        <g id="node-platform" data-node-id="platform" data-node-label="Payment platform" tabindex="0" role="button" aria-label="Focus Payment platform, Decomposed by capability, Root" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Decomposed by capability" data-node-context="Root" data-tree-depth="0" class="tree-hue-root">
+          <title>Payment platform · Decomposed by capability · Root</title>
+          <rect data-tree-stack="" x="821" y="69" width="188" height="59" rx="10" class="tree-stack-frontend" stroke-width="1.2"/>
+          <rect x="816" y="64" width="188" height="59" rx="10" class="c-mask"/>
+          <rect x="816" y="64" width="188" height="59" rx="10" class="c-frontend tree-root" data-animate="node" style="--step:0" stroke-width="0"/>
+
+
+          <text data-node-label="" x="910" class="t-primary tree-label" font-size="14.5" font-weight="750" text-anchor="middle"><tspan x="910" y="88.5">Payment platform</tspan></text>
+          <text data-detail="context" x="910" class="t-muted tree-sublabel" font-size="11" text-anchor="middle"><tspan x="910" y="107.5">Decomposed by capability</tspan></text>
+        </g>
+        <g id="node-orders" data-node-id="orders" data-node-label="Orders" tabindex="0" role="button" aria-label="Focus Orders, Order lifecycle, Branch" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Order lifecycle" data-node-context="Branch" data-tree-depth="1" data-tree-ancestors="platform" class="tree-hue-backend">
+          <title>Orders · Order lifecycle · Branch</title>
+          <rect data-tree-stack="" x="311" y="184" width="140" height="59" rx="10" class="tree-stack-backend" stroke-width="1.2"/>
+          <rect x="306" y="179" width="140" height="59" rx="10" class="c-mask"/>
+          <rect x="306" y="179" width="140" height="59" rx="10" class="c-backend tree-branch" data-animate="node" style="--step:1" stroke-width="1.2"/>
+
+          <circle cx="376" cy="179" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="376" class="t-primary tree-label" font-size="13" font-weight="700" text-anchor="middle"><tspan x="376" y="203.5">Orders</tspan></text>
+          <text data-detail="context" x="376" class="t-muted tree-sublabel" font-size="11" text-anchor="middle"><tspan x="376" y="222.5">Order lifecycle</tspan></text>
+        </g>
+        <g id="node-payments" data-node-id="payments" data-node-label="Payments" tabindex="0" role="button" aria-label="Focus Payments, Money movement, Branch" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Money movement" data-node-context="Branch" data-tree-depth="1" data-tree-ancestors="platform" class="tree-hue-database">
+          <title>Payments · Money movement · Branch</title>
+          <rect data-tree-stack="" x="981" y="184" width="140" height="59" rx="10" class="tree-stack-backend" stroke-width="1.2"/>
+          <rect x="976" y="179" width="140" height="59" rx="10" class="c-mask"/>
+          <rect x="976" y="179" width="140" height="59" rx="10" class="c-backend tree-branch" data-animate="node" style="--step:1" stroke-width="1.2"/>
+
+          <circle cx="1046" cy="179" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="1046" class="t-primary tree-label" font-size="13" font-weight="700" text-anchor="middle"><tspan x="1046" y="203.5">Payments</tspan></text>
+          <text data-detail="context" x="1046" class="t-muted tree-sublabel" font-size="11" text-anchor="middle"><tspan x="1046" y="222.5">Money movement</tspan></text>
+        </g>
+        <g id="node-operations" data-node-id="operations" data-node-label="Operations" tabindex="0" role="button" aria-label="Focus Operations, Back-office work, Branch" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Back-office work" data-node-context="Branch" data-tree-depth="1" data-tree-ancestors="platform" class="tree-hue-cloud">
+          <title>Operations · Back-office work · Branch</title>
+          <rect data-tree-stack="" x="1380" y="184" width="140" height="59" rx="10" class="tree-stack-backend" stroke-width="1.2"/>
+          <rect x="1375" y="179" width="140" height="59" rx="10" class="c-mask"/>
+          <rect x="1375" y="179" width="140" height="59" rx="10" class="c-backend tree-branch" data-animate="node" style="--step:1" stroke-width="1.2"/>
+
+          <circle cx="1445" cy="179" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="1445" class="t-primary tree-label" font-size="13" font-weight="700" text-anchor="middle"><tspan x="1445" y="203.5">Operations</tspan></text>
+          <text data-detail="context" x="1445" class="t-muted tree-sublabel" font-size="11" text-anchor="middle"><tspan x="1445" y="222.5">Back-office work</tspan></text>
+        </g>
+        <g id="node-create_order" data-node-id="create_order" data-node-label="Family👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦" tabindex="0" role="button" aria-label="Focus Family👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦, Leaf" aria-pressed="false" data-node-kind="external" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="orders platform" class="tree-hue-backend">
+          <title>Family👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦 · Leaf</title>
+
+          <rect x="32" y="294" width="330" height="75" rx="10" class="c-mask"/>
+          <rect x="32" y="294" width="330" height="75" rx="10" class="c-external tree-leaf" data-animate="node" style="--step:2" stroke-width="1"/>
+
+          <circle cx="197" cy="294" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="197" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="197" y="318.5">Family👨‍👩‍👧‍👦👨‍👩‍👧‍👦</tspan><tspan x="197" y="335.5">👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦</tspan><tspan x="197" y="352.5">👨‍👩‍👧‍👦</tspan></text>
+
+        </g>
+        <g id="node-cancel_order" data-node-id="cancel_order" data-node-label="xéééééééééééééééééééééééééééééé" tabindex="0" role="button" aria-label="Focus xéééééééééééééééééééééééééééééé, Leaf" aria-pressed="false" data-node-kind="external" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="orders platform" class="tree-hue-backend">
+          <title>xéééééééééééééééééééééééééééééé · Leaf</title>
+
+          <rect x="390" y="294" width="330" height="75" rx="10" class="c-mask"/>
+          <rect x="390" y="294" width="330" height="75" rx="10" class="c-external tree-leaf" data-animate="node" style="--step:2" stroke-width="1"/>
+
+          <circle cx="555" cy="294" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="555" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="555" y="327">xééééééééééééééééé</tspan><tspan x="555" y="344">ééééééééééééé</tspan></text>
+
+        </g>
+        <g id="node-card_payment" data-node-id="card_payment" data-node-label="A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦" tabindex="0" role="button" aria-label="Focus A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦, Leaf" aria-pressed="false" data-node-kind="external" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="payments platform" class="tree-hue-database">
+          <title>A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦 · Leaf</title>
+
+          <rect x="748" y="294" width="330" height="75" rx="10" class="c-mask"/>
+          <rect x="748" y="294" width="330" height="75" rx="10" class="c-external tree-leaf" data-animate="node" style="--step:2" stroke-width="1"/>
+
+          <circle cx="913" cy="294" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="913" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="913" y="327">A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦</tspan><tspan x="913" y="344">A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦</tspan></text>
+
+        </g>
+        <g id="node-wallet_payment" data-node-id="wallet_payment" data-node-label="Wallet payment" tabindex="0" role="button" aria-label="Focus Wallet payment, Leaf" aria-pressed="false" data-node-kind="external" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="payments platform" class="tree-hue-database">
+          <title>Wallet payment · Leaf</title>
+
+          <rect x="1106" y="294" width="144" height="75" rx="10" class="c-mask"/>
+          <rect x="1106" y="294" width="144" height="75" rx="10" class="c-external tree-leaf" data-animate="node" style="--step:2" stroke-width="1"/>
+
+          <circle cx="1178" cy="294" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="1178" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="1178" y="335.5">Wallet payment</tspan></text>
+
+        </g>
+        <g id="node-refunds" data-node-id="refunds" data-node-label="Refund handling" tabindex="0" role="button" aria-label="Focus Refund handling, Leaf" aria-pressed="false" data-node-kind="external" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="operations platform" class="tree-hue-cloud">
+          <title>Refund handling · Leaf</title>
+
+          <rect x="1278" y="294" width="155" height="75" rx="10" class="c-mask"/>
+          <rect x="1278" y="294" width="155" height="75" rx="10" class="c-external tree-leaf" data-animate="node" style="--step:2" stroke-width="1"/>
+
+          <circle cx="1355.5" cy="294" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="1355.5" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="1355.5" y="335.5">Refund handling</tspan></text>
+
+        </g>
+        <g id="node-reconciliation" data-node-id="reconciliation" data-node-label="Transaction reconciliation" tabindex="0" role="button" aria-label="Focus Transaction reconciliation, Leaf" aria-pressed="false" data-node-kind="external" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="operations platform" class="tree-hue-cloud">
+          <title>Transaction reconciliation · Leaf</title>
+
+          <rect x="1461" y="294" width="146" height="75" rx="10" class="c-mask"/>
+          <rect x="1461" y="294" width="146" height="75" rx="10" class="c-external tree-leaf" data-animate="node" style="--step:2" stroke-width="1"/>
+
+          <circle cx="1534" cy="294" r="2.6" class="tree-socket" stroke-width="1.4"/>
+          <text data-node-label="" x="1534" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="1534" y="327">Transaction</tspan><tspan x="1534" y="344">reconciliation</tspan></text>
+
+        </g>
+
+        <!-- Branch toggles -->
+        <g data-tree-toggle="platform" data-tree-count="9" data-tree-label-collapse="Collapse Payment platform (9 below)" data-tree-label-expand="Expand Payment platform (9 hidden)" role="button" tabindex="0" aria-expanded="true" aria-label="Collapse Payment platform (9 below)" class="tree-hue-root">
+          <circle cx="910" cy="123" r="14.5" class="tree-toggle-hit"/>
+          <circle cx="910" cy="123" r="7.5" class="tree-toggle-disc" stroke-width="1.2"/>
+          <path class="tree-toggle-glyph" d="M 906.85 123 H 913.15" stroke-width="1.5" stroke-linecap="round"/>
+          <path class="tree-toggle-glyph tree-toggle-plus" d="M 910 119.85 V 126.15" stroke-width="1.5" stroke-linecap="round"/>
+          <g class="tree-toggle-count">
+            <rect x="920.5" y="115.5" width="17.2" height="15" rx="7.5" class="tree-count-pill"/>
+            <text x="929.1" y="126.6" class="t-primary" font-size="10" font-weight="700" text-anchor="middle">9</text>
+          </g>
+        </g>
+        <g data-tree-toggle="orders" data-tree-count="2" data-tree-ancestors="platform" data-tree-label-collapse="Collapse Orders (2 below)" data-tree-label-expand="Expand Orders (2 hidden)" role="button" tabindex="0" aria-expanded="true" aria-label="Collapse Orders (2 below)" class="tree-hue-backend">
+          <circle cx="376" cy="238" r="14.5" class="tree-toggle-hit"/>
+          <circle cx="376" cy="238" r="7.5" class="tree-toggle-disc" stroke-width="1.2"/>
+          <path class="tree-toggle-glyph" d="M 372.85 238 H 379.15" stroke-width="1.5" stroke-linecap="round"/>
+          <path class="tree-toggle-glyph tree-toggle-plus" d="M 376 234.85 V 241.15" stroke-width="1.5" stroke-linecap="round"/>
+          <g class="tree-toggle-count">
+            <rect x="386.5" y="230.5" width="17.2" height="15" rx="7.5" class="tree-count-pill"/>
+            <text x="395.1" y="241.6" class="t-primary" font-size="10" font-weight="700" text-anchor="middle">2</text>
+          </g>
+        </g>
+        <g data-tree-toggle="payments" data-tree-count="2" data-tree-ancestors="platform" data-tree-label-collapse="Collapse Payments (2 below)" data-tree-label-expand="Expand Payments (2 hidden)" role="button" tabindex="0" aria-expanded="true" aria-label="Collapse Payments (2 below)" class="tree-hue-database">
+          <circle cx="1046" cy="238" r="14.5" class="tree-toggle-hit"/>
+          <circle cx="1046" cy="238" r="7.5" class="tree-toggle-disc" stroke-width="1.2"/>
+          <path class="tree-toggle-glyph" d="M 1042.85 238 H 1049.15" stroke-width="1.5" stroke-linecap="round"/>
+          <path class="tree-toggle-glyph tree-toggle-plus" d="M 1046 234.85 V 241.15" stroke-width="1.5" stroke-linecap="round"/>
+          <g class="tree-toggle-count">
+            <rect x="1056.5" y="230.5" width="17.2" height="15" rx="7.5" class="tree-count-pill"/>
+            <text x="1065.1" y="241.6" class="t-primary" font-size="10" font-weight="700" text-anchor="middle">2</text>
+          </g>
+        </g>
+        <g data-tree-toggle="operations" data-tree-count="2" data-tree-ancestors="platform" data-tree-label-collapse="Collapse Operations (2 below)" data-tree-label-expand="Expand Operations (2 hidden)" role="button" tabindex="0" aria-expanded="true" aria-label="Collapse Operations (2 below)" class="tree-hue-cloud">
+          <circle cx="1445" cy="238" r="14.5" class="tree-toggle-hit"/>
+          <circle cx="1445" cy="238" r="7.5" class="tree-toggle-disc" stroke-width="1.2"/>
+          <path class="tree-toggle-glyph" d="M 1441.85 238 H 1448.15" stroke-width="1.5" stroke-linecap="round"/>
+          <path class="tree-toggle-glyph tree-toggle-plus" d="M 1445 234.85 V 241.15" stroke-width="1.5" stroke-linecap="round"/>
+          <g class="tree-toggle-count">
+            <rect x="1455.5" y="230.5" width="17.2" height="15" rx="7.5" class="tree-count-pill"/>
+            <text x="1464.1" y="241.6" class="t-primary" font-size="10" font-weight="700" text-anchor="middle">2</text>
+          </g>
+        </g>
+
+        <!-- Expand all (shown only while a branch is collapsed) -->
+        <g data-tree-expand-all="" role="button" tabindex="0" aria-label="Expand all">
+          <rect x="32" y="18" width="87" height="24" rx="12" stroke-width="1.2"/>
+          <text x="44" y="34" class="t-primary" font-size="10.5" font-weight="650">Expand all</text>
+        </g>
+      </svg>

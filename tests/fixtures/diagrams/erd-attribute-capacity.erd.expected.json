@@ -2,30 +2,74 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Entity-relationship layout validation failed:\n- Entity \"customer\" attribute 1 \"primary_verified_contact_email_address\" needs 335px of text but only 186px is available — For this attribute row's text capacity, set entities[0].width to at least 389px, preserving the attribute name, type and key roles.",
+  "error": "Entity-relationship layout validation failed:\n- Entity \"customer\" attribute 1 \"primary_verified_contact_email_address\" needs 335px of text but only 146px is available — For this attribute row's text capacity, entities[0].width needs at least 389px. Preserve the attribute name, type and key roles and revalidate the layout.\n- Entity \"customer\" attribute 2 \"display_name\" needs 163px of text but only 146px is available — For this attribute row's text capacity, entities[0].width needs at least 217px. Preserve the attribute name, type and key roles and revalidate the layout.",
   "diagnostics": [
     {
       "code": "erd/attribute-text-capacity",
       "severity": "error",
-      "message": "Entity \"customer\" attribute 1 \"primary_verified_contact_email_address\" needs 335px of text but only 186px is available — For this attribute row's text capacity, set entities[0].width to at least 389px, preserving the attribute name, type and key roles.",
+      "message": "Entity \"customer\" attribute 1 \"primary_verified_contact_email_address\" needs 335px of text but only 146px is available — For this attribute row's text capacity, entities[0].width needs at least 389px. Preserve the attribute name, type and key roles and revalidate the layout.",
       "subject": {
         "diagramType": "erd",
         "entityId": "customer",
         "attributeIndex": 1,
-        "attributeName": "primary_verified_contact_email_address"
+        "attributeName": "primary_verified_contact_email_address",
+        "path": "/entities/0/attributes/1"
       },
       "evidence": {
-        "entityWidth": 240,
+        "entityWidth": 200,
         "requiredEntityWidth": 389,
-        "availableTextWidth": 186,
+        "combinedWidthFloor": 389,
+        "verifiedEntityWidth": 389,
+        "availableTextWidth": 146,
         "requiredTextWidth": 334.4,
         "paddingWidth": 24,
         "keyColumnWidth": 30,
         "nameFontSize": 11,
-        "typeFontSize": 10.5
+        "typeFontSize": 10.5,
+        "verifiedRepair": {
+          "kind": "optional-entity-width",
+          "scope": "complete-erd-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/entities/0/width",
+              "value": 389
+            }
+          ]
+        }
       },
       "supportedFixes": [
-        "For this attribute row's text capacity, set entities[0].width to at least 389px, preserving the attribute name, type and key roles."
+        "If the authored entity widths are flexible, apply these edits together: set /entities/0/width to 389.",
+        "For this attribute row's text capacity, set entities[0].width to 389px, preserving the attribute name, type and key roles. This width passed the scene check."
+      ]
+    },
+    {
+      "code": "erd/attribute-text-capacity",
+      "severity": "error",
+      "message": "Entity \"customer\" attribute 2 \"display_name\" needs 163px of text but only 146px is available — For this attribute row's text capacity, entities[0].width needs at least 217px. Preserve the attribute name, type and key roles and revalidate the layout.",
+      "subject": {
+        "diagramType": "erd",
+        "entityId": "customer",
+        "attributeIndex": 2,
+        "attributeName": "display_name",
+        "path": "/entities/0/attributes/2"
+      },
+      "evidence": {
+        "entityWidth": 200,
+        "requiredEntityWidth": 217,
+        "combinedWidthFloor": 389,
+        "verifiedEntityWidth": 389,
+        "availableTextWidth": 146,
+        "requiredTextWidth": 162.79999999999998,
+        "paddingWidth": 24,
+        "keyColumnWidth": 30,
+        "nameFontSize": 11,
+        "typeFontSize": 10.5,
+        "verifiedRepairAt": "/entities/0/attributes/1"
+      },
+      "supportedFixes": [
+        "If the authored entity widths are flexible, apply the verifiedRepair bundle on /entities/0/attributes/1 together.",
+        "For this attribute row's text capacity, set entities[0].width to 389px, preserving the attribute name, type and key roles. This width passed the scene check."
       ]
     }
   ]

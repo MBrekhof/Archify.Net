@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Title",
+    "output": "architecture-route-bends-104404.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "cache",
+      "type": "database",
+      "label": "Cache",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        100,
+        64
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "pos": [
+        60,
+        220
+      ],
+      "size": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "pos": [
+        400,
+        300
+      ],
+      "size": [
+        200,
+        80
+      ]
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "B",
+      "pos": [
+        800,
+        300
+      ],
+      "size": [
+        200,
+        80
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "read",
+      "from": "api",
+      "to": "cache"
+    },
+    {
+      "id": "other",
+      "from": "a",
+      "to": "b",
+      "label": "read",
+      "labelAt": [
+        165,
+        208
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Backend services",
+      "wraps": [
+        "api"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Note small",
+    "output": "sequence-note-small.html",
+    "quality_profile": "showcase",
+    "column_fit": "spread"
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "backend",
+      "label": "CLIENT"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API"
+    },
+    {
+      "id": "db",
+      "type": "backend",
+      "label": "DB"
+    },
+    {
+      "id": "cache",
+      "type": "backend",
+      "label": "CACHE"
+    },
+    {
+      "id": "queue",
+      "type": "backend",
+      "label": "QUEUE"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "WORKER"
+    },
+    {
+      "id": "store",
+      "type": "backend",
+      "label": "STORE"
+    }
+  ],
+  "messages": [
+    {
+      "from": "client",
+      "to": "api",
+      "y": 200,
+      "label": "request",
+      "note": "inner.run 成功或抛错都会 close；外层 init 失败发生在 try 之前。"
+    },
+    {
+      "from": "api",
+      "to": "client",
+      "y": 300,
+      "label": "reply",
+      "note": "cached for 5 minutes"
+    }
+  ]
+}

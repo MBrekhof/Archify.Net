@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Store"
+    },
+    {
+      "label": "Serve"
+    },
+    {
+      "label": "Prepare"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "database",
+      "label": "Cache",
+      "stage": 0
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "Auth",
+      "stage": 1
+    },
+    {
+      "id": "n2",
+      "type": "external",
+      "label": "Audit log",
+      "stage": 2
+    },
+    {
+      "id": "n3",
+      "type": "backend",
+      "label": "Auth",
+      "stage": 2
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "from": "n1",
+      "to": "n2",
+      "label": "batch",
+      "width": 3
+    },
+    {
+      "id": "f2",
+      "from": "n2",
+      "to": "n1",
+      "label": "batch"
+    },
+    {
+      "id": "f3",
+      "from": "n2",
+      "to": "n0",
+      "label": "token"
+    },
+    {
+      "id": "f4",
+      "from": "n1",
+      "to": "n2",
+      "label": "token"
+    }
+  ]
+}

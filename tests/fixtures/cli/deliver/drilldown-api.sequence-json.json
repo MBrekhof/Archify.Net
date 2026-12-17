@@ -1,0 +1,23 @@
+{
+  "args": [
+    "deliver",
+    "sequence",
+    "drilldown-api.sequence.json",
+    "--json"
+  ],
+  "files": {
+    "drilldown-api.sequence.json": "upstream/examples/drilldown-api.sequence.json"
+  },
+  "exit": 0,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"sequence\",\n  \"input\": \"<WORK>\\\\drilldown-api.sequence.json\",\n  \"output\": \"<WORK>\\\\examples\\\\drilldown-api-sequence.html\",\n  \"specification\": {\n    \"sha256\": \"c0c42fc5b52bfa3394b0a27a7873010cf31fb01319c92a6c85cfb813552fec14\",\n    \"bytes\": 1482\n  },\n  \"artifact\": {\n    \"sha256\": \"0180bb7dbfba9a5d86c3a557646174c457467b1123dce6b8532f1bcc3ea019a3\",\n    \"bytes\": 927795\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"standard\",\n    \"compositionStatus\": \"pass\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
+  "stderr": "",
+  "entries": [
+    "drilldown-api.sequence.json",
+    "examples",
+    "examples\\drilldown-api-sequence.delivery.json",
+    "examples\\drilldown-api-sequence.html"
+  ],
+  "sidecars": {
+    "examples\\drilldown-api-sequence.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"sequence\",\n  \"input\": \"<WORK>\\\\drilldown-api.sequence.json\",\n  \"output\": \"<WORK>\\\\examples\\\\drilldown-api-sequence.html\",\n  \"specification\": {\n    \"sha256\": \"c0c42fc5b52bfa3394b0a27a7873010cf31fb01319c92a6c85cfb813552fec14\",\n    \"bytes\": 1482\n  },\n  \"artifact\": {\n    \"sha256\": \"0180bb7dbfba9a5d86c3a557646174c457467b1123dce6b8532f1bcc3ea019a3\",\n    \"bytes\": 927795\n  }\n}\n"
+  }
+}

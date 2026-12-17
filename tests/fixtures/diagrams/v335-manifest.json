@@ -1,0 +1,359 @@
+[
+  {
+    "name": "v335-change.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-change.architecture.json",
+    "golden": "tests/goldens/v335-change.architecture-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-emphasis.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-emphasis.architecture.json",
+    "golden": "tests/goldens/v335-emphasis.architecture-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-explanation.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-explanation.architecture.json",
+    "golden": "tests/goldens/v335-explanation.architecture-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-change.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-change.workflow.json",
+    "golden": "tests/goldens/v335-change.workflow-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-emphasis.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-emphasis.workflow.json",
+    "golden": "tests/goldens/v335-emphasis.workflow-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-explanation.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-explanation.workflow.json",
+    "golden": "tests/goldens/v335-explanation.workflow-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-change.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-change.sequence.json",
+    "golden": "tests/goldens/v335-change.sequence-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-emphasis.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-emphasis.sequence.json",
+    "golden": "tests/goldens/v335-emphasis.sequence-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-explanation.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-explanation.sequence.json",
+    "golden": "tests/goldens/v335-explanation.sequence-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-payload.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-payload.sequence.json",
+    "golden": "tests/goldens/v335-payload.sequence-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-change.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-change.dataflow.json",
+    "golden": "tests/goldens/v335-change.dataflow-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-emphasis.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-emphasis.dataflow.json",
+    "golden": "tests/goldens/v335-emphasis.dataflow-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-explanation.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-explanation.dataflow.json",
+    "golden": "tests/goldens/v335-explanation.dataflow-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-payload.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-payload.dataflow.json",
+    "golden": "tests/goldens/v335-payload.dataflow-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-change.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-change.lifecycle.json",
+    "golden": "tests/goldens/v335-change.lifecycle-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-emphasis.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-emphasis.lifecycle.json",
+    "golden": "tests/goldens/v335-emphasis.lifecycle-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-explanation.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-explanation.lifecycle.json",
+    "golden": "tests/goldens/v335-explanation.lifecycle-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-legend-all.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-legend-all.lifecycle.json",
+    "golden": "tests/goldens/v335-legend-all.lifecycle-rendered.html",
+    "card": "C3"
+  },
+  {
+    "name": "v335-legend-hidden.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-legend-hidden.lifecycle.json",
+    "golden": "tests/goldens/v335-legend-hidden.lifecycle-rendered.html",
+    "card": "C3"
+  },
+  {
+    "name": "v335-change.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-change.erd.json",
+    "golden": "tests/goldens/v335-change.erd-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-emphasis.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-emphasis.erd.json",
+    "golden": "tests/goldens/v335-emphasis.erd-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-change.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-change.tree.json",
+    "golden": "tests/goldens/v335-change.tree-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-emphasis.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-emphasis.tree.json",
+    "golden": "tests/goldens/v335-emphasis.tree-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-legend-all.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-legend-all.tree.json",
+    "golden": "tests/goldens/v335-legend-all.tree-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-legend-hidden.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v335-legend-hidden.tree.json",
+    "golden": "tests/goldens/v335-legend-hidden.tree-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-change.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-change.class.json",
+    "golden": "tests/goldens/v335-change.class-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-emphasis.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-emphasis.class.json",
+    "golden": "tests/goldens/v335-emphasis.class-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-change.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-change.timeline.json",
+    "golden": "tests/goldens/v335-change.timeline-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-emphasis.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-emphasis.timeline.json",
+    "golden": "tests/goldens/v335-emphasis.timeline-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-legend-all.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-legend-all.timeline.json",
+    "golden": "tests/goldens/v335-legend-all.timeline-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-legend-hidden.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-legend-hidden.timeline.json",
+    "golden": "tests/goldens/v335-legend-hidden.timeline-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-change.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-change.waterfall.json",
+    "golden": "tests/goldens/v335-change.waterfall-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-emphasis.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-emphasis.waterfall.json",
+    "golden": "tests/goldens/v335-emphasis.waterfall-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-legend-all.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-legend-all.waterfall.json",
+    "golden": "tests/goldens/v335-legend-all.waterfall-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-legend-hidden.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-legend-hidden.waterfall.json",
+    "golden": "tests/goldens/v335-legend-hidden.waterfall-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-locale-ru.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-locale-ru.erd.json",
+    "golden": "tests/goldens/v335-locale-ru.erd-rendered.html",
+    "card": "C5"
+  },
+  {
+    "name": "v335-locale-th.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-locale-th.erd.json",
+    "golden": "tests/goldens/v335-locale-th.erd-rendered.html",
+    "card": "C5"
+  },
+  {
+    "name": "v335-no-feedback.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-no-feedback.architecture.json",
+    "golden": "tests/goldens/v335-no-feedback.architecture-rendered.html",
+    "card": "C4"
+  },
+  {
+    "name": "v335-legend-final.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v335-legend-final.lifecycle.json",
+    "golden": "tests/goldens/v335-legend-final.lifecycle-rendered.html",
+    "card": "C3"
+  },
+  {
+    "name": "v335-auto-spine-showcase.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-auto-spine-showcase.architecture.json",
+    "golden": "tests/goldens/v335-auto-spine-showcase.architecture-rendered.html",
+    "card": "C13"
+  },
+  {
+    "name": "v335-auto-spine-standard.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-auto-spine-standard.architecture.json",
+    "golden": "tests/goldens/v335-auto-spine-standard.architecture-rendered.html",
+    "card": "C13"
+  },
+  {
+    "name": "drilldown-overview.architecture",
+    "type": "architecture",
+    "input": "upstream/examples/drilldown-overview.architecture.json",
+    "golden": "upstream/examples/drilldown-overview.html",
+    "card": "C8"
+  },
+  {
+    "name": "drilldown-platform.architecture",
+    "type": "architecture",
+    "input": "upstream/examples/drilldown-platform.architecture.json",
+    "golden": "upstream/examples/drilldown-platform.html",
+    "card": "C8"
+  },
+  {
+    "name": "drilldown-integrations.architecture",
+    "type": "architecture",
+    "input": "upstream/examples/drilldown-integrations.architecture.json",
+    "golden": "upstream/examples/drilldown-integrations.html",
+    "card": "C8"
+  },
+  {
+    "name": "drilldown-api.dataflow",
+    "type": "dataflow",
+    "input": "upstream/examples/drilldown-api.dataflow.json",
+    "golden": "upstream/examples/drilldown-api-dataflow.html",
+    "card": "C8"
+  },
+  {
+    "name": "drilldown-api.sequence",
+    "type": "sequence",
+    "input": "upstream/examples/drilldown-api.sequence.json",
+    "golden": "upstream/examples/drilldown-api-sequence.html",
+    "card": "C8"
+  },
+  {
+    "name": "checkout-ledger.architecture",
+    "type": "architecture",
+    "input": "upstream/examples/checkout-ledger.architecture.json",
+    "golden": "tests/goldens/checkout-ledger.architecture-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "checkout-ledger.erd",
+    "type": "erd",
+    "input": "upstream/examples/checkout-ledger.erd.json",
+    "golden": "tests/goldens/checkout-ledger.erd-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "checkout-ledger.sequence",
+    "type": "sequence",
+    "input": "upstream/examples/checkout-ledger.sequence.json",
+    "golden": "tests/goldens/checkout-ledger.sequence-rendered.html",
+    "card": "C8"
+  },
+  {
+    "name": "v335-auto-lateral.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-auto-lateral.architecture.json",
+    "golden": "tests/goldens/v335-auto-lateral.architecture-rendered.html",
+    "card": "C13"
+  },
+  {
+    "name": "v335-no-rows.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-no-rows.dataflow.json",
+    "golden": "tests/goldens/v335-no-rows.dataflow-rendered.html",
+    "card": "C7"
+  }
+]

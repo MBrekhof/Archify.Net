@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Checkout alerts",
+    "quality_profile": "showcase",
+    "evidence": "illustrative",
+    "timezone": "UTC",
+    "output": "timeline-showcase-stems.html"
+  },
+  "lanes": [
+    {
+      "id": "payments",
+      "label": "Payments"
+    },
+    {
+      "id": "bank",
+      "label": "Bank"
+    }
+  ],
+  "events": [
+    {
+      "id": "payments-0",
+      "at": "2026-10-01T10:01:00Z",
+      "title": "Payments service reports an error",
+      "lane": "payments"
+    },
+    {
+      "id": "payments-1",
+      "at": "2026-10-01T10:01:00Z",
+      "title": "Payments service reports an error",
+      "lane": "payments"
+    },
+    {
+      "id": "payments-2",
+      "at": "2026-10-01T10:01:00Z",
+      "title": "Payments service reports an error",
+      "lane": "payments"
+    },
+    {
+      "id": "payments-3",
+      "at": "2026-10-01T10:01:00Z",
+      "title": "Payments service reports an error",
+      "lane": "payments"
+    },
+    {
+      "id": "payments-4",
+      "at": "2026-10-01T10:01:00Z",
+      "title": "Payments service reports an error",
+      "lane": "payments"
+    },
+    {
+      "id": "payments-5",
+      "at": "2026-10-01T10:01:00Z",
+      "title": "Payments service reports an error",
+      "lane": "payments"
+    },
+    {
+      "id": "payments-6",
+      "at": "2026-10-01T10:05:00Z",
+      "title": "Checkout change",
+      "lane": "payments"
+    },
+    {
+      "id": "bank-0",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Payments service reports an error",
+      "lane": "bank"
+    },
+    {
+      "id": "bank-1",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Payments service reports an error",
+      "lane": "bank"
+    },
+    {
+      "id": "bank-2",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Payments service reports an error",
+      "lane": "bank"
+    },
+    {
+      "id": "bank-3",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Payments service reports an error",
+      "lane": "bank"
+    },
+    {
+      "id": "bank-4",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Payments service reports an error",
+      "lane": "bank"
+    },
+    {
+      "id": "bank-5",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Payments service reports an error",
+      "lane": "bank"
+    },
+    {
+      "id": "bank-6",
+      "at": "2026-10-01T10:05:00Z",
+      "title": "Checkout change",
+      "lane": "bank"
+    }
+  ]
+}

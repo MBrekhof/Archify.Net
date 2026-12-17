@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "[legend/label-too-wide] timeline legend label for \"change\" needs 627px but only 480px is available.",
+  "diagnostics": [
+    {
+      "code": "legend/label-too-wide",
+      "severity": "error",
+      "message": "[legend/label-too-wide] timeline legend label for \"change\" needs 627px but only 480px is available.",
+      "subject": {
+        "diagramType": "timeline",
+        "path": "/meta/translations/legend.timeline.change"
+      },
+      "evidence": {
+        "kind": "change",
+        "measuredWidthPx": 627,
+        "availableWidthPx": 480,
+        "minimumLegendWidthPx": 941,
+        "candidateAxisWidthPx": 941,
+        "legendWidthProbes": 1,
+        "verifiedRepair": {
+          "kind": "optional-layout-width",
+          "scope": "complete-timeline-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/layout/width",
+              "value": 941
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the time axis can grow, apply these edits together: set /layout/width to 941.",
+        "Set /layout/width to 941 if the time axis can grow. This fits every legend entry."
+      ]
+    }
+  ]
+}

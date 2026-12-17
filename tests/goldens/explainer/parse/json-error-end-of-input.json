@@ -9,7 +9,7 @@
       "severity": "error",
       "message": "Input is not valid JSON.",
       "subject": {
-        "line": 1,
+        "line": 2,
         "column": 1,
         "component": "json",
         "path": "/"

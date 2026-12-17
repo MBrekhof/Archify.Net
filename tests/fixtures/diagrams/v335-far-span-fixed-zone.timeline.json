@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Three centuries",
+    "evidence": "illustrative",
+    "timezone": "Etc/GMT+5",
+    "quality_profile": "showcase",
+    "output": "timeline-far-span-fixed-zone.html"
+  },
+  "layout": {
+    "breaks": "none"
+  },
+  "events": [
+    {
+      "id": "start",
+      "at": "1500-01-01T00:00:00-05:00",
+      "title": "Start"
+    },
+    {
+      "id": "end",
+      "at": "2026-01-01T00:00:00-05:00",
+      "title": "End"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Han note",
+    "output": "sequence-han-note.html",
+    "quality_profile": "showcase",
+    "column_fit": "spread"
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "backend",
+      "label": "CLIENT"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API"
+    },
+    {
+      "id": "db",
+      "type": "backend",
+      "label": "DB"
+    },
+    {
+      "id": "cache",
+      "type": "backend",
+      "label": "CACHE"
+    },
+    {
+      "id": "queue",
+      "type": "backend",
+      "label": "QUEUE"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "WORKER"
+    },
+    {
+      "id": "store",
+      "type": "backend",
+      "label": "STORE"
+    }
+  ],
+  "messages": [
+    {
+      "from": "client",
+      "to": "api",
+      "y": 200,
+      "label": "request",
+      "note": "根据 commit hash 精确匹配 𠀀𪛖𠀀 优先，再 prefix match 🚀 未命中保留空摘录，不生成推测对话并推送到 downstream 系统以便后续审计 𪛖。"
+    }
+  ]
+}

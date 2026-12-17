@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Payment operations playbooks",
+    "quality_profile": "showcase",
+    "output": "tree-showcase-mixed-pairs.html"
+  },
+  "layout": {
+    "direction": "down"
+  },
+  "nodes": [
+    {
+      "id": "operations",
+      "label": "Payment operations",
+      "sublabel": "Playbooks by owning team"
+    },
+    {
+      "id": "onboarding",
+      "label": "Merchant onboarding",
+      "parent": "operations"
+    },
+    {
+      "id": "onboarding-first",
+      "label": "Review merchant identity",
+      "parent": "onboarding"
+    },
+    {
+      "id": "onboarding-second",
+      "label": "Activate live processing",
+      "parent": "onboarding"
+    },
+    {
+      "id": "onboarding-escalation",
+      "label": "Escalate case",
+      "parent": "onboarding"
+    },
+    {
+      "id": "onboarding-action",
+      "label": "Page duty lead",
+      "parent": "onboarding-escalation"
+    },
+    {
+      "id": "acceptance",
+      "label": "Payment acceptance",
+      "parent": "operations"
+    },
+    {
+      "id": "acceptance-first",
+      "label": "Resolve authorization declines",
+      "parent": "acceptance"
+    },
+    {
+      "id": "acceptance-second",
+      "label": "Recover delayed captures",
+      "parent": "acceptance"
+    },
+    {
+      "id": "acceptance-escalation",
+      "label": "Escalate case",
+      "parent": "acceptance"
+    },
+    {
+      "id": "acceptance-action",
+      "label": "Page duty lead",
+      "parent": "acceptance-escalation"
+    },
+    {
+      "id": "fraud",
+      "label": "Fraud controls",
+      "parent": "operations"
+    },
+    {
+      "id": "fraud-first",
+      "label": "Suspend suspicious merchant",
+      "parent": "fraud"
+    },
+    {
+      "id": "fraud-second",
+      "label": "Release reviewed payments",
+      "parent": "fraud"
+    },
+    {
+      "id": "fraud-escalation",
+      "label": "Escalate case",
+      "parent": "fraud"
+    },
+    {
+      "id": "fraud-action",
+      "label": "Page duty lead",
+      "parent": "fraud-escalation"
+    },
+    {
+      "id": "settlement",
+      "label": "Settlement and payout",
+      "parent": "operations"
+    },
+    {
+      "id": "settlement-first",
+      "label": "Reconcile settlement totals",
+      "parent": "settlement"
+    },
+    {
+      "id": "settlement-second",
+      "label": "Retry returned bank transfer",
+      "parent": "settlement"
+    },
+    {
+      "id": "settlement-escalation",
+      "label": "Escalate case",
+      "parent": "settlement"
+    },
+    {
+      "id": "settlement-action",
+      "label": "Page duty lead",
+      "parent": "settlement-escalation"
+    },
+    {
+      "id": "refunds",
+      "label": "Disputes and refunds",
+      "parent": "operations"
+    },
+    {
+      "id": "refunds-first",
+      "label": "Submit chargeback evidence",
+      "parent": "refunds"
+    },
+    {
+      "id": "refunds-escalation",
+      "label": "Escalate case",
+      "parent": "refunds"
+    },
+    {
+      "id": "refunds-second",
+      "label": "Correct duplicate refunds",
+      "parent": "refunds"
+    },
+    {
+      "id": "refunds-action",
+      "label": "Page duty lead",
+      "parent": "refunds-escalation"
+    }
+  ]
+}

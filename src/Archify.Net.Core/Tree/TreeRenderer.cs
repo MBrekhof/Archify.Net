@@ -10,10 +10,13 @@ public sealed class TreeRenderer : IDiagramRenderer
 {
     public (string Svg, JsonArray? Cards, LayoutReport? Layout) Render(RenderContext ctx)
     {
-        var scene = new Scene(ctx);
+        var scene = Scene.Compile(ctx, ctx.Diagram["layout"] as JsonObject, StackLeafPairs.None);
         var svg = scene.RenderSvg();
         return (svg, ctx.Diagram.Arr("cards"), new LayoutReport(scene.BuildLayoutReport()));
     }
+
+    // layoutJsonMode (render-tree.mjs:861-864): the report from the compiled scene, without renderSvg.
+    internal static JsonObject LayoutJson(RenderContext ctx) => Scene.Compile(ctx, ctx.Diagram["layout"] as JsonObject, StackLeafPairs.None).BuildLayoutReport();
 
     static class Layout
     {
@@ -30,22 +33,30 @@ public sealed class TreeRenderer : IDiagramRenderer
     }
 
     const double ADVANCE = NodeTextFit.WidthFactor;
-    const int STACK_MIN = 3;
     const double STACK_GAP = 10;
+    const double CENTER_SNAP = 24;
+    const double READER_MIN_TEXT = 10;
     static readonly string[] SUBTREE_HUES = ["backend", "database", "cloud", "frontend", "messagebus", "external"];
 
-    // `{ stack: [...] }` or `{ single: id }` (:168-186); width/rowH/spine are written later, as upstream does.
+    // compileTree's `stackLeafPairs` option: false, true or 'mixed'.
+    enum StackLeafPairs { None, Pure, Mixed }
+
+    // `{ stack: [...] }` or `{ single: id }`; width/rowH/spine/offset are written later, as upstream does.
     sealed class Group
     {
         public List<string>? Stack;
         public string? Single;
-        public double SpineOffset, Indent, Width, RowH, Spine;
+        public double SpineOffset, Indent, Width, RowH, Spine, Offset;
     }
 
-    // The `{ ...node, isRoot, labelFont, ... }` record (:226), mutated in place where upstream spreads a copy: no stale
-    // copy is read after any of those spreads.
+    // What placeTree returns.
+    sealed record Placement(double DepthGap, double[] BandStart, JsMap<string, TreeNode> Placed, List<TreeNode> All, double ContentBottom, double[] ViewBox);
+
+    // The `{ ...node, isRoot, labelFont, ... }` record. Measurement mutates it in place where upstream spreads a copy (no
+    // stale copy is read there); placeTree runs more than once, so `placed` holds a Clone per placement as upstream does.
     sealed class TreeNode
     {
+        public TreeNode Clone() => (TreeNode)MemberwiseClone();
         public required JsonObject Source;
         public required string Id;
         public string? Parent;
@@ -59,9 +70,10 @@ public sealed class TreeRenderer : IDiagramRenderer
 
     sealed record Edge(string From, string To, int Index, List<Pt> Points);
 
-    sealed class Scene
+    sealed class Scene : IRepairCompiled
     {
         readonly RenderContext ctx;
+        readonly bool discoverFixes;
         readonly JsonObject tree;
         readonly JsonObject meta;
         readonly string? locale;
@@ -79,21 +91,104 @@ public sealed class TreeRenderer : IDiagramRenderer
         readonly double[] bandStart;
         readonly double breadthGap, depthGap;
         readonly JsMap<string, double> span = new();
-        readonly JsMap<string, TreeNode> placed = new();
+        readonly JsMap<string, double> rowCenter = new();
+        readonly JsMap<string, TreeNode> placed;
         readonly List<TreeNode> all;
         readonly double[] viewBox;
+        readonly double contentBottom;
         readonly List<Edge> edges;
+        // The `{ from, to, index, change? }` edges of :387-392 as the change marks read them; Edge.Index indexes this list.
+        readonly List<JsonObject> reviewEdges;
+        readonly ChangeReview changeReview;
+        readonly List<LegendEntry> legendEntries;
         readonly JsMap<string, string> hueOf = new();
+        readonly JsonObject? layout;
+        readonly StackLeafPairs stackLeafPairs;
+        readonly string? qualityProfile;
+        readonly JsonArray? authoredBox;
+        readonly int maxDepth;
+        bool hasPureLeafPair, hasMixedLeafPair;
 
         static string N(double v) => Js.Num(v);
 
-        public Scene(RenderContext ctx)
+        // compileTree. `layout` stands for `tree.layout`: the Showcase outline fallback compiles `{ ...tree, layout: { direction: 'right' } }`.
+        public static Scene Compile(RenderContext ctx, JsonObject? layout, StackLeafPairs stackLeafPairs, bool discoverFixes = true)
+        {
+            var scene = new Scene(ctx, layout, stackLeafPairs, discoverFixes);
+            return scene.ShowcaseFallback() ?? scene;
+        }
+
+        // compileTree's return `hasVisibleLegend` (:846).
+        public bool HasVisibleLegend => legendEntries.Count > 0 && meta.Obj("legend").Str("mode") != "hidden";
+
+        // `referenceProbe(tree, 'nodes', compileTree, { template, sourceEvidence, qualityProfile, discoverFixes, ... })`
+        // (:30, :646): the candidate compiles with its own layout and discoverFixes off.
+        ReferenceProbe Probe(bool? hasVisibleLegend = null) => ReferenceRepair.ReferenceProbe(tree, "nodes",
+            candidate => Compile(candidate, candidate.Diagram["layout"] as JsonObject, StackLeafPairs.None, discoverFixes: false),
+            new ProbeOptions(ctx, qualityProfile) { DiscoverFixes = discoverFixes, HasVisibleLegend = hasVisibleLegend });
+
+        // The block between chooseTreePlacement and the edges. It runs here, after the constructor, because the only step
+        // in between that can fail is the canvas check, which needs an authored viewBox, and this block needs none.
+        Scene? ShowcaseFallback()
+        {
+            if (!(qualityProfile == "showcase" && stackLeafPairs == StackLeafPairs.None && down && authoredBox is null
+                && !(layout?.Any(entry => entry.Key != "direction") ?? false))) return null;
+            var minimumFont = MinimumFont(all);
+            if (DesktopReadability.MeetsDesktopReadabilityFloor(viewBox[0], viewBox[1], minimumFont, READER_MIN_TEXT)) return null;
+            var legend = Legend.LegendFootprint(legendEntries, double.PositiveInfinity, 11);
+            bool Readable(Scene candidate)
+            {
+                var frame = candidate.viewBox;
+                return frame[0] < viewBox[0]
+                    && DesktopReadability.MeetsDesktopReadabilityFloor(frame[0], frame[1], minimumFont, READER_MIN_TEXT)
+                    && legend.MinWidth <= frame[0] - 2 * Layout.Margin;
+            }
+
+            // Compact leaf-only pairs first so trees that already fit keep their wide-layout aspect ratio; stack mixed
+            // pairs only if still unreadable.
+            if (hasPureLeafPair)
+            {
+                var candidate = Compile(ctx, layout, StackLeafPairs.Pure, discoverFixes);
+                if (Readable(candidate)) return candidate;
+            }
+            if (hasMixedLeafPair)
+            {
+                var candidate = Compile(ctx, layout, StackLeafPairs.Mixed, discoverFixes);
+                if (Readable(candidate)) return candidate;
+            }
+
+            // A fan of wide subtrees may have no more leaf lists to compact. An automatic tree can use the same hierarchy
+            // as a scrollable outline.
+            if (layout?["direction"] is null)
+            {
+                try
+                {
+                    var candidate = Compile(ctx, new JsonObject { ["direction"] = "right" }, StackLeafPairs.None, discoverFixes);
+                    if (Readable(candidate)) return candidate;
+                }
+                catch (ArchifyDiagnosticException)
+                {
+                    // A failed optional placement leaves the original layout in place.
+                }
+            }
+            return null;
+        }
+
+        static double MinimumFont(List<TreeNode> all) => Js.MinOf(all.Select(node => node.SublabelLines.Count > 0 ? Layout.SublabelFont : node.LabelFont));
+
+        Scene(RenderContext ctx, JsonObject? layout, StackLeafPairs stackLeafPairs, bool discoverFixes)
         {
             this.ctx = ctx;
+            this.layout = layout;
+            this.stackLeafPairs = stackLeafPairs;
+            this.discoverFixes = discoverFixes;
             tree = ctx.Diagram;
             meta = ctx.Meta!;
             locale = meta.Str("locale");
-            var layout = tree["layout"] as JsonObject;
+            // `process.env.ARCHIFY_QUALITY_PROFILE || tree.meta?.quality_profile` of the CLI entry: RenderOptions.Quality
+            // replaces the environment variable.
+            qualityProfile = ctx.Options.Quality?.Name() ?? meta.Str("quality_profile");
+            authoredBox = meta["viewBox"] as JsonArray;
             direction = layout.Str("direction") == "right" ? "right" : "down";
             down = direction == "down";
             gapX = layout.Num("gapX") ?? (direction == "down" ? 28 : 48);
@@ -109,14 +204,26 @@ public sealed class TreeRenderer : IDiagramRenderer
 
             AssignDepth(rootId, 0);
 
-            // Compact leaf runs (going down only), :160-189.
+            // Compact leaf runs (going down only).
+            // Keep the rightward outline available to automatic trees with mixed children.
+            var allowMixedLeafPairs = qualityProfile == "showcase" && layout.Str("direction") == "down";
             foreach (var (id, children) in childrenOf.Entries)
             {
                 var groups = new List<Group>();
+                var purePair = children.Count == 2;
+                var allowLeafPair = purePair
+                    ? stackLeafPairs != StackLeafPairs.None
+                    : stackLeafPairs == StackLeafPairs.Mixed && allowMixedLeafPairs;
+                var stackMinimum = allowLeafPair ? 2 : 3;
                 var run = new List<string>();
                 void Flush()
                 {
-                    if (down && run.Count >= STACK_MIN) groups.Add(new Group { Stack = run });
+                    if (run.Count == 2)
+                    {
+                        if (purePair) hasPureLeafPair = true;
+                        else if (allowMixedLeafPairs) hasMixedLeafPair = true;
+                    }
+                    if (down && run.Count >= stackMinimum) groups.Add(new Group { Stack = run });
                     else foreach (var child in run) groups.Add(new Group { Single = child });
                     run = [];
                 }
@@ -156,19 +263,11 @@ public sealed class TreeRenderer : IDiagramRenderer
                 }
             }
 
-            // ---- Layout (:245-311) ----
+            // ---- Layout ----
             breadthGap = down ? gapX : gapY;
-            depthGap = down ? gapY : gapX;
-            var maxDepth = (int)Js.MaxOf(measured.Values.Select(node => (double)node.Depth));
+            maxDepth = (int)Js.MaxOf(measured.Values.Select(node => (double)node.Depth));
             bandSize = new double[maxDepth + 1];
             foreach (var node in measured.Values) if (!node.Stacked) bandSize[node.Depth] = Math.Max(bandSize[node.Depth], DepthSize(node));
-            bandStart = new double[maxDepth + 1];
-            var offset = down ? Layout.Top : Layout.Margin;
-            for (var depth = 0; depth < bandSize.Length; depth++)
-            {
-                bandStart[depth] = offset;
-                offset = offset + bandSize[depth] + depthGap;
-            }
             foreach (var node in measured.Values)
             {
                 if (node.Stacked) continue;
@@ -176,34 +275,90 @@ public sealed class TreeRenderer : IDiagramRenderer
                 else node.Width = bandSize[node.Depth];
             }
 
-            MeasureSpan(rootId);
-            Place(rootId, down ? Layout.Margin : Layout.Top);
+            // :387-394. Only an added or removed child marks its link.
+            // The same filter as `edges` below (ValidateStructure leaves only string parents), so the indexes agree.
+            reviewEdges = nodes.Where(node => node.Str("parent") is not null).Select((node, index) =>
+            {
+                var edge = new JsonObject { ["from"] = node.Str("parent"), ["to"] = Id(node), ["index"] = index };
+                if (node.Str("change") is "added" or "removed") edge["change"] = node.Str("change");
+                return edge;
+            }).ToList();
+            changeReview = ChangeMarks.ChangeReviewFor(nodes, reviewEdges);
+            legendEntries = ChangeMarks.ChangeLegendEntries(changeReview, meta.Obj("legend"), ctx.Locale, locale);
 
-            all = nodes.Select(node => placed.Get(Id(node))!).ToList();
-            viewBox = meta["viewBox"] is JsonArray authored ? [Elem(authored, 0), Elem(authored, 1)] :
-            [
-                Math.Max(320, Math.Ceiling(Js.MaxOf(all.Select(node => node.X + node.Width)) + Layout.Margin + (down ? 0 : Layout.ToggleR + 4))),
-                Math.Max(240, Math.Ceiling(Js.MaxOf(all.Select(node => node.Y + node.Height)) + Layout.Margin + (down ? Layout.ToggleR + 4 : 0))),
-            ];
+            (depthGap, bandStart, placed, all, contentBottom, viewBox) =
+                ChooseTreePlacement(authoredBox is null ? null : [Elem(authoredBox, 0), Elem(authoredBox, 1)]);
 
             edges = all.Where(node => node.Parent is not null)
                 .Select((node, index) => new Edge(node.Parent!, node.Id, index, EdgePoints(placed.Get(node.Parent!)!, node))).ToList();
 
-            // ---- Canvas checks (:380-390) ----
-            var problems = new List<string>();
-            if (meta["viewBox"] is JsonArray authoredBox)
+            // ---- Canvas checks ----
+            if (authoredBox is not null)
             {
-                foreach (var node in all)
+                var (width, height) = (viewBox[0], viewBox[1]);
+                const double inset = Layout.Margin / 2;
+                bool FitsWidth(TreeNode node, double w) => node.X >= 0 && node.X + node.Width + inset <= w;
+                bool FitsCanvas(TreeNode node, double w, double h) => FitsWidth(node, w) && node.Y >= 0 && node.Y + node.Height <= h - inset;
+                var outside = all.Where(node => !FitsCanvas(node, width, height)).ToList();
+                if (outside.Count > 0)
                 {
-                    if (node.X + node.Width + Layout.Margin / 2 > viewBox[0] || node.Y + node.Height + Layout.Margin / 2 > viewBox[1])
+                    var legend = Legend.LegendFootprint(legendEntries, double.PositiveInfinity, 11);
+                    var minLegendWidth = legend.MinWidth + Layout.Margin * 2;
+                    var requiredNodeWidth = Math.Ceiling(Js.MaxOf(all.Select(node => node.X + node.Width + inset), 0));
+                    var newWidth = width >= minLegendWidth && all.All(node => FitsWidth(node, width))
+                        ? width : Math.Max(Math.Max(width, requiredNodeWidth), minLegendWidth);
+                    var newHeight = all.All(node => FitsCanvas(node, newWidth, height))
+                        ? height : Math.Max(height, Math.Ceiling(contentBottom + inset));
+                    if (legendEntries.Count > 0)
                     {
-                        problems.Add($"Node \"{node.Id}\" lies outside the authored meta.viewBox {string.Join("x", authoredBox.Select(JoinPart))} — remove meta.viewBox or enlarge it.");
+                        var extraHeight = Legend.LegendFootprint(legendEntries, newWidth - Layout.Margin * 2, 11).ExtraHeight;
+                        // The legend's top is 46px plus its extra rows above the canvas bottom. Leave another 8px between the
+                        // content and the legend.
+                        newHeight = Math.Max(newHeight, Math.Ceiling(contentBottom + 54 + extraHeight));
                     }
+                    var fitsResize = double.IsFinite(newWidth) && double.IsFinite(newHeight)
+                        && all.All(node => FitsCanvas(node, newWidth, newHeight))
+                        && Legend.MeasureLegend(ctx.Diagnostics, legendEntries, LegendLayoutFor([newWidth, newHeight]) with { Unfit = "hide" }) is not null;
+                    var minimumFont = MinimumFont(all);
+                    var showcase = qualityProfile == "showcase";
+                    var fixes = new List<string>();
+                    if (fitsResize && (!showcase || (DesktopReadability.ProjectedNodeTextPx(minimumFont, newWidth) >= DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX
+                        && DesktopReadability.PredictedFixedWidthOverflow(newWidth, newHeight) is null)))
+                    {
+                        fixes.Add($"Set /meta/viewBox to [{N(newWidth)},{N(newHeight)}] if the canvas can grow. This keeps the authored layout and fits every node.");
+                    }
+                    var autoPlacement = ChooseTreePlacement(null);
+                    var auto = autoPlacement.ViewBox;
+                    var fitsAuto = auto.All(double.IsFinite) && autoPlacement.All.All(node => FitsCanvas(node, auto[0], auto[1]));
+                    if (fitsAuto
+                        && (!showcase || DesktopReadability.MeetsDesktopReadabilityFloor(auto[0], auto[1], minimumFont, READER_MIN_TEXT))
+                        && auto[0] - Layout.Margin * 2 >= legend.MinWidth)
+                    {
+                        fixes.Add("Remove /meta/viewBox to let the renderer fit the tree if the canvas dimensions may change.");
+                    }
+                    var message = $"Tree nodes {string.Join(", ", outside.Select(node => $"\"{node.Id}\""))} lie outside the authored meta.viewBox {string.Join("x", authoredBox.Select(JoinPart))}."
+                        + (fixes.Count > 0 ? "" : " Review layout.gapX and layout.gapY alongside /meta/viewBox to fit the tree at a readable size.");
+                    var evidence = new JsonObject
+                    {
+                        ["nodes"] = new JsonArray([.. outside.Select(node => (JsonNode?)node.Id)]),
+                        ["viewBox"] = authoredBox.DeepClone(),
+                    };
+                    if (fitsResize) evidence["containingViewBox"] = new JsonArray(newWidth, newHeight);
+                    List<Diagnostic> diagnostics = [new Diagnostic("tree/canvas-overflow", Severity.Error, message,
+                        new JsonObject { ["diagramType"] = "tree", ["path"] = "/meta/viewBox" }, evidence, fixes, null)];
+                    // :645-656, the verified /meta/viewBox repair.
+                    if (discoverFixes)
+                    {
+                        var probe = Probe(legendEntries.Count > 0);
+                        IReadOnlyList<RepairChange> resize = [RepairChange.Replace("/meta/viewBox", new JsonArray(newWidth, newHeight))];
+                        IReadOnlyList<RepairChange> remove = [RepairChange.Remove("/meta/viewBox")];
+                        if (fitsResize && probe.Verify(resize))
+                            ReferenceRepair.AddVerifiedSceneRepair(tree, diagnostics, "optional-viewbox-size", resize, "If the canvas can grow, ");
+                        else if (fitsAuto && probe.Verify(remove))
+                            ReferenceRepair.AddVerifiedSceneRepair(tree, diagnostics, "optional-viewbox-removal", remove, "If the canvas dimensions can change, ");
+                    }
+                    throw ctx.Diagnostics.ThrowDiagnosticError(message, diagnostics);
                 }
-            }
-            if (problems.Count > 0)
-            {
-                throw ctx.Diagnostics.ThrowDiagnosticProblems("Tree layout validation failed", problems, "layout/constraint", new JsonObject { ["diagramType"] = "tree" });
             }
 
             var rootChildren = childrenOf.Get(rootId)!;
@@ -225,28 +380,37 @@ public sealed class TreeRenderer : IDiagramRenderer
                 problems.Add(message);
                 var full = new JsonObject { ["diagramType"] = "tree" };
                 foreach (var (key, value) in subject) full[key] = value?.DeepClone();
-                details.Add(new Diagnostic(code, Severity.Error, message, full, evidence, supportedFixes, null));
+                details.Add(new Diagnostic(code, Severity.Error, message, full, evidence, [.. supportedFixes], null));
             }
             var byId = new JsMap<string, JsonObject>();
+            var duplicateIds = new HashSet<string>(StringComparer.Ordinal);   // lookup only
+            var nodeIndex = new Dictionary<JsonObject, int>(ReferenceEqualityComparer.Instance);   // lookup only
             for (var index = 0; index < nodes.Count; index++)
             {
                 var node = nodes[index];
+                nodeIndex[node] = index;
                 var id = Id(node);
                 if (byId.Has(id))
                 {
+                    duplicateIds.Add(id);
                     Fail("tree/duplicate-id", $"Node id \"{id}\" is declared twice.", new JsonObject { ["path"] = $"/nodes/{N(index)}/id" },
                         new JsonObject { ["id"] = id }, ["Give every node a unique id."]);
                 }
                 byId.Set(id, node);
             }
+            var parentById = new JsMap<string, string?>();
+            foreach (var (id, node) in byId.Entries) parentById.Set(id, node.Str("parent"));
+            var findParentCandidates = ReferenceCandidates.ForParents(parentById, duplicateIds, ReferenceCandidates.ReferenceSceneSize(tree));
             for (var index = 0; index < nodes.Count; index++)
             {
                 var node = nodes[index];
                 if (node.Str("parent") is { } parent && !byId.Has(parent))
                 {
+                    var candidates = findParentCandidates(Id(node), parent);
                     Fail("tree/missing-parent", $"Node \"{Id(node)}\" names parent \"{parent}\", which is not declared.",
-                        new JsonObject { ["path"] = $"/nodes/{N(index)}/parent", ["nodeId"] = Id(node) }, new JsonObject { ["parent"] = parent },
-                        [$"Declare a node with id \"{parent}\".", "Point parent at an existing node.", "Remove parent to make this the root."]);
+                        new JsonObject { ["path"] = $"/nodes/{N(index)}/parent", ["nodeId"] = Id(node) },
+                        new JsonObject { ["parent"] = parent, ["candidates"] = new JsonArray([.. candidates.Select(id => (JsonNode?)id)]) },
+                        ["Check the source hierarchy and name its declared parent."]);
                 }
             }
             var roots = nodes.Where(node => node.Str("parent") is null).ToList();
@@ -258,36 +422,61 @@ public sealed class TreeRenderer : IDiagramRenderer
                     new JsonObject { ["path"] = "/nodes" }, new JsonObject { ["roots"] = new JsonArray([.. roots.Select(node => (JsonNode?)Id(node))]) },
                     roots.Count > 0 ? ["Give all but one of these nodes a parent.", "Add a single root that the top-level nodes name as parent."] : ["Remove parent from the root node."]);
             }
-            // Walk each node's parent chain; the only way a node can fail to reach the root is a cycle.
-            var reported = new JsSet<string>();
-            for (var index = 0; index < nodes.Count; index++)
+            // Walk each parent chain until it ends, repeats or reaches an ambiguous ID. Keyed by declaration, as upstream's
+            // Map and Set of node objects are.
+            var reported = new HashSet<JsonObject>(ReferenceEqualityComparer.Instance);   // lookup only
+            var settled = new HashSet<JsonObject>(ReferenceEqualityComparer.Instance);    // lookup only
+            foreach (var node in nodes)
             {
-                var node = nodes[index];
-                var chain = new List<string>();
+                var chain = new List<JsonObject>();
+                var chainIndex = new Dictionary<JsonObject, int>(ReferenceEqualityComparer.Instance);   // lookup only
                 JsonObject? current = node;
-                while (current is not null && current.Str("parent") is { } parent && !chain.Contains(Id(current)))
+                while (current is not null && current.Str("parent") is { } parent && !settled.Contains(current) && !chainIndex.ContainsKey(current)
+                    && !duplicateIds.Contains(Id(current)) && !duplicateIds.Contains(parent))
                 {
-                    chain.Add(Id(current));
+                    chainIndex[current] = chain.Count;
+                    chain.Add(current);
                     current = byId.Get(parent);
                 }
-                if (current is not null && chain.Contains(Id(current)))
-                {
-                    var cycle = chain.Skip(chain.IndexOf(Id(current))).ToList();
-                    var sorted = cycle.ToList();
-                    Js.SortDefault(sorted);
-                    var key = string.Join("|", sorted);
-                    if (!reported.Has(key))
+                foreach (var entry in chain) settled.Add(entry);
+                if (current is null || !chainIndex.TryGetValue(current, out var at)) continue;
+                var declarations = chain.Skip(at).ToList();
+                if (!reported.Add(declarations[0])) continue;
+                var cycle = declarations.Select(Id).ToList();
+                var parentPaths = declarations.Select(entry => $"/nodes/{N(nodeIndex[entry])}/parent").ToList();
+                Fail("tree/cycle", $"Parent links form a cycle: {string.Join(" -> ", cycle.Append(cycle[0]).Select(id => $"\"{id}\""))}.",
+                    new JsonObject { ["path"] = parentPaths[0], ["nodeId"] = cycle[0] },
+                    new JsonObject
                     {
-                        reported.Add(key);
-                        Fail("tree/cycle", $"Parent links form a cycle: {string.Join(" -> ", cycle.Append(cycle[0]).Select(id => $"\"{id}\""))}.",
-                            new JsonObject { ["path"] = $"/nodes/{N(index)}/parent", ["nodeId"] = Id(node) },
-                            new JsonObject { ["cycle"] = new JsonArray([.. cycle.Select(id => (JsonNode?)id)]) },
-                            ["Point one node in the cycle at a parent outside it."]);
-                    }
-                }
+                        ["cycle"] = new JsonArray([.. cycle.Select(id => (JsonNode?)id)]),
+                        ["parentPaths"] = new JsonArray([.. parentPaths.Select(path => (JsonNode?)path)]),
+                    },
+                    ["Check the source hierarchy and correct the parent of the affected cycle member."]);
             }
             if (problems.Count > 0)
             {
+                // :123-143, one probe budget (verifyReference, :30) for the bundles and the single-parent repairs.
+                if (discoverFixes)
+                {
+                    var verifyReference = Probe();
+                    var missingParents = details.Where(detail => detail.Code == "tree/missing-parent").ToList();
+                    var repeated = ReferenceRepair.AddReferenceBundles(tree, "nodes", missingParents,
+                        detail => new ReferenceRepair.ReferenceSite(detail.Evidence.Str("parent")), "parent", "verifiedParentId",
+                        (changes, mutate) => verifyReference.Verify(changes, mutate));
+                    foreach (var diagnostic in missingParents)
+                    {
+                        if (repeated.Contains(diagnostic)) continue;
+                        var path = diagnostic.Path!;
+                        var index = (int)Js.ToNumber(path.Split('/')[2]);
+                        List<string> candidates = [.. diagnostic.Evidence["candidates"].AsArrayOrEmpty().Select(id => id.Str0()!)];
+                        if (!verifyReference.Verify(candidates, index, "parent")) continue;
+                        var id = candidates[0];
+                        diagnostic.Evidence["verifiedParentId"] = id;
+                        ReferenceRepair.AddVerifiedSceneRepair(tree, [diagnostic], "source-confirmed-reference",
+                            [new RepairChange(nodes[index].ContainsKey("parent") ? "replace" : "add", path, id)],
+                            $"If {Js.Stringify(id)} is the intended parent in the source hierarchy, ");
+                    }
+                }
                 throw ctx.Diagnostics.ThrowDiagnosticProblems("Tree structure validation failed", problems, "tree/structure",
                     new JsonObject { ["diagramType"] = "tree" }, details);
             }
@@ -300,12 +489,47 @@ public sealed class TreeRenderer : IDiagramRenderer
             foreach (var child in childrenOf.Get(id)!) AssignDepth(child, depth + 1);
         }
 
-        // ---- Measurement (:121-227) --------------------------------------------------------
+        // ---- Measurement ------------------------------------------------------------------
+        // /^\s+$/u on one grapheme.
+        static bool IsSpaceSegment(string segment) => segment.Length > 0 && segment.All(c => Js.IsSpace(c));
+        // CJK_GRAPHEME_RE: the grapheme's first code point, and every range is in the BMP.
+        static bool IsCjkGrapheme(string segment) => segment[0] is (>= '⺀' and <= '鿿') or (>= '가' and <= '힯')
+            or (>= '豈' and <= '﫿') or (>= '＀' and <= '￯');
+
+        static List<string> TokenizeTreeLabel(string text)
+        {
+            var tokens = new List<string>();
+            var word = "";
+            var inTrailingSpace = false;
+            foreach (var segment in Js.Graphemes(text))
+            {
+                var isSpace = IsSpaceSegment(segment);
+                if (!isSpace && IsCjkGrapheme(segment))
+                {
+                    if (word.Length > 0) { tokens.Add(word); word = ""; inTrailingSpace = false; }
+                    tokens.Add(segment);
+                }
+                else if (isSpace)
+                {
+                    if (word.Length > 0) { word += segment; inTrailingSpace = true; }
+                    else if (tokens.Count > 0 && IsSpaceSegment(tokens[^1])) tokens[^1] += segment;
+                    else tokens.Add(segment);
+                }
+                else
+                {
+                    if (inTrailingSpace) { tokens.Add(word); word = ""; inTrailingSpace = false; }
+                    word += segment;
+                }
+            }
+            if (word.Length > 0) tokens.Add(word);
+            return tokens.Count > 0 ? tokens : [text];
+        }
+
         static List<string> WrapText(string text, double font, double maxWidth)
         {
             var limit = Math.Max(4, Math.Floor(maxWidth / (font * ADVANCE)));
             if (Utils.TextUnits(text) <= limit) return [text];
-            var tokens = Js.CjkWrapTokens(text);
+            var tokens = TokenizeTreeLabel(text);
             var lines = new List<string>();
             var current = "";
             foreach (var token in tokens)
@@ -317,14 +541,28 @@ public sealed class TreeRenderer : IDiagramRenderer
                 }
                 if (Js.Trim(current).Length > 0) lines.Add(Js.TrimEnd(current));
                 current = Js.TrimStart(token);
-                while (Utils.TextUnits(Js.TrimEnd(current)) > limit)
+                var trimmed = Js.TrimEnd(current);
+                if (Utils.TextUnits(trimmed) > limit)
                 {
-                    var chars = Js.CodePoints(current);
-                    var cut = 0;
-                    for (var units = 0; cut < chars.Count && units + Utils.TextUnits(chars[cut]) <= limit; cut += 1) units += Utils.TextUnits(chars[cut]);
-                    var at = Math.Max(1, cut);
-                    lines.Add(string.Concat(chars.Take(at)));
-                    current = string.Concat(chars.Skip(at));
+                    var trailing = current[trimmed.Length..];
+                    var piece = "";
+                    var pieceUnits = 0;
+                    foreach (var segment in Js.Graphemes(trimmed))
+                    {
+                        var segUnits = Utils.TextUnits(segment);
+                        if (piece.Length > 0 && pieceUnits + segUnits > limit)
+                        {
+                            lines.Add(piece);
+                            piece = segment;
+                            pieceUnits = segUnits;
+                        }
+                        else
+                        {
+                            piece += segment;
+                            pieceUnits += segUnits;
+                        }
+                    }
+                    current = piece + trailing;
                 }
             }
             if (Js.Trim(current).Length > 0) lines.Add(Js.TrimEnd(current));
@@ -342,14 +580,19 @@ public sealed class TreeRenderer : IDiagramRenderer
             var labelAdvance = labelFont * ADVANCE * 1.06;
             // Text wraps between words, never inside one: the longest single word may widen a node past nodeMaxW.
             var longestWord = Js.MaxOf(Js.SplitOnSpaces(label).Select(word => Utils.TextUnits(word) * labelAdvance));
-            var floor = Math.Max(nodeW, Math.Ceiling(longestWord + Layout.PadX * 2 + 2));
+            var stacked = stackOf.Has(id);
+            // Verified source badges occupy the top-right 18px of a card.
+            var evidenceHeader = (ctx.SourceEvidence.Obj("nodes").Arr(id)?.Count ?? 0) > 0 ? 18 : 0;
+            var changeMinW = ChangeMarks.IsChangeMarked(node) && down && node.ContainsKey("parent") && !stacked
+                ? (evidenceHeader > 0 ? 136 : 112)
+                : 0;
+            var floor = Math.Max(Math.Max(nodeW, changeMinW), Math.Ceiling(longestWord + Layout.PadX * 2 + 2));
             var cap = Math.Ceiling(Math.Min(nodeMaxW * 1.5, Math.Max(floor, nodeMaxW)));
             (List<string> Label, List<string> Sublabel) LinesAt(double width) => (
                 WrapText(label, labelFont * 1.06, width - Layout.PadX * 2),
                 hasSublabel ? WrapText(sublabel!, Layout.SublabelFont, width - Layout.PadX * 2) : []);
             var natural = Math.Ceiling(Math.Max(Utils.TextUnits(label) * labelAdvance, hasSublabel ? Utils.TextUnits(sublabel) * Layout.SublabelFont * ADVANCE : 0) + Layout.PadX * 2 + 2);
             // A stacked list shares one width anyway, so its entries are not balanced.
-            var stacked = stackOf.Has(id);
             var width = Math.Min(cap, Math.Max(floor, natural));
             var target = LinesAt(width);
             for (var candidate = floor; !stacked && candidate < width; candidate += 4)
@@ -363,8 +606,6 @@ public sealed class TreeRenderer : IDiagramRenderer
             }
             var (labelLines, sublabelLines) = LinesAt(width);
             var contentHeight = labelLines.Count * Layout.LabelLine + (sublabelLines.Count > 0 ? 4 + sublabelLines.Count * Layout.SublabelLine : 0);
-            // Verified source badges occupy the top-right 18px of a card.
-            var evidenceHeader = (ctx.SourceEvidence.Obj("nodes").Arr(id)?.Count ?? 0) > 0 ? 18 : 0;
             return new TreeNode
             {
                 Source = node, Id = id, Parent = node.Str("parent"), Label = label, IsRoot = isRoot, LabelFont = labelFont,
@@ -392,59 +633,177 @@ public sealed class TreeRenderer : IDiagramRenderer
             span.Set(id, Math.Max(BreadthSize(measured.Get(id)!), GroupsSpan(groupsOf.Get(id)!)));
         }
 
-        // Where a group meets its parent's crossbar: a single child at its centre, a stacked run at its spine.
-        double AttachOf(Group group) => group.Stack is not null ? group.Spine : CenterOf(group.Single!);
-
-        double CenterOf(string id)
+        // For a downward tree without stacked lists, adjacent subtrees can share horizontal space at different depths.
+        // Preserve declaration order in every shared row and reserve each row's full span between its outer nodes.
+        (double Center, List<(double Start, double End)> Rows) MeasureRows(string id)
         {
-            var node = placed.Get(id)!;
-            return down ? node.X + node.Width / 2 : node.Y + node.Height / 2;
+            var children = groupsOf.Get(id)!;
+            var rows = new List<(double Start, double End)>();
+            var childCenters = new List<double>();
+            foreach (var group in children)
+            {
+                var child = MeasureRows(group.Single!);
+                var offset = rows.Count > 0 ? rows[0].End + breadthGap - child.Rows[0].Start : 0;
+                for (var row = 1; row < Math.Min(rows.Count, child.Rows.Count); row++)
+                {
+                    offset = Math.Max(offset, rows[row].End + breadthGap - child.Rows[row].Start);
+                }
+                group.Offset = offset;
+                childCenters.Add(offset + child.Center);
+                for (var row = 0; row < child.Rows.Count; row++)
+                {
+                    var (left, right) = child.Rows[row];
+                    if (row < rows.Count) rows[row] = (rows[row].Start, right + offset);
+                    else rows.Add((left + offset, right + offset));
+                }
+            }
+            var half = BreadthSize(measured.Get(id)!) / 2;
+            var midpoint = childCenters.Count > 0 ? (childCenters[0] + childCenters[^1]) / 2 : half;
+            // Align with a near-centred child to keep its stem straight.
+            var center = midpoint;
+            for (var index = 1; index < childCenters.Count - 1; index++)
+            {
+                if (Math.Abs(childCenters[index] - midpoint) < CENTER_SNAP) { center = childCenters[index]; break; }
+            }
+            rows.Insert(0, (center - half, center + half));
+            var leftmost = Js.MinOf(rows.Select(row => row.Start));
+            foreach (var group in children) group.Offset -= leftmost;
+            var result = (Center: center - leftmost, Rows: rows.Select(row => (row.Start - leftmost, row.End - leftmost)).ToList());
+            rowCenter.Set(id, result.Center);
+            return result;
         }
 
-        void Place(string id, double start)
+        double AutomaticCanvasHeight(double contentBottom, double width)
         {
-            var node = measured.Get(id)!;
-            var groups = groupsOf.Get(id)!;
-            var onlyStack = groups.Count == 1 && groups[0].Stack is not null;
-            var cursor = onlyStack ? start : start + (span.Get(id) - GroupsSpan(groups)) / 2;
-            foreach (var group in groups)
+            var legendHeight = legendEntries.Count > 0
+                ? 34 + Legend.LegendFootprint(legendEntries, Math.Max(1, width - Layout.Margin * 2), 11).ExtraHeight
+                : 0;
+            return Math.Max(240, Math.Ceiling(contentBottom + Layout.Margin + legendHeight));
+        }
+
+        // legendLayout (:539-544)
+        LegendLayout LegendLayoutFor(double[] box) =>
+            new(Layout.Margin, box[1] - 16, box[0] - Layout.Margin * 2, FontSize: 11, MinTitleY: contentBottom + 8, DiagramType: "tree");
+
+        Placement PlaceTree(double depthGap, double[]? fixedViewBox, bool compactRows)
+        {
+            var bandStart = new double[bandSize.Length];
+            var offset = down ? Layout.Top : Layout.Margin;
+            for (var depth = 0; depth < bandSize.Length; depth++)
             {
-                if (group.Stack is not null)
+                bandStart[depth] = offset;
+                offset = offset + bandSize[depth] + depthGap;
+            }
+
+            var placed = new JsMap<string, TreeNode>();
+            double CenterOf(string id)
+            {
+                var node = placed.Get(id)!;
+                return down ? node.X + node.Width / 2 : node.Y + node.Height / 2;
+            }
+
+            // A tall rightward tree reads as an outline. Starting each branch at its first child keeps the root and first
+            // path near the start of page scroll.
+            var rightWidth = bandStart[^1] + bandSize[^1] + Layout.Margin + Layout.ToggleR + 4;
+            var topAligned = !down && fixedViewBox is null && Layout.Top + span.Get(rootId) + Layout.Margin > rightWidth;
+
+            // Where a group meets its parent's crossbar: a single child at its centre, a stacked run at its spine.
+            double AttachOf(Group group) => group.Stack is not null ? group.Spine : CenterOf(group.Single!);
+            void Place(string id, double start)
+            {
+                var node = measured.Get(id)!.Clone();
+                var groups = groupsOf.Get(id)!;
+                if (compactRows)
                 {
-                    group.Spine = cursor + group.SpineOffset;
-                    var y = bandStart[node.Depth + 1];
-                    foreach (var child in group.Stack)
+                    foreach (var group in groups) Place(group.Single!, start + group.Offset);
+                    node.X = Js.Round(start + rowCenter.Get(id) - node.Width / 2);
+                    node.Y = Js.Round(bandStart[node.Depth]);
+                    node.ToggleAt = null;
+                    placed.Set(id, node);
+                    return;
+                }
+                // A parent whose only children are one stacked run sits at the run's left edge, with the spine dropping
+                // straight out of it.
+                var onlyStack = groups.Count == 1 && groups[0].Stack is not null;
+                var cursor = onlyStack ? start : start + (span.Get(id) - GroupsSpan(groups)) / 2;
+                foreach (var group in groups)
+                {
+                    if (group.Stack is not null)
                     {
-                        var leaf = measured.Get(child)!;
-                        leaf.X = Js.Round(cursor + group.Indent);
-                        leaf.Y = Js.Round(y);
-                        placed.Set(child, leaf);
-                        y += leaf.Height + STACK_GAP;
+                        group.Spine = cursor + group.SpineOffset;
+                        var y = bandStart[node.Depth + 1];
+                        foreach (var child in group.Stack)
+                        {
+                            var leaf = measured.Get(child)!.Clone();
+                            leaf.X = Js.Round(cursor + group.Indent);
+                            leaf.Y = Js.Round(y);
+                            placed.Set(child, leaf);
+                            y += leaf.Height + STACK_GAP;
+                        }
+                    }
+                    else Place(group.Single!, cursor);
+                    cursor += GroupSpan(group) + breadthGap;
+                }
+                var center = groups.Count > 0 ? (AttachOf(groups[0]) + AttachOf(groups[^1])) / 2 : start + span.Get(id) / 2;
+                // A middle child a few px off the midpoint would put a small jog in the stem; the parent sits exactly over
+                // it instead.
+                var half = BreadthSize(node) / 2;
+                foreach (var group in groups.Skip(1).Take(Math.Max(0, groups.Count - 2)))
+                {
+                    var attach = AttachOf(group);
+                    if (Math.Abs(attach - center) < CENTER_SNAP && attach - half >= start && attach + half <= start + span.Get(id))
+                    {
+                        center = attach;
+                        break;
                     }
                 }
-                else Place(group.Single!, cursor);
-                cursor += GroupSpan(group) + breadthGap;
-            }
-            var center = groups.Count > 0 ? (AttachOf(groups[0]) + AttachOf(groups[^1])) / 2 : start + span.Get(id) / 2;
-            // A middle child a few px off the midpoint would put a small jog in the stem; the parent sits over it instead.
-            var half = BreadthSize(node) / 2;
-            foreach (var group in groups.Skip(1).Take(Math.Max(0, groups.Count - 2)))
-            {
-                var attach = AttachOf(group);
-                if (Math.Abs(attach - center) < 24 && attach - half >= start && attach + half <= start + span.Get(id))
+                if (topAligned && groups.Count > 0) center = AttachOf(groups[0]);
+                // A mixed leaf stack attaches at its spine, to the left of the cards. Its midpoint can pull a wide parent
+                // into the preceding sibling's span.
+                if (topAligned || (down && fixedViewBox is null))
                 {
-                    center = attach;
-                    break;
+                    center = Math.Max(start + half, Math.Min(start + span.Get(id) - half, center));
                 }
+                var breadth = onlyStack ? start : center - BreadthSize(node) / 2;
+                // A row going down centres each node in its band; a column going right left-aligns them so every link into
+                // the column has the same stub.
+                var depth = bandStart[node.Depth] + (down ? (bandSize[node.Depth] - DepthSize(node)) / 2 : 0);
+                var (x, yy) = down ? (breadth, depth) : (depth, breadth);
+                node.X = Js.Round(x);
+                node.Y = Js.Round(yy);
+                node.ToggleAt = onlyStack ? Js.Round(groups[0].Spine) : null;
+                placed.Set(id, node);
             }
-            var breadth = onlyStack ? start : center - BreadthSize(node) / 2;
-            // A row going down centres each node in its band; a column going right left-aligns them.
-            var depth = bandStart[node.Depth] + (down ? (bandSize[node.Depth] - DepthSize(node)) / 2 : 0);
-            var (x, yy) = down ? (breadth, depth) : (depth, breadth);
-            node.X = Js.Round(x);
-            node.Y = Js.Round(yy);
-            node.ToggleAt = onlyStack ? Js.Round(groups[0].Spine) : null;
-            placed.Set(id, node);
+            Place(rootId, down ? Layout.Margin : Layout.Top);
+
+            var all = nodes.Select(node => placed.Get(Id(node))!).ToList();
+            const double toggleSpace = Layout.ToggleR + 4;
+            var contentBottom = Math.Ceiling(Js.MaxOf(all.Select(node => node.Y + node.Height)) + (down ? toggleSpace : 0));
+            var width = Math.Max(320, Math.Ceiling(Js.MaxOf(all.Select(node => node.X + node.Width)) + Layout.Margin + (down ? 0 : toggleSpace)));
+            var height = AutomaticCanvasHeight(contentBottom, width);
+            return new(depthGap, bandStart, placed, all, contentBottom, fixedViewBox ?? [width, height]);
+        }
+
+        Placement ChooseTreePlacement(double[]? fixedViewBox)
+        {
+            // Stacked lists extend across depths and need the full subtree span.
+            var compactRows = down && stackOf.Count == 0 && fixedViewBox is null;
+            if (compactRows) MeasureRows(rootId);
+            else MeasureSpan(rootId);
+
+            var initial = PlaceTree(down ? gapY : gapX, fixedViewBox, compactRows);
+            if (down || fixedViewBox is not null || layout?.ContainsKey("gapX") == true || maxDepth == 0) return initial;
+
+            var minimumFont = MinimumFont(initial.All);
+            if (DesktopReadability.MeetsDesktopReadabilityFloor(initial.ViewBox[0], initial.ViewBox[1], minimumFont, READER_MIN_TEXT)) return initial;
+            // Leave enough room for the toggle and elbow. Recheck the aspect ratio at each gap because narrowing can switch
+            // the canvas to the legacy budget.
+            for (var gap = gapX - 1; gap >= 24; gap -= 1)
+            {
+                var candidate = PlaceTree(gap, fixedViewBox, compactRows);
+                if (DesktopReadability.MeetsDesktopReadabilityFloor(candidate.ViewBox[0], candidate.ViewBox[1], minimumFont, READER_MIN_TEXT)) return candidate;
+            }
+            return initial;
         }
 
         // ---- Edges (:329-367) ---------------------------------------------------------------
@@ -498,6 +857,7 @@ public sealed class TreeRenderer : IDiagramRenderer
 
         public JsonObject BuildLayoutReport() => new()
         {
+            ["ok"] = true,
             ["diagram_type"] = "tree",
             ["direction"] = direction,
             ["viewBox"] = meta["viewBox"] is JsonArray authored ? authored.DeepClone() : new JsonArray(viewBox[0], viewBox[1]),
@@ -576,8 +936,10 @@ public sealed class TreeRenderer : IDiagramRenderer
             var sublabelText = sublabel.Length > 0
                 ? $"<text data-detail=\"context\" x=\"{N(cx)}\" class=\"t-muted tree-sublabel\" font-size=\"{N(Layout.SublabelFont)}\" text-anchor=\"{anchor}\">{sublabel}</text>"
                 : "";
+            var badgeAt = ChangeMarks.NodeChangeBadgePos(new Rect(node.X, node.Y, node.Width, node.Height), rx: 10, rightInset: node.EvidenceHeader > 0 ? 30 : 0);
+            var changeBadge = ChangeMarks.RenderChangeBadge(node.Source, badgeAt.X, badgeAt.Y);
             return StripTrailing(
-                $"        <g {SvgAttrs.FocusNodeAttrs(node.Id, node.Label, passport, locale, ctx)} data-tree-depth=\"{N(node.Depth)}\"{TreeAttrs(node.Id)} class=\"{HueClass(node.Id)}\">\n"
+                $"        <g {SvgAttrs.FocusNodeAttrs(node.Id, node.Label, passport, locale, ctx)}{ChangeMarks.ChangeNodeAttrs(changeReview, node.Source)} data-tree-depth=\"{N(node.Depth)}\"{TreeAttrs(node.Id)} class=\"{HueClass(node.Id)}\">\n"
                 + $"          {SvgAttrs.FocusNodeTitle(node.Label, passport)}\n"
                 + $"          {stack}\n"
                 + $"          <rect x=\"{N(node.X)}\" y=\"{N(node.Y)}\" width=\"{N(node.Width)}\" height=\"{N(node.Height)}\" rx=\"10\" class=\"c-mask\"/>\n"
@@ -585,7 +947,7 @@ public sealed class TreeRenderer : IDiagramRenderer
                 + $"          {accent}\n"
                 + $"          {socket}\n"
                 + $"          <text data-node-label=\"\" x=\"{N(cx)}\" class=\"t-primary tree-label\" font-size=\"{N(node.LabelFont)}\" font-weight=\"{N(node.IsRoot ? 750 : leaf ? 560 : 700)}\" text-anchor=\"{anchor}\">{label}</text>\n"
-                + $"          {sublabelText}\n"
+                + $"          {sublabelText}{(changeBadge.Length > 0 ? $"\n          {changeBadge}" : "")}\n"
                 + "        </g>");
         }
 
@@ -620,12 +982,12 @@ public sealed class TreeRenderer : IDiagramRenderer
             // Links out of the root share one trunk, so they stay neutral; inside a subtree every link shares its branch's hue.
             var hued = edge.From != rootId;
             var d = Geometry.RoundedPath(edge.Points, 10);
-            return $"        <path {SvgAttrs.FocusEdgeAttrs(edge.From, edge.To, null, N(edge.Index), null)}{TreeAttrs(edge.To)} data-composition-points=\"{Geometry.RoutePointsValue(edge.Points)}\" d=\"{d}\" class=\"a-default tree-edge{(hued ? $" tree-edge-hued {HueClass(edge.To)}" : " tree-edge-trunk")}\"{SvgAttrs.AnimateAttr(meta, "edge", placed.Get(edge.To)!.Depth)} stroke-width=\"{N(hued ? 1.5 : 1.8)}\"/>";
+            return $"        <path {SvgAttrs.FocusEdgeAttrs(edge.From, edge.To, null, N(edge.Index), null)}{ChangeMarks.ChangeEdgeAttrs(changeReview, reviewEdges[edge.Index])}{TreeAttrs(edge.To)} data-composition-points=\"{Geometry.RoutePointsValue(edge.Points)}\" d=\"{d}\" class=\"a-default tree-edge{(hued ? $" tree-edge-hued {HueClass(edge.To)}" : " tree-edge-trunk")}\"{SvgAttrs.AnimateAttr(meta, "edge", placed.Get(edge.To)!.Depth)} stroke-width=\"{N(hued ? 1.5 : 1.8)}\"/>";
         }
 
         public string RenderSvg()
         {
-            var readerFit = meta["viewBox"].Truthy() ? "" : " data-reader-fit=\"intrinsic-height\" data-reader-min-text=\"7.5\"";
+            var readerFit = authoredBox is not null ? "" : $" data-reader-fit=\"intrinsic-height\" data-reader-min-text=\"{N(READER_MIN_TEXT)}\"";
             var expandAll = Utils.Esc(ctx.Locale.Translate(locale, "tree.expandAll"));
             var sb = new StringBuilder();
             sb.Append($"      <svg viewBox=\"0 0 {N(viewBox[0])} {N(viewBox[1])}\" {SvgAttrs.SvgRootAttrs(ctx)} data-tree-ui=\"\" data-tree-direction=\"{direction}\"{readerFit}>\n");
@@ -667,6 +1029,23 @@ public sealed class TreeRenderer : IDiagramRenderer
             sb.Append("          svg[data-tree-ui] [data-tree-expand-all] rect { fill: var(--mask); stroke: var(--lane-stroke); }\n");
             sb.Append("          svg[data-tree-ui] [data-tree-expand-all]:is(:hover, :focus-visible) rect { stroke: var(--arrow-emphasis); stroke-width: 2; }\n");
             sb.Append("          svg[data-tree-ui]:not([data-tree-any-collapsed]) [data-tree-expand-all] { display: none; }\n");
+            if (changeReview.Active)
+            {
+                sb.Append("          svg[data-tree-ui] [class*=\"tree-hue-\"] { --tree-hue: var(--text-dim); --tree-wash: color-mix(in srgb, var(--text-dim) 6%, transparent); }\n");
+                sb.Append("          svg[data-tree-ui] [data-node-id][data-change=\"added\"] { --tree-hue: var(--backend-stroke); --tree-wash: color-mix(in srgb, var(--backend-stroke) 11%, var(--mask)); }\n");
+                sb.Append("          svg[data-tree-ui] [data-node-id][data-change=\"modified\"] { --tree-hue: var(--cloud-stroke); --tree-wash: color-mix(in srgb, var(--cloud-stroke) 12%, var(--mask)); }\n");
+                sb.Append("          svg[data-tree-ui] [data-node-id][data-change=\"removed\"] { --tree-hue: var(--security-stroke); --tree-wash: color-mix(in srgb, var(--security-stroke) 7%, var(--mask)); }\n");
+                sb.Append("          svg[data-tree-ui] [data-node-id][data-change] > :is(.tree-root, .tree-branch, .tree-leaf) { fill: var(--tree-wash); }\n");
+                sb.Append("          svg[data-tree-ui] [data-tree-depth=\"0\"][data-change] .tree-label { fill: var(--text); }\n");
+                sb.Append("          svg[data-tree-ui] [data-tree-depth=\"0\"][data-change] .tree-sublabel { fill: var(--text-muted); opacity: 1; }\n");
+                sb.Append("          svg[data-tree-ui] [data-node-id][data-change=\"added\"] > :is(.tree-root, .tree-branch, .tree-leaf) { stroke: var(--backend-stroke); stroke-width: 1.75; }\n");
+                sb.Append("          svg[data-tree-ui] [data-node-id][data-change=\"modified\"] > :is(.tree-root, .tree-branch, .tree-leaf) { stroke: var(--cloud-stroke); stroke-width: 1.75; }\n");
+                sb.Append("          svg[data-tree-ui] [data-node-id][data-change=\"removed\"] > :is(.tree-root, .tree-branch, .tree-leaf) { stroke: var(--security-stroke); stroke-width: 1.6; stroke-dasharray: 0.1,3.4; stroke-linecap: round; }\n");
+                sb.Append("          svg[data-tree-ui] path.tree-edge[data-edge-from][data-change=\"added\"] { stroke: var(--backend-stroke); stroke-width: 1.75; }\n");
+                sb.Append("          svg[data-tree-ui] path.tree-edge[data-edge-from][data-change=\"modified\"] { stroke: var(--cloud-stroke); stroke-width: 1.75; }\n");
+                sb.Append("          svg[data-tree-ui] path.tree-edge[data-edge-from][data-change=\"removed\"] { stroke: var(--security-stroke); stroke-width: 1.6; stroke-dasharray: 0.1,3.4; stroke-linecap: round; }\n");
+            }
+            sb.Append("          svg[data-tree-ui] [data-node-id][data-emphasis] > :is(.tree-root, .tree-branch, .tree-leaf) { stroke-width: 2.4; }\n");
             sb.Append("        </style>\n");
             sb.Append("\n");
             sb.Append("        <!-- Background Grid -->\n");
@@ -685,7 +1064,10 @@ public sealed class TreeRenderer : IDiagramRenderer
             sb.Append($"        <g data-tree-expand-all=\"\" role=\"button\" tabindex=\"0\" aria-label=\"{expandAll}\">\n");
             sb.Append($"          <rect x=\"{N(Layout.Margin)}\" y=\"18\" width=\"{N(Math.Ceiling(Utils.TextUnits(expandAll) * 10.5 * ADVANCE + 24))}\" height=\"24\" rx=\"12\" stroke-width=\"1.2\"/>\n");
             sb.Append($"          <text x=\"{N(Layout.Margin + 12)}\" y=\"34\" class=\"t-primary\" font-size=\"10.5\" font-weight=\"650\">{expandAll}</text>\n");
-            sb.Append("        </g>\n");
+            sb.Append("        </g>");
+            if (legendEntries.Count > 0)
+                sb.Append("\n\n        <!-- Legend -->\n").Append(Legend.RenderLegend(ctx, legendEntries, LegendLayoutFor(viewBox), entry => ChangeMarks.RenderChangeLegendSwatch(entry)!, locale));
+            sb.Append('\n');
             sb.Append("      </svg>");
             return sb.ToString();
         }

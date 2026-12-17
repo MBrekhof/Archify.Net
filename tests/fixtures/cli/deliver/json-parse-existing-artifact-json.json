@@ -20,6 +20,6 @@
   ],
   "sidecars": {
     "workflow.delivery-pending.json": "{\n  \"schemaVersion\": 1,\n  \"command\": \"deliver\",\n  \"status\": \"pending\",\n  \"receiptId\": \"<uuid>\",\n  \"input\": \"<WORK>\\\\broken.workflow.json\",\n  \"output\": \"<WORK>\\\\workflow.html\"\n}\n",
-    "workflow.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"failed\",\n  \"command\": \"deliver\",\n  \"stage\": \"input\",\n  \"input\": \"<WORK>\\\\broken.workflow.json\",\n  \"output\": \"<WORK>\\\\workflow.html\",\n  \"artifact\": {\n    \"sha256\": \"37b490991c6eaa483b36bd37b7886ed52fd5a10f2351131dbde8197807c07f73\",\n    \"bytes\": 825776\n  },\n  \"error\": \"Could not read delivery input \\\"<WORK>\\\\broken.workflow.json\\\": Unexpected end of JSON input\"\n}\n"
+    "workflow.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"failed\",\n  \"command\": \"deliver\",\n  \"stage\": \"input\",\n  \"input\": \"<WORK>\\\\broken.workflow.json\",\n  \"output\": \"<WORK>\\\\workflow.html\",\n  \"artifact\": {\n    \"sha256\": \"9cf38fa8500c6bbafe495f65d3483d68e29294bc62598b2f88c93143e7062f1b\",\n    \"bytes\": 946187\n  },\n  \"error\": \"Could not read delivery input \\\"<WORK>\\\\broken.workflow.json\\\": Unexpected end of JSON input\"\n}\n"
   }
 }

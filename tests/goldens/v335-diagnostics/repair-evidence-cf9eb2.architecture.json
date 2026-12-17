@@ -1,0 +1,78 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Boundary label \"Backend\" extends outside the viewBox — move wrapped components away from the canvas edge, shorten the label, or increase the viewBox.",
+    "subject": {
+      "diagramType": "architecture"
+    },
+    "evidence": {},
+    "supportedFixes": []
+  },
+  {
+    "code": "layout/boundary-out-of-bounds",
+    "severity": "error",
+    "message": "Boundary \"Backend\" extends outside the viewBox (left by 10px) — preserve wraps membership and repair the measured canvas side.",
+    "subject": {
+      "diagramType": "architecture",
+      "boundary": {
+        "kind": "region",
+        "label": "Backend",
+        "wraps": [
+          "n0",
+          "n1"
+        ]
+      },
+      "path": "/boundaries/0"
+    },
+    "evidence": {
+      "bounds": {
+        "x": -10,
+        "y": 40,
+        "width": 240,
+        "height": 280
+      },
+      "viewBox": [
+        600,
+        420
+      ],
+      "overflow": {
+        "left": 10,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "members": [
+        {
+          "id": "n0",
+          "type": "backend",
+          "label": "Node 0",
+          "x": 20,
+          "y": 70,
+          "width": 120,
+          "height": 60,
+          "pos": [
+            20,
+            70
+          ]
+        },
+        {
+          "id": "n1",
+          "type": "backend",
+          "label": "Node 1",
+          "x": 80,
+          "y": 240,
+          "width": 120,
+          "height": 60,
+          "pos": [
+            80,
+            240
+          ]
+        }
+      ]
+    },
+    "supportedFixes": [
+      "move the wrapped components right by at least 10px and down by at least 0px, then revalidate connected routes and the opposite canvas sides; enlarging meta.viewBox cannot fix left/top overflow"
+    ]
+  }
+]

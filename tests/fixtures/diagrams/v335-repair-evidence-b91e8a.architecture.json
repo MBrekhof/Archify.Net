@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Backend",
+    "output": "architecture-repair-evidence-b91e8a.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "n0",
+      "type": "backend",
+      "label": "Node 0",
+      "pos": [
+        80,
+        70
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "Node 1",
+      "pos": [
+        350,
+        240
+      ],
+      "size": [
+        120,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "outer",
+      "from": "n0",
+      "to": "n1",
+      "fromSide": "right",
+      "toSide": "right",
+      "via": [
+        [
+          800,
+          100
+        ],
+        [
+          800,
+          270
+        ]
+      ]
+    }
+  ]
+}

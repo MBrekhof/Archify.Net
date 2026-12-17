@@ -1,4 +1,5 @@
 {
+  "ok": true,
   "diagram_type": "erd",
   "viewBox": [
     987,
@@ -277,16 +278,16 @@
         ],
         [
           365,
-          118
+          146
         ],
         [
           389,
-          118
+          146
         ]
       ],
       "labelAt": [
         343,
-        399
+        406
       ],
       "fromCardinality": "many",
       "toCardinality": "one"

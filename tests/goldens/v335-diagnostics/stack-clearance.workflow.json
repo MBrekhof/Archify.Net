@@ -1,0 +1,32 @@
+[
+  {
+    "code": "workflow/vertical-stack-clearance",
+    "severity": "warning",
+    "message": "2 connection(s) in the vertical stack bend around nodes because the authored gaps are below the 28px straight-arrow minimum.",
+    "subject": {
+      "diagramType": "workflow",
+      "lane": "release"
+    },
+    "evidence": {
+      "requiredGapPx": 28,
+      "connections": [
+        {
+          "from": "build",
+          "to": "review",
+          "gapPx": 20,
+          "requiredGapPx": 38
+        },
+        {
+          "from": "review",
+          "to": "publish",
+          "gapPx": 16,
+          "requiredGapPx": 28
+        }
+      ]
+    },
+    "supportedFixes": [
+      "If spacing is flexible, omit yOffset from every node so the compiler places the steps in edge order with room for straight arrows.",
+      "To control the spacing yourself, increase each reported border-to-border gap to its requiredGapPx (build -> review: 38px; review -> publish: 28px) and revalidate."
+    ]
+  }
+]

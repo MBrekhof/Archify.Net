@@ -126,6 +126,9 @@
             1,
             1
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 216,
           "colXs": [
             114,
             278,
@@ -198,6 +201,9 @@
             1,
             1
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 216,
           "colXs": [
             114,
             278,
@@ -278,17 +284,7 @@
               "External system"
             ]
           ],
-          "present": [
-            "external",
-            "frontend",
-            "backend",
-            "security",
-            "messagebus",
-            "database",
-            "cloud"
-          ],
           "packingWidth": 1056,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 1096
         },
@@ -540,6 +536,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -584,6 +583,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -628,13 +630,7 @@
               "时间节点"
             ]
           ],
-          "present": [
-            "external",
-            "backend",
-            "security"
-          ],
           "packingWidth": 762,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 802
         },
@@ -838,6 +834,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 216,
           "colXs": [
             94,
             214,
@@ -894,6 +893,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 216,
           "colXs": [
             94,
             244.25,
@@ -955,17 +957,7 @@
               "External system"
             ]
           ],
-          "present": [
-            "messagebus",
-            "external",
-            "backend",
-            "security",
-            "cloud",
-            "database",
-            "frontend"
-          ],
           "packingWidth": 680,
-          "rows": 2,
           "extraHeight": 0,
           "minimumCanvasWidth": 720
         },
@@ -1252,6 +1244,9 @@
             0,
             1
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 197.4,
           "colXs": [
             94,
             218,
@@ -1321,6 +1316,9 @@
             0,
             1
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 197.4,
           "colXs": [
             94,
             244.25,
@@ -1385,16 +1383,7 @@
               "External system"
             ]
           ],
-          "present": [
-            "frontend",
-            "backend",
-            "security",
-            "cloud",
-            "external",
-            "messagebus"
-          ],
           "packingWidth": 680,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 720
         },
@@ -1613,6 +1602,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 160.20000000000002,
           "colXs": [
             94,
             214,
@@ -1648,6 +1640,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 160.20000000000002,
           "colXs": [
             94,
             244.25,
@@ -1682,12 +1677,7 @@
               "Policy"
             ]
           ],
-          "present": [
-            "backend",
-            "security"
-          ],
           "packingWidth": 680,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 720
         },
@@ -1806,6 +1796,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             214,
@@ -1841,6 +1834,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             244.25,
@@ -1895,17 +1891,7 @@
               "External system"
             ]
           ],
-          "present": [
-            "frontend",
-            "backend",
-            "database",
-            "cloud",
-            "security",
-            "messagebus",
-            "external"
-          ],
           "packingWidth": 660,
-          "rows": 2,
           "extraHeight": 0,
           "minimumCanvasWidth": 720
         },
@@ -2091,6 +2077,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 147.8,
           "colXs": [
             94,
             214,
@@ -2132,6 +2121,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 147.8,
           "colXs": [
             94,
             244.25,
@@ -2157,11 +2149,7 @@
       "measured": {
         "legend": {
           "entries": [],
-          "present": [
-            "backend"
-          ],
           "packingWidth": 680,
-          "rows": 0,
           "extraHeight": 0,
           "minimumCanvasWidth": 720
         },
@@ -2387,6 +2375,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 172.6,
           "colXs": [
             94,
             214,
@@ -2451,6 +2442,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 172.6,
           "colXs": [
             94,
             244.25,
@@ -2502,13 +2496,7 @@
               "策略"
             ]
           ],
-          "present": [
-            "frontend",
-            "backend",
-            "security"
-          ],
           "packingWidth": 762,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 802
         },
@@ -2795,6 +2783,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 253.20000000000002,
           "colXs": [
             94,
             214,
@@ -2837,6 +2828,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 253.20000000000002,
           "colXs": [
             94,
             244.25,
@@ -2874,12 +2868,7 @@
               "Policy"
             ]
           ],
-          "present": [
-            "security",
-            "backend"
-          ],
           "packingWidth": 728,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 768
         },
@@ -3065,6 +3054,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 278,
           "colXs": [
             94,
             214,
@@ -3116,6 +3108,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 278,
           "colXs": [
             94,
             244.25,
@@ -3160,13 +3155,7 @@
               "工具操作"
             ]
           ],
-          "present": [
-            "security",
-            "messagebus",
-            "backend"
-          ],
           "packingWidth": 768,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 808
         },
@@ -3449,6 +3438,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 216,
           "colXs": [
             124,
             308,
@@ -3525,6 +3517,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 216,
           "colXs": [
             124,
             308,
@@ -3591,14 +3586,7 @@
               "外部系统"
             ]
           ],
-          "present": [
-            "external",
-            "backend",
-            "security",
-            "messagebus"
-          ],
           "packingWidth": 1113,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 1153
         },
@@ -3928,6 +3916,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 154,
           "colXs": [
             94,
             214,
@@ -3981,6 +3972,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 154,
           "colXs": [
             94,
             244.25,
@@ -4030,13 +4024,7 @@
               "云服务"
             ]
           ],
-          "present": [
-            "cloud",
-            "backend",
-            "security"
-          ],
           "packingWidth": 898,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 938
         },
@@ -4284,6 +4272,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 185,
           "colXs": [
             94,
             271.2,
@@ -4338,6 +4329,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 185,
           "colXs": [
             94,
             271.2,
@@ -4396,15 +4390,7 @@
               "上下文 / 追踪"
             ]
           ],
-          "present": [
-            "frontend",
-            "security",
-            "messagebus",
-            "backend",
-            "database"
-          ],
           "packingWidth": 909,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 949
         },
@@ -4651,6 +4637,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 185,
           "colXs": [
             126,
             356,
@@ -4708,6 +4697,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 185,
           "colXs": [
             126,
             356,
@@ -4763,15 +4755,7 @@
               "外部系统"
             ]
           ],
-          "present": [
-            "frontend",
-            "security",
-            "backend",
-            "messagebus",
-            "external"
-          ],
           "packingWidth": 1117,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 1157
         },
@@ -5043,6 +5027,9 @@
             1,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 172.6,
           "colXs": [
             94,
             214,
@@ -5105,6 +5092,9 @@
             1,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 172.6,
           "colXs": [
             94,
             244.25,
@@ -5174,17 +5164,7 @@
               "External system"
             ]
           ],
-          "present": [
-            "external",
-            "frontend",
-            "backend",
-            "security",
-            "messagebus",
-            "cloud",
-            "database"
-          ],
           "packingWidth": 680,
-          "rows": 2,
           "extraHeight": 0,
           "minimumCanvasWidth": 720
         },
@@ -5470,6 +5450,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 116.8,
           "colXs": [
             94,
             237.6,
@@ -5531,6 +5514,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 116.8,
           "colXs": [
             94,
             244.25,
@@ -5590,15 +5576,7 @@
               "External system"
             ]
           ],
-          "present": [
-            "external",
-            "frontend",
-            "backend",
-            "security",
-            "database"
-          ],
           "packingWidth": 881,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 921
         },
@@ -5837,6 +5815,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 296.6,
           "colXs": [
             94,
             218,
@@ -5890,6 +5871,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 296.6,
           "colXs": [
             94,
             244.25,
@@ -5925,12 +5909,7 @@
               "Context / trace"
             ]
           ],
-          "present": [
-            "backend",
-            "database"
-          ],
           "packingWidth": 732,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 772
         },
@@ -6106,6 +6085,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 160.20000000000002,
           "colXs": [
             104,
             224,
@@ -6159,6 +6141,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 160.20000000000002,
           "colXs": [
             104,
             254.25,
@@ -6201,12 +6186,7 @@
               "工具操作"
             ]
           ],
-          "present": [
-            "messagebus",
-            "backend"
-          ],
           "packingWidth": 857,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 897
         },
@@ -6431,6 +6411,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 116.8,
           "colXs": [
             94,
             214,
@@ -6472,6 +6455,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 116.8,
           "colXs": [
             94,
             244.25,
@@ -6514,14 +6500,7 @@
               "Cloud service"
             ]
           ],
-          "present": [
-            "frontend",
-            "backend",
-            "security",
-            "cloud"
-          ],
           "packingWidth": 728,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 768
         },
@@ -6713,6 +6692,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 135.4,
           "colXs": [
             94,
             214,
@@ -6759,6 +6741,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 135.4,
           "colXs": [
             94,
             244.25,
@@ -6800,13 +6785,7 @@
               "Tool action"
             ]
           ],
-          "present": [
-            "messagebus",
-            "backend",
-            "frontend"
-          ],
           "packingWidth": 776,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 816
         },
@@ -7022,6 +7001,9 @@
           "groupFooterHeights": [
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 135.4,
           "colXs": [
             94,
             218,
@@ -7072,6 +7054,9 @@
           "groupFooterHeights": [
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 135.4,
           "colXs": [
             94,
             244.25,
@@ -7122,13 +7107,7 @@
               "外部系统"
             ]
           ],
-          "present": [
-            "external",
-            "backend",
-            "database"
-          ],
           "packingWidth": 797,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 837
         },
@@ -7410,6 +7389,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 147.8,
           "colXs": [
             94,
             218,
@@ -7465,6 +7447,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 147.8,
           "colXs": [
             94,
             244.25,
@@ -7515,13 +7500,7 @@
               "外部系统"
             ]
           ],
-          "present": [
-            "external",
-            "backend",
-            "database"
-          ],
           "packingWidth": 822,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 862
         },
@@ -7775,6 +7754,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 116.8,
           "colXs": [
             94,
             214,
@@ -7817,6 +7799,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 116.8,
           "colXs": [
             94,
             244.25,
@@ -7855,13 +7840,7 @@
               "Policy"
             ]
           ],
-          "present": [
-            "frontend",
-            "security",
-            "backend"
-          ],
           "packingWidth": 734,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 774
         },
@@ -8020,6 +7999,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -8064,6 +8046,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -8108,13 +8093,7 @@
               "时间节点"
             ]
           ],
-          "present": [
-            "external",
-            "backend",
-            "security"
-          ],
           "packingWidth": 762,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 802
         },
@@ -8259,6 +8238,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             98,
             218,
@@ -8296,6 +8278,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             98,
             248.25,
@@ -8322,11 +8307,7 @@
       "measured": {
         "legend": {
           "entries": [],
-          "present": [
-            "backend"
-          ],
           "packingWidth": 732,
-          "rows": 0,
           "extraHeight": 0,
           "minimumCanvasWidth": 772
         },
@@ -8454,6 +8435,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             214,
@@ -8499,6 +8483,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             244.25,
@@ -8524,11 +8511,7 @@
       "measured": {
         "legend": {
           "entries": [],
-          "present": [
-            "backend"
-          ],
           "packingWidth": 732,
-          "rows": 0,
           "extraHeight": 0,
           "minimumCanvasWidth": 772
         },
@@ -8696,6 +8679,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             214,
@@ -8734,6 +8720,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             244.25,
@@ -8770,12 +8759,7 @@
               "Policy"
             ]
           ],
-          "present": [
-            "backend",
-            "security"
-          ],
           "packingWidth": 728,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 768
         },
@@ -8904,6 +8888,9 @@
           "groupFooterHeights": [
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             500000000000000060,
             1000000000000000100,
@@ -8942,6 +8929,9 @@
           "groupFooterHeights": [
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             500000000000000060,
             1000000000000000100,
@@ -8976,11 +8966,7 @@
               "Agent logic"
             ]
           ],
-          "present": [
-            "backend"
-          ],
           "packingWidth": 1000000000000000600,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 1000000000000000600
         },
@@ -9097,6 +9083,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -9141,6 +9130,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -9185,13 +9177,7 @@
               "时间节点"
             ]
           ],
-          "present": [
-            "external",
-            "backend",
-            "security"
-          ],
           "packingWidth": 762,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 802
         },
@@ -9353,6 +9339,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -9397,6 +9386,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -9441,13 +9433,7 @@
               "时间节点"
             ]
           ],
-          "present": [
-            "external",
-            "backend",
-            "security"
-          ],
           "packingWidth": 762,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 802
         },
@@ -9609,6 +9595,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -9653,6 +9642,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -9697,13 +9689,7 @@
               "时间节点"
             ]
           ],
-          "present": [
-            "external",
-            "backend",
-            "security"
-          ],
           "packingWidth": 762,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 802
         },
@@ -9862,6 +9848,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 178.8,
           "colXs": [
             113,
             251,
@@ -9904,6 +9893,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 178.8,
           "colXs": [
             113,
             263.25,
@@ -9930,12 +9922,7 @@
       "measured": {
         "legend": {
           "entries": [],
-          "present": [
-            "backend",
-            "database"
-          ],
           "packingWidth": 680,
-          "rows": 0,
           "extraHeight": 0,
           "minimumCanvasWidth": 720
         },
@@ -10254,6 +10241,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -10298,6 +10288,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -10342,13 +10335,7 @@
               "时间节点"
             ]
           ],
-          "present": [
-            "external",
-            "backend",
-            "security"
-          ],
           "packingWidth": 762,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 802
         },
@@ -10691,6 +10678,9 @@
             0,
             1
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -10738,6 +10728,9 @@
             0,
             1
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -10783,13 +10776,7 @@
               "时间节点"
             ]
           ],
-          "present": [
-            "external",
-            "backend",
-            "security"
-          ],
           "packingWidth": 995,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 1035
         },
@@ -11101,6 +11088,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             124.2,
             277.4,
@@ -11148,6 +11138,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             124.2,
             277.4,
@@ -11195,13 +11188,7 @@
               "时间节点"
             ]
           ],
-          "present": [
-            "external",
-            "backend",
-            "security"
-          ],
           "packingWidth": 792,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 832
         },
@@ -11505,6 +11492,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             126.24,
             327.84000000000003,
@@ -11550,6 +11540,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             126.24,
             327.84000000000003,
@@ -11595,13 +11588,7 @@
               "时间节点"
             ]
           ],
-          "present": [
-            "external",
-            "backend",
-            "security"
-          ],
           "packingWidth": 892,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 932
         },
@@ -11939,6 +11926,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -11983,6 +11973,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -12027,13 +12020,7 @@
               "时间节点"
             ]
           ],
-          "present": [
-            "external",
-            "backend",
-            "security"
-          ],
           "packingWidth": 762,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 802
         },
@@ -12390,6 +12377,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -12438,6 +12428,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 98.2,
           "colXs": [
             94,
             247.2,
@@ -12482,13 +12475,7 @@
               "时间节点"
             ]
           ],
-          "present": [
-            "external",
-            "backend",
-            "security"
-          ],
           "packingWidth": 770,
-          "rows": 1,
           "extraHeight": 0,
           "minimumCanvasWidth": 810
         },
@@ -13070,6 +13057,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 216,
           "colXs": [
             94,
             214,
@@ -13130,6 +13120,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 216,
           "colXs": [
             94,
             244.25,
@@ -13193,17 +13186,7 @@
               "External system"
             ]
           ],
-          "present": [
-            "messagebus",
-            "external",
-            "backend",
-            "security",
-            "cloud",
-            "database",
-            "frontend"
-          ],
           "packingWidth": 680,
-          "rows": 2,
           "extraHeight": 0,
           "minimumCanvasWidth": 720
         },
@@ -13558,6 +13541,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 178.8,
           "colXs": [
             94,
             224,
@@ -13604,6 +13590,9 @@
             0,
             0
           ],
+          "nodeOffsets": null,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 178.8,
           "colXs": [
             94,
             244.25,
@@ -13629,12 +13618,7 @@
       "measured": {
         "legend": {
           "entries": [],
-          "present": [
-            "backend",
-            "database"
-          ],
           "packingWidth": 680,
-          "rows": 0,
           "extraHeight": 0,
           "minimumCanvasWidth": 720
         },
@@ -18787,8 +18771,174 @@
     {
       "name": "holiday-planning",
       "result": {
-        "eligible": false,
-        "reason": "No return cycle connected to the main path."
+        "eligible": true,
+        "proposed": {
+          "schema_version": 2,
+          "diagram_type": "workflow",
+          "meta": {
+            "title": "2026年剩余假期安排",
+            "locale": "zh-CN",
+            "quality_profile": "showcase",
+            "legend": {
+              "entries": {
+                "backend": {
+                  "label": "假期"
+                },
+                "security": {
+                  "label": "补班"
+                },
+                "external": {
+                  "label": "时间节点"
+                }
+              }
+            },
+            "output": "holiday-planning.html"
+          },
+          "lanes": [
+            {
+              "id": "calendar",
+              "label": "时间线"
+            },
+            {
+              "id": "makeup",
+              "label": "调休"
+            }
+          ],
+          "mainPath": [
+            "today",
+            "mid_autumn",
+            "national_day",
+            "year_end"
+          ],
+          "nodes": [
+            {
+              "id": "today",
+              "lane": "calendar",
+              "col": 0,
+              "type": "external",
+              "label": "今天 9月22日",
+              "sublabel": "周二 · 距中秋3天",
+              "icon": "clock"
+            },
+            {
+              "id": "mid_autumn",
+              "lane": "calendar",
+              "col": 1,
+              "type": "backend",
+              "label": "中秋节",
+              "sublabel": "9月25日–27日 · 3天",
+              "tag": "无需调休",
+              "icon": "moon"
+            },
+            {
+              "id": "national_day",
+              "lane": "calendar",
+              "col": 2,
+              "type": "backend",
+              "label": "国庆节",
+              "sublabel": "10月1日–7日 · 7天",
+              "tag": "连休",
+              "icon": "calendar"
+            },
+            {
+              "id": "year_end",
+              "lane": "calendar",
+              "col": 3,
+              "type": "external",
+              "label": "此后至年底",
+              "sublabel": "无法定节假日",
+              "icon": "flag"
+            },
+            {
+              "id": "makeup_work",
+              "lane": "makeup",
+              "col": 3,
+              "type": "security",
+              "label": "调休上班",
+              "sublabel": "10月10日（周六）",
+              "tag": "补班",
+              "icon": "briefcase"
+            }
+          ],
+          "edges": [
+            {
+              "id": "to_mid_autumn",
+              "from": "today",
+              "to": "mid_autumn",
+              "label": "3天后连休"
+            },
+            {
+              "id": "mid_to_national",
+              "from": "mid_autumn",
+              "to": "national_day",
+              "label": "节后上班3天"
+            },
+            {
+              "id": "to_year_end",
+              "from": "national_day",
+              "to": "year_end",
+              "label": "假期结束"
+            },
+            {
+              "id": "makeup_branch",
+              "from": "national_day",
+              "to": "makeup_work",
+              "label": "国庆调休",
+              "role": "branch",
+              "variant": "security"
+            }
+          ],
+          "cards": [
+            {
+              "dot": "emerald",
+              "title": "中秋节",
+              "items": [
+                "9月25日（周五）至27日（周日）放假，共3天",
+                "与周末自然相连，无需额外调休上班"
+              ]
+            },
+            {
+              "dot": "amber",
+              "title": "国庆节",
+              "items": [
+                "10月1日（周四）至7日（周三）放假调休，共7天",
+                "9月20日（周日）上班日已过",
+                "10月10日（周六）需补班"
+              ]
+            },
+            {
+              "dot": "slate",
+              "title": "年底前",
+              "items": [
+                "国庆假期结束后，到2026年底不再有法定节假日安排"
+              ]
+            }
+          ]
+        },
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/2/col",
+            "value": 2
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/3/col",
+            "value": 3
+          }
+        ],
+        "components": [
+          {
+            "ids": [
+              "makeup_work"
+            ],
+            "cyclic": false
+          }
+        ],
+        "rails": {
+          "left": false,
+          "right": false
+        }
       }
     },
     {
@@ -18836,8 +18986,163 @@
     {
       "name": "fanin-label-recovery",
       "result": {
-        "eligible": false,
-        "reason": "No return cycle connected to the main path."
+        "eligible": true,
+        "proposed": {
+          "schema_version": 2,
+          "diagram_type": "workflow",
+          "meta": {
+            "title": "Start and poll cancellation",
+            "quality_profile": "showcase",
+            "output": "minimal-fanin.html"
+          },
+          "lanes": [
+            {
+              "id": "coordinator",
+              "label": "Invocation coordinator"
+            },
+            {
+              "id": "provider",
+              "label": "Provider adapter execution"
+            },
+            {
+              "id": "exceptions",
+              "label": "Per-invocation completion paths",
+              "variant": "exception"
+            }
+          ],
+          "mainPath": [
+            "start",
+            "poll",
+            "decoded"
+          ],
+          "nodes": [
+            {
+              "id": "signal",
+              "lane": "coordinator",
+              "col": 5,
+              "type": "security",
+              "label": "Task stop signal",
+              "sublabel": "SIGINT or global review deadline",
+              "yOffset": 60
+            },
+            {
+              "id": "start",
+              "lane": "provider",
+              "col": 0,
+              "type": "backend",
+              "label": "Start adapter",
+              "sublabel": "TaskInput: scope, model, permissions",
+              "yOffset": -60
+            },
+            {
+              "id": "poll",
+              "lane": "provider",
+              "col": 1,
+              "type": "backend",
+              "label": "Poll + read raw log",
+              "sublabel": "Decode deltas; append + flush answer",
+              "yOffset": 60
+            },
+            {
+              "id": "stopped",
+              "lane": "exceptions",
+              "col": 5,
+              "type": "security",
+              "label": "Timeout / cancellation",
+              "sublabel": "Cancel running adapter; keep deltas",
+              "yOffset": 0
+            },
+            {
+              "id": "decoded",
+              "lane": "exceptions",
+              "col": 1,
+              "type": "backend",
+              "label": "Raw final answer",
+              "sublabel": "Success only if transport succeeds",
+              "yOffset": 0
+            }
+          ],
+          "edges": [
+            {
+              "id": "start-poll",
+              "from": "start",
+              "to": "poll",
+              "role": "main",
+              "variant": "emphasis"
+            },
+            {
+              "id": "poll-decoded",
+              "from": "poll",
+              "to": "decoded",
+              "role": "main",
+              "variant": "emphasis"
+            },
+            {
+              "id": "signal-stopped",
+              "from": "signal",
+              "to": "stopped",
+              "label": "running / starting",
+              "role": "error",
+              "variant": "security"
+            },
+            {
+              "id": "start-stopped",
+              "from": "start",
+              "to": "stopped",
+              "label": "start deadline",
+              "role": "error",
+              "variant": "security"
+            },
+            {
+              "id": "poll-stopped",
+              "from": "poll",
+              "to": "stopped",
+              "label": "stall / hard deadline",
+              "role": "error",
+              "variant": "security"
+            }
+          ]
+        },
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/0/col",
+            "value": 5
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/1/col",
+            "value": 0
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/2/col",
+            "value": 1
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/3/col",
+            "value": 5
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/4/col",
+            "value": 1
+          }
+        ],
+        "components": [
+          {
+            "ids": [
+              "signal",
+              "stopped"
+            ],
+            "cyclic": false
+          }
+        ],
+        "rails": {
+          "left": false,
+          "right": true
+        }
       }
     },
     {
@@ -19551,15 +19856,364 @@
     {
       "name": "first-draft.customer-refund",
       "result": {
-        "eligible": false,
-        "reason": "No return cycle connected to the main path."
+        "eligible": true,
+        "proposed": {
+          "schema_version": 2,
+          "diagram_type": "workflow",
+          "meta": {
+            "title": "Customer refund",
+            "locale": "en",
+            "quality_profile": "showcase",
+            "output": "customer-refund.html"
+          },
+          "lanes": [
+            {
+              "id": "cust",
+              "label": "Customer"
+            },
+            {
+              "id": "cs",
+              "label": "Support"
+            },
+            {
+              "id": "fin",
+              "label": "Finance"
+            },
+            {
+              "id": "psp",
+              "label": "Processor"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "ask",
+              "lane": "cust",
+              "col": 0,
+              "type": "frontend",
+              "label": "Request refund",
+              "sublabel": "in app"
+            },
+            {
+              "id": "triage",
+              "lane": "cs",
+              "col": 0,
+              "type": "backend",
+              "label": "Triage",
+              "sublabel": "policy check"
+            },
+            {
+              "id": "approve",
+              "lane": "fin",
+              "col": 0,
+              "type": "security",
+              "label": "Approve",
+              "sublabel": "amount limits"
+            },
+            {
+              "id": "charge",
+              "lane": "psp",
+              "col": 0,
+              "type": "cloud",
+              "label": "Refund charge",
+              "sublabel": "Stripe"
+            },
+            {
+              "id": "notify",
+              "lane": "cust",
+              "col": 1,
+              "type": "frontend",
+              "label": "Notify",
+              "sublabel": "email + push",
+              "yOffset": 46
+            },
+            {
+              "id": "deny",
+              "lane": "cust",
+              "col": 1,
+              "type": "frontend",
+              "label": "Denied",
+              "sublabel": "with reason",
+              "yOffset": -46
+            }
+          ],
+          "edges": [
+            {
+              "from": "ask",
+              "to": "triage",
+              "label": "submit"
+            },
+            {
+              "from": "triage",
+              "to": "approve",
+              "label": "within policy"
+            },
+            {
+              "from": "approve",
+              "to": "charge",
+              "label": "approved"
+            },
+            {
+              "from": "charge",
+              "to": "notify",
+              "label": "settled"
+            },
+            {
+              "from": "triage",
+              "to": "deny",
+              "label": "out of policy",
+              "role": "error",
+              "variant": "security"
+            },
+            {
+              "from": "approve",
+              "to": "deny",
+              "label": "over limit",
+              "role": "error",
+              "variant": "security"
+            }
+          ],
+          "mainPath": [
+            "ask",
+            "triage",
+            "approve",
+            "charge",
+            "notify"
+          ]
+        },
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/1/col",
+            "value": 0
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/2/col",
+            "value": 0
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/3/col",
+            "value": 0
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/4/col",
+            "value": 1
+          },
+          {
+            "op": "add",
+            "path": "/nodes/4/yOffset",
+            "value": 46
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/5/col",
+            "value": 1
+          },
+          {
+            "op": "add",
+            "path": "/nodes/5/yOffset",
+            "value": -46
+          }
+        ],
+        "components": [
+          {
+            "ids": [
+              "deny"
+            ],
+            "cyclic": false
+          }
+        ],
+        "rails": {
+          "left": false,
+          "right": false
+        }
       }
     },
     {
       "name": "first-draft.incident-response",
       "result": {
-        "eligible": false,
-        "reason": "No return cycle connected to the main path."
+        "eligible": true,
+        "proposed": {
+          "schema_version": 2,
+          "diagram_type": "workflow",
+          "meta": {
+            "title": "Incident response",
+            "locale": "en",
+            "quality_profile": "showcase",
+            "output": "incident-en.html"
+          },
+          "lanes": [
+            {
+              "id": "mon",
+              "label": "Monitoring"
+            },
+            {
+              "id": "oncall",
+              "label": "On-call"
+            },
+            {
+              "id": "eng",
+              "label": "Service team"
+            },
+            {
+              "id": "comms",
+              "label": "Comms"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "alert",
+              "lane": "mon",
+              "col": 0,
+              "type": "messagebus",
+              "label": "Alert fires",
+              "sublabel": "SLO burn"
+            },
+            {
+              "id": "ack",
+              "lane": "oncall",
+              "col": 0,
+              "type": "backend",
+              "label": "Acknowledge",
+              "sublabel": "within 5 min"
+            },
+            {
+              "id": "triage",
+              "lane": "oncall",
+              "col": 1,
+              "type": "backend",
+              "label": "Triage",
+              "sublabel": "severity"
+            },
+            {
+              "id": "fix",
+              "lane": "eng",
+              "col": 1,
+              "type": "backend",
+              "label": "Mitigate",
+              "sublabel": "rollback / flag"
+            },
+            {
+              "id": "status",
+              "lane": "comms",
+              "col": 2,
+              "type": "frontend",
+              "label": "Status page",
+              "sublabel": "public update"
+            },
+            {
+              "id": "verify",
+              "lane": "mon",
+              "col": 2,
+              "type": "messagebus",
+              "label": "Verify recovery",
+              "sublabel": "SLO green"
+            },
+            {
+              "id": "review",
+              "lane": "eng",
+              "col": 2,
+              "type": "backend",
+              "label": "Postmortem",
+              "sublabel": "within 3 days"
+            }
+          ],
+          "edges": [
+            {
+              "from": "alert",
+              "to": "ack",
+              "label": "page"
+            },
+            {
+              "from": "ack",
+              "to": "triage",
+              "label": "acknowledged"
+            },
+            {
+              "from": "triage",
+              "to": "fix",
+              "label": "SEV1/2"
+            },
+            {
+              "from": "triage",
+              "to": "status",
+              "label": "customer impact",
+              "role": "async",
+              "variant": "dashed"
+            },
+            {
+              "from": "fix",
+              "to": "verify",
+              "label": "deployed"
+            },
+            {
+              "from": "verify",
+              "to": "fix",
+              "label": "still failing",
+              "role": "error",
+              "variant": "security"
+            },
+            {
+              "from": "verify",
+              "to": "review",
+              "label": "resolved"
+            }
+          ],
+          "mainPath": [
+            "alert",
+            "ack",
+            "triage",
+            "fix",
+            "verify",
+            "review"
+          ]
+        },
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/1/col",
+            "value": 0
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/2/col",
+            "value": 1
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/3/col",
+            "value": 1
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/4/col",
+            "value": 2
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/5/col",
+            "value": 2
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/6/col",
+            "value": 2
+          }
+        ],
+        "components": [
+          {
+            "ids": [
+              "status"
+            ],
+            "cyclic": false
+          }
+        ],
+        "rails": {
+          "left": false,
+          "right": false
+        }
       }
     },
     {
@@ -19586,8 +20240,176 @@
     {
       "name": "holiday-planning.brand",
       "result": {
-        "eligible": false,
-        "reason": "No return cycle connected to the main path."
+        "eligible": true,
+        "proposed": {
+          "schema_version": 2,
+          "diagram_type": "workflow",
+          "meta": {
+            "title": "2026年剩余假期安排",
+            "locale": "zh-CN",
+            "quality_profile": "showcase",
+            "legend": {
+              "entries": {
+                "backend": {
+                  "label": "假期"
+                },
+                "security": {
+                  "label": "补班"
+                },
+                "external": {
+                  "label": "时间节点"
+                }
+              }
+            },
+            "output": "holiday-planning.brand.html"
+          },
+          "lanes": [
+            {
+              "id": "calendar",
+              "label": "时间线"
+            },
+            {
+              "id": "makeup",
+              "label": "调休"
+            }
+          ],
+          "mainPath": [
+            "today",
+            "mid_autumn",
+            "national_day",
+            "year_end"
+          ],
+          "nodes": [
+            {
+              "id": "today",
+              "lane": "calendar",
+              "col": 0,
+              "type": "external",
+              "label": "今天 9月22日",
+              "sublabel": "周二 · 距中秋3天",
+              "icon": "clock"
+            },
+            {
+              "id": "mid_autumn",
+              "lane": "calendar",
+              "col": 1,
+              "type": "backend",
+              "label": "中秋节",
+              "sublabel": "9月25日–27日 · 3天",
+              "tag": "无需调休",
+              "icon": "moon",
+              "brand": "notion"
+            },
+            {
+              "id": "national_day",
+              "lane": "calendar",
+              "col": 2,
+              "type": "backend",
+              "label": "国庆节",
+              "sublabel": "10月1日–7日 · 7天",
+              "tag": "连休",
+              "icon": "calendar",
+              "brand": "wechat"
+            },
+            {
+              "id": "year_end",
+              "lane": "calendar",
+              "col": 3,
+              "type": "external",
+              "label": "此后至年底",
+              "sublabel": "无法定节假日",
+              "icon": "flag"
+            },
+            {
+              "id": "makeup_work",
+              "lane": "makeup",
+              "col": 3,
+              "type": "security",
+              "label": "调休上班",
+              "sublabel": "10月10日（周六）",
+              "tag": "补班",
+              "icon": "briefcase"
+            }
+          ],
+          "edges": [
+            {
+              "id": "to_mid_autumn",
+              "from": "today",
+              "to": "mid_autumn",
+              "label": "3天后连休"
+            },
+            {
+              "id": "mid_to_national",
+              "from": "mid_autumn",
+              "to": "national_day",
+              "label": "节后上班3天"
+            },
+            {
+              "id": "to_year_end",
+              "from": "national_day",
+              "to": "year_end",
+              "label": "假期结束"
+            },
+            {
+              "id": "makeup_branch",
+              "from": "national_day",
+              "to": "makeup_work",
+              "label": "国庆调休",
+              "role": "branch",
+              "variant": "security"
+            }
+          ],
+          "cards": [
+            {
+              "dot": "emerald",
+              "title": "中秋节",
+              "items": [
+                "9月25日（周五）至27日（周日）放假，共3天",
+                "与周末自然相连，无需额外调休上班"
+              ]
+            },
+            {
+              "dot": "amber",
+              "title": "国庆节",
+              "items": [
+                "10月1日（周四）至7日（周三）放假调休，共7天",
+                "9月20日（周日）上班日已过",
+                "10月10日（周六）需补班"
+              ]
+            },
+            {
+              "dot": "slate",
+              "title": "年底前",
+              "items": [
+                "国庆假期结束后，到2026年底不再有法定节假日安排"
+              ]
+            }
+          ]
+        },
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/2/col",
+            "value": 2
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/3/col",
+            "value": 3
+          }
+        ],
+        "components": [
+          {
+            "ids": [
+              "makeup_work"
+            ],
+            "cyclic": false
+          }
+        ],
+        "rails": {
+          "left": false,
+          "right": false
+        }
       }
     },
     {
@@ -19621,22 +20443,533 @@
     {
       "name": "wf-unknown-node-lane",
       "result": {
-        "eligible": false,
-        "reason": "No return cycle connected to the main path."
+        "eligible": true,
+        "proposed": {
+          "schema_version": 2,
+          "diagram_type": "workflow",
+          "meta": {
+            "title": "2026年剩余假期安排",
+            "locale": "zh-CN",
+            "quality_profile": "showcase",
+            "legend": {
+              "entries": {
+                "backend": {
+                  "label": "假期"
+                },
+                "security": {
+                  "label": "补班"
+                },
+                "external": {
+                  "label": "时间节点"
+                }
+              }
+            },
+            "output": "holiday-planning.html"
+          },
+          "lanes": [
+            {
+              "id": "calendar",
+              "label": "时间线"
+            },
+            {
+              "id": "makeup",
+              "label": "调休"
+            }
+          ],
+          "mainPath": [
+            "today",
+            "mid_autumn",
+            "national_day",
+            "year_end"
+          ],
+          "nodes": [
+            {
+              "id": "today",
+              "lane": "calendar",
+              "col": 0,
+              "type": "external",
+              "label": "今天 9月22日",
+              "sublabel": "周二 · 距中秋3天",
+              "icon": "clock"
+            },
+            {
+              "id": "mid_autumn",
+              "lane": "calendar",
+              "col": 1,
+              "type": "backend",
+              "label": "中秋节",
+              "sublabel": "9月25日–27日 · 3天",
+              "tag": "无需调休",
+              "icon": "moon"
+            },
+            {
+              "id": "national_day",
+              "lane": "calendar",
+              "col": 2,
+              "type": "backend",
+              "label": "国庆节",
+              "sublabel": "10月1日–7日 · 7天",
+              "tag": "连休",
+              "icon": "calendar"
+            },
+            {
+              "id": "year_end",
+              "lane": "calendar",
+              "col": 3,
+              "type": "external",
+              "label": "此后至年底",
+              "sublabel": "无法定节假日",
+              "icon": "flag"
+            },
+            {
+              "id": "makeup_work",
+              "lane": "makeups",
+              "col": 3,
+              "type": "security",
+              "label": "调休上班",
+              "sublabel": "10月10日（周六）",
+              "tag": "补班",
+              "icon": "briefcase"
+            }
+          ],
+          "edges": [
+            {
+              "id": "to_mid_autumn",
+              "from": "today",
+              "to": "mid_autumn",
+              "label": "3天后连休"
+            },
+            {
+              "id": "mid_to_national",
+              "from": "mid_autumn",
+              "to": "national_day",
+              "label": "节后上班3天"
+            },
+            {
+              "id": "to_year_end",
+              "from": "national_day",
+              "to": "year_end",
+              "label": "假期结束"
+            },
+            {
+              "id": "makeup_branch",
+              "from": "national_day",
+              "to": "makeup_work",
+              "label": "国庆调休",
+              "role": "branch",
+              "variant": "security"
+            }
+          ],
+          "cards": [
+            {
+              "dot": "emerald",
+              "title": "中秋节",
+              "items": [
+                "9月25日（周五）至27日（周日）放假，共3天",
+                "与周末自然相连，无需额外调休上班"
+              ]
+            },
+            {
+              "dot": "amber",
+              "title": "国庆节",
+              "items": [
+                "10月1日（周四）至7日（周三）放假调休，共7天",
+                "9月20日（周日）上班日已过",
+                "10月10日（周六）需补班"
+              ]
+            },
+            {
+              "dot": "slate",
+              "title": "年底前",
+              "items": [
+                "国庆假期结束后，到2026年底不再有法定节假日安排"
+              ]
+            }
+          ]
+        },
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/2/col",
+            "value": 2
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/3/col",
+            "value": 3
+          }
+        ],
+        "components": [
+          {
+            "ids": [
+              "makeup_work"
+            ],
+            "cyclic": false
+          }
+        ],
+        "rails": {
+          "left": false,
+          "right": false
+        }
       }
     },
     {
       "name": "wf-semantic-reference",
       "result": {
-        "eligible": false,
-        "reason": "No return cycle connected to the main path."
+        "eligible": true,
+        "proposed": {
+          "schema_version": 2,
+          "diagram_type": "workflow",
+          "meta": {
+            "title": "2026年剩余假期安排",
+            "locale": "zh-CN",
+            "quality_profile": "showcase",
+            "legend": {
+              "entries": {
+                "backend": {
+                  "label": "假期"
+                },
+                "security": {
+                  "label": "补班"
+                },
+                "external": {
+                  "label": "时间节点"
+                }
+              }
+            },
+            "output": "holiday-planning.html"
+          },
+          "lanes": [
+            {
+              "id": "calendar",
+              "label": "时间线"
+            },
+            {
+              "id": "makeup",
+              "label": "调休"
+            }
+          ],
+          "mainPath": [
+            "today",
+            "mid_autumn",
+            "national_day",
+            "year_end"
+          ],
+          "nodes": [
+            {
+              "id": "today",
+              "lane": "calendar",
+              "col": 0,
+              "type": "external",
+              "label": "今天 9月22日",
+              "sublabel": "周二 · 距中秋3天",
+              "icon": "clock"
+            },
+            {
+              "id": "mid_autumn",
+              "lane": "calendar",
+              "col": 1,
+              "type": "backend",
+              "label": "中秋节",
+              "sublabel": "9月25日–27日 · 3天",
+              "tag": "无需调休",
+              "icon": "moon"
+            },
+            {
+              "id": "national_day",
+              "lane": "calendar",
+              "col": 2,
+              "type": "backend",
+              "label": "国庆节",
+              "sublabel": "10月1日–7日 · 7天",
+              "tag": "连休",
+              "icon": "calendar"
+            },
+            {
+              "id": "year_end",
+              "lane": "calendar",
+              "col": 3,
+              "type": "external",
+              "label": "此后至年底",
+              "sublabel": "无法定节假日",
+              "icon": "flag"
+            },
+            {
+              "id": "makeup_work",
+              "lane": "makeup",
+              "col": 3,
+              "type": "security",
+              "label": "调休上班",
+              "sublabel": "10月10日（周六）",
+              "tag": "补班",
+              "icon": "briefcase"
+            }
+          ],
+          "edges": [
+            {
+              "id": "to_mid_autumn",
+              "from": "today",
+              "to": "mid_autumn",
+              "label": "3天后连休"
+            },
+            {
+              "id": "mid_to_national",
+              "from": "mid_autumn",
+              "to": "national_day",
+              "label": "节后上班3天"
+            },
+            {
+              "id": "to_year_end",
+              "from": "national_day",
+              "to": "year_end",
+              "label": "假期结束"
+            },
+            {
+              "id": "makeup_branch",
+              "from": "national_day",
+              "to": "makeup_work",
+              "label": "国庆调休",
+              "role": "branch",
+              "variant": "security"
+            }
+          ],
+          "cards": [
+            {
+              "dot": "emerald",
+              "title": "中秋节",
+              "items": [
+                "9月25日（周五）至27日（周日）放假，共3天",
+                "与周末自然相连，无需额外调休上班"
+              ]
+            },
+            {
+              "dot": "amber",
+              "title": "国庆节",
+              "items": [
+                "10月1日（周四）至7日（周三）放假调休，共7天",
+                "9月20日（周日）上班日已过",
+                "10月10日（周六）需补班"
+              ]
+            },
+            {
+              "dot": "slate",
+              "title": "年底前",
+              "items": [
+                "国庆假期结束后，到2026年底不再有法定节假日安排"
+              ]
+            }
+          ],
+          "semanticChecks": {
+            "allowedRoots": [
+              "nobody"
+            ]
+          }
+        },
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/2/col",
+            "value": 2
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/3/col",
+            "value": 3
+          }
+        ],
+        "components": [
+          {
+            "ids": [
+              "makeup_work"
+            ],
+            "cyclic": false
+          }
+        ],
+        "rails": {
+          "left": false,
+          "right": false
+        }
       }
     },
     {
       "name": "wf-required-edge",
       "result": {
-        "eligible": false,
-        "reason": "No return cycle connected to the main path."
+        "eligible": true,
+        "proposed": {
+          "schema_version": 2,
+          "diagram_type": "workflow",
+          "meta": {
+            "title": "2026年剩余假期安排",
+            "locale": "zh-CN",
+            "quality_profile": "showcase",
+            "legend": {
+              "entries": {
+                "backend": {
+                  "label": "假期"
+                },
+                "security": {
+                  "label": "补班"
+                },
+                "external": {
+                  "label": "时间节点"
+                }
+              }
+            },
+            "output": "holiday-planning.html"
+          },
+          "lanes": [
+            {
+              "id": "calendar",
+              "label": "时间线"
+            },
+            {
+              "id": "makeup",
+              "label": "调休"
+            }
+          ],
+          "mainPath": [
+            "today",
+            "mid_autumn",
+            "national_day",
+            "year_end"
+          ],
+          "nodes": [
+            {
+              "id": "today",
+              "lane": "calendar",
+              "col": 0,
+              "type": "external",
+              "label": "今天 9月22日",
+              "sublabel": "周二 · 距中秋3天",
+              "icon": "clock"
+            },
+            {
+              "id": "mid_autumn",
+              "lane": "calendar",
+              "col": 1,
+              "type": "backend",
+              "label": "中秋节",
+              "sublabel": "9月25日–27日 · 3天",
+              "tag": "无需调休",
+              "icon": "moon"
+            },
+            {
+              "id": "national_day",
+              "lane": "calendar",
+              "col": 2,
+              "type": "backend",
+              "label": "国庆节",
+              "sublabel": "10月1日–7日 · 7天",
+              "tag": "连休",
+              "icon": "calendar"
+            },
+            {
+              "id": "year_end",
+              "lane": "calendar",
+              "col": 3,
+              "type": "external",
+              "label": "此后至年底",
+              "sublabel": "无法定节假日",
+              "icon": "flag"
+            },
+            {
+              "id": "makeup_work",
+              "lane": "makeup",
+              "col": 3,
+              "type": "security",
+              "label": "调休上班",
+              "sublabel": "10月10日（周六）",
+              "tag": "补班",
+              "icon": "briefcase"
+            }
+          ],
+          "edges": [
+            {
+              "id": "to_mid_autumn",
+              "from": "today",
+              "to": "mid_autumn",
+              "label": "3天后连休"
+            },
+            {
+              "id": "mid_to_national",
+              "from": "mid_autumn",
+              "to": "national_day",
+              "label": "节后上班3天"
+            },
+            {
+              "id": "to_year_end",
+              "from": "national_day",
+              "to": "year_end",
+              "label": "假期结束"
+            },
+            {
+              "id": "makeup_branch",
+              "from": "national_day",
+              "to": "makeup_work",
+              "label": "国庆调休",
+              "role": "branch",
+              "variant": "security"
+            }
+          ],
+          "cards": [
+            {
+              "dot": "emerald",
+              "title": "中秋节",
+              "items": [
+                "9月25日（周五）至27日（周日）放假，共3天",
+                "与周末自然相连，无需额外调休上班"
+              ]
+            },
+            {
+              "dot": "amber",
+              "title": "国庆节",
+              "items": [
+                "10月1日（周四）至7日（周三）放假调休，共7天",
+                "9月20日（周日）上班日已过",
+                "10月10日（周六）需补班"
+              ]
+            },
+            {
+              "dot": "slate",
+              "title": "年底前",
+              "items": [
+                "国庆假期结束后，到2026年底不再有法定节假日安排"
+              ]
+            }
+          ],
+          "semanticChecks": {
+            "requiredEdges": [
+              {
+                "from": "today",
+                "to": "year_end"
+              }
+            ]
+          }
+        },
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/2/col",
+            "value": 2
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/3/col",
+            "value": 3
+          }
+        ],
+        "components": [
+          {
+            "ids": [
+              "makeup_work"
+            ],
+            "cyclic": false
+          }
+        ],
+        "rails": {
+          "left": false,
+          "right": false
+        }
       }
     },
     {
@@ -19649,8 +20982,191 @@
     {
       "name": "crafted.edge-tiebreak",
       "result": {
-        "eligible": false,
-        "reason": "No return cycle connected to the main path."
+        "eligible": true,
+        "proposed": {
+          "schema_version": 2,
+          "diagram_type": "workflow",
+          "meta": {
+            "title": "2026年剩余假期安排",
+            "locale": "zh-CN",
+            "quality_profile": "showcase",
+            "legend": {
+              "entries": {
+                "backend": {
+                  "label": "假期"
+                },
+                "security": {
+                  "label": "补班"
+                },
+                "external": {
+                  "label": "时间节点"
+                }
+              }
+            },
+            "output": "holiday-planning.html"
+          },
+          "lanes": [
+            {
+              "id": "calendar",
+              "label": "时间线"
+            },
+            {
+              "id": "makeup",
+              "label": "调休"
+            }
+          ],
+          "mainPath": [
+            "today",
+            "mid_autumn",
+            "national_day",
+            "year_end"
+          ],
+          "nodes": [
+            {
+              "id": "today",
+              "lane": "calendar",
+              "col": 0,
+              "type": "external",
+              "label": "今天 9月22日",
+              "sublabel": "周二 · 距中秋3天",
+              "icon": "clock"
+            },
+            {
+              "id": "mid_autumn",
+              "lane": "calendar",
+              "col": 1,
+              "type": "backend",
+              "label": "中秋节",
+              "sublabel": "9月25日–27日 · 3天",
+              "tag": "无需调休",
+              "icon": "moon"
+            },
+            {
+              "id": "national_day",
+              "lane": "calendar",
+              "col": 2,
+              "type": "backend",
+              "label": "国庆节",
+              "sublabel": "10月1日–7日 · 7天",
+              "tag": "连休",
+              "icon": "calendar"
+            },
+            {
+              "id": "year_end",
+              "lane": "calendar",
+              "col": 3,
+              "type": "external",
+              "label": "此后至年底",
+              "sublabel": "无法定节假日",
+              "icon": "flag"
+            },
+            {
+              "id": "makeup_work",
+              "lane": "makeup",
+              "col": 3,
+              "type": "security",
+              "label": "调休上班",
+              "sublabel": "10月10日（周六）",
+              "tag": "补班",
+              "icon": "briefcase"
+            }
+          ],
+          "edges": [
+            {
+              "id": "to_mid_autumn",
+              "from": "today",
+              "to": "mid_autumn",
+              "label": "3天后连休"
+            },
+            {
+              "id": "mid_to_national",
+              "from": "mid_autumn",
+              "to": "national_day",
+              "label": "节后上班3天"
+            },
+            {
+              "id": "to_year_end",
+              "from": "national_day",
+              "to": "year_end",
+              "label": "假期结束"
+            },
+            {
+              "id": "makeup_branch",
+              "from": "national_day",
+              "to": "makeup_work",
+              "label": "国庆调休",
+              "role": "branch",
+              "variant": "security"
+            },
+            {
+              "from": "today",
+              "to": "mid_autumn",
+              "variant": "dashed",
+              "width": 2
+            },
+            {
+              "width": 1.5,
+              "from": "today",
+              "to": "mid_autumn",
+              "variant": "dashed"
+            },
+            {
+              "id": "",
+              "from": "today",
+              "to": "mid_autumn"
+            }
+          ],
+          "cards": [
+            {
+              "dot": "emerald",
+              "title": "中秋节",
+              "items": [
+                "9月25日（周五）至27日（周日）放假，共3天",
+                "与周末自然相连，无需额外调休上班"
+              ]
+            },
+            {
+              "dot": "amber",
+              "title": "国庆节",
+              "items": [
+                "10月1日（周四）至7日（周三）放假调休，共7天",
+                "9月20日（周日）上班日已过",
+                "10月10日（周六）需补班"
+              ]
+            },
+            {
+              "dot": "slate",
+              "title": "年底前",
+              "items": [
+                "国庆假期结束后，到2026年底不再有法定节假日安排"
+              ]
+            }
+          ]
+        },
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/2/col",
+            "value": 2
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/3/col",
+            "value": 3
+          }
+        ],
+        "components": [
+          {
+            "ids": [
+              "makeup_work"
+            ],
+            "cyclic": false
+          }
+        ],
+        "rails": {
+          "left": false,
+          "right": false
+        }
       }
     },
     {
@@ -19663,22 +21179,548 @@
     {
       "name": "crafted.top-side-labels",
       "result": {
-        "eligible": false,
-        "reason": "No return cycle connected to the main path."
+        "eligible": true,
+        "proposed": {
+          "schema_version": 2,
+          "diagram_type": "workflow",
+          "meta": {
+            "title": "2026年剩余假期安排",
+            "locale": "zh-CN",
+            "quality_profile": "showcase",
+            "legend": {
+              "entries": {
+                "backend": {
+                  "label": "假期"
+                },
+                "security": {
+                  "label": "补班"
+                },
+                "external": {
+                  "label": "时间节点"
+                }
+              }
+            },
+            "output": "holiday-planning.html"
+          },
+          "lanes": [
+            {
+              "id": "calendar",
+              "label": "时间线"
+            },
+            {
+              "id": "makeup",
+              "label": "调休"
+            }
+          ],
+          "mainPath": [
+            "today",
+            "mid_autumn",
+            "national_day",
+            "year_end"
+          ],
+          "nodes": [
+            {
+              "id": "today",
+              "lane": "calendar",
+              "col": 0,
+              "type": "external",
+              "label": "今天 9月22日",
+              "sublabel": "周二 · 距中秋3天",
+              "icon": "clock"
+            },
+            {
+              "id": "mid_autumn",
+              "lane": "calendar",
+              "col": 1,
+              "type": "backend",
+              "label": "中秋节",
+              "sublabel": "9月25日–27日 · 3天",
+              "tag": "无需调休",
+              "icon": "moon"
+            },
+            {
+              "id": "national_day",
+              "lane": "calendar",
+              "col": 2,
+              "type": "backend",
+              "label": "国庆节",
+              "sublabel": "10月1日–7日 · 7天",
+              "tag": "连休",
+              "icon": "calendar"
+            },
+            {
+              "id": "year_end",
+              "lane": "calendar",
+              "col": 3,
+              "type": "external",
+              "label": "此后至年底",
+              "sublabel": "无法定节假日",
+              "icon": "flag"
+            },
+            {
+              "id": "makeup_work",
+              "lane": "makeup",
+              "col": 3,
+              "type": "security",
+              "label": "调休上班",
+              "sublabel": "10月10日（周六）",
+              "tag": "补班",
+              "icon": "briefcase"
+            }
+          ],
+          "edges": [
+            {
+              "id": "to_mid_autumn",
+              "from": "today",
+              "to": "mid_autumn",
+              "label": "3天后连休",
+              "fromSide": "top"
+            },
+            {
+              "id": "mid_to_national",
+              "from": "mid_autumn",
+              "to": "national_day",
+              "label": "a long direct label that exceeds the automatic channel detour budget by far"
+            },
+            {
+              "id": "to_year_end",
+              "from": "national_day",
+              "to": "year_end",
+              "label": "medium length label"
+            },
+            {
+              "id": "makeup_branch",
+              "from": "national_day",
+              "to": "makeup_work",
+              "label": "国庆调休",
+              "role": "branch",
+              "variant": "security"
+            }
+          ],
+          "cards": [
+            {
+              "dot": "emerald",
+              "title": "中秋节",
+              "items": [
+                "9月25日（周五）至27日（周日）放假，共3天",
+                "与周末自然相连，无需额外调休上班"
+              ]
+            },
+            {
+              "dot": "amber",
+              "title": "国庆节",
+              "items": [
+                "10月1日（周四）至7日（周三）放假调休，共7天",
+                "9月20日（周日）上班日已过",
+                "10月10日（周六）需补班"
+              ]
+            },
+            {
+              "dot": "slate",
+              "title": "年底前",
+              "items": [
+                "国庆假期结束后，到2026年底不再有法定节假日安排"
+              ]
+            }
+          ]
+        },
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/2/col",
+            "value": 2
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/3/col",
+            "value": 3
+          }
+        ],
+        "components": [
+          {
+            "ids": [
+              "makeup_work"
+            ],
+            "cyclic": false
+          }
+        ],
+        "rails": {
+          "left": false,
+          "right": false
+        }
       }
     },
     {
       "name": "crafted.fractional-widths",
       "result": {
-        "eligible": false,
-        "reason": "No return cycle connected to the main path."
+        "eligible": true,
+        "proposed": {
+          "schema_version": 2,
+          "diagram_type": "workflow",
+          "meta": {
+            "title": "2026年剩余假期安排",
+            "locale": "zh-CN",
+            "quality_profile": "showcase",
+            "legend": {
+              "entries": {
+                "backend": {
+                  "label": "假期"
+                },
+                "security": {
+                  "label": "补班"
+                },
+                "external": {
+                  "label": "时间节点"
+                }
+              }
+            },
+            "output": "holiday-planning.html"
+          },
+          "lanes": [
+            {
+              "id": "calendar",
+              "label": "时间线"
+            },
+            {
+              "id": "makeup",
+              "label": "调休"
+            }
+          ],
+          "mainPath": [
+            "today",
+            "mid_autumn",
+            "national_day",
+            "year_end"
+          ],
+          "nodes": [
+            {
+              "id": "today",
+              "lane": "calendar",
+              "col": 0,
+              "type": "external",
+              "label": "今天 9月22日",
+              "sublabel": "周二 · 距中秋3天",
+              "icon": "clock",
+              "width": 156.48
+            },
+            {
+              "id": "mid_autumn",
+              "lane": "calendar",
+              "col": 1,
+              "type": "backend",
+              "label": "中秋节",
+              "sublabel": "9月25日–27日 · 3天",
+              "tag": "无需调休",
+              "icon": "moon",
+              "width": 124.32
+            },
+            {
+              "id": "national_day",
+              "lane": "calendar",
+              "col": 2,
+              "type": "backend",
+              "label": "国庆节",
+              "sublabel": "10月1日–7日 · 7天",
+              "tag": "连休",
+              "icon": "calendar",
+              "width": 150.57
+            },
+            {
+              "id": "year_end",
+              "lane": "calendar",
+              "col": 3,
+              "type": "external",
+              "label": "此后至年底",
+              "sublabel": "无法定节假日",
+              "icon": "flag",
+              "width": 198.61
+            },
+            {
+              "id": "makeup_work",
+              "lane": "makeup",
+              "col": 3,
+              "type": "security",
+              "label": "调休上班",
+              "sublabel": "10月10日（周六）",
+              "tag": "补班",
+              "icon": "briefcase",
+              "width": 164.6
+            }
+          ],
+          "edges": [
+            {
+              "id": "to_mid_autumn",
+              "from": "today",
+              "to": "mid_autumn",
+              "label": "3天后连休"
+            },
+            {
+              "id": "mid_to_national",
+              "from": "mid_autumn",
+              "to": "national_day",
+              "label": "节后上班3天"
+            },
+            {
+              "id": "to_year_end",
+              "from": "national_day",
+              "to": "year_end",
+              "label": "假期结束"
+            },
+            {
+              "id": "makeup_branch",
+              "from": "national_day",
+              "to": "makeup_work",
+              "label": "国庆调休",
+              "role": "branch",
+              "variant": "security"
+            }
+          ],
+          "cards": [
+            {
+              "dot": "emerald",
+              "title": "中秋节",
+              "items": [
+                "9月25日（周五）至27日（周日）放假，共3天",
+                "与周末自然相连，无需额外调休上班"
+              ]
+            },
+            {
+              "dot": "amber",
+              "title": "国庆节",
+              "items": [
+                "10月1日（周四）至7日（周三）放假调休，共7天",
+                "9月20日（周日）上班日已过",
+                "10月10日（周六）需补班"
+              ]
+            },
+            {
+              "dot": "slate",
+              "title": "年底前",
+              "items": [
+                "国庆假期结束后，到2026年底不再有法定节假日安排"
+              ]
+            }
+          ]
+        },
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/2/col",
+            "value": 2
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/3/col",
+            "value": 3
+          }
+        ],
+        "components": [
+          {
+            "ids": [
+              "makeup_work"
+            ],
+            "cyclic": false
+          }
+        ],
+        "rails": {
+          "left": false,
+          "right": false
+        }
       }
     },
     {
       "name": "crafted.semantic",
       "result": {
-        "eligible": false,
-        "reason": "No return cycle connected to the main path."
+        "eligible": true,
+        "proposed": {
+          "schema_version": 2,
+          "diagram_type": "workflow",
+          "meta": {
+            "title": "2026年剩余假期安排",
+            "locale": "zh-CN",
+            "quality_profile": "showcase",
+            "legend": {
+              "entries": {
+                "backend": {
+                  "label": "假期"
+                },
+                "security": {
+                  "label": "补班"
+                },
+                "external": {
+                  "label": "时间节点"
+                }
+              }
+            },
+            "output": "holiday-planning.html"
+          },
+          "lanes": [
+            {
+              "id": "calendar",
+              "label": "时间线"
+            },
+            {
+              "id": "makeup",
+              "label": "调休"
+            }
+          ],
+          "mainPath": [
+            "today",
+            "mid_autumn",
+            "national_day",
+            "year_end"
+          ],
+          "nodes": [
+            {
+              "id": "today",
+              "lane": "calendar",
+              "col": 0,
+              "type": "external",
+              "label": "今天 9月22日",
+              "sublabel": "周二 · 距中秋3天",
+              "icon": "clock"
+            },
+            {
+              "id": "mid_autumn",
+              "lane": "calendar",
+              "col": 1,
+              "type": "backend",
+              "label": "中秋节",
+              "sublabel": "9月25日–27日 · 3天",
+              "tag": "无需调休",
+              "icon": "moon"
+            },
+            {
+              "id": "national_day",
+              "lane": "calendar",
+              "col": 2,
+              "type": "backend",
+              "label": "国庆节",
+              "sublabel": "10月1日–7日 · 7天",
+              "tag": "连休",
+              "icon": "calendar"
+            },
+            {
+              "id": "year_end",
+              "lane": "calendar",
+              "col": 3,
+              "type": "external",
+              "label": "此后至年底",
+              "sublabel": "无法定节假日",
+              "icon": "flag"
+            },
+            {
+              "id": "makeup_work",
+              "lane": "makeup",
+              "col": 3,
+              "type": "security",
+              "label": "调休上班",
+              "sublabel": "10月10日（周六）",
+              "tag": "补班",
+              "icon": "briefcase"
+            }
+          ],
+          "edges": [
+            {
+              "id": "to_mid_autumn",
+              "from": "today",
+              "to": "mid_autumn",
+              "label": "3天后连休"
+            },
+            {
+              "id": "mid_to_national",
+              "from": "mid_autumn",
+              "to": "national_day",
+              "label": "节后上班3天"
+            },
+            {
+              "id": "to_year_end",
+              "from": "national_day",
+              "to": "year_end",
+              "label": "假期结束"
+            },
+            {
+              "id": "makeup_branch",
+              "from": "national_day",
+              "to": "makeup_work",
+              "label": "国庆调休",
+              "role": "branch",
+              "variant": "security"
+            }
+          ],
+          "cards": [
+            {
+              "dot": "emerald",
+              "title": "中秋节",
+              "items": [
+                "9月25日（周五）至27日（周日）放假，共3天",
+                "与周末自然相连，无需额外调休上班"
+              ]
+            },
+            {
+              "dot": "amber",
+              "title": "国庆节",
+              "items": [
+                "10月1日（周四）至7日（周三）放假调休，共7天",
+                "9月20日（周日）上班日已过",
+                "10月10日（周六）需补班"
+              ]
+            },
+            {
+              "dot": "slate",
+              "title": "年底前",
+              "items": [
+                "国庆假期结束后，到2026年底不再有法定节假日安排"
+              ]
+            }
+          ],
+          "semanticChecks": {
+            "allowedRoots": [],
+            "allowedTerminals": [
+              "year_end"
+            ],
+            "requiredEdges": [
+              {
+                "from": "today",
+                "to": "year_end"
+              }
+            ],
+            "requiredPaths": [
+              {
+                "from": "today",
+                "to": "makeup_work"
+              },
+              {
+                "from": "makeup_work",
+                "to": "today"
+              }
+            ]
+          }
+        },
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/2/col",
+            "value": 2
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/3/col",
+            "value": 3
+          }
+        ],
+        "components": [
+          {
+            "ids": [
+              "makeup_work"
+            ],
+            "cyclic": false
+          }
+        ],
+        "rails": {
+          "left": false,
+          "right": false
+        }
       }
     },
     {

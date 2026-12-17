@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Store"
+    },
+    {
+      "label": "Serve"
+    },
+    {
+      "label": "Execute"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "messagebus",
+      "label": "Cache",
+      "stage": 0
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "Store",
+      "stage": 1
+    },
+    {
+      "id": "n2",
+      "type": "database",
+      "label": "Ledger",
+      "stage": 2
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "n2",
+      "to": "n0",
+      "label": "rows"
+    }
+  ]
+}

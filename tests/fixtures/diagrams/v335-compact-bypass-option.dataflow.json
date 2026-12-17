@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Output"
+    },
+    {
+      "label": "Prepare"
+    },
+    {
+      "label": "Input"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "external",
+      "label": "Ingest",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "n1",
+      "type": "frontend",
+      "label": "Audit log",
+      "stage": 1,
+      "row": 0
+    },
+    {
+      "id": "n2",
+      "type": "external",
+      "label": "API",
+      "stage": 2,
+      "row": 1
+    },
+    {
+      "id": "n3",
+      "type": "messagebus",
+      "label": "Ingest",
+      "stage": 2,
+      "row": 0
+    },
+    {
+      "id": "n4",
+      "type": "messagebus",
+      "label": "Billing service",
+      "stage": 0,
+      "row": 4
+    },
+    {
+      "id": "n5",
+      "type": "messagebus",
+      "label": "Event bus",
+      "stage": 1,
+      "row": 1
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "from": "n5",
+      "to": "n3",
+      "label": "nightly export",
+      "route": "vertical-channel"
+    },
+    {
+      "id": "b",
+      "from": "n0",
+      "to": "n2",
+      "label": "x",
+      "variant": "dashed"
+    },
+    {
+      "from": "n5",
+      "to": "n3",
+      "label": "token",
+      "route": "vertical-channel",
+      "variant": "emphasis"
+    }
+  ]
+}

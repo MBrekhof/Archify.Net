@@ -14,7 +14,7 @@ internal static class LabelCapacity
         var longestLine = (double)Utils.TextUnits(classification ?? "");   // `flow.classification || ''`
         foreach (var line in lines) longestLine = Math.Max(longestLine, Utils.TextUnits(line));
         return (
-            Js.Round(Math.Max(34, longestLine * 4.9 + 12) * 10) / 10,
+            Js.Round((Math.Max(34, longestLine * 4.9 + 12) + ChangeMarks.ChangeEdgeLabelExtraWidth(flow)) * 10) / 10,
             FlowLabelHeight + 11 * (lines.Count - 1 + (string.IsNullOrEmpty(classification) ? 0 : 1)));
     }
 

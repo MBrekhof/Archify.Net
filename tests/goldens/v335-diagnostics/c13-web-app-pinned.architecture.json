@@ -1,0 +1,125 @@
+[
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"read-through\" overlaps component \"lb\". To keep the label beside its connection, set /connections/5/labelAt to [156, 757].\n  label rect: [163, 654, 68, 14]\n  component \"lb\" rect: [54, 622, 142, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 5,
+      "id": "cache-read-through",
+      "from": "api",
+      "to": "cache",
+      "path": "/connections/5"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 163.2,
+        "y": 654,
+        "width": 67.6,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "lb",
+        "type": "cloud",
+        "label": "Load Balancer",
+        "x": 54,
+        "y": 622,
+        "width": 142,
+        "height": 60
+      }
+    },
+    "supportedFixes": [
+      "set /connections/5/labelAt to [156, 757]"
+    ]
+  },
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"read-through\" overlaps component \"api\". To keep the label beside its connection, set /connections/5/labelAt to [156, 757].\n  label rect: [163, 654, 68, 14]\n  component \"api\" rect: [220, 622, 120, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 5,
+      "id": "cache-read-through",
+      "from": "api",
+      "to": "cache",
+      "path": "/connections/5"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 163.2,
+        "y": 654,
+        "width": 67.6,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "api",
+        "type": "backend",
+        "label": "API Server",
+        "x": 220,
+        "y": 622,
+        "width": 120,
+        "height": 60
+      }
+    },
+    "supportedFixes": [
+      "set /connections/5/labelAt to [156, 757]"
+    ]
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase architecture label \"read-through\" on connections[5] id \"cache-read-through\" \"api\" -> \"cache\" label \"read-through\" is 2px from connections[4] id \"lb-to-api\" \"lb\" -> \"api\" segment 0 [196, 652] -> [220, 652] (label rect [163, 654, 68, 14]; minimum 4px) — if the authored labelDy are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 5,
+      "id": "cache-read-through",
+      "from": "api",
+      "to": "cache"
+    },
+    "evidence": {
+      "label": "read-through",
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 4,
+        "id": "lb-to-api",
+        "from": "lb",
+        "to": "api"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 2,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "id": "cache-read-through",
+          "from": "api",
+          "to": "cache",
+          "label": "read-through",
+          "labelDy": -32
+        },
+        "relationIndex": 5,
+        "label": "read-through",
+        "x": 163.2,
+        "y": 654,
+        "width": 67.6,
+        "height": 14,
+        "lx": 197,
+        "ly": 664
+      },
+      "from": [
+        196,
+        652
+      ],
+      "to": [
+        220,
+        652
+      ]
+    },
+    "supportedFixes": [
+      "if the authored labelDy are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+    ]
+  }
+]

@@ -11,10 +11,11 @@ public sealed record ErGrid(string Mode = "grid", double OriginX = 32, double Or
 
 // An entity as bandedLayout/resolveEntityPos read it. `null` plays `undefined` in the Number.isInteger/isFinite checks.
 // `Width` is the measured width the caller spreads over the entity (render-class.mjs:231-233), else the authored one.
-public sealed record GridEntity(string? Id, JsonArray? Pos, double? Row, double? Col, double? Width, double Height)
+// `Attributes` is the spread entity's own `attributes`, which resolvedEntityWidth reads when no width is set.
+public sealed record GridEntity(string? Id, JsonArray? Pos, double? Row, double? Col, double? Width, double Height, JsonArray? Attributes = null)
 {
     public static GridEntity From(JsonObject source, double height, double? width = null) =>
-        new(source.Str("id"), source.Arr("pos"), source.Num("row"), source.Num("col"), width ?? source.Num("width"), height);
+        new(source.Str("id"), source.Arr("pos"), source.Num("row"), source.Num("col"), width ?? source.Num("width"), height, source.Arr("attributes"));
 }
 
 public sealed record Bands(JsMap<double, double> ColumnX, JsMap<double, double> RowY, JsMap<double, double> Widths, JsMap<double, double> Heights,
@@ -57,8 +58,54 @@ public static class ErdGrid
     }
 
     // An entity may omit `width` and inherit the grid's default; layout and placement validator resolve it the same way.
-    public static double ResolvedEntityWidth(GridEntity entity, ErGrid? grid) =>
-        IsFinite(entity.Width) ? entity.Width!.Value : grid?.EntityW ?? DefaultErGrid.EntityW;
+    // When diff marks or previousType widen a table past the base grid width, an omitted width grows to the row demand.
+    public static double ResolvedEntityWidth(GridEntity entity, ErGrid? grid)
+    {
+        if (IsFinite(entity.Width)) return entity.Width!.Value;
+        var baseWidth = grid?.EntityW ?? DefaultErGrid.EntityW;
+        var attrs = entity.Attributes ?? [];
+        var hasMarkedAttr = attrs.Any(attr => ChangeMarks.IsChangeMarked(attr as JsonObject));
+        var hasTypeChange = attrs.Any(attr => Field(attr, "previousType").Truthy() && Field(attr, "type").Truthy());
+        if (!hasMarkedAttr && !hasTypeChange) return baseWidth;
+        var diffGutter = hasMarkedAttr ? DIFF_GUTTER : 0;
+        var keyCol = RowKeyColumnWidth(attrs);
+        double maxNeeded = 0;
+        foreach (var attr in attrs)
+        {
+            var typeText = Field(attr, "type").Truthy()
+                ? (Field(attr, "previousType").Truthy() ? $"{attr.Str("previousType")} → {attr.Str("type")}" : attr.Str("type") ?? "")
+                : "";
+            var name = Field(attr, "name").Truthy() ? attr.Str("name") : "";   // `attr?.name || ''`
+            var nameUnits = Utils.TextUnits(name) * NodeTextFit.WidthFactor;
+            var typeUnits = typeText != "" ? Utils.TextUnits(typeText) * NodeTextFit.WidthFactor : 0;
+            var needed = nameUnits * ROW_FONT + (typeUnits != 0 && !double.IsNaN(typeUnits) ? typeUnits * TYPE_FONT + 8 : 0);
+            if (needed > maxNeeded) maxNeeded = needed;
+        }
+        return Math.Max(baseWidth, Math.Ceiling(maxNeeded + PAD_X * 2 + diffGutter + keyCol));
+    }
+
+    // rowKeyColumnWidth (grid.mjs:50-60): `!key ? []`, a string is one role, an array its roles, anything else none.
+    static double RowKeyColumnWidth(JsonArray attrs)
+    {
+        double widest = 0;
+        foreach (var attr in attrs)
+        {
+            var key = Field(attr, "key");
+            IEnumerable<string> raw = !key.Truthy() ? []
+                : key is JsonValue v && v.TryGetValue<string>(out var s) ? [s]
+                : key is JsonArray a ? a.Select(Js.PrimitiveString) : [];
+            var roles = new JsSet<string>();
+            foreach (var role in raw) roles.Add(role);
+            if (roles.Count == 0) continue;
+            var w = roles.Count * KEY_BADGE_W + (roles.Count - 1) * KEY_BADGE_GAP - KEY_BADGE_INSET;
+            if (w > widest) widest = w;
+        }
+        return Math.Max(KEY_WIDTH, widest != 0 ? widest + KEY_ROLE_GAP : 0);
+    }
+
+    const double KEY_BADGE_W = 22, KEY_BADGE_GAP = 3, KEY_BADGE_INSET = 2, KEY_ROLE_GAP = 5, KEY_WIDTH = 30, PAD_X = 12, ROW_FONT = 11, TYPE_FONT = 10.5, DIFF_GUTTER = 18;
+
+    static JsonNode? Field(JsonNode? item, string key) => (item as JsonObject)?[key];
 
     // One header band plus one band per declared column; an entity with no columns still gets a single row.
     public static double EntityHeight(JsonObject entity, ErGrid grid)

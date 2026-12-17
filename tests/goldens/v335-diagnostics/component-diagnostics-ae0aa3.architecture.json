@@ -1,0 +1,39 @@
+[
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"audit\" overlaps component \"b\". To keep the label beside its connection, set /connections/0/labelAt to [325, 234].\n  label rect: [433, 310, 34, 14]\n  component \"b\" rect: [400, 280, 100, 80]\n  Suggested fix: no placement directly above or below \"b\" stays clear inside the 800x480 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "from": "a",
+      "to": "b",
+      "path": "/connections/0/labelAt"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 433,
+        "y": 310,
+        "width": 34,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "b",
+        "type": "backend",
+        "label": "B",
+        "x": 400,
+        "y": 280,
+        "width": 100,
+        "height": 80,
+        "pos": [
+          400,
+          280
+        ]
+      }
+    },
+    "supportedFixes": [
+      "set /connections/0/labelAt to [325, 234]"
+    ]
+  }
+]

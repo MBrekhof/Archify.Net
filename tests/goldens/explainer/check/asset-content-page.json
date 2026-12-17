@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": true,
       "details": [
-        "10 unique DOM IDs"
+        "13 unique DOM IDs"
       ]
     },
     {
@@ -29,6 +29,26 @@
       "details": []
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/asset-content",
+      "severity": "error",
+      "message": "Expected exactly one rendered image matching the frozen asset: pixel.",
+      "subject": {
+        "input": "<html>",
+        "line": 531,
+        "component": "image",
+        "id": "pixel"
+      },
+      "evidence": {
+        "reason": "Expected exactly one rendered image matching the frozen asset: pixel.",
+        "example": "Use the block’s frozen data URL for its single img src and every srcset candidate."
+      },
+      "supportedFixes": [
+        "Use the block’s frozen data URL for its single img src and every srcset candidate."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -41,40 +61,22 @@
       {
         "code": "explainer/asset-content",
         "severity": "error",
-        "message": "Rendered image bytes differ from the frozen asset: pixel.",
+        "message": "Expected exactly one rendered image matching the frozen asset: pixel.",
         "subject": {
           "input": "<html>",
-          "line": 1,
-          "component": "document"
+          "line": 531,
+          "component": "image",
+          "id": "pixel"
         },
         "evidence": {
-          "reason": "Rendered image bytes differ from the frozen asset: pixel.",
-          "example": "Render the frozen data URL without replacing its bytes."
+          "reason": "Expected exactly one rendered image matching the frozen asset: pixel.",
+          "example": "Use the block’s frozen data URL for its single img src and every srcset candidate."
         },
         "supportedFixes": [
-          "Render the frozen data URL without replacing its bytes."
+          "Use the block’s frozen data URL for its single img src and every srcset candidate."
         ]
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/asset-content",
-      "severity": "error",
-      "message": "Rendered image bytes differ from the frozen asset: pixel.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "Rendered image bytes differ from the frozen asset: pixel.",
-        "example": "Render the frozen data URL without replacing its bytes."
-      },
-      "supportedFixes": [
-        "Render the frozen data URL without replacing its bytes."
-      ]
-    }
-  ]
+  }
 }

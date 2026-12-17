@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Reconciliation",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "input",
+      "type": "backend",
+      "label": "Customer reconciliation",
+      "stage": 0,
+      "row": 0,
+      "yOffset": -22,
+      "width": 70
+    },
+    {
+      "id": "output",
+      "type": "backend",
+      "label": "Output",
+      "stage": 1,
+      "row": 1
+    }
+  ],
+  "flows": [
+    {
+      "from": "input",
+      "to": "output",
+      "label": "Save"
+    }
+  ]
+}

@@ -1,0 +1,458 @@
+{
+  "isSiblingHtmlHref": [
+    [
+      "child.html",
+      true
+    ],
+    [
+      " child.html ",
+      true
+    ],
+    [
+      "a.html?x=1&y=2#frag",
+      true
+    ],
+    [
+      "a.html#",
+      true
+    ],
+    [
+      "a.html?",
+      true
+    ],
+    [
+      "../a.html",
+      false
+    ],
+    [
+      "dir/a.html",
+      false
+    ],
+    [
+      "https://x/a.html",
+      false
+    ],
+    [
+      "//x/a.html",
+      false
+    ],
+    [
+      ".a.html",
+      false
+    ],
+    [
+      "_a.html",
+      false
+    ],
+    [
+      "a.htm",
+      false
+    ],
+    [
+      "a.HTML",
+      false
+    ],
+    [
+      "a.html\n",
+      true
+    ],
+    [
+      "a.html?q=é",
+      false
+    ],
+    [
+      "a b.html",
+      false
+    ],
+    [
+      "",
+      false
+    ],
+    [
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.html",
+      true
+    ],
+    [
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.html",
+      false
+    ],
+    [
+      "a.html?a=b?c#d#e",
+      false
+    ],
+    [
+      "A-b_c.9.html",
+      true
+    ],
+    [
+      7,
+      false
+    ],
+    [
+      null,
+      false
+    ]
+  ],
+  "normalizeDrilldowns": [
+    [
+      null,
+      []
+    ],
+    [
+      [],
+      []
+    ],
+    [
+      "x",
+      []
+    ],
+    [
+      [
+        {
+          "href": "a.html",
+          "label": "A"
+        }
+      ],
+      [
+        {
+          "href": "a.html",
+          "label": "A"
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "href": " a.html ",
+          "label": " A ",
+          "diagram_type": " workflow "
+        },
+        {
+          "href": "b.html",
+          "label": "B",
+          "diagram_type": " "
+        }
+      ],
+      [
+        {
+          "href": "a.html",
+          "label": "A",
+          "diagram_type": "workflow"
+        },
+        {
+          "href": "b.html",
+          "label": "B"
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "href": "../a.html",
+          "label": "A"
+        },
+        null,
+        "text",
+        {
+          "href": "b.html"
+        },
+        {
+          "label": "C"
+        },
+        {
+          "href": "c.html",
+          "label": ""
+        },
+        {
+          "href": "d.html",
+          "label": "D",
+          "extra": 1
+        }
+      ],
+      [
+        {
+          "href": "d.html",
+          "label": "D"
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "href": "a.html",
+          "label": 7,
+          "diagram_type": 3
+        },
+        {
+          "href": "a.html",
+          "label": "again"
+        }
+      ],
+      [
+        {
+          "href": "a.html",
+          "label": "7",
+          "diagram_type": "3"
+        },
+        {
+          "href": "a.html",
+          "label": "again"
+        }
+      ]
+    ]
+  ],
+  "resolveNodeDrilldowns": [
+    [
+      {},
+      []
+    ],
+    [
+      {
+        "href": "a.html"
+      },
+      [
+        {
+          "href": "a.html",
+          "label": "a"
+        }
+      ]
+    ],
+    [
+      {
+        "href": "a.html",
+        "label": "Named"
+      },
+      [
+        {
+          "href": "a.html",
+          "label": "Named"
+        }
+      ]
+    ],
+    [
+      {
+        "href": "Child.HTML"
+      },
+      []
+    ],
+    [
+      {
+        "href": "deep.html?x=1#y",
+        "label": "  "
+      },
+      [
+        {
+          "href": "deep.html?x=1#y",
+          "label": "deep"
+        }
+      ]
+    ],
+    [
+      {
+        "href": "../a.html",
+        "label": "x"
+      },
+      []
+    ],
+    [
+      {
+        "href": "a.html",
+        "drilldowns": [
+          {
+            "href": "b.html",
+            "label": "B"
+          }
+        ]
+      },
+      [
+        {
+          "href": "b.html",
+          "label": "B"
+        }
+      ]
+    ],
+    [
+      {
+        "href": "a.html",
+        "drilldowns": [
+          {
+            "href": "../b.html",
+            "label": "B"
+          }
+        ]
+      },
+      [
+        {
+          "href": "a.html",
+          "label": "a"
+        }
+      ]
+    ],
+    [
+      {
+        "href": " a.b.html ",
+        "label": null
+      },
+      [
+        {
+          "href": "a.b.html",
+          "label": "a.b"
+        }
+      ]
+    ]
+  ],
+  "wrapSingleChildAnchor": [
+    [
+      [],
+      "<g>node</g>"
+    ],
+    [
+      [
+        {
+          "href": "a.html?x=1&y=2",
+          "label": "A \"q\" <b>"
+        }
+      ],
+      "<a class=\"archify-drilldown-link\" data-archify-drilldown=\"1\" href=\"a.html?x=1&amp;y=2\" aria-label=\"A &quot;q&quot; &lt;b&gt;\">\n        <g>node</g>\n        </a>"
+    ],
+    [
+      [
+        {
+          "href": "a.html",
+          "label": "A"
+        },
+        {
+          "href": "b.html",
+          "label": "B"
+        }
+      ],
+      "<g>node</g>"
+    ],
+    [
+      null,
+      "<g>node</g>"
+    ]
+  ],
+  "renderDrilldownMark": [
+    [
+      {
+        "x": 10,
+        "y": 20,
+        "width": 100,
+        "height": 40
+      },
+      "<g class=\"archify-drilldown-mark\" data-detail=\"fine\" transform=\"translate(99 49)\" aria-hidden=\"true\">\n          <circle r=\"6\" class=\"archify-drilldown-mark-disc\"/>\n          <path d=\"M-1.8 -1.6 L2.4 0 L-1.8 1.6\" fill=\"none\" class=\"archify-drilldown-mark-arrow\"/>\n        </g>"
+    ],
+    [
+      {
+        "x": 0.5,
+        "y": -3.25,
+        "width": 33.3,
+        "height": 11
+      },
+      "<g class=\"archify-drilldown-mark\" data-detail=\"fine\" transform=\"translate(22.799999999999997 -3.25)\" aria-hidden=\"true\">\n          <circle r=\"6\" class=\"archify-drilldown-mark-disc\"/>\n          <path d=\"M-1.8 -1.6 L2.4 0 L-1.8 1.6\" fill=\"none\" class=\"archify-drilldown-mark-arrow\"/>\n        </g>"
+    ],
+    [
+      {
+        "x": 1,
+        "y": 2,
+        "width": 3
+      },
+      ""
+    ],
+    [
+      null,
+      ""
+    ],
+    [
+      {
+        "x": 1,
+        "y": 2,
+        "width": null,
+        "height": 4
+      },
+      ""
+    ]
+  ],
+  "focusNodeAttrs": [
+    [
+      {},
+      "id=\"node-n1\" data-node-id=\"n1\" data-node-label=\"Node &amp; one\" tabindex=\"0\" role=\"button\" aria-label=\"Focus Node &amp; one\" aria-pressed=\"false\""
+    ],
+    [
+      {
+        "href": "a.html"
+      },
+      "id=\"node-n1\" data-node-id=\"n1\" data-node-label=\"Node &amp; one\" tabindex=\"0\" role=\"button\" aria-label=\"Focus Node &amp; one\" aria-pressed=\"false\" data-node-drilldowns=\"[{&quot;href&quot;:&quot;a.html&quot;,&quot;label&quot;:&quot;Node &amp; one&quot;}]\""
+    ],
+    [
+      {
+        "drilldowns": [
+          {
+            "href": "a.html",
+            "label": "A & \"B\""
+          },
+          {
+            "href": "b.html",
+            "label": "<C>",
+            "diagram_type": "erd"
+          }
+        ],
+        "kind": "service"
+      },
+      "id=\"node-n1\" data-node-id=\"n1\" data-node-label=\"Node &amp; one\" tabindex=\"0\" role=\"button\" aria-label=\"Focus Node &amp; one\" aria-pressed=\"false\" data-node-kind=\"service\" data-node-drilldowns=\"[{&quot;href&quot;:&quot;a.html&quot;,&quot;label&quot;:&quot;A &amp; \\&quot;B\\&quot;&quot;},{&quot;href&quot;:&quot;b.html&quot;,&quot;label&quot;:&quot;&lt;C&gt;&quot;,&quot;diagram_type&quot;:&quot;erd&quot;}]\""
+    ],
+    [
+      {
+        "href": "a.html",
+        "sublabel": "sub",
+        "brand": "Brand"
+      },
+      "id=\"node-n1\" data-node-id=\"n1\" data-node-label=\"Node &amp; one\" tabindex=\"0\" role=\"button\" aria-label=\"Focus Node &amp; one, sub, Brand\" aria-pressed=\"false\" data-node-sublabel=\"sub\" data-node-brand=\"Brand\" data-node-drilldowns=\"[{&quot;href&quot;:&quot;a.html&quot;,&quot;label&quot;:&quot;Node &amp; one&quot;}]\""
+    ],
+    [
+      {
+        "href": "bad/a.html"
+      },
+      "id=\"node-n1\" data-node-id=\"n1\" data-node-label=\"Node &amp; one\" tabindex=\"0\" role=\"button\" aria-label=\"Focus Node &amp; one\" aria-pressed=\"false\""
+    ]
+  ],
+  "svgRootAttrs": [
+    [
+      {},
+      "role=\"img\" lang=\"en\" aria-labelledby=\"archify-diagram-title archify-diagram-description\" data-animation=\"trace\" data-preset=\"classic\" data-quality-profile=\"standard\" data-quality-gates=\"advisory\""
+    ],
+    [
+      {
+        "parentHref": "parent.html"
+      },
+      "role=\"img\" lang=\"en\" aria-labelledby=\"archify-diagram-title archify-diagram-description\" data-animation=\"trace\" data-preset=\"classic\" data-parent-href=\"parent.html\" data-quality-profile=\"standard\" data-quality-gates=\"advisory\""
+    ],
+    [
+      {
+        "parentHref": " parent.html?from=x#y "
+      },
+      "role=\"img\" lang=\"en\" aria-labelledby=\"archify-diagram-title archify-diagram-description\" data-animation=\"trace\" data-preset=\"classic\" data-parent-href=\"parent.html?from=x#y\" data-quality-profile=\"standard\" data-quality-gates=\"advisory\""
+    ],
+    [
+      {
+        "parentHref": "../parent.html"
+      },
+      "role=\"img\" lang=\"en\" aria-labelledby=\"archify-diagram-title archify-diagram-description\" data-animation=\"trace\" data-preset=\"classic\" data-quality-profile=\"standard\" data-quality-gates=\"advisory\""
+    ],
+    [
+      {
+        "parentHref": ""
+      },
+      "role=\"img\" lang=\"en\" aria-labelledby=\"archify-diagram-title archify-diagram-description\" data-animation=\"trace\" data-preset=\"classic\" data-quality-profile=\"standard\" data-quality-gates=\"advisory\""
+    ],
+    [
+      {
+        "parentHref": "p.html",
+        "engineering_profile": "deployment-ownership",
+        "quality_profile": "showcase"
+      },
+      "role=\"img\" lang=\"en\" aria-labelledby=\"archify-diagram-title archify-diagram-description\" data-animation=\"trace\" data-preset=\"classic\" data-engineering-profile=\"deployment-ownership\" data-parent-href=\"p.html\" data-quality-profile=\"showcase\""
+    ]
+  ]
+}

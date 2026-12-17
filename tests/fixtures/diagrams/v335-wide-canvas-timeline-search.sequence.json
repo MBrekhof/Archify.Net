@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Wide canvas timeline search",
+    "output": "sequence-wide-canvas-timeline-search.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "type": "backend",
+      "label": "P0",
+      "sublabel": "Stage"
+    },
+    {
+      "id": "p1",
+      "type": "backend",
+      "label": "P1",
+      "sublabel": "Stage"
+    },
+    {
+      "id": "p2",
+      "type": "backend",
+      "label": "P2",
+      "sublabel": "Stage"
+    },
+    {
+      "id": "p3",
+      "type": "backend",
+      "label": "P3",
+      "sublabel": "Stage"
+    },
+    {
+      "id": "p4",
+      "type": "backend",
+      "label": "P4",
+      "sublabel": "Stage"
+    },
+    {
+      "id": "p5",
+      "type": "backend",
+      "label": "P5",
+      "sublabel": "Stage"
+    },
+    {
+      "id": "p6",
+      "type": "backend",
+      "label": "P6",
+      "sublabel": "Stage"
+    },
+    {
+      "id": "p7",
+      "type": "backend",
+      "label": "P7",
+      "sublabel": "Stage"
+    }
+  ],
+  "messages": [
+    {
+      "id": "request",
+      "from": "p6",
+      "to": "p7",
+      "y": 200,
+      "label": "向清算系统返回交易状态和手续费明细并附凭证"
+    }
+  ]
+}

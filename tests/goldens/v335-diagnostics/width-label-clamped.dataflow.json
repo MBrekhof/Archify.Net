@@ -1,0 +1,43 @@
+[
+  {
+    "code": "dataflow/node-label-overflow",
+    "severity": "error",
+    "message": "Label \"Regional replication coordinator\" (~198px) is wider than component \"n0\" (112px) — shorten the label or increase node.width.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "n0",
+      "path": "/nodes/0/label"
+    },
+    "evidence": {
+      "widthPx": 112,
+      "requiredWidthPx": 193,
+      "verifiedRepair": {
+        "kind": "optional-card-backed-label",
+        "scope": "complete-dataflow-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/0/label",
+            "value": "n0"
+          },
+          {
+            "op": "add",
+            "path": "/cards",
+            "value": [
+              {
+                "dot": "slate",
+                "title": "n0",
+                "items": [
+                  "Regional replication coordinator"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If showing \"n0\" on the node with the full label in a detail card is acceptable, apply these edits together: set /nodes/0/label to \"n0\", add [{\"dot\":\"slate\",\"title\":\"n0\",\"items\":[\"Regional replication coordinator\"]}] at /cards."
+    ]
+  }
+]

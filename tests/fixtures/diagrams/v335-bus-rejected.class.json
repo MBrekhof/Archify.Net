@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Generated",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "types": [
+    {
+      "id": "t0",
+      "label": "Type0",
+      "kind": "abstract",
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "t1",
+      "label": "Type1",
+      "kind": "abstract",
+      "row": 3,
+      "col": 0,
+      "methods": [
+        {
+          "name": "run",
+          "parameters": "",
+          "returns": "void",
+          "visibility": "public"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r0",
+      "from": "t1",
+      "to": "t0",
+      "kind": "inheritance"
+    },
+    {
+      "id": "r2",
+      "from": "t0",
+      "to": "t1",
+      "kind": "aggregation"
+    },
+    {
+      "id": "r3",
+      "from": "t1",
+      "to": "t0",
+      "kind": "inheritance",
+      "label": "pays through"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "a wide one-hop return",
+    "output": "lifecycle-label-clearance-retry-wide-return.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": [
+    "a",
+    "b",
+    "c"
+  ],
+  "states": [
+    {
+      "id": "a",
+      "type": "active",
+      "label": "a"
+    },
+    {
+      "id": "b",
+      "type": "active",
+      "label": "b"
+    },
+    {
+      "id": "c",
+      "type": "active",
+      "label": "c"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c"
+    },
+    {
+      "from": "b",
+      "to": "a",
+      "label": "restore the most recent deployment after the review has been completed successfully",
+      "id": "labeled-0"
+    },
+    {
+      "from": "c",
+      "to": "b",
+      "label": "reject",
+      "id": "labeled-1"
+    }
+  ]
+}

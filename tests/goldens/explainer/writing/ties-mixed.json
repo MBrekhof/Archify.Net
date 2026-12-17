@@ -38,19 +38,19 @@
   {
     "code": "explainer/writing-plain-word",
     "severity": "warning",
-    "message": "A longer word replaces a common one with the same meaning.",
+    "message": "A longer or roundabout phrase replaces a direct common form with the same meaning.",
     "subject": {
       "line": 1,
       "component": "prose"
     },
     "evidence": {
       "rule": "plain-word",
-      "reason": "A longer word replaces a common one with the same meaning.",
-      "example": "utilize → use; prior to → before; in order to → to; due to the fact that → because",
+      "reason": "A longer or roundabout phrase replaces a direct common form with the same meaning.",
+      "example": "在未命中的情况下 → 未命中时；被用于校验 → 用于校验；utilize → use; prior to → before; due to the fact that → because",
       "matched": "prior to"
     },
     "supportedFixes": [
-      "Use the shorter common word."
+      "Use the shorter direct word or clause."
     ]
   },
   {

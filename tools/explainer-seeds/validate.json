@@ -3275,7 +3275,8 @@
                   "schema_version": 1,
                   "diagram_type": "sequence",
                   "meta": {
-                    "title": "Flow"
+                    "title": "Flow",
+                    "output": "flow.html"
                   },
                   "participants": [
                     {
@@ -3295,7 +3296,7 @@
                       "from": "api",
                       "to": "redis",
                       "label": "GET",
-                      "type": "sync"
+                      "y": 160
                     }
                   ]
                 }
@@ -3373,7 +3374,8 @@
                   "schema_version": 1,
                   "diagram_type": "sequence",
                   "meta": {
-                    "title": "Flow"
+                    "title": "Flow",
+                    "output": "flow.html"
                   },
                   "participants": [
                     {
@@ -3393,7 +3395,7 @@
                       "from": "api",
                       "to": "redis",
                       "label": "GET",
-                      "type": "sync"
+                      "y": 160
                     }
                   ]
                 }
@@ -3460,7 +3462,8 @@
                   "schema_version": 1,
                   "diagram_type": "sequence",
                   "meta": {
-                    "title": "Flow"
+                    "title": "Flow",
+                    "output": "flow.html"
                   },
                   "participants": [
                     {
@@ -3480,7 +3483,7 @@
                       "from": "api",
                       "to": "redis",
                       "label": "GET",
-                      "type": "sync"
+                      "y": 160
                     }
                   ]
                 }
@@ -3529,7 +3532,8 @@
                   "schema_version": 1,
                   "diagram_type": "sequence",
                   "meta": {
-                    "title": "Flow"
+                    "title": "Flow",
+                    "output": "flow.html"
                   },
                   "participants": [
                     {
@@ -3549,7 +3553,7 @@
                       "from": "api",
                       "to": "redis",
                       "label": "GET",
-                      "type": "sync"
+                      "y": 160
                     }
                   ]
                 }
@@ -3615,7 +3619,8 @@
                   "schema_version": 1,
                   "diagram_type": "sequence",
                   "meta": {
-                    "title": "Flow"
+                    "title": "Flow",
+                    "output": "flow.html"
                   },
                   "participants": [
                     {
@@ -3635,7 +3640,7 @@
                       "from": "api",
                       "to": "redis",
                       "label": "GET",
-                      "type": "sync"
+                      "y": 160
                     }
                   ]
                 }
@@ -3702,7 +3707,8 @@
                   "schema_version": 1,
                   "diagram_type": "sequence",
                   "meta": {
-                    "title": "Flow"
+                    "title": "Flow",
+                    "output": "flow.html"
                   },
                   "participants": [
                     {
@@ -3722,7 +3728,7 @@
                       "from": "api",
                       "to": "redis",
                       "label": "GET",
-                      "type": "sync"
+                      "y": 160
                     }
                   ]
                 }
@@ -3826,9 +3832,9 @@
                   "schema_version": 1,
                   "diagram_type": "tree",
                   "meta": {
-                    "title": "T"
+                    "title": "T",
+                    "output": "t.html"
                   },
-                  "root": "r",
                   "nodes": [
                     {
                       "id": "r",
@@ -5133,6 +5139,304 @@
       },
       {
         "inputPath": "v.md"
+      }
+    ]
+  },
+  {
+    "name": "reserved-star-tip",
+    "call": "validateExplainer",
+    "args": [
+      {
+        "schema_version": 1,
+        "diagram_type": "explainer",
+        "meta": {
+          "id": "artifact",
+          "title": "Cache explanation"
+        },
+        "answer": {
+          "summary": "Read the cache first."
+        },
+        "panels": [
+          {
+            "id": "reasoning",
+            "title": "Why does it work?",
+            "blocks": [
+              {
+                "id": "claim",
+                "type": "prose",
+                "text": "A cache stores a temporary copy."
+              },
+              {
+                "id": "colophon-star-tip",
+                "type": "prose",
+                "text": "Tip."
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "evidence",
+            "title": "Stated facts"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "reserved-star-tip-links-off",
+    "call": "validateExplainer",
+    "args": [
+      {
+        "schema_version": 1,
+        "diagram_type": "explainer",
+        "meta": {
+          "id": "artifact",
+          "title": "Cache explanation",
+          "feedback_links": false
+        },
+        "answer": {
+          "summary": "Read the cache first."
+        },
+        "panels": [
+          {
+            "id": "reasoning",
+            "title": "Why does it work?",
+            "blocks": [
+              {
+                "id": "claim",
+                "type": "prose",
+                "text": "A cache stores a temporary copy."
+              },
+              {
+                "id": "colophon-star-tip",
+                "type": "prose",
+                "text": "Tip."
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "evidence",
+            "title": "Stated facts"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "reserved-prepared-id",
+    "call": "validateExplainer",
+    "args": [
+      {
+        "schema_version": 1,
+        "diagram_type": "explainer",
+        "meta": {
+          "id": "artifact",
+          "title": "Cache explanation"
+        },
+        "answer": {
+          "summary": "Read the cache first."
+        },
+        "panels": [
+          {
+            "id": "reasoning",
+            "title": "Why does it work?",
+            "blocks": [
+              {
+                "id": "claim",
+                "type": "prose",
+                "text": "A cache stores a temporary copy."
+              },
+              {
+                "id": "archify-explainer-prepared",
+                "type": "prose",
+                "text": "Tip."
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "evidence",
+            "title": "Stated facts"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "node-blocks",
+    "call": "validateExplainer",
+    "args": [
+      {
+        "schema_version": 1,
+        "diagram_type": "explainer",
+        "meta": {
+          "id": "artifact",
+          "title": "Cache explanation"
+        },
+        "answer": {
+          "summary": "Read the cache first."
+        },
+        "panels": [
+          {
+            "id": "reasoning",
+            "title": "Why does it work?",
+            "blocks": [
+              {
+                "id": "claim",
+                "type": "prose",
+                "text": "A cache stores a temporary copy."
+              },
+              {
+                "id": "flow",
+                "type": "diagram",
+                "diagramType": "sequence",
+                "spec": {
+                  "schema_version": 1,
+                  "diagram_type": "sequence",
+                  "meta": {
+                    "title": "Flow",
+                    "output": "flow.html"
+                  },
+                  "participants": [
+                    {
+                      "id": "api",
+                      "label": "API",
+                      "type": "backend"
+                    },
+                    {
+                      "id": "redis",
+                      "label": "Redis",
+                      "type": "database"
+                    }
+                  ],
+                  "messages": [
+                    {
+                      "id": "m1",
+                      "from": "api",
+                      "to": "redis",
+                      "label": "GET",
+                      "y": 160
+                    }
+                  ]
+                },
+                "nodeBlocks": {
+                  "api": "st",
+                  "redis": "claim",
+                  "ghost": "claim",
+                  "x": "nope"
+                }
+              },
+              {
+                "id": "st",
+                "type": "steps",
+                "items": [
+                  {
+                    "id": "a",
+                    "text": "A"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "evidence",
+            "title": "Stated facts"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "parsed-node-blocks",
+    "call": "validateExplainer",
+    "parsed": "# T\n\nA.\n\n## Q {#q}\n\n@architecture id=map\n| api | API | backend | block:notes |\n| db | DB | database | block:map |\n| api > db | reads |\n\n@callout id=notes level=warning title=\"API\"\n| The API reads the database. |\n",
+    "args": [
+      {
+        "inputPath": "answer.md"
+      }
+    ]
+  },
+  {
+    "name": "parsed-malformed-shorthand",
+    "call": "validateExplainer",
+    "parsed": "# T\n\nA.\n\n@meta quality_profile=showcase\n\n## Q {#q}\n\n@architecture id=map\n| api | API | backend |\n| db | D\u0000B | database |\n| api > db | reads |\n",
+    "args": [
+      {
+        "inputPath": "answer.md"
+      }
+    ]
+  },
+  {
+    "name": "native-invalid-target-edges",
+    "call": "validateExplainer",
+    "args": [
+      {
+        "schema_version": 1,
+        "diagram_type": "explainer",
+        "meta": {
+          "id": "artifact",
+          "title": "Cache explanation"
+        },
+        "answer": {
+          "summary": "Read the cache first."
+        },
+        "panels": [
+          {
+            "id": "reasoning",
+            "title": "Why does it work?",
+            "blocks": [
+              {
+                "id": "claim",
+                "type": "prose",
+                "text": "A cache stores a temporary copy."
+              },
+              {
+                "id": "flow",
+                "type": "diagram",
+                "diagramType": "sequence",
+                "spec": {
+                  "schema_version": 1,
+                  "diagram_type": "sequence",
+                  "meta": {
+                    "title": "Flow"
+                  },
+                  "participants": [],
+                  "messages": []
+                }
+              },
+              {
+                "id": "st",
+                "type": "steps",
+                "items": [
+                  {
+                    "id": "a",
+                    "text": "A",
+                    "target": {
+                      "diagram": "flow",
+                      "node": "ghost",
+                      "edges": [
+                        "m1",
+                        "m1"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "evidence",
+            "title": "Stated facts"
+          }
+        ]
       }
     ]
   }

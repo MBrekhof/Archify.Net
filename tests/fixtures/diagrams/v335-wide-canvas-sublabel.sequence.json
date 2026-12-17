@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Readable automatic width",
+    "output": "sequence-readable-automatic-width.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "type": "backend",
+      "label": "Team operations",
+      "sublabel": "context"
+    },
+    {
+      "id": "p1",
+      "type": "backend",
+      "label": "Team operations",
+      "sublabel": "context"
+    },
+    {
+      "id": "p2",
+      "type": "backend",
+      "label": "Team operations",
+      "sublabel": "context"
+    },
+    {
+      "id": "p3",
+      "type": "backend",
+      "label": "Team operations",
+      "sublabel": "context"
+    },
+    {
+      "id": "p4",
+      "type": "backend",
+      "label": "Team operations",
+      "sublabel": "context"
+    },
+    {
+      "id": "p5",
+      "type": "backend",
+      "label": "Team operations",
+      "sublabel": "context"
+    },
+    {
+      "id": "p6",
+      "type": "backend",
+      "label": "Team operations",
+      "sublabel": "context"
+    },
+    {
+      "id": "p7",
+      "type": "backend",
+      "label": "Team operations",
+      "sublabel": "context"
+    }
+  ],
+  "messages": [
+    {
+      "from": "p0",
+      "to": "p7",
+      "label": "send",
+      "y": 180
+    }
+  ]
+}

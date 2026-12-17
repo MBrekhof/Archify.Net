@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Class diagram validation failed:\n- Relationship 0 references unknown type \"invoic\" in from. Confirm the intended type before editing.\n- Relationship 0 references unknown type \"strore\" in to. Confirm the intended type before editing.",
+  "diagnostics": [
+    {
+      "code": "class/unknown-endpoint",
+      "severity": "error",
+      "message": "Relationship 0 references unknown type \"invoic\" in from. Confirm the intended type before editing.",
+      "subject": {
+        "diagramType": "class",
+        "path": "/relationships/0/from",
+        "relationshipIndex": 0
+      },
+      "evidence": {
+        "endpoint": "from",
+        "unknownTypeId": "invoic",
+        "candidates": [
+          "invoice"
+        ],
+        "verifiedTypeIds": [
+          "invoice"
+        ],
+        "verifiedPairs": [
+          {
+            "from": "invoice",
+            "to": "store"
+          }
+        ],
+        "verifiedRepair": {
+          "kind": "source-confirmed-reference",
+          "scope": "complete-class-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/relationships/0/from",
+              "value": "invoice"
+            },
+            {
+              "op": "replace",
+              "path": "/relationships/0/to",
+              "value": "store"
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If confirmed by the source model, apply these edits together: set /relationships/0/from to \"invoice\", set /relationships/0/to to \"store\".",
+        "set /relationships/0/from to \"invoice\" and set /relationships/0/to to \"store\""
+      ]
+    },
+    {
+      "code": "class/unknown-endpoint",
+      "severity": "error",
+      "message": "Relationship 0 references unknown type \"strore\" in to. Confirm the intended type before editing.",
+      "subject": {
+        "diagramType": "class",
+        "path": "/relationships/0/to",
+        "relationshipIndex": 0
+      },
+      "evidence": {
+        "endpoint": "to",
+        "unknownTypeId": "strore",
+        "candidates": [
+          "store"
+        ],
+        "verifiedTypeIds": [
+          "store"
+        ],
+        "verifiedPairs": [
+          {
+            "from": "invoice",
+            "to": "store"
+          }
+        ],
+        "verifiedRepairAt": "/relationships/0/from"
+      },
+      "supportedFixes": [
+        "If confirmed by the source model, apply the verifiedRepair bundle on /relationships/0/from together.",
+        "set /relationships/0/from to \"invoice\" and set /relationships/0/to to \"store\""
+      ]
+    }
+  ]
+}

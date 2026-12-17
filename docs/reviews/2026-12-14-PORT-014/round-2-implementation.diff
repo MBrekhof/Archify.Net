@@ -1,0 +1,2435 @@
+diff --git a/NOTICE b/NOTICE
+new file mode 100644
+index 0000000..831cbac
+--- /dev/null
++++ b/NOTICE
+@@ -0,0 +1,48 @@
++Archify.Net
++Copyright (c) 2026 Martin Brekhof (Archify.Net)
++
++Archify.Net is a C# port of Archify (https://github.com/tt-a1i/archify). Its
++renderers, validators, checkers and command line are a modified translation of
++Archify's JavaScript sources into C#. The viewer, the page template, the
++schemas, the locale catalogs and the examples are Archify's own files, embedded
++unmodified. This version follows Archify v3.3.5
++(commit 9045d28304f325409b5170198633bb653fc203b9).
++
++Archify.Net is distributed under the Apache License, Version 2.0 (LICENSE),
++except where a file or third-party notice specifies otherwise. Versions of
++Archify.Net that follow Archify v3.2.0 or earlier were published under the MIT
++License and remain available under those terms; that notice is preserved in
++LICENSE-MIT.
++
++Third-party components retain their own licenses; see THIRD_PARTY_NOTICES.md.
++
++The notice of Archify follows, unchanged.
++
++--------------------------------------------------------------------------------
++
++Archify
++Copyright (c) 2026 tt-a1i (Archify)
++Copyright (c) 2025 Cocoon AI
++
++Archify is distributed under the Apache License, Version 2.0 (LICENSE),
++except where a file, package manifest, or third-party notice specifies otherwise.
++The separately versioned DeepSeek Harness adapter remains MIT; its bundled
++Skill retains the license of the immutable source selected in release.json.
++
++Code and contributions received under the MIT License through pre-transition
++commit 82c7e0f089a02a4d514714adf37dc2061682da5f remain available under their
++original terms. Previously published releases keep their existing licenses. The complete historical MIT
++copyright and permission notice is preserved in LICENSE-MIT. This transition
++does not revoke existing MIT grants or assert a new patent grant on behalf
++of historical contributors.
++
++Archify originated from Cocoon-AI/architecture-diagram-generator:
++https://github.com/Cocoon-AI/architecture-diagram-generator
++
++Third-party components retain their own licenses; see THIRD_PARTY_NOTICES.md
++and the license files beside those components. Names and logos do not imply
++official endorsement, and the software license grants no general trademark
++permission.
++
++These software licenses cover Archify's embedded runtime and templates, not
++ownership of a user's authored content, business data, or source repository.
+diff --git a/README.md b/README.md
+index 907fa2a..46df337 100644
+--- a/README.md
++++ b/README.md
+@@ -331,7 +331,6 @@ upstream/                    verbatim copy of the upstream skill package files t
+                              (schemas, locales, viewer, template, brand marks, references, examples)
+ tools/capture-fixtures.mjs   dev-time fixture minting from upstream (Node)
+ tools/capture-cli-fixtures.mjs  dev-time CLI fixture minting: runs upstream's bin/archify.mjs, records args, exit, stdout, stderr
+-tools/capture-sidecar-failure-fixtures.mjs  the same for the sidecar-failure group, from upstream cd62d505 (UPSTREAM-002)
+ tools/chart-seeds/           chart seed inputs and fuzz settings for the capture (see its README)
+ tools/explainer-seeds/       explainer seed inputs for the capture (see its README)
+ tools/pele-internals/        a bundle of Pele 1.3.0 internals the capture calls
+@@ -376,7 +375,15 @@ See [`docs/deviations.md`](docs/deviations.md) for the list of library, renderer
+ 
+ ## Credits and license
+ 
+-Archify is by tt-a1i, building on work by Cocoon AI, and is MIT-licensed. The files under `upstream/` are copied from it
+-unchanged, and its license is kept at `upstream/LICENSE`. Archify.Net is MIT-licensed as well; see `LICENSE`, which
+-carries the upstream copyright notices alongside the port's. The chart port is derived from Pele (MIT, © 2026 kepano);
+-its notice and the V8/fdlibm notice are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
++Archify is by tt-a1i, building on work by Cocoon AI. It is Apache-2.0-licensed since v3.3.x (MIT before that). The files
++under `upstream/` are copied from it unchanged, with its `LICENSE`, `NOTICE`, `LICENSE-MIT` and
++`THIRD_PARTY_NOTICES.md`.
++
++Archify.Net is a modified C# translation of Archify and is Apache-2.0-licensed as well: see [`LICENSE`](LICENSE) and
++[`NOTICE`](NOTICE), which carries Archify's notice alongside the port's. Versions that follow Archify v3.2.0 or earlier
++were published under MIT; that notice is kept in [`LICENSE-MIT`](LICENSE-MIT). The chart port is derived from Pele
++(MIT, © 2026 kepano); its notice, the V8/fdlibm notice and Archify's own third-party notices are in
++[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
++
++Every rendered page carries Archify's four licence and notice files in a `<script id="archify-software-notices">` block,
++as upstream's pages do: a page embeds Archify's viewer.
+diff --git a/docs/deviations.md b/docs/deviations.md
+index 494a780..8dc77f8 100644
+--- a/docs/deviations.md
++++ b/docs/deviations.md
+@@ -129,14 +129,6 @@ Diagnostics and messages:
+   for ENOENT, EISDIR and EACCES only). Tests compare them by code and subject.
+ - A realpath failure other than ENOENT/ENOTDIR (EACCES, a symlink loop) in `check` crashes upstream with a stack; the port reports
+   `inspection-failed` or reads through (unverified against Node).
+-- *Indeterminate sidecar namespace (UPSTREAM-002, [archify#1071](https://github.com/tt-a1i/archify/issues/1071)):* naming a
+-  sidecar needs to know whether the directory folds case, and for a name with upper-case letters that takes a probe file. In a
+-  directory where no file can be created, upstream v3.2.0's `check`, `browser-check` and `visual-check` end in a stack trace
+-  (`sidecar-case-semantics-indeterminate`), and so do `browser-check`/`visual-check --out-dir <a regular file>`
+-  (`sidecar-parent-not-directory`). The port answers as upstream does since `cd62d505` (on `dev`, after v3.2.0): a failed
+-  receipt, exit 1, nothing written. `check` reports `delivery/provenance-unknown`; the browser gates add `viewer/evidence-write`
+-  with the directory and the namespace reason, and `sidecars.files` is empty. The 21 `sidecar-failure` fixtures are Node's at
+-  `cd62d505` (`tools/capture-sidecar-failure-fixtures.mjs`), so this row becomes parity at the next re-pin (PORT-014).
+ - An input path such as `x.json.` (trailing dot or space) reports a trimmed `subject.input`.
+ - Off Windows, hard-link alias detection is lost and file identity falls back to resolved-path equality. Only the build is checked
+   off Windows.
+@@ -444,3 +436,26 @@ PORT-009. It closed the minors; the contrived cases below stay parked on PORT-01
+   `Located` on a diagnostic whose `subject` is not an object; non-object entries in a browser receipt.
+ - Documentation spelling: upstream's `explainer-authoring.md` writes `node archify/bin/archify.mjs` where the other references
+   write `node bin/archify.mjs`; the port substitutes both with `archify`.
++
++## Re-pin to v3.3.5 (PORT-014)
++
++In flight on the integration branch `repin-335`; rows are added card by card.
++
++### Stated deviations
++
++- *Feedback footer off by default (Martin, 2026-12-14, decision 8):* upstream keeps the page footer with its feedback
++  menu (an issue link and the maintainer's e-mail address) unless the input says `meta.feedback_links: false`
++  (`renderers/shared/cli.mjs:246`). The port reads an absent `meta.feedback_links` as `false`, so a page carries the footer
++  only when its input sets `true`; with `true` the block equals upstream's byte for byte. The default is one field,
++  `TemplateWriter.FeedbackLinksWhenAbsent`; the test assemblies switch it on (`UpstreamDefaults`) so that every golden stays
++  Node's unmodified output. Pinned by `FeedbackLinksDefaultTests`. The explainer's `@meta feedback_links` follows with the
++  explainer card of the chain (C12). No upstream issue.
++- *`--no-update-notice` has no effect:* `deliver` and `finalize` accept the option; the port never polls `archify.si`
++  (decision 4), so there is no notice to leave out.
++- *`validate --with-layout` is accepted and ignored* until the layout-report card of the chain (C9) ports it.
++- *Rows above that upstream fixed at v3.3.5 (their tests compare against Node again; the rows themselves go at the close of
++  the re-pin, C15):* the treeView redirect (archify#1070), the two pie error lines `pie-show-data-next-line` and
++  `pie-legend-blank-after-slice` of the error-line remap (archify#1074; the other rows stay), the branch lane label on a page
++  with an explicit non-zh locale (archify#1082; a draft with no locale still differs), the heading with a lone CR or U+2028
++  (archify#1083) and the `patch` payload message (archify#1084). The indeterminate sidecar namespace (archify#1071) is
++  parity and its row is gone.
+diff --git a/src/Archify.Net.Cli/Archify.Net.Cli.csproj b/src/Archify.Net.Cli/Archify.Net.Cli.csproj
+index 9547a24..8a15dce 100644
+--- a/src/Archify.Net.Cli/Archify.Net.Cli.csproj
++++ b/src/Archify.Net.Cli/Archify.Net.Cli.csproj
+@@ -9,7 +9,12 @@
+     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+     <!-- Microsoft.Playwright ships .ps1 helpers (playwright.ps1, reinstall_msedge_*) that pack flags as NU5111; the tool never runs them (install-browser is in-process) -->
+     <NoWarn>$(NoWarn);NU5111</NoWarn>
++    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+   </PropertyGroup>
++  <ItemGroup>
++    <!-- Apache-2.0 section 4: the licence and the NOTICE travel with every distribution. -->
++    <None Include="..\..\LICENSE;..\..\NOTICE;..\..\LICENSE-MIT;..\..\THIRD_PARTY_NOTICES.md" Pack="true" PackagePath="" Visible="false" />
++  </ItemGroup>
+   <ItemGroup>
+     <PackageReference Include="Microsoft.Playwright" Version="1.63.0" />
+   </ItemGroup>
+diff --git a/src/Archify.Net.Cli/Browser/BrowserReceipt.cs b/src/Archify.Net.Cli/Browser/BrowserReceipt.cs
+index 82413d8..ad888a0 100644
+--- a/src/Archify.Net.Cli/Browser/BrowserReceipt.cs
++++ b/src/Archify.Net.Cli/Browser/BrowserReceipt.cs
+@@ -167,7 +167,7 @@ internal static class BrowserReceipt
+             <!doctype html>
+             <html lang="en">
+             <head>
+-            <meta charset="utf-8">
++            <meta charset="utf-8">{{{Archify.Net.Shared.SoftwareNotices.Html}}}
+             <meta name="viewport" content="width=device-width,initial-scale=1">
+             <title>Archify automated browser evidence · {{{name}}}</title>
+             <style>
+diff --git a/src/Archify.Net.Cli/Cli.cs b/src/Archify.Net.Cli/Cli.cs
+index 428ce0d..3a82fb5 100644
+--- a/src/Archify.Net.Cli/Cli.cs
++++ b/src/Archify.Net.Cli/Cli.cs
+@@ -5,14 +5,15 @@ namespace Archify.Net.Cli;
+ 
+ public static class Cli
+ {
+-    // COMMAND_USAGE (A:2192-2210 at v3.2.0), Q3: without compare, preview, migrate and brands; install-browser after doctor.
++    // COMMAND_USAGE (bin/cli/runtime.mjs:15-57 at v3.3.5), Q3: without start, code-analysis, story, compare, preview, export-svg (until
++    // card C11), pr, migrate and brands; install-browser after doctor.
+     static readonly (string Command, string Form)[] CommandUsage =
+     [
+         ("render", "<type> <input.json> [output.html] [--quality standard|showcase] [--repo-root path]"),
+-        ("deliver", "<type> <input.json> [output.html] [--json] [--open] [--quality standard|showcase] [--repo-root path]"),
++        ("deliver", "<type> <input.json> [output.html] [--json] [--open] [--no-update-notice] [--quality standard|showcase] [--repo-root path]"),
+         ("patch", "explainer <artifact.html> <panel-id> <replacement-file> <output.html> [--json] [--quality standard|showcase] [--repo-root path]"),
+-        ("finalize", "<type> <input.json> <output.html> [--json] [--browser-check] [--receipt path] [--out-dir <dir>] [--quality standard|showcase] [--repo-root path] [--candidate-sha256 hex]"),
+-        ("validate", "<type> <input.json> [--json] [--layout-json] [--quality standard|showcase] [--repo-root path]"),
++        ("finalize", "<type> <input.json> <output.html> [--json] [--browser-check] [--no-update-notice] [--receipt path] [--out-dir <dir>] [--quality standard|showcase] [--repo-root path] [--candidate-sha256 hex]"),
++        ("validate", "<type> <input.json> [--json [--with-layout]] [--layout-json] [--quality standard|showcase] [--repo-root path]"),
+         ("inspect", "<type> <input.json>"),
+         ("check", "<output.html> [--json] [--require-provenance]"),
+         ("browser-check", "<output.html> [--json|--summary] [--require-provenance] [--out-dir <dir>]"),
+diff --git a/src/Archify.Net.Cli/Commands/Deliver.cs b/src/Archify.Net.Cli/Commands/Deliver.cs
+index f3c052e..8db1e77 100644
+--- a/src/Archify.Net.Cli/Commands/Deliver.cs
++++ b/src/Archify.Net.Cli/Commands/Deliver.cs
+@@ -8,7 +8,7 @@ namespace Archify.Net.Cli.Commands;
+ 
+ static partial class DeliverCommand
+ {
+-    static readonly string[] KnownOptions = ["--json", "--open"];
++    static readonly string[] KnownOptions = ["--json", "--open", "--no-update-notice"];   // the last has no effect: the port never polls (Q5)
+ 
+     // commandDeliver (A:4400-5302 at v3.2.0) after the cut (Q5): stages input, prepare, render, check, receipt, commit, release. A
+     // failure once the output is known goes through recordDeliveryFailure; one before it, or a lock failure, is reported as is.
+diff --git a/src/Archify.Net.Cli/Commands/Doctor.cs b/src/Archify.Net.Cli/Commands/Doctor.cs
+index abe60c4..7761869 100644
+--- a/src/Archify.Net.Cli/Commands/Doctor.cs
++++ b/src/Archify.Net.Cli/Commands/Doctor.cs
+@@ -8,12 +8,13 @@ static class DoctorCommand
+     // in TYPES order (A:12).
+     static readonly (string Type, string[] Examples)[] Types =
+     [
+-        ("architecture", ["web-app", "brand-aware-delivery", "checkout-platform.base", "checkout-platform.head", "production-deployment"]),
++        ("architecture", ["web-app", "brand-aware-delivery", "checkout-platform.base", "checkout-platform.head", "production-deployment",
++            "checkout-ledger", "drilldown-overview", "drilldown-platform", "drilldown-integrations"]),
+         ("workflow", ["agent-tool-call", "holiday-planning", "incident-response", "release-delivery"]),
+-        ("sequence", ["cache-miss-request", "async-job-roundtrip"]),
+-        ("dataflow", ["product-analytics", "event-stream"]),
++        ("sequence", ["cache-miss-request", "async-job-roundtrip", "checkout-ledger", "drilldown-api"]),
++        ("dataflow", ["product-analytics", "event-stream", "drilldown-api"]),
+         ("lifecycle", ["agent-run", "deployment-release"]),
+-        ("erd", ["orders", "subscription-billing"]),
++        ("erd", ["orders", "subscription-billing", "checkout-ledger"]),
+         ("tree", ["payment-platform", "archify-repository"]),
+         ("class", ["payments", "payment-processors"]),
+         ("timeline", ["payment-incident", "archify-dev-activity"]),
+@@ -21,12 +22,13 @@ static class DoctorCommand
+         ("explainer", ["delivery"]),
+     ];
+ 
+-    // The explainer runtime line (A:6168-6170 at v3.2.0) under Q3: the reader assets Core embeds and the two page functions of the
++    // The explainer runtime line (A:6168-6170 at v3.2.0) under Q3: the reader assets Core embeds and the three page functions of the
+     // explainer browser gate the CLI embeds; the .mjs runtime is compiled in.
+     static readonly string[] ExplainerRuntime =
+-        ["explainer/reader.css", "explainer/reader.js", "explainer-gate/measure-native-previews.js", "explainer-gate/measure-public-html.js"];
++        ["explainer/reader.css", "explainer/reader.js", "explainer-gate/measure-native-previews.js", "explainer-gate/measure-public-html.js",
++         "explainer-gate/showcase-reading-contract.js"];
+ 
+-    static readonly string[] Locales = ["manifest", "en", "es", "ko", "zh-CN", "zh-TW", "ar"];
++    static readonly string[] Locales = ["manifest", "en", "es", "ko", "zh-CN", "zh-TW", "ar", "ru", "th"];
+ 
+     // commandDoctor (A:5873-6052) under Q3: the .NET runtime, the embedded resources, git on PATH and Playwright's Chromium, in
+     // upstream's line format and exit contract. A missing resource counts as a missing file, a failed probe as a failed runtime check.
+diff --git a/src/Archify.Net.Cli/Commands/Examples.cs b/src/Archify.Net.Cli/Commands/Examples.cs
+index 60df25a..dd86534 100644
+--- a/src/Archify.Net.Cli/Commands/Examples.cs
++++ b/src/Archify.Net.Cli/Commands/Examples.cs
+@@ -2,7 +2,7 @@ namespace Archify.Net.Cli.Commands;
+ 
+ static class ExamplesCommand
+ {
+-    // render-examples.mjs TARGETS (:12-28): type, embedded example, output name.
++    // render-examples.mjs TARGETS (:12-33 at v3.3.5): type, embedded example, output name.
+     static readonly (DiagramType Type, string Input, string Output)[] Targets =
+     [
+         (DiagramType.Workflow, "agent-tool-call.workflow.json", "workflow-agent-tool-call-rendered.html"),
+@@ -20,6 +20,11 @@ static class ExamplesCommand
+         (DiagramType.Timeline, "archify-dev-activity.timeline.json", "timeline-archify-dev-activity-rendered.html"),
+         (DiagramType.Waterfall, "checkout-request.waterfall.json", "waterfall-checkout-request-rendered.html"),
+         (DiagramType.Waterfall, "example-rebuild.waterfall.json", "waterfall-example-rebuild-rendered.html"),
++        (DiagramType.Architecture, "drilldown-overview.architecture.json", "drilldown-overview.html"),
++        (DiagramType.Architecture, "drilldown-platform.architecture.json", "drilldown-platform.html"),
++        (DiagramType.Architecture, "drilldown-integrations.architecture.json", "drilldown-integrations.html"),
++        (DiagramType.Dataflow, "drilldown-api.dataflow.json", "drilldown-api-dataflow.html"),
++        (DiagramType.Sequence, "drilldown-api.sequence.json", "drilldown-api-sequence.html"),
+     ];
+ 
+     // commandExamples (A:5865-5871). Q3: the outputs go to <cwd>/examples/, not into the installed tool. Upstream's script stops
+diff --git a/src/Archify.Net.Cli/Commands/Finalize.cs b/src/Archify.Net.Cli/Commands/Finalize.cs
+index f37f3cd..7a23adf 100644
+--- a/src/Archify.Net.Cli/Commands/Finalize.cs
++++ b/src/Archify.Net.Cli/Commands/Finalize.cs
+@@ -8,7 +8,7 @@ namespace Archify.Net.Cli.Commands;
+ static class FinalizeCommand
+ {
+     // --browser-check (A:5897 at v3.2.0) only matters for explainer, whose browser gate it requests; a diagram type always runs it.
+-    static readonly string[] KnownOptions = ["--json", "--browser-check"];
++    static readonly string[] KnownOptions = ["--json", "--browser-check", "--no-update-notice"];   // the last has no effect (Q5)
+ 
+     // commandFinalize (A:5772-5863): runFinalize with the CLI's delivery paths and provenance inspection, the compact summary on one
+     // line with --json, else four lines and the warnings. A run that cannot start answers with a "could not start" receipt, exit 1.
+diff --git a/src/Archify.Net.Cli/Commands/Validate.cs b/src/Archify.Net.Cli/Commands/Validate.cs
+index cf08b79..015fd3e 100644
+--- a/src/Archify.Net.Cli/Commands/Validate.cs
++++ b/src/Archify.Net.Cli/Commands/Validate.cs
+@@ -17,6 +17,8 @@ static partial class ValidateCommand
+         var (afterQuality, quality) = Args.Quality(args);
+         var (afterRepoRoot, repoRoot) = Args.RepoRoot(afterQuality, io.Cwd);
+         var (options, writingMode) = Args.ExtractExplainerWritingArgs(afterRepoRoot);
++        // ponytail: --with-layout (validate only, artifact-commands.mjs:295 at v3.3.5) is accepted and ignored until card C9 ports it.
++        if (command == "validate") options = [.. options.Where(arg => arg != "--with-layout")];
+         if (options.FirstOrDefault(arg => arg.StartsWith("--", StringComparison.Ordinal) && !KnownOptions.Contains(arg)) is { } unknown)
+             throw new CliArgumentException($"Unknown {command} option \"{unknown}\".", "cli/unknown-option", new JsonObject { ["option"] = unknown },
+                 supportedFixes: ["remove the unknown option and retry"]);
+diff --git a/src/Archify.Net.Core/Archify.Net.Core.csproj b/src/Archify.Net.Core/Archify.Net.Core.csproj
+index bad68d2..631ca99 100644
+--- a/src/Archify.Net.Core/Archify.Net.Core.csproj
++++ b/src/Archify.Net.Core/Archify.Net.Core.csproj
+@@ -14,8 +14,16 @@
+     <EmbeddedResource Include="..\..\upstream\recipes\scenarios.json" LogicalName="recipes/scenarios.json" />
+     <EmbeddedResource Include="..\..\upstream\explainer\reader.js" LogicalName="explainer/reader.js" />
+     <EmbeddedResource Include="..\..\upstream\explainer\reader.css" LogicalName="explainer/reader.css" />
++    <!-- The four files of the software-notices block (renderers/shared/software-notices.mjs), Archify's own. -->
++    <EmbeddedResource Include="..\..\upstream\NOTICE" LogicalName="notices/NOTICE" />
++    <EmbeddedResource Include="..\..\upstream\LICENSE" LogicalName="notices/LICENSE" />
++    <EmbeddedResource Include="..\..\upstream\LICENSE-MIT" LogicalName="notices/LICENSE-MIT" />
++    <EmbeddedResource Include="..\..\upstream\THIRD_PARTY_NOTICES.md" LogicalName="notices/THIRD_PARTY_NOTICES.md" />
+   </ItemGroup>
+   <ItemGroup>
+     <InternalsVisibleTo Include="Archify.Net.Core.Tests" />
++    <!-- the parity seam TemplateWriter.FeedbackLinksWhenAbsent -->
++    <InternalsVisibleTo Include="Archify.Net.Cli.Tests" />
++    <InternalsVisibleTo Include="Archify.Net.Mcp.Tests" />
+   </ItemGroup>
+ </Project>
+diff --git a/src/Archify.Net.Core/Archify.cs b/src/Archify.Net.Core/Archify.cs
+index c87888c..40f6043 100644
+--- a/src/Archify.Net.Core/Archify.cs
++++ b/src/Archify.Net.Core/Archify.cs
+@@ -31,6 +31,10 @@ internal static class Renderers
+ // (`Archify.Render` binds to the root namespace, CS0234).
+ public static class ArchifyNet
+ {
++    // cli.mjs loadDiagram (v3.3.5 :91): the template with the software-notices script before its first `</head>`.
++    static readonly Lazy<string> Template = new(() =>
++        Shared.SoftwareNotices.InTemplate(Resources.Text("assets/template.html"), Shared.SoftwareNotices.Html));
++
+     /// <summary>Runs the load gates and the typed renderer; problems come back as diagnostics, never as exceptions.</summary>
+     /// <remarks>
+     /// Known deviations from upstream (full list in docs/deviations.md):
+@@ -71,8 +75,10 @@ public static class ArchifyNet
+             var (svg, cards, layout) = Renderers.For(type).Render(ctx);
+             var meta = root["meta"]!.AsObject();
+             var cardsHtml = Utils.RenderCards(cards);
+-            var html = TemplateWriter.Apply(Resources.Text("assets/template.html"), meta.Str("title")!, meta.Str("subtitle"), svg, cardsHtml,
+-                meta.Str("locale"), string.IsNullOrEmpty(meta.Str("visual_preset")) ? "classic" : meta.Str("visual_preset")!, ctx.SourceEvidence, ctx.Locale);
++            var html = TemplateWriter.Apply(Template.Value, meta.Str("title")!, meta.Str("subtitle"), svg, cardsHtml,
++                meta.Str("locale"), string.IsNullOrEmpty(meta.Str("visual_preset")) ? "classic" : meta.Str("visual_preset")!, ctx.SourceEvidence, ctx.Locale,
++                diagramButton: type == DiagramType.Architecture && meta["repository"].Truthy(),   // cli.mjs:245
++                feedbackLinks: TemplateWriter.FeedbackLinks(meta["feedback_links"]));
+             return new RenderResult(html, svg, cardsHtml, ctx.Diagnostics.Recorded, layout, null, []);
+         }, (error, diagnostics, thrown) => new RenderResult("", "", "", diagnostics, null, error, thrown));
+ 
+diff --git a/src/Archify.Net.Core/Explainer/ExplainerRender.cs b/src/Archify.Net.Core/Explainer/ExplainerRender.cs
+index 8db9012..853b759 100644
+--- a/src/Archify.Net.Core/Explainer/ExplainerRender.cs
++++ b/src/Archify.Net.Core/Explainer/ExplainerRender.cs
+@@ -556,7 +556,7 @@ internal static partial class ExplainerRender
+         var style = meta?["style"].Truthy() == true ? Js.String(meta["style"]) : "clean";
+         var styles = words["styles"];
+         var output = new StringBuilder();
+-        output.Append($"<!doctype html>\n<html lang=\"{E(locale)}\" data-style=\"{E(style)}\" data-archify-artifact=\"explainer\" data-artifact=\"{E(meta?["id"])}\" data-revision=\"{revision}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\"><meta name=\"description\" content=\"{E(answer?["summary"])}\"><title>{E(meta?["title"])} · Archify</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"{Favicon}\"><style>{Css.Value}</style></head>");
++        output.Append($"<!doctype html>\n<html lang=\"{E(locale)}\" data-style=\"{E(style)}\" data-archify-artifact=\"explainer\" data-artifact=\"{E(meta?["id"])}\" data-revision=\"{revision}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\"><meta name=\"description\" content=\"{E(answer?["summary"])}\"><title>{E(meta?["title"])} · Archify</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"{Favicon}\"><style>{Css.Value}</style>{Shared.SoftwareNotices.Html}</head>");
+         output.Append($"<body><a class=\"skip-link\" href=\"#board\">{(english ? "Skip to content" : "跳至正文")}</a><div class=\"shell\"><header class=\"masthead\"><h1>{E(meta?["title"])}</h1><div class=\"tools interactive\"><div class=\"theme-controls\" role=\"group\" aria-label=\"{(english ? "Theme" : "主题")}\">");
+         foreach (var theme in new[] { "auto", "light", "dark" }) output.Append($"<button type=\"button\" data-theme-choice=\"{theme}\" aria-pressed=\"{(theme == "auto" ? "true" : "false")}\">{W(theme)}</button>");
+         output.Append($"</div><div class=\"tool-menu style-menu\"><button type=\"button\" class=\"tool-button\" data-style-toggle aria-haspopup=\"menu\" aria-expanded=\"false\" aria-label=\"{W("style")}\"><span class=\"style-swatch\" data-swatch=\"{E(style)}\"></span><span data-style-label>{T(styles, style)}</span>{Chevron}</button><div class=\"menu-options style-options\" role=\"menu\" aria-label=\"{W("style")}\" hidden>");
+diff --git a/src/Archify.Net.Core/Shared/SoftwareNotices.cs b/src/Archify.Net.Core/Shared/SoftwareNotices.cs
+new file mode 100644
+index 0000000..16ba9cb
+--- /dev/null
++++ b/src/Archify.Net.Core/Shared/SoftwareNotices.cs
+@@ -0,0 +1,30 @@
++using System.Text.Json.Nodes;
++
++namespace Archify.Net.Shared;
++
++// renderers/shared/software-notices.mjs (v3.3.5): the licence and notice texts that every rendered page carries as
++// `<script type="application/json" id="archify-software-notices">`, one JSON string.
++public static class SoftwareNotices
++{
++    // Upstream's order.
++    internal static readonly string[] Files = ["NOTICE", "LICENSE", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"];
++
++    // `${name}\n${content.trimEnd()}` per file, joined by a blank line.
++    internal static string Text(Func<string, string> read) =>
++        string.Join("\n\n", Files.Select(name => name + "\n" + Js.TrimEnd(read(name))));
++
++    // JSON keeps the exact notice text; `<` is escaped so the text cannot close the script element.
++    internal static string Script(string notices) =>
++        "<script type=\"application/json\" id=\"archify-software-notices\">"
++        + Js.Stringify(JsonValue.Create(notices)).Replace("<", "\\u003c") + "</script>";
++
++    static readonly Lazy<string> Embedded = new(() => Script(Text(name => Resources.Text($"notices/{name}"))));
++
++    // Public for the CLI: the contact sheet carries the block too (bin/visual-check-observation.mjs:124).
++    public static string Html => Embedded.Value;
++
++    // cli.mjs loadDiagram: `template.replace('</head>', `${softwareNoticesHtml}\n</head>`)`, the first `</head>` only.
++    // The notice files hold no `$`, so JS's replacement patterns never apply (SoftwareNoticesTests pins that).
++    internal static string InTemplate(string template, string html) =>
++        Js.ReplaceFirst(template, "</head>", _ => html + "\n</head>");
++}
+diff --git a/src/Archify.Net.Core/Shared/TemplateWriter.cs b/src/Archify.Net.Core/Shared/TemplateWriter.cs
+index f1337f2..a79ee40 100644
+--- a/src/Archify.Net.Core/Shared/TemplateWriter.cs
++++ b/src/Archify.Net.Core/Shared/TemplateWriter.cs
+@@ -12,8 +12,22 @@ public static class TemplateWriter
+     // The `m` flag: ^ anchors at any line start. ponytail: .NET's Multiline ^ follows \n only, JS's also \r, U+2028 and
+     // U+2029; the bundled template is LF-only, so only a custom template with bare-CR line ends could tell them apart.
+     static readonly Regex SubtitleSlotRe = new("^([ \\t]*)<p class=\"subtitle\">\\[Subtitle description\\]</p>[ \\t]*(\\r?\\n)?", Ecma | RegexOptions.Multiline);
++    // The `gm` flags (utils.mjs:132-133 at v3.3.5); the same ^ caveat as SubtitleSlotRe below.
++    static readonly Regex FeedbackSectionRe = new("^ *<!-- ARCHIFY:FEEDBACK_START -->\\r?\\n([\\s\\S]*?)^ *<!-- ARCHIFY:FEEDBACK_END -->\\r?\\n", Ecma | RegexOptions.Multiline);
++    static readonly Regex DiagnosisSectionRe = new("^ *<!-- ARCHIFY:DIAGNOSIS_START -->\\r?\\n([\\s\\S]*?)^ *<!-- ARCHIFY:DIAGNOSIS_END -->\\r?\\n", Ecma | RegexOptions.Multiline);
+     const string SourceEvidencePlaceholder = "    <!-- ARCHIFY:SOURCE_EVIDENCE_DATA -->";
+     const string I18nPlaceholder = "    <!-- ARCHIFY:I18N_DATA -->";
++    const string ExplanationsPlaceholder = "    <!-- ARCHIFY:EXPLANATIONS_DATA -->";
++    const string PayloadsPlaceholder = "    <!-- ARCHIFY:PAYLOADS_DATA -->";
++
++    /// <summary>What an absent <c>meta.feedback_links</c> means. Upstream: on. The port: off, so no page carries upstream's
++    /// feedback addresses unless its input asks for them (docs/deviations.md). Not a const: the parity tests turn it on to
++    /// compare with Node's unmodified goldens.</summary>
++    internal static bool FeedbackLinksWhenAbsent = false;
++
++    // cli.mjs:246 `meta.feedback_links !== false`, with the port's default for an absent key.
++    internal static bool FeedbackLinks(JsonNode? value) =>
++        value is null ? FeedbackLinksWhenAbsent : !(value is JsonValue v && v.TryGetValue<bool>(out var on) && !on);
+ 
+     static string SerializeScriptJson(JsonNode? value) =>
+         Js.Stringify(value).Replace("<", "\\u003c").Replace(">", "\\u003e").Replace("&", "\\u0026");
+@@ -27,7 +41,7 @@ public static class TemplateWriter
+     ];
+ 
+     public static string Apply(string template, string title, string? subtitle, string svg, string cards, string? locale,
+-        string visualPreset, JsonNode? sourceEvidence, LocaleCatalog catalog)
++        string visualPreset, JsonNode? sourceEvidence, LocaleCatalog catalog, bool diagramButton = false, bool feedbackLinks = true)
+     {
+         if (!SvgSlotRe.IsMatch(template)) throw new InvalidOperationException("applyTemplate: template missing ARCHIFY:SVG_SLOT sentinel");
+         if (!CardsSlotRe.IsMatch(template)) throw new InvalidOperationException("applyTemplate: template missing ARCHIFY:CARDS_SLOT sentinel");
+@@ -46,7 +60,8 @@ public static class TemplateWriter
+         var i18nJson = SerializeScriptJson(new JsonObject { ["locale"] = resolvedLocale, ["messages"] = catalog.ViewerCatalog(resolvedLocale) });
+         var renderedSubtitle = subtitle is not null && Js.Trim(subtitle).Length > 0 ? $"<p class=\"subtitle\">{Js.EscapeHtml(subtitle)}</p>" : "";
+         var i18nData = $"    <script id=\"archify-i18n-data\" type=\"application/json\">{i18nJson}</script>";
+-        var html = catalog.LocalizeTemplate(template, resolvedLocale);
++        var sections = DiagnosisSectionRe.Replace(template, m => diagramButton ? m.Groups[1].Value : "");
++        var html = catalog.LocalizeTemplate(FeedbackSectionRe.Replace(sections, m => feedbackLinks ? m.Groups[1].Value : ""), resolvedLocale);
+         html = Js.ReplaceFirst(html, I18nPlaceholder, _ => i18nData);
+         html = Js.ReplaceFirst(html, TemplatePlaceholders[0], _ => $"<html lang=\"{Js.EscapeHtml(resolvedLocale)}\" data-theme=\"dark\" data-preset=\"{Js.EscapeHtml(visualPreset)}\">");
+         html = Js.ReplaceFirst(html, TemplatePlaceholders[1], _ => $"<title>{Js.EscapeHtml(catalog.Translate(resolvedLocale, "page.title", new Dictionary<string, string> { ["title"] = title }))}</title>");
+@@ -54,8 +69,11 @@ public static class TemplateWriter
+         html = SubtitleSlotRe.Replace(html, m => renderedSubtitle.Length > 0 ? $"{m.Groups[1].Value}{renderedSubtitle}{m.Groups[2].Value}" : "", 1);
+         html = SvgSlotRe.Replace(html, _ => svg, 1);
+         html = CardsSlotRe.Replace(html, _ => cards, 1);
+-        return Js.ReplaceFirst(html, SourceEvidencePlaceholder, _ => sourceEvidence is not null
++        html = Js.ReplaceFirst(html, SourceEvidencePlaceholder, _ => sourceEvidence is not null
+             ? $"    <script id=\"archify-source-evidence-data\" type=\"application/json\">{sourceEvidenceJson}</script>"
+             : "");
++        // ponytail: explanations and payloads are always empty here; card C8 (collectExplanations, collectPayloads) fills them.
++        html = Js.ReplaceFirst(html, ExplanationsPlaceholder, _ => "");
++        return Js.ReplaceFirst(html, PayloadsPlaceholder, _ => "");
+     }
+ }
+diff --git a/src/Archify.Net.Mcp/Archify.Net.Mcp.csproj b/src/Archify.Net.Mcp/Archify.Net.Mcp.csproj
+index 963706e..6cd876c 100644
+--- a/src/Archify.Net.Mcp/Archify.Net.Mcp.csproj
++++ b/src/Archify.Net.Mcp/Archify.Net.Mcp.csproj
+@@ -8,7 +8,12 @@
+     <PackageId>Archify.Net.Mcp</PackageId>
+     <!-- Microsoft.Playwright ships .ps1 helpers (playwright.ps1, reinstall_msedge_*) that pack flags as NU5111; the tool never runs them (install-browser is in-process) -->
+     <NoWarn>$(NoWarn);NU5111</NoWarn>
++    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+   </PropertyGroup>
++  <ItemGroup>
++    <!-- Apache-2.0 section 4: the licence and the NOTICE travel with every distribution. -->
++    <None Include="..\..\LICENSE;..\..\NOTICE;..\..\LICENSE-MIT;..\..\THIRD_PARTY_NOTICES.md" Pack="true" PackagePath="" Visible="false" />
++  </ItemGroup>
+   <ItemGroup>
+     <PackageReference Include="ModelContextProtocol" Version="2.2.0" />
+   </ItemGroup>
+diff --git a/tests/Archify.Net.Cli.Tests/BrowserCommandTests.cs b/tests/Archify.Net.Cli.Tests/BrowserCommandTests.cs
+index 340b6da..dd6332e 100644
+--- a/tests/Archify.Net.Cli.Tests/BrowserCommandTests.cs
++++ b/tests/Archify.Net.Cli.Tests/BrowserCommandTests.cs
+@@ -129,8 +129,8 @@ public sealed partial class BrowserCommandTests
+ 
+     public static TheoryData<string> SidecarFailureFixtures() => [.. CliTestHost.FixtureNames("sidecar-failure")];
+ 
+-    // UPSTREAM-002 (archify#1071): an indeterminate sidecar namespace is a failed receipt, where v3.2.0 prints a stack trace. The
+-    // fixtures are Node's at upstream cd62d505 (tools/capture-sidecar-failure-fixtures.mjs): an upper-case artifact name in a
++    // UPSTREAM-002 (archify#1071): an indeterminate sidecar namespace is a failed receipt, where v3.2.0 printed a stack trace. The
++    // fixtures are Node's (tools/capture-cli-fixtures.mjs, parity since the v3.3.5 re-pin): an upper-case artifact name in a
+     // directory where the case probe cannot be created (check, browser-check, visual-check), and an --out-dir that is a regular
+     // file. Nothing is written, earlier evidence keeps its bytes, and no browser is asked for.
+     [Theory, MemberData(nameof(SidecarFailureFixtures))]
+diff --git a/tests/Archify.Net.Cli.Tests/CliTestHost.cs b/tests/Archify.Net.Cli.Tests/CliTestHost.cs
+index c65ab53..ecae25e 100644
+--- a/tests/Archify.Net.Cli.Tests/CliTestHost.cs
++++ b/tests/Archify.Net.Cli.Tests/CliTestHost.cs
+@@ -140,19 +140,26 @@ public static class CliTestHost
+ // Q3: upstream's usage() -> the port's, in raw text and in JSON-escaped text (cli/usage receipts). Applied to every fixture.
+ public static class UsageEdit
+ {
+-    static readonly string[] Out = ["compare", "preview", "migrate", "brands"];
++    // The unported commands and how many usage lines each has at v3.3.5 (bin/cli/runtime.mjs COMMAND_USAGE). export-svg leaves
++    // this list with card C11.
++    static readonly (string Command, int Lines)[] Out =
++    [
++        ("start", 1), ("code-analysis", 10), ("story", 7), ("compare", 1), ("preview", 1), ("export-svg", 1), ("pr", 4), ("migrate", 1), ("brands", 2),
++    ];
+ 
+     // usage() as Node printed it: the help fixture minus console.log's "\n".
+     public static readonly string Upstream = CliTestHost.Fixture("help/help").Stdout[..^1];
+     public static readonly string Edited = Edit(Upstream);
+ 
+-    // The four unported commands' lines go (brands has two); install-browser follows doctor.
++    // The unported commands' lines go, each command checked on its own; install-browser follows doctor.
+     static string Edit(string usage)
+     {
+         var lines = usage.Split('\n').ToList();
+-        var removed = lines.RemoveAll(l => Out.Any(c => l.StartsWith($"  archify {c} ", StringComparison.Ordinal)));
++        foreach (var (command, count) in Out)
++            if (lines.RemoveAll(l => l.StartsWith($"  archify {command} ", StringComparison.Ordinal)) != count)
++                throw new InvalidOperationException($"help/help no longer has upstream's usage() lines for {command}.");
+         var doctor = lines.IndexOf("  archify doctor");
+-        if (removed != 5 || doctor < 0) throw new InvalidOperationException("help/help no longer has upstream's usage() shape.");
++        if (doctor < 0) throw new InvalidOperationException("help/help no longer has upstream's usage() shape.");
+         lines.Insert(doctor + 1, "  archify install-browser");
+         return string.Join("\n", lines);
+     }
+diff --git a/tests/Archify.Net.Cli.Tests/DispatchTests.cs b/tests/Archify.Net.Cli.Tests/DispatchTests.cs
+index 18b4770..217523c 100644
+--- a/tests/Archify.Net.Cli.Tests/DispatchTests.cs
++++ b/tests/Archify.Net.Cli.Tests/DispatchTests.cs
+@@ -53,7 +53,7 @@ public class DispatchTests
+     {
+         Assert.Equal(Cli.Usage(), UsageEdit.Edited);
+         Assert.DoesNotContain("brands", UsageEdit.Edited);
+-        Assert.Contains("  archify deliver <type> <input.json> [output.html] [--json] [--open] [--quality standard|showcase] [--repo-root path]\n  archify patch explainer ", UsageEdit.Edited);
++        Assert.Contains("  archify deliver <type> <input.json> [output.html] [--json] [--open] [--no-update-notice] [--quality standard|showcase] [--repo-root path]\n  archify patch explainer ", UsageEdit.Edited);
+         Assert.EndsWith("waterfall, explainer\n\nExplainer writing checks (validate, deliver, finalize, patch):\n  --writing warn|strict|off (default: warn)\n", UsageEdit.Edited);
+         Assert.Contains("  archify doctor\n  archify install-browser\n  archify demo [output-directory]\n", UsageEdit.Edited);
+     }
+diff --git a/tests/Archify.Net.Cli.Tests/DoctorCommandTests.cs b/tests/Archify.Net.Cli.Tests/DoctorCommandTests.cs
+index 8b77282..fb27a76 100644
+--- a/tests/Archify.Net.Cli.Tests/DoctorCommandTests.cs
++++ b/tests/Archify.Net.Cli.Tests/DoctorCommandTests.cs
+@@ -30,16 +30,16 @@ public class DoctorCommandTests
+         Assert.Equal((0, Lines(_ => "ok") + "\nArchify is ready.\n", ""), CliTestHost.Run(["doctor"], services: Ready));
+     }
+ 
+-    // The default resource lookup finds every resource doctor asks for: template, 7 locale files (manifest + 6), recipes, 2 viewer-gate
+-    // scripts, 11 schemas, 26 examples, and the explainer's 2 reader assets and 2 gate scripts.
++    // The default resource lookup finds every resource doctor asks for: template, 9 locale files (manifest + 8), recipes, 2 viewer-gate
++    // scripts, 11 schemas, 34 examples, and the explainer's 2 reader assets and 3 gate scripts.
+     [Fact]
+     public void Every_checked_resource_is_embedded()
+     {
+         var asked = new List<string>();
+         var services = Ready with { HasResource = name => { asked.Add(name); return CliServices.Default.HasResource(name); } };
+         Assert.Equal((0, Lines(_ => "ok") + "\nArchify is ready.\n", ""), CliTestHost.Run(["doctor"], services: services));
+-        Assert.Equal(52, asked.Distinct().Count());
+-        Assert.Equal(26, asked.Count(n => n.StartsWith("examples/", StringComparison.Ordinal)));
++        Assert.Equal(63, asked.Distinct().Count());
++        Assert.Equal(34, asked.Count(n => n.StartsWith("examples/", StringComparison.Ordinal)));
+         Assert.Equal(11, asked.Count(n => n.StartsWith("schemas/", StringComparison.Ordinal)));
+         Assert.Contains("viewer-gate/settle.js", asked);
+         Assert.Contains("viewer-gate/metrics.js", asked);
+diff --git a/tests/Archify.Net.Cli.Tests/ExplainerCommandTests.cs b/tests/Archify.Net.Cli.Tests/ExplainerCommandTests.cs
+index 1d40b3e..cf047d4 100644
+--- a/tests/Archify.Net.Cli.Tests/ExplainerCommandTests.cs
++++ b/tests/Archify.Net.Cli.Tests/ExplainerCommandTests.cs
+@@ -64,9 +64,9 @@ public partial class ExplainerCommandTests
+         Assert.Equal("Front matter is not valid YAML. YAML: unexpected end of the stream within a flow collection\n", stderr);
+     }
+ 
+-    // UPSTREAM-DEVIATION patch-payload-message (Task 6): patching a native page. Upstream's patch.mjs:26 tests `error.diagnostics`,
+-    // so embedded()'s own failure becomes "Embedded native diagram payload cannot be inflated."; the port keeps embedded()'s
+-    // diagnostic. Everything else in the receipt is Node's.
++    // patch-payload-message (Task 6): patching a native page. Until v3.2.0 upstream's patch.mjs tested `error.diagnostics` and
++    // embedded()'s own failure became "Embedded native diagram payload cannot be inflated."; v3.3.5 keeps embedded()'s
++    // diagnostic (patch.mjs:55, archify#1084), as the port always did. Node's message is the port's now.
+     [Fact]
+     public void Patch_of_a_native_page_keeps_the_ports_payload_message()
+     {
+@@ -76,9 +76,9 @@ public partial class ExplainerCommandTests
+         Assert.Equal(fixture.Entries, entries);
+         Assert.Equal(fixture.Sidecars, sidecars);
+         var node = JsonNode.Parse(fixture.Cli.Stdout)!;
+-        Assert.Equal("Embedded native diagram payload cannot be inflated.", node["error"]!.GetValue<string>());
+-        var port = JsonNode.Parse(stdout)!;
+         const string message = "The artifact must contain one original draft and prepared resource payload.";
++        Assert.Equal(message, node["error"]!.GetValue<string>());
++        var port = JsonNode.Parse(stdout)!;
+         Assert.Equal(message, port["error"]!.GetValue<string>());
+         var diagnostic = Assert.Single(port["diagnostics"]!.AsArray())!;
+         Assert.Equal(("explainer/patch-payload", message, "Use an artifact produced by the formal explainer CLI."),
+diff --git a/tests/Archify.Net.Cli.Tests/FinalizeCommandTests.cs b/tests/Archify.Net.Cli.Tests/FinalizeCommandTests.cs
+index db6ab07..16b3217 100644
+--- a/tests/Archify.Net.Cli.Tests/FinalizeCommandTests.cs
++++ b/tests/Archify.Net.Cli.Tests/FinalizeCommandTests.cs
+@@ -200,12 +200,21 @@ public sealed partial class FinalizeCommandTests(ITestOutputHelper output)
+         ["agent-tool-call.workflow.json"] = "upstream/examples/workflow-agent-tool-call-rendered.html",
+         ["orders.erd.json"] = "upstream/examples/erd-orders-rendered.html",
+         ["subscription-billing.erd.json"] = "upstream/examples/subscription-billing-rendered.html",
++        // v3.3.5
++        ["checkout-ledger.architecture.json"] = "tests/goldens/checkout-ledger.architecture-rendered.html",
++        ["checkout-ledger.erd.json"] = "tests/goldens/checkout-ledger.erd-rendered.html",
++        ["checkout-ledger.sequence.json"] = "tests/goldens/checkout-ledger.sequence-rendered.html",
++        ["drilldown-overview.architecture.json"] = "upstream/examples/drilldown-overview.html",
++        ["drilldown-platform.architecture.json"] = "upstream/examples/drilldown-platform.html",
++        ["drilldown-integrations.architecture.json"] = "upstream/examples/drilldown-integrations.html",
++        ["drilldown-api.dataflow.json"] = "upstream/examples/drilldown-api-dataflow.html",
++        ["drilldown-api.sequence.json"] = "upstream/examples/drilldown-api-sequence.html",
+     };
+ 
+     [Fact]
+     public void Showcase_finalize_delivers_each_examples_parity_golden()
+     {
+-        Assert.Equal(25, Outcomes.Count / 2);
++        Assert.Equal(33, Outcomes.Count / 2);
+         foreach (var outcome in Outcomes.Where(o => (string?)o!["quality"] == "showcase"))
+         {
+             var example = outcome!["example"]!.GetValue<string>();
+diff --git a/tests/Archify.Net.Cli.Tests/RenderCommandTests.cs b/tests/Archify.Net.Cli.Tests/RenderCommandTests.cs
+index 5afb7e8..9a0f5c3 100644
+--- a/tests/Archify.Net.Cli.Tests/RenderCommandTests.cs
++++ b/tests/Archify.Net.Cli.Tests/RenderCommandTests.cs
+@@ -45,13 +45,13 @@ public class RenderCommandTests
+     }
+ 
+     [Fact]
+-    public void Examples_render_the_15_goldens_into_cwd_examples()
++    public void Examples_render_the_20_goldens_into_cwd_examples()
+     {
+         var fixture = CliTestHost.Fixture("render/examples");
+         var (exit, stdout, stderr) = CliTestHost.Run(fixture.Args, fixture.Files, inspect: work =>
+         {
+             var names = Directory.GetFiles(Path.Join(work, "examples")).Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
+-            Assert.Equal(15, names.Count);
++            Assert.Equal(20, names.Count);   // render-examples.mjs TARGETS at v3.3.5
+             foreach (var file in names) AssertSameBytes(Upstream + file, Path.Join(work, "examples", file!));
+             Assert.Equal(["examples"], Directory.GetFileSystemEntries(work).Select(Path.GetFileName));
+         });
+diff --git a/tests/Archify.Net.Cli.Tests/UpstreamDefaults.cs b/tests/Archify.Net.Cli.Tests/UpstreamDefaults.cs
+new file mode 100644
+index 0000000..0f2ce67
+--- /dev/null
++++ b/tests/Archify.Net.Cli.Tests/UpstreamDefaults.cs
+@@ -0,0 +1,10 @@
++using System.Runtime.CompilerServices;
++
++namespace Archify.Net.Cli.Tests;
++
++// Decision 8 (PORT-014): the fixtures are Node's unmodified output, feedback footer included, so every test in this assembly
++// renders with upstream's default. The port's own default is pinned by Core's FeedbackLinksDefaultTests.
++static class UpstreamDefaults
++{
++    [ModuleInitializer] internal static void Use() => TemplateWriter.FeedbackLinksWhenAbsent = true;
++}
+diff --git a/tests/Archify.Net.Core.Tests/ChartParityTests.cs b/tests/Archify.Net.Core.Tests/ChartParityTests.cs
+index ea9c4d5..fef21e7 100644
+--- a/tests/Archify.Net.Core.Tests/ChartParityTests.cs
++++ b/tests/Archify.Net.Core.Tests/ChartParityTests.cs
+@@ -15,7 +15,7 @@ public class ChartParityTests
+     // Rows that differ from Node by a stated deviation (PORT-008 Task 11, docs/deviations.md), each pinned by its own fact below.
+     static readonly HashSet<(string Group, string Name)> KnownDeviations =
+     [
+-        ("data", "json-deep-unread-column"), ("wrapper", "native-treeview"),
++        ("data", "json-deep-unread-column"),
+         ("xychart", "pow-clamped-equal"), ("xychart", "pow-clamped-equal-negative"),
+         ("quadrantChart", "phantom-empty-quadrant-label"), ("quadrantChart", "phantom-empty-point-label"), ("quadrantChart", "stress-points"),
+         .. QuirkRows.SelectMany(group => group.Value.Select(row => (group.Key, row.Name))),
+@@ -156,11 +156,10 @@ public class ChartParityTests
+         Assert.Equal("{\n  \"error\": \"The data file is not valid JSON.\"\n}", Run(Seed("data", "json-deep-unread-column")));
+     }
+ 
+-    // UPSTREAM-003: charts.mjs:11 keys NATIVE by `treeview`, but Pele detects `treeView`, so upstream never redirects a
+-    // treeView-beta fence. The port keys it `treeView` (Martin, 2026-10-23) and redirects it like every other native type.
+-    [Fact] public void TreeView_redirect_is_the_stated_deviation()
++    // UPSTREAM-003: until v3.2.0 charts.mjs keyed NATIVE by `treeview` and never redirected a treeView-beta fence; v3.3.5 keys
++    // it `treeView` (charts.mjs:11), as the port always did. The row is parity now; this fact keeps the text form.
++    [Fact] public void TreeView_redirects_as_upstream()
+     {
+-        Assert.Contains("A chart fence supports", Fixtures.Lf(Golden("wrapper", "native-treeview")));
+         const string port = "{\n  \"error\": \"Mermaid treeView is drawn with the native tree shorthand, which Archify validates and lets readers explore.\",\n  \"example\": \"@tree id=...\"\n}";
+         Assert.Equal(port, Run(Seed("wrapper", "native-treeview")));
+         Assert.Equal(port, RunText("treeView-beta\n  a\n    b"));
+@@ -697,9 +696,9 @@ public class ChartParityTests
+         ("lines", "pie-leading-blank-lines", 4, null), ("lines", "pie-crlf", 3, null), ("lines", "pie-lone-cr", 3, null),
+         ("lines", "pie-crlf-front-matter", 7, null), ("lines", "pie-parse-error", 3, null), ("lines", "pie-eof", 3, null),
+         ("lines", "pie-unclosed-string", 4, null), ("lines", "pie-color-semicolon", 3, null), ("lines", "pie-entity-before-error", 3, null),
+-        ("lines", "pie-html-attribute-before-error", 4, null), ("lines", "pie-show-data-next-line", 4, null),
++        ("lines", "pie-html-attribute-before-error", 4, null),
+         ("lines", "pie-show-data-blank-lines", 6, null), ("lines", "pie-show-data-same-line", 4, null),
+-        ("lines", "pie-legend-blank-after-slice", 4, null), ("lines", "pie-crlf-parse-error", 3, null), ("lines", "pie-crlf-eof", 3, null),
++        ("lines", "pie-crlf-parse-error", 3, null), ("lines", "pie-crlf-eof", 3, null),
+         ("lines", "xychart-comment", 4, null), ("lines", "xychart-front-matter", 5, null), ("lines", "xychart-directive-mid-line", 3, null),
+         ("lines", "xychart-directive-before-error", 3, null), ("lines", "xychart-lexical", 3, null), ("lines", "xychart-eof", 4, null),
+         ("lines", "quadrant-comment", 4, null), ("lines", "quadrant-front-matter", 5, null), ("lines", "quadrant-crlf", 3, null),
+@@ -749,9 +748,10 @@ public class ChartParityTests
+             Assert.Equal(WithLine(node, line), Run(Seed(group, name)));
+             Assert.Null(FenceOracle(Seed(group, name)["text"]!.GetValue<string>(), line));
+         }
+-        // Every `lines` seed is a row here or a control.
++        // Every `lines` seed is a row here, a control, or a row Node reports correctly since v3.3.5 (charts.mjs:13-23 pieInput).
++        string[] parity = ["pie-show-data-next-line", "pie-legend-blank-after-slice"];
+         foreach (var seed in SeedsOf("lines").Cast<JsonObject>().Select(seed => seed["name"]!.GetValue<string>()))
+-            Assert.True(seed.StartsWith("control-", StringComparison.Ordinal) || LineRemapRows.Any(row => row.Group == "lines" && row.Name == seed), seed);
++            Assert.True(seed.StartsWith("control-", StringComparison.Ordinal) || parity.Contains(seed) || LineRemapRows.Any(row => row.Group == "lines" && row.Name == seed), seed);
+     }
+ 
+     // Node's error result with its line set to `line`, in `line` and in the message's "line N"; null when the message does
+diff --git a/tests/Archify.Net.Core.Tests/CliSeamTests.cs b/tests/Archify.Net.Core.Tests/CliSeamTests.cs
+index d006d67..e2cf53c 100644
+--- a/tests/Archify.Net.Core.Tests/CliSeamTests.cs
++++ b/tests/Archify.Net.Core.Tests/CliSeamTests.cs
+@@ -108,7 +108,7 @@ public class CliSeamTests
+     public void Examples_and_recipes_are_embedded()
+     {
+         var examples = Directory.GetFiles(Fixtures.Upstream("examples"), "*.json");
+-        Assert.Equal(26, examples.Length);   // 25 native diagrams and delivery.explainer.json (PORT-009)
++        Assert.Equal(34, examples.Length);   // 33 native diagrams (v3.3.5) and delivery.explainer.json (PORT-009)
+         foreach (var path in examples) Assert.Equal(Fixtures.Lf(path), Resources.Example(Path.GetFileName(path)));
+         Assert.Equal(Fixtures.Lf(Fixtures.Upstream("recipes/scenarios.json")), Resources.Text("recipes/scenarios.json"));
+     }
+diff --git a/tests/Archify.Net.Core.Tests/ExplainerParityTests.cs b/tests/Archify.Net.Core.Tests/ExplainerParityTests.cs
+index bcc6f2a..b418823 100644
+--- a/tests/Archify.Net.Core.Tests/ExplainerParityTests.cs
++++ b/tests/Archify.Net.Core.Tests/ExplainerParityTests.cs
+@@ -14,8 +14,7 @@ public partial class ExplainerParityTests
+     static readonly string[] Groups = ["parse", "shorthand", "inline", "diff", "writing", "validate", "prepare", "layout", "pages", "cases", "showcase", "check", "patch"];
+     // Rows that differ from Node by a stated deviation (docs/deviations.md), each pinned by its own fact below.
+     static readonly HashSet<(string Group, string Name)> KnownDeviations =
+-        [("parse", "cr-only"), ("parse", "line-separator-heading"), ("writing", "rule-fold-long-s"), ("prepare", "src-image-high-bit-header"),
+-         ("patch", "payload-missing"), ("patch", "payload-twice"), ("patch", "payload-invalid-json")];
++        [("writing", "rule-fold-long-s"), ("prepare", "src-image-high-bit-header")];
+ 
+     public static TheoryData<string, string> Targets()
+     {
+@@ -427,15 +426,16 @@ public partial class ExplainerParityTests
+     }
+ 
+     // --- Task 2 facts ---
+-    // Decision 2: a shorthand workflow's branch lanes read "分支 N" on a zh page only. The zh row equals Node; the en and
+-    // default rows equal the corrected oracle's goldens, whose Node goldens carry upstream's "分支 1".
++    // Decision 2: a shorthand workflow's branch lanes read "分支 N" on a zh page only. The zh row equals Node, and since v3.3.5
++    // the explicit-en row does too (parse.mjs:352); the default row equals the corrected oracle's golden, whose Node golden
++    // carries upstream's "分支 1".
+     [Fact] public void Branch_lane_label_is_the_stated_deviation()
+     {
+         Assert.False(File.Exists(Fixtures.Golden("explainer/shorthand/workflow-branch-zh.fixed.json")));
+         var zh = Fixtures.Lf(Fixtures.Golden("explainer/shorthand/workflow-branch-zh.json"));
+         Assert.Contains("\"label\": \"分支 1\"", zh);
+         Compare("shorthand", "workflow-branch-zh", zh);
+-        foreach (var name in new[] { "workflow-branch-en", "workflow-branch-default" })
++        foreach (var name in new[] { "workflow-branch-default" })
+         {
+             var corrected = Fixtures.Lf(Fixtures.Golden($"explainer/shorthand/{name}.fixed.json"));
+             Assert.Contains("\"label\": \"分支 1\"", Fixtures.Lf(Fixtures.Golden($"explainer/shorthand/{name}.json")));
+@@ -554,13 +554,11 @@ public partial class ExplainerParityTests
+         }
+     }
+ 
+-    // UPSTREAM-DEVIATION heading-terminator (ExplainerParser.ReHeading): upstream's heading regex stops at a line terminator,
+-    // so a heading line holding a lone CR (a CR-only draft) or U+2028 throws a TypeError out of parseExplainer. The port reads
+-    // the whole line as the heading and reports the draft's ordinary diagnostics.
++    // Heading terminator (ExplainerParser.ReHeading): until v3.2.0 upstream's heading regex stopped at a line terminator and a
++    // heading line holding a lone CR or U+2028 threw a TypeError. v3.3.5 reads the whole line (parse.mjs:106, the `s` flag), as
++    // the port always did; the two parse rows are parity now.
+     [Fact] public void Heading_with_a_line_terminator_is_a_diagnostic_not_a_crash()
+     {
+-        foreach (var name in new[] { "cr-only", "line-separator-heading" })
+-            Assert.Equal("""{"thrown":{"name":"TypeError","message":"Cannot read properties of null (reading '1')"}}""", Js.Stringify(JsonNode.Parse(Expected("parse", name))));
+         var crOnly = ExplainerParser.Parse(Seed("parse", "cr-only")["args"]![0]!.GetValue<string>());
+         Assert.Null(crOnly.Document);
+         Assert.Equal(["explainer/parse-answer", "explainer/parse-panel"], crOnly.Diagnostics.Select(d => d.Code));
+@@ -751,26 +749,6 @@ public partial class ExplainerParityTests
+     }
+ 
+     // --- Task 6 facts ---
+-    // UPSTREAM-DEVIATION patch-payload-message: patch.mjs:26 rethrows a caught error only when it has `diagnostics`, but
+-    // throwDiagnosticError attaches `archifyDiagnostics`, so embedded()'s own failure (no payload, two payloads, invalid JSON)
+-    // comes out as "Embedded native diagram payload cannot be inflated." with the panel id. The port reports embedded()'s
+-    // diagnostic, which names no panel.
+-    [Theory]
+-    [InlineData("payload-missing", "The artifact must contain one original draft and prepared resource payload.", "Use an artifact produced by the formal explainer CLI.")]
+-    [InlineData("payload-twice", "The artifact must contain one original draft and prepared resource payload.", "Use an artifact produced by the formal explainer CLI.")]
+-    [InlineData("payload-invalid-json", "Embedded draft payload is invalid.", "Rebuild the artifact from its original draft.")]
+-    public void Patch_payload_failures_keep_their_own_message(string name, string message, string example)
+-    {
+-        var node = JsonNode.Parse(Expected("patch", name))!["thrown"]!;
+-        Assert.Equal("Embedded native diagram payload cannot be inflated.", node.Str("message"));
+-        Assert.Equal("first", node["code"]![0]!["subject"].Str("panelId"));
+-        var port = JsonNode.Parse(Actual("patch", name))!["thrown"]!;
+-        Assert.Equal(message, port.Str("message"));
+-        var diagnostic = Assert.Single(port["code"]!.AsArray())!;
+-        Assert.Equal(("explainer/patch-payload", message, example), (diagnostic.Str("code"), diagnostic.Str("message"), diagnostic["evidence"].Str("example")));
+-        Assert.Equal("""{"input":"<DIR>/page.html","line":1,"component":"panel"}""", Js.Stringify(diagnostic["subject"]));
+-    }
+-
+     // check-render-output.mjs:44-48: an explainer page, by its marker or by its prepared payload alone, goes to the explainer
+     // checker, and the facade returns that report without `file`. Each native child is checked in process; its receipt names
+     // an unwritten <tmp>\archify-explainer-check-XXXXXX\child.html (stated deviation, as prepare's children).
+diff --git a/tests/Archify.Net.Core.Tests/I18nTests.cs b/tests/Archify.Net.Core.Tests/I18nTests.cs
+index 2cd26a9..b1c195c 100644
+--- a/tests/Archify.Net.Core.Tests/I18nTests.cs
++++ b/tests/Archify.Net.Core.Tests/I18nTests.cs
+@@ -4,7 +4,7 @@ namespace Archify.Net.Tests;
+ 
+ public class I18nTests
+ {
+-    [Fact] public void Supported_locales_match_manifest() => Assert.Equal(new[] { "en", "zh-CN", "zh-TW", "es", "ko", "ar" }, LocaleCatalog.SupportedLocales);
++    [Fact] public void Supported_locales_match_manifest() => Assert.Equal(new[] { "en", "zh-CN", "zh-TW", "es", "ko", "ar", "ru", "th" }, LocaleCatalog.SupportedLocales);
+     [Fact] public void Unknown_locale_falls_back_to_en_and_reports()
+     {
+         var c = new LocaleCatalog();
+diff --git a/tests/Archify.Net.Core.Tests/ParityTests.cs b/tests/Archify.Net.Core.Tests/ParityTests.cs
+index e5ce200..520d080 100644
+--- a/tests/Archify.Net.Core.Tests/ParityTests.cs
++++ b/tests/Archify.Net.Core.Tests/ParityTests.cs
+@@ -367,6 +367,18 @@ public class ParityTests
+         Assert.Equal(Fixtures.Bytes(golden), new System.Text.UTF8Encoding(false).GetBytes(result.Html));   // BOM/encoding guard
+     }
+ 
++    // PORT-014: the v3.3.5 rows tools/capture-fixtures.mjs mints (change marks, emphasis, explanations, payloads, legend modes,
++    // ru/th, layout.mode auto, drilldowns). The manifest names each row's input and golden, and the chain card that turns it green.
++    public static IEnumerable<object[]> V335Targets() =>
++        JsonNode.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/v335-manifest.json")))!.AsArray().Select(row => new object[]
++        {
++            (string)row!["type"]!, Path.Combine(Fixtures.RepoRoot, (string)row["input"]!), Path.Combine(Fixtures.RepoRoot, (string)row["golden"]!),
++        });
++
++    [Theory, MemberData(nameof(V335Targets))]
++    public void V335_render_is_byte_identical_to_upstream(string type, string input, string golden) =>
++        Render_is_byte_identical_to_upstream(type, input, golden);
++
+     // Phase 4, task 6: each type's T/repository-evidence-types.test.mjs example with meta.repository and sources on its first node,
+     // rendered by Node with ARCHIFY_REPO_ROOT on the fixture repo (tools/capture-fixtures.mjs). The payload holds no paths, so the
+     // temp root never reaches the HTML. The last three rows pin badge geometry the per-type rows leave unchanged;
+diff --git a/tests/Archify.Net.Core.Tests/SoftwareNoticesTests.cs b/tests/Archify.Net.Core.Tests/SoftwareNoticesTests.cs
+new file mode 100644
+index 0000000..46945e1
+--- /dev/null
++++ b/tests/Archify.Net.Core.Tests/SoftwareNoticesTests.cs
+@@ -0,0 +1,65 @@
++using System.Security.Cryptography;
++using System.Text;
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using Archify.Net.Shared;
++using Xunit;
++
++namespace Archify.Net.Tests;
++
++// renderers/shared/software-notices.mjs at v3.3.5. The expected length and hash are Node's: `softwareNoticesHtml`
++// imported from upstream, written by tools/capture-fixtures.mjs to tests/fixtures/js/software-notices.json.
++public class SoftwareNoticesTests
++{
++    static string Upstream(string name) => File.ReadAllText(Fixtures.Upstream(name), new UTF8Encoding(false));
++
++    [Fact]
++    public void Script_equals_upstreams_bytes()
++    {
++        var expected = JsonNode.Parse(File.ReadAllText(Fixtures.Fixture("js/software-notices.json")))!;
++        var html = SoftwareNotices.Script(SoftwareNotices.Text(Upstream));
++        var bytes = Encoding.UTF8.GetBytes(html);
++        Assert.Equal(expected["length"]!.GetValue<int>(), bytes.Length);
++        Assert.Equal(expected["sha256"]!.GetValue<string>(), Convert.ToHexStringLower(SHA256.HashData(bytes)));
++        Assert.Equal(html, SoftwareNotices.Html);   // the embedded files are upstream's
++    }
++
++    [Fact]
++    public void Script_round_trips_and_cannot_close_its_element()
++    {
++        var ls = ((char)0x2028).ToString();   // a JS line terminator: JSON.stringify leaves it as is
++        var text = SoftwareNotices.Text(name => name == "NOTICE" ? "a </script><b> " + ls + " \"q\" \\ \n\n" : "x\n");
++        Assert.Equal("NOTICE\na </script><b> " + ls + " \"q\" \\\n\nLICENSE\nx\n\nLICENSE-MIT\nx\n\nTHIRD_PARTY_NOTICES.md\nx", text);
++        var html = SoftwareNotices.Script(text);
++        const string open = "<script type=\"application/json\" id=\"archify-software-notices\">", close = "</script>";
++        Assert.StartsWith(open, html);
++        Assert.EndsWith(close, html);
++        var json = html[open.Length..^close.Length];
++        Assert.DoesNotContain("<", json);
++        Assert.Equal(text, JsonSerializer.Deserialize<string>(json));
++    }
++
++    [Fact]
++    public void Template_gets_the_script_before_its_first_head_end_only()
++    {
++        Assert.Equal("<head>a[N]\n</head><body></head>", SoftwareNotices.InTemplate("<head>a</head><body></head>", "[N]"));
++        Assert.Equal("no head", SoftwareNotices.InTemplate("no head", "[N]"));
++    }
++
++    // JS `String.replace` with a string replacement expands `$&`, `$1`, `$$`…; InTemplate does not. Safe while no notice
++    // file holds a `$`.
++    [Fact]
++    public void Notice_files_hold_no_dollar_sign() =>
++        Assert.All(SoftwareNotices.Files, name => Assert.DoesNotContain("$", Upstream(name)));
++
++    [Fact]
++    public void A_rendered_diagram_carries_the_script_once_before_head_end()
++    {
++        var diagram = ArchifyNet.Render(DiagramType.Architecture, DiagramLoader.Parse(Resources.Example("web-app.architecture.json")));
++        Assert.Null(diagram.Error);
++        var at = diagram.Html.IndexOf(SoftwareNotices.Html, StringComparison.Ordinal);
++        Assert.True(at > 0);
++        Assert.Equal(at + SoftwareNotices.Html.Length, diagram.Html.IndexOf("\n</head>", StringComparison.Ordinal));
++        Assert.Equal(-1, diagram.Html.IndexOf("<script type=\"application/json\" id=\"archify-software-notices\">", at + 10, StringComparison.Ordinal));
++    }
++}
+diff --git a/tests/Archify.Net.Core.Tests/TemplateWriterTests.cs b/tests/Archify.Net.Core.Tests/TemplateWriterTests.cs
+index 99631ec..2e8bffc 100644
+--- a/tests/Archify.Net.Core.Tests/TemplateWriterTests.cs
++++ b/tests/Archify.Net.Core.Tests/TemplateWriterTests.cs
+@@ -17,10 +17,11 @@ public class TemplateWriterTests
+         var diagram = DiagramLoader.Parse(Fixtures.Lf(Fixtures.Upstream($"examples/{input}")));
+         var meta = diagram["meta"]!.AsObject();
+         var catalog = new LocaleCatalog(); if (meta.Str("locale") is not null) catalog.Register(meta.Str("locale"), meta.Obj("translations"));
+-        var template = Resources.Text("assets/template.html");
++        var template = Shared.SoftwareNotices.InTemplate(Resources.Text("assets/template.html"), Shared.SoftwareNotices.Html);
+         var cards = Utils.RenderCards(diagram.Arr("cards"));
+         string Apply(string svg, string cardsHtml) => TemplateWriter.Apply(template, meta.Str("title")!, meta.Str("subtitle"),
+-            svg, cardsHtml, meta.Str("locale"), meta.Str("visual_preset") ?? "classic", null, catalog);
++            svg, cardsHtml, meta.Str("locale"), meta.Str("visual_preset") ?? "classic", null, catalog,
++            diagramButton: input.EndsWith(".architecture.json", StringComparison.Ordinal) && meta["repository"].Truthy());
+ 
+         var skeleton = Apply(SvgSentinel, CardsSentinel);
+         var i = skeleton.IndexOf(SvgSentinel, StringComparison.Ordinal); var j = skeleton.IndexOf(CardsSentinel, StringComparison.Ordinal);
+diff --git a/tests/Archify.Net.Core.Tests/UpstreamDefaults.cs b/tests/Archify.Net.Core.Tests/UpstreamDefaults.cs
+new file mode 100644
+index 0000000..16708cc
+--- /dev/null
++++ b/tests/Archify.Net.Core.Tests/UpstreamDefaults.cs
+@@ -0,0 +1,60 @@
++using System.Runtime.CompilerServices;
++using System.Text.Json.Nodes;
++using Xunit;
++namespace Archify.Net.Tests;
++
++// Decision 8 (PORT-014): the port's pages carry no feedback footer unless the input asks for one. The goldens are Node's
++// unmodified output, footer included, so every test in this assembly renders with upstream's default.
++static class UpstreamDefaults
++{
++    [ModuleInitializer] internal static void Use() => TemplateWriter.FeedbackLinksWhenAbsent = true;
++}
++
++[CollectionDefinition(nameof(PortDefaultsCollection), DisableParallelization = true)]
++public class PortDefaultsCollection;
++
++// The public default, with the seam switched back for the duration; the collection runs alone.
++[Collection(nameof(PortDefaultsCollection))]
++public sealed class FeedbackLinksDefaultTests : IDisposable
++{
++    public FeedbackLinksDefaultTests() => TemplateWriter.FeedbackLinksWhenAbsent = false;
++    public void Dispose() => TemplateWriter.FeedbackLinksWhenAbsent = true;
++
++    static string Page(bool? feedbackLinks)
++    {
++        var diagram = DiagramLoader.Parse(Fixtures.Lf(Fixtures.Upstream("examples/agent-tool-call.workflow.json")));
++        if (feedbackLinks is { } value) diagram["meta"]!["feedback_links"] = value;
++        var result = ArchifyNet.Render(DiagramType.Workflow, diagram);
++        Assert.Null(result.Error);
++        return result.Html;
++    }
++
++    [Fact] public void Absent_means_no_footer()
++    {
++        var page = Page(null);
++        Assert.DoesNotContain("mailto:", page);
++        Assert.DoesNotContain("<footer class=\"page-feedback", page);
++        Assert.DoesNotContain("ARCHIFY:FEEDBACK", page);
++        Assert.Equal(Page(false), page);
++    }
++
++    [Fact] public void True_gives_upstreams_footer()
++    {
++        var page = Page(true);
++        Assert.Contains("mailto:", page);
++        Assert.DoesNotContain("ARCHIFY:FEEDBACK", page);
++        Assert.True(page.Length > Page(false).Length);
++    }
++
++    [Fact] public void Only_an_architecture_with_a_repository_keeps_the_diagnosis_blocks()
++    {
++        Assert.DoesNotContain("ARCHIFY:DIAGNOSIS", Page(null));
++        var catalog = new LocaleCatalog();
++        string Apply(bool diagramButton) => TemplateWriter.Apply(Resources.Text("assets/template.html"), "T", null, "", "", null, "classic", null, catalog,
++            diagramButton: diagramButton);
++        var (with, without) = (Apply(true), Apply(false));
++        Assert.DoesNotContain("ARCHIFY:", with);
++        Assert.DoesNotContain("ARCHIFY:", without);
++        Assert.True(with.Length > without.Length);
++    }
++}
+diff --git a/tests/Archify.Net.Mcp.Tests/UpstreamDefaults.cs b/tests/Archify.Net.Mcp.Tests/UpstreamDefaults.cs
+new file mode 100644
+index 0000000..fabedda
+--- /dev/null
++++ b/tests/Archify.Net.Mcp.Tests/UpstreamDefaults.cs
+@@ -0,0 +1,10 @@
++using System.Runtime.CompilerServices;
++
++namespace Archify.Net.Mcp.Tests;
++
++// Decision 8 (PORT-014): the fixtures are Node's unmodified output, feedback footer included, so every test in this assembly
++// renders with upstream's default. The port's own default is pinned by Core's FeedbackLinksDefaultTests.
++static class UpstreamDefaults
++{
++    [ModuleInitializer] internal static void Use() => TemplateWriter.FeedbackLinksWhenAbsent = true;
++}
+diff --git a/tools/capture-cli-fixtures.mjs b/tools/capture-cli-fixtures.mjs
+index 441828b..8b50573 100644
+--- a/tools/capture-cli-fixtures.mjs
++++ b/tools/capture-cli-fixtures.mjs
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env node
+ // Dev-time only. Mints the expected outputs of upstream's `archify` CLI (bin/archify.mjs) for the C# CLI suite.
+-// Usage: node tools/capture-cli-fixtures.mjs   (from repo root; needs C:\projects\archify at tag v3.2.0, commit 208acba8)
++// Usage: node tools/capture-cli-fixtures.mjs   (from repo root; needs C:\projects\archify at tag v3.3.5, commit 9045d283)
+ // `--only explainer` is a development shortcut the capture never uses: it re-mints the explainer group alone and reads every
+ // earlier fixture back from disk.
+ //
+@@ -63,8 +63,8 @@ function tokenise(text, work) {
+ 
+ const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : undefined;
+ if (ONLY !== undefined && ONLY !== 'explainer') throw new Error('--only takes explainer');
+-// The sidecar-failure group comes from another upstream commit (tools/capture-sidecar-failure-fixtures.mjs) and stays.
+-for (const group of ONLY ? ['explainer'] : fs.existsSync(repo(CLI_FIX)) ? fs.readdirSync(repo(CLI_FIX)).filter((g) => g !== 'sidecar-failure') : []) {
++// Every group is re-minted (sidecar-failure too, since the v3.3.5 re-pin).
++for (const group of ONLY ? ['explainer'] : fs.existsSync(repo(CLI_FIX)) ? fs.readdirSync(repo(CLI_FIX)) : []) {
+   fs.rmSync(repo(`${CLI_FIX}/${group}`), { recursive: true, force: true });
+ }
+ const minted = new Set();
+@@ -203,6 +203,7 @@ mint('help', 'not-a-command-help', ['not-a-command', '--help']);
+ const wf = 'agent-tool-call.workflow.json';
+ const seq = 'cache-miss-request.sequence.json';
+ const arch = 'web-app.architecture.json';
++const expl = 'delivery.explainer.json';
+ const exFiles = (...names) => Object.fromEntries(names.map((n) => [n, `${EX}/${n}`]));
+ const receiptCases = [
+   ['validate-usage-no-args', ['validate', '--json']],
+@@ -214,7 +215,8 @@ const receiptCases = [
+   ['validate-extra-positional', ['validate', 'workflow', wf, 'unexpected-output.html', '--json']],
+   ['validate-unknown-type', ['validate', 'unknown', wf, '--json']],
+   ['validate-repo-root-empty', ['validate', 'architecture', wf, '--repo-root=', '--json']],
+-  ['validate-layout-json-unsupported', ['validate', 'sequence', seq, '--layout-json', '--json']],
++  // v3.3.5 has a layout report for all ten diagram types; only an explainer is refused (artifact-commands.mjs:311-320).
++  ['validate-layout-json-unsupported', ['validate', 'explainer', expl, '--layout-json', '--json']],
+   ['deliver-unknown-option', ['deliver', '--json', 'workflow', wf, '--bogus']],
+   ['deliver-usage-no-args', ['deliver', '--json']],
+   ['deliver-repo-root-missing', ['deliver', 'workflow', wf, '--repo-root', '--json']],
+@@ -226,7 +228,7 @@ const receiptCases = [
+   ['inspect-unsupported-type', ['inspect', 'workflow', wf, '--json']],
+ ];
+ expect(receiptCases.length === 19, '19 receipt cases');
+-const filesFor = (args) => exFiles(...[wf, seq, arch].filter((n) => args.includes(n)));
++const filesFor = (args) => exFiles(...[wf, seq, arch, expl].filter((n) => args.includes(n)));
+ for (const [name, args] of receiptCases) {
+   const { fixture } = mint('arguments', `${name}-json`, args, filesFor(args));
+   expect(fixture.exit === 2 && fixture.stderr === '' && JSON.parse(fixture.stdout).stage === 'arguments', `${name}-json receipt`);
+@@ -274,7 +276,7 @@ mint('arguments', 'guide-unknown-option', ['guide', '--bogus']);
+ // --- validate: every example, json and human; standard-quality variants; failure receipts ---
+ // The ten diagram types; the explainer example (a document, not a diagram) has its own group below.
+ const EXAMPLES = fs.readdirSync(repo(EX)).filter((f) => f.endsWith('.json') && !f.endsWith('.explainer.json')).sort();
+-expect(EXAMPLES.length === 25, `25 examples, found ${EXAMPLES.length}`);
++expect(EXAMPLES.length === 33, `33 examples, found ${EXAMPLES.length}`);   // v3.2.0's 25, checkout-ledger x3, drilldown x5
+ const typeOf = (f) => f.split('.').at(-2);
+ const stem = (f) => f.split('.').slice(0, -1).join('.');
+ for (const f of EXAMPLES) {
+@@ -303,8 +305,9 @@ for (const [name, type, file] of failureInputs) {
+ mint('validate', 'missing-file-json', ['validate', 'workflow', 'missing.json', '--json']);
+ mint('validate', 'missing-file-human', ['validate', 'workflow', 'missing.json']);
+ 
+-// --- layout: validate --layout-json and inspect architecture ---
+-for (const f of EXAMPLES.filter((x) => ['architecture', 'workflow'].includes(typeOf(x)))) {
++// --- layout: validate --layout-json (all ten types since v3.3.x) and inspect architecture; --with-layout (v3.3.x) adds the report
++// to a passing --json verdict ---
++for (const f of EXAMPLES) {
+   mint('layout', stem(f), ['validate', typeOf(f), f, '--layout-json'], exFiles(f));
+   if (typeOf(f) === 'architecture') mint('layout', `inspect-${stem(f)}`, ['inspect', 'architecture', f], exFiles(f));
+ }
+@@ -322,10 +325,23 @@ for (const [name, type, file, shape] of layoutFailures) {
+   mint('layout', name, ['validate', type, file, '--layout-json'], { [file]: inputs[file] });
+ }
+ mint('layout', 'inspect-overflow-label', ['inspect', 'architecture', 'overflow-label.architecture.json'], { 'overflow-label.architecture.json': inputs['overflow-label.architecture.json'] });
++// validate --json --with-layout (artifact-commands.mjs:295-336 at v3.3.5): one passing verdict per type that carries the layout,
++// a failing verdict, and the three argument refusals (without --json, with --layout-json, on inspect).
++for (const f of [wf, seq, arch]) {
++  const { fixture } = mint('layout', `with-layout-${stem(f)}`, ['validate', typeOf(f), f, '--json', '--with-layout'], exFiles(f));
++  expect(fixture.exit === 0 && 'layout' in JSON.parse(fixture.stdout), `with-layout ${f} carries the layout`);
++}
++mint('layout', 'with-layout-failure', ['validate', 'workflow', 'ghost.workflow.json', '--json', '--with-layout'], { 'ghost.workflow.json': inputs['ghost.workflow.json'] });
++for (const [name, args] of [['with-layout-needs-json', ['validate', 'workflow', wf, '--with-layout']],
++  ['with-layout-and-layout-json', ['validate', 'workflow', wf, '--json', '--with-layout', '--layout-json']],
++  ['with-layout-explainer', ['validate', 'explainer', expl, '--json', '--with-layout']],
++  ['with-layout-inspect', ['inspect', 'architecture', arch, '--with-layout']]]) {
++  expect(mint('arguments', name, args, filesFor(args)).fixture.exit === 2, `${name} is an argument refusal`);
++}
+ 
+-// --- check: the 15 checked-in goldens, plus a missing artifact ---
++// --- check: the 20 checked-in goldens (the TARGETS of scripts/render-examples.mjs, upstream/UPSTREAM.md), plus a missing artifact ---
+ const GOLDENS = fs.readdirSync(repo(EX)).filter((f) => f.endsWith('.html')).sort();
+-expect(GOLDENS.length === 15, `15 goldens, found ${GOLDENS.length}`);
++expect(GOLDENS.length === 20, `20 goldens, found ${GOLDENS.length}`);
+ for (const g of GOLDENS) {
+   const { fixture } = mint('check', g.replace(/\.html$/, ''), ['check', g], exFiles(g));
+   expect(fixture.exit === 0, `check ${g} passes`);
+@@ -404,7 +420,7 @@ mint('render', 'demo-directory', ['demo', 'my-demo'], {},
+   (work) => expect(sameBytes(path.join(work, 'my-demo', 'archify-demo.html'), golden('web-app-rendered.html')), 'demo dir equals golden'));
+ mint('render', 'examples', ['examples'], {}, (_, fixture) => {
+   const lines = fixture.stdout.trimEnd().split('\n');
+-  expect(fixture.exit === 0 && lines.length === 15, 'examples prints 15 paths');
++  expect(fixture.exit === 0 && lines.length === 20, 'examples prints 20 paths');
+   for (const line of lines) {
+     const name = path.basename(line);
+     expect(sameBytes(path.join(SKILL, 'examples', name), golden(name)), `examples ${name} equals golden`);
+@@ -1297,9 +1313,9 @@ async function explainerGroup() {
+   craft('explainer/patch-replacement.json', panel('The selected panel has new content.'));
+   craft('explainer/patch-writing.json', panel('We will perform an analysis of each and every request.'));
+   craft('explainer/patch-front-matter.json', panel('A chart follows.', [{ id: 'ch', type: 'chart', text: '---\ntitle: [unclosed\n---\npie\n  "A" : 1' }]));
+-  // The four v3.2.0 cases, as the upstream checkout holds them.
++  // The four cases the CLI fixtures use, as the pinned tag holds them.
+   const CASES = ['first-rental', 'finalize-delivery', 'p99-tail-latency', 'tls-first-visit'];
+-  for (const c of CASES) craft(`explainer/${c}.archify.md`, execFileSync('git', ['-C', path.dirname(UP), 'show', `v3.2.0:docs/cases/explainer/${c}.archify.md`]));
++  for (const c of CASES) craft(`explainer/${c}.archify.md`, execFileSync('git', ['-C', path.dirname(UP), 'show', `v3.3.5:docs/cases/explainer/${c}.archify.md`]));
+ 
+   // The fixed oracle: a copy of the skill with the decided fixes written in.
+   const SKILL_FIXED = path.join(tmpRoot, 'skill-fixed');
+@@ -1547,3 +1563,78 @@ async function explainerGroup() {
+     for (const key of ['stdout', 'stderr']) delete x[key];
+   }, undefined, chromeEnv);
+ }
++
++// --- sidecar-failure (UPSTREAM-002, archify#1071): upstream's receipts for an indeterminate sidecar namespace. Up to v3.2.0 these
++// were stack traces and the group was minted from upstream `dev` commit cd62d505 by its own script; v3.3.5 contains that fix.
++// A fixture also records `entries` (every workdir path afterwards) and `preserved` (the text of each seeded file afterwards). ---
++if (!ONLY) {
++  const ARTIFACT = `${EX}/class-payments-rendered.html`;
++  const missingChrome = { ...env, ARCHIFY_CHROME: path.join(tmpRoot, 'missing-chrome', 'chrome.exe') };   // no failure here may reach a browser
++  const walk = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
++    const full = path.join(dir, e.name);
++    return [path.relative(base, full), ...(e.isDirectory() ? walk(full, base) : [])];
++  });
++  const codes = (receipt) => receipt.diagnostics.map((d) => d.code);
++  const sidecar = (name, args, files, setup, check) => mint('sidecar-failure', name, args, files, (work, f) => {
++    f.entries = walk(work).sort();
++    f.preserved = Object.fromEntries(setup.filter((s) => s.write).map((s) => [s.write, fs.readFileSync(path.join(work, s.write), 'utf8')]));
++    expect(f.exit === 1 && !/\n\s+at /u.test(f.stderr), `${name}: exit 1 without a stack trace, got ${f.exit}\n${f.stderr}`);
++    for (const s of setup.filter((s) => s.write)) expect(f.preserved[s.write] === s.text, `${name}: ${s.write} preserved`);
++    for (const [dest, src] of Object.entries(files)) expect(sameBytes(path.join(work, dest), repo(src)), `${name}: ${dest} bytes preserved`);
++    check(f, f.stdout.startsWith('{') ? JSON.parse(f.stdout) : null);
++  }, setup, missingChrome);
++
++  // 1. An upper-case artifact name in a directory where the probe file cannot be created (T/sidecar-failure-cli.test.mjs:23, with a
++  // real ACL where upstream's test stubs fs.openSync): unknown provenance, and for the browser gates no evidence path either.
++  const locked = { 'locked/Locked.html': ARTIFACT };
++  const deny = [{ denyCreate: 'locked' }];
++  const indeterminate = (d) => d?.code === 'sidecar-case-semantics-indeterminate';
++  for (const [suffix, extra] of [['', []], ['-required', ['--require-provenance']]]) {
++    sidecar(`check-probe-denied${suffix}`, ['check', 'locked/Locked.html', '--json', ...extra], locked, deny, (f, receipt) => {
++      expect(receipt.provenance === 'unknown' && codes(receipt).join() === 'delivery/provenance-unknown'
++        && indeterminate(receipt.diagnostics[0].evidence.namespaceReason), `check-probe-denied${suffix}: ${f.stdout}`);
++      expect(f.entries.join() === ['locked', path.join('locked', 'Locked.html')].join(), `check-probe-denied${suffix}: nothing written`);
++    });
++  }
++  for (const command of ['browser-check', 'visual-check']) {
++    for (const [suffix, format] of [['json', ['--json']], ['summary', ['--summary']], ['human', []]]) {
++      sidecar(`${command}-probe-denied-${suffix}`, [command, 'locked/Locked.html', ...format], locked, deny, (f, receipt) => {
++        expect(f.entries.length === 2, `${command}-probe-denied-${suffix}: nothing written`);
++        if (!receipt) return expect(f.stdout === '' && f.stderr.includes('delivery/provenance-unknown') && f.stderr.includes('viewer/evidence-write'), `${command} human: ${f.stderr}`);
++        expect(receipt.provenance === 'unknown' && codes(receipt).join() === 'delivery/provenance-unknown,viewer/evidence-write'
++          && indeterminate(receipt.diagnostics[1].evidence.errors[0].namespaceReason), `${command}-probe-denied-${suffix}: ${f.stdout}`);
++        if (suffix === 'json') expect(JSON.stringify(receipt.sidecars) === '{"files":[]}', `${command}-probe-denied-json: no sidecars`);
++        else expect(JSON.stringify(receipt.evidence) === '{"screenshots":[]}', `${command}-probe-denied-summary: no evidence`);
++      });
++    }
++  }
++
++  // 2. --out-dir names a regular file (T:40): viewer/evidence-write naming that file, through both failure entry paths (the
++  // provenance refusal with --require-provenance, the engine's input failure without), earlier evidence left alone.
++  const lower = { 'lower.html': ARTIFACT };
++  const outFile = [{ write: 'afile', text: 'preserve' }, { write: 'lower.visual-check.json', text: 'previous evidence' }];
++  for (const command of ['browser-check', 'visual-check']) {
++    for (const [strict, provenance] of [['', []], ['-required', ['--require-provenance']]]) {
++      for (const [suffix, format] of [['json', ['--json']], ['summary', ['--summary']], ['human', []]]) {
++        const name = `${command}-out-dir-file${strict}-${suffix}`;
++        sidecar(name, [command, 'lower.html', ...provenance, ...format, '--out-dir', 'afile'], lower, outFile, (f, receipt) => {
++          expect(f.entries.join() === 'afile,lower.html,lower.visual-check.json', `${name}: nothing written`);
++          if (!receipt) return expect(f.stdout === '' && f.stderr.includes('viewer/evidence-write'), `${name}: ${f.stderr}`);
++          const diagnostic = receipt.diagnostics.find((d) => d.code === 'viewer/evidence-write');
++          expect(diagnostic?.evidence.errors[0].namespaceReason.code === 'sidecar-parent-not-directory'
++            && receipt.visualReview === (command === 'browser-check' ? 'not-requested' : 'pending'), `${name}: ${f.stdout}`);
++          if (suffix === 'json') expect(JSON.stringify(receipt.sidecars) === '{"files":[]}', `${name}: no sidecars`);
++          else expect(JSON.stringify(receipt.evidence) === '{"screenshots":[]}', `${name}: no evidence`);
++        });
++      }
++    }
++  }
++
++  // 3. The artifact argument is a drive root: it has no file name to key a sidecar on (invalid-sidecar-component), and its
++  // directory is the root itself (path.dirname). The provenance refusal is input/artifact-unreadable.
++  sidecar('browser-check-root-artifact-json', ['browser-check', 'C:\\', '--json'], {}, [], (f, receipt) => {
++    expect(codes(receipt).join() === 'input/artifact-unreadable,viewer/evidence-write' && f.entries.length === 0
++      && receipt.diagnostics[1].evidence.errors[0].directory === 'C:\\'
++      && receipt.diagnostics[1].evidence.errors[0].namespaceReason.code === 'invalid-sidecar-component', `browser-check-root-artifact-json: ${f.stdout}`);
++  });
++}
+diff --git a/tools/capture-fixtures.mjs b/tools/capture-fixtures.mjs
+index a1caa00..41afd65 100644
+--- a/tools/capture-fixtures.mjs
++++ b/tools/capture-fixtures.mjs
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env node
+ // Dev-time only. Captures V8 behaviour and upstream renderer output as fixtures for the C# parity suite.
+-// Usage: node tools/capture-fixtures.mjs   (from repo root; needs C:\projects\archify at tag v3.2.0, commit 208acba8)
++// Usage: node tools/capture-fixtures.mjs   (from repo root; needs C:\projects\archify at tag v3.3.5, commit 9045d283)
+ import crypto from 'node:crypto';
+ import fs from 'node:fs';
+ import os from 'node:os';
+@@ -711,6 +711,10 @@ const optionGoldens = [   // [type, input, golden, quality]
+ ];
+ for (const [type, input, golden, quality] of optionGoldens) renderEnv(type, input, out(`goldens/${golden}`), { ARCHIFY_QUALITY_PROFILE: quality });
+ for (const [type, input, golden] of targets) render(type, input, out(`goldens/${golden}`));
++// Two hand-authored inputs whose pages live beside them (ParityTests Grid_layout…, No_profile_fixture_is_advisory); until the
++// v3.3.5 re-pin they were rendered by hand.
++render('architecture', out('fixtures/diagrams/grid-layout.architecture.json'), out('fixtures/diagrams/grid-layout-rendered.html'));
++renderEnv('architecture', out('fixtures/diagrams/web-app.no-profile.architecture.json'), out('fixtures/diagrams/web-app.no-profile.showcase-rendered.html'), { ARCHIFY_QUALITY_PROFILE: 'showcase' });
+ // TEST-003 outcomes (survey-test3 §1): a later upstream change must not silently empty these rows.
+ {
+   const html = (n) => fs.readFileSync(out(`goldens/${n}-rendered.html`), 'utf8');
+@@ -738,7 +742,11 @@ for (const [type, input, golden] of targets) render(type, input, out(`goldens/${
+ // The standard-profile crossing golden renders, but its report fails `orthogonal_arrows`: the authored `via` routes leave and
+ // enter their ports on diagonal segments. `relationship_crossings` passes.
+ const checkerFails = new Set(['orders.crossing-standard-rendered']);
+-const upstreamGoldens = fs.readdirSync(EX).filter((f) => f.endsWith('.html')).map((f) => path.join(EX, f));
++// v3.3.5 ships no rendered pages in archify/examples: the 20 pages are the port's copy in upstream/examples (UPSTREAM.md), each
++// equal to Node's render of its JSON (scripts/render-examples.mjs).
++const COPIED_EX = path.join(ROOT, 'upstream', 'examples');
++const upstreamGoldens = fs.readdirSync(COPIED_EX).filter((f) => f.endsWith('.html')).map((f) => path.join(COPIED_EX, f));
++if (upstreamGoldens.length !== 20) throw new Error();
+ function writeCheckerReport(html) {
+   const expectFail = checkerFails.has(path.basename(html, '.html'));
+   let stdout;
+@@ -1024,24 +1032,52 @@ for (const [name, input] of [['waterfall-checkout-request', path.join(EX, 'check
+     } }
+ }
+ // --- phase 3 manifest: one row per workflow/dataflow input, with owning task and (workflow) the compiler branches it reaches ---
+-// Coverage probe: workflow-compiler.mjs with a tag call inserted after each anchor, imported from a data: URL (relative imports made absolute).
+-const wfCompilerPath = path.join(UP, 'renderers/workflow/workflow-compiler.mjs');
+-const wfFileUrl = pathToFileURL(wfCompilerPath).href;
+-let wfProbeSrc = fs.readFileSync(wfCompilerPath, 'utf8').replace(/\r\n/g, '\n')
+-  .replace(/from '(\.[^']+)'/g, (_, rel) => `from '${new URL(rel, wfFileUrl).href}'`);
+-for (const [tag, anchor] of [
+-  ['controlled', 'function readableControlledRoute(edge, from, to) {\n'],
+-  ['preset', 'function readablePresetVia(edge, from, to, start, end, fromSide, toSide) {\n'],
+-  ['sizing', 'widthOverrides.set(node.id, width);\n'],
+-  ['endpoint-repairs', 'function automaticEndpointRepairs(edge, selected, from, to, naturalFromSide, naturalToSide, narrowSlots = false) {\n'],
+-  ['internal-detour', 'function readableInternalDetourPlans(edge, selected, from, to, naturalFromSide, naturalToSide) {\n'],
+-  ['free-space', 'function readableFreeSpacePlans(edge, selected, from, to, naturalFromSide, naturalToSide) {\n'],
+-]) {
+-  const count = wfProbeSrc.split(anchor).length - 1;
+-  if (count !== 1) throw new Error(`coverage probe anchor ${tag}: ${count} occurrences, expected 1`);
+-  wfProbeSrc = wfProbeSrc.replace(anchor, () => `${anchor}globalThis.__wfcov?.add('${tag}');\n`);
+-}
+-const wfProbe = await import(`data:text/javascript;base64,${Buffer.from(wfProbeSrc).toString('base64')}`);
++// A private instance of one renderer directory, with source edits. Since v3.3.x the compilers are split over sibling modules, so
++// an in-thread load hook gives every `./sibling.mjs` of a `?tag` module the same `?tag` (an earlier import cannot serve the
++// unedited module) and rewrites the files named in `edits` in memory; `../shared/*` stays the instance imp() uses. Each anchor
++// must occur exactly once, and every edited file must have been loaded.
++const { registerHooks } = await import('node:module');
++async function taggedImport(tag, rels, edits) {
++  const edited = new Set();
++  const hook = registerHooks({
++    resolve(specifier, context, nextResolve) {
++      const resolved = nextResolve(specifier, context);
++      return context.parentURL?.endsWith(`?${tag}`) && specifier.startsWith('./') ? { ...resolved, url: `${resolved.url}?${tag}` } : resolved;
++    },
++    load(url, context, nextLoad) {
++      const result = nextLoad(url, context);
++      const file = url.endsWith(`?${tag}`) ? path.posix.basename(url.slice(0, -tag.length - 1)) : null;
++      if (!file || !edits[file]) return result;
++      let src = String(result.source).replace(/\r\n/g, '\n');
++      for (const [anchor, replacement] of edits[file]) {
++        const count = src.split(anchor).length - 1;
++        if (count !== 1) throw new Error(`${tag}: anchor in ${file} has ${count} occurrences, expected 1: ${anchor}`);
++        src = src.replace(anchor, () => replacement);
++      }
++      edited.add(file);
++      return { ...result, source: src, shortCircuit: true };
++    },
++  });
++  try {
++    const modules = [];
++    for (const rel of rels) modules.push(await import(`${pathToFileURL(path.join(UP, rel)).href}?${tag}`));
++    for (const file of Object.keys(edits)) if (!edited.has(file)) throw new Error(`${tag}: ${file} was never loaded`);
++    return modules;
++  } finally { hook.deregister(); }
++}
++// Coverage probe: the workflow compiler with a tag call inserted after each anchor (workflow-routing.mjs's router closures since
++// the v3.3.x split; `sizing` is still in workflow-compiler.mjs).
++const covered = (tag, anchor) => [anchor, `${anchor}globalThis.__wfcov?.add('${tag}');\n`];
++const [wfProbe] = await taggedImport('wfcov', ['renderers/workflow/workflow-compiler.mjs'], {
++  'workflow-routing.mjs': [
++    covered('controlled', 'function readableControlledRoute(edge, from, to) {\n'),
++    covered('preset', 'function readablePresetVia(edge, from, to, start, end, fromSide, toSide) {\n'),
++    covered('endpoint-repairs', 'function automaticEndpointRepairs(edge, selected, from, to, naturalFromSide, naturalToSide, narrowSlots = false) {\n'),
++    covered('internal-detour', 'function readableInternalDetourPlans(edge, selected, from, to, naturalFromSide, naturalToSide) {\n'),
++    covered('free-space', 'function readableFreeSpacePlans(edge, selected, from, to, naturalFromSide, naturalToSide) {\n'),
++  ],
++  'workflow-compiler.mjs': [covered('sizing', 'widthOverrides.set(node.id, width);\n')],
++});
+ const coverageOf = (workflow, qualityProfile) => {
+   globalThis.__wfcov = new Set();
+   wfProbe.compileWorkflow({ workflow: JSON.parse(JSON.stringify(workflow)), qualityProfile, sourceEvidence: null });
+@@ -1257,7 +1293,8 @@ const erdFaults = [   // [name, targets, edit, env]
+   ['erd-domain-off-canvas', [['erd/domain-not-drawn', 'off-canvas']], (d) => { d.layout.origin = [5, 44]; }],
+   ['erd-domain-band-covers', [['erd/domain-not-drawn', 'band-covers-entity']], (d) => { d.layout.gapY = 16; }],
+   ['erd-header-capacity', [['erd/header-text-capacity']], (d) => { d.entities[0].label = 'CUSTOMER_ACCOUNT_DIRECTORY_RECORD_LONG'; }],
+-  ['erd-attribute-capacity', [['erd/attribute-text-capacity']], (d) => { d.entities[0].attributes[1].name = 'primary_verified_contact_email_address'; }],
++  // v3.3.5 sizes a table without an explicit width from its rows, so the capacity check needs an authored width.
++  ['erd-attribute-capacity', [['erd/attribute-text-capacity']], (d) => { d.entities[0].width = 200; d.entities[0].attributes[1].name = 'primary_verified_contact_email_address'; }],
+   ['erd-marker-capacity', [['layout/marker-capacity']], (d) => {
+     d.entities[0].attributes = [{ name: 'id', type: 'bigint', key: 'pk' }];
+     for (let i = 0; i < 4; i++) d.relationships.push({ id: 'extra_' + i, from: 'order', to: 'customer', fromCardinality: 'many', toCardinality: 'one' });
+@@ -1265,8 +1302,9 @@ const erdFaults = [   // [name, targets, edit, env]
+   ['erd-duplicate-entity', [['layout/constraint']], (d) => { d.entities.push({ ...structuredClone(d.entities[0]), row: 2 }); }],
+   ['erd-self-loop', [['layout/constraint']], (d) => { d.relationships.push({ from: 'customer', to: 'customer', fromCardinality: 'one', toCardinality: 'many' }); }],
+   ['erd-legend-overflow', [['legend/vertical-overflow']], (d) => { d.meta.viewBox = [980, 480]; }],
+-  // customer is an endpoint of the one labelled relationship (`placed by`): NaN geometry reaches labelPoint -> JS TypeError (P2).
+-  ['erd-unplaced-labelled', [['internal/unclassified']], (d) => { delete d.entities[0].row; delete d.entities[0].col; }],
++  // customer is an endpoint of the one labelled relationship (`placed by`). Up to v3.2.0 NaN geometry reached labelPoint and threw a JS
++  // TypeError (internal/unclassified); v3.3.5 reports the same classified problems as the unlabelled case below.
++  ['erd-unplaced-labelled', [['layout/constraint'], ['erd/domain-not-drawn', 'no-grid'], ['erd/domain-not-drawn', 'off-canvas']], (d) => { delete d.entities[0].row; delete d.entities[0].col; }],
+   // Same without labels: no crash, NaN comparisons give the grid problem plus no-grid / off-canvas domains (pinned in full).
+   ['erd-unplaced-unlabelled', [['layout/constraint'], ['erd/domain-not-drawn', 'no-grid'], ['erd/domain-not-drawn', 'off-canvas']],
+     (d) => { delete d.entities[0].row; delete d.entities[0].col; for (const r of d.relationships) delete r.label; }],
+@@ -1513,7 +1551,9 @@ const evidenceScenarios = [
+     evArch(GH, [{ path: 'src/router.js', line: 1, end_line: 99 }], [{ path: 'src/store.js', line: 1, end_line: 9 }]),
+     ['repository-evidence/line-out-of-range', 'repository-evidence/line-out-of-range']],
+   ['path-invalid', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src\\router.js' }]), ['repository-evidence/path-invalid']],
+-  ['directory-path', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src', line: 1 }]), ['repository-evidence/file-missing']],
++  // v3.3.5 accepts a directory as a source; only a line on it is refused (repository-evidence.mjs:376-382; file-missing up to v3.2.0).
++  ['directory-path', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src', line: 1 }]), ['repository-evidence/directory-line']],
++  ['directory-source', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src' }]), 'payload'],
+   ['line-required', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src/router.js', end_line: 2 }]), ['repository-evidence/line-required']],
+   ['line-range-invalid', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src/router.js', line: 3, end_line: 1 }]),
+     ['repository-evidence/line-range-invalid']],
+@@ -1646,10 +1686,11 @@ for (const [tag, anchor, before] of [['compact-block', '  if (source) {\n', fals
+ }
+ const tfProbeChild = String.raw`
+ import { registerHooks } from 'node:module';
++import { fileURLToPath } from 'node:url';
+ const [tfUrl, dataUrl, renderer, input, output] = process.argv.slice(1);
+ registerHooks({ resolve(specifier, context, next) { const r = next(specifier, context); return r.url === tfUrl ? { url: dataUrl, shortCircuit: true } : r; } });
+ globalThis.__tfcov = {};
+-process.argv = [process.argv[0], renderer, input, output];
++process.argv = [process.argv[0], fileURLToPath(renderer), input, output];   // v3.3.5 renderers run only as the entry (sameEntry on argv[1])
+ await import(renderer);
+ process.stdout.write('\nTFCOV ' + JSON.stringify(globalThis.__tfcov) + '\n');`;
+ const tfProbeOut = path.join(evidenceTemp(), 'probe.html');
+@@ -1765,23 +1806,13 @@ write('fixtures/js/label-capacity.json', {
+       output: result.map((rect, i) => ({ same: rect === scene.labels[i], ...labelJson(rect) })) };
+   }),
+ });
+-// --- dataflow joint-label-routing.mjs: repairLabelRoutes input and output, recorded inside the real compile. An in-thread load hook
+-// rewrites dataflow-compiler.mjs in memory (a `?joint-capture` instance, so an earlier import cannot serve the unhooked module) to route
+-// the call through globalThis.__jlr. Relations serialise as {id, from, to, pins}; sideFor becomes a relationIndex -> sides table.
++// --- dataflow joint-label-routing.mjs: repairLabelRoutes input and output, recorded inside the real compile. taggedImport rewrites
++// the call site (dataflow-labels.mjs since the v3.3.x split) in a `?joint-capture` instance of the compiler to route the call
++// through globalThis.__jlr. Relations serialise as {id, from, to, pins}; sideFor becomes a relationIndex -> sides table.
+ // `same` flags record identity (R9): the compiler adopts a proposal only when `labels !== resolvedLabelRects`. ---
+-const { registerHooks } = await import('node:module');
+-const JLR_ANCHOR = 'const proposal = repairLabelRoutes({';
+-const jlrHook = registerHooks({
+-  load(url, context, nextLoad) {
+-    const result = nextLoad(url, context);
+-    if (!url.endsWith('/renderers/dataflow/dataflow-compiler.mjs?joint-capture')) return result;
+-    const src = String(result.source);
+-    if (src.split(JLR_ANCHOR).length !== 2) throw new Error(`anchor not unique: ${JLR_ANCHOR}`);
+-    return { ...result, source: src.replace(JLR_ANCHOR, () => 'const proposal = globalThis.__jlr(repairLabelRoutes, {'), shortCircuit: true };
+-  },
++const [{ compileDataflow: compileDataflowJoint }] = await taggedImport('joint-capture', ['renderers/dataflow/dataflow-compiler.mjs'], {
++  'dataflow-labels.mjs': [['const proposal = repairLabelRoutes({', 'const proposal = globalThis.__jlr(repairLabelRoutes, {']],
+ });
+-const { compileDataflow: compileDataflowJoint } = await import(pathToFileURL(path.join(UP, 'renderers/dataflow/dataflow-compiler.mjs')).href + '?joint-capture');
+-jlrHook.deregister();
+ // PIN_KEYS (manifest block above) is joint-label-routing.mjs:16-18's `pinned` key set plus `via` and `route`.
+ const relationJson = (flow) => ({ id: flow.id, from: flow.from, to: flow.to,
+   pins: Object.fromEntries(PIN_KEYS.filter((k) => flow[k] !== undefined).map((k) => [k, flow[k]])) });
+@@ -1818,19 +1849,19 @@ for (const name of ['first-draft.joint-label-routing#0', 'first-draft.rejected-g
+   if (jointRows.find((r) => r.name === name)?.output.labelsSame !== false) throw new Error(`repairLabelRoutes: ${name} no longer changes a label`);
+ }
+ write('fixtures/js/joint-label-routing.json', jointRows);
+-// --- workflow model (Task 6): workflow-compiler.mjs's module-level clusters A-D through a shimmed copy (relative imports made absolute,
+-// so the shim shares every shared/MG module instance with imp(); the private functions exported) written to os.tmpdir(); MG and PR
++// --- workflow model (Task 6): the module-level clusters A-D, since the v3.3.x split in workflow-layout.mjs and
++// workflow-validation.mjs, through a `?wm` instance (taggedImport) that also exports layout's two private functions; MG and PR
+ // imported directly. canonicalReadableWorkflow runs before createReadableLayout on every row: it fills the automaticNodeWidths WeakMap.
++// v3.2.0's workflowNodeTextProblems is now the `problems` of measureWorkflowNodeText.
+ // Rows: every manifest workflow input (deduplicated by file), three fault inputs (unknown lane → NaN geometry, semantic codes) and
+ // crafted edits of holiday-planning / incident-response, embedded as `document` (no new input files). ---
+-const WM_EXPORTS = ['createReadableLayout', 'canonicalReadableWorkflow', 'semanticContractDiagnostics', 'automaticNodeWidth', 'authoredNodeWidth',
+-  'stableValueKey', 'compareWorkflowEdges', 'resolveWorkflowLegendFootprint', 'createWorkflowLaneGeometry', 'measureWorkflowNodes',
+-  'workflowNodeTextProblems', 'createWorkflowStepIndexes', 'createLegacyLayout', 'hasAbsoluteWorkflowPins', 'hasVerticalStack', 'usesIndependentLaneMeasurement'];
+-const wmShimPath = path.join(os.tmpdir(), 'archify-net-workflow-model-shim.mjs');
+-fs.writeFileSync(wmShimPath, fs.readFileSync(wfCompilerPath, 'utf8').replace(/\r\n/g, '\n')
+-  .replace(/from '(\.\.\/shared\/[^']+|\.\/workflow-[^']+)'/g, (_, rel) => `from '${new URL(rel, wfFileUrl).href}'`)
+-  + `\nexport { ${WM_EXPORTS.join(', ')} };\n`);
+-const wm = await import(pathToFileURL(wmShimPath).href);
++const [wmLayout, wmValidation] = await taggedImport('wm', ['renderers/workflow/workflow-layout.mjs', 'renderers/workflow/workflow-validation.mjs'], {
++  'workflow-layout.mjs': [
++    ['\nfunction usesIndependentLaneMeasurement(workflow) {\n', '\nexport function usesIndependentLaneMeasurement(workflow) {\n'],
++    ['\nfunction authoredNodeWidth(node) {\n', '\nexport function authoredNodeWidth(node) {\n'],
++  ],
++});
++const wm = { ...wmLayout, semanticContractDiagnostics: wmValidation.semanticContractDiagnostics };
+ const mg = await imp('renderers/workflow/workflow-migration-geometry.mjs');
+ const { proposeWorkflowPlacement } = await imp('renderers/workflow/workflow-placement-repair.mjs');
+ const { registerLocale } = await imp('renderers/shared/i18n.mjs');
+@@ -1890,17 +1921,18 @@ const layoutJson = (layout) => ({ ...layout, ...(layout.channelLabelEdgeKeys ? {
+ function measuredJson(doc) {
+   registerLocale(doc.meta?.locale, doc.meta?.translations);   // as the loader does before any renderer runs
+   const layout = doc.schema_version === 2 ? wm.createReadableLayout(doc, {}) : wm.createLegacyLayout();
+-  const legend = wm.resolveWorkflowLegendFootprint(doc, layout);
++  const legend = wm.resolveWorkflowLegendFootprint(doc, layout, wm.workflowChangeReview(doc));   // workflow-compiler.mjs:331-337
+   const lanes = wm.createWorkflowLaneGeometry(doc, layout, legend.legendExtraHeight, legend.minimumCanvasWidth);
+   const { nodes, nodeTextFit } = wm.measureWorkflowNodes(doc, layout, lanes);
+   return {
+-    legend: { entries: legend.workflowLegendEntries.map((e) => [e.kind, e.label]), present: [...legend.presentLegendKinds],
+-      packingWidth: legend.legendPackingWidth, rows: legend.packedLegendFootprint.rowCount, extraHeight: legend.legendExtraHeight,
++    // v3.3.5 no longer returns presentLegendKinds or packedLegendFootprint; the fixture lost `present` and `rows`.
++    legend: { entries: legend.workflowLegendEntries.map((e) => [e.kind, e.label]),
++      packingWidth: legend.legendPackingWidth, extraHeight: legend.legendExtraHeight,
+       minimumCanvasWidth: legend.minimumCanvasWidth },
+     autoHeight: lanes.autoHeight, initialViewBox: lanes.initialViewBox, laneTops: doc.lanes.map((l) => lanes.laneTop(l.id)),
+     laneHeights: doc.lanes.map((_, i) => lanes.laneHeight(i)), lastLaneBottom: lanes.lastLaneBottom(), legendY: lanes.legendY(),
+     nodes: [...nodes.values()].map((n) => ({ id: n.id, x: n.x, y: n.y, width: n.width, height: n.height, cx: n.cx, cy: n.cy,
+-      context: lanes.nodeContext(n), problems: wm.workflowNodeTextProblems(n, nodeTextFit) })),
++      context: lanes.nodeContext(n), problems: wm.measureWorkflowNodeText(n, nodeTextFit).problems })),
+   };
+ }
+ const wmModel = wmRows.map((row) => {
+@@ -2397,6 +2429,174 @@ write('fixtures/js/pele-tokens.json', {
+   fit: { titleRoom: P.titleRoom({ padding: 8 }), capWidth: P.capWidth({}, 480, 200, 30), fitWidth: P.fitWidth({}, 480, 200, (plot, narrow) => ({ svg: `${plot}|${narrow}`, width: plot, height: 1, links: [] })).svg },
+ });
+ 
++// --- v3.3.5 (PORT-014): inputs for behaviour the older groups never looked at. Each row is one edit of an upstream example (or a
++// document from upstream's tests), rendered by Node, with an assertion that the page shows the branch it is there for. The rows
++// go into fixtures/diagrams/v335-manifest.json: {name, type, input, golden, card} with repo-relative paths; `card` is the chain
++// card of the PORT-014 plan that turns the row green. The five drilldown examples and the three checkout-ledger examples
++// (drilldowns, href, parentHref; PR change marks) are rows too. ---
++{
++  const SHAPES = {   // type: [example, node-like collection, relationship-like collection]
++    architecture: ['web-app.architecture.json', 'components', 'connections'],
++    workflow: ['agent-tool-call.workflow.json', 'nodes', 'edges'],
++    sequence: ['cache-miss-request.sequence.json', 'participants', 'messages'],
++    dataflow: ['product-analytics.dataflow.json', 'nodes', 'flows'],
++    lifecycle: ['agent-run.lifecycle.json', 'states', 'transitions'],
++    erd: ['orders.erd.json', 'entities', 'relationships'],
++    tree: ['payment-platform.tree.json', 'nodes', null],
++    class: ['payments.class.json', 'types', 'relationships'],
++    timeline: ['payment-incident.timeline.json', 'events', 'lanes'],
++    waterfall: ['checkout-request.waterfall.json', 'spans', null],
++  };
++  const rows = [];
++  const svgOf = (html) => html.slice(html.indexOf('<svg viewBox='), html.indexOf('</svg>', html.indexOf('<svg viewBox=')));
++  const has = (re) => (html) => re.test(svgOf(html));
++  const script = (id) => (html) => html.includes(`<script id="${id}" type="application/json">{`);
++  const add = (type, name, card, doc, reaches, what) => {
++    const input = `tests/fixtures/diagrams/v335-${name}.${type}.json`, golden = `tests/goldens/v335-${name}.${type}-rendered.html`;
++    write(`fixtures/diagrams/v335-${name}.${type}.json`, doc);
++    render(type, path.join(ROOT, input), path.join(ROOT, golden));
++    const html = fs.readFileSync(path.join(ROOT, golden), 'utf8');
++    if (!reaches(html)) throw new Error(`v335-${name}.${type}: ${what}`);
++    writeCheckerReport(path.join(ROOT, golden));
++    rows.push({ name: `v335-${name}.${type}`, type, input, golden, card });
++  };
++  for (const [type, [file, nodes, rels]] of Object.entries(SHAPES)) {
++    const change = ex(file);
++    ['added', 'modified', 'removed'].forEach((status, i) => { if (change[nodes][i]) change[nodes][i].change = status; });
++    if (rels && change[rels][0]) change[rels][0].change = 'added';
++    add(type, 'change', 'C8', change, has(/ data-change="(?:added|modified|removed)"/), 'no change mark drawn');
++    const emphasis = ex(file);
++    emphasis[nodes][0].emphasis = true;
++    if (rels) emphasis[rels][0].emphasis = true;
++    add(type, 'emphasis', 'C8', emphasis, has(/ data-emphasis=/), 'no emphasis drawn');
++    if (['architecture', 'workflow', 'sequence', 'dataflow', 'lifecycle'].includes(type)) {
++      const explained = ex(file);
++      explained[nodes][0].explanation = 'Why this element exists, in a sentence with <angle> & ampersand.';
++      add(type, 'explanation', 'C8', explained, script('archify-explanations-data'), 'no EXPLANATIONS_DATA block');
++    }
++    if (['sequence', 'dataflow'].includes(type)) {
++      const payload = ex(file);
++      payload[rels][0].payload = { summary: 'Order <draft> & totals', contentType: 'application/json' };
++      add(type, 'payload', 'C8', payload, script('archify-payloads-data'), 'no PAYLOADS_DATA block');
++    }
++    if (['tree', 'timeline', 'waterfall', 'lifecycle'].includes(type)) {
++      const pages = ['all', 'hidden'].map((mode) => {
++        // tree, timeline and waterfall draw a legend only for change marks (changeLegendEntries), so the mode needs them.
++        const legend = type === 'lifecycle' ? ex(file) : structuredClone(change);
++        legend.meta.legend = { ...(legend.meta.legend ?? {}), mode };
++        let page;
++        add(type, `legend-${mode}`, 'C3', legend, (html) => { page = html; return true; }, '');
++        return page;
++      });
++      if (svgOf(pages[0]) === svgOf(pages[1])) throw new Error(`v335-legend.${type}: meta.legend.mode changes nothing`);
++    }
++  }
++  for (const locale of ['ru', 'th']) {
++    const doc = ex('orders.erd.json');
++    doc.meta.locale = locale;
++    add('erd', `locale-${locale}`, 'C5', doc, (html) => html.includes(`<html lang="${locale}"`), 'the page is not in that locale');
++  }
++  { const doc = ex('web-app.architecture.json'); doc.meta.feedback_links = false;
++    add('architecture', 'no-feedback', 'C4', doc, (html) => !html.includes('<footer class="page-feedback'), 'the feedback footer is still there'); }
++  { const doc = ex('agent-run.lifecycle.json'); doc.meta.legend = { entries: { final: { label: 'Finished' } } };
++    add('lifecycle', 'legend-final', 'C3', doc, (html) => svgOf(html).includes('Finished'), 'the final legend entry is not drawn'); }
++  // layout.mode "auto": T/architecture-aesthetic-composition.test.mjs:21-42 (a vertical spine) at both qualities, and an example
++  // with its coordinates taken out.
++  const spine = (quality) => ({
++    schema_version: 1, diagram_type: 'architecture', meta: { title: 'Spine alignment', output: 'out.html', quality_profile: quality },
++    layout: { mode: 'auto' },
++    components: [
++      { id: 'sdk', type: 'frontend', label: 'Python SDK', sublabel: 'Remote client' },
++      { id: 'cli', type: 'frontend', label: 'CLI Runner', sublabel: 'Local dev' },
++      { id: 'api', type: 'external', label: 'API Gateway', sublabel: 'Service' },
++      { id: 'runtime', type: 'backend', label: 'Execution Runtime', sublabel: 'Plan · Dispatch · Commit' },
++      { id: 'cache', type: 'database', label: 'Checkpoint DB', sublabel: 'SQLite' },
++      { id: 'tasks', type: 'backend', label: 'Task Runner', sublabel: 'Retries' },
++      { id: 'store', type: 'database', label: 'Store', sublabel: 'Key-value state' },
++    ],
++    connections: [
++      { from: 'sdk', to: 'api', label: 'HTTP stream' },
++      { from: 'cli', to: 'api', label: 'Start server' },
++      { from: 'api', to: 'runtime', label: 'Load graph' },
++      { from: 'runtime', to: 'cache', label: 'Save checkpoint' },
++      { from: 'runtime', to: 'tasks', label: 'Dispatch', variant: 'emphasis' },
++      { from: 'tasks', to: 'store', label: 'Read and write' },
++    ],
++  });
++  const drawn = has(/ data-node-id="/);
++  add('architecture', 'auto-spine-showcase', 'C13', spine('showcase'), drawn, 'nothing drawn');
++  add('architecture', 'auto-spine-standard', 'C13', spine('standard'), drawn, 'nothing drawn');
++  for (const [name, file, type, card] of [
++    ['drilldown-overview', 'drilldown-overview.html', 'architecture', 'C8'], ['drilldown-platform', 'drilldown-platform.html', 'architecture', 'C8'],
++    ['drilldown-integrations', 'drilldown-integrations.html', 'architecture', 'C8'], ['drilldown-api', 'drilldown-api-dataflow.html', 'dataflow', 'C8'],
++    ['drilldown-api', 'drilldown-api-sequence.html', 'sequence', 'C8']]) {
++    rows.push({ name: `${name}.${type}`, type, input: `upstream/examples/${name}.${type}.json`, golden: `upstream/examples/${file}`, card });
++  }
++  for (const type of ['architecture', 'erd', 'sequence']) {
++    const golden = `tests/goldens/checkout-ledger.${type}-rendered.html`;
++    render(type, path.join(EX, `checkout-ledger.${type}.json`), path.join(ROOT, golden));
++    if (!has(/ data-change="/)(fs.readFileSync(path.join(ROOT, golden), 'utf8'))) throw new Error(`checkout-ledger.${type}: no change mark drawn`);
++    writeCheckerReport(path.join(ROOT, golden));
++    rows.push({ name: `checkout-ledger.${type}`, type, input: `upstream/examples/checkout-ledger.${type}.json`, golden, card: 'C8' });
++  }
++  // T/architecture-aesthetic-composition.test.mjs:53-83: lateral pendant subtrees beside the spine.
++  add('architecture', 'auto-lateral', 'C13', {
++    schema_version: 1, diagram_type: 'architecture', meta: { title: 'Lateral subtree', output: 'out.html', quality_profile: 'showcase' },
++    layout: { mode: 'auto' },
++    components: [
++      { id: 'cfg', type: 'external', label: 'Config CLI', sublabel: 'Admin API' },
++      { id: 'core', type: 'backend', label: 'Core Runtime', sublabel: 'Lifecycle' },
++      { id: 'http', type: 'backend', label: 'HTTP App', sublabel: 'Routing chain' },
++      { id: 'proxy', type: 'backend', label: 'Reverse Proxy', sublabel: 'Upstream pool' },
++      { id: 'up', type: 'external', label: 'Upstream', sublabel: 'Origin' },
++      { id: 'files', type: 'backend', label: 'File Server', sublabel: 'Static files' },
++      { id: 'disk', type: 'database', label: 'Local Disk', sublabel: 'OS filesystem' },
++      { id: 'tls', type: 'security', label: 'TLS Manager', sublabel: 'Handshake & certs' },
++      { id: 'acme', type: 'external', label: 'ACME CA', sublabel: 'Certificate issuer' },
++      { id: 'pki', type: 'security', label: 'Internal PKI', sublabel: 'Local CA' },
++      { id: 'vault', type: 'database', label: 'Cert Storage', sublabel: 'Keys & PEM' },
++    ],
++    connections: [
++      { from: 'cfg', to: 'core', label: 'Load JSON' },
++      { from: 'core', to: 'http', label: 'Start HTTP' },
++      { from: 'http', to: 'proxy', label: 'Route proxy', variant: 'emphasis' },
++      { from: 'proxy', to: 'up', label: 'Forward', variant: 'emphasis' },
++      { from: 'http', to: 'files', label: 'Serve files' },
++      { from: 'files', to: 'disk', label: 'Read file' },
++      { from: 'http', to: 'tls', label: 'Manage TLS domains', variant: 'security' },
++      { from: 'tls', to: 'acme', label: 'Request ACME', variant: 'security' },
++      { from: 'tls', to: 'pki', label: 'Sign internal', variant: 'security' },
++      { from: 'tls', to: 'vault', label: 'Store certs' },
++    ],
++  }, drawn, 'nothing drawn');
++  // T/dataflow-automatic-layout.test.mjs:44-66 pipeline(), with every `row` taken out: the automatic row assignment.
++  add('dataflow', 'no-rows', 'C7', {
++    schema_version: 1, diagram_type: 'dataflow', meta: { title: 'Request processing', output: 'diagram.html', quality_profile: 'showcase' },
++    stages: ['Input', 'Prepare', 'Execute', 'Decode', 'Output'].map((label) => ({ label })),
++    nodes: [
++      { id: 'input', type: 'frontend', label: 'Configuration', stage: 0 },
++      { id: 'prepare', type: 'backend', label: 'Invocation', stage: 1 },
++      { id: 'task', type: 'backend', label: 'Task', stage: 2 },
++      { id: 'provider', type: 'external', label: 'Provider', stage: 2 },
++      { id: 'bytes', type: 'external', label: 'Log bytes', stage: 3 },
++      { id: 'decoded', type: 'backend', label: 'Answer and status', stage: 3, sublabel: 'success / failed / timeout / cancelled' },
++      { id: 'output', type: 'backend', label: 'Ordered results', stage: 4, sublabel: 'complete / partial / failed' },
++      { id: 'archive', type: 'database', label: 'Archive', stage: 4 },
++    ],
++    flows: [
++      ['input', 'prepare', 'configuration'], ['prepare', 'task', 'task input'], ['task', 'provider', 'command'], ['provider', 'bytes', 'log bytes'],
++      ['bytes', 'decoded', 'decode'], ['task', 'decoded', 'timeout / cancellation'], ['decoded', 'output', 'answer'], ['output', 'archive', 'save mode'],
++    ].map(([from, to, label], index) => ({ id: `f${index}`, from, to, label })),
++  }, drawn, 'nothing drawn');
++  write('fixtures/diagrams/v335-manifest.json', rows);
++  // The DIAGNOSIS blocks stay only for an architecture with meta.repository: the evidence goldens above are that pair.
++  for (const [type, kept] of [['architecture', true], ['workflow', false]]) {
++    if (fs.readFileSync(out(`goldens/${type}.evidence-rendered.html`), 'utf8').includes('id="code-analysis-dialog"') !== kept) throw new Error(`${type}.evidence: DIAGNOSIS blocks ${kept ? 'missing' : 'kept'}`);
++  }
++  // The notices block every page carries (Decision 3): its length and digest, so the port's embedded copy is checked against Node's.
++  const { softwareNoticesHtml } = await imp('renderers/shared/software-notices.mjs');
++  write('fixtures/js/software-notices.json', { length: Buffer.byteLength(softwareNoticesHtml), sha256: crypto.createHash('sha256').update(softwareNoticesHtml).digest('hex') });
++}
+ // --- PORT-009 explainer: Unicode property tables, then tools/explainer-seeds/<group>.json -> tests/goldens/explainer/<group>/<name>.<json|html>
+ // (layout: tools/explainer-seeds/README.md) ---
+ // The regex classes the explainer modules use, as inclusive [first, last] code point ranges over 0..0x10FFFF, read from V8.
+diff --git a/tools/capture-gate-scripts.mjs b/tools/capture-gate-scripts.mjs
+new file mode 100644
+index 0000000..ac2499a
+--- /dev/null
++++ b/tools/capture-gate-scripts.mjs
+@@ -0,0 +1,82 @@
++// Derives the browser-gate page scripts from upstream (C:\projects\archify at v3.3.5). Run from the repo root:
++//   node tools/capture-gate-scripts.mjs
++// Writes upstream/viewer-gate/{settle,metrics}.js and upstream/explainer-gate/*.js. Never edit those by hand.
++//
++// Until v3.2.0 these were cut from upstream's sources by line range. Since v3.3.x the two viewer-gate scripts are
++// template literals that interpolate imported values (REMOVE_UPDATE_NOTICE_SCRIPT, visibleInDiagram,
++// inspectNativePrimaryLabels), so the files hold what upstream passes to Runtime.evaluate: the literal, evaluated with
++// upstream's own values. The explainer functions are passed as `fn.toString()`, which is their source text.
++
++import fs from 'node:fs';
++import path from 'node:path';
++import { pathToFileURL } from 'node:url';
++
++const SKILL = 'C:/projects/archify/archify';
++const OUT = path.resolve('upstream');
++const read = file => fs.readFileSync(path.join(SKILL, file), 'utf8').replace(/\r\n/g, '\n');
++
++function between(source, startAnchor, endAnchor, label) {
++  const first = source.indexOf(startAnchor);
++  if (first < 0 || source.indexOf(startAnchor, first + 1) >= 0) throw new Error(`${label}: start anchor must occur exactly once`);
++  const from = first + startAnchor.length;
++  const to = source.indexOf(endAnchor, from);
++  if (to < 0) throw new Error(`${label}: end anchor not found`);
++  return source.slice(from, to);
++}
++
++// --- viewer gate -----------------------------------------------------------------------------------------------------
++const { REMOVE_UPDATE_NOTICE_SCRIPT } = await import(pathToFileURL(path.join(SKILL, 'bin/update-notice.mjs')).href);
++const { inspectNativePrimaryLabels, visibleInDiagram } = await import(pathToFileURL(path.join(SKILL, 'bin/visual-check-metrics.mjs')).href);
++const browser = read('bin/visual-check-browser.mjs');
++const scope = { REMOVE_UPDATE_NOTICE_SCRIPT, inspectNativePrimaryLabels, visibleInDiagram };
++
++function evaluatedLiteral(startAnchor, endAnchor, label, expected) {
++  // The literal's body, from `(function () {` through `})()`.
++  const body = '(function () {' + between(browser, startAnchor, endAnchor, label) + '})()';
++  const used = [...body.matchAll(/\$\{([^}]*)\}/g)].map(match => match[1]);
++  if (JSON.stringify(used) !== JSON.stringify(expected)) {
++    throw new Error(`${label}: interpolations are ${JSON.stringify(used)}, expected ${JSON.stringify(expected)}`);
++  }
++  // Evaluating the literal (not slicing it) also resolves any template-literal escape the way upstream's runtime does.
++  return new Function(...Object.keys(scope), 'return `' + body + '`;')(...Object.values(scope));
++}
++
++const settle = evaluatedLiteral(
++  '    await evaluate(this.cdp, sessionId, `(function () {',
++  '})()`, true);',
++  'settle',
++  ['REMOVE_UPDATE_NOTICE_SCRIPT'],
++);
++const metrics = evaluatedLiteral(
++  '    const metrics = await evaluate(this.cdp, sessionId, `(function () {',
++  '})()`);',
++  'metrics',
++  ['visibleInDiagram', 'inspectNativePrimaryLabels'],
++);
++
++// --- explainer gate --------------------------------------------------------------------------------------------------
++const explainer = read('explainer/browser-check.mjs');
++
++function topLevelFunction(header, label) {
++  // A top-level function: from its header line to the first line that is exactly `}`. This is `fn.toString()`.
++  const start = explainer.indexOf('\n' + header);
++  if (start < 0 || explainer.indexOf('\n' + header, start + 1) >= 0) throw new Error(`${label}: header must occur exactly once`);
++  const end = explainer.indexOf('\n}\n', start);
++  if (end < 0) throw new Error(`${label}: closing brace not found`);
++  const text = explainer.slice(start + 1, end + 2);
++  new Function('return (' + text + ')');   // must parse as one function expression
++  return text;
++}
++
++const files = {
++  'viewer-gate/settle.js': settle,
++  'viewer-gate/metrics.js': metrics,
++  'explainer-gate/measure-native-previews.js': topLevelFunction('function measureNativePreviews() {', 'measureNativePreviews'),
++  'explainer-gate/showcase-reading-contract.js': topLevelFunction('function showcaseReadingContract() {', 'showcaseReadingContract'),
++  'explainer-gate/measure-public-html.js': topLevelFunction('async function measurePublicHtml(nativeClipping=true) {', 'measurePublicHtml'),
++};
++for (const [name, text] of Object.entries(files)) {
++  fs.mkdirSync(path.dirname(path.join(OUT, name)), { recursive: true });
++  fs.writeFileSync(path.join(OUT, name), text);   // no trailing newline, as before
++  console.log(name, Buffer.byteLength(text));
++}
+diff --git a/tools/capture-sidecar-failure-fixtures.mjs b/tools/capture-sidecar-failure-fixtures.mjs
+deleted file mode 100644
+index d9146b5..0000000
+--- a/tools/capture-sidecar-failure-fixtures.mjs
++++ /dev/null
+@@ -1,129 +0,0 @@
+-#!/usr/bin/env node
+-// Dev-time only. Mints tests/fixtures/cli/sidecar-failure: upstream's receipts for an indeterminate sidecar namespace (UPSTREAM-002,
+-// archify#1071), which v3.2.0 answers with a stack trace. They come from upstream `dev` commit cd62d505, not from the v3.2.0 pin
+-// of tools/capture-cli-fixtures.mjs (which leaves this group alone); PORT-014's re-pin folds these rows into that tool.
+-// Usage: node tools/capture-sidecar-failure-fixtures.mjs <skill root at cd62d505>
+-//   e.g. git -C C:\projects\archify archive cd62d505 archify | tar -x -C <dir>, then pass <dir>\archify
+-// The fixture shape is capture-cli-fixtures.mjs's {args, files, setup, exit, stdout, stderr}, plus `entries` (every workdir path
+-// afterwards) and `preserved` (the text of each seeded non-HTML file afterwards).
+-import fs from 'node:fs';
+-import os from 'node:os';
+-import path from 'node:path';
+-import { spawnSync } from 'node:child_process';
+-import { fileURLToPath } from 'node:url';
+-
+-const UP = process.argv[2];
+-if (!UP || !fs.existsSync(path.join(UP, 'bin', 'archify.mjs'))) throw new Error('pass the skill root of upstream at cd62d505');
+-const cli = path.join(UP, 'bin', 'archify.mjs');
+-const ROOT = path.resolve(fileURLToPath(import.meta.url), '..', '..');
+-const GROUP = path.join(ROOT, 'tests', 'fixtures', 'cli', 'sidecar-failure');
+-const ARTIFACT = 'upstream/examples/class-payments-rendered.html';
+-
+-const tmpRoot = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'archify-sidecar-failure-')));
+-process.on('exit', () => fs.rmSync(tmpRoot, { recursive: true, force: true }));
+-const env = { ...process.env };
+-for (const k of Object.keys(env)) if (k.startsWith('ARCHIFY_')) delete env[k];
+-env.ARCHIFY_UPDATE_CHECK_DISABLED = '1';
+-env.ARCHIFY_CHROME = path.join(tmpRoot, 'missing-chrome', 'chrome.exe');   // no failure here may reach a browser
+-
+-const expect = (cond, what) => { if (!cond) throw new Error(`fixture expectation failed: ${what}`); };
+-const walk = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+-  const full = path.join(dir, e.name);
+-  return [path.relative(base, full), ...(e.isDirectory() ? walk(full, base) : [])];
+-});
+-
+-function mint(name, args, files, setup, inspect) {
+-  const work = fs.mkdtempSync(path.join(tmpRoot, 'w-'));
+-  for (const [dest, src] of Object.entries(files)) {
+-    fs.mkdirSync(path.dirname(path.join(work, dest)), { recursive: true });
+-    fs.copyFileSync(path.join(ROOT, src), path.join(work, dest));
+-  }
+-  const seeded = {};
+-  for (const step of setup) {
+-    if (step.write) fs.writeFileSync(path.join(work, step.write), seeded[step.write] = step.text);
+-    else if (step.denyCreate) {
+-      // Everyone may not create files or subdirectories here: the namespace probe cannot run.
+-      const r = spawnSync('icacls', [path.join(work, step.denyCreate), '/deny', '*S-1-1-0:(WD,AD)'], { encoding: 'utf8' });
+-      expect(r.status === 0, `denyCreate ${step.denyCreate}: ${r.stdout}${r.stderr}`);
+-    } else throw new Error(`unknown setup step ${JSON.stringify(step)}`);
+-  }
+-  const r = spawnSync(process.execPath, [cli, ...args], { cwd: work, env, encoding: 'utf8' });
+-  if (r.error) throw r.error;
+-  const tokenise = (text) => {
+-    const t = text.replaceAll(work.replaceAll('\\', '\\\\'), '<WORK>').replaceAll(work, '<WORK>');
+-    expect(!t.includes(path.basename(tmpRoot)) && !t.includes(path.basename(UP) + path.sep + 'bin'), `${name}: untokenised path in\n${t}`);
+-    return t;
+-  };
+-  const fixture = {
+-    args, files, setup, exit: r.status, stdout: tokenise(r.stdout), stderr: tokenise(r.stderr), entries: walk(work).sort(),
+-    preserved: Object.fromEntries(Object.keys(seeded).map((p) => [p, fs.readFileSync(path.join(work, p), 'utf8')])),
+-  };
+-  expect(fixture.exit === 1 && !/\n\s+at /u.test(r.stderr), `${name}: exit 1 without a stack trace, got ${r.status}\n${r.stderr}`);
+-  for (const [p, text] of Object.entries(seeded)) expect(fixture.preserved[p] === text, `${name}: ${p} preserved`);
+-  for (const [dest, src] of Object.entries(files)) {
+-    expect(Buffer.compare(fs.readFileSync(path.join(work, dest)), fs.readFileSync(path.join(ROOT, src))) === 0, `${name}: ${dest} bytes preserved`);
+-  }
+-  inspect(fixture, fixture.stdout.startsWith('{') ? JSON.parse(fixture.stdout) : null);
+-  fs.writeFileSync(path.join(GROUP, `${name}.json`), `${JSON.stringify(fixture, null, 2)}\n`);
+-  count += 1;
+-}
+-
+-fs.rmSync(GROUP, { recursive: true, force: true });
+-fs.mkdirSync(GROUP, { recursive: true });
+-let count = 0;
+-const codes = (receipt) => receipt.diagnostics.map((d) => d.code);
+-
+-// 1. An upper-case artifact name in a directory where the probe file cannot be created (T/sidecar-failure-cli.test.mjs:23, with a
+-// real ACL where upstream's test stubs fs.openSync): unknown provenance, and for the browser gates no evidence path either.
+-const locked = { 'locked/Locked.html': ARTIFACT };
+-const deny = [{ denyCreate: 'locked' }];
+-const indeterminate = (d) => d?.code === 'sidecar-case-semantics-indeterminate';
+-for (const [suffix, extra] of [['', []], ['-required', ['--require-provenance']]]) {
+-  mint(`check-probe-denied${suffix}`, ['check', 'locked/Locked.html', '--json', ...extra], locked, deny, (f, receipt) => {
+-    expect(receipt.provenance === 'unknown' && codes(receipt).join() === 'delivery/provenance-unknown'
+-      && indeterminate(receipt.diagnostics[0].evidence.namespaceReason), `check-probe-denied${suffix}: ${f.stdout}`);
+-    expect(f.entries.join() === ['locked', path.join('locked', 'Locked.html')].join(), `check-probe-denied${suffix}: nothing written`);
+-  });
+-}
+-for (const command of ['browser-check', 'visual-check']) {
+-  for (const [suffix, format] of [['json', ['--json']], ['summary', ['--summary']], ['human', []]]) {
+-    mint(`${command}-probe-denied-${suffix}`, [command, 'locked/Locked.html', ...format], locked, deny, (f, receipt) => {
+-      expect(f.entries.length === 2, `${command}-probe-denied-${suffix}: nothing written`);
+-      if (!receipt) return expect(f.stdout === '' && f.stderr.includes('delivery/provenance-unknown') && f.stderr.includes('viewer/evidence-write'), `${command} human: ${f.stderr}`);
+-      expect(receipt.provenance === 'unknown' && codes(receipt).join() === 'delivery/provenance-unknown,viewer/evidence-write'
+-        && indeterminate(receipt.diagnostics[1].evidence.errors[0].namespaceReason), `${command}-probe-denied-${suffix}: ${f.stdout}`);
+-      if (suffix === 'json') expect(JSON.stringify(receipt.sidecars) === '{"files":[]}', `${command}-probe-denied-json: no sidecars`);
+-      else expect(JSON.stringify(receipt.evidence) === '{"screenshots":[]}', `${command}-probe-denied-summary: no evidence`);
+-    });
+-  }
+-}
+-
+-// 2. --out-dir names a regular file (T:40): viewer/evidence-write naming that file, through both failure entry paths (the
+-// provenance refusal with --require-provenance, the engine's input failure without), earlier evidence left alone.
+-const lower = { 'lower.html': ARTIFACT };
+-const outFile = [{ write: 'afile', text: 'preserve' }, { write: 'lower.visual-check.json', text: 'previous evidence' }];
+-for (const command of ['browser-check', 'visual-check']) {
+-  for (const [strict, provenance] of [['', []], ['-required', ['--require-provenance']]]) {
+-    for (const [suffix, format] of [['json', ['--json']], ['summary', ['--summary']], ['human', []]]) {
+-      const name = `${command}-out-dir-file${strict}-${suffix}`;
+-      mint(name, [command, 'lower.html', ...provenance, ...format, '--out-dir', 'afile'], lower, outFile, (f, receipt) => {
+-        expect(f.entries.join() === 'afile,lower.html,lower.visual-check.json', `${name}: nothing written`);
+-        if (!receipt) return expect(f.stdout === '' && f.stderr.includes('viewer/evidence-write'), `${name}: ${f.stderr}`);
+-        const diagnostic = receipt.diagnostics.find((d) => d.code === 'viewer/evidence-write');
+-        expect(diagnostic?.evidence.errors[0].namespaceReason.code === 'sidecar-parent-not-directory'
+-          && receipt.visualReview === (command === 'browser-check' ? 'not-requested' : 'pending'), `${name}: ${f.stdout}`);
+-        if (suffix === 'json') expect(JSON.stringify(receipt.sidecars) === '{"files":[]}', `${name}: no sidecars`);
+-        else expect(JSON.stringify(receipt.evidence) === '{"screenshots":[]}', `${name}: no evidence`);
+-      });
+-    }
+-  }
+-}
+-
+-// 3. The artifact argument is a drive root: it has no file name to key a sidecar on (invalid-sidecar-component), and its
+-// directory is the root itself (path.dirname). The provenance refusal is input/artifact-unreadable.
+-mint('browser-check-root-artifact-json', ['browser-check', 'C:\\', '--json'], {}, [], (f, receipt) => {
+-  expect(codes(receipt).join() === 'input/artifact-unreadable,viewer/evidence-write' && f.entries.length === 0
+-    && receipt.diagnostics[1].evidence.errors[0].directory === 'C:\\'
+-    && receipt.diagnostics[1].evidence.errors[0].namespaceReason.code === 'invalid-sidecar-component', `browser-check-root-artifact-json: ${f.stdout}`);
+-});
+-console.log(`minted ${count} sidecar-failure fixtures into ${GROUP}`);
+diff --git a/tools/explainer-seeds/README.md b/tools/explainer-seeds/README.md
+index 37c601f..34c97a0 100644
+--- a/tools/explainer-seeds/README.md
++++ b/tools/explainer-seeds/README.md
+@@ -66,7 +66,7 @@ as `render-explainer.mjs` does: `prepareExplainer(text, {...options, inputPath})
+   (`ExplainerPrepare.ReadPrepared`), so `bytes` must leave valid JSON.
+ 
+ `deliver` (the `cases` group) is `{name, call: "deliver", draft: {text, file}}`: the runner checks that `text` is
+-`v3.2.0:docs/cases/explainer/<name>.archify.md`, writes it to `<DIR>/<file>` and runs the oracle's own
++`v3.3.5:docs/cases/explainer/<name>.archify.md`, writes it to `<DIR>/<file>` and runs the oracle's own
+ `bin/archify.mjs deliver explainer <file> <name>.html --quality standard` there, with no `--repo-root`. The golden is
+ `<name>.html`. The C# side renders `ExplainerPipeline.Render(ExplainerPipeline.Prepare(text, standard), <DIR>)`. With
+ `showcase: true` (the `showcase` group) `text` is pinned to this repo's `showcase/explainer/<name>.archify.md` instead.
+@@ -140,7 +140,7 @@ Node by a stated deviation is listed in `ExplainerParityTests.KnownDeviations` a
+   type, `code` with `repo: true`, guided steps, `changes`, `nodeSources`, a wide architecture, `delivery.explainer.json`)
+   or `args: [document, options]` (the upstream renderer tests' documents with hand-written resources, the cross-volume and
+   portable-path rows, and each thrown error). A page without a locale has a `.fixed.html` golden (Decision 3).
+-- `cases` (Task 5): the four v3.2.0 showcase drafts through upstream's `deliver` (see `deliver` above).
++- `cases` (Task 5): the five v3.3.5 case drafts through upstream's `deliver` (see `deliver` above).
+ - `showcase` (TRANS-001): the four drafts committed under `showcase/explainer/` (English translations of the cases; `tls-first-visit`
+   is upstream's own) through the same `deliver`. `Showcase_pages_match_upstream` compares the committed pages with these goldens.
+ - `check` (Task 6): `checkExplainerHtml` on the check tests' fixtures and on rendered pages with one tampering per issue
+diff --git a/tools/explainer-seeds/cases.json b/tools/explainer-seeds/cases.json
+index 6408bf8..5d641c2 100644
+--- a/tools/explainer-seeds/cases.json
++++ b/tools/explainer-seeds/cases.json
+@@ -3,7 +3,7 @@
+     "name": "first-rental",
+     "call": "deliver",
+     "draft": {
+-      "text": "# 第一次在大城市租房，签合同前要确认哪些事？ {#first-rent}\n\n核心是三件事：**确认人、确认房、确认钱**。核实房东身份和产权，把关键条款写进合同，所有付款和交接留证据。\n\n- 签约前核对房东身份和产权，拒绝只靠口头承诺。\n- 租金、押金、租期、违约、维修责任必须写进合同。\n- 付款走可留痕的方式，交接时逐项验房拍照。\n\n@answer scope=\"中国大陆城市 · 普通住宅整租或合租 · 首次签约\"\n@meta locale=zh-CN\n\n## 签约前按什么顺序确认？ {#flow}\n\n@workflow id=rent-flow title=\"签约前确认顺序\"\n| lane verify | 核实 |\n| lane paper | 合同和钱 |\n| lane move | 交接 |\n| see | 实地看房 | external | verify |\n| id | 核对身份和产权 | backend | verify |\n| ok | 签约身份已核实？ | backend | verify |\n| walk | 放弃这套房 | external | verify |\n| terms | 条款写进合同 | backend | paper |\n| pay | 付款并留凭证 | backend | paper |\n| check | 逐项验房拍照 | backend | move |\n| see > id | |\n| id > ok | |\n| ok > walk | 否 | dashed |\n| ok > terms | 是 | emphasis |\n| terms > pay | |\n| pay > check | |\n\n@steps id=rent-steps\n| see | 实地看房 | 晚上和周末各看一次；测采光、噪音、水压、手机信号；查通勤时间。 | rent-flow | see |\n| id | 核对身份和产权 | 看身份证原件和房产证；核实签约人是产权人，或持有产权人授权委托书的代理人。 | rent-flow | id |\n| terms | 条款写进合同 | 为减少争议，将关键承诺写进合同或补充条款，并由双方确认。 | rent-flow | terms |\n| pay | 付款并留凭证 | 转账备注用途；要求收据，或在合同里注明已收金额。 | rent-flow | pay |\n| check | 逐项验房拍照 | 水电燃气表读数、家具家电、已有破损全部拍照存档。 | rent-flow | check |\n\n## 合同里必须写清哪些条款？ {#clauses}\n\n| 条款 | 要确认什么 | 常见坑 |\n| --- | --- | --- |\n| 租金和付款 | 金额、支付周期、收款账户是房东本人 | 收款人不是房东 {bad:风险高} |\n| 押金 | 金额、退还条件、退还时限 | 以卫生费、损耗费名义克扣 {bad:风险高} |\n| 租期和退租 | 起止日期、提前退租违约金 | 违约扣全部押金 {caution:注意} |\n| 维修责任 | 家电、水管、电路坏了谁修谁付钱 | 全部推给租客 {caution:注意} |\n| 转租和续租 | 能否转租、续租时涨租幅度 | 禁止转租又不让退租 {caution:注意} |\n| 杂费承担 | 水电气、物业、网费、取暖谁付 | 上任租客的欠费算到你头上 {caution:注意} |\n\n## 签约当天核对什么？ {#day-of}\n\n@facts id=day-checks\n| 房东身份证 | 原件核对，姓名与房产证一致 |\n| 房产证或不动产权证 | 核对房屋地址和产权人 |\n| 代理人签约 | 须有产权人签字的授权委托书 |\n| 首笔付款 | 押金加首期租金，金额写进合同 |\n| 中介费 | 常见为半个月到一个月租金，事先说定（经验值） |\n\n@callout level=warning title=\"这些情况直接放弃\"\n| 只给看照片、不让实地看房，还催你先交定金锁房。\n| 拿不出产权证明，或二房东没有原房东同意转租的书面文件。\n| 要求现金或转账到第三方账户，且不给收据。\n| 新装修房有刺鼻气味，或明显是隔断间、群租房。\n\n## 交接验房查什么？ {#handover}\n\n- [ ] 抄下水表、电表、燃气表读数，拍照留档\n- [ ] 试空调、热水器、燃气灶、洗衣机、马桶下水\n- [ ] 检查门窗锁、水压、渗漏\n- [ ] 记录墙面和地板已有破损，拍照发给房东留证\n- [ ] 清点钥匙和门禁卡数量\n- [ ] 确认上任租客的水电燃气物业费已结清\n",
++      "text": "# 第一次在大城市租房，签合同前要确认哪些事？ {#first-rent}\n\n核心就三件事：**认准签约的人、看清要住的房、管住付出去的钱**。签字前核实房东身份和产权，把口头承诺逐条写进合同，所有付款和交接都留凭证。\n\n- 先核对身份证和房产证原件，确认签约人有权出租这套房，不轻信口头保证。\n- 租金、押金退法、提前退租规则和维修责任，必须在签字前写进合同。\n- 钱只转给合同上的出租人并备注用途，拿钥匙当天逐项验房拍照留底。\n\n@answer scope=\"中国大陆城市 · 普通住宅整租或合租 · 首次签约\"\n@meta locale=zh-CN\n\n## 签约前按什么顺序确认？ {#flow}\n\n@workflow id=rent-flow title=\"租房签约确认顺序\"\n| role frontend | 看房与核验 |\n| role backend | 签约与交接 |\n| role security | 及时止损 |\n| lane verify | 看房核验 |\n| lane paper | 合同与付款 |\n| lane move | 入住交接 |\n| lane stop | 异常止损 |\n| see | 实地看房 | frontend | verify |\n| id | 核对身份和产权 | frontend | verify |\n| ok | 身份与产权属实？ | frontend | verify |\n| walk | 直接放弃这套房 | security | stop |\n| terms | 承诺写进合同 | backend | paper |\n| pay | 转账并留凭证 | backend | paper |\n| check | 逐项验房拍照 | backend | move |\n| see > id | |\n| id > ok | |\n| ok > walk | 否 | dashed |\n| ok > terms | 是 | emphasis |\n| terms > pay | |\n| pay > check | |\n\n@steps id=rent-steps\n| see | 实地看房 | 工作日晚上看隔音和采光，周末看周边环境；顺手试水压、手机信号并实测通勤时间。 | rent-flow | see |\n| id | 核对身份和产权 | 看房东身份证与房产证原件；若是代理人或二房东，必须出示产权人签字的授权或同意转租文件。 | rent-flow | id |\n| terms | 承诺写进合同 | 口头答应的免租期、添置家电、维修分工和退租规则，全部写进合同或补充条款再签字。 | rent-flow | terms |\n| pay | 转账并留凭证 | 转账到合同写明的房东本人账户，备注“房租与押金”，并索要收据或在合同上签收。 | rent-flow | pay |\n| check | 逐项验房拍照 | 入住当天拍下水电燃气表读数、家具家电清单和原有破损，当场发给房东确认留档。 | rent-flow | check |\n\n## 合同里必须写清哪些条款？ {#clauses}\n\n| 条款 | 合同里要写明什么 | 常见踩坑点 |\n| --- | --- | --- |\n| 租金和收款人 | 月租金额、付款周期、房东本人收款账户 | 要求转给无关第三方账户 {bad:高风险} |\n| 押金退还 | 押金金额、退还条件、退房后几天内退回 | 退房时借“深度保洁费”“折旧费”克扣 {bad:高发纠纷} |\n| 租期与提前退租 | 起止日期、提前通知天数、违约金上限 | 提前退租直接没收全部押金和剩余房租 {caution:先约定} |\n| 维修责任 | 自然老化的家电、水管、电路由房东修并付费 | 入住后大件自然损坏全推给租客买单 |\n| 转租与续租 | 中途能否转租、到期续租沟通期及涨租规则 | 既禁止转租，又按高额违约金扣款 |\n| 物业与杂费 | 水电气、物业、宽带、取暖各由谁承担 | 前任租客留下的历史欠费算到你账上 |\n\n## 签约当天核对什么？ {#day-of}\n\n@facts id=day-checks\n| 房东身份证 | 核对原件，姓名须与房产证一致 |\n| 房产证或不动产权证 | 核对房屋地址、产权人姓名及共有情况 |\n| 代理人或二房东签约 | 须有产权人亲笔签字的授权委托书或同意转租证明 |\n| 首笔付款 | 通常为押一付一或押一付三，金额与收款账号写进合同 |\n| 中介费 | 常见为半个月到一个月租金，签约前谈妥并写明退费条件（经验值） |\n\n@callout level=warning title=\"遇到以下任一红线，直接放弃\"\n| 不让实地看房就催交定金，或拿不出产权证与转租授权书。要求转入无关私人账户且不给收据，或是刺鼻新装房、违规隔断房，占一条都不要签。\n\n## 拿钥匙交接时查什么？ {#handover}\n\n- [ ] 抄下水表、电表、燃气表读数并拍照留档\n- [ ] 打开空调、热水器、燃气灶、洗衣机试运行，冲水试马桶和地漏排水\n- [ ] 检查入户门锁、窗户密封、水龙头水压及厨卫有无渗漏\n- [ ] 拍下墙面、地板和家具原有划痕破损，当场发给房东留证\n- [ ] 清点钥匙、门禁卡、电卡水卡数量并写进交接单\n- [ ] 确认前任租客的水电燃气、物业和宽带欠费已全部结清\n",
+       "file": "first-rental.archify.md"
+     }
+   },
+@@ -11,7 +11,7 @@
+     "name": "p99-tail-latency",
+     "call": "deliver",
+     "draft": {
+-      "text": "# P99 从 80 ms 涨到 600 ms，平均值几乎没变：少数请求变慢了 {#p99-tail}\n\nP99 飙升、平均值不动，意思是最慢的 1%–2% 请求从 80 ms 恶化到 600 ms，其余请求基本正常。最常见原因是排队争用、个别实例或下游变慢、少数请求走了慢路径。排查从慢请求的 trace 开始，不是从全局指标开始。\n\n- 平均值对尾部不敏感：15/1000 个请求涨到 600 ms，平均值只涨约 8 ms。\n- 尾部恶化几乎总是某一部分请求出问题，不是接口整体变慢。\n- 顺序原则：先定位慢在哪一段，再按维度切分，最后对照变更和资源。\n\n@answer scope=\"数值为示意 · 假设常见 Web/微服务接口 · P99 按第 990/1000 个值计\"\n@meta locale=zh-CN\n\n## 为什么平均值没动？ {#why-mean-flat}\n\n```mermaid title=\"接口延迟前后对比\"\nxychart-beta\n  x-axis [\"平均值\", \"P50\", \"P99\"]\n  y-axis \"ms\" 0 --> 700\n  bar \"之前\" [80, 80, 80]\n  bar \"之后\" [88, 80, 600]\n```\n\n985 个请求 80 ms 加 15 个请求 600 ms：平均值 `(985×80 + 15×600) / 1000 = 87.8` ms，只多 7.8 ms；P99 取第 990 个值，正好落在 15 个慢请求里，于是跳到 600 ms。平均值掩盖尾部问题，这正是要监控 P95/P99 的原因。\n\n## 按什么顺序排查 {#triage-order}\n\n@workflow id=p99-triage title=\"排查顺序：先定位，再切分\"\n| lane locate | 先定位 |\n| lane split | 再切分 |\n| lane fix | 后对照 |\n| confirm | 确认指标口径 | external | locate |\n| trace | 抽样慢请求 trace | backend | locate |\n| dim | 按实例/下游/参数切分 | backend | split |\n| change | 对照发布与配置变更 | backend | fix |\n| res | 检查资源争用 | backend | fix |\n| confirm > trace | 现象属实 |\n| trace > dim | 慢在哪段 |\n| dim > change | 集中到某维度 |\n| change > res | 无变更则查资源 |\n\n@steps id=triage-steps\n| s1 | 确认指标口径 | 看 P50/P95 是否也涨，排除聚合或采样方式变化。 | p99-triage | confirm |\n| s2 | 抽样慢请求 trace | 抓至少 10 条 ≥500 ms 的 trace，看时间花在排队、下游还是自身处理。 | p99-triage | trace |\n| s3 | 按实例/下游/参数切分 | 慢请求集中在某个实例、某个下游，还是共享某个参数。 | p99-triage | dim |\n| s4 | 对照发布与配置变更 | 尖刺起点对齐 deploy、配置、feature flag、依赖升级。 | p99-triage | change |\n| s5 | 检查资源争用 | 看连接池等待、线程池队列、GC 暂停、CPU 限流、锁竞争。 | p99-triage | res |\n\n## 最可能的原因 {#causes}\n\n| 候选原因 | 典型迹象 | 怎么确认 |\n| --- | --- | --- |\n| 排队与资源争用 | trace 里等待占大头，延迟随负载波动 | 看连接池、线程池等待时间与队列深度 {caution:最常见} |\n| 单个坏实例 | 慢请求集中在一两个节点 | 按实例切 P99，找离群节点 |\n| 下游尾部变慢 | 慢 trace 中下游 span 占八成以上 | 查慢查询、锁等待、缓存命中率 |\n| 慢路径或异常参数 | 慢请求共享某参数、某用户或大请求体 | 对慢样本做特征聚类 |\n| GC 或运行时暂停 | 周期性尖刺，与 GC 日志时间重合 | 对比 STW 时长与尖刺时刻 |\n| 重试放大 | 下游偶发超时引发重试 | 看下游 QPS 是否同比放大 |\n\n## 动手清单 {#checklist}\n\n- [ ] 拉最近 1 小时 ≥500 ms 的 trace，至少 10 条\n- [ ] 按实例、下游、接口参数切分慢请求分布\n- [ ] 尖刺起点对照部署、配置、flag 变更时间线\n- [ ] 检查连接池/线程池等待、GC 暂停、CPU 限流指标\n- [ ] 确认 P50/P95 走势，区分尾部恶化与口径变化\n",
++      "text": "# P99 从 80 ms 涨到 600 ms，为什么平均值几乎没变？ {#p99-tail}\n\n因为**只有最慢的 1%–2% 请求恶化到了 600 ms**，其余 98% 仍保持 80 ms，大量正常请求把平均值摊平了。问题通常不在接口整体退化，而在排队争用、个别坏实例、下游偶发抖动或少数慢路径。排查时直接抓慢请求 trace，不要盯着全局平均值看。\n\n- 平均值对长尾极不敏感：1000 个请求里有 15 个涨到 600 ms，平均值只涨 7.8 ms。\n- 尾部尖刺说明慢请求有局部共性，往往集中在特定节点、下游或请求参数上。\n- 排查顺序：先核对口径并抓慢请求 trace，再按维度切分，最后查变更与资源。\n\n@answer scope=\"数值为示意 · 常见 Web 与微服务接口 · P99 按第 990/1000 个值计\"\n@meta locale=zh-CN\n\n## 为什么平均值看不出长尾变慢？ {#why-mean-flat}\n\n```mermaid title=\"接口延迟前后对比（ms）\"\nxychart-beta\n  x-axis [\"平均值\", \"P50\", \"P99\"]\n  y-axis \"ms\" 0 --> 700\n  bar \"之前\" [80, 80, 80]\n  bar \"之后\" [88, 80, 600]\n```\n\n1000 个请求里，985 个耗时 80 ms、15 个耗时 600 ms：平均值 `(985×80 + 15×600) / 1000 = 87.8` ms，只多出 7.8 ms。\n\n但按耗时从快到慢排，第 990 个请求（P99）正好落进最后那 15 个慢请求里，直接跳到 600 ms。平均值会把少数卡顿摊平，所以线上告警必须盯住 P95 和 P99。\n\n## 按什么顺序排查最快？ {#triage-order}\n\n@workflow id=p99-triage title=\"P99 飙升排查顺序\"\n| role frontend | 核实与抓样本 |\n| role backend | 切分收敛范围 |\n| role security | 对照变更与资源 |\n| lane locate | 先看慢在哪 |\n| lane split | 再切分范围 |\n| lane fix | 最后查根因 |\n| confirm | 核对指标口径 | frontend | locate |\n| trace | 抽样慢请求 trace | frontend | locate |\n| dim | 按实例与参数切分 | backend | split |\n| change | 对照发布与配置变更 | security | fix |\n| res | 检查资源与锁争用 | security | fix |\n| confirm > trace | |\n| trace > dim | |\n| dim > change | |\n| change > res | |\n\n@steps id=triage-steps\n| s1 | 核对指标口径 | 先看 P50 和 P95 是否同步上涨，排除监控聚合窗口或采样规则变动。 | p99-triage | confirm |\n| s2 | 抽样慢请求 trace | 抓至少 10 条耗时不少于 500 ms 的慢 trace，看时间花在排队、下游调用还是本机逻辑。 | p99-triage | trace |\n| s3 | 按实例与参数切分 | 看慢请求是集中在某台机器、某个下游，还是带有相同接口参数或大请求体。 | p99-triage | dim |\n| s4 | 对照发布与配置变更 | 把尖刺起点对齐部署记录、配置推送、特性开关和依赖升级时间点。 | p99-triage | change |\n| s5 | 检查资源与锁争用 | 排查连接池等待、线程池队列积压、GC 停顿、容器 CPU 限流和热点锁竞争。 | p99-triage | res |\n\n## 常见根因怎么快速区分？ {#causes}\n\n| 候选根因 | 典型迹象 | 确认方法 |\n| --- | --- | --- |\n| 排队与资源争用 | 慢 trace 里等待时间占大头，延迟随流量起伏 | 查连接池、线程池等待时长与队列深度 {caution:最常见} |\n| 个别异常实例 | 慢请求集中在少数一两个节点 | 按实例分组看 P99，揪出离群机器 |\n| 下游长尾变慢 | 慢 trace 中单个下游 span 耗时占八成以上 | 查数据库慢查询、行锁等待或缓存穿透 |\n| 慢路径或大请求 | 慢请求共享特定参数、租户或超大载荷 | 对慢样本按路由、参数与响应大小聚类 |\n| GC 或运行时停顿 | 尖刺呈周期性出现，且与 GC 日志时刻重合 | 对齐 STW 暂停时长与接口延迟尖刺时刻 |\n| 超时重试放大 | 下游偶发超时后请求量突然成倍抬升 | 对照下游入站 QPS 与重试计数曲线 |\n\n## 现在先查哪几件事？ {#checklist}\n\n- [ ] 拉取最近 1 小时耗时不少于 500 ms 的慢请求 trace，至少看 10 条\n- [ ] 按实例、下游服务、关键请求参数切分慢请求占比\n- [ ] 将延迟尖刺起点对齐发布、配置变更和开关记录\n- [ ] 检查连接池等待、线程池队列、GC 停顿和容器 CPU 限流指标\n- [ ] 对照 P50 与 P95 曲线，确认是局部长尾恶化而非统计口径调整\n",
+       "file": "p99-tail-latency.archify.md"
+     }
+   },
+@@ -19,7 +19,7 @@
+     "name": "tls-first-visit",
+     "call": "deliver",
+     "draft": {
+-      "text": "# What happens when a browser opens an HTTPS site for the first time? {#first-visit}\n\nThe browser resolves the hostname, opens TCP, then runs a **one-round-trip TLS 1.3 handshake**. It agrees fresh encryption keys and checks the server's identity before any request is sent.\n\n- The browser sends its key share inside `ClientHello`, so one round trip is enough.[](source:rfc8446)\n- After `ServerHello` everything is encrypted, including the server's certificate.[](source:rfc8446)\n- `CertificateVerify` proves the server holds the certificate's private key.\n- Keys come from ephemeral shares, so a later leak of the private key cannot decrypt this session.\n\n@answer scope=\"TLS 1.3 over TCP · first visit to a host · no proxy, no resumption\"\n@meta locale=en\n@source rfc8446 title=\"RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3\" url=https://www.rfc-editor.org/rfc/rfc8446\n\n## What crosses the wire before the first request? {#wire}\n\n@sequence id=tls-visit title=\"First HTTPS visit: DNS to first response\"\n| actor browser | Browser | frontend |\n| actor dns | DNS resolver | external |\n| actor server | Web server | backend |\n| phase | Name lookup |\n| browser | dns | DNS query: example.com |\n| dns | browser | IP address | return |\n| phase | TCP handshake · 1 RTT |\n| browser | server | SYN |\n| server | browser | SYN + ACK | return |\n| browser | server | ACK |\n| phase | TLS 1.3 handshake · 1 RTT |\n| browser | server | ClientHello: suites, SNI, key share |\n| server | browser | ServerHello: chosen suite, key share | return |\n| server | browser | Certificate + CertificateVerify + Finished, encrypted | return |\n| browser | server | Finished | emphasis |\n| phase | Encrypted HTTP |\n| browser | server | GET / |\n| server | browser | 200 OK + page | return |\n\n@steps id=visit-steps\n| resolve | DNS resolver | Turns the hostname into an IP before the connection can start. | tls-visit | dns |\n| hello | Browser | Opens TCP and sends `ClientHello` with TLS 1.3, cipher suites, the hostname and an ephemeral key share. | tls-visit | browser |\n| prove | Web server | Sends its key share, then certificate and `Finished` under encryption; checks the client's `Finished`. | tls-visit | server |\n\n@callout id=quic level=note title=\"What about HTTP/3?\"\n| With QUIC, the TCP steps disappear: QUIC runs the same TLS 1.3 handshake inside the transport, still in one round trip.\n\n## How does the browser know this is the real site? {#trust}\n\n| Check | What the browser verifies |\n| --- | --- |\n| Chain | The certificate chains to a root CA in the browser's trust store. |\n| Hostname | The site's name appears in the certificate's subject alternative name (SAN) list. |\n| Validity | Today sits inside the certificate's not-before and not-after dates. |\n| Ownership | `CertificateVerify` signs the handshake transcript; only the private-key holder could produce it. |\n| Revocation | Stapled OCSP or CRLs, checked best-effort; many browsers accept an unreachable check. {caution:Weak} |\n\n## Where do the session keys come from? {#keys}\n\n@facts id=key-facts\n| Key shares | Each side sends an ephemeral Diffie-Hellman share, usually X25519. |\n| Shared secret | Each side combines its private share with the peer's public share. |\n| Key schedule | HKDF expands the secret plus the transcript into handshake, then traffic keys. |\n| Forward secrecy | Shares are discarded after use, so later key theft cannot decrypt this session. |\n| Client `Finished` | Confirms both sides hold the same keys; the request can now ride on them. |\n\n## What changes on the next visit? {#revisit}\n\n| Aspect | First visit | Resumed visit |\n| --- | --- | --- |\n| Server proof | Full certificate and signature check | Pre-shared key from a `NewSessionTicket` |\n| Round trips to first byte | DNS + TCP + 1 RTT of TLS | TCP, then data can ride with `ClientHello` {good:0-RTT} |\n| Early data risk | None; the request waits for `Finished` | 0-RTT data can be replayed, so servers limit what it may do {caution:Replayable} |\n",
++      "text": "# What happens when a browser opens an HTTPS site for the first time? {#first-visit}\n\nThe browser looks up the IP address, opens a TCP connection, and runs a **one-round-trip TLS 1.3 handshake**. That handshake agrees on fresh encryption keys and verifies the server's identity before the browser sends its first HTTP request.\n\n- The browser sends its key share inside `ClientHello`, finishing key agreement in one round trip.[](source:rfc8446)\n- Everything after `ServerHello` travels encrypted, including the server's certificate.[](source:rfc8446)\n- `CertificateVerify` proves the server holds the private key matching its certificate.\n- Both sides discard their one-time key shares afterward, so a future private-key leak cannot decrypt this visit.\n\n@answer scope=\"TLS 1.3 over TCP · first visit to a host · no proxy, no session resumption\"\n@meta locale=en\n@source rfc8446 title=\"RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3\" url=https://www.rfc-editor.org/rfc/rfc8446\n\n## What crosses the wire before the first request? {#wire}\n\n@sequence id=tls-visit title=\"First HTTPS visit: DNS to first response\"\n| actor browser | Browser | frontend |\n| actor dns | DNS resolver | external |\n| actor server | Web server | backend |\n| phase | Name lookup |\n| browser | dns | DNS query: example.com |\n| dns | browser | IP address | return |\n| phase | TCP handshake · 1 RTT |\n| browser | server | SYN |\n| server | browser | SYN + ACK | return |\n| browser | server | ACK |\n| phase | TLS 1.3 handshake · 1 RTT |\n| browser | server | ClientHello: suites, SNI, key share |\n| server | browser | ServerHello: chosen suite, key share | return |\n| server | browser | Certificate + CertificateVerify + Finished (encrypted) | return |\n| browser | server | Finished | emphasis |\n| phase | Encrypted HTTP |\n| browser | server | GET / |\n| server | browser | 200 OK + page | return |\n\n@steps id=visit-steps\n| resolve | DNS resolver | Turns the hostname into an IP address so the browser knows where to connect. | tls-visit | dns |\n| hello | Browser | Opens TCP and sends `ClientHello` with supported cipher suites, the hostname (SNI) and a one-time key share. | tls-visit | browser |\n| prove | Web server | Returns its key share in `ServerHello`, then sends its certificate, signature and `Finished` message under encryption. | tls-visit | server |\n\n@callout id=quic level=note title=\"What changes with HTTP/3?\"\n| HTTP/3 runs over QUIC instead of TCP. QUIC folds the TLS 1.3 handshake into transport setup, so connection setup and encryption finish together in one round trip.\n\n## How does the browser know this is the real site? {#trust}\n\n| Check | What the browser verifies |\n| --- | --- |\n| Chain | The certificate chains back to a root CA in the browser's trust store. |\n| Hostname | The site's domain matches the certificate's Subject Alternative Name (SAN) list. |\n| Validity | Today's date falls between the certificate's `notBefore` and `notAfter` timestamps. |\n| Ownership | `CertificateVerify` signs the live handshake transcript; only the private-key holder can produce that signature. |\n| Revocation | Stapled OCSP or browser revocation lists check whether the certificate was revoked, often best-effort. {caution:Soft-fail} |\n\n## Where do the session keys come from? {#keys}\n\n@facts id=key-facts\n| Key shares | Browser and server each generate a one-time Diffie-Hellman share, usually `X25519`. |\n| Shared secret | Each side combines its own private share with the other side's public share to reach the same secret. |\n| Key derivation | HKDF mixes that secret with the handshake transcript to derive handshake keys, then separate HTTP traffic keys. |\n| Forward secrecy | Both sides delete the ephemeral shares after handshake, keeping recorded traffic safe if a server key leaks later. |\n| Client `Finished` | MAC over the full transcript confirming neither side saw tampered messages; HTTP data can follow immediately. |\n\n## What changes on the next visit? {#revisit}\n\n| Aspect | First visit | Resumed visit |\n| --- | --- | --- |\n| Server proof | Full certificate chain and live signature check | Pre-shared key from an earlier `NewSessionTicket` |\n| Round trips before HTTP | DNS + 1 RTT TCP + 1 RTT TLS | 1 RTT TCP, then request can ride inside `ClientHello` {good:0-RTT} |\n| Replay risk | None; request waits until `Finished` | 0-RTT early data can be replayed, so servers restrict it to safe reads {caution:Replayable} |\n",
+       "file": "tls-first-visit.archify.md"
+     }
+   },
+@@ -27,8 +27,16 @@
+     "name": "finalize-delivery",
+     "call": "deliver",
+     "draft": {
+-      "text": "# Archify finalize 经过哪些模块？失败时旧产物怎么保住？ {#finalize-modules}\n\n`finalize` 是编排器，不是渲染器：`runFinalize` 按序调用 `deliver → check → browser-check` 三个子命令（validate 内嵌在 deliver 里），每道门用 sha256 与 `receiptId` 验收回执绑定的是本产物，第一道失败即停。旧产物只在 deliver 的提交点被替换。新 HTML 先在同目录 `.archify-delivery-*` 暂存区渲染并通过检查，提交时旧文件先备份、再用硬链接换上。中途失败自动回滚，连回滚都失败就保留恢复目录。\n\n- 三道门复用同一个 CLI；finalize 校验每份回执的类型、字节数与哈希。[](source:finalize-mjs)\n- 提交前目标路径零写入；提交时先备份再 `linkSync`，任何绑定不符即中止。[](source:commit)\n- 交付锁与 pending journal 让中断 fail-closed：并发被拒，残留态不可信。[](source:deliver)\n- 边界：commit 成功后 check 或 browser-check 失败不回滚，旧产物只保到提交点。\n\n@answer scope=\"Archify @ 82c47ca · bin/finalize.mjs + archify.mjs · explainer 默认无 browser-check 门\"\n@meta locale=zh-CN repo_url=https://github.com/tt-a1i/archify repo_revision=82c47ca31d83749020ff30d6b1172248e71d255d\n@source finalize-mjs title=\"runFinalize 编排器\" path=archify/bin/finalize.mjs lines=722:1050\n@source commit title=\"commitDeliveryPair：备份、提交、回滚\" path=archify/bin/archify.mjs lines=3236:3624\n@source deliver title=\"commandDeliver 交付主流程\" path=archify/bin/archify.mjs lines=4400:5301\n@source check-cmd title=\"check 与 provenance 检查\" path=archify/bin/archify.mjs lines=5418:5659\n@source recover title=\"recover-output.mjs 恢复入口\" path=archify/bin/recover-output.mjs lines=1:41\n\n## finalize 把一次交付拆成哪几道门？ {#gates}\n\nexplainer 候选先经 `prepareExplainerInput` 编译成冻结 bundle，每道门前后复核其依赖未变。原生图默认三道门全跑；explainer 只跑 `deliver + check`，加 `--browser-check` 才开浏览器门。\n\n@workflow id=finalize-gates title=\"finalize 的模块链\"\n| lane orch | 编排 bin/finalize.mjs |\n| lane del | 交付 deliver 子命令 |\n| lane ver | 验证子命令 |\n| cli | commandFinalize 解析参数 | backend | orch |\n| snap | 快照候选·开收据 | backend | orch |\n| del | 锁+journal+暂存渲染 | backend | del |\n| commit | commitDeliveryPair | backend | del |\n| chk | check 严格复查 | backend | ver |\n| brw | browser-check Chrome | backend | ver |\n| rec | .finalize.json 收据 | database | orch |\n| cli > snap | |\n| snap > del | |\n| del > commit | |\n| commit > chk | pass |\n| chk > brw | pass |\n| brw > rec | |\n\n@steps id=gate-steps\n| parse | commandFinalize 解析参数 | 解析质量、repo、out-dir；explainer 预编译为冻结 bundle；并行启动有界 update 检查。 | finalize-gates | cli |\n| snap | 快照候选·开收据 | 记录输入 sha256；两个收据路径先原子捕获再写。 | finalize-gates | snap |\n| del | 锁+journal+暂存渲染 | 拿交付锁、写 pending journal，渲染与自检都在暂存区；任一门失败即停并写诊断。 | finalize-gates | del |\n| chk | check 严格复查 | provenance=current 且 sha 匹配后跑严格检查，再过浏览器门。 | finalize-gates | chk |\n\n## 哪一步失败，旧产物处于什么状态？ {#failure-matrix}\n\n| 失败点 | 输出路径上的旧产物 | 保护机制 |\n| --- | --- | --- |\n| 参数、输入或 validate 失败 | 原样未动 {good:安全} | 渲染前不碰目标；交付锁都还没拿 |\n| 暂存渲染或 deliver 内 artifact 检查失败 | 原样未动 {good:安全} | 候选只写 `.archify-delivery-*`；检查失败报 previous artifact was preserved |\n| `commitDeliveryPair` 中途失败 | 自动回滚 {good:安全} | 旧文件先备份成 `.previous-output` 与 `.previous-provenance`，异常时逐一 link 回目标并复核绑定 |\n| 回滚失败或锁丢失 | 留在恢复目录 {caution:需手工} | `recoveryRequired`：暂存目录不清理，`recover-output.mjs` 可恢复旧文件 |\n| 并发另一次 deliver，或残留 lock/pending | 被锁挡住 {good:安全} | `delivery/concurrent-attempt` 或 `lock-stale`，新交付拒绝开始 |\n| deliver 已提交后 check、browser-check 失败 | 已被新产物替换 {caution:边界} | 新产物已过自身检查；finalize 标 fail、写诊断，不自动回退 |\n\n## 一次 finalize 在磁盘上留下哪些文件？ {#sidecars}\n\n| 文件 | 角色 |\n| --- | --- |\n| `<out>.delivery.json` | 成功 provenance：`receiptId`、spec 与 artifact 的 sha256、validation 摘要 |\n| `<out>.delivery-pending.json` | 进行中 journal；提交时删除，残留即交付中断的证据 |\n| `<out>.delivery-lock.json` | 交付锁；挡住并发与 stale 交付 |\n| `<out>.browser-check.json` | 浏览器证据回执；原生图默认产出 |\n| `<out>.finalize.json` 与 `-summary.json` | finalize 完整与压缩回执，经临时文件加绑定原子发布 |\n| `.archify-delivery-*` 目录 | 暂存区：spec 快照、渲染候选、`.previous-*` 备份；正常清理，需恢复时保留 |\n\n## 交付中断后按什么顺序确认？ {#recovery}\n\n- [ ] 看 `.finalize-summary.json` 的 `failedStage` 与 `diagnostics[].supportedFixes`，定位停在哪道门。\n- [ ] 报 `recoveryRequired` 时，运行 `node bin/recover-output.mjs <暂存目录>` 恢复保留的旧文件。\n- [ ] 发现残留 lock 或 pending 时，按诊断先串行恢复再重试，不直接删文件。\n- [ ] 需要回到旧版本时，提交点之后只能用自己的版本控制或备份。\n",
++      "text": "# 为什么 `finalize` 是发布安全的关键？ {#finalize-modules}\n\n发布最怕“换入一半挂掉，现场全乱”。`finalize` 的设计哲学是 **“永远不损坏现场”**。我们使用“三道闸门+原子换入”：在隔离区铺好地砖，确认无误再瞬间互换，确保发布要么全成，要么原样不动。这是一次权衡：为了换来绝对的安全，我们多占用了磁盘空间来做原子暂存。\n\n@answer scope=\"Archify @ 82c47ca · 交付安全指南\"\n@meta locale=zh-CN repo_url=https://github.com/tt-a1i/archify repo_revision=82c47ca31d83749020ff30d6b1172248e71d255d\n@source finalize-mjs title=\"runFinalize 编排器\" path=archify/bin/finalize.mjs lines=722:1050\n\n## 为什么要拆分这三道门？ {#why-gates}\n\n如果我们直接覆盖原文件，一旦渲染出错，整个线上环境就废了。引入三道门是为了明确责任归属，降低失败后的定位风险。`deliver` 负责暂存，`check` 负责验证完整性，最后由 `finalize` 原子互换，确保了系统的健壮性。\n\n## 换入失败了怎么办？ {#failure-and-recovery}\n\n最坏的情况是换入时断电，此时我们不仅有备份（`previous-output`），还有 `recoveryRequired` 回执。你需要做的只是运行恢复工具，它会通过备份把现场还原到发布前的一刻。这是一次权衡：虽然多占用了磁盘暂存，但换来了发布失败时的“撤销”能力，降低了人工修复的风险。\n\n## 为什么这一过程在磁盘上留下多个文件？ {#sidecars}\n\n生成这些文件（如 `.delivery.json`）是为了实现可追溯性。如果发布中途失败，我们需要记录下 `receiptId` 和校验信息，以防止现场被盲目覆盖导致数据丢失，这是风险管理的重要环节。\n\n@workflow id=finalize-gates title=\"交付的三道保险\"\n| lane orch | 编排层 |\n| lane del | 交付层 |\n| lane ver | 复查层 |\n| cli | 预编译依赖 | frontend | orch |\n| snap | 快照状态 | frontend | orch |\n| del | 加锁渲染 | backend | del |\n| swap | 原子互换 | backend | del |\n| chk | 严格复查 | security | ver |\n| brw | 浏览器实测 | security | ver |\n| rec | 汇总回执 | frontend | orch |\n",
+       "file": "finalize-delivery.archify.md"
+     }
++  },
++  {
++    "name": "narrative-refactor-demo",
++    "call": "deliver",
++    "draft": {
++      "text": "# 架构叙事改写演示 {#demo}\n\n我们引入了 Redis 来减少延迟。\n\n## 为什么要引入 Redis？ {#why-redis}\n\n我们引入了 Redis 缓存来加速查询。\n\n@answer\n@meta locale=zh-CN\n",
++      "file": "narrative-refactor-demo.archify.md"
++    }
+   }
+ ]
+diff --git a/tools/explainer-seeds/fixes.mjs b/tools/explainer-seeds/fixes.mjs
+index 7fe7fda..1d265f7 100644
+--- a/tools/explainer-seeds/fixes.mjs
++++ b/tools/explainer-seeds/fixes.mjs
+@@ -1,14 +1,15 @@
+-// The fixed oracle's source edits (PORT-009 Decisions 2 and 3), shared by tools/explainer-seeds/run.mjs and
++// The fixed oracle's source edits (PORT-009 Decision 3, at upstream v3.3.5), shared by tools/explainer-seeds/run.mjs and
+ // tools/capture-cli-fixtures.mjs so the two copies cannot drift. File paths are relative to the skill root; each `from`
+ // must occur exactly once in upstream.
++// Decision 3: a page without @meta locale is English. v3.3.5 fixed archify#1082 for an explicit non-zh locale only (a
++// shorthand workflow's branch lanes are "Branch N" there), so Decision 2 needs no edit of its own any more: with the default
++// turned to English, the recompile that upstream runs for a non-zh locale runs for a zh locale instead.
+ export const FIXES = {
+-  // Decision 3: a page without @meta locale is English.
+   'explainer/render.mjs': [["const locale = document.meta.locale || 'zh-CN';", "const locale = document.meta.locale || 'en';"]],
+-  // Decision 2: a shorthand workflow's branch lanes are "Branch N" unless the page's locale starts with zh.
+   'explainer/diagrams.mjs': [
+-    ["export function compileExplainerDiagram(diagramType, rows, { title, id, line = 1, quality = 'showcase' } = {}) {",
+-      "export function compileExplainerDiagram(diagramType, rows, { title, id, line = 1, quality = 'showcase', locale } = {}) {"],
+-    ['row ? `分支 ${row}` : spec.meta.title', "row ? (String(locale || 'en').startsWith('zh') ? `分支 ${row}` : `Branch ${row}`) : spec.meta.title"],
++    ["panelId, quality = 'showcase', locale = 'zh-CN',", "panelId, quality = 'showcase', locale = 'en',"],
++    ["const pageDefaultLocale = document.diagram_type === 'explainer' ? 'zh-CN' : 'en';", "const pageDefaultLocale = 'en';"],
+   ],
+-  'explainer/parse.mjs': [[',line:at+1,quality:document.meta.quality_profile});', ',line:at+1,quality:document.meta.quality_profile,locale:document.meta.locale});']],
++  'explainer/parse.mjs': [["if(typeof document.meta.locale==='string'&&!document.meta.locale.startsWith('zh')){",
++    "if(typeof document.meta.locale==='string'&&document.meta.locale.startsWith('zh')){"]],
+ };
+diff --git a/tools/explainer-seeds/pages.json b/tools/explainer-seeds/pages.json
+index bb2810d..8f1ef63 100644
+--- a/tools/explainer-seeds/pages.json
++++ b/tools/explainer-seeds/pages.json
+@@ -116,7 +116,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -367,7 +367,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "</script><script>injected</script>",
++          "title": "`</script><script>injected</script>`",
+           "locale": "en"
+         },
+         "answer": {
+@@ -614,7 +614,7 @@
+             "diagram_type": "explainer",
+             "meta": {
+               "id": "test-explainer",
+-              "title": "</script><script>injected</script>",
++              "title": "`</script><script>injected</script>`",
+               "locale": "en"
+             },
+             "answer": {
+@@ -867,7 +867,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -1038,7 +1038,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -1289,7 +1289,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -1540,7 +1540,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -1836,7 +1836,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -2088,7 +2088,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -2340,7 +2340,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -2601,7 +2601,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -2862,7 +2862,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -3114,7 +3114,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -3201,7 +3201,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "es"
+         },
+         "answer": {
+@@ -3264,7 +3264,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "ko"
+         },
+         "answer": {
+@@ -3327,7 +3327,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "zh-TW"
+         },
+         "answer": {
+@@ -3390,7 +3390,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?"
++          "title": "How `<script>` works?"
+         },
+         "answer": {
+           "summary": "Keep **the evidence** visible."
+@@ -3458,7 +3458,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -3709,7 +3709,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -3854,7 +3854,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -4113,7 +4113,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -4378,7 +4378,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -4641,7 +4641,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -4975,7 +4975,7 @@
+             "diagram_type": "explainer",
+             "meta": {
+               "id": "test-explainer",
+-              "title": "How <script> works?",
++              "title": "How `<script>` works?",
+               "locale": "en"
+             },
+             "answer": {
+@@ -5167,7 +5167,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -5227,7 +5227,7 @@
+             "diagram_type": "explainer",
+             "meta": {
+               "id": "test-explainer",
+-              "title": "How <script> works?",
++              "title": "How `<script>` works?",
+               "locale": "en"
+             },
+             "answer": {
+@@ -5291,7 +5291,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -5352,7 +5352,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -5413,7 +5413,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -5474,7 +5474,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -5553,7 +5553,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -5614,7 +5614,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -5688,7 +5688,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -5862,7 +5862,7 @@
+         "diagram_type": "explainer",
+         "meta": {
+           "id": "test-explainer",
+-          "title": "How <script> works?",
++          "title": "How `<script>` works?",
+           "locale": "en"
+         },
+         "answer": {
+@@ -5995,5 +5995,92 @@
+         }
+       }
+     ]
++  },
++  {
++    "name": "r-title-raw-html",
++    "call": "renderExplainer",
++    "args": [
++      {
++        "schema_version": 1,
++        "diagram_type": "explainer",
++        "meta": {
++          "id": "test-explainer",
++          "title": "How <script> works?",
++          "locale": "en"
++        },
++        "answer": {
++          "summary": "Keep **the evidence** visible."
++        },
++        "panels": [
++          {
++            "id": "panel-main",
++            "title": "What do we know?",
++            "blocks": [
++              {
++                "id": "overflow",
++                "type": "metric",
++                "label": "Requests",
++                "value": 12,
++                "limit": 10,
++                "unit": "requests",
++                "typical": true
++              },
++              {
++                "id": "capacity-only",
++                "type": "metric",
++                "label": "Capacity",
++                "limit": 10,
++                "unit": "requests"
++              },
++              {
++                "id": "float-overflow",
++                "type": "metric",
++                "label": "Budget",
++                "value": 0.30000000000000004,
++                "limit": 0.1
++              },
++              {
++                "id": "negative",
++                "type": "metric",
++                "label": "Drift",
++                "value": -2,
++                "limit": 5,
++                "unit": "ms"
++              }
++            ]
++          }
++        ],
++        "sources": [
++          {
++            "id": "code-source",
++            "title": "Real excerpt",
++            "path": "src/example.mjs",
++            "lines": [
++              2,
++              3
++            ]
++          },
++          {
++            "id": "external",
++            "title": "External",
++            "url": "https://example.org"
++          },
++          {
++            "id": "example",
++            "title": "Example"
++          },
++          {
++            "id": "inference",
++            "title": "Inference"
++          },
++          {
++            "id": "measurement",
++            "title": "Measured",
++            "text": "3 ms",
++            "method": "One local sample"
++          }
++        ]
++      }
++    ]
+   }
+ ]
+diff --git a/tools/explainer-seeds/run.mjs b/tools/explainer-seeds/run.mjs
+index 8e26d59..22572e1 100644
+--- a/tools/explainer-seeds/run.mjs
++++ b/tools/explainer-seeds/run.mjs
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env node
+ // Dev-time only. The PORT-009 explainer seed runner (layout: README.md beside this file). tools/capture-fixtures.mjs runs it
+-// twice: `--oracle node` is upstream archify 3.2.0 as is, `--oracle fixed` is a copy of it with Decisions 2 and 3 written in.
++// twice: `--oracle node` is upstream archify 3.3.5 as is, `--oracle fixed` is a copy of it with Decision 3 written in (fixes.mjs).
+ // Usage: node tools/explainer-seeds/run.mjs --oracle node|fixed --out <dir>
+ import fs from 'node:fs';
+ import os from 'node:os';
+@@ -12,6 +12,7 @@ import { gunzipSync } from 'node:zlib';
+ import { FIXES } from './fixes.mjs';
+ 
+ const UP = 'C:/projects/archify/archify';
++const TAG = 'v3.3.5';   // the pin: every `git show` below reads this tag (execFileSync throws when git fails)
+ const ROOT = path.resolve(fileURLToPath(import.meta.url), '..', '..', '..');
+ const SEEDS = path.join(ROOT, 'tools', 'explainer-seeds');
+ const flag = (name) => { const i = process.argv.indexOf(name); return i > 1 ? process.argv[i + 1] : undefined; };
+@@ -139,14 +140,14 @@ async function resign(html, edits, what) {
+   return html.slice(0, start) + payloadJson(packPageBundle(bundle)) + html.slice(end);
+ }
+ // `fixture`: test/explainer-check.test.mjs fixture() as written, a hand-built page with {children, dependencies, asset}, plus
+-// `quality` (the bundle's quality instead of the test's choice). A child is {example} (a file of v3.2.0's archify/examples) or
++// `quality` (the bundle's quality instead of the test's choice). A child is {example} (a file of the tag's root examples/) or
+ // {text}, with optional `sha256` and `bytes` that replace the computed identity in the bundle and the manifest.
+ async function checkFixture({ children = {}, dependencies = [], asset, quality } = {}) {
+   const { computeExplainerRevision } = await import(pathToFileURL(path.join(SKILL, 'explainer', 'revision.mjs')).href);
+   const json = (value) => JSON.stringify(value).replace(/[<>&]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+   const kids = Object.fromEntries(Object.entries(children).map(([id, child]) => {
+     const html = typeof child.text === 'string' ? child.text
+-      : execFileSync('git', ['-C', 'C:/projects/archify', 'show', `v3.2.0:archify/examples/${child.example}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
++      : execFileSync('git', ['-C', 'C:/projects/archify', 'show', `${TAG}:examples/${child.example}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+     return [id, { html, sha256: child.sha256 ?? sha256(html), bytes: child.bytes ?? Buffer.byteLength(html) }];
+   }));
+   const document = { schema_version: 1, diagram_type: 'explainer', meta: { id: 'case', title: 'Case' }, answer: { summary: 'Answer' }, panels: [{ id: 'question', title: 'Why?', blocks: [{ id: 'explanation', type: 'prose', text: 'Explanation' }, ...Object.keys(kids).map((id) => ({ id, type: 'diagram' }))] }], sources: [] };
+@@ -166,7 +167,7 @@ function deliver(seed, dir) {
+   const file = seed.draft.file ?? `${seed.name}.archify.md`;
+   const [pinned, where] = seed.showcase
+     ? [fs.readFileSync(path.join(ROOT, 'showcase', 'explainer', `${seed.name}.archify.md`), 'utf8'), `showcase/explainer/${seed.name}.archify.md`]
+-    : [execFileSync('git', ['-C', 'C:/projects/archify', 'show', `v3.2.0:docs/cases/explainer/${seed.name}.archify.md`], { encoding: 'utf8' }), `v3.2.0:docs/cases/explainer/${seed.name}.archify.md`];
++    : [execFileSync('git', ['-C', 'C:/projects/archify', 'show', `${TAG}:docs/cases/explainer/${seed.name}.archify.md`], { encoding: 'utf8' }), `${TAG}:docs/cases/explainer/${seed.name}.archify.md`];
+   if (seed.draft.text !== pinned) throw new Error(`${seed.name}: the draft differs from ${where}`);
+   fs.writeFileSync(path.join(dir, file), seed.draft.text);
+   execFileSync(process.execPath, [path.join(SKILL, 'bin', 'archify.mjs'), 'deliver', 'explainer', file, `${seed.name}.html`, '--quality', 'standard'], { cwd: dir, stdio: 'pipe' });
+diff --git a/upstream/UPSTREAM.md b/upstream/UPSTREAM.md
+index 79e8d28..de62dff 100644
+--- a/upstream/UPSTREAM.md
++++ b/upstream/UPSTREAM.md
+@@ -1,19 +1,41 @@
+ # Upstream snapshot
+-Source: https://github.com/tt-a1i/archify — tag v3.2.0, commit 208acba8d412335185b2056fedf54b3405df43fb (release 3.2.0), local
+-checkout C:\projects\archify, copied 2026-10-22 (previously commit c21c31ff, release 3.1.0, copied 2026-10-13).
+-Contents are verbatim data: schemas/, examples/, locales/, brand-marks/, references/, assets/template.html, viewer/, LICENSE (MIT),
+-generated-brand-marks.json (the array literal from renderers/shared/generated-brand-marks.mjs),
+-recipes/scenarios.json (`JSON.stringify(SCENARIO_RECIPES, null, 2)` from recipes/scenarios.mjs, minted by
+-tools/capture-cli-fixtures.mjs),
+-viewer-gate/settle.js and viewer-gate/metrics.js (the values of the two template literals that bin/visual-check.mjs passes to
+-`evaluate`: at v3.2.0 settle = line 1677 col 42 through line 1707 col 8, metrics = line 1709 col 58 through line 1873 col 8
+-(at c21c31ff: 1603-1633 and 1635-1799), 1-based and inclusive, from `(function () {` to `})()`; no escapes or substitutions
+-inside, no trailing newline; unchanged from c21c31ff to v3.2.0).
+-PORT-009 (explainer, copied 2026-10-24 from v3.2.0): schemas/explainer.schema.json, examples/delivery.explainer.json,
+-references/explainer-authoring.md, explainer/reader.js and explainer/reader.css (archify/explainer/), and
+-explainer-gate/measure-native-previews.js and explainer-gate/measure-public-html.js (the two page functions of
+-explainer/browser-check.mjs that `expression(fn)` passes to `evaluate`: measureNativePreviews = lines 13-25,
+-measurePublicHtml = lines 30-65, 1-based and inclusive, from `function`/`async function` to the closing `}`; no trailing
+-newline).
+-Never edit by hand. To update: re-copy per the phase-1 plan Task 1 Step 2 (and the PORT-007 plan Task 1), re-run the parity
+-suite, port deltas.
++Source: https://github.com/tt-a1i/archify — tag v3.3.5, commit 9045d28304f325409b5170198633bb653fc203b9 (release 3.3.5), local
++checkout C:\projects\archify, copied 2026-12-14 (previously tag v3.2.0, commit 208acba8, copied 2026-10-22; before that commit
++c21c31ff, release 3.1.0, copied 2026-10-13).
++
++Contents are verbatim data, from the skill package root `archify/` unless a path says otherwise:
++- schemas/, examples/ (`*.json`), locales/, brand-marks/, references/, assets/template.html;
++- viewer/ (the checkout's root `viewer/`);
++- LICENSE (Apache-2.0 since v3.3.x), NOTICE, LICENSE-MIT, THIRD_PARTY_NOTICES.md (the four files of the software-notices
++  block, `renderers/shared/software-notices.mjs`);
++- explainer/reader.js and explainer/reader.css (`archify/explainer/`).
++
++The rendered goldens `examples/*.html` are no longer in the skill package. They are the checkout's root `examples/` files
++named by the 20 TARGETS of `archify/scripts/render-examples.mjs`: the 15 of v3.2.0 plus drilldown-overview.html,
++drilldown-platform.html, drilldown-integrations.html, drilldown-api-dataflow.html and drilldown-api-sequence.html.
++
++Derived files (never copied, never edited by hand):
++- generated-brand-marks.json: the array literal from renderers/shared/generated-brand-marks.mjs (107 marks; unchanged
++  from v3.2.0);
++- recipes/scenarios.json: `JSON.stringify(SCENARIO_RECIPES, null, 2)` from recipes/scenarios.mjs, minted by
++  tools/capture-cli-fixtures.mjs;
++- viewer-gate/settle.js, viewer-gate/metrics.js, explainer-gate/measure-native-previews.js,
++  explainer-gate/showcase-reading-contract.js and explainer-gate/measure-public-html.js: written by
++  `node tools/capture-gate-scripts.mjs`. The two viewer-gate files are the template literals that
++  bin/visual-check-browser.mjs passes to `evaluate`, evaluated with upstream's own REMOVE_UPDATE_NOTICE_SCRIPT,
++  visibleInDiagram and inspectNativePrimaryLabels. The three explainer-gate files are the source text of the page
++  functions of explainer/browser-check.mjs (what `fn.toString()` gives). No trailing newline. Up to v3.2.0 these were cut
++  by line range; that no longer works because the literals interpolate.
++
++Not copied (out of the port's scope, each with its card):
++- modules/code-analysis/** (PORT-017);
++- story/**, schemas/story-choreography.schema.json, references/story-authoring.md (PORT-018);
++- pr/**, schemas/pr-pack.schema.json, references/pr-review.md, examples/checkout-ledger.pr-pack.json (PORT-019).
++
++Changes against the v3.2.0 copy: examples/locales/ru.json moved to locales/ru.json; locales/th.json is new;
++viewer/viewer.css was replaced by viewer/css/ and viewer/fonts.css; eight example inputs are new (checkout-ledger
++architecture, erd and sequence; five drilldown inputs).
++
++Never edit by hand. To update: check out the new tag in C:\projects\archify, re-copy the lists above, run
++`node tools/capture-gate-scripts.mjs`, re-run the capture scripts and the parity suite, port the deltas (the PORT-014 plan,
++`docs/superpowers/plans/2026-12-14-port014-upstream-335.md`, Task 1).

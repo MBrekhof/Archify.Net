@@ -1,0 +1,23 @@
+{
+  "args": [
+    "deliver",
+    "erd",
+    "checkout-ledger.erd.json",
+    "--json"
+  ],
+  "files": {
+    "checkout-ledger.erd.json": "upstream/examples/checkout-ledger.erd.json"
+  },
+  "exit": 0,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"erd\",\n  \"input\": \"<WORK>\\\\checkout-ledger.erd.json\",\n  \"output\": \"<WORK>\\\\examples\\\\checkout-ledger-erd.html\",\n  \"specification\": {\n    \"sha256\": \"d67564c63064aa8f6db873c1d52fc26334fedc3f2b449d8abde47057f2115732\",\n    \"bytes\": 3078\n  },\n  \"artifact\": {\n    \"sha256\": \"ebb1139e877d65ef96c31ba9be7a89ae44f21374ed74681601061ae879499319\",\n    \"bytes\": 953047\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"showcase\",\n    \"compositionStatus\": \"pass\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
+  "stderr": "",
+  "entries": [
+    "checkout-ledger.erd.json",
+    "examples",
+    "examples\\checkout-ledger-erd.delivery.json",
+    "examples\\checkout-ledger-erd.html"
+  ],
+  "sidecars": {
+    "examples\\checkout-ledger-erd.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"erd\",\n  \"input\": \"<WORK>\\\\checkout-ledger.erd.json\",\n  \"output\": \"<WORK>\\\\examples\\\\checkout-ledger-erd.html\",\n  \"specification\": {\n    \"sha256\": \"d67564c63064aa8f6db873c1d52fc26334fedc3f2b449d8abde47057f2115732\",\n    \"bytes\": 3078\n  },\n  \"artifact\": {\n    \"sha256\": \"ebb1139e877d65ef96c31ba9be7a89ae44f21374ed74681601061ae879499319\",\n    \"bytes\": 953047\n  }\n}\n"
+  }
+}

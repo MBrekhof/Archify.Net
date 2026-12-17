@@ -8,28 +8,43 @@ namespace Archify.Net.Cli.Commands;
 
 static partial class ValidateCommand
 {
-    static readonly string[] KnownOptions = ["--json", "--layout-json"];
-
-    // commandValidate (A:6962-7180 at v3.2.0). `inspect architecture …` arrives here as `[...args, '--layout-json']` named inspect.
+    // commandValidate (artifact-commands.mjs:284-560 at v3.3.5). `inspect architecture …` arrives here as `[...args, '--layout-json']`
+    // named inspect.
     // `prepared` is upstream's ARCHIFY_EXPLAINER_PREPARED for an explainer: the bundle checked against the draft instead of a new one.
     public static int Run(string[] args, CliIo io, string command = "validate", JsonObject? prepared = null)
     {
         var (afterQuality, quality) = Args.Quality(args);
         var (afterRepoRoot, repoRoot) = Args.RepoRoot(afterQuality, io.Cwd);
         var (options, writingMode) = Args.ExtractExplainerWritingArgs(afterRepoRoot);
-        if (options.FirstOrDefault(arg => arg.StartsWith("--", StringComparison.Ordinal) && !KnownOptions.Contains(arg)) is { } unknown)
+        string[] knownOptions = command == "validate" ? ["--json", "--layout-json", "--with-layout"] : ["--json", "--layout-json"];
+        if (options.FirstOrDefault(arg => arg.StartsWith("--", StringComparison.Ordinal) && !knownOptions.Contains(arg)) is { } unknown)
             throw new CliArgumentException($"Unknown {command} option \"{unknown}\".", "cli/unknown-option", new JsonObject { ["option"] = unknown },
                 supportedFixes: ["remove the unknown option and retry"]);
         var json = options.Contains("--json");
         var layoutJson = options.Contains("--layout-json");
-        var rest = options.Where(arg => !KnownOptions.Contains(arg)).ToArray();
+        var withLayout = options.Contains("--with-layout");
+        var rest = options.Where(arg => !knownOptions.Contains(arg)).ToArray();
         if (rest.Length != 2 || rest[0].Length == 0 || rest[1].Length == 0)
             throw new CliArgumentException(Cli.Usage(), "cli/usage", supportedFixes: [$"use: archify {command} <type> <input.json> [options]"]);
         var typeName = rest[0];
         var type = Args.DiagramType(typeName);
-        if (layoutJson && type is not (DiagramType.Architecture or DiagramType.Workflow))
-            throw new CliArgumentException("--layout-json is currently supported for architecture and workflow diagrams only.", "cli/unsupported-option",
-                new JsonObject { ["option"] = "--layout-json", ["type"] = typeName }, supportedFixes: ["remove --layout-json or use an architecture or workflow diagram"]);
+        if ((withLayout || layoutJson) && type == DiagramType.Explainer)
+        {
+            var option = withLayout ? "--with-layout" : "--layout-json";
+            throw new CliArgumentException($"{option} is supported for native diagram types; explainer has no layout report.", "cli/unsupported-option",
+                new JsonObject { ["command"] = command, ["option"] = option, ["type"] = typeName },
+                supportedFixes: withLayout && !layoutJson && json
+                    ? ["remove --with-layout for explainer documents"] : ["use validate explainer <input> --json for explainer validation"]);
+        }
+        // --with-layout adds the --layout-json report to a passing --json verdict (:322-335).
+        if (withLayout && (layoutJson || !json))
+            throw new CliArgumentException(layoutJson
+                    ? "--with-layout adds the layout to the --json verdict; it cannot be combined with --layout-json."
+                    : "--with-layout requires --json.", "cli/unsupported-option",
+                new JsonObject { ["command"] = command, ["option"] = "--with-layout" },
+                supportedFixes: layoutJson
+                    ? ["use --json --with-layout for the verdict and layout together", "use --layout-json alone for the layout only"]
+                    : ["add --json"]);
 
         var explainer = type == DiagramType.Explainer;
         var inputPath = NodePath.Resolve(io.Cwd, rest[1]);
@@ -73,19 +88,20 @@ static partial class ValidateCommand
         if (layoutJson)
         {
             // A:7026-7059: the layout report on success; on failure the renderer's own receipt when it has a contract and diagnostics.
-            var layout = ArchifyNet.Layout(type, document, renderOptions);
-            if (layout.Report is { } report && (layout.Ok || report["contract"].Truthy() && report["diagnostics"] is JsonArray))
+            var layoutOutcome = ArchifyNet.Layout(type, document, renderOptions);
+            if (layoutOutcome.Report is { } report && (layoutOutcome.Ok || report["contract"].Truthy() && report["diagnostics"] is JsonArray))
             {
                 io.Out(Js.Stringify(report, 2));
-                return layout.Ok ? 0 : 1;
+                return layoutOutcome.Ok ? 0 : 1;
             }
-            return Cli.ReportArtifactFailure(io, json, Failure(layout.Error!, layout.Diagnostics));
+            return Cli.ReportArtifactFailure(io, json, Failure(layoutOutcome.Error!, layoutOutcome.Diagnostics));
         }
 
         // The render into the owned temporary directory (A:7061-7093), in memory. The explainer page's directory is that directory.
         var page = Path.Join(Path.GetTempPath(), $"archify-validate-{Path.GetRandomFileName().Replace(".", "")[..6]}", $"{typeName}.html");
         string html;
         List<JsonObject> warnings;
+        JsonObject? layout = null;
         if (bundle is not null)
         {
             try { html = ExplainerPipeline.Render(bundle, Path.GetDirectoryName(page)); }
@@ -101,8 +117,9 @@ static partial class ValidateCommand
             var result = ArchifyNet.Render(type, document, renderOptions);
             if (result.Error is not null) return Cli.ReportArtifactFailure(io, json, Failure(result.Error, result.Diagnostics));
             html = result.Html;
-            // specificationLocaleDiagnostics (A:1877-1887): the locale warnings, disclosed before the check and kept in the receipt.
-            warnings = [.. result.Diagnostics.Where(d => d.Code.StartsWith("i18n/", StringComparison.Ordinal)).Select(d => d.ToJson())];
+            layout = result.Layout?.Report;
+            // rendererWarnings and specificationLocaleDiagnostics (A:1877-1887): disclosed before the check, kept in the receipt.
+            warnings = Cli.SuccessWarnings(type, result);
         }
         foreach (var warning in warnings) io.Err($"archify: {warning.Str("message")}");
         var check = Cli.CheckArtifact(new UTF8Encoding(false).GetBytes(html), page);
@@ -112,6 +129,16 @@ static partial class ValidateCommand
         var profileMatch = EngineeringProfile().Match(html);
         var engineeringProfile = profileMatch.Success ? profileMatch.Groups[1].Value : null;
         var composition = check.Report["composition"]!;
+        // :484-513: the recorded report must be a successful one of this type with a two-number viewBox.
+        if (withLayout && !(layout?["ok"] is JsonValue ok && ok.GetValueKind() == System.Text.Json.JsonValueKind.True
+            && layout.Str("diagram_type") == typeName && layout["viewBox"] is JsonArray { Count: 2 }))
+        {
+            var message = $"The renderer did not record a readable layout report: Expected a successful {typeName} layout report with a viewBox.";
+            return Cli.ReportArtifactFailure(io, json, new ArtifactFailure(command, "render", message,
+                [new Diagnostic("validate/layout-report-unavailable", Severity.Error, message, new JsonObject { ["type"] = typeName },
+                    new JsonObject { ["reason"] = "Error" }, ["run validate <type> <input.json> --layout-json for the layout alone", "report the renderer failure"], null)])
+                { Type = typeName, Input = inputPath });
+        }
         if (json)
         {
             var sha256 = Convert.ToHexStringLower(SHA256.HashData(specification));   // artifactIdentity
@@ -132,6 +159,7 @@ static partial class ValidateCommand
             };
             if (engineeringProfile is not null) receipt["engineeringProfile"] = engineeringProfile;
             if (warnings.Count > 0) receipt["diagnostics"] = new JsonArray([.. warnings]);
+            if (withLayout) receipt["layout"] = layout!.DeepClone();
             io.Out(Js.Stringify(receipt, 2));
         }
         else

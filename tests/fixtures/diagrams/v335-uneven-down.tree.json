@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Dispatch outcomes",
+    "quality_profile": "showcase",
+    "output": "tree-uneven-down.html"
+  },
+  "layout": {
+    "direction": "down",
+    "gapX": 34
+  },
+  "nodes": [
+    {
+      "id": "root",
+      "label": "Dispatch"
+    },
+    {
+      "id": "cancel",
+      "label": "Cancel",
+      "parent": "root"
+    },
+    {
+      "id": "user",
+      "label": "User canceled",
+      "parent": "cancel"
+    },
+    {
+      "id": "system",
+      "label": "System canceled",
+      "parent": "cancel"
+    },
+    {
+      "id": "run",
+      "label": "Run",
+      "parent": "root"
+    },
+    {
+      "id": "worker",
+      "label": "Choose worker",
+      "parent": "run"
+    },
+    {
+      "id": "attempt",
+      "label": "Run attempt",
+      "parent": "worker"
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "parent": "attempt"
+    },
+    {
+      "id": "retry",
+      "label": "Retry",
+      "parent": "attempt"
+    }
+  ]
+}

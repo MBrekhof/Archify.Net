@@ -53,12 +53,17 @@ internal sealed partial class WorkflowCompilation
     readonly JsMap<JsonObject, int> sourceNodes = new();
     readonly JsMap<JsonObject, int> sourceEdges = new();
     readonly ReadableLayout layout;
+    readonly ChangeReview changeReview;
     readonly List<LegendEntry> workflowLegendEntries;
     readonly double legendPackingWidth;
     readonly double minimumCanvasWidth;
+    // Packed group-caption x per group object (workflow-compiler.mjs:338-342); empty unless automatic showcase readable-v2.
+    readonly JsMap<JsonObject, double> groupCaptionXs;
     readonly WorkflowLaneGeometry lanes;
     double[] viewBox;
     double[] requiredViewBox;
+    // scene.renderedLaneWidth (workflow-compiler.mjs:479, :795): the lane frames' painted width; renderLane reads it.
+    double renderedLaneWidth;
     bool measuredPlanReady;
     readonly JsMap<string, Box> nodes;
     readonly SpatialGrid<ObstacleItem> obstacleGrid = SpatialGrid<ObstacleItem>.Create(OBSTACLE_CELL);
@@ -68,8 +73,11 @@ internal sealed partial class WorkflowCompilation
     readonly JsMap<string, JsMap<JsonObject, RoutedPath>> nodeRoutes = new();
     readonly WorkflowStepIndexes steps;
     readonly JsMap<JsonObject, int> edgeIndexByEdge = new();
-    // Several rejected routes can propose the same document edit; its verification is cached per compile, capped at 128.
-    readonly JsMap<string, bool> fixResults = new();
+    // Verified candidate geometry, shared by every retry of one top-level compileWorkflow (workflow-compiler.mjs:483-484, :1460).
+    readonly JsMap<string, WorkflowRepairGeometry?> fixResults;
+    readonly WorkflowSvgVerifier? verifyRenderedSvg;
+    readonly WorkflowBaselineRouting? baselineRouting;
+    readonly JsMap<string, double>? widthOverrides;
     readonly JsMap<JsonObject, RoutedPath> pathCache = new();
     // Stores null entries (:1350): `has` and `get` both matter.
     readonly JsMap<JsonObject, Sides?> readableSideCache = new();
@@ -160,18 +168,30 @@ internal sealed partial class WorkflowCompilation
         discoverFixes = options.DiscoverFixes;
         layoutFeedback = options.LayoutFeedback ?? [];
         widths = options.Widths;
+        fixResults = options.FixResults ?? new();
+        verifyRenderedSvg = options.VerifyRenderedSvg;
+        baselineRouting = options.BaselineRouting;
+        widthOverrides = options.WidthOverrides;
         for (var index = 0; index < qualityResolvedWorkflow.Lanes.Count; index++) sourceLanes.Set(qualityResolvedWorkflow.Lanes[index], index);
         for (var index = 0; index < qualityResolvedWorkflow.Nodes.Count; index++) sourceNodes.Set(qualityResolvedWorkflow.Nodes[index], index);
         for (var index = 0; index < qualityResolvedWorkflow.Edges.Count; index++) sourceEdges.Set(qualityResolvedWorkflow.Edges[index], index);
         layout = workflow.SchemaVersion == 2 ? CreateReadableLayout(workflow, layoutFeedback, widths) : CreateLegacyLayout();
 
-        var footprint = WorkflowScene.ResolveWorkflowLegendFootprint(ctx, workflow, layout);
+        changeReview = WorkflowScene.WorkflowChangeReview(workflow);
+        var footprint = WorkflowScene.ResolveWorkflowLegendFootprint(ctx, workflow, layout, changeReview);
         workflowLegendEntries = footprint.WorkflowLegendEntries;
         legendPackingWidth = footprint.LegendPackingWidth;
         minimumCanvasWidth = footprint.MinimumCanvasWidth;
+        // `edge.labelSegment !== undefined` and its siblings test key presence.
+        groupCaptionXs = workflow.SchemaVersion == 2 && resolvedQualityProfile == "showcase"
+            && !WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow)
+            && !workflow.Edges.Any(edge => HasAuthoredRouteAssertions(edge)
+                || edge.ContainsKey("labelSegment") || edge.ContainsKey("labelDx") || edge.ContainsKey("labelDy"))
+            ? PlaceGroupCaptions(workflow, layout.ColXs, widths) : new();
         lanes = WorkflowScene.CreateWorkflowLaneGeometry(ctx, workflow, layout, footprint.LegendExtraHeight, minimumCanvasWidth);
         viewBox = lanes.InitialViewBox;
         requiredViewBox = [.. viewBox];
+        renderedLaneWidth = layout.LaneW;
         measuredPlanReady = false;
 
         nodes = WorkflowScene.MeasureWorkflowNodes(ctx, workflow, layout, lanes, widths);
@@ -186,14 +206,56 @@ internal sealed partial class WorkflowCompilation
         steps = WorkflowScene.CreateWorkflowStepIndexes(workflow);
         for (var index = 0; index < workflow.Edges.Count; index++) edgeIndexByEdge.Set(workflow.Edges[index], index);
 
-        // :4466 — runs during construction: edgeSides for every edge (for v2 that fills readableSideCache before any route exists).
-        automaticPorts = Geometry.AutomaticPortSpread(workflow.Edges, nodes,
-            sideFor: (edge, endpoint) => endpoint == "source" ? EdgeSides(edge).FromSide : EdgeSides(edge).ToSide);
+        // workflow-routing.mjs:629-661 — runs during construction: edgeSides for every edge (for v2 that fills readableSideCache
+        // before any route exists). Drop is a relative family, not an absolute endpoint coordinate: on the fork retry
+        // (layoutFeedback.reverseSourcePorts) its edges join port allocation as `{ ...edge, route: 'auto' }` copies, mapped back
+        // to their source edge through `portOriginals` (identity keyed), without changing the authored edge.
+        var reverseSourcePorts = layoutFeedback["reverseSourcePorts"];
+        var portOriginals = new JsMap<JsonObject, JsonObject>();
+        var portRelations = workflow.Edges.Select(edge =>
+        {
+            if (!reverseSourcePorts.Truthy() || workflow.SchemaVersion != 2 || edge.Str("route") != "drop" || HasAbsoluteRoutePins(edge)
+                || edge["labelAt"].Truthy()) return edge;
+            var relative = edge.DeepClone().AsObject();
+            relative["route"] = "auto";
+            portOriginals.Set(relative, edge);
+            return relative;
+        }).ToList();
+        JsonObject Original(JsonObject relation) => portOriginals.Get(relation) ?? relation;
+        var spread = Geometry.AutomaticPortSpread(portRelations, nodes,
+            spacingFor: (left, right) => portOriginals.Has(left) || portOriginals.Has(right)
+                ? Math.Max(HardRouteRhythm.Interior, (WorkflowLabelWidth(left.Str("label"), left) + WorkflowLabelWidth(right.Str("label"), right)) / 2 + 8) : 14,
+            sideFor: (edge, endpoint) => endpoint == "source" ? AllocatedPortSides(Original(edge)).FromSide : AllocatedPortSides(Original(edge)).ToSide);
+        automaticPorts = new();
+        foreach (var (edge, ports) in spread.Entries) automaticPorts.Set(Original(edge), ports);
+        if (reverseSourcePorts.Truthy())
+        {
+            // The fork retry mirrors the source ports of the chosen fork across its centre.
+            foreach (var (edge, ports) in automaticPorts.Entries)
+            {
+                if (!StrictEquals(edge["from"], reverseSourcePorts) || ports.From is not { } port) continue;
+                var node = NodeOf(edge["from"])!;
+                var side = AllocatedPortSides(edge).FromSide;
+                ports.From = side is "left" or "right" ? port with { Y = 2 * node.Cy - port.Y } : port with { X = 2 * node.Cx - port.X };
+            }
+        }
+    }
+
+    // allocatedPortSides (workflow-routing.mjs:637-644): a relative drop edge allocates its ports on the sides its preset faces.
+    Sides AllocatedPortSides(JsonObject edge)
+    {
+        if (V2 && edge.Str("route") == "drop" && !HasAbsoluteRoutePins(edge))
+        {
+            var down = NodeOf(edge["to"])!.Cy >= NodeOf(edge["from"])!.Cy;
+            return new(Geometry.ChosenSide(edge.Str("fromSide"), down ? "bottom" : "top"), Geometry.ChosenSide(edge.Str("toSide"), down ? "top" : "bottom"));
+        }
+        return EdgeSides(edge);
     }
 
     // ---------------------------------------------------------------- G: legend rects, frames, scene obstacles (:1454-1575)
+    // workflowLegendLayout (workflow-compiler.mjs:356-369): a compact first column moves the legend to the lane's left edge.
     LegendLayout WorkflowLegendLayout(IReadOnlyList<LegendObstacle>? obstacles = null) => new(
-        X: 20,
+        X: layout.CompactFirstColumn ? layout.LaneX : 20,
         BaselineY: lanes.LegendY(),
         Width: V2 ? legendPackingWidth : viewBox[0] - 40,
         FontSize: 7,
@@ -203,13 +265,20 @@ internal sealed partial class WorkflowCompilation
         Unfit: workflow.Meta.ContainsKey("legend") ? "error" : "hide",
         DiagramType: "workflow");
 
+    // workflowLegendRects (workflow-compiler.mjs:371-393), cached per legend layout for this compilation. Routing callers only
+    // read these rectangles; final legend placement uses its own obstacles.
+    readonly JsMap<string, List<(string Kind, Rect Rect)>> legendRectsByLayout = new();
     List<(string Kind, Rect Rect)> WorkflowLegendRects()
     {
         if (workflowLegendEntries.Count == 0) return [];
-        var measured = Legend.MeasureLegend(ctx.Diagnostics, workflowLegendEntries, WorkflowLegendLayout());
-        if (measured is null) return [];
-        return [("title", new Rect(20, measured.TitleY!.Value - 10, 48, 14)),
+        var legendLayout = WorkflowLegendLayout();
+        var key = $"{N(legendLayout.X)}:{N(legendLayout.BaselineY)}:{N(legendLayout.Width)}:{N(legendLayout.MinTitleY)}";
+        if (legendRectsByLayout.Get(key) is { } cached) return cached;
+        var measured = Legend.MeasureLegend(ctx.Diagnostics, workflowLegendEntries, legendLayout);
+        List<(string Kind, Rect Rect)> rects = measured is null ? [] : [("title", new Rect(legendLayout.X, measured.TitleY!.Value - 10, 48, 14)),
             .. measured.Entries.Select(entry => (entry.Kind, new Rect(entry.X, entry.Baseline - 10, entry.Width, 14)))];
+        legendRectsByLayout.Set(key, rects);
+        return rects;
     }
 
     double GroupFrameHeight(JsonObject group) => V2
@@ -266,28 +335,116 @@ internal sealed partial class WorkflowCompilation
         foreach (var group in workflow.Groups ?? [])
         {
             if (!lanes.LaneIndex.Has(IdKey(group["lane"])) || !ValidSpan(group, layout.ColXs.Length)) continue;
-            var span = GroupSpan(group);
             var frameY = lanes.LaneTop(group["lane"]) + layout.LaneTitleH + GroupFrameTopInset;
-            var labelBaseline = frameY + GroupLabelBaselineOffset;
-            obstacles.Add(new("group-label", group["id"], span.X + 10, labelBaseline - GroupLabelMaskAscent, Utils.TextUnits(group.Str("label")) * 5.6, GroupLabelMaskH));
+            var caption = GroupCaptionBox(group, GroupSpan(group), frameY + GroupLabelBaselineOffset);
+            obstacles.Add(new("group-label", group["id"], caption.X, caption.Y, caption.Width, caption.Height));
         }
         return obstacles;
     }
 
-    // ---------------------------------------------------------------- G: fix discovery (:1582-1628)
+    // ---------------------------------------------------------------- G: fix discovery (workflow-compiler.mjs:483-511)
+    // Cache verified candidate geometry across layout and routing retries. The
+    // baseline can move between retries, so compare it with the candidate here.
     bool AcceptsFix(Action<WorkflowDoc> mutator)
     {
         if (!discoverFixes) return false;
-        var candidate = workflow.Clone();
-        // Migration projections carry geometry provenance outside their JSON (the Symbol, :1588-1590).
-        candidate.AbsoluteGeometryPolicy = workflow.AbsoluteGeometryPolicy;
+        var candidate = WorkflowPlacementRepair.CloneWorkflowForRepair(ctx, workflow);
         mutator(candidate);
+        // Mutators address the canonical order. Restore source indexes so an
+        // edit that changes the sort order still compares the same edge pairs.
+        var authoredEdges = new JsonObject[workflow.Edges.Count];
+        for (var index = 0; index < workflow.Edges.Count; index++) authoredEdges[sourceEdges.Get(workflow.Edges[index])] = candidate.Edges[index];
+        candidate.Edges = [.. authoredEdges];
         var key = Js.Stringify(candidate.ToJson());
-        if (fixResults.Has(key)) return fixResults.Get(key);
-        var accepted = ctx.Diagnostics.WithRecordingSuppressed(() => WorkflowCompiler.CompileWorkflowWithFeedback(ctx,
-            new WorkflowCompileOptions(candidate, resolvedQualityProfile, null, widths, DiscoverFixes: false)).Ok);
-        if (fixResults.Count < 128) fixResults.Set(key, accepted);
-        return accepted;
+        if (!fixResults.Has(key))
+        {
+            if (fixResults.Count >= WorkflowCompiler.MaxFixProbes) return false;
+            var geometry = ctx.Diagnostics.WithRecordingSuppressed(() =>
+            {
+                var result = WorkflowCompiler.CompileWorkflowWithFeedback(ctx,
+                    new WorkflowCompileOptions(candidate, resolvedQualityProfile, sourceEvidence, widths, DiscoverFixes: false));
+                return WorkflowCompiler.VerifiedCandidateGeometry(result, verifyRenderedSvg is null ? null : svg => verifyRenderedSvg(svg));
+            });
+            fixResults.Set(key, geometry);
+        }
+        return WorkflowCompiler.PreservesRepairGeometry(fixResults.Get(key), MeasureBaselineRepairGeometry);
+    }
+
+    // routedRepairGeometry (workflow-compiler.mjs:829-858): label masks over arrowheads and the pinned labels' route distances,
+    // keyed by authored edge index.
+    WorkflowRepairGeometry RoutedRepairGeometry()
+    {
+        var labels = new List<LabelRect>();
+        var pinnedLabels = new JsMap<int, WorkflowPinnedLabel>();
+        var paths = new JsMap<int, CrossingPath>();
+        foreach (var (edge, routed) in pathCache.Entries)
+        {
+            var rect = labelRectCache.Get(routed);
+            if (rect is null) continue;
+            var index = sourceEdges.Get(edge);
+            var label = rect.Clone();
+            label.RelationIndex = index;
+            labels.Add(label);
+            if (edge["labelAt"] is JsonArray)
+                pinnedLabels.Set(index, new(rect, RouteProposalClearance.PaintedRouteStrokeWidth(edge, WorkflowEdgeStrokeWidth(edge)) / 2));
+        }
+        var geometry = new WorkflowRepairGeometry(pinnedLabels, paths);
+        if (labels.Count == 0) return geometry;
+        var markerScales = Arrowhead.FixedArrowheadScales(ChangeMarks.ChangeMarkerDefinitions(changeReview));
+        var arrowheads = pathCache.Entries.Select(entry =>
+        {
+            var (edge, routed) = entry;
+            var index = sourceEdges.Get(edge);
+            var segments = Geometry.RoundedPathSegments(routed.Points, WorkflowCornerRadius(routed.Points));
+            if (pinnedLabels.Count > 0) paths.Set(index, RouteCrossings.PrepareCrossingPath(segments));
+            var (_, fallback) = ArrowClass(edge.Str("variant"));
+            var marker = ChangeMarks.ChangeMarkerFor(edge, fallback, changeReview);
+            var scale = marker is not null && markerScales.Has(marker) ? markerScales.Get(marker) : WorkflowEdgeStrokeWidth(edge);
+            return (Arrowhead.ArrowheadForPath(segments, scale), index);
+        }).ToList();
+        foreach (var (index, label) in pinnedLabels.Entries) label.Distance = RouteCrossings.DrawnPathRectClearance(paths.Get(index)!, label.Rect);
+        geometry.ArrowheadMasks = new(Arrowhead.LabelArrowheadMaskPairs(labels, arrowheads), StringComparer.Ordinal);
+        return geometry;
+    }
+
+    // measureBaselineRepairGeometry (workflow-compiler.mjs:860-875): an attempt that failed before routing every edge measures the
+    // remaining routes in an isolated compile seeded with the routes it already chose.
+    (int RouteCount, WorkflowRepairGeometry? Geometry)? baselineRepairGeometry;
+    WorkflowRepairGeometry? MeasureBaselineRepairGeometry()
+    {
+        if (baselineRepairGeometry is not { } cached || cached.RouteCount != pathCache.Count)
+        {
+            var geometry = pathCache.Count == workflow.Edges.Count ? RoutedRepairGeometry()
+                : ctx.Diagnostics.WithRecordingSuppressed(() => CompileWorkflowInternal(ctx, new WorkflowCompileOptions(qualityResolvedWorkflow, null,
+                    sourceEvidence, widths, DiscoverFixes: false, LayoutFeedback: layoutFeedback, WidthOverrides: widthOverrides,
+                    BaselineRouting: new(pathCache, readableSideCache))).RepairGeometry);
+            baselineRepairGeometry = (pathCache.Count, geometry);
+        }
+        return baselineRepairGeometry.Value.Geometry;
+    }
+
+    // The baselineRouting branch (workflow-compiler.mjs:942-957). Early diagnostics can precede routing. Measure the remaining
+    // routable edges in isolation, preserving routes already chosen by this attempt.
+    WorkflowCompileResult BaselineRepairGeometry(WorkflowBaselineRouting baseline)
+    {
+        foreach (var (edge, sides) in baseline.ReadableSideCache.Entries) readableSideCache.Set(edge, sides);
+        foreach (var (edge, routed) in baseline.PathCache.Entries) RegisterRouted(edge, routed);
+        bool Routable(Box? node) => node is not null && lanes.LaneIndex.Has(IdKey(Lane(node))) && Geometry.IsFinitePoint(node.X, node.Y, node.Cx, node.Cy);
+        foreach (var edge in workflow.Edges)
+        {
+            if (pathCache.Has(edge) || !Routable(NodeOf(edge["from"])) || !Routable(NodeOf(edge["to"]))) continue;
+            try
+            {
+                PathFor(edge);
+            }
+            catch (WorkflowLayoutFeedback)
+            {
+            }
+            catch (ArchifyDiagnosticException)
+            {
+            }
+        }
+        return new(false, null, [], null, []) { RepairGeometry = RoutedRepairGeometry() };
     }
 
     static void RepointReferences(WorkflowDoc document, JsonNode? unknownId, string nodeId)
@@ -511,6 +668,11 @@ internal sealed partial class WorkflowCompilation
         return SpanForCols(group.Num("fromCol"), group.Num("toCol"), 50, 0);
     }
 
+    // groupCaptionBox (workflow-compiler.mjs:641-648): the caption mask, at its packed x when the lane's captions were packed.
+    Rect GroupCaptionBox(JsonObject group, Span span, double baseline) => new(
+        groupCaptionXs.Has(group) ? groupCaptionXs.Get(group) : span.X + GroupLabelInset,
+        baseline - GroupLabelMaskAscent, Utils.TextUnits(group.Str("label")) * 5.6, GroupLabelMaskH);
+
     static List<Pt> SameLaneAutoVia(Pt start, Pt end)
     {
         if (start.X == end.X || start.Y == end.Y) return [];
@@ -684,7 +846,7 @@ internal sealed partial class WorkflowCompilation
                 if (incoming.Count > 0 && incoming.All(value => value < x)) labelSide = 1;
                 else if (incoming.Count > 0 && incoming.All(value => value > x)) labelSide = -1;
             }
-            return new(x + labelSide * (WorkflowLabelWidth(edge.Str("label")) / 2 + 8), (points[0].Y + points[1].Y) / 2);
+            return new(x + labelSide * (WorkflowLabelWidth(edge.Str("label"), edge) / 2 + 8), (points[0].Y + points[1].Y) / 2);
         }
         if (edge["labelAt"].Truthy() || IsInteger(edge.Num("labelSegment")) || points.Count <= 2) return Geometry.LabelPoint(edge, points);
         var segments = Enumerable.Range(0, points.Count - 1).Select(index => (
@@ -703,7 +865,7 @@ internal sealed partial class WorkflowCompilation
         // whole edge to manufacture a longer run. When the preferred run is that
         // short, use the next run that keeps the label clear of every node and
         // inside one lane, off the lane dividers, before giving up on it.
-        var width = WorkflowLabelWidth(edge.Str("label"));
+        var width = WorkflowLabelWidth(edge.Str("label"), edge);
         bool ClearOfNodes(Pt p)
         {
             var rect = new Rect(p.X - width / 2, p.Y - 10, width, 14);
@@ -805,7 +967,7 @@ internal sealed partial class WorkflowCompilation
         var routed = PathFor(edge);
         if (labelRectCache.Get(routed) is { } cached) return cached;
         var (lx, ly) = WorkflowEdgeLabelPoint(edge, routed.Points);
-        var width = WorkflowLabelWidth(edge.Str("label"));
+        var width = WorkflowLabelWidth(edge.Str("label"), edge);
         var rect = new LabelRect
         {
             Relation = edge, RelationIndex = relationIndex, Label = edge.Str("label"),

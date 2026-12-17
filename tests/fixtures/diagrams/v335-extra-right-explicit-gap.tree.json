@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Review workflow",
+    "output": "tree-extra-right-explicit-gap.html"
+  },
+  "layout": {
+    "direction": "right",
+    "gapX": 48
+  },
+  "nodes": [
+    {
+      "id": "root",
+      "label": "Root"
+    },
+    {
+      "id": "step0",
+      "parent": "root",
+      "label": "Review stage 1",
+      "sublabel": "A context summary"
+    },
+    {
+      "id": "step1",
+      "parent": "step0",
+      "label": "Review stage 2",
+      "sublabel": "A context summary"
+    },
+    {
+      "id": "step2",
+      "parent": "step1",
+      "label": "Review stage 3",
+      "sublabel": "A context summary"
+    },
+    {
+      "id": "step3",
+      "parent": "step2",
+      "label": "Review stage 4",
+      "sublabel": "A context summary"
+    },
+    {
+      "id": "step4",
+      "parent": "step3",
+      "label": "Review stage 5",
+      "sublabel": "A context summary"
+    },
+    {
+      "id": "step5",
+      "parent": "step4",
+      "label": "Review stage 6",
+      "sublabel": "A context summary"
+    },
+    {
+      "id": "step6",
+      "parent": "step5",
+      "label": "Review stage 7",
+      "sublabel": "A context summary"
+    },
+    {
+      "id": "step7",
+      "parent": "step6",
+      "label": "Review stage 8",
+      "sublabel": "A context summary"
+    },
+    {
+      "id": "step8",
+      "parent": "step7",
+      "label": "Review stage 9",
+      "sublabel": "A context summary"
+    },
+    {
+      "id": "step9",
+      "parent": "step8",
+      "label": "Review stage 10",
+      "sublabel": "A context summary"
+    },
+    {
+      "id": "step10",
+      "parent": "step9",
+      "label": "Review stage 11",
+      "sublabel": "A context summary"
+    },
+    {
+      "id": "step11",
+      "parent": "step10",
+      "label": "Review stage 12",
+      "sublabel": "A context summary"
+    },
+    {
+      "id": "step12",
+      "parent": "step11",
+      "label": "Review stage 13",
+      "sublabel": "A context summary"
+    }
+  ]
+}

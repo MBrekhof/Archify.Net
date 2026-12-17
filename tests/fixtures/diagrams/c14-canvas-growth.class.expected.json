@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Class diagram validation failed:\n- Type \"service\" is clipped by the fixed canvas.\n- Type \"store\" is clipped by the fixed canvas.",
+  "diagnostics": [
+    {
+      "code": "class/type-outside-canvas",
+      "severity": "error",
+      "message": "Type \"service\" is clipped by the fixed canvas.",
+      "subject": {
+        "diagramType": "class",
+        "typeId": "service",
+        "path": "/types/0/pos"
+      },
+      "evidence": {
+        "bounds": {
+          "x": 1020,
+          "y": 100,
+          "width": 249,
+          "height": 34
+        },
+        "overflow": {
+          "left": 0,
+          "top": 0,
+          "right": 309,
+          "bottom": 0
+        },
+        "verifiedRepair": {
+          "kind": "optional-viewbox-size",
+          "scope": "complete-class-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/meta/viewBox",
+              "value": [
+                1270,
+                515
+              ]
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the canvas can grow, apply these edits together: set /meta/viewBox to [1270,515].",
+        "Place the full type inside the canvas and revalidate its relationships."
+      ]
+    },
+    {
+      "code": "class/type-outside-canvas",
+      "severity": "error",
+      "message": "Type \"store\" is clipped by the fixed canvas.",
+      "subject": {
+        "diagramType": "class",
+        "typeId": "store",
+        "path": "/types/1/pos"
+      },
+      "evidence": {
+        "bounds": {
+          "x": 100,
+          "y": 480,
+          "width": 249,
+          "height": 34
+        },
+        "overflow": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 34
+        },
+        "verifiedRepairAt": "/types/0/pos"
+      },
+      "supportedFixes": [
+        "If the canvas can grow, apply the verifiedRepair bundle on /types/0/pos together.",
+        "Place the full type inside the canvas and revalidate its relationships."
+      ]
+    }
+  ]
+}

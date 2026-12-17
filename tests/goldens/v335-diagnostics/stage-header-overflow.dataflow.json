@@ -1,0 +1,25 @@
+[
+  {
+    "code": "dataflow/stage-header-overflow",
+    "severity": "error",
+    "message": "Stage 1 heading \"01 / 客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理\" overflows its 168px stage header area: single-line text needs ~576px (160px available), and wrapping into 5 lines reaches y=115 into node area starting at y=106.",
+    "subject": {
+      "diagramType": "dataflow",
+      "stageIndex": 0,
+      "path": "/stages/0/label"
+    },
+    "evidence": {
+      "text": "01 / 客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理客戶交易對帳與後續處理",
+      "fontSize": 7,
+      "stageWidthPx": 168,
+      "availableWidthPx": 160,
+      "requiredSingleLineWidthPx": 576,
+      "wrappedLines": 5,
+      "lastLineBottomY": 115,
+      "firstNodeY": 106
+    },
+    "supportedFixes": [
+      "Shorten /stages/0/label while preserving its meaning, or leave vertical room above the topmost node in stage 1 so the wrapped heading fits."
+    ]
+  }
+]

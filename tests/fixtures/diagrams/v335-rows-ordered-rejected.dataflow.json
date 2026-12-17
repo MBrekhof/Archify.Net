@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Output"
+    },
+    {
+      "label": "Serve"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "database",
+      "label": "Queue",
+      "stage": 0
+    },
+    {
+      "id": "n1",
+      "type": "frontend",
+      "label": "Queue",
+      "stage": 1
+    },
+    {
+      "id": "n2",
+      "type": "frontend",
+      "label": "Event bus",
+      "stage": 1
+    },
+    {
+      "id": "n3",
+      "type": "backend",
+      "label": "Parse",
+      "stage": 1
+    },
+    {
+      "id": "n4",
+      "type": "backend",
+      "label": "Parse",
+      "stage": 0
+    },
+    {
+      "id": "n5",
+      "type": "backend",
+      "label": "Parse",
+      "stage": 1
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "from": "n0",
+      "to": "n4",
+      "label": "retry"
+    },
+    {
+      "id": "f2",
+      "from": "n4",
+      "to": "n2",
+      "label": "rows",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f4",
+      "from": "n3",
+      "to": "n0",
+      "label": "token"
+    },
+    {
+      "id": "f5",
+      "from": "n2",
+      "to": "n4",
+      "label": "nightly export"
+    }
+  ]
+}

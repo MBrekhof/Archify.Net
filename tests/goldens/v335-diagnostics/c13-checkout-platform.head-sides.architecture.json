@@ -1,0 +1,68 @@
+[
+  {
+    "code": "clean-flow/endpoint-side-direction",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] architecture connections[6] id \"authorize-payment\" \"fraud\" -> \"payments\" first segment 0 [667, 272] -> [820, 130] does not honor fromSide \"right\" — it must run horizontal rightward; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 6,
+      "id": "authorize-payment",
+      "from": "fraud",
+      "to": "payments"
+    },
+    "evidence": {
+      "endpoint": "source",
+      "authoredField": "fromSide",
+      "sideOrigin": "authored",
+      "side": "right",
+      "segmentIndex": 0,
+      "from": [
+        667,
+        272
+      ],
+      "to": [
+        820,
+        130
+      ],
+      "expectedAxis": "horizontal",
+      "expectedDirection": "rightward"
+    },
+    "supportedFixes": [
+      "keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments"
+    ]
+  },
+  {
+    "code": "clean-flow/endpoint-side-direction",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] architecture connections[6] id \"authorize-payment\" \"fraud\" -> \"payments\" final segment 2 [915, 130] -> [886.5, 404] does not honor toSide \"top\" — it must run vertical downward from above; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 6,
+      "id": "authorize-payment",
+      "from": "fraud",
+      "to": "payments"
+    },
+    "evidence": {
+      "endpoint": "target",
+      "authoredField": "toSide",
+      "sideOrigin": "authored",
+      "side": "top",
+      "segmentIndex": 2,
+      "from": [
+        915,
+        130
+      ],
+      "to": [
+        886.5,
+        404
+      ],
+      "expectedAxis": "vertical",
+      "expectedDirection": "downward from above"
+    },
+    "supportedFixes": [
+      "keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments"
+    ]
+  }
+]

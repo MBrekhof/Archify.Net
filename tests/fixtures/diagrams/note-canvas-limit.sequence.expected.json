@@ -25,21 +25,41 @@
         },
         "canvasLimitY": 535,
         "viewBoxHeight": 580,
-        "requiredViewBoxHeight": 654
+        "requiredViewBoxHeight": 654,
+        "verifiedRepairAt": "/meta/viewBox"
       },
       "supportedFixes": [
+        "If the authored canvas height is flexible, apply the verifiedRepair bundle on /meta/viewBox together.",
         "set /meta/viewBox/1 to 654"
       ]
     },
     {
-      "code": "layout/constraint",
+      "code": "sequence/timeline-height",
       "severity": "error",
       "message": "Sequence content ends at y=556, leaving no room for the legend below it — set meta.viewBox[1] to at least 654 or omit meta.viewBox so the canvas grows.",
       "subject": {
-        "diagramType": "sequence"
+        "diagramType": "sequence",
+        "path": "/meta/viewBox"
       },
-      "evidence": {},
-      "supportedFixes": []
+      "evidence": {
+        "verifiedRepair": {
+          "kind": "optional-viewbox-height",
+          "scope": "complete-sequence-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/meta/viewBox",
+              "value": [
+                1080,
+                654
+              ]
+            }
+          ]
+        }
+      },
+      "supportedFixes": [
+        "If the authored canvas height is flexible, apply these edits together: set /meta/viewBox to [1080,654]."
+      ]
     }
   ]
 }

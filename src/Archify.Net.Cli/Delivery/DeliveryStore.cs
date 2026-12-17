@@ -642,6 +642,6 @@ internal sealed class DeliveryStore
         var message = code == "delivery/lock-release"
             ? $"Delivery lock could not be released for \"{output}\": {error.Message}"
             : $"Could not start delivery for \"{output}\": {error.Message}";
-        return new Diagnostic(code, Severity.Error, message, new JsonObject { ["output"] = output, ["lock"] = lockPath }, evidence, fixes, null);
+        return new Diagnostic(code, Severity.Error, message, new JsonObject { ["output"] = output, ["lock"] = lockPath }, evidence, [.. fixes], null);
     }
 }

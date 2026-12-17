@@ -5,14 +5,15 @@ namespace Archify.Net.Cli;
 
 public static class Cli
 {
-    // COMMAND_USAGE (A:2192-2210 at v3.2.0), Q3: without compare, preview, migrate and brands; install-browser after doctor.
+    // COMMAND_USAGE (bin/cli/runtime.mjs:15-57 at v3.3.5), Q3: without start, code-analysis, story, compare, preview, export-svg (until
+    // card C11), pr, migrate and brands; install-browser after doctor.
     static readonly (string Command, string Form)[] CommandUsage =
     [
         ("render", "<type> <input.json> [output.html] [--quality standard|showcase] [--repo-root path]"),
-        ("deliver", "<type> <input.json> [output.html] [--json] [--open] [--quality standard|showcase] [--repo-root path]"),
+        ("deliver", "<type> <input.json> [output.html] [--json] [--open] [--no-update-notice] [--quality standard|showcase] [--repo-root path]"),
         ("patch", "explainer <artifact.html> <panel-id> <replacement-file> <output.html> [--json] [--quality standard|showcase] [--repo-root path]"),
-        ("finalize", "<type> <input.json> <output.html> [--json] [--browser-check] [--receipt path] [--out-dir <dir>] [--quality standard|showcase] [--repo-root path] [--candidate-sha256 hex]"),
-        ("validate", "<type> <input.json> [--json] [--layout-json] [--quality standard|showcase] [--repo-root path]"),
+        ("finalize", "<type> <input.json> <output.html> [--json] [--browser-check] [--no-update-notice] [--receipt path] [--out-dir <dir>] [--quality standard|showcase] [--repo-root path] [--candidate-sha256 hex]"),
+        ("validate", "<type> <input.json> [--json [--with-layout]] [--layout-json] [--quality standard|showcase] [--repo-root path]"),
         ("inspect", "<type> <input.json>"),
         ("check", "<output.html> [--json] [--require-provenance]"),
         ("browser-check", "<output.html> [--json|--summary] [--require-provenance] [--out-dir <dir>]"),
@@ -59,7 +60,9 @@ public static class Cli
                         var subject = new JsonObject { ["command"] = "inspect" };
                         if (args.Length > 0) subject["type"] = args[0];
                         throw new CliArgumentException("inspect is currently supported for architecture diagrams only.", "cli/unsupported-option",
-                            subject, supportedFixes: ["use an architecture diagram", "use validate <type> <input.json> --layout-json for workflow diagrams"]);
+                            subject, supportedFixes: ["use an architecture diagram", args.ElementAtOrDefault(0) == "explainer"
+                                ? "use validate explainer <input> --json to validate an explainer document"
+                                : "use validate <type> <input.json> --layout-json for other diagram types"]);
                     }
                     return Commands.ValidateCommand.Run([.. args, "--layout-json"], io, "inspect");
                 case "check": return Commands.CheckCommand.Run(args, io);
@@ -132,6 +135,18 @@ public static class Cli
     internal static IReadOnlyList<Diagnostic> WithInput(IReadOnlyList<Diagnostic> diagnostics, string inputPath) =>
         [.. diagnostics.Select(d => d.Code == "internal/unclassified" && d.Subject.Count == 0 ? d with { Subject = new JsonObject { ["input"] = inputPath } } : d)];
 
+    // The warnings a successful render discloses before the check (artifact-commands.mjs:438-442,
+    // delivery-command.mjs:586-590): rendererWarnings(render.stderr) first, which only render-workflow.mjs:61-63 emits
+    // (its receipt's warnings), then specificationLocaleDiagnostics.
+    internal static List<JsonObject> SuccessWarnings(DiagramType type, RenderResult result)
+    {
+        List<JsonObject> warnings = type == DiagramType.Workflow && result.Layout?.Report["diagnostics"] is JsonArray receipt
+            ? [.. receipt.OfType<JsonObject>().Where(d => d.Str("severity") == "warning").Select(d => d.DeepClone().AsObject())]
+            : [];
+        warnings.AddRange(result.Diagnostics.Where(d => d.Code.StartsWith("i18n/", StringComparison.Ordinal)).Select(d => d.ToJson()));
+        return warnings;
+    }
+
     // stage: 'input' when any diagnostic is an input/* one, else 'render' (A:6872, :6906, :6937).
     internal static string InputOrRender(IReadOnlyList<Diagnostic> diagnostics) =>
         diagnostics.Any(d => d.Code.StartsWith("input/", StringComparison.Ordinal)) ? "input" : "render";
@@ -141,14 +156,14 @@ public static class Cli
     {
         var subject = new JsonObject { ["command"] = command };
         foreach (var (key, value) in error.Subject) subject[key] = value?.DeepClone();
-        var diagnostic = new Diagnostic(error.Code, Severity.Error, error.Message, subject, error.Evidence, error.SupportedFixes, null);
+        var diagnostic = new Diagnostic(error.Code, Severity.Error, error.Message, subject, error.Evidence, [.. error.SupportedFixes], null);
         return new ArtifactFailure(command, "arguments", error.Message, [diagnostic]) { Status = 2 }.ToReceipt();
     }
 }
 
 // reportArtifactFailure's arguments (A:4251). A key left unset is JS undefined and drops out of the receipt; `Output`, once set,
 // is present even when null (`output === undefined ? {} : { output }`).
-internal sealed record ArtifactFailure(string Command, string Stage, string Error, IReadOnlyList<Diagnostic> Diagnostics)
+internal sealed record ArtifactFailure(string? Command, string Stage, string Error, IReadOnlyList<Diagnostic> Diagnostics)
 {
     public string? Type { get; init; }
     public string? Input { get; init; }
@@ -164,7 +179,8 @@ internal sealed record ArtifactFailure(string Command, string Stage, string Erro
 
     public JsonObject ToReceipt()
     {
-        var receipt = new JsonObject { ["schemaVersion"] = 1, ["ok"] = false, ["command"] = Command };
+        var receipt = new JsonObject { ["schemaVersion"] = 1, ["ok"] = false };
+        if (Command is not null) receipt["command"] = Command;
         if (!string.IsNullOrEmpty(ReceiptId)) receipt["receiptId"] = ReceiptId;
         receipt["stage"] = Stage;
         if (Type is not null) receipt["type"] = Type;

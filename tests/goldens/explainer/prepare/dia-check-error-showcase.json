@@ -6,11 +6,11 @@
       {
         "code": "explainer/diagram-check",
         "severity": "error",
-        "message": "Text \"call 0\" on edge n0-to-n1-1 would show at 2.7px, below 6px: the diagram is 3916px wide and shrinks to 34% on the page. Make it narrower: at most four or five nodes per row, shorter node labels, or phases.",
+        "message": "Text \"call 0\" on edge n0-to-n1-1 would show at 3.4px, below 6px: the diagram is 3916px wide and shrinks to 34% on the page. Make it narrower: at most four or five nodes per row, shorter node labels, or phases.",
         "subject": {
           "component": "diagram",
           "line": 1,
-          "path": "/panels/0/blocks/0",
+          "path": "/panels/0/blocks/0/spec",
           "panelId": "mechanism",
           "diagramType": "architecture",
           "diagram": "wide"
@@ -39,10 +39,10 @@
             "scale": 0.34371807967313583,
             "text": "call 0",
             "detail": "edge",
-            "sourceFontPx": 8,
-            "projectedFontPx": 2.7497446373850867,
+            "sourceFontPx": 10,
+            "projectedFontPx": 3.4371807967313583,
             "minimumProjectedFontPx": 6,
-            "message": "Text \"call 0\" on edge n0-to-n1-1 would show at 2.7px, below 6px: the diagram is 3916px wide and shrinks to 34% on the page. Make it narrower: at most four or five nodes per row, shorter node labels, or phases."
+            "message": "Text \"call 0\" on edge n0-to-n1-1 would show at 3.4px, below 6px: the diagram is 3916px wide and shrinks to 34% on the page. Make it narrower: at most four or five nodes per row, shorter node labels, or phases."
           }
         },
         "supportedFixes": [

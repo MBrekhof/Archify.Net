@@ -29,6 +29,25 @@
       "details": []
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/asset-binding",
+      "severity": "error",
+      "message": "Image asset is not bound to its frozen dependency: image.",
+      "subject": {
+        "input": "<html>",
+        "line": 1,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "Image asset is not bound to its frozen dependency: image.",
+        "example": "Freeze the image before rendering."
+      },
+      "supportedFixes": [
+        "Freeze the image before rendering."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -57,24 +76,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/asset-binding",
-      "severity": "error",
-      "message": "Image asset is not bound to its frozen dependency: image.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "Image asset is not bound to its frozen dependency: image.",
-        "example": "Freeze the image before rendering."
-      },
-      "supportedFixes": [
-        "Freeze the image before rendering."
-      ]
-    }
-  ]
+  }
 }

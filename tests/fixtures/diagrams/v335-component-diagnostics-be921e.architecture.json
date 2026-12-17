@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Component diagnostics",
+    "output": "architecture-component-diagnostics-be921e.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      720,
+      390
+    ]
+  },
+  "components": [
+    {
+      "id": "source",
+      "type": "database",
+      "label": "Source ledger",
+      "pos": [
+        55,
+        170
+      ],
+      "size": [
+        120,
+        80
+      ]
+    },
+    {
+      "id": "export",
+      "type": "backend",
+      "label": "Archive export",
+      "pos": [
+        505,
+        170
+      ],
+      "size": [
+        120,
+        80
+      ]
+    },
+    {
+      "id": "mirror",
+      "type": "database",
+      "label": "Archive mirror",
+      "pos": [
+        510,
+        170
+      ],
+      "size": [
+        120,
+        80
+      ]
+    },
+    {
+      "id": "audit",
+      "type": "database",
+      "label": "Audit trail",
+      "pos": [
+        510,
+        270
+      ],
+      "size": [
+        120,
+        80
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "source",
+      "to": "export",
+      "label": "export batch"
+    },
+    {
+      "from": "export",
+      "to": "mirror"
+    },
+    {
+      "from": "export",
+      "to": "audit"
+    }
+  ]
+}

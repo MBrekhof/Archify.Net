@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Compact spine",
+    "output": "lifecycle-compact-spine.html",
+    "quality_profile": "showcase"
+  },
+  "states": [
+    {
+      "id": "s0",
+      "type": "active",
+      "label": "s0"
+    },
+    {
+      "id": "s1",
+      "type": "active",
+      "label": "s1"
+    },
+    {
+      "id": "s2",
+      "type": "active",
+      "label": "s2"
+    },
+    {
+      "id": "s3",
+      "type": "active",
+      "label": "s3"
+    },
+    {
+      "id": "s4",
+      "type": "active",
+      "label": "s4"
+    },
+    {
+      "id": "s5",
+      "type": "active",
+      "label": "s5"
+    },
+    {
+      "id": "s6",
+      "type": "active",
+      "label": "s6"
+    },
+    {
+      "id": "s7",
+      "type": "active",
+      "label": "s7"
+    }
+  ],
+  "mainPath": [
+    "s0",
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7"
+  ],
+  "transitions": [
+    {
+      "from": "s0",
+      "to": "s1"
+    },
+    {
+      "from": "s1",
+      "to": "s2"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "label": "go"
+    },
+    {
+      "from": "s3",
+      "to": "s4"
+    },
+    {
+      "from": "s4",
+      "to": "s5"
+    },
+    {
+      "from": "s5",
+      "to": "s6"
+    },
+    {
+      "from": "s6",
+      "to": "s7"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"static\" overlaps component \"api\". To keep the label beside its connection, set /connections/3/labelAt to [675, 374].\n  label rect: [656, 394, 39, 14]\n  component \"api\" rect: [563, 376, 120, 60]\n  Suggested fix: set labelAt [675, 368] (above)",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 3,
+      "id": "static-assets",
+      "from": "cdn",
+      "to": "s3",
+      "path": "/connections/3"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 655.6,
+        "y": 394,
+        "width": 38.8,
+        "height": 14
+      },
+      "obstacle": {
+        "id": "api",
+        "type": "backend",
+        "label": "API Server",
+        "x": 563,
+        "y": 376,
+        "width": 120,
+        "height": 60
+      }
+    },
+    "supportedFixes": [
+      "set /connections/3/labelAt to [675, 374]",
+      "set /connections/3/labelAt to [675, 368]"
+    ]
+  }
+]

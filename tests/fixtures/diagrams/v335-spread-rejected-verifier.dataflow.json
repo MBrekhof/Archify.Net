@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Generated",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Prepare"
+    },
+    {
+      "label": "Prepare"
+    },
+    {
+      "label": "Prepare"
+    },
+    {
+      "label": "Regional replication and failover"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "messagebus",
+      "label": "Store",
+      "stage": 0,
+      "sublabel": "nightly"
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "Billing service",
+      "stage": 1
+    },
+    {
+      "id": "n2",
+      "type": "messagebus",
+      "label": "Billing service",
+      "stage": 2
+    },
+    {
+      "id": "n3",
+      "type": "messagebus",
+      "label": "Store",
+      "stage": 3
+    },
+    {
+      "id": "n4",
+      "type": "messagebus",
+      "label": "Auth",
+      "stage": 4
+    },
+    {
+      "id": "n5",
+      "type": "database",
+      "label": "Search index",
+      "stage": 4
+    },
+    {
+      "id": "n6",
+      "type": "frontend",
+      "label": "Ingest",
+      "stage": 2
+    },
+    {
+      "id": "n7",
+      "type": "database",
+      "label": "Payment settlement",
+      "stage": 0,
+      "sublabel": "nightly"
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "n7",
+      "to": "n4",
+      "label": "nightly export",
+      "variant": "dashed"
+    },
+    {
+      "id": "f1",
+      "from": "n2",
+      "to": "n5",
+      "label": "x",
+      "variant": "security"
+    },
+    {
+      "id": "f2",
+      "from": "n3",
+      "to": "n6",
+      "label": "customer identity verification result"
+    },
+    {
+      "id": "f4",
+      "from": "n4",
+      "to": "n5",
+      "label": "nightly export"
+    },
+    {
+      "id": "f5",
+      "from": "n3",
+      "to": "n2",
+      "label": "audit trail"
+    },
+    {
+      "id": "f6",
+      "from": "n6",
+      "to": "n0",
+      "label": "settled payments"
+    },
+    {
+      "id": "f7",
+      "from": "n6",
+      "to": "n2",
+      "label": "audit trail",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f8",
+      "from": "n5",
+      "to": "n4",
+      "label": "settled payments",
+      "variant": "security"
+    },
+    {
+      "id": "f9",
+      "from": "n0",
+      "to": "n2",
+      "label": "rows",
+      "variant": "dashed"
+    }
+  ]
+}

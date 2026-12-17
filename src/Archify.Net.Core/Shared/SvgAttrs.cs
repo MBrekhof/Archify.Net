@@ -1,10 +1,75 @@
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace Archify.Net;
 
-// cli.mjs:360-429.
+// svg-semantics.mjs at v3.3.5 (cli.mjs:360-429 before the split).
 public static class SvgAttrs
 {
+    // A same-directory HTML target: name.html with an optional ?query / #fragment. Protocols, `//`, path segments and `..`
+    // are refused so a link cannot leave the artifact directory.
+    static readonly Regex SiblingHtmlHref = new(@"^[A-Za-z0-9][A-Za-z0-9._-]*\.html(?:\?[A-Za-z0-9._~/=&%+!?$-]*)?(?:#[A-Za-z0-9._~/=&%+!?$-]*)?\z", RegexOptions.CultureInvariant);
+    static readonly Regex HtmlSuffix = new(@"\.html(?:[?#][^\n\r\u2028\u2029]*)?\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+    public static bool IsSiblingHtmlHref(JsonNode? value)
+    {
+        if (value is not JsonValue v || !v.TryGetValue<string>(out var text)) return false;
+        var href = Js.Trim(text);
+        return href.Length is > 0 and <= 512 && SiblingHtmlHref.IsMatch(href);
+    }
+
+    // `value != null ? String(value).trim() : ''`.
+    // ponytail: an object or array prints as JSON, not as String() would; the schema makes these values strings.
+    static string Trimmed(JsonNode? value) => value is null ? "" : Js.Trim(Js.PrimitiveString(value));
+
+    // The node's drilldowns for both `data-node-drilldowns` and the Passport: same-directory .html targets only, in authored
+    // order (the first is the Ctrl/double-click default).
+    public static JsonArray NormalizeDrilldowns(JsonNode? raw)
+    {
+        var result = new JsonArray();
+        if (raw is not JsonArray entries) return result;
+        foreach (var item in entries)
+        {
+            if (item is not JsonObject entry) continue;
+            var (href, label) = (Trimmed(entry["href"]), Trimmed(entry["label"]));
+            if (href.Length == 0 || label.Length == 0 || !IsSiblingHtmlHref(href)) continue;
+            var target = new JsonObject { ["href"] = href, ["label"] = label };
+            if (Trimmed(entry["diagram_type"]) is { Length: > 0 } diagramType) target["diagram_type"] = diagramType;
+            result.Add(target);
+        }
+        return result;
+    }
+
+    // `drilldowns` wins; otherwise the node's `href` becomes one entry labelled with the node name. With both authored the
+    // href is ignored.
+    public static JsonArray ResolveNodeDrilldowns(JsonNode? drilldowns, JsonNode? hrefNode, JsonNode? labelNode)
+    {
+        var fromArray = NormalizeDrilldowns(drilldowns);
+        if (fromArray.Count > 0) return fromArray;
+        var href = Trimmed(hrefNode);
+        if (!IsSiblingHtmlHref(href)) return [];
+        var label = Trimmed(labelNode) is { Length: > 0 } authored ? authored : HtmlSuffix.Replace(href, "", 1);
+        return [new JsonObject { ["href"] = href, ["label"] = label }];
+    }
+
+    // One target: a native SVG <a> around the node, so a click still navigates in an export or without Viewer JS.
+    public static string WrapSingleChildAnchor(string markup, JsonArray? targets)
+    {
+        if (targets is not { Count: 1 }) return markup;
+        var target = targets[0]!.AsObject();
+        return $"<a class=\"archify-drilldown-link\" data-archify-drilldown=\"1\" href=\"{Js.EscapeHtml(target.Str("href"))}\" aria-label=\"{Js.EscapeHtml(target.Str("label"))}\">\n        {markup}\n        </a>";
+    }
+
+    // The "can drill down" corner mark, inside the box at the bottom right. Drawn into the SVG so a canonical export keeps it.
+    public static string RenderDrilldownMark(double x, double y, double width, double height)
+    {
+        if (!double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(width) || !double.IsFinite(height)) return "";
+        return $"<g class=\"archify-drilldown-mark\" data-detail=\"fine\" transform=\"translate({Js.Num(x + width - 11)} {Js.Num(y + height - 11)})\" aria-hidden=\"true\">\n"
+            + "          <circle r=\"6\" class=\"archify-drilldown-mark-disc\"/>\n"
+            + "          <path d=\"M-1.8 -1.6 L2.4 0 L-1.8 1.6\" fill=\"none\" class=\"archify-drilldown-mark-arrow\"/>\n"
+            + "        </g>";
+    }
+
     // Accessible name for the generated diagram SVG.
     public static string SvgRootAttrs(RenderContext ctx)
     {
@@ -13,12 +78,15 @@ public static class SvgAttrs
         const string animation = " data-animation=\"trace\"";
         var preset = $" data-preset=\"{Js.EscapeHtml(Truthy(meta.Str("visual_preset")) ?? "classic")}\"";
         var engineeringProfile = Truthy(meta.Str("engineering_profile")) is { } profile ? $" data-engineering-profile=\"{Js.EscapeHtml(profile)}\"" : "";
+        // The way back from a child diagram; checked again here so a caller that skipped the schema cannot write `../` or a protocol.
+        var parentHrefRaw = Trimmed(meta?["parentHref"]);
+        var parentHref = IsSiblingHtmlHref(parentHrefRaw) ? $" data-parent-href=\"{Js.EscapeHtml(parentHrefRaw)}\"" : "";
         // `explicitQualityProfile || process.env.ARCHIFY_QUALITY_PROFILE || meta.quality_profile`: RenderOptions.Quality
         // replaces both the explicit argument and the environment variable.
         var requestedProfile = ctx.Options.Quality?.Name() ?? Truthy(meta.Str("quality_profile"));
         var qualityProfile = requestedProfile == "showcase" ? "showcase" : "standard";
         var advisory = requestedProfile is not null ? "" : " data-quality-gates=\"advisory\"";
-        return $"role=\"img\" lang=\"{Js.EscapeHtml(ctx.Locale.ResolveLocale(meta.Str("locale")))}\" aria-labelledby=\"archify-diagram-title archify-diagram-description\"{animation}{preset}{engineeringProfile} data-quality-profile=\"{Js.EscapeHtml(qualityProfile)}\"{advisory}";
+        return $"role=\"img\" lang=\"{Js.EscapeHtml(ctx.Locale.ResolveLocale(meta.Str("locale")))}\" aria-labelledby=\"archify-diagram-title archify-diagram-description\"{animation}{preset}{engineeringProfile}{parentHref} data-quality-profile=\"{Js.EscapeHtml(qualityProfile)}\"{advisory}";
     }
 
     // Keep the accessible name inside the SVG so it survives standalone SVG
@@ -62,11 +130,14 @@ public static class SvgAttrs
             .Select(a => (a.Attr, Value: Present(metadata.Str(a.Key))))
             .Where(p => p.Value is not null)
             .Select(p => $" {p.Attr}=\"{Js.EscapeHtml(p.Value)}\""));
+        // Written for one target as well (which is also wrapped in an <a>), so Alt-click and the Passport read the same contract.
+        var drilldowns = ResolveNodeDrilldowns(metadata?["drilldowns"], metadata?["href"], label);
+        var drilldownAttr = drilldowns.Count > 0 ? $" data-node-drilldowns=\"{Js.EscapeHtml(Js.Stringify(drilldowns))}\"" : "";
         var detail = string.Join(", ", new[] { metadata.Str("sublabel"), metadata.Str("context"), metadata.Str("brand") }.Where(v => Present(v) is not null));
         var aria = detail.Length > 0
             ? ctx.Locale.Translate(locale, "node.focus.detail", new Dictionary<string, string> { ["label"] = label, ["detail"] = detail })
             : ctx.Locale.Translate(locale, "node.focus", new Dictionary<string, string> { ["label"] = label });
-        return $"id=\"node-{Js.EscapeHtml(id)}\" data-node-id=\"{Js.EscapeHtml(id)}\" data-node-label=\"{Js.EscapeHtml(label)}\" tabindex=\"0\" role=\"button\" aria-label=\"{Js.EscapeHtml(aria)}\" aria-pressed=\"false\"{optional}";
+        return $"id=\"node-{Js.EscapeHtml(id)}\" data-node-id=\"{Js.EscapeHtml(id)}\" data-node-label=\"{Js.EscapeHtml(label)}\" tabindex=\"0\" role=\"button\" aria-label=\"{Js.EscapeHtml(aria)}\" aria-pressed=\"false\"{optional}{drilldownAttr}";
     }
 
     // Native SVG titles preserve a compact details-on-demand fallback when the

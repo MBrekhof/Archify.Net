@@ -1,0 +1,148 @@
+{
+  "ok": false,
+  "file": "<html>",
+  "family": "explainer",
+  "artifact": "<artifact>",
+  "checks": [
+    {
+      "name": "explainer_structure",
+      "ok": false,
+      "details": [
+        "16 unique DOM IDs"
+      ]
+    },
+    {
+      "name": "explainer_payload_identity",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "explainer_dependencies",
+      "ok": true,
+      "details": [
+        "0 frozen dependencies"
+      ]
+    },
+    {
+      "name": "explainer_native_diagrams",
+      "ok": true,
+      "details": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "explainer/external-image",
+      "severity": "error",
+      "message": "Images must use embedded image data or a same-document fragment.",
+      "subject": {
+        "input": "<html>",
+        "line": 534,
+        "component": "image"
+      },
+      "evidence": {
+        "reason": "Images must use embedded image data or a same-document fragment.",
+        "example": "Use a prepared local image or a reference to an image in this document."
+      },
+      "supportedFixes": [
+        "Use a prepared local image or a reference to an image in this document."
+      ]
+    },
+    {
+      "code": "explainer/external-image",
+      "severity": "error",
+      "message": "Images must use embedded image data or a same-document fragment.",
+      "subject": {
+        "input": "<html>",
+        "line": 537,
+        "component": "image"
+      },
+      "evidence": {
+        "reason": "Images must use embedded image data or a same-document fragment.",
+        "example": "Use a prepared local image or a reference to an image in this document."
+      },
+      "supportedFixes": [
+        "Use a prepared local image or a reference to an image in this document."
+      ]
+    },
+    {
+      "code": "explainer/unresolved-reference",
+      "severity": "error",
+      "message": "Unresolved anchor: #missing.",
+      "subject": {
+        "input": "<html>",
+        "line": 532,
+        "component": "reference"
+      },
+      "evidence": {
+        "reason": "Unresolved anchor: #missing.",
+        "example": "Link to an existing panel, block or source ID."
+      },
+      "supportedFixes": [
+        "Link to an existing panel, block or source ID."
+      ]
+    }
+  ],
+  "composition": {
+    "schemaVersion": 1,
+    "profile": "standard",
+    "status": "fail",
+    "summary": {
+      "errors": 3,
+      "warnings": 0
+    },
+    "issues": [
+      {
+        "code": "explainer/external-image",
+        "severity": "error",
+        "message": "Images must use embedded image data or a same-document fragment.",
+        "subject": {
+          "input": "<html>",
+          "line": 534,
+          "component": "image"
+        },
+        "evidence": {
+          "reason": "Images must use embedded image data or a same-document fragment.",
+          "example": "Use a prepared local image or a reference to an image in this document."
+        },
+        "supportedFixes": [
+          "Use a prepared local image or a reference to an image in this document."
+        ]
+      },
+      {
+        "code": "explainer/external-image",
+        "severity": "error",
+        "message": "Images must use embedded image data or a same-document fragment.",
+        "subject": {
+          "input": "<html>",
+          "line": 537,
+          "component": "image"
+        },
+        "evidence": {
+          "reason": "Images must use embedded image data or a same-document fragment.",
+          "example": "Use a prepared local image or a reference to an image in this document."
+        },
+        "supportedFixes": [
+          "Use a prepared local image or a reference to an image in this document."
+        ]
+      },
+      {
+        "code": "explainer/unresolved-reference",
+        "severity": "error",
+        "message": "Unresolved anchor: #missing.",
+        "subject": {
+          "input": "<html>",
+          "line": 532,
+          "component": "reference"
+        },
+        "evidence": {
+          "reason": "Unresolved anchor: #missing.",
+          "example": "Link to an existing panel, block or source ID."
+        },
+        "supportedFixes": [
+          "Link to an existing panel, block or source ID."
+        ]
+      }
+    ],
+    "nativeDiagrams": []
+  }
+}

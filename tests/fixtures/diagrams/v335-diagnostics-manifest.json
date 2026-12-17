@@ -1,0 +1,593 @@
+[
+  {
+    "name": "v335-component-text-height.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-text-height.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-text-height.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-7266e2.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-7266e2.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-7266e2.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-b7dde3.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-b7dde3.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-b7dde3.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-first-draft-e6c883.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-first-draft-e6c883.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/first-draft-e6c883.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-c1bf93.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-c1bf93.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-c1bf93.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-ae0aa3.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-ae0aa3.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-ae0aa3.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-placement-contract-79435c.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-placement-contract-79435c.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/placement-contract-79435c.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-repair-evidence-e0159c.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-repair-evidence-e0159c.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/repair-evidence-e0159c.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-repair-evidence-cf9eb2.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-repair-evidence-cf9eb2.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/repair-evidence-cf9eb2.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-989195.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-989195.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-989195.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-first-draft-c2b9bc.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-first-draft-c2b9bc.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/first-draft-c2b9bc.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-6651aa.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-6651aa.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-6651aa.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-automatic-labels-23b57e.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-automatic-labels-23b57e.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/automatic-labels-23b57e.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-067939.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-067939.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-067939.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-be921e.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-be921e.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-be921e.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-565d23.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-565d23.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-565d23.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-1cfa10.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-1cfa10.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-1cfa10.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-repair-evidence-cb2931.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-repair-evidence-cb2931.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/repair-evidence-cb2931.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-8aede2.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-8aede2.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-8aede2.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-first-draft-7d6d00.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-first-draft-7d6d00.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/first-draft-7d6d00.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-70d601.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-70d601.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-70d601.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-718a6b.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-718a6b.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-718a6b.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-repair-evidence-8076d7.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-repair-evidence-8076d7.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/repair-evidence-8076d7.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-first-draft-19acbe.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-first-draft-19acbe.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/first-draft-19acbe.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-642356.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-642356.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-642356.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-4d5d83.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-4d5d83.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-4d5d83.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-component-diagnostics-a31f7f.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-component-diagnostics-a31f7f.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/component-diagnostics-a31f7f.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-router-grid-budget.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-router-grid-budget.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/router-grid-budget.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-validation-boundary-connection-label-overlap.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-validation-boundary-connection-label-overlap.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/validation-boundary-connection-label-overlap.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-validation-self-loop-ports.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-validation-self-loop-ports.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/validation-self-loop-ports.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-validation-arrowhead-collision.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-validation-arrowhead-collision.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/validation-arrowhead-collision.architecture.json",
+    "card": "C4"
+  },
+  {
+    "name": "v335-c13-web-app-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-web-app-draft.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-web-app-draft.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-web-app-sides.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-web-app-sides.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-web-app-sides.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-checkout-platform.head-sides.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-checkout-platform.head-sides.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-checkout-platform.head-sides.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-brand-aware-delivery-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-brand-aware-delivery-draft.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-brand-aware-delivery-draft.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-brand-aware-delivery-sides.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-brand-aware-delivery-sides.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-brand-aware-delivery-sides.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-production-deployment-draft.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-production-deployment-draft.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-production-deployment-draft.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-production-deployment-sides.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-production-deployment-sides.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-production-deployment-sides.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-web-app-pinned.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-web-app-pinned.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-web-app-pinned.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-c13-production-deployment-pinned.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c13-production-deployment-pinned.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c13-production-deployment-pinned.architecture.json",
+    "card": "C13"
+  },
+  {
+    "name": "v335-collapsed-route.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-collapsed-route.erd.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/collapsed-route.erd.json",
+    "card": "C5"
+  },
+  {
+    "name": "v335-entity-overlap-summary.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-entity-overlap-summary.erd.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/entity-overlap-summary.erd.json",
+    "card": "C5"
+  },
+  {
+    "name": "v335-entity-outside-canvas.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-entity-outside-canvas.erd.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/entity-outside-canvas.erd.json",
+    "card": "C5"
+  },
+  {
+    "name": "v335-reference-candidates.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-reference-candidates.erd.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/reference-candidates.erd.json",
+    "card": "C5"
+  },
+  {
+    "name": "v335-header-text-capacity.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v335-header-text-capacity.erd.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/header-text-capacity.erd.json",
+    "card": "C5"
+  },
+  {
+    "name": "v335-simplify-accepted.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-simplify-accepted.class.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/simplify-accepted.class.json",
+    "card": "C5"
+  },
+  {
+    "name": "v335-label-over-type.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v335-label-over-type.class.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/label-over-type.class.json",
+    "card": "C5"
+  },
+  {
+    "name": "v335-stack-clearance.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-stack-clearance.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/stack-clearance.workflow.json",
+    "card": "C6",
+    "ok": true
+  },
+  {
+    "name": "v335-caption-obscured-release.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-caption-obscured-release.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/caption-obscured-release.workflow.json",
+    "card": "C6",
+    "ok": true
+  },
+  {
+    "name": "v335-caption-obscured-incident.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-caption-obscured-incident.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/caption-obscured-incident.workflow.json",
+    "card": "C6",
+    "ok": true
+  },
+  {
+    "name": "v335-phase-overlap.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-phase-overlap.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/phase-overlap.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-phase-overlap-many.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-phase-overlap-many.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/phase-overlap-many.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-main-path-missing-edge.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-main-path-missing-edge.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/main-path-missing-edge.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-node-label-overflow.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-node-label-overflow.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/node-label-overflow.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-node-tag-overflow.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-node-tag-overflow.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/node-tag-overflow.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-node-sublabel-overflow.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-node-sublabel-overflow.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/node-sublabel-overflow.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-brand-top-rail-two.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-brand-top-rail-two.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/brand-top-rail-two.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-unknown-references.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-unknown-references.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/unknown-references.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-unknown-references-mixed.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-unknown-references-mixed.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/unknown-references-mixed.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-unknown-node-lane.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v335-unknown-node-lane.workflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/unknown-node-lane.workflow.json",
+    "card": "C6"
+  },
+  {
+    "name": "v335-spread-rejected-verifier.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-spread-rejected-verifier.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/spread-rejected-verifier.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-width-label-clamped.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-width-label-clamped.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/width-label-clamped.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-stage-row-search-limit.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-stage-row-search-limit.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/stage-row-search-limit.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-stage-header-overflow.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-stage-header-overflow.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/stage-header-overflow.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-node-label-overflow-header.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-node-label-overflow-header.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/node-label-overflow-header.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-stage-canvas-width-header.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-stage-canvas-width-header.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/stage-canvas-width-header.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-node-sublabel-tag-overflow.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-node-sublabel-tag-overflow.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/node-sublabel-tag-overflow.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-brand-top-rail.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-brand-top-rail.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/brand-top-rail.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-node-overlap-pair.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-node-overlap-pair.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/node-overlap-pair.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-node-overlap-summary.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-node-overlap-summary.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/node-overlap-summary.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-diagonal-via-segment.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-diagonal-via-segment.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/diagonal-via-segment.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-horizontal-bounds.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-horizontal-bounds.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/horizontal-bounds.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-duplicate-node-id.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-duplicate-node-id.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/duplicate-node-id.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-unknown-endpoint.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-unknown-endpoint.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/unknown-endpoint.dataflow.json",
+    "card": "C7"
+  },
+  {
+    "name": "v335-c8-legend-overflow.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-overflow.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-legend-overflow.dataflow.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-change-wide.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-change-wide.timeline.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-legend-change-wide.timeline.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-legend-change-wide.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v335-c8-legend-change-wide.waterfall.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-legend-change-wide.waterfall.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-segment-title-overlap.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-segment-title-overlap.sequence.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-segment-title-overlap.sequence.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-segment-label-overlap.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-segment-label-overlap.sequence.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-segment-label-overlap.sequence.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-invalid-href.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v335-c8-invalid-href.architecture.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-invalid-href.architecture.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-invalid-parent-href.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-invalid-parent-href.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-invalid-parent-href.dataflow.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-invalid-change.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-invalid-change.sequence.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-invalid-change.sequence.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-payload-missing-id.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v335-c8-payload-missing-id.sequence.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-payload-missing-id.sequence.json",
+    "card": "C8"
+  },
+  {
+    "name": "v335-c8-payload-missing-id.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v335-c8-payload-missing-id.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/c8-payload-missing-id.dataflow.json",
+    "card": "C8"
+  }
+]

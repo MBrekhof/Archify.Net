@@ -1,4 +1,5 @@
 {
+  "ok": true,
   "diagram_type": "erd",
   "viewBox": [
     954,
@@ -138,24 +139,24 @@
       "points": [
         [
           344,
-          128
+          112
         ],
         [
           308,
-          128
+          112
         ],
         [
           308,
-          98
+          82
         ],
         [
           272,
-          98
+          82
         ]
       ],
       "labelAt": [
         308,
-        75
+        59
       ],
       "fromCardinality": "many",
       "toCardinality": "one"
@@ -234,11 +235,11 @@
       "points": [
         [
           270,
-          332
+          316
         ],
         [
           354,
-          332
+          316
         ]
       ],
       "fromCardinality": "many",

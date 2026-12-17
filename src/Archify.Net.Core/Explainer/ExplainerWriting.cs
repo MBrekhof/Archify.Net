@@ -8,7 +8,7 @@ namespace Archify.Net;
 // One prose entry for lintExplainerWriting (writing.mjs:61). Null members are JS undefined.
 internal sealed record WritingEntry(string? Text, double? Line, string? Component, string? PanelId = null, string? Pointer = null, string? Raw = null);
 
-// archify 3.2.0 explainer/writing.mjs: independently authored prose hints; no external dictionary or automatic rewriting.
+// archify 3.3.5 explainer/writing.mjs: independently authored prose hints; no external dictionary or automatic rewriting.
 internal static class ExplainerWriting
 {
     // `/giu`: Unicode simple case folding is IgnoreCase | CultureInvariant (U+017F and U+212A pinned by the writing seeds).
@@ -46,11 +46,12 @@ internal static class ExplainerWriting
 
     sealed record Rule(string Id, Regex Pattern, string Reason, string Example, string Fix);
 
-    // writing.mjs:5-22. The pattern sources are translated once; a new Match loop runs per entry, as upstream's per-entry RegExp.
+    // A `/u` code point outside JS whitespace and the CJK clause marks (writing.mjs:16, `[^\s，。！？；：\n]`).
+    static readonly string PhraseUnit = $@"(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^{Ws[1..^1]}，。！？；：\n])";
+
+    // writing.mjs (v3.3.5) RULES. The pattern sources are translated once; a new Match loop runs per entry, as upstream's per-entry RegExp.
     static readonly Rule[] Rules =
     [
-        new("qualification", new($@"示例|本例|不代表|未实测|仅供参考|{B}illustrative{B}|{B}not measured{B}", Iu),
-            "把限定条件写进 scope 或来源", "@answer scope=\"适用于当前请求路径\"", "把限定条件写进 scope 或来源，正文直接解释判断和原因。"),
         new("light-verb", new($@"进行(?![中时]){Han}{{2}}|(?:加以|予以|做出|作出){Han}{{2}}|{B}(?:perform an analysis of|carry out an investigation of|make a decision|give consideration to|conduct an? (?:review|investigation|analysis) of){B}", Iu),
             "A light-verb construction can obscure the action.", "进行检查 → 检查；做出决定 → 决定; make a decision → decide", "Use the direct action verb where it preserves the meaning; name who performs the action."),
         new("cliche", new($@"赋能|抓手|全方位|多维度|深度融合|至关重要|不可或缺|一站式|底层逻辑|{B}(?:at the end of the day|in today[’']s fast-paced world|unlock the full potential|game[- ]changer|cutting[- ]edge|seamless(?:ly)?|delve into){B}", Iu),
@@ -61,15 +62,14 @@ internal static class ExplainerWriting
             "The quantity or comparison lacks a stated bound or measurement.", "大量请求 → 写明已知请求量或说明未测量；尽快 → 写明期限; significantly faster → give the measured comparison or say it is unmeasured", "Add a supported quantity, range, deadline or comparison basis; when unknown, state that it is unmeasured. Do not invent a number."),
         new("number-boundary", new($@"(?<=[0-9]{Ws}*(?:个|次|秒|天|分钟|小时|倍|人|条|项|%|ms|MB|GB|KB|QPS)?{Ws}*)(?:以上|以下|以内)"),
             "“以上/以下/以内” after a number leaves the endpoint unclear.", "3 次以上 → 超过 3 次 / 不少于 3 次；1 秒以内 → 不超过 1 秒", "Say whether the endpoint is included: 超过/不少于, 低于/不超过."),
-        new("plain-word", new($@"{B}(?:utili[sz]e[sd]?|utili[sz]ation|prior to|in order to|commence[sd]?|facilitate[sd]?|subsequently|in the event that|due to the fact that|at this point in time|endeavou?r){B}", Iu),
-            "A longer word replaces a common one with the same meaning.", "utilize → use; prior to → before; in order to → to; due to the fact that → because", "Use the shorter common word."),
+        new("plain-word", new($@"旨在通过|被用[于来]|在{PhraseUnit}{{1,18}}的情况下|由于{PhraseUnit}{{1,18}}的原因|{B}(?:utili[sz]e[sd]?|utili[sz]ation|prior to|in order to|commence[sd]?|facilitate[sd]?|subsequently|in the event that|due to the fact that|at this point in time|endeavou?r){B}", Iu),
+            "A longer or roundabout phrase replaces a direct common form with the same meaning.", "在未命中的情况下 → 未命中时；被用于校验 → 用于校验；utilize → use; prior to → before; due to the fact that → because", "Use the shorter direct word or clause."),
         new("redundancy", new($@"提前预先|重复重复|基本基础|{B}(?:each and every|future plans|completely eliminate){B}", Iu),
             "Adjacent wording may repeat the same meaning.", "提前预先 → 提前; each and every → each", "Keep one expression of the meaning unless both terms carry a necessary distinction."),
     ];
 
     static readonly Regex Url = new($"https?://[^{Ws[1..^1]}<>。！？，；、：）]+", Iu);
     static readonly Regex Bold = new(@"\*\*([^\n\r\u2028\u2029]+?)\*\*");
-    static readonly Regex DeExcluded = new("目的|的确|的话");
 
     // Mask URL bodies without changing offsets or swallowing trailing sentence punctuation (writing.mjs:25-42).
     static string ProseMask(string text) => Url.Replace(text, match =>
@@ -96,7 +96,8 @@ internal static class ExplainerWriting
     static bool IsDigit(char c) => c is >= '0' and <= '9';
     static bool IsSentenceEnd(char c) => c is '.' or '!' or '?' or '。' or '！' or '？';
 
-    static List<(string Text, int Offset)> Sentences(string text)
+    // sentences(text, {clauses}): with clauses, `;` and `；` end a unit too.
+    static List<(string Text, int Offset)> Sentences(string text, bool clauses = false)
     {
         var result = new List<(string, int)>();
         var start = 0;
@@ -107,7 +108,7 @@ internal static class ExplainerWriting
             var paragraph = false;
             if (c == '\n')   // /^\s*\n/u on the rest: a second \n inside the whitespace run that follows
                 for (var j = i + 1; j < text.Length && Js.IsSpace(text[j]); j++) if (text[j] == '\n') { paragraph = true; break; }
-            if ((IsSentenceEnd(c) && !dec) || paragraph) { result.Add((text[start..(i + 1)], start)); start = i + 1; }
+            if (((IsSentenceEnd(c) || (clauses && c is ';' or '；')) && !dec) || paragraph) { result.Add((text[start..(i + 1)], start)); start = i + 1; }
         }
         if (start < text.Length) result.Add((text[start..], start));
         return result;
@@ -192,16 +193,13 @@ internal static class ExplainerWriting
                     "把并列要点写成列表，把先后动作写成 @steps，把方案差异写成对比表。 / Turn parallel points into a list, ordered actions into @steps and option differences into a comparison.",
                     "Split the paragraph into a list, steps or a comparison; keep at most two or three short sentences of prose.", Units: Units(text), Limit: 120));
             if (entry.Component != "scope")
-                foreach (var (sentence, offset) in Sentences(text))
+                foreach (var (sentence, offset) in Sentences(text, clauses: true))
                 {
                     var han = HanCount(sentence);
                     var words = WordCount(sentence);
                     var units = han + words;
                     var language = han > 0 ? "zh" : words > 0 ? "en" : locale.StartsWith("zh", StringComparison.Ordinal) ? "zh" : "en";
                     var limit = limits[language]!.D();
-                    var particles = DeExcluded.Replace(sentence, "").Count(c => c == '的');
-                    if (particles >= 3) found.Add(new(offset + Math.Max(0, Search(sentence)), "de-chain", $"This sentence chains {particles} “的” modifiers, so the head noun arrives late.",
-                        "负责处理用户提交的订单的服务的日志 → 订单服务的日志。它记录用户提交的订单。", "Split the sentence or move a modifier into its own clause.", Js.Trim(sentence)));
                     if (units > limit)
                         found.Add(new(offset + Math.Max(0, Search(sentence)), "sentence-length", $"Sentence has {units} reading units, above the configured {language} limit of {Js.Num(limit)}.",
                             "先查缓存。未命中时再查数据库。 / Check the cache first. Query the database on a miss.",

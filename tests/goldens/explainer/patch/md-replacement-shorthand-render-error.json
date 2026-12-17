@@ -1,0 +1,122 @@
+{
+  "thrown": {
+    "name": "Error",
+    "message": "Native diagram validation failed.",
+    "code": [
+      {
+        "code": "explainer/diagram-render",
+        "severity": "error",
+        "message": "Label \"saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state\" overlaps component \"ui\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [-571, 90, 1618, 14]\n  component \"ui\" rect: [40, 80, 120, 60]\n  Suggested fix: the 1618px label rect cannot fit the 1087x208 viewBox at any anchor — shorten the label or enlarge meta.viewBox",
+        "subject": {
+          "component": "diagram",
+          "line": 8,
+          "path": "/blocks/1",
+          "input": "<DIR>/replacement.md",
+          "panelId": "first",
+          "diagramType": "architecture",
+          "diagram": "map"
+        },
+        "evidence": {
+          "reason": "diagram-render",
+          "example": "Use a valid native architecture JSON specification.",
+          "native": {
+            "code": "architecture/connection-label-overlap",
+            "severity": "error",
+            "message": "Label \"saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state\" overlaps component \"ui\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [-571, 90, 1618, 14]\n  component \"ui\" rect: [40, 80, 120, 60]\n  Suggested fix: the 1618px label rect cannot fit the 1087x208 viewBox at any anchor — shorten the label or enlarge meta.viewBox",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 0,
+              "id": "ui-to-api-1",
+              "from": "ui",
+              "to": "api",
+              "path": "/connections/0"
+            },
+            "evidence": {
+              "labelRect": {
+                "x": -571,
+                "y": 90,
+                "width": 1618,
+                "height": 14
+              },
+              "obstacle": {
+                "id": "ui",
+                "type": "frontend",
+                "label": "Editor",
+                "x": 40,
+                "y": 80,
+                "width": 120,
+                "height": 60,
+                "row": 0,
+                "col": 0
+              }
+            },
+            "supportedFixes": []
+          },
+          "assembledPath": "/panels/0/blocks/1"
+        },
+        "supportedFixes": [
+          "Edit the diagram shorthand on line 8, then render again.",
+          "Use an explicit source= or spec= native diagram to control coordinates and layout."
+        ]
+      },
+      {
+        "code": "explainer/diagram-render",
+        "severity": "error",
+        "message": "Label \"saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state\" overlaps component \"api\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [-571, 90, 1618, 14]\n  component \"api\" rect: [316, 80, 120, 60]\n  Suggested fix: the 1618px label rect cannot fit the 1087x208 viewBox at any anchor — shorten the label or enlarge meta.viewBox",
+        "subject": {
+          "component": "diagram",
+          "line": 8,
+          "path": "/blocks/1",
+          "input": "<DIR>/replacement.md",
+          "panelId": "first",
+          "diagramType": "architecture",
+          "diagram": "map"
+        },
+        "evidence": {
+          "reason": "diagram-render",
+          "example": "Use a valid native architecture JSON specification.",
+          "native": {
+            "code": "architecture/connection-label-overlap",
+            "severity": "error",
+            "message": "Label \"saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state saves the whole draft state\" overlaps component \"api\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [-571, 90, 1618, 14]\n  component \"api\" rect: [316, 80, 120, 60]\n  Suggested fix: the 1618px label rect cannot fit the 1087x208 viewBox at any anchor — shorten the label or enlarge meta.viewBox",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 0,
+              "id": "ui-to-api-1",
+              "from": "ui",
+              "to": "api",
+              "path": "/connections/0"
+            },
+            "evidence": {
+              "labelRect": {
+                "x": -571,
+                "y": 90,
+                "width": 1618,
+                "height": 14
+              },
+              "obstacle": {
+                "id": "api",
+                "type": "backend",
+                "label": "API",
+                "x": 316,
+                "y": 80,
+                "width": 120,
+                "height": 60,
+                "row": 0,
+                "col": 1
+              }
+            },
+            "supportedFixes": []
+          },
+          "assembledPath": "/panels/0/blocks/1"
+        },
+        "supportedFixes": [
+          "Edit the diagram shorthand on line 8, then render again.",
+          "Use an explicit source= or spec= native diagram to control coordinates and layout."
+        ]
+      }
+    ]
+  }
+}

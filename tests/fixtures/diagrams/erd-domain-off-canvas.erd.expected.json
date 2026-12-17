@@ -2,16 +2,17 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Entity-relationship layout validation failed:\n- Domain \"accounts\" is named but cannot be drawn: the canvas does not reach the band caption for \"customer\" at (3, 39). Move the domain clear of the canvas edge, or drop the tag.",
+  "error": "Entity-relationship layout validation failed:\n- Domain \"accounts\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"customer\". Move the domain clear of the canvas edge, or drop the tag.\n- Domain \"catalog\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"product\", \"inventory\". Move the domain clear of the canvas edge, or drop the tag.",
   "diagnostics": [
     {
       "code": "erd/domain-not-drawn",
       "severity": "error",
-      "message": "Domain \"accounts\" is named but cannot be drawn: the canvas does not reach the band caption for \"customer\" at (3, 39). Move the domain clear of the canvas edge, or drop the tag.",
+      "message": "Domain \"accounts\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"customer\". Move the domain clear of the canvas edge, or drop the tag.",
       "subject": {
         "diagramType": "erd",
         "entityId": "customer",
-        "domain": "accounts"
+        "domain": "accounts",
+        "path": "/entities/0/tag"
       },
       "evidence": {
         "domain": "accounts",
@@ -23,12 +24,98 @@
           "x": 3,
           "y": 39
         },
+        "band": {
+          "x": -7,
+          "y": 26,
+          "width": 264,
+          "height": 142
+        },
+        "captionBounds": {
+          "x": 1,
+          "y": 19,
+          "width": 64,
+          "height": 15
+        },
         "viewBox": [
           972,
           492
-        ]
+        ],
+        "verifiedGridLayout": {
+          "origin": [
+            16,
+            44
+          ]
+        },
+        "verifiedRepair": {
+          "kind": "optional-domain-grid-layout",
+          "scope": "complete-erd-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/layout/origin",
+              "value": [
+                16,
+                44
+              ]
+            }
+          ]
+        }
       },
       "supportedFixes": [
+        "If the authored domain grid placement is flexible, apply these edits together: set /layout/origin to [16,44].",
+        "set /layout/origin to [16,44]",
+        "Move the domain clear of the canvas edge.",
+        "Drop the tag to group nothing."
+      ]
+    },
+    {
+      "code": "erd/domain-not-drawn",
+      "severity": "error",
+      "message": "Domain \"catalog\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"product\", \"inventory\". Move the domain clear of the canvas edge, or drop the tag.",
+      "subject": {
+        "diagramType": "erd",
+        "entityId": "product",
+        "domain": "catalog",
+        "path": "/entities/3/tag"
+      },
+      "evidence": {
+        "domain": "catalog",
+        "entities": [
+          "product",
+          "inventory"
+        ],
+        "reason": "off-canvas",
+        "caption": {
+          "x": 5,
+          "y": 253
+        },
+        "band": {
+          "x": -5,
+          "y": 240,
+          "width": 629,
+          "height": 202
+        },
+        "captionBounds": {
+          "x": 3,
+          "y": 233,
+          "width": 58,
+          "height": 15
+        },
+        "viewBox": [
+          972,
+          492
+        ],
+        "verifiedGridLayout": {
+          "origin": [
+            16,
+            44
+          ]
+        },
+        "verifiedRepairAt": "/entities/0/tag"
+      },
+      "supportedFixes": [
+        "If the authored domain grid placement is flexible, apply the verifiedRepair bundle on /entities/0/tag together.",
+        "set /layout/origin to [16,44]",
         "Move the domain clear of the canvas edge.",
         "Drop the tag to group nothing."
       ]

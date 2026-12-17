@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Facing cards",
+    "viewBox": [
+      560,
+      360
+    ],
+    "output": "architecture-route-regressions-ad2bc2.html"
+  },
+  "components": [
+    {
+      "id": "source",
+      "type": "backend",
+      "label": "Source",
+      "pos": [
+        80,
+        80
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "target",
+      "type": "backend",
+      "label": "Target",
+      "pos": [
+        255,
+        80
+      ],
+      "size": [
+        120,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "source",
+      "to": "target",
+      "label": "Fetch current metadata"
+    }
+  ]
+}

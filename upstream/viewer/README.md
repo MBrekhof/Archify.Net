@@ -9,17 +9,16 @@ and legend previews, `route-probe.js` for directed paths and Route Journey,
 `focus.js` for semantic selection, relationships, reachability and shared flow tokens,
 `tree-branches.js` for hierarchy expand/collapse (active only on tree diagrams),
 `export.js` for export menus, serialization, images, cards, clipboard and WebM,
-`export-cleanup.js` for its private SVG clone cleanup, `viewer.css` for the
-main Viewer stylesheet, and `template.source.html` for the remaining shell.
-`viewer.css` owns the complete main `<style>` block; the font-face block remains
-in the shell because it carries its license notice and embedded font data.
+`export-cleanup.js` for its private SVG clone cleanup, `css/` for the ordered
+main Viewer stylesheet fragments, `fonts.css` for the licensed embedded WOFF2
+subsets, and `template.source.html` for the remaining shell.
 `archify/assets/template.html` is the committed generated artifact, consumed
 unchanged by all ten renderers and the installed Skill. These maintainer
 sources live outside the packaged `archify/` directory.
 
-From `archify/`, run `npm run generate:viewer` after editing any source.
-`npm run check:viewer` verifies freshness without writing; root
-`npm run test:generated` and `npm run test:full` include that check. Shared Viewer changes also require rebuilding the checked-in
+From `archify/`, run `pnpm run generate:viewer` after editing any source.
+`pnpm run check:viewer` verifies freshness without writing; root
+`pnpm run test:generated` and `pnpm run test:full` include that check. Shared Viewer changes also require rebuilding the checked-in
 Checkout comparison from its tracked snapshots. From the repository root, run:
 
 ```sh
@@ -30,10 +29,12 @@ node archify/bin/archify.mjs compare architecture archify/examples/checkout-plat
 bytes. Rebuild other affected examples and distribution outputs according to
 [Contributing](../CONTRIBUTING.md#packages-and-generated-artifacts).
 
-Assembly inserts JavaScript fragments verbatim at fixed markers.
-The CSS fragment is authored at column zero and reindented four spaces when it
-is inserted into the shell's `<style>` block; this preserves the delivered
-template bytes while keeping the standalone source easy to edit.
+Assembly inserts JavaScript fragments verbatim at fixed markers. It concatenates
+`css/01-theme.css` through `css/16-explanation.css` in filename order without
+separators, then reindents the combined stylesheet four spaces inside the
+shell's `<style>` block. `fonts.css` is injected verbatim at `ARCHIFY:FONTS`,
+including its license and embedded font data. These rules preserve the delivered
+template bytes while keeping the standalone sources easy to edit.
 Reader, Chrome Layout, Camera, Radar, Motion Governor, Finder, Intent Trace, Semantic Lens, Route Probe, Focus and Export
 extractions preserve delivered HTML bytes. Export cleanup adds a
 private function and a call, changing script bytes but preserving cleanup order
@@ -824,7 +825,7 @@ later; its existence checks remain necessary. The final `syncVisibility()`,
 translation helpers and authored animation metadata stay in their existing sources.
 
 The interface is `capable` plus `pause`, `resume`, `toggle`, `setMode`, `mode`,
-`claim`, `release`, `suspend`, `isPaused`, and `owner`. Capability is fixed from
+`claim`, `release`, `suspend`, `isPaused`, `reducedMotion`, and `owner`. Capability is fixed from
 the initial SVG `data-animation="trace"`. Non-trace pages hide the control, clear
 the existing root motion attributes, and return inert methods: false for pause/
 resume/toggle/release, zero for claim, still for modes, true for isPaused, an
@@ -841,6 +842,13 @@ ignored. An existing `still` value also stays Still. System suspension
 does not become a persisted user preference. Becoming live resumes continuous
 connection flow when no semantic owner is active; it does not restart Route
 playback or replay an already completed node entrance.
+
+`reducedMotion()` reports the effective system-motion policy. An isolated render
+document may set `data-motion-render` on its root before initialization to seek
+native animations independently of the system preference or document visibility.
+The governor also disables native reduced-motion media rules in that isolated
+document, including styles inherited from earlier HTML. Interactive documents
+retain the system preference; render mode does not persist a reader choice.
 
 Explicit claims override derived owners. Without a claim, SVG attributes select
 route, lens, relationship, intent, focus, legend,

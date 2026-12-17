@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "T",
+    "output": "architecture-seed.html"
+  },
+  "components": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "pos": [
+        100,
+        100
+      ]
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "B",
+      "pos": [
+        400,
+        100
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "a",
+      "to": "a",
+      "label": "retry",
+      "fromSide": "top",
+      "toSide": "top"
+    },
+    {
+      "from": "a",
+      "to": "b"
+    }
+  ]
+}

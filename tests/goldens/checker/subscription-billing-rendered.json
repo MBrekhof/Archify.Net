@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "b4f11e17fda7ed78ef818367f71de4898bb43eafe0a7757f26f4e1277bf16ec3",
-    "bytes": 863791
+    "sha256": "6c91bc55933aa31662d5357555365e41d69293ea55f95c2996d3f115556f2db1",
+    "bytes": 983390
   },
   "checks": [
     {
@@ -73,12 +73,12 @@
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
       "minProjectedNodeTextPx": 7.5,
-      "maxBends": 4,
-      "routesOverSuggestedBends": 1,
-      "maxStretch": 1.194,
+      "maxBends": 2,
+      "routesOverSuggestedBends": 0,
+      "maxStretch": 1.116,
       "routesOverSuggestedStretch": 0,
       "minSegmentPx": 24,
-      "minInteriorSegmentPx": 69,
+      "minInteriorSegmentPx": 408,
       "shortSegmentCount": 0,
       "shortEndpointSegmentCount": 0,
       "shortInteriorSegmentCount": 0,
@@ -92,20 +92,7 @@
     },
     "routeReview": {
       "crossings": [],
-      "detours": [
-        {
-          "relationship": {
-            "id": "payment_method_tenant",
-            "from": "payment_method",
-            "to": "tenant",
-            "label": "",
-            "collectionIndex": 7,
-            "artifactIndex": 8
-          },
-          "bends": 4,
-          "stretch": 1.194
-        }
-      ]
+      "detours": []
     },
     "leadingSpace": {
       "measured": false,

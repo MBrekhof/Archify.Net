@@ -12,13 +12,35 @@
         "diagramType": "lifecycle",
         "collection": "transitions",
         "path": "/transitions/4/to",
-        "transition": "executing-approval"
+        "transition": "executing-approval",
+        "from": "executing",
+        "to": "nowhere"
       },
-      "evidence": {},
+      "evidence": {
+        "endpoint": "target",
+        "unknownNodeId": "nowhere",
+        "candidates": [
+          "reviewing",
+          "queued",
+          "planning"
+        ],
+        "availableNodeIds": [
+          "queued",
+          "planning",
+          "executing",
+          "reviewing",
+          "completed",
+          "approval",
+          "failed",
+          "blocked",
+          "cancelled",
+          "expired"
+        ]
+      },
       "supportedFixes": [
-        "set /transitions/4/to to state id \"queued\"",
-        "set /transitions/4/to to state id \"planning\"",
-        "set /transitions/4/to to state id \"executing\""
+        "if \"reviewing\" is the intended target in the source, set /transitions/4/to to verified node id \"reviewing\"",
+        "if \"queued\" is the intended target in the source, set /transitions/4/to to verified node id \"queued\"",
+        "if \"planning\" is the intended target in the source, set /transitions/4/to to verified node id \"planning\""
       ]
     }
   ]

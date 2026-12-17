@@ -102,13 +102,17 @@ public sealed partial class FinalizeCommandTests(ITestOutputHelper output)
         var fixture = JsonNode.Parse(CliTestHost.ReadLf(Path.Combine(CliTestHost.FixtureRoot, name + ".json")))!.AsObject();
         var recorded = CliTestHost.Fixture(name);
         string[] entries = [];
+        string? candidate = null;
         var sidecars = new SortedDictionary<string, string>(StringComparer.Ordinal);
         var (exit, stdout, stderr) = CliTestHost.Run(recorded.Args, recorded.Files, services, inspect: work =>
         {
             entries = [.. Directory.EnumerateFileSystemEntries(work, "*", SearchOption.AllDirectories).Select(e => Path.GetRelativePath(work, e)).Order(StringComparer.Ordinal)];
             foreach (var entry in entries.Where(e => FinalizeSidecar().IsMatch(Path.GetFileName(e)) && File.Exists(Path.Join(work, e))))
                 sidecars[entry] = Scrub(Chromium(CliTestHost.Tokenise(File.ReadAllText(Path.Join(work, entry), Encoding.UTF8), work)));
-        });
+            // autoRepair fixtures record the candidate's final text (repaired or restored)
+            if (fixture.ContainsKey("candidate")) candidate = CliTestHost.ReadLf(Path.Join(work, recorded.Args[2]));
+        }, setup: recorded.Setup);
+        if (fixture["candidate"] is { } expectedCandidate) Assert.Equal(expectedCandidate.GetValue<string>(), candidate);
         var expected = fixture["sidecars"]!.AsObject();
         // Q8: a JSON parse failure's reason is V8's text upstream and .NET's here; it compares masked.
         var expectedMask = ParseReasonMask(expected.Select(kv => kv.Value!.GetValue<string>()));
@@ -200,12 +204,21 @@ public sealed partial class FinalizeCommandTests(ITestOutputHelper output)
         ["agent-tool-call.workflow.json"] = "upstream/examples/workflow-agent-tool-call-rendered.html",
         ["orders.erd.json"] = "upstream/examples/erd-orders-rendered.html",
         ["subscription-billing.erd.json"] = "upstream/examples/subscription-billing-rendered.html",
+        // v3.3.5
+        ["checkout-ledger.architecture.json"] = "tests/goldens/checkout-ledger.architecture-rendered.html",
+        ["checkout-ledger.erd.json"] = "tests/goldens/checkout-ledger.erd-rendered.html",
+        ["checkout-ledger.sequence.json"] = "tests/goldens/checkout-ledger.sequence-rendered.html",
+        ["drilldown-overview.architecture.json"] = "upstream/examples/drilldown-overview.html",
+        ["drilldown-platform.architecture.json"] = "upstream/examples/drilldown-platform.html",
+        ["drilldown-integrations.architecture.json"] = "upstream/examples/drilldown-integrations.html",
+        ["drilldown-api.dataflow.json"] = "upstream/examples/drilldown-api-dataflow.html",
+        ["drilldown-api.sequence.json"] = "upstream/examples/drilldown-api-sequence.html",
     };
 
     [Fact]
     public void Showcase_finalize_delivers_each_examples_parity_golden()
     {
-        Assert.Equal(25, Outcomes.Count / 2);
+        Assert.Equal(33, Outcomes.Count / 2);
         foreach (var outcome in Outcomes.Where(o => (string?)o!["quality"] == "showcase"))
         {
             var example = outcome!["example"]!.GetValue<string>();

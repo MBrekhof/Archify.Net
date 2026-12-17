@@ -1,0 +1,24 @@
+[
+  {
+    "code": "schema/enum",
+    "severity": "error",
+    "message": "/messages/0/change (id/label: \"open-page\") must be equal to one of the allowed values",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/0/change",
+      "identity": "open-page"
+    },
+    "evidence": {
+      "keyword": "enum",
+      "allowedValues": [
+        "added",
+        "modified",
+        "removed",
+        "unchanged"
+      ]
+    },
+    "supportedFixes": [
+      "choose one of the allowed values"
+    ]
+  }
+]

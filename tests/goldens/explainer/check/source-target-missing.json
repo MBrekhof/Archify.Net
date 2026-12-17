@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": false,
       "details": [
-        "13 unique DOM IDs"
+        "16 unique DOM IDs"
       ]
     },
     {
@@ -29,6 +29,42 @@
       "details": []
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/unresolved-reference",
+      "severity": "error",
+      "message": "Unresolved anchor: #source-docs.",
+      "subject": {
+        "input": "<html>",
+        "line": 531,
+        "component": "reference"
+      },
+      "evidence": {
+        "reason": "Unresolved anchor: #source-docs.",
+        "example": "Link to an existing panel, block or source ID."
+      },
+      "supportedFixes": [
+        "Link to an existing panel, block or source ID."
+      ]
+    },
+    {
+      "code": "explainer/source-target",
+      "severity": "error",
+      "message": "Source target is missing: docs.",
+      "subject": {
+        "input": "<html>",
+        "line": 1,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "Source target is missing: docs.",
+        "example": "Render every declared source in the source list."
+      },
+      "supportedFixes": [
+        "Render every declared source in the source list."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -44,7 +80,7 @@
         "message": "Unresolved anchor: #source-docs.",
         "subject": {
           "input": "<html>",
-          "line": 474,
+          "line": 531,
           "component": "reference"
         },
         "evidence": {
@@ -74,41 +110,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/unresolved-reference",
-      "severity": "error",
-      "message": "Unresolved anchor: #source-docs.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "reference"
-      },
-      "evidence": {
-        "reason": "Unresolved anchor: #source-docs.",
-        "example": "Link to an existing panel, block or source ID."
-      },
-      "supportedFixes": [
-        "Link to an existing panel, block or source ID."
-      ]
-    },
-    {
-      "code": "explainer/source-target",
-      "severity": "error",
-      "message": "Source target is missing: docs.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "Source target is missing: docs.",
-        "example": "Render every declared source in the source list."
-      },
-      "supportedFixes": [
-        "Render every declared source in the source list."
-      ]
-    }
-  ]
+  }
 }

@@ -1,14 +1,14 @@
 {
   "args": [
     "validate",
-    "sequence",
-    "cache-miss-request.sequence.json",
+    "explainer",
+    "delivery.explainer.json",
     "--layout-json"
   ],
   "files": {
-    "cache-miss-request.sequence.json": "upstream/examples/cache-miss-request.sequence.json"
+    "delivery.explainer.json": "upstream/examples/delivery.explainer.json"
   },
   "exit": 2,
   "stdout": "",
-  "stderr": "--layout-json is currently supported for architecture and workflow diagrams only.\n"
+  "stderr": "--layout-json is supported for native diagram types; explainer has no layout report.\n"
 }

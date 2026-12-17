@@ -39,9 +39,24 @@
           "node makeup_work height 68px",
           "node mid_autumn height 68px",
           "node national_day height 68px"
-        ]
+        ],
+        "verifiedRepair": {
+          "kind": "optional-viewbox-size",
+          "scope": "complete-workflow-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/meta/viewBox",
+              "value": [
+                802,
+                408
+              ]
+            }
+          ]
+        }
       },
       "supportedFixes": [
+        "If the canvas can grow, apply these edits together: set /meta/viewBox to [802,408].",
         "set meta.viewBox to at least [802, 408]",
         "omit meta.viewBox so the compiler can use its measured intrinsic canvas"
       ]

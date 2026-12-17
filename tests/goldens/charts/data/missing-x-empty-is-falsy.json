@@ -1,3 +1,3 @@
 {
-  "text": "xychart-beta\n  x-axis [\"undefined\"]\n  bar \"v\" [1]"
+  "error": "Label column \"\", data row 1 must be text, a finite number or a boolean. Supply an explicit category label."
 }

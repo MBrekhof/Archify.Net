@@ -1,0 +1,53 @@
+[
+  {
+    "code": "layout/brand-top-rail",
+    "severity": "error",
+    "message": "Node \"publish\" brand top rail leaves 44px for its label, but \"GitHub release job\" needs ~98px at the 9px legible minimum — widen the node or shorten the label.",
+    "subject": {
+      "diagramType": "workflow",
+      "node": "publish",
+      "path": "/nodes/0/width"
+    },
+    "evidence": {
+      "widthPx": 92,
+      "minimumWidthPx": 146,
+      "verifiedRepair": {
+        "kind": "optional-node-width",
+        "scope": "complete-workflow-compile",
+        "changes": [
+          {
+            "op": "add",
+            "path": "/nodes/0/width",
+            "value": 146
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/2/width",
+            "value": 146
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored node widths are flexible, apply these edits together: add 146 at /nodes/0/width, set /nodes/2/width to 146."
+    ]
+  },
+  {
+    "code": "layout/brand-top-rail",
+    "severity": "error",
+    "message": "Node \"store\" brand top rail leaves 32px for its label, but \"GitHub release job\" needs ~98px at the 9px legible minimum — widen the node or shorten the label.",
+    "subject": {
+      "diagramType": "workflow",
+      "node": "store",
+      "path": "/nodes/2/width"
+    },
+    "evidence": {
+      "widthPx": 80,
+      "minimumWidthPx": 146,
+      "verifiedRepairAt": "/nodes/0/width"
+    },
+    "supportedFixes": [
+      "If the authored node widths are flexible, apply the verifiedRepair bundle on /nodes/0/width together."
+    ]
+  }
+]

@@ -10,7 +10,7 @@
   },
   "exit": 1,
   "stdout": "finalize fail: <WORK>\\out.html\ngates validate:fail deliver:not-run check:not-run browser-check:not-run\nreceipt <WORK>\\out.finalize.json\nperceptual visual review not-requested\n",
-  "stderr": "",
+  "stderr": "finalize failed\n[input/json-parse] Input JSON could not be parsed: Unexpected end of JSON input Fix: repair the JSON syntax and run validation again.\n",
   "entries": [
     "broken.workflow.json",
     "out.delivery-pending.json",

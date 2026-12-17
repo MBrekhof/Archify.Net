@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Dev-time only. Captures V8 behaviour and upstream renderer output as fixtures for the C# parity suite.
-// Usage: node tools/capture-fixtures.mjs   (from repo root; needs C:\projects\archify at tag v3.2.0, commit 208acba8)
+// Usage: node tools/capture-fixtures.mjs   (from repo root; needs C:\projects\archify at tag v3.3.5, commit 9045d283)
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,6 +8,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
+import { registerHooks } from 'node:module';
 
 const UP = 'C:/projects/archify/archify';
 const ROOT = path.resolve(fileURLToPath(import.meta.url), '..', '..');
@@ -18,6 +19,8 @@ const imp = (rel) => import(pathToFileURL(path.join(UP, rel)).href);
 // developer's shell would change a golden. Strip them for every spawn below.
 const cleanEnv = { ...process.env };
 for (const k of Object.keys(cleanEnv)) if (k.startsWith('ARCHIFY_')) delete cleanEnv[k];
+// Child mode for the change-marks grid (changeMarksGrid, near the end of the shared layer): print it and stop.
+if (process.argv.includes('--change-marks-grid')) { process.stdout.write(JSON.stringify(await changeMarksGrid())); process.exit(0); }
 
 // --- numbers: Number→string, Math.round, toFixed, toPrecision, en-US toLocaleString, hypot ---
 const nums = [0, -0, 1, -1, 0.1, 0.5, 1.5, 2.5, -2.5, -0.001, -0.5, -0.004, 0.125, 2.345, 2.355, 999.95, 0.49999999999999994, 1.005,
@@ -94,6 +97,15 @@ write('fixtures/js/sigils.json', { defs: renderDefinitions(), defsExtra: renderD
 // --- geometry: pure functions with representative inputs (signatures from geometry.mjs:28-84, 1351, 1818-1839) ---
 const g = await imp('renderers/shared/geometry.mjs');
 const tf = await imp('renderers/shared/text-fit.mjs');
+const dr = await imp('renderers/shared/desktop-readability.mjs');
+const spa = await imp('renderers/shared/svg-path-analysis.mjs');
+// v3.3.5 additions (PORT-020). JSON drops `control: undefined` and `nextSourceSegment: undefined`, as the C# side does.
+const morePolylines = [[], [[1, 2]], [[0, 0], [10, 0]], [[0, 0], [3, 0], [3, 40]], [[0, 0], [50, 0], [50, 0], [50, 30]], [[0, 0], [60, 0], [60, 1.5], [120, 1.5]],
+  [[0, 0], [40, 30], [90, 30], [90, -20], [10, -20], [10, 60]]];
+const widthTexts = [...texts, 'A:B (12.5%)', 'e\u0301', 'Ünïcödé 0123', '漢字ABC', '·-/|', 'UPPER lower', '\u200bzero\u2060width', '12:30 UTC+08:00'];
+const viewBoxes = [[960, 540], [1600, 900], [2400, 600], [3200, 900], [5000, 1000], [0, 0], [1800, 1200]];
+const pathStrings = ['M 0 0 L 10 0', 'M 0 0 L 10 10', ' M 0 0 L 10 10 ', 'M0 0 L10 10', 'M 0 0 L 10 0 L 10 10', 'M 0 0 L 10 0.005', 'M 0 0 L 4 0 Q 8 0 8 4 L 8 20',
+  'M 0 0 L 5 5 L 5 20', 'M 0 0 H 10 V 10', 'M 0 0 L 10 0 Z M 20 20 L 30 31', 'M 0 0 C 1 1 2 2 3 3', 'M 1e1 -2.5 L +3 .5', 'M 0 0 L 10 ten', ''];
 const rects = [{ x: 0, y: 0, width: 100, height: 50 }, { x: 50, y: 25, width: 100, height: 50 }, { x: 200, y: 0, width: 10, height: 10 }];
 // segment helpers take { start, end } objects (geometry.mjs:45-66), never [p1, p2] arrays
 const segs = [[[0, 0], [300, 60]], [[10, 10], [10, 40]], [[-5, 25], [150, 25]], [[0, 0], [0, 0]], [[100, 0], [100, 50]]].map(([start, end]) => ({ start, end }));
@@ -108,7 +120,1279 @@ write('fixtures/js/geometry.json', {
   normalizeRoutePoints: polylines.map((p) => [p, g.normalizeRoutePoints(p)]),
   routePointsValue: polylines.map((p) => [p, g.routePointsValue(p)]),
   fittedNodeFontSize: texts.map((t) => [t, tf.fittedNodeFontSize(t, 120, 9, 6), tf.minimumNodeTextWidth(t, 6), tf.availableNodeTextWidth(120)]),
+  polylineSegments: [...polylines, ...morePolylines].map((p) => [p, g.polylineSegments(p)]),
+  roundedPathSegments: [...polylines, ...morePolylines].flatMap((p) => [8, 3.5, 0].map((r) => [p, r, g.roundedPathSegments(p, r), p.length ? g.roundedPath(p, r) : null])),
+  hasAuthoredLabelPlacement: [{}, { labelAt: [1, 2] }, { labelAt: null }, { labelDx: 0 }, { labelDy: -3 }, { labelSegment: 1 }, { label: 'x', route: 'straight' }, null]
+    .map((edge) => [edge, g.hasAuthoredLabelPlacement(edge)]),
+  renderedTextWidth: widthTexts.map((t) => [t, tf.minimumRenderedTextWidth(t, 12), tf.minimumRenderedTextWidth(t, 10.5, { tabularDigits: true }),
+    tf.conservativeHeaderTextWidth(t, 12), tf.conservativeHeaderTextWidth(t, 10.5, { bold: true })]),
+  maxWideReaderCanvasWidth: [6, 7.5, 9, 10, 12.3].map((px) => [px, dr.maxWideReaderCanvasWidth(px)]),
+  meetsDesktopReadabilityFloor: viewBoxes.flatMap((box) => [6, 7.5, 10, 12].flatMap((source) => [6, 10].map((requested) =>
+    [box, source, requested, dr.meetsDesktopReadabilityFloor(box, source, requested)]))),
+  svgPathIsOrthogonal: pathStrings.map((d) => [d, spa.isDirectStraightPath(d), spa.svgPathIsOrthogonal(d), spa.svgPathIsOrthogonal(d, { authoredStraight: true })]),
 });
+const diag = await imp('renderers/shared/diagnostics.mjs');
+write('fixtures/js/diagnostics.json', {
+  duplicateDeclarations: [['architecture', 'components', ['a', 'b', 'a']], ['erd', 'entities', ['x', 'x', 'x']], ['class', 'types', ['a', 'b', 'c']],
+    ['lifecycle', 'states', []], ['sequence', 'participants', ['a', 'A', 'a', 'b', 'A']], ['dataflow', 'nodes', ['constructor', '__proto__', 'constructor', '__proto__']]]
+    .map(([type, collection, ids]) => [type, collection, ids,
+      diag.duplicateDeclarationDiagnostics(type, collection, ids.map((id) => ({ id })), (id) => `Duplicate ${collection} id "${id}".`)]),
+});
+// Load gates and diagram semantics. A thrown gate is recorded as { message, diagnostics } (error.archifyDiagnostics), a pass as null.
+const ds = await imp('renderers/shared/diagram-semantics.mjs');
+const ep = await imp('renderers/shared/engineering-profiles.mjs');
+const { validateSchema } = await imp('renderers/shared/validator.mjs');
+const gate = (fn) => { try { fn(); return null; } catch (e) { if (!e.archifyDiagnostics) throw e; return { message: e.message, diagnostics: e.archifyDiagnostics }; } };
+const rel = (type, collection, items) => [type, { [collection]: items }];
+const contractCases = [
+  rel('architecture', 'connections', [{ id: 'a' }, { id: 'b' }, { id: 'a' }]), rel('workflow', 'edges', [{ id: 'x' }, { id: 'x' }, { id: 'x' }]),
+  rel('sequence', 'messages', [{ id: 'm' }, { id: 'm', payload: { summary: 's' } }]), rel('dataflow', 'flows', [{ id: 'f' }, {}, { id: '' }, { id: null }, { id: 'f' }]),
+  rel('lifecycle', 'transitions', [{ id: 'a' }, { id: 'b' }, { id: 'b' }, { id: 'a' }]), rel('erd', 'relationships', [{ id: 'r' }, { id: 'R' }, { id: 'r' }]),
+  rel('class', 'relationships', [{ id: 'a b' }, { id: 'a b' }]), rel('tree', 'nodes', [{ id: 'a' }, { id: 'a' }]), rel('architecture', 'connections', []),
+  rel('sequence', 'messages', [{ from: 'a', to: 'b', payload: { summary: 's' } }, { id: ' ', from: 'a', payload: {} }, { id: 'ok', payload: { summary: 's' } }, { payload: null }]),
+  rel('dataflow', 'flows', [{ from: 'x', to: 'y', payload: { summary: 's' } }]), rel('workflow', 'edges', [{ payload: { summary: 's' } }]),
+];
+const collectCases = [
+  ['architecture', { components: [{ id: 'a', explanation: ' why ' }, { id: 'b', explanation: '   ' }, { id: 'c' }, { id: 'd', explanation: 7 }, { id: 'a', explanation: 'again' }] }],
+  ['workflow', { nodes: [{ id: 'n', explanation: 'x' }] }], ['tree', { nodes: [{ id: 'n', explanation: 'x' }] }], ['lifecycle', { states: [{ id: 's' }] }], ['erd', {}],
+  ['sequence', { messages: [{ id: 'req', payload: { summary: 'a', fields: [{ name: 'x' }] } }, { id: 'res', variant: 'return', payload: { summary: 'b', role: 'own' } }, { id: 'none' },
+    { id: 'falsy', payload: null }] }],
+  ['dataflow', { flows: [{ id: 'f1', variant: 'return', payload: { summary: 's' } }] }], ['workflow', { edges: [{ id: 'e', payload: { summary: 's' } }] }], ['sequence', { messages: [] }],
+];
+const malformedRoots = [
+  { meta: { title: 'ok\u0000bad' } }, { nodes: [{ label: 'x\ud800' }, { label: '\udc00y' }, { label: '😀 fine' }, { label: '\ud83d\ud83d\ude00' }] },
+  { 'a/b': { 'c~d': '\u0000' }, list: ['fine', ['\udfff']] }, { deep: { first: '\ud800', second: '\u0000' }, tail: '\u0000\ud800' }, { clean: 'text', n: 1, t: true, z: null },
+];
+const falseSchema = load('web-app.architecture.json'); falseSchema.layout = { mode: 'auto' }; falseSchema.components[0].row = 1;
+const showcase = (meta) => ({ meta, nodes: [{ id: 'a', label: 'bad\u0000' }] });
+write('fixtures/js/load-gates.json', {
+  contracts: contractCases.map(([type, diagram]) => [type, diagram, gate(() => ds.validateCrossCollectionContracts(type, diagram))]),
+  collect: collectCases.map(([type, diagram]) => [type, diagram, ds.collectExplanations(type, diagram), ds.collectPayloads(type, diagram)]),
+  malformedText: malformedRoots.map((root) => [root, ep.malformedTextDiagnostics(root, 'source/malformed-text', (at) => ({ diagramType: 'workflow', path: at }))]),
+  showcase: [[showcase({ quality_profile: 'showcase' }), null], [showcase({ quality_profile: 'standard' }), null], [showcase({}), 'showcase'], [showcase({}), null],
+    [showcase({ quality_profile: 'showcase' }), 'standard'], [{ meta: { quality_profile: 'showcase' }, nodes: [{ id: 'a', label: 'fine' }] }, null]]
+    .map(([diagram, override]) => [diagram, override, gate(() => ep.validateShowcaseSourceText('workflow', diagram, override))]),
+  falseSchema: [falseSchema, gate(() => validateSchema('architecture', falseSchema))],
+});
+const sem = await imp('renderers/shared/svg-semantics.mjs');
+const hrefs = ['child.html', ' child.html ', 'a.html?x=1&y=2#frag', 'a.html#', 'a.html?', '../a.html', 'dir/a.html', 'https://x/a.html', '//x/a.html', '.a.html', '_a.html', 'a.htm',
+  'a.HTML', 'a.html\n', 'a.html?q=é', 'a b.html', '', 'x'.repeat(507) + '.html', 'x'.repeat(508) + '.html', 'a.html?a=b?c#d#e', 'A-b_c.9.html', 7, null];
+const drillRaw = [null, [], 'x', [{ href: 'a.html', label: 'A' }], [{ href: ' a.html ', label: ' A ', diagram_type: ' workflow ' }, { href: 'b.html', label: 'B', diagram_type: ' ' }],
+  [{ href: '../a.html', label: 'A' }, null, 'text', { href: 'b.html' }, { label: 'C' }, { href: 'c.html', label: '' }, { href: 'd.html', label: 'D', extra: 1 }],
+  [{ href: 'a.html', label: 7, diagram_type: 3 }, { href: 'a.html', label: 'again' }]];
+const drillNodes = [{}, { href: 'a.html' }, { href: 'a.html', label: 'Named' }, { href: 'Child.HTML' }, { href: 'deep.html?x=1#y', label: '  ' }, { href: '../a.html', label: 'x' },
+  { href: 'a.html', drilldowns: [{ href: 'b.html', label: 'B' }] }, { href: 'a.html', drilldowns: [{ href: '../b.html', label: 'B' }] }, { href: ' a.b.html ', label: null }];
+const marks = [{ x: 10, y: 20, width: 100, height: 40 }, { x: 0.5, y: -3.25, width: 33.3, height: 11 }, { x: 1, y: 2, width: 3 }, null, { x: 1, y: 2, width: NaN, height: 4 }];
+const focusMeta = [{}, { href: 'a.html' }, { drilldowns: [{ href: 'a.html', label: 'A & "B"' }, { href: 'b.html', label: '<C>', diagram_type: 'erd' }], kind: 'service' },
+  { href: 'a.html', sublabel: 'sub', brand: 'Brand' }, { href: 'bad/a.html' }];
+const rootMeta = [{}, { parentHref: 'parent.html' }, { parentHref: ' parent.html?from=x#y ' }, { parentHref: '../parent.html' }, { parentHref: '' }, { parentHref: 'p.html', engineering_profile: 'deployment-ownership', quality_profile: 'showcase' }];
+write('fixtures/js/svg-semantics.json', {
+  isSiblingHtmlHref: hrefs.map((h) => [h, sem.isSiblingHtmlHref(h)]),
+  normalizeDrilldowns: drillRaw.map((r) => [r, sem.normalizeDrilldowns(r)]),
+  resolveNodeDrilldowns: drillNodes.map((n) => [n, sem.resolveNodeDrilldowns(n)]),
+  wrapSingleChildAnchor: [[], [{ href: 'a.html?x=1&y=2', label: 'A "q" <b>' }], [{ href: 'a.html', label: 'A' }, { href: 'b.html', label: 'B' }], null].map((t) => [t, sem.wrapSingleChildAnchor('<g>node</g>', t)]),
+  renderDrilldownMark: marks.map((b) => [b, sem.renderDrilldownMark(b)]),
+  focusNodeAttrs: focusMeta.map((m) => [m, sem.focusNodeAttrs('n1', 'Node & one', m, undefined)]),
+  svgRootAttrs: rootMeta.map((m) => [m, sem.svgRootAttrs(m, undefined, '')]),
+});
+// geometry.mjs behaviour new at v3.3.5. Callbacks are named in the row and rebuilt by the C# test.
+const fitsBy = { never: () => () => false, below: (obstacle) => (_x, y) => y > obstacle.y, evenX: () => (x) => Math.round(x) % 2 === 0 };
+const fixScenes = [
+  { name: 'free', labelRect: { x: 100, y: 100, width: 60, height: 14, relation: {} }, lx: 130, ly: 110, obstacle: { id: 'api', x: 90, y: 95, width: 80, height: 30 }, viewBox: [400, 300] },
+  { name: 'no-vertical-room', labelRect: { x: 100, y: 20, width: 60, height: 14, relation: {} }, lx: 130, ly: 30, obstacle: { id: 'api', x: 90, y: 10, width: 80, height: 40 }, viewBox: [400, 60] },
+  { name: 'too-wide', labelRect: { x: 0, y: 100, width: 500, height: 14, relation: {} }, lx: 250, ly: 110, obstacle: { id: 'api', x: 90, y: 95, width: 80, height: 30 }, viewBox: [400, 300] },
+  { name: 'neighbour-below', labelRect: { x: 100, y: 100, width: 60, height: 14, relation: {} }, lx: 130, ly: 110, obstacle: { id: 'api', x: 90, y: 95, width: 80, height: 30 }, viewBox: [400, 300],
+    obstacles: [{ id: 'api', x: 90, y: 95, width: 80, height: 30 }, { id: 'db', x: 90, y: 128, width: 80, height: 30 }] },
+  { name: 'authored-offsets', labelRect: { x: 340.4, y: 100, width: 70, height: 27, relation: { labelDx: 3.4, labelDy: -2.5 } }, lx: 375.4, ly: 118, obstacle: { id: 'q', x: 300, y: 90, width: 90, height: 50 }, viewBox: [400, 300] },
+  { name: 'authored-labelAt', labelRect: { x: 100, y: 100, width: 60, height: 14, relation: { labelAt: [130, 110] } }, lx: 130, ly: 110, obstacle: { id: 'api', x: 90, y: 95, width: 80, height: 30 }, viewBox: [400, 300] },
+  { name: 'grazing-neighbour', labelRect: { x: 100, y: 100, width: 60, height: 14, relation: {} }, lx: 130, ly: 110, obstacle: { id: 'api', x: 90, y: 95, width: 80, height: 30 }, viewBox: [400, 300],
+    obstacles: [{ id: 'api', x: 90, y: 95, width: 80, height: 30 }, { id: 'db', x: 159, y: 130, width: 80, height: 30 }, { id: 'ui', x: 20, y: 60, width: 81.5, height: 20 }] },
+  { name: 'four-number-viewbox', labelRect: { x: -4.5, y: 100, width: 60, height: 14, relation: { labelDx: 0.2 } }, lx: 25.5, ly: 110, obstacle: { id: 'api', x: 0, y: 95, width: 80, height: 30 }, viewBox: [10, 10, 400, 300] },
+];
+const fixOptions = [{}, { strictObstacles: true }, { exactOnly: true }, { fits: 'never' }, { fits: 'below' }, { fits: 'evenX', strictObstacles: true }];
+const labelFix = fixScenes.flatMap((scene) => fixOptions.map((options) => {
+  const { fits, ...plain } = options;
+  const args = [scene.labelRect, scene.lx, scene.ly, scene.obstacle, 'component', scene.viewBox, scene.obstacles];
+  return { ...scene, options, out: g.measureLabelObstacleFix(...args, { ...plain, ...(fits ? { placementFits: fitsBy[fits](scene.obstacle) } : {}) }),
+    suggest: g.suggestLabelObstacleFix(...args) };
+}));
+write('fixtures/js/label-fix.json', labelFix);
+
+const recorded = (run) => { const diagnostics = []; const problems = diag.withIsolatedDiagnosticRecording(run, { capture: true, diagnostics }); return { problems, diagnostics }; };
+const pathOf = (relation) => (relation.pts ? { points: relation.pts } : null);
+const clearanceScenes = [{ labelAt: [100, 46] }, { labelAt: [100, 46], labelDx: 0 }, { labelAt: [100, 46], labelSegment: 1 }, { labelAt: null }, { labelDy: 2 }, {}].map((knobs) => {
+  const relations = [{ from: 'a', to: 'b', label: 'reads', pts: [[0, 0], [200, 0]], ...knobs }, { id: 'other', from: 'c', to: 'd', pts: [[0, 50], [200, 50]] }];
+  const labels = [{ relation: relations[0], relationIndex: 0, label: 'reads', x: 80, y: 36, width: 40, height: 12, lx: 100, ly: 46 }];
+  return [relations, labels.map(({ relation, ...rest }) => rest), recorded(() => g.cleanLabelRouteClearanceProblems({ relations, labels, endpointIds: new Set(['a', 'b', 'c', 'd']),
+    pathFor: pathOf, diagramType: 'architecture', relationCollection: 'connections', profile: 'showcase', profileIsAuthoritative: true }))];
+});
+const spreadBoxes = [{ id: 'hub', x: 200, y: 200, width: 120, height: 80 }, { id: 'n1', x: 0, y: 0, width: 80, height: 40 }, { id: 'n2', x: 0, y: 120, width: 80, height: 40 },
+  { id: 'n3', x: 0, y: 240, width: 80, height: 40 }, { id: 'n4', x: 0, y: 360, width: 80, height: 40 }, { id: 't1', x: 220, y: 0, width: 80, height: 40 }, { id: 't2', x: 360, y: 0, width: 80, height: 40 }]
+  .map((box) => ({ ...box, cx: box.x + box.width / 2, cy: box.y + box.height / 2 }));
+const orderBy = { rank: (relation) => relation.rank, sourceOnly: (relation, end) => (end === 'source' ? relation.rank : null),
+  leftOnly: (relation, _end, side) => (side === 'left' && relation.rank !== undefined ? -relation.rank : undefined) };
+const spreadRelations = [
+  [{ from: 'n1', to: 'hub', rank: 3 }, { from: 'n2', to: 'hub', rank: 2 }, { from: 'n3', to: 'hub', rank: 1 }, { from: 'n4', to: 'hub', rank: 0 }],
+  [{ from: 'hub', to: 't1', rank: 2, id: 'b' }, { from: 'hub', to: 't2', rank: 2, id: 'a' }, { from: 'n1', to: 'hub' }, { from: 'n2', to: 'hub', rank: -1 }],
+];
+const spreadRows = spreadRelations.flatMap((relations) => [null, 'rank', 'sourceOnly', 'leftOnly'].map((order) => {
+  const ports = g.automaticPortSpread(relations, new Map(spreadBoxes.map((box) => [box.id, box])), order ? { orderFor: orderBy[order] } : {});
+  return [relations, order, relations.map((relation) => { const p = ports.get(relation); return p ? { from: p.from ?? null, to: p.to ?? null } : null; })];
+}));
+const visibleRows = [
+  [{ from: 'a', to: 'b', pts: [[0, 0], [100, 100]] }, { from: 'c', to: 'd', pts: [[0, 100], [100, 0]] }],
+  [{ from: 'a', to: 'b', pts: [[0, 0], [100, 0]] }, { from: 'c', to: 'd', pts: [[0, 50], [100, 50]] }],
+  [{ from: 'a', to: 'b', pts: [[0, 0], [100, 100]], hidden: true }, { from: 'c', to: 'd', pts: [[0, 100], [100, 0]] }],
+  [{ from: 'a', to: 'b', pts: [[0, 0], [100, 0]] }, { from: 'c', to: 'd', pts: [[0, 50], [100, 50]] }, { from: 'e', to: 'f', pts: [[0, 0], [100, 100]] }],
+].flatMap((relations) => [true, false].map((visible) => [relations, visible, recorded(() => g.cleanCrossingProblems({ relations, endpointIds: new Set(['a', 'b', 'c', 'd', 'e', 'f']), pathFor: pathOf,
+  diagramType: 'class', relationCollection: 'relationships', profile: 'showcase', profileIsAuthoritative: true,
+  ...(visible ? { visiblePathFor: ({ points }, relation) => (relation.hidden ? null : points),
+    // a stand-in for route-crossings.mjs: rows that start at the same height "cross" at a fixed point
+    visibleCrossingFor: (left, right) => (left[0][1] === right[0][1] ? { point: [(left[1][0] + right[1][0]) / 4, 5], leftSegment: 0, rightSegment: 1 } : undefined) } : {}) }))]));
+write('fixtures/js/geometry-problems.json', { labelRouteClearance: clearanceScenes, portSpread: { boxes: spreadBoxes, rows: spreadRows }, visibleCrossings: visibleRows });
+// legend.mjs at v3.3.5: the width repair, the fixed-viewBox height repair and the readable-axis search. Callbacks are named
+// in the row and rebuilt by the C# test.
+const lg = await imp('renderers/shared/legend.mjs');
+const legendEntries = [{ kind: 'service', label: 'Service' }, { kind: 'long', label: 'A very long legend label that cannot fit' }, { kind: 'longest', label: 'The longest legend label of this whole diagram' },
+  { kind: 'db', label: 'Database', interactive: true }];
+const failure = (run) => { try { run(); return null; } catch (e) { if (!e.archifyDiagnostics) throw e; return { message: e.message, diagnostics: e.archifyDiagnostics }; } };
+const widthRepairs = {
+  none: undefined,
+  empty: () => ({}),
+  widest: ({ widestEntry, minimumWidth, availableWidth, overflowingEntries }) => ({ entry: widestEntry, subject: { repair: 'viewBox' },
+    evidence: { minimumWidthPx: minimumWidth, overflowing: overflowingEntries.map((entry) => entry.kind), availableWidthPx: availableWidth + 0.5 }, supportedFixes: ['widen the axis'] }),
+  fixesOnly: ({ entry }) => ({ supportedFixes: [`shorten ${entry.kind}`, 'or widen'] }),
+};
+const heightCases = [
+  { name: 'no-fixed-viewbox', layout: { minTitleY: 320 } },
+  { name: 'no-fixed-viewbox-overlap', layout: { obstacles: [{ kind: 'relationship-label', x: 20, y: 300, width: 80, height: 20 }] } },
+  { name: 'fixed', layout: { minTitleY: 320, fixedViewBox: [800, 360] } },
+  { name: 'fixed-overlap-rect', layout: { fixedViewBox: [800, 360], obstacles: [{ kind: 'relationship-label', x: 20, y: 300.5, width: 80, height: 20 }, { kind: 'relationship-label', x: 400, y: 100, width: 80, height: 20 }] } },
+  { name: 'fixed-overlap-segment', layout: { fixedViewBox: [800, 360], minTitleY: 100, obstacles: [{ kind: 'relationship-segment', start: [0, 310], end: [700, 322.4] }] } },
+  { name: 'showcase-tall', layout: { minTitleY: 320, fixedViewBox: [800, 900], qualityProfile: 'showcase' } },
+  { name: 'showcase-tall-architecture', layout: { minTitleY: 320, fixedViewBox: [800, 900], qualityProfile: 'showcase', diagramType: 'architecture' } },
+  { name: 'showcase-tall-removable', layout: { minTitleY: 320, fixedViewBox: [800, 900], qualityProfile: 'showcase' }, canRemove: true },
+  { name: 'showcase-tall-not-removable', layout: { minTitleY: 320, fixedViewBox: [800, 900], qualityProfile: 'showcase' }, canRemove: false },
+  { name: 'showcase-unreadable-text', layout: { minTitleY: 320, fixedViewBox: [2400, 360], qualityProfile: 'showcase', fixedMinimumTextPx: 9 }, canRemove: true },
+  { name: 'standard-unreadable-text', layout: { minTitleY: 320, fixedViewBox: [2400, 360], qualityProfile: 'standard', fixedMinimumTextPx: 9 } },
+  { name: 'verify-rejects', layout: { minTitleY: 320, fixedViewBox: [800, 360] }, verify: 'never', canRemove: true },
+  { name: 'verify-accepts-even', layout: { minTitleY: 320, fixedViewBox: [800, 360] }, verify: 'even' },
+  { name: 'failure-callback', layout: { minTitleY: 320, fixedViewBox: [800, 360] }, onFailure: true },
+  { name: 'failure-callback-rejected', layout: { minTitleY: 320, fixedViewBox: [800, 360] }, verify: 'never', onFailure: true },
+];
+const verifyBy = { never: () => false, even: (height) => height % 2 === 0 };
+const canvasBy = {
+  always: (width, overhead) => ({ viewBox: [width + overhead, 400], legendFits: true }),
+  never: (width, overhead) => ({ viewBox: [width + overhead, 400], legendFits: false }),
+  from900: (width, overhead) => ({ viewBox: [width + overhead, 400], legendFits: width >= 900 }),
+  tall: (width, overhead) => ({ viewBox: [width + overhead, 1400], legendFits: width >= 700 }),
+  grows: (width, overhead) => ({ viewBox: [width * 1.5 + overhead, 500], legendFits: width >= 800 }),
+  nan: (width, overhead) => ({ viewBox: [width + overhead, NaN], legendFits: true }),
+};
+const axisCases = [
+  ['always', 480, 120, 12, 9, 0], ['never', 480, 120, 12, 9, 0], ['from900', 480, 120, 12, 9, 0], ['from900', 480, 120, 8, 9, 0], ['tall', 480, 120, 12, 9, 0], ['grows', 480, 120, 12, 9, 0],
+  ['nan', 480, 120, 12, 9, 0], ['from900', 480, 120, 12, 9, 5000], ['from900', 1700, 120, 12, 9, 5000], ['from900', 99999, 120, 12, 9, 0], ['from900', 899, 0, 11, 9, 0], ['always', 480, 120, 12, 99, 0],
+];
+write('fixtures/js/legend.json', {
+  entries: legendEntries,
+  widthRepair: Object.keys(widthRepairs).flatMap((name) => [260, 180].map((width) => [name, width,
+    failure(() => lg.measureLegend(legendEntries, { x: 20, baselineY: 340, width, diagramType: 'timeline', fixedViewBox: [800, 360], widthRepair: widthRepairs[name] }))])),
+  heightRepair: heightCases.map((c) => {
+    const calls = [];
+    const out = failure(() => lg.measureLegend(legendEntries.filter((entry) => entry.kind !== 'long' && entry.kind !== 'longest'), { x: 20, baselineY: 340, width: 760, diagramType: 'erd', ...c.layout,
+      ...(c.canRemove === undefined ? {} : { canRemoveViewBox: () => c.canRemove }), ...(c.verify ? { verifyFixedHeight: verifyBy[c.verify] } : {}),
+      ...(c.onFailure ? { onFixedLegendFailure: (diagnostic, measured) => { calls.push(measured); diagnostic.supportedFixes.push(`callback saw ${measured.height} ${measured.offersHeight}`); } } : {}) }));
+    return { ...c, calls, out };
+  }),
+  axisWidth: axisCases.map(([canvas, axisWidth, canvasOverhead, sourceTextPx, readerMinimumTextPx, minimumCanvasHeight]) => {
+    const probed = [];
+    const out = lg.findReadableLegendAxisWidth({ axisWidth, canvasOverhead, sourceTextPx, readerMinimumTextPx, minimumCanvasHeight,
+      measureCanvas: (width) => { probed.push(width); return canvasBy[canvas](width, canvasOverhead); } });
+    return { canvas, axisWidth, canvasOverhead, sourceTextPx, readerMinimumTextPx, minimumCanvasHeight, probed, out };
+  }),
+});
+// route-crossings.mjs: drawn paths (rounded polylines and hand-written commands), every ordered pair's visible crossings,
+// curve-to-rect clearance and the pinned-label predicates. Non-finite numbers are written as strings.
+const rc = await imp('renderers/shared/route-crossings.mjs');
+const fin = (value) => (typeof value === 'number' && !Number.isFinite(value) ? String(value) : value);
+const crossingPolylines = {
+  elbow: [[0, 0], [100, 0], [100, 100]], crossBoth: [[50, -50], [50, 50], [150, 50]], diagonal: [[0, 100], [100, 0]], throughArc: [[80, -20], [120, 20]],
+  arcTangent: [[88, -8], [108, 12]], atJoint: [[92, -30], [92, 30]], atJointDiagonal: [[82, -10], [102, 10]], mirrorElbow: [[100, -100], [100, 0], [200, 0]],
+  sameCorner: [[0, 0], [100, 0], [100, -100]], nestedElbow: [[0, 8], [92, 8], [92, 100]], sharedCornerCross: [[100, -40], [100, 0], [40, 0]], uTurn: [[92, -20], [92, 0], [100, 0], [100, 30]],
+  zigzag: [[0, 50], [40, 50], [40, -10], [96, -10], [96, 60], [140, 60]], collinear: [[20, 0], [80, 0]], endOnLine: [[60, 0], [60, 40]], kiss: [[0, -20], [96, 4], [140, -20]],
+  smallSteps: [[90, -6], [98, -6], [98, 6], [106, 6]], farAway: [[400, 400], [500, 400], [500, 500]],
+};
+const crossingCommands = {
+  parabola: [{ start: [0, 0], control: [50, 100], end: [100, 0] }], inverted: [{ start: [0, 60], control: [50, -40], end: [100, 60] }],
+  apexTouch: [{ start: [0, 50], control: [50, 50], end: [100, 50] }], overshoot: [{ start: [0, 0], control: [150, 0], end: [100, 0] }],
+  loopBack: [{ start: [10, 10], control: [40, 40], end: [10, 10] }], degenerate: [{ start: [5, 5], control: [5, 5], end: [5, 5] }, { start: [7, 7], end: [7, 7] }],
+  sourced: [{ start: [0, 30], end: [40, 30], sourceSegment: 0 }, { start: [40, 30], control: [50, 30], end: [50, 40], sourceSegment: 0, nextSourceSegment: 1 }, { start: [50, 40], end: [50, 90], sourceSegment: 1 }],
+  sameParabola: [{ start: [0, 0], control: [50, 100], end: [100, 0] }], shifted: [{ start: [0, 10], control: [50, 110], end: [100, 10] }],
+  sideways: [{ start: [50, -20], control: [-30, 40], end: [50, 90] }], sCurve: [{ start: [0, 25], control: [25, 75], end: [50, 25] }, { start: [50, 25], control: [75, -25], end: [100, 25] }],
+  apexLine: [{ start: [0, 50], end: [100, 50] }], throughApex: [{ start: [50, 0], end: [50, 100] }], tangentAtStart: [{ start: [-20, -40], end: [20, 40] }],
+};
+const crossingPaths = { ...Object.fromEntries(Object.entries(crossingPolylines).map(([name, points]) => [name, g.roundedPathSegments(points, 8)])), ...crossingCommands };
+const prepared = Object.fromEntries(Object.entries(crossingPaths).map(([name, commands]) => [name, rc.prepareCrossingPath(commands)]));
+const pathNames = Object.keys(crossingPaths);
+const clearanceRects = [{ x: 40, y: 10, width: 20, height: 20 }, { x: 95, y: -5, width: 10, height: 10 }, { x: 200, y: 200, width: 10, height: 10 }, { x: 101, y: -9, width: 6, height: 6 },
+  { x: 30, y: 30, width: 0, height: 0 }, { x: 45, y: 52, width: 10, height: 6 }, { x: 20, y: 60, width: 60, height: 30 }, { x: -40, y: 20, width: 30, height: 40 }];
+const sceneOf = (names, rect, distance) => ({ names, rect, distance });
+const scenePaths = (names) => new Map(names.map((name) => [name, prepared[name]]));
+const pinnedCases = [
+  [sceneOf(['elbow', 'crossBoth'], clearanceRects[0], 10), sceneOf(['elbow', 'crossBoth'], clearanceRects[0], 10)],
+  [sceneOf(['elbow'], clearanceRects[0], 10), sceneOf(['elbow', 'crossBoth'], clearanceRects[0], 10)],
+  [sceneOf(['elbow', 'crossBoth'], clearanceRects[0], 10), sceneOf(['elbow', 'crossBoth'], { x: 42, y: 4, width: 20, height: 20 }, 4)],
+  [sceneOf(['elbow', 'parabola'], clearanceRects[5], 2), sceneOf(['elbow', 'parabola'], clearanceRects[5], 3)],
+  [sceneOf(['elbow', 'farAway'], clearanceRects[0], 10), sceneOf(['elbow', 'farAway', 'zigzag'], clearanceRects[0], 30)],
+  [sceneOf(['elbow', 'inverted'], clearanceRects[6], 6), sceneOf(['elbow', 'shifted'], clearanceRects[6], 6)],
+  [sceneOf(['elbow', 'farAway'], clearanceRects[0], 10), sceneOf(['elbow', 'farAway'], clearanceRects[0], 10)],
+  [sceneOf(['crossBoth', 'farAway'], clearanceRects[3], 1), sceneOf(['crossBoth', 'farAway', 'elbow'], clearanceRects[3], 1)],
+];
+const crossingRows = pathNames.flatMap((left) => pathNames.map((right) => [left, right, rc.visibleCrossings(prepared[left], prepared[right]), rc.visibleCrossings(prepared[left], prepared[right], 1)]))
+  .filter(([left, right, hits]) => hits.length || left <= right);
+// The ray sort at a joint only runs for a crossing on an interior segment end: keep enough of them.
+const atJoint = (name, [x, y]) => prepared[name].segments.slice(0, -1).some(({ end }) => Math.hypot(end[0] - x, end[1] - y) < 1e-6);
+const jointHits = crossingRows.reduce((sum, [left, right, hits]) => sum + hits.filter(({ point }) => atJoint(left, point) || atJoint(right, point)).length, 0);
+if (jointHits < 20) throw new Error(`route-crossings: only ${jointHits} crossings at a segment joint`);
+write('fixtures/js/route-crossings.json', {
+  paths: Object.fromEntries(pathNames.map((name) => [name, { commands: crossingPaths[name], segments: prepared[name].segments, bounds: prepared[name].bounds.map(fin) }])),
+  crossings: crossingRows,
+  budgets: [['elbow', 'crossBoth'], ['parabola', 'inverted'], ['zigzag', 'sCurve'], ['sideways', 'parabola'], ['throughArc', 'elbow']].flatMap(([left, right]) => [0, 1, 2, 3, 5, 8, 13, 40, 200].map((budget) => {
+    let calls = 0;
+    const hits = rc.visibleCrossings(prepared[left], prepared[right], Infinity, () => { calls += 1; return calls <= budget; });
+    return [left, right, budget, calls, hits];
+  })),
+  clearance: pathNames.flatMap((name) => clearanceRects.flatMap((rect, rectIndex) => [null, 4, 0].map((limit) =>
+    [name, rectIndex, limit, fin(rc.drawnPathRectClearance(prepared[name], rect, limit ?? Infinity)), rc.drawnPathViolatesClearance(prepared[name], rect, limit ?? 6)]))),
+  rects: clearanceRects,
+  pinned: pinnedCases.flatMap(([before, after]) => ['elbow', 'crossBoth'].map((owner) => ({ owner, before, after,
+    competitor: rc.hasNewPinnedLabelCompetitor(owner, { ...before, paths: scenePaths(before.names) }, { ...after, paths: scenePaths(after.names) }),
+    fits: [[0.5, 20], [12, 40], [0.5, 3]].map(([halfStroke, maxDistance]) => rc.pinnedLabelFitsNewRoute(owner, { ...after, paths: scenePaths(after.names) }, halfStroke, maxDistance)) }))),
+});
+// svg-tags.mjs: the subset arrowhead.mjs imports.
+const st = await imp('renderers/shared/svg-tags.mjs');
+const tagFragments = [
+  '<svg viewBox="0 0 100 50"><g><path d="M0 0"/></g></svg>',
+  '<svg width="200" height="100px"><svg width="50%" height="25%"><rect/></svg><circle r=1></svg>',
+  '<!-- <svg> not a tag --><svg><![CDATA[ <rect> ]]><text data-note=it\'s>x</text></svg>',
+  '<svg viewBox="0,0 , 10 20" width=5><svg viewBox="0 0 0 5"><a/></svg><svg viewBox="1 2 3"><b/></svg></svg><c/>',
+  '<div><svg WIDTH="1in" Height="2cm"><G><LINE x1=NaN/></G></svg></div>',
+  '<svg><g data-note = "a/>b"><path/></g></g></svg><svg/><rect>',
+  '<svg width="10em" height="-5"><svg><x/></svg></svg>',
+  '<svg viewBox="0 0 &#49;0 20"><p></svg>',
+  '<!-- unterminated <svg><g>',
+  '<svg><![CDATA[ unterminated <g>',
+  '<svg a="1" a="2" B=3 b=4 novalue data-x=\'q"q\' =odd><1bad><g-x:y.z/></svg >',
+  '< svg><svg\n viewBox="0 0 30 40"\n><svg width=50% height="50%"><r/></svg></svg>',
+  '<svg viewBox="0 0 10 10" viewBox="0 0 99 99"><svg VIEWBOX="0 0 7 8"><q/></svg><svg height=3 width><w/></svg></svg>',
+  '<svg><g><svg width="40"><h></g><i/></svg><j/></svg><k/>',
+  '',
+];
+const selfClosingTags = ['<svg/>', '<svg />', '<svg / >', '<line x1=NaN/>', "<g data-note=it's/>", '<g data-note = "a/>b">', '<g a="x"/>', "<g a='/'>", '<g a=/>', '<g a= />', '<g a/>', '<g a />',
+  '<g/a>', '<g a=b c/>', '<g a="b"c/>', '<g', '<g a="unterminated/>', '<g =/>', '<g a=b/ >', '<g\ta\n=\f"v"\r/>', '<g a = b />', '<g a =/>', '<g a="1" / >', '<g a b = c/>', '<g ==/>', ''];
+const attrTags = ['<svg a="1" a="2" B=3 b=4 novalue data-x=\'q"q\' =odd>', '<G ViewBox="0 0 1 1" VIEWBOX=x viewbox>', 'a=1 B="2" c', '<a __proto__=1 constructor="c" 1=2>', '<x a = "s p" b\n=\n\'t\' c=u/>',
+  '</g a=1>', '<g>', '<g É=1 é=2 K=3>', '<svg/a=1/b=2>'];
+const numericRefs = ['&#65;', '&#x41;', '&#X41', '&#0;', '&#xD800;', '&#x110000;', '&#99999999999999999999;', 'N&#97;N', '&#;', '&#x;', '&amp;#65;', '&#128512;', 'a&#65b&#66;;', '&#x10FFFF;', '&#xDFFF;&#xE000;', ''];
+const numberLists = ['', ' ', '1 2 3 4', '1,2,3,4', ' 1 , 2,3\t4\n', '1,,2', ',1', '1,', '1\f2', '1e3 -.5 +2. .5e-2', '1e999', '0x10', 'Infinity', '1 2 &#51;', '1\u00a02', '1e', '--1', '1.2.3', '1E2', '5'];
+const lengths = [null, '', '10', '10px', ' 5.5IN ', '2cm', '3mm', '4q', '6pt', '2pc', '50%', '1em', '10 px', '-3', '1e2px', '.5', '5.', 'px', '10PX', '1e400', '&#49;0', '10%%', '10p%', '\u00a010\u2003', '+7Q', '1e-2%'];
+const contextChain = (context) => { const chain = []; for (let c = context; c; c = c.parent) chain.push([c.name, c.tag, c.viewport.map(fin)]); return chain; };
+write('fixtures/js/svg-tags.json', {
+  tokens: tagFragments.map((fragment) => [fragment, [...fragment.matchAll(st.SVG_TAG_TOKEN)].map((m) => [m.index, m[0], m[1] ?? null, m[2] ?? null])]),
+  selfClosing: selfClosingTags.map((tag) => [tag, st.isSelfClosingTag(tag)]),
+  attrs: attrTags.map((tag) => [tag, [...st.htmlSvgAttrEntries(tag)], Object.entries(st.parseHtmlSvgAttrs(tag)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))]),
+  numericReferences: numericRefs.map((value) => [value, st.decodeNumericReferences(value)]),
+  numberLists: numberLists.map((value) => [value, st.parseSvgNumberList(value)]),
+  lengths: lengths.map((value) => [value, fin(st.parseSvgLength(value)), fin(st.parseSvgLength(value, 200))]),
+  viewports: tagFragments.map((fragment) => [fragment, [...st.svgTagsWithViewports(fragment)].map(([token, viewport, parent]) => [token.index, token[0], viewport.map(fin), contextChain(parent)])]),
+});
+// arrowhead.mjs, whole: geometry of the drawn marker and the marker parser on a battery of SVG documents.
+const ah = await imp('renderers/shared/arrowhead.mjs');
+const POLY = '<polygon points="0 7, 10 3.5, 0 0"/>';
+const STD = 'id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"';
+const VB = 'id="arrowhead" viewBox="0 0 10 7" markerUnits="userSpaceOnUse" refX="9" refY="3.5" orient="auto"';
+const doc = (markerAttrs, body = POLY, { root = 'viewBox="0 0 800 600"', defs = '', close = '</marker>' } = {}) =>
+  `<svg ${root}><defs${defs}><marker ${markerAttrs}>${body}${close}</defs></svg>`;
+const styled = (style) => doc(STD, `<polygon points="0 7, 10 3.5, 0 0" style="${style}"/>`);
+const filled = (attrs) => doc(STD, `<polygon points="0 7, 10 3.5, 0 0" ${attrs}/>`);
+const markerDocs = [
+  doc(STD), doc(`${VB} markerWidth="20" markerHeight="14"`), doc(`${VB} markerWidth="20" markerHeight="14.001"`), doc('id="arrowhead" markerWidth="5" markerHeight="7" refX="9" refY="3.5" orient="auto"'),
+  doc('id="arrowhead" markerWidth="10" markerHeight="3" orient="auto"'), doc('id="arrowhead" markerWidth="0.5" markerHeight="0.5"'), doc('id="arrowhead" markerWidth="0" markerHeight="7"'), doc('id="arrowhead"'),
+  doc('id="arrowhead" markerWidth="5" markerHeight="3" overflow="visible"'), doc('id="arrowhead" markerWidth="5" markerHeight="3" style="overflow: VISIBLE"'),
+  ...['none', 'xMinYMin slice', 'xMaxYMid slice', 'xMidYMax slice', 'defer xMidYMid meet', 'defer', 'xMidYMid bogus', 'xmidymid', '', 'xMidYMid meet extra', 'xMidYMid', ' xMinYMax\n slice ', '&#110;one']
+    .flatMap((par) => [`${VB} markerWidth="20" markerHeight="7" preserveAspectRatio="${par}"`, `${VB} markerWidth="10" markerHeight="21" preserveAspectRatio="${par}"`].map((attrs) => doc(attrs))),
+  doc(`${VB} markerWidth="20" markerHeight="7" preserveAspectRatio="xMaxYMid slice" overflow="visible"`), doc(`${VB} markerWidth="1" markerHeight="70" preserveAspectRatio="xMidYMin slice"`),
+  ...['auto', 'auto-start-reverse', '90', '1.5rad', '100GRAD', '.25turn', '45 deg', 'north', '&#97;uto', ' 30deg ', '1e1', '-90Deg', 'NaN', ''].map((orient) => doc(`id="arrowhead" markerWidth="10" markerHeight="7" orient="${orient}"`)),
+  doc('id="arrowhead" markerWidth="10" markerHeight="7"'),
+  ...[['left', 'top'], ['center', 'center'], ['right', 'bottom'], ['50%', '50%'], ['9px', '0.1in'], ['x', '1'], ['1', 'Top'], [' right ', '&#98;ottom'], ['1e400', '1']].flatMap(([x, y]) =>
+    [doc(`id="arrowhead" markerWidth="10" markerHeight="7" refX="${x}" refY="${y}"`), doc(`id="arrowhead" viewBox="0 0 10 7" markerWidth="10" markerHeight="7" refX="${x}" refY="${y}"`)]),
+  ...['userSpaceOnUse', 'strokewidth', '&#117;serSpaceOnUse', 'strokeWidth', ''].map((units) => doc(`id="arrowhead" markerWidth="10" markerHeight="7" markerUnits="${units}"`)),
+  ...['0 0 10 7', '0,0,10,7', ' 0 0 1e1 7.0 ', '0 0 10 8', '0 0 10', 'none', ''].map((viewBox) => doc(`id="arrowhead" viewBox="${viewBox}" markerWidth="10" markerHeight="7"`)),
+  ...['arrowhead-change-added', 'arrowhead_x', 'Arrowhead', 'arrowhead-', 'arrowhead-a-b_c', 'undefined', 'arrowhead\n'].map((id) => doc(`id="${id}" markerWidth="10" markerHeight="7"`)),
+  `<svg viewBox="0 0 8 6"><marker markerWidth="10" markerHeight="7">${POLY}</marker><marker ID="arrowhead" id="other" markerWidth="10" markerHeight="7">${POLY}</marker><marker id="arrowhead" markerWidth="20" markerHeight="14" viewBox="0 0 10 7">${POLY}</marker><MARKER id="arrowhead-b" markerWidth="10" markerHeight="7"/><marker id="arrowhead-c" markerWidth="10" markerHeight="7">${POLY}</marker></svg>`,
+  ...['<polygon points="0 7 10 3.5 0 0 0 7"/>', '<polygon points="10 3.5, 0 0, 0 7"/>', '<polygon points="0 7, 10 3.5, 0 1"/>', '<polygon points="0 7 10 3.5 0 0 1 7"/>', '<polygon points="0 7 10 3.5"/>', '<polygon/>',
+    '<polygon points="0 7, 10 3.5, 0 0"></polygon>', '<polygon points="0 7, 10 3.5, 0 0"><![CDATA[  ]]></polygon>', '<polygon points="0 7, 10 3.5, 0 0"><![CDATA[ x ]]></polygon>',
+    '<polygon points="0 7, 10 3.5, 0 0"><title>t</title></polygon>', '<polygon points="0 7, 10 3.5, 0 0"> text </polygon>', `text${POLY}`, `<!-- note -->${POLY}<!-- after -->`, `<![CDATA[ outside ]]>${POLY}`,
+    `<title>An <b>arrow</b></title>${POLY}`, `<desc><desc><g>nested</g></desc></desc>${POLY}`, `<metadata/>${POLY}`, `<title>open${POLY}`, `<Title>x</TITLE>${POLY}<DESC/>`,
+    `<g fill="red"><g>${POLY}</g></g>`, `<g>${POLY}`, `<g/>${POLY}`, `<g>${POLY}</g></g>`, `${POLY}${POLY}`, `${POLY}<path d="M0 0"/>`, '<path d="M0 0L10 3.5L0 7z"/>', '', `<G>${POLY.toUpperCase()}</G>`,
+    `<g><title>x</title>${POLY}<desc/></g>`, `</g>${POLY}`].map((body) => doc(STD, body)),
+  doc(STD, POLY, { close: '' }), doc(STD, POLY, { close: '</MARKER >' }), doc(STD, POLY, { close: '</defs>' }),
+  ...['fill="none"', 'fill="none" stroke="red"', 'stroke="red" stroke-width="0"', 'stroke="red" stroke-opacity="0"', 'stroke="red" stroke-width="bogus"', 'stroke="red" fill="none" stroke-opacity="0%"', 'opacity="0"', 'opacity="0.0%"',
+    'opacity="1e-3"', 'fill-opacity="0"', 'fill-opacity="0px"', 'fill="transparent"', 'fill="currentcolor" color="transparent"', 'fill="CurrentColor" color="red"', 'fill="var(--x)"', 'fill="var( --a-b_c , red )"',
+    'fill="var(--x, url(#a))"', 'fill="var(--x,)"', 'fill="rgb(1 2 3 / 0)"', 'fill="rgba(1,2,3,.5)"', 'fill="rgb(1 2 3 / none)"', 'fill="rgb(none 2 3)"', 'fill="hsl(120deg 50% 50%)"', 'fill="hsl(120, 50, 50)"',
+    'fill="hsl(120, 50%, 50%, 0)"', 'fill="rgb(1,2%,3)"', 'fill="rgb(1%,2%,3%)"', 'fill="rgb(1,2,3,4,5)"', 'fill="rgb(1 2)"', 'fill="rgb(1 2 3 / 4 / 5)"', 'fill="hsla(1turn 2 3 / 1e-9)"', 'fill="rgb(1 2 3 / -1%)"',
+    'fill="#0000"', 'fill="#12345678"', 'fill="#1230"', 'fill="#12345600"', 'fill="#abc"', 'fill="#ABC"', 'fill="#abcd1"', 'fill="rebeccapurple"', 'fill="rebeccapurple2"', 'fill="  RED  "', 'fill="&#114;ed"', 'fill=""',
+    'fill="initial"', 'fill="inherit"', 'fill="unset" stroke="initial"', 'fill="revert"', 'visibility="hidden"', 'visibility="collapse"', 'visibility="bogus"', 'visibility=""', 'display="none"', 'display="inherit"',
+    'transform="rotate(3)"', 'clip-path="url(#c)"', 'mask-image="x"', '-webkit-mask="x"', 'offset-path="x"', 'hidden', 'all="unset"', 'marker-end="url(#x)"', 'stroke-dasharray="1 2"', 'data-transform="x"', 'color="currentcolor" fill="currentcolor"',
+  ].map(filled),
+  ...['fill: transparent', 'fill:red;fill:none', 'FILL: RED !IMPORTANT; fill: none', 'fill: none ! important; fill: red', 'fill: none !important; fill: red !important', 'transform: rotate(3deg)', '--x: {a;b}; fill: none',
+    '--transform: 1; fill: red', 'fill: red /* x */; stroke /**/ : none', 'fill: red /* unterminated', 'fill: rgb(1,2,3', 'fill: red)', 'fill: url(a;b); ', ';;; fill : none ;;', 'f\\69ll: none', 'fill: n\\6f ne',
+    'fill: n\\6f\tne', 'fill: \\6eone', 'fill: no\\ne', 'fill\\: none', 'fill: &quot;red&quot;', '&#102;ill:none', 'fill&#58;none', 'fill: none&#59; stroke: red', 'fill: red; &QUOT;', 'fill:', 'fill', ': red', '-fill: none',
+    '-webkit-transform: none', 'fill: "a;b"; stroke: none', "fill: 'a", 'fill: a\\', 'fill: red; all: unset', 'fill: revert-layer', 'fill: RED; Stroke: None', 'ﬁll: none', 'fİll: none', 'visibility: HIDDEN',
+    'display: none', 'opacity: 0 !important; opacity: 1', 'stroke: red; stroke-width: 0px', 'stroke: red; stroke-width: -1', 'stroke: red; stroke-width: 0%', 'fill: red\n;\n\tstroke:\n none ', 'fill: [a;b]; fill: none',
+    'fill: (a}; fill: none', '\\66 ill: none', 'fill: none; \\--x: 1', '🎯: 1; fill: none', 'fill: none; é: 1'].map(styled),
+  doc(STD, POLY, { root: 'viewBox="0 0 800 600" fill="none"' }), doc(STD, POLY, { root: 'viewBox="0 0 800 600" style="fill: none; transform: scale(2)"' }), doc(STD, POLY, { root: 'viewBox="0 0 800 600" style="all: unset"' }),
+  doc(STD, POLY, { defs: ' display="none"' }), doc(STD, POLY, { defs: ' style="display: none"' }), doc(STD, POLY, { root: 'viewBox="0 0 800 600" display="none"' }), doc(STD, POLY, { defs: ' opacity="0"' }),
+  doc(STD, POLY, { defs: ' visibility="hidden"' }), doc(STD, POLY, { defs: ' hidden transform="scale(2)"' }), doc(`${STD} display="none"`), doc(`${STD} opacity="0"`), doc(`${STD} hidden`), doc(`${STD} fill="none"`),
+  doc(`${STD} visibility="hidden"`, '<polygon points="0 7, 10 3.5, 0 0" visibility="visible"/>'), doc(`${STD} fill="none"`, `<g fill="inherit"><g fill="red" display="none">${POLY}</g></g>`),
+  doc(`${STD} display="none"`, `<g display="inherit">${POLY}</g>`), doc(`${STD} opacity="0"`, `<g opacity="1">${POLY}</g>`), doc(`${STD} color="transparent"`, `<g fill="currentcolor">${POLY}</g>`),
+  `<svg width="400" height="200"><svg width="50%" height="50%"><marker id="arrowhead" markerWidth="10%" markerHeight="10%" refX="50%" refY="50%">${POLY}</marker></svg><marker id="arrowhead-b" markerWidth="5%" markerHeight="5%" refX="1%">${POLY}</marker></svg>`,
+  `<marker id="arrowhead" markerWidth="10" markerHeight="7">${POLY}</marker>`, `<marker id="arrowhead" markerWidth="10%" markerHeight="7">${POLY}</marker>`,
+  `<div><svg><g><marker id="arrowhead" markerWidth="10" markerHeight="7" refX="50%">${POLY}</marker></g></svg></div>`, '',
+];
+const pathCases = [g.roundedPathSegments([[0, 0], [100, 0], [100, 100]], 8), g.roundedPathSegments([[0, 0], [100, 0]], 8), [{ start: [0, 0], end: [10, 0] }, { start: [10, 0], end: [10, 0] }],
+  [{ start: [0, 0], control: [10, 10], end: [10, 10] }], [{ start: [5, 5], control: [5, 5], end: [5, 5] }], [{ start: [0, 0], control: [20, 0], end: [20, 20] }, { start: [20, 20], control: [20, 20], end: [20, 20] }], [], null];
+const tri = { points: [[0, 0], [4, 0], [0, 3]], refX: 0, refY: 0, scaleX: 2, scaleY: 2, markerUnits: 'userSpaceOnUse', angle: null };
+const triangleDefs = [undefined, null, { empty: true }, { ...tri, points: undefined, refX: 9, refY: 3.5 }, tri, { ...tri, angle: Math.PI / 3 }, { ...tri, markerUnits: 'strokeWidth', angle: 0 }, { ...tri, scaleX: 0 },
+  { ...tri, scaleY: Infinity }, { ...tri, points: [] }];
+const triangleEnds = [[[100, 50], [0, 50], 1.5], [[10, 10], [0, 0], 2], [[5, 5], [5, 5], 1], [[0, 0], [3, -4], 0], [null, [0, 0], 1], [[1, 1], null, 1], [[0.1, 0.2], [-7.3, 9.9], 1.25]];
+const markerOut = (marker) => (marker ? { points: marker.points, bounds: Object.fromEntries(Object.entries(marker.bounds).map(([key, value]) => [key, fin(value)])) } : null);
+const coverMarkers = [ah.arrowheadTriangle([100, 50], [0, 50], 1.5), ah.arrowheadTriangle([10, 10], [0, 0], 2), ah.arrowheadTriangle([50, 50], [50, 0], 1, { ...tri, angle: null }), null];
+const coverRects = [{ x: 85, y: 44, width: 20, height: 12 }, { x: 101, y: 44, width: 20, height: 12 }, { x: 90, y: 54, width: 10, height: 5 }, { x: 0, y: 0, width: 9, height: 9 }, { x: 9, y: 0, width: 2, height: 2 },
+  { x: 40, y: 40, width: 20, height: 20 }, { x: 55, y: 40, width: 4, height: 4 }, { x: 96, y: 45, width: 0, height: 0 }, { x: 99.9, y: 49.9, width: 0.2, height: 0.2 }];
+const maskLabels = coverRects.map((rect, relationIndex) => ({ ...rect, relationIndex: relationIndex === 3 ? undefined : relationIndex }));
+const maskArrowheads = coverMarkers.map((marker, index) => ({ marker, relationIndex: 10 + index }));
+write('fixtures/js/arrowhead.json', {
+  approach: pathCases.map((commands) => [commands, ah.markerApproach(commands), markerOut(ah.arrowheadForPath(commands, 1.5))]),
+  triangles: triangleDefs.flatMap((definition, definitionIndex) => triangleEnds.map(([tip, before, stroke]) =>
+    [definitionIndex, tip, before, stroke, markerOut(definition === undefined ? ah.arrowheadTriangle(tip, before, stroke) : ah.arrowheadTriangle(tip, before, stroke, definition))])),
+  triangleDefinitions: triangleDefs.map((definition) => (definition === undefined ? 'standard' : definition && { ...definition, scaleY: fin(definition.scaleY) })),
+  covers: coverRects.map((rect) => [rect, coverMarkers.map((marker) => ah.maskCoversArrowhead(rect, marker))]),
+  coverMarkers: coverMarkers.map(markerOut),
+  maskPairs: [...ah.labelArrowheadMaskPairs(maskLabels, maskArrowheads)],
+  markers: markerDocs.map((svg) => [svg, [...ah.arrowheadMarkerDefinitions(svg)], [...ah.fixedArrowheadScales(svg)]]),
+});
+// route-proposal-clearance.mjs. Each scene overrides the base; every scene runs with raw segments and with a prepared ink.
+const rp = await imp('renderers/shared/route-proposal-clearance.mjs');
+const A = { id: 'a', x: 40, y: 30, width: 60, height: 40 };
+const B = { id: 'b', x: 300, y: 130, width: 60, height: 40 };
+const baseScene = { points: [[100, 50], [200, 50], [200, 150], [300, 150]], radius: 8, stroke: 1.5, from: 'a', to: 'b', nodes: [A, B], frames: [], labels: [] };
+const inkScenes = Object.entries({
+  base: {},
+  'short-stub': { points: [[287, 150], [300, 150]], nodes: [B] },
+  'short-stub-allowed': { points: [[287, 150], [300, 150]], nodes: [B], requireMarkerStub: false },
+  'stub-exact': { points: [[286.5, 150], [300, 150]], nodes: [B] },
+  'wide-marker': { markerStroke: 12 }, 'wide-marker-no-stub-rule': { markerStroke: 12, requireMarkerStub: false },
+  'node-across': { nodes: [A, B, { id: 'c', x: 180, y: 80, width: 40, height: 40 }] },
+  'node-near': { nodes: [A, B, { id: 'c', x: 203.4, y: 80, width: 40, height: 40 }] },
+  'node-just-clear': { nodes: [A, B, { id: 'c', x: 203.5, y: 80, width: 40, height: 40 }] },
+  'node-near-arc': { nodes: [A, B, { id: 'c', x: 201, y: 20, width: 30, height: 28 }] },
+  'node-under-marker': { nodes: [A, B, { id: 'c', x: 288, y: 153, width: 8, height: 30 }] },
+  'source-overlaps-second-segment': { nodes: [{ ...A, width: 110 }, B] },
+  'target-overlaps-middle': { nodes: [A, { ...B, x: 190, y: 100, width: 170, height: 70 }] },
+  loop: { points: [[100, 50], [140, 50], [140, 0], [70, 0], [70, 30]], from: 'a', to: 'a', nodes: [A] },
+  'loop-through-card': { points: [[100, 50], [140, 50], [140, 60], [70, 60], [70, 30]], from: 'a', to: 'a', nodes: [A] },
+  'no-endpoints': { from: undefined, to: undefined },
+  'viewbox-ok': { viewBox: [400, 200] }, 'viewbox-narrow': { viewBox: [301, 200] }, 'viewbox-marker-fits': { viewBox: [301.5, 200] }, 'viewbox-short': { viewBox: [400, 150.5] },
+  'viewbox-origin': { points: [[0.5, 50], [200, 50], [200, 150], [300, 150]], nodes: [B], viewBox: [400, 200] },
+  'frame-crossed-cleanly': { frames: [{ x: 150, y: 20, width: 200, height: 100, radius: 10 }] },
+  'frame-square-crossed': { frames: [{ x: 150, y: 20, width: 200, height: 100 }] },
+  'frame-border-along-route': { frames: [{ x: 120, y: 50, width: 60, height: 60 }] },
+  'frame-border-close-parallel': { frames: [{ x: 120, y: 51.2, width: 60, height: 60 }] },
+  'frame-corner-hit': { frames: [{ x: 196, y: 100, width: 100, height: 40, radius: 12 }] },
+  'frame-corner-at-crossing': { frames: [{ x: 150, y: 60, width: 60, height: 60, radius: 14 }] },
+  'frame-under-marker': { frames: [{ x: 295, y: 100, width: 100, height: 100 }] },
+  'frame-crossed-at-arc': { frames: [{ x: 120, y: 20, width: 76, height: 100 }] },
+  'frame-line': { frames: [{ shape: 'line', start: [150, 100], end: [250, 100] }] },
+  'frame-line-along': { frames: [{ shape: 'line', start: [200, 60], end: [200, 140] }] },
+  'frame-degenerate': { frames: [{ x: 0, y: 0, width: 0, height: 10 }, { x: 10, y: 10, width: 500, height: 300, radius: 999 }] },
+  'own-label-interrupts': { labels: [{ rect: { x: 180, y: 90, width: 40, height: 14 }, belongsToRoute: true, mayInterrupt: true }] },
+  'own-label-overlaps': { labels: [{ rect: { x: 180, y: 90, width: 40, height: 14 }, belongsToRoute: true }] },
+  'own-label-touching': { labels: [{ rect: { x: 200.75, y: 90, width: 40, height: 14 }, belongsToRoute: true }] },
+  'other-label-near': { labels: [{ rect: { x: 204.7, y: 90, width: 40, height: 14 } }] },
+  'other-label-clear': { labels: [{ rect: { x: 204.75, y: 90, width: 40, height: 14 } }] },
+  'label-over-marker': { labels: [{ rect: { x: 284, y: 144, width: 12, height: 12 }, belongsToRoute: true, mayInterrupt: true }] },
+  'label-beside-marker': { labels: [{ rect: { x: 284, y: 156, width: 12, height: 12 }, belongsToRoute: true, mayInterrupt: true }] },
+  'ends-in-curve': { segments: [{ start: [100, 50], end: [200, 50] }, { start: [200, 50], control: [260, 50], end: [260, 110] }], nodes: [A] },
+  'straight-quadratic': { segments: [{ start: [100, 50], control: [150, 50], end: [200, 50] }, { start: [200, 50], end: [260, 50] }], nodes: [A] },
+  empty: { segments: [] },
+  'zero-stroke': { stroke: 0 }, 'thick-stroke': { stroke: 9, nodes: [A, B, { id: 'c', x: 208, y: 80, width: 40, height: 40 }] },
+}).map(([name, override]) => ({ name, ...baseScene, ...override }));
+const sceneSegments = (scene) => scene.segments ?? g.roundedPathSegments(scene.points, scene.radius);
+write('fixtures/js/route-proposal-clearance.json', {
+  strokeWidths: [{}, { emphasis: true }, { emphasis: 'true' }, { change: 'added' }, { change: 'modified', emphasis: false }, { change: 'removed' }, { change: 'removed', emphasis: true }, { change: 'unchanged' }, { emphasis: true, change: 'added' }]
+    .map((edge) => [edge, rp.paintedRouteStrokeWidth(edge, 1.25), rp.paintedRouteStrokeWidth(edge, 1.25, { removedOverridesEmphasis: true })]),
+  scenes: inkScenes.map((scene) => {
+    const segments = sceneSegments(scene);
+    const { points, radius, segments: _own, ...args } = scene;
+    const ink = rp.prepareRouteInk(segments, scene.stroke, scene.markerStroke);
+    return { ...scene, segments, marker: markerOut(ink.marker), raw: rp.routeInkStaysClear({ ...args, segments }), prepared: rp.routeInkStaysClear({ ...args, ink }) };
+  }),
+});
+// automatic-labels.mjs: generated scenes (seeded, so the fixture is stable) under each option the shared callers pass. The
+// function-valued options are named predicates the C# test rebuilds; the architecture-only options are PORT-022's.
+const al = await imp('renderers/shared/automatic-labels.mjs');
+let alSeed = 20261215;
+const alRandom = () => { alSeed = (Math.imul(alSeed, 1664525) + 1013904223) >>> 0; return alSeed / 4294967296; };
+const alPick = (low, high, step = 10) => low + Math.floor(alRandom() * ((high - low) / step + 1)) * step;
+const alScene = () => {
+  const components = Array.from({ length: alPick(2, 5, 1) }, () => ({ x: alPick(10, 480), y: alPick(10, 330), width: alPick(70, 120), height: alPick(40, 60) }));
+  const routes = [];
+  for (let relationIndex = 0, count = alPick(3, 7, 1); relationIndex < count; relationIndex++) {
+    const [x, y] = [alPick(30, 560), alPick(30, 370)];
+    const shape = alRandom();
+    const previous = routes.at(-1)?.points;
+    const points = shape < 0.2 && previous ? previous.map(([px, py]) => [px + (previous[0][0] === previous[1][0] ? 12 : 0), py + (previous[0][0] === previous[1][0] ? 0 : 12)])
+      : shape < 0.45 ? [[x, y], [alPick(30, 560), y]]
+      : shape < 0.7 ? [[x, y], [x, alPick(30, 370)]]
+      : shape < 0.9 ? [[x, y], [alPick(30, 560), y], [alPick(30, 560), y], [alPick(30, 560), alPick(30, 370)]].filter((_, i) => i !== 2).map((p, i, all) => (i === 2 ? [all[1][0], p[1]] : p))
+      : [[x, y], [alPick(30, 560), alPick(30, 370)]];
+    routes.push({ relationIndex, points });
+  }
+  const labels = routes.filter(() => alRandom() < 0.85).map(({ relationIndex, points }) => {
+    const [a, b] = points;
+    const width = alPick(30, 110);
+    const [lx, ly] = [(a[0] + b[0]) / 2 + alPick(-20, 20), (a[1] + b[1]) / 2 + alPick(-10, 10, 5)];
+    const pin = alRandom();
+    const relation = pin < 0.06 ? { labelDx: 0 } : pin < 0.1 ? { labelAt: [lx, ly] } : pin < 0.13 ? { labelSegment: null } : {};
+    return { relation, relationIndex, label: `r${relationIndex}`, x: lx - width / 2, y: ly - 10, width, height: alRandom() < 0.8 ? 16 : 28, lx, ly };
+  });
+  return { labels, routes, components, titles: alRandom() < 0.4 ? [{ x: alPick(10, 400), y: alPick(10, 300), width: 120, height: 18 }] : [], viewBox: [600, 400] };
+};
+const alPredicates = {
+  odd: (rect) => rect.relationIndex % 2 === 1,
+  even: (rect) => rect.relationIndex % 2 === 0,
+  lowHalf: (rect) => rect.y >= 150,
+  narrow: (rect) => rect.width <= 70,
+  all: () => true,
+  none: () => false,
+  // PORT-022: the architecture-only predicates (coversFrame, coversOwnShaft, coversRouteStroke).
+  frameBand: (rect) => rect.x < 160 && rect.x + rect.width > 140,
+  shaft: (rect) => rect.relationIndex % 3 === 0 && rect.y < 200,
+  leftThird: (rect) => rect.x < 200,
+};
+// PORT-022: the architecture-only data options, as values the C# test rebuilds: `arrowheads: s` is one arrowheadTriangle of
+// stroke s at the end of every route, `protectedEndpoints: s` an s-by-s zone centred on both ends of every route, and
+// `clearanceBorders: 'frame'` the four borders of the frame below.
+const alFrame = { x: 150, y: 100, width: 300, height: 200 };
+const { arrowheadTriangle: alArrowhead } = await imp('renderers/shared/arrowhead.mjs');
+const alData = {
+  arrowheads: (stroke, scene) => scene.routes.map(({ relationIndex, points }) => ({ relationIndex, marker: alArrowhead(points.at(-1), points.at(-2), stroke) })),
+  protectedEndpoints: (size, scene) => new Map(scene.routes.map(({ relationIndex, points }) =>
+    [relationIndex, [points[0], points.at(-1)].map(([x, y]) => ({ x: x - size / 2, y: y - size / 2, width: size, height: size }))])),
+  clearanceBorders: () => {
+    const { x, y, width, height } = alFrame;
+    return [[[x, y], [x + width, y]], [[x + width, y], [x + width, y + height]], [[x + width, y + height], [x, y + height]], [[x, y + height], [x, y]]].map(([start, end]) => ({ start, end }));
+  },
+};
+const alVariants = [{}, { gridSweep: true }, { keepFallbackNearRoute: true }, { fallbackRing: false }, { maxOwnRouteDistance: 12 }, { placementBottom: 260 },
+  { canMove: 'odd' }, { canMove: 'none' }, { allowsPlacement: 'lowHalf' }, { allowsPlacement: 'none' }, { requiresPlacement: 'all' }, { requiresPlacement: 'even', allowsPlacement: 'lowHalf' },
+  { requiresPlacement: 'narrow', gridSweep: true, canMove: 'even' }, { requiresPlacement: 'all', keepFallbackNearRoute: true, maxOwnRouteDistance: 40 },
+  // PORT-022: the architecture-only options, alone and in the combinations finishAutomaticLabels passes.
+  { arrowheads: 1.5 }, { arrowheads: 3, onlyProtectedEndpoints: true }, { protectedEndpoints: 12 }, { protectedEndpoints: 12, onlyProtectedEndpoints: true },
+  { clearanceBorders: 'frame' }, { coversFrame: 'frameBand' }, { ownershipMargin: 4 }, { ownershipMargin: 4, repairOwnership: true },
+  { repairOwnership: true, arrowheads: 1.5, clearanceBorders: 'frame' }, { searchBand: true }, { searchBand: true, arrowheads: 1.5, protectedEndpoints: 12 },
+  { coversOwnShaft: 'shaft', preferShaftAttachment: true }, { coversRouteStroke: 'leftThird', searchBand: true },
+  { arrowheads: 1.5, protectedEndpoints: 12, onlyProtectedEndpoints: true, ownershipMargin: 4, repairOwnership: true, searchBand: true, keepFallbackNearRoute: true,
+    coversRouteStroke: 'leftThird', preferShaftAttachment: true, coversOwnShaft: 'shaft', coversFrame: 'frameBand' }];
+// Every callback call goes into one running hash (which callback, then the rect it got), so the fixture pins the order of
+// the calls and the rect each one receives, not only the placement that results.
+let alLog = 0;
+const alNote = (id, rect) => { for (const value of [id, rect.x, rect.y, rect.width, rect.height]) alLog = (Math.imul(alLog, 31) + Math.round(value * 8)) | 0; };
+const alOptions = (variant, scene) => Object.fromEntries(Object.entries(variant).map(([key, value]) =>
+  [key, alData[key] ? alData[key](value, scene) : typeof value === 'string' ? (rect) => { alNote(key.length, rect); return alPredicates[value](rect); } : value]));
+const alRow = (scene) => ({
+  calls: alVariants.map((variant) => { alLog = 0; al.placeAutomaticLabels({ ...scene, ...alOptions(variant, scene) }); return alLog; }),
+  scene,
+  results: alVariants.map((variant) => al.placeAutomaticLabels({ ...scene, ...alOptions(variant, scene) })
+    .map((rect, index) => ({ same: rect === scene.labels[index], x: rect.x, y: rect.y, lx: rect.lx ?? null, ly: rect.ly ?? null }))),
+});
+// The last 8 scenes carry labels without lx/ly: upstream then starts the fallback ring from a NaN anchor.
+const alRows = [...Array.from({ length: 48 }, alScene), ...Array.from({ length: 8 }, alScene).map((scene) => ({ ...scene, labels: scene.labels.map(({ lx, ly, ...label }) => label) }))].map(alRow);
+const alMoved = alVariants.map((_, v) => alRows.filter((row) => row.results[v].some((rect) => !rect.same)).length);
+const alDiffers = alVariants.map((_, v) => alRows.filter((row) => JSON.stringify(row.results[v]) !== JSON.stringify(row.results[0])).length);
+if (alMoved[0] < 20 || alMoved[7] !== 0 || alDiffers.slice(1).some((count) => count < 4)) throw new Error(`automatic-labels: thin coverage, moved ${alMoved}, differs ${alDiffers}`);
+if (!alRows.slice(48).some((row) => row.results[0].some((rect) => !rect.same))) throw new Error('automatic-labels: no label without lx/ly moved');
+write('fixtures/js/automatic-labels.json', { variants: alVariants, fallbackDistance: al.fallbackLabelRouteDistance({ height: 16 }), rows: alRows });
+// V8's sort under a comparator that is no order: the tangent sort of route-crossings.mjs depends on the exact comparisons.
+const sortValues = [-1, -1, 0, 1, 1, NaN];
+const insertionSorted = (table) => table.reduce((sorted, _, item) => { let at = sorted.length; while (at > 0 && table[item][sorted[at - 1]] < 0) at -= 1; sorted.splice(at, 0, item); return sorted; }, []);
+const sortRows = Array.from({ length: 400 }, (_, row) => {
+  const size = [2, 3, 4, 4, 4, 5, 7, 10, 22, 31][row % 10];
+  const table = Array.from({ length: size }, () => Array.from({ length: size }, () => sortValues[Math.floor(alRandom() * (row % 4 ? 5 : 6))]));
+  const sorted = table.map((_, index) => index).sort((a, b) => table[a][b]);
+  return { table: table.map((cells) => cells.map(fin)), sorted, plain: JSON.stringify(insertionSorted(table)) === JSON.stringify(sorted) };
+});
+if (sortRows.filter((row) => !row.plain).length < 150) throw new Error('v8-short-sort: too few rows where the sort algorithm decides');
+write('fixtures/js/v8-short-sort.json', { rows: sortRows.map(({ table, sorted }) => ({ table, sorted })) });
+// reference-repair.mjs: the pure candidate search behind missing-parent / unknown-lane evidence, and validateTranslations (PORT-021).
+const rr = await imp('renderers/shared/reference-repair.mjs');
+const editWords = ['', 'a', 'b', 'ab', 'ba', 'abc', 'acb', 'abd', 'abcd', 'bacd', 'abdc', 'axcd', 'bcd', 'abcde', 'api', 'apis', 'aip', 'pai', 'cache', 'cahce', 'cach', 'caches', 'Cache', 'x\u{1F680}', 'x\u{1F681}', '\u{1F680}x', 'aa', 'aaa', 'aba', 'baa'];
+const many = (count) => Array.from({ length: count }, (_, index) => `n${index}`);
+const sizeDocs = [{}, { nodes: [1, 2], cards: [1, 2, 3], meta: { a: 1 }, title: 'x' }, { nodes: many(150), edges: many(51), boundaries: [{ wraps: [1, 2, 3] }] },
+  { nodes: many(10), boundaries: [{ wraps: [1, 2] }, {}, { wraps: [3] }, { wraps: 'no' }] }, { a: [1], boundaries: [{ wraps: many(200) }] }, { nodes: many(200) }, { cards: many(300), boundaries: null }];
+const candidateIds = [['api', 'cache', 'queue', 'apis', 'cahce'], ['only'], [], many(201)];
+const candidateAsks = ['api', 'cach', 'queu', 'x', 'onl', 'n1', 'n10', '', null];
+const parentScene = { nodes: [{ id: 'root' }, { id: 'ab', parent: 'root' }, { id: 'abc', parent: 'ab' }, { id: 'abd', parent: 'abc' }, { id: 'loop1', parent: 'loop2' }, { id: 'loop2', parent: 'loop1' },
+  { id: 'orphan', parent: 'gone' }, { id: 'orphans', parent: 'orphan' }], duplicates: ['abd'] };
+const parentChildren = [{ id: 'x', parent: 'abx' }, { id: 'abc', parent: 'abz' }, { id: 'ab', parent: 'abcc' }, { id: 'y', parent: 'loop3' }, { id: 'z', parent: 'orphanz' }, { id: 'w' }, { id: 'v', parent: 'rot' }, { id: 'u', parent: 'ab' }];
+const parentRows = [[parentScene, 8], [parentScene, 201], [{ nodes: [{ id: 'solo' }], duplicates: [] }, 1], [{ nodes: [{ id: 'solo' }], duplicates: ['solo'] }, 1]].map(([scene, size]) => {
+  const find = rr.parentCandidates(new Map(scene.nodes.map((node) => [node.id, node])), new Set(scene.duplicates), size);
+  return { nodes: scene.nodes, duplicates: scene.duplicates, size, results: parentChildren.map((child) => [child, find(child)]) };
+});
+const i18nShared = await imp('renderers/shared/i18n.mjs');
+const translationSets = [null, {}, { 'timeline.axis': 'Tijd', 'no.such.key': 'x', 'timeline.compressed': '' }, { 'legend.waterfall.error': 'Fout {extra}', 'waterfall.operation': 'Bewerking' }];
+write('fixtures/js/reference-candidates.json', {
+  edits: editWords.flatMap((left) => editWords.map((right) => [left, right, rr.oneEditAway(left, right)])).filter(([left, right, near]) => near || left <= right),
+  sizes: sizeDocs.map((doc) => [doc, rr.referenceSceneSize(doc)]),
+  candidates: candidateIds.flatMap((ids) => [3, 201].map((size) => { const find = rr.referenceCandidates(new Set(ids), size); return [ids, size, candidateAsks.map((ask) => [ask, find(ask ?? undefined)])]; })),
+  parents: parentRows,
+  translations: translationSets.map((set) => { const { unknownKeys, placeholderMismatches } = i18nShared.validateTranslations(set ?? undefined); return [set, unknownKeys, placeholderMismatches.map(({ key }) => key)]; }),
+});
+// PORT-022 (C4): the architecture router inside the real compile. A `?archrouter` copy of routing.mjs hands every router the
+// compiler makes to a hook, which logs each top-level call on it (method, arguments, result) and every answer of the
+// accept callbacks (acceptSimplification, and the callbacks simplifyFinishedRoutes / repairFinishedRoutes get), in call
+// order. ArchitectureRouterTests builds the router from the logged input and replays the log: the same calls must give the
+// same results, and the callbacks are answered from the log, so the router is checked before the composition exists.
+// Connections are written as their index; a log entry's `args` hash covers what a callback was asked.
+const [{ compileArchitecture: compileArchitectureLogged }] = await taggedImport('archrouter', ['renderers/architecture/architecture-compiler.mjs'], {
+  'routing.mjs': [
+    ['export function createArchitectureRouter(', 'function createArchitectureRouterRaw('],
+    ['export function createRouter(components, connections = [], {', `export function createArchitectureRouter(components, connections, options = {}) {
+  return globalThis.__archRouter ? globalThis.__archRouter(createArchitectureRouterRaw, components, connections, options)
+    : createArchitectureRouterRaw(components, connections, options);
+}
+export function createRouter(components, connections = [], {`],
+  ],
+});
+const { loadDiagramWithBrandMarks: loadArchitecture } = await imp('renderers/shared/cli.mjs');
+const arHash = (value) => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
+const arRouterRows = async (inputs) => {
+  const rows = [];
+  for (const input of inputs) {
+    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-router-'));
+    // Inputs the loader refuses (schema, source evidence without a repository root) never reach the router: skipped. The
+    // loader reports by process.exit, so exit throws here while it runs.
+    const exit = process.exit, log = console.error;
+    let diagram = null;
+    process.exit = (code) => { throw Object.assign(new Error('loader exit'), { loaderExit: code }); };
+    console.error = () => {};
+    try {
+      ({ diagram } = await loadArchitecture({ rendererDir: path.join(UP, 'renderers/architecture'), diagramType: 'architecture', defaultExample: 'web-app.architecture.json',
+        argv: [process.execPath, 'render-architecture.mjs', path.isAbsolute(input) ? input : path.join(ROOT, input), path.join(outDir, 'out.html')] }));
+    } catch (error) { if (error.loaderExit === undefined && !error.archifyDiagnostics?.length) throw error; }
+    finally { process.exit = exit; console.error = log; fs.rmSync(outDir, { recursive: true }); }
+    if (!diagram || diagram.layout?.mode === 'auto') continue;
+    const routers = [];
+    globalThis.__archRouter = (raw, components, connections, options) => {
+      const conns = [...connections];
+      const out = (value) => JSON.parse(JSON.stringify(value, (key, v) => {
+        if (v && typeof v === 'object' && conns.includes(v)) return { conn: conns.indexOf(v) };
+        if (v instanceof Map) return { map: [...v] };
+        if (v instanceof Set) return { set: [...v] };
+        if (typeof v === 'number' && !Number.isFinite(v)) return { number: String(v) };
+        return typeof v === 'function' ? null : v;
+      }));
+      const log = [];
+      const paths = (pathFor) => conns.map((conn) => { try { return pathFor(conn)?.points ?? null; } catch { return 'throws'; } });
+      const answered = (kind, args, answer) => { log.push({ answer: kind, args: arHash(out(args)), value: answer }); return answer; };
+      const accept = options.acceptSimplification;
+      const router = raw(components, connections, {
+        ...options, acceptSimplification: accept && ((before, after) => { const value = accept(before, after); return answered('acceptSimplification', paths(after), value); }),
+      });
+      const record = {
+        components: out([...components.values()]), connections: conns.length,
+        options: { frames: out(options.frames ?? []), fixedCanvas: Boolean(options.fixedCanvas), automaticPlacement: Boolean(options.automaticPlacement),
+          keys: Object.keys(options).sort() },
+        log,
+      };
+      routers.push(record);
+      // After the compile, every router answers pathFor and both endpoint sides once more for each connection it can route:
+      // its final state, which the output reads.
+      record.sweep = () => {
+        for (const conn of conns) {
+          if (!components.has(conn.from) || !components.has(conn.to)) continue;
+          router.pathFor(conn);
+          router.connectionEndpointSide(conn, 'source');
+          router.connectionEndpointSide(conn, 'target');
+        }
+      };
+      for (const [name, fn] of Object.entries(router)) {
+        if (typeof fn !== 'function') continue;
+        router[name] = (...args) => {
+          const entry = { call: name, args: out(args) };
+          log.push(entry);
+          const wrapped = args.map((arg) => typeof arg !== 'function' ? arg
+            : name === 'repairFinishedRoutes' ? (changes) => answered('repair', changes.map(({ conn, routed, sides }) => [conn, routed.points, sides]), arg(changes))
+            : (conn, routed, sides, ...rest) => answered(name, [conn, routed?.points, sides, ...rest], arg(conn, routed, sides, ...rest)));
+          const result = fn(...wrapped);
+          entry.result = name === 'pathFor' ? out(result?.points ?? null) : out(result ?? null);
+          return result;
+        };
+      }
+      return router;
+    };
+    try { compileArchitectureLogged(diagram); } catch (error) { if (!error.archifyDiagnostics?.length) throw error; }
+    finally { delete globalThis.__archRouter; }
+    for (const router of routers) { router.log.push({ sweep: true }); router.sweep(); delete router.sweep; }
+    rows.push({ input, connections: diagram.connections ?? [], routers });
+  }
+  return rows;
+};
+// The C4 seeds (tools/v335-seeds/C4.json) are written to tests/fixtures/diagrams by the full run below; here they are read
+// from the seed file, so --shared-only covers them too.
+const arSeedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-router-seeds-'));
+const arSeedFile = path.join(ROOT, 'tools/v335-seeds/C4.json');
+const arSeeds = fs.existsSync(arSeedFile) ? JSON.parse(fs.readFileSync(arSeedFile, 'utf8')) : [];
+for (const seed of arSeeds) fs.writeFileSync(path.join(arSeedDir, `v335-${seed.name}.architecture.json`), JSON.stringify(seed.doc));
+const arInputs = [...['upstream/examples', 'tests/fixtures/diagrams', 'tests/fixtures/cli/inputs']
+  .flatMap((dir) => fs.readdirSync(path.join(ROOT, dir)).filter((name) => name.endsWith('.architecture.json')).map((name) => `${dir}/${name}`))
+  .filter((input) => !/v335-/.test(input)).sort(),
+...arSeeds.map((seed) => `tests/fixtures/diagrams/v335-${seed.name}.architecture.json`)];
+const arRows = await arRouterRows(arInputs.map((input) => input.includes('/v335-') ? path.join(arSeedDir, path.basename(input)) : input));
+fs.rmSync(arSeedDir, { recursive: true });
+for (const row of arRows) if (path.isAbsolute(row.input)) row.input = `tests/fixtures/diagrams/${path.basename(row.input)}`;
+const arAnswers = arRows.flatMap((row) => row.routers.flatMap((router) => router.log.filter((entry) => entry.answer)));
+const arCount = (kind, value) => arAnswers.filter((entry) => entry.answer === kind && entry.value === value).length;
+console.log(`architecture-router: ${arRows.length} inputs, ${arRows.reduce((sum, row) => sum + row.routers.length, 0)} routers; answers `
+  + ['acceptSimplification', 'simplifyFinishedRoutes', 'repair'].map((kind) => `${kind} ${arCount(kind, true)}/${arCount(kind, false)}`).join(', '));
+if (arRows.length < 15) throw new Error(`architecture-router: thin coverage, ${arRows.length} inputs`);
+write('fixtures/js/architecture-router.json', { rows: arRows });
+// PORT-023 (C5): the router as the class and ERD renderers drive it. `?c5router` copies of render-erd.mjs (whose compileErd is
+// exported) and render-class.mjs hand each createRouter call to a hook. Per router it records the boxes, the connections it
+// was given, the scalar options, the answers of the pure callbacks (sideFor, portOrderFor, preferredCandidates) as a table
+// keyed by their arguments (preferredCandidates by conn, start, end and sides; the readability sweep's calls included), and
+// a log in call order of every top-level call with its result, every write to the returned `ports` map (erd-routing.mjs:239),
+// and every answer of the simplifyFinishedRoutes callbacks (accept, shouldConsider). ClassErdRouterTests builds the router
+// from the record, answers the table callbacks by lookup (a miss fails the row) and replays the log. Compiled with
+// discoverFixes: false, as the port renders (plan decision 2).
+const c5Wrap = (kind) => `(globalThis.__c5Router ? (...routerArgs) => globalThis.__c5Router(createRouter, '${kind}', ...routerArgs) : createRouter)(`;
+const [{ compileErd: compileErdLogged }] = await taggedImport('c5router', ['renderers/erd/render-erd.mjs'], {
+  'render-erd.mjs': [['function compileErd(', 'export function compileErd(']],
+  'erd-routing.mjs': [['= createRouter(entities, relationships, {', `= ${c5Wrap('erd')}entities, relationships, {`]],
+});
+const [{ compileClass: compileClassLogged }] = await taggedImport('c5router', ['renderers/class/render-class.mjs'], {
+  'render-class.mjs': [['function compileClass(', 'export function compileClass('],
+    ['return createRouter(boxes, relations, {', `return ${c5Wrap('class')}boxes, relations, {`]],
+});
+const { loadDiagram: loadDiagramPlain } = await imp('renderers/shared/cli.mjs');
+const c5RouterRows = (inputs) => {
+  const rows = [];
+  for (const input of inputs) {
+    const type = input.endsWith('.erd.json') ? 'erd' : 'class';
+    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-c5router-'));
+    const exit = process.exit, log = console.error;
+    let loaded = null;
+    process.exit = (code) => { throw Object.assign(new Error('loader exit'), { loaderExit: code }); };
+    console.error = () => {};
+    try {
+      loaded = loadDiagramPlain({ rendererDir: path.join(UP, `renderers/${type}`), diagramType: type, defaultExample: 'x.json', installProcessBoundary: false,
+        argv: [process.execPath, `render-${type}.mjs`, path.isAbsolute(input) ? input : path.join(ROOT, input), path.join(outDir, 'out.html')] });
+    } catch (error) { if (error.loaderExit === undefined && !error.archifyDiagnostics?.length) throw error; }
+    finally { process.exit = exit; console.error = log; fs.rmSync(outDir, { recursive: true }); }
+    if (!loaded) continue;
+    const routers = [];
+    globalThis.__c5Router = (raw, kind, components, connections, options) => {
+      const conns = [...connections];
+      const out = (value) => JSON.parse(JSON.stringify(value === undefined ? null : value, (key, v) => {
+        if (v && typeof v === 'object' && conns.includes(v)) return { conn: conns.indexOf(v) };
+        if (v instanceof Map) return { map: [...v] };
+        if (v instanceof Set) return { set: [...v] };
+        if (typeof v === 'number' && !Number.isFinite(v)) return { number: String(v) };
+        return typeof v === 'function' ? null : v;
+      }));
+      const record = {
+        kind,
+        components: [...components.values()].map(({ id, x, y, width, height, cx, cy }) => ({ id, x, y, width, height, cx, cy })),
+        connections: conns.map((conn) => JSON.parse(JSON.stringify(conn))),
+        options: Object.fromEntries(Object.entries(options).filter(([, v]) => typeof v !== 'function')),
+        callbacks: Object.keys(options).filter((key) => typeof options[key] === 'function').sort(),
+        table: [], log: [],
+      };
+      const seen = new Map();
+      const keyed = (name, key, value) => {
+        const entry = { kind: name, key: out(key), value: out(value) };
+        const id = JSON.stringify([entry.kind, entry.key]);
+        if (seen.has(id)) {
+          if (JSON.stringify(seen.get(id).value) !== JSON.stringify(entry.value)) throw new Error(`c5 router ${input}: ${id} answered twice differently`);
+        } else { seen.set(id, entry); record.table.push(entry); }
+        return value;
+      };
+      const wrapped = { ...options };
+      if (options.sideFor) wrapped.sideFor = (conn, endpoint) => keyed('sideFor', [conn, endpoint], options.sideFor(conn, endpoint));
+      if (options.portOrderFor) wrapped.portOrderFor = (conn, endpoint, side) => keyed('portOrderFor', [conn, endpoint, side], options.portOrderFor(conn, endpoint, side));
+      if (options.preferredCandidates) wrapped.preferredCandidates = (context) => keyed('preferredCandidates',
+        [context.conn, context.start, context.end, context.fromSide, context.toSide], options.preferredCandidates(context));
+      const router = raw(components, connections, wrapped);
+      const answered = (name, args, answer) => { record.log.push({ answer: name, args: arHash(out(args)), value: answer }); return answer; };
+      const setPort = router.ports.set.bind(router.ports);
+      router.ports.set = (conn, value) => { record.log.push({ setPort: conns.indexOf(conn), value: out(value) }); return setPort(conn, value); };
+      for (const [name, fn] of Object.entries(router)) {
+        if (typeof fn !== 'function') continue;
+        router[name] = (...args) => {
+          const entry = { call: name, args: out(args.map((arg) => typeof arg === 'function' ? 'function' : arg)) };
+          record.log.push(entry);
+          const callbacks = args.map((arg, index) => typeof arg !== 'function' ? arg
+            : name === 'simplifyFinishedRoutes' && index === 4 ? (candidate) => answered('shouldConsider', [candidate.conn, candidate.points], arg(candidate))
+            : (conn, routed, sides, ...rest) => answered(name, [conn, routed?.points, sides, ...rest], arg(conn, routed, sides, ...rest)));
+          const result = fn(...callbacks);
+          entry.result = name === 'pathFor' ? out(result?.points ?? null) : out(result ?? null);
+          return result;
+        };
+      }
+      record.sweep = () => {
+        for (const conn of conns) {
+          if (!components.has(conn.from) || !components.has(conn.to)) continue;
+          router.pathFor(conn);
+          router.connectionEndpointSide(conn, 'source');
+          router.connectionEndpointSide(conn, 'target');
+        }
+      };
+      routers.push(record);
+      return router;
+    };
+    const { diagram, template, sourceEvidence } = loaded;
+    try {
+      if (type === 'erd') { const compiled = compileErdLogged(diagram, { template, sourceEvidence, discoverFixes: false }); compiled.validate(); compiled.renderSvg(); }
+      else { const compiled = compileClassLogged(diagram, { template, sourceEvidence, discoverFixes: false }); compiled.validateClassDiagram(); compiled.renderSvg(); }
+    } catch (error) { if (!error.archifyDiagnostics?.length) throw error; }
+    finally { delete globalThis.__c5Router; }
+    for (const router of routers) { router.log.push({ sweep: true }); router.sweep(); delete router.sweep; }
+    if (routers.length) rows.push({ input, routers });
+  }
+  return rows;
+};
+const c5SeedFile = path.join(ROOT, 'tools/v335-seeds/C5.json');
+const c5Seeds = fs.existsSync(c5SeedFile) ? JSON.parse(fs.readFileSync(c5SeedFile, 'utf8')) : [];
+const c5SeedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-c5-seeds-'));
+for (const seed of c5Seeds) fs.writeFileSync(path.join(c5SeedDir, `v335-${seed.name}.${seed.type}.json`), JSON.stringify(seed.doc));
+const c5Inputs = [...['upstream/examples', 'tests/fixtures/diagrams', 'tests/fixtures/cli/inputs']
+  .flatMap((dir) => fs.readdirSync(path.join(ROOT, dir)).filter((name) => /\.(erd|class)\.json$/.test(name)).map((name) => `${dir}/${name}`))
+  .filter((input) => !/v335-/.test(input)).sort(),
+...c5Seeds.map((seed) => path.join(c5SeedDir, `v335-${seed.name}.${seed.type}.json`))];
+const c5Rows = c5RouterRows(c5Inputs);
+fs.rmSync(c5SeedDir, { recursive: true });
+for (const row of c5Rows) if (path.isAbsolute(row.input)) row.input = `tests/fixtures/diagrams/${path.basename(row.input)}`;
+console.log(`class-erd-router: ${c5Rows.length} inputs, ${c5Rows.reduce((sum, row) => sum + row.routers.length, 0)} routers`);
+if (c5Rows.length < 40) throw new Error(`class-erd-router: thin coverage, ${c5Rows.length} inputs`);
+write('fixtures/js/class-erd-router.json', { rows: c5Rows });
+// PORT-025 (C7): the dataflow model (plan decision 4), tests/fixtures/js/dataflow-model.json, replayed by DataflowModelTests.
+// A `?c7model` instance of the compiler reports to globalThis.__dfModel while the real compile runs the port's way
+// (discoverFixes: false and the CLI's verifier, so the spread-rows fallback runs as under render-dataflow.mjs), over the
+// inputs of the dataflow render goldens and the C7 seeds. Two parts; `flow` is always an index into dataflow.flows, and a
+// non-finite number (the stretch of a zero-length route) is written as a string ("Infinity").
+// stageRows: one row per assignStageRows call (dataflow-layout.mjs:78), in call order:
+//   { input, nodes: [{id, stage, row?}], flows: [{from, to}], options: {canReorder, areaTop, areaBottom},
+//     boxes: per node the measured boxes {row, x, y, width, height}: measureNode(node, row) for rows 0..4 when the node has
+//       no row, else the one measureNode(node),
+//     result: {baseline: [row per node], ordered: [row per node] | null} | {error: {code, searchStates?}},
+//     states: search states counted (stage-rows.mjs `states`, null if the search never finished), limited: bool | null }
+// bypass: one row per input that compiled at rows, { input, compiles }: one entry per compileAtRows call (:144), in order:
+//   { rows: [row per node], compareRows, builds, result }
+//   result: {crossings, adjacentCrossings, routesOverSuggestedBends, maxStretch} when compareRows, {} otherwise,
+//     {failed: [codes]} when it threw a layout failure.
+//   builds: one per buildWithBypass(rebalancePorts) (:276), false then (after a layout failure) true:
+//     { rebalancePorts, baseline, phases }
+//     baseline: METRICS (the build's capture, proposals.mjs:257; {} when it captured nothing) | {null: true} (no rebalanced
+//       port, :216) | {failed: [codes]}
+//     phases: in order, { phase: 'options' | 'compact0' | 'compact1', options: [KEY] (the list tried), candidates }
+//     candidates: in order, { proposal: KEY, label, ink, metrics, verdict }
+//       label: the probe label move of a left/right proposal (proposals.mjs:20-49): 'moved' | 'rejected' | 'not-rail' | null
+//       ink: bypassInkIsClear (:207): true | false | null (not reached)
+//       metrics: METRICS of the probe build without `points`, `options`, `compactOptions`; null when nothing was captured
+//       verdict: 'accepted' | 'null' (the build returned null) | {failed: [codes]} (layout failure) |
+//         {rejected: 'width' | 'height' | 'bends' | 'stretch' | 'afterBends' | 'length' | 'budget', flow?} (the first
+//         threshold of compiler :286-291 that fails, `flow` for bends/stretch; checked against the branch upstream takes)
+//   METRICS = {width, height, crossings, bends, crossedPairs: [[key, count]], routes: [{flow, bends, length, stretch, stroke,
+//     markerScale, sides: {fromSide, toSide}, rect: {x, y, width, height, lx, ly} | null, points}], options: [KEY],
+//     compactOptions: [KEY]}
+//   KEY = {flow, side, rail, points}, plus savedLength and savedCrossings for a compact option.
+const c7SeedFile = path.join(ROOT, 'tools/v335-seeds/C7.json');
+const c7Seeds = fs.existsSync(c7SeedFile) ? JSON.parse(fs.readFileSync(c7SeedFile, 'utf8')) : [];
+const [{ compileDataflow: compileDataflowModel }] = await taggedImport('c7model', ['renderers/dataflow/dataflow-compiler.mjs'], {
+  'dataflow-layout.mjs': [['  return assignStageRows(dataflow.nodes, dataflow.flows, {', '  return globalThis.__dfModel.stageRows(assignStageRows, dataflow.nodes, dataflow.flows, {']],
+  'stage-rows.mjs': [
+    ['    if (limited) reportFailure(failure, true);', '    if (limited) { globalThis.__dfModel.searched(states, true); reportFailure(failure, true); }'],
+    ['  if (failure) reportFailure(failure, false);', '  globalThis.__dfModel.searched(states, false);\n  if (failure) reportFailure(failure, false);'],
+  ],
+  'dataflow-compiler.mjs': [
+    ['  const { automaticShowcase, initialViewBox, contextFontMinimum, measureNode } = geometry;',
+      '  const { automaticShowcase, initialViewBox, contextFontMinimum, measureNode } = geometry;\n  const __model = globalThis.__dfModel.compile(dataflow, compareRows);'],
+    ['    let baseline = {};\n    let svg = attempt(rebalancePorts, null, baseline);',
+      '    const __build = __model.build(rebalancePorts);\n    let baseline = {};\n    let svg;\n    try { svg = attempt(rebalancePorts, null, baseline); } catch (error) { __build.failed(error); throw error; }\n    __build.baseline(baseline, svg);'],
+    ['          const proposalSvg = attempt(rebalancePorts, { ...proposal, baseline }, candidate);\n          if (proposalSvg === null) continue;',
+      '          const __candidate = __build.candidate(proposal);\n          const proposalSvg = attempt(rebalancePorts, { ...proposal, baseline }, candidate);\n          __candidate.measured(candidate);\n          if (proposalSvg === null) { __candidate.returnedNull(); continue; }'],
+    ['          const before = baseline.routes.get(proposal.flow), after = candidate.routes.get(proposal.flow);',
+      '          const before = baseline.routes.get(proposal.flow), after = candidate.routes.get(proposal.flow);\n          __candidate.judge(baseline, candidate, before, after, withinCrossingBudget);'],
+    ['            svg = proposalSvg;\n            baseline = candidate;\n            return true;\n          }\n        } catch (error) {\n          if (!layoutFailure(error)) throw error;\n        }',
+      '            __candidate.adopt(true);\n            svg = proposalSvg;\n            baseline = candidate;\n            return true;\n          }\n          __candidate.adopt(false);\n        } catch (error) {\n          if (!layoutFailure(error)) throw error;\n          __build.layoutFailure(error);\n        }'],
+    ['    tryOptions(baseline.options, candidate =>', "    __build.phase('options', baseline.options);\n    tryOptions(baseline.options, candidate =>"],
+    ['      if (!tryOptions(baseline.compactOptions, candidate =>', '      __build.phase(`compact${pass}`, baseline.compactOptions);\n      if (!tryOptions(baseline.compactOptions, candidate =>'],
+    ['    return buildWithBypass(false);', '    return __model.done(buildWithBypass(false));'],
+    ['      if (recovered !== null) return recovered;', '      if (recovered !== null) return __model.done(recovered);'],
+    ['    throw initial;\n  }\n}', '    __model.failed(initial);\n    throw initial;\n  }\n}'],
+  ],
+  'dataflow-proposals.mjs': [
+    ['        if (points.length !== 4 || points[1][0] !== points[2][0]) return null;', "        if (points.length !== 4 || points[1][0] !== points[2][0]) { globalThis.__dfModel.label('not-rail'); return null; }"],
+    ['        if (!accepted) return null;', "        if (!accepted) { globalThis.__dfModel.label('rejected'); return null; }\n        globalThis.__dfModel.label('moved');"],
+    ['      if (probe && !bypassInkIsClear(routes, labels)) return null;', '      if (probe && !globalThis.__dfModel.ink(bypassInkIsClear(routes, labels))) return null;'],
+  ],
+});
+const { loadDiagramWithBrandMarks: loadDataflow, renderDiagramHtml: renderDataflowHtml } = await imp('renderers/shared/cli.mjs');
+const { checkRenderOutputHtml: checkDataflowHtml } = await imp('scripts/check-render-output.mjs');
+const { rowTops: dfRowTops } = await imp('renderers/dataflow/dataflow-layout.mjs');
+// render-dataflow.mjs:18-38: the verifier the CLI passes to compileDataflow.
+const dataflowVerifier = ({ diagram: dataflow, template, sourceEvidence }, qualityProfile) => {
+  const artifact = { template, diagramType: 'dataflow', meta: dataflow.meta, cards: dataflow.cards, sourceEvidence, diagram: dataflow };
+  return (candidateSvg, diagram, { complete = false, onViewportHeightIssue } = {}) => {
+    const checked = checkDataflowHtml(renderDataflowHtml({ ...artifact, diagram, meta: diagram.meta, cards: diagram.cards, svg: candidateSvg }));
+    const { metrics, issues } = checked.composition;
+    if (metrics.viewportHeightIssues > 0) onViewportHeightIssue?.();
+    return checked.ok && (qualityProfile !== 'showcase' || metrics.viewportHeightIssues === 0)
+      && (!complete || (metrics.desktopReadabilityIssues === 0 && issues.length === 0));
+  };
+};
+const dfModelJson = (value) => JSON.parse(JSON.stringify(value, (key, v) => (typeof v === 'number' && !Number.isFinite(v) ? String(v) : v)));
+const dfCodes = (error) => error.archifyDiagnostics.map(({ code }) => code);
+const dfModelRows = { stageRows: [], bypass: [] };
+const dfModelInputs = [
+  ...['product-analytics', 'event-stream'].map((name) => [`upstream/examples/${name}.dataflow.json`, path.join(ROOT, `upstream/examples/${name}.dataflow.json`)]),
+  ...['label-visibility', 'v1-baseline.product-analytics', 'legacy-narrow', 'product-analytics.brand', 'bidirectional-labels', 'first-draft.joint-label-routing',
+    'first-draft.ml-features', 'first-draft.rejected-grid-recovery', 'first-draft.vertical-label-corridor', 'first-draft.vertical-label-neighbour',
+    'first-draft.mixed-port-recovery', 'five-stage', 'pipeline', 'v335-no-rows']
+    .map((name) => [`tests/fixtures/diagrams/${name}.dataflow.json`, path.join(ROOT, `tests/fixtures/diagrams/${name}.dataflow.json`)]),
+];
+const dfModelDir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-c7-model-'));
+for (const seed of c7Seeds) {
+  const file = path.join(dfModelDir, `v335-${seed.name}.dataflow.json`);
+  fs.writeFileSync(file, JSON.stringify(seed.doc));
+  dfModelInputs.push([`tests/fixtures/diagrams/v335-${seed.name}.dataflow.json`, file]);
+}
+for (const [input, file] of dfModelInputs) {
+  const loaded = await loadDataflow({ rendererDir: path.join(UP, 'renderers/dataflow'), diagramType: 'dataflow', defaultExample: 'x.json',
+    installProcessBoundary: false, argv: [process.execPath, 'render-dataflow.mjs', file, path.join(dfModelDir, 'out.html')] });
+  const qualityProfile = cleanEnv.ARCHIFY_QUALITY_PROFILE || loaded.diagram.meta?.quality_profile;
+  const compiles = [];
+  let rowsCall = null, current = null;
+  globalThis.__dfModel = {
+    stageRows(assign, nodes, flows, options) {
+      const box = (node, row) => { const b = options.measureNode(node, row); return { row: b.row, x: b.x, y: b.y, width: b.width, height: b.height }; };
+      rowsCall = { input, nodes: nodes.map(({ id, stage, row }) => ({ id, stage, ...(row === undefined ? {} : { row }) })),
+        flows: flows.map(({ from, to }) => ({ from, to })),
+        options: { canReorder: options.canReorder, areaTop: options.areaTop, areaBottom: options.areaBottom },
+        boxes: nodes.map((node) => (node.row === undefined ? dfRowTops.map((_, row) => box(node, row)) : [box(node, node.row)])),
+        result: null, states: null, limited: null };
+      dfModelRows.stageRows.push(rowsCall);
+      try {
+        const result = assign(nodes, flows, options);
+        rowsCall.result = { baseline: result.baseline.map(({ row }) => row), ordered: result.ordered ? result.ordered.map(({ row }) => row) : null };
+        return result;
+      } catch (error) {
+        if (!error.archifyDiagnostics?.length) throw error;
+        const [{ code, evidence }] = error.archifyDiagnostics;
+        rowsCall.result = { error: { code, ...(evidence?.searchStates !== undefined ? { searchStates: evidence.searchStates } : {}) } };
+        throw error;
+      }
+    },
+    searched(states, limited) { rowsCall.states = states; rowsCall.limited = limited; },
+    compile(dataflow, compareRows) {
+      const flowIndex = new Map(dataflow.flows.map((flow, index) => [flow, index]));
+      const key = (p) => ({ flow: flowIndex.get(p.flow), side: p.side, rail: p.rail, points: p.points,
+        ...(p.savedLength !== undefined ? { savedLength: p.savedLength, savedCrossings: p.savedCrossings } : {}) });
+      const metrics = (capture, full) => (capture.routes === undefined ? null : {
+        width: capture.width, height: capture.height, crossings: capture.crossings, bends: capture.bends, crossedPairs: [...capture.crossedPairs],
+        routes: [...capture.routes].map(([flow, r]) => ({ flow: flowIndex.get(flow), bends: r.bends, length: r.length, stretch: r.stretch, stroke: r.stroke,
+          markerScale: r.markerScale, sides: { fromSide: r.sides.fromSide, toSide: r.sides.toSide },
+          rect: r.rect ? { x: r.rect.x, y: r.rect.y, width: r.rect.width, height: r.rect.height, lx: r.rect.lx, ly: r.rect.ly } : null,
+          ...(full ? { points: r.points } : {}) })),
+        ...(full ? { options: capture.options.map(key), compactOptions: capture.compactOptions.map(key) } : {}),
+      });
+      const entry = { rows: dataflow.nodes.map(({ row }) => row), compareRows, builds: [], result: null };
+      compiles.push(entry);
+      return {
+        build(rebalancePorts) {
+          const build = { rebalancePorts, baseline: null, phases: [] };
+          entry.builds.push(build);
+          let phase = null;
+          return {
+            failed(error) { if (error?.archifyDiagnostics) build.baseline = { failed: dfCodes(error) }; },
+            baseline(capture, svg) { build.baseline = svg === null ? { null: true } : metrics(capture, true) ?? {}; },
+            phase(name, options) { phase = { phase: name, options: (options ?? []).map(key), candidates: [] }; build.phases.push(phase); },
+            layoutFailure(error) { current.verdict = { failed: dfCodes(error) }; },
+            candidate(proposal) {
+              const c = { proposal: key(proposal), label: null, ink: null, metrics: null, verdict: null };
+              phase.candidates.push(c);
+              current = c;
+              let judged;
+              return {
+                measured(capture) { c.metrics = metrics(capture, false); },
+                returnedNull() { c.verdict = 'null'; },
+                // dataflow-compiler.mjs:286-291 in its order, stopping at the first failing threshold.
+                judge(baseline, candidate, before, after, withinCrossingBudget) {
+                  let rejected = !(candidate.width <= baseline.width) ? { rejected: 'width' }
+                    : !(candidate.height <= baseline.height + 36) ? { rejected: 'height' } : null;
+                  if (!rejected) {
+                    for (const [flow, route] of candidate.routes) {
+                      const base = baseline.routes.get(flow);
+                      if (!(route.bends <= base.bends)) { rejected = { rejected: 'bends', flow: flowIndex.get(flow) }; break; }
+                      if (!(route.stretch <= Math.max(1.35, base.stretch) + 0.0001)) { rejected = { rejected: 'stretch', flow: flowIndex.get(flow) }; break; }
+                    }
+                  }
+                  rejected ??= !(after.bends <= 2) ? { rejected: 'afterBends' } : !(after.length <= before.length * 1.38) ? { rejected: 'length' }
+                    : !withinCrossingBudget(candidate) ? { rejected: 'budget' } : null;
+                  judged = rejected ?? 'accepted';
+                },
+                adopt(accepted) {
+                  if ((judged === 'accepted') !== accepted) throw new Error(`dataflow-model ${input}: verdict ${JSON.stringify(judged)}, upstream ${accepted ? 'adopted' : 'rejected'}`);
+                  c.verdict = judged;
+                },
+              };
+            },
+          };
+        },
+        done(result) {
+          entry.result = compareRows ? { crossings: result.crossings, adjacentCrossings: result.adjacentCrossings,
+            routesOverSuggestedBends: result.budget.routesOverSuggestedBends, maxStretch: result.budget.maxStretch } : {};
+          return result;
+        },
+        failed(error) { entry.result = { failed: dfCodes(error) }; },
+      };
+    },
+    label(kind) { current.label = kind; },
+    ink(clear) { current.ink = clear; return clear; },
+  };
+  try {
+    diag.withIsolatedDiagnosticRecording(() => compileDataflowModel({ dataflow: loaded.diagram, qualityProfile, discoverFixes: false,
+      verifyRenderedSvg: dataflowVerifier(loaded, qualityProfile) }), { capture: true });
+  } catch (error) { if (!error.archifyDiagnostics?.length) throw error; }
+  finally { delete globalThis.__dfModel; }
+  if (compiles.length) dfModelRows.bypass.push({ input, compiles });
+}
+fs.rmSync(dfModelDir, { recursive: true });
+const dfCandidates = dfModelRows.bypass.flatMap(({ compiles }) => compiles.flatMap(({ builds }) => builds.flatMap(({ phases }) => phases.flatMap(({ candidates }) => candidates))));
+console.log(`dataflow-model: ${dfModelRows.stageRows.length} stage-row searches, ${dfModelRows.bypass.length} inputs, ${dfCandidates.length} bypass candidates `
+  + `(${dfCandidates.filter(({ verdict }) => verdict === 'accepted').length} accepted)`);
+if (dfModelRows.bypass.length < 15 || !dfCandidates.length) throw new Error('dataflow-model: thin coverage');
+write('fixtures/js/dataflow-model.json', dfModelJson(dfModelRows));
+
+// --- change-marks.mjs (PORT-026): every export over a grid. It runs in a fresh child process (plan review F3):
+// translateMessage reads i18n's DOCUMENT_CATALOGS, which every diagram load above rewrites through registerLocale.
+// Non-finite numbers travel as strings ('NaN', 'Infinity'); a missing option or text is a missing key.
+async function changeMarksGrid() {
+  const cm = await imp('renderers/shared/change-marks.mjs');
+  const num = (n) => (Number.isFinite(n) ? n : String(n));
+  const box = (b) => b && { x: num(b.x), y: num(b.y), width: num(b.width), height: num(b.height) };
+  const ENTRY_KEYS = ['kind', 'label', 'change', 'present', 'interactive', 'swatchWidth', 'swatchGap', 'className', 'marker', 'dash'];
+  const entryShape = (e) => {
+    const extra = Object.keys(e).filter((k) => !ENTRY_KEYS.includes(k));
+    if (extra.length) throw new Error(`change-marks: legend entry field(s) the C# LegendEntry lacks: ${extra}`);
+    return { kind: e.kind, label: e.label ?? null, change: e.change ?? null, present: e.present ?? false, interactive: e.interactive ?? null,
+      swatchWidth: e.swatchWidth ?? null, swatchGap: e.swatchGap ?? null, className: e.className ?? null, marker: e.marker ?? null, dash: e.dash ?? null };
+  };
+
+  // changeReviewFor: upstream's own cases (change-marks.test.mjs:120-143, 321-332, 361-381) plus the edges of membersOf and
+  // fixedEmphasisMarkers. `probes` are items outside the input, asked of the same review.
+  const reviewCases = [
+    { name: 'no-argument', input: null },
+    { name: 'empty', input: {} },
+    { name: 'inert-unchanged', input: { nodes: [{ id: 'a' }, { id: 'b', change: 'unchanged' }], edges: [{ from: 'a', to: 'b' }] } },
+    { name: 'upstream-1hop', input: { nodes: [{ id: 'a', change: 'modified' }, { id: 'b' }, { id: 'c' }, { id: 'd' }],
+      edges: [{ from: 'a', to: 'b' }, { from: 'c', to: 'd', change: 'removed' }], frames: [{ wraps: ['d'] }] },
+    probes: { frames: [{ wraps: ['a', 'd'] }] } },
+    { name: 'marked-node', input: { nodes: [{ id: 'a', change: 'added', emphasis: true }, { id: 'b' }, { id: 'c' }, { id: 'e', change: 'unchanged' }],
+      edges: [{ from: 'a', to: 'b' }, { from: 'b', to: 'c' }, { from: 'c', to: 'e', emphasis: true }] } },
+    { name: 'marked-edge', input: { nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
+      edges: [{ from: 'a', to: 'b', change: 'added' }, { from: 'b', to: 'c' }, { from: 'a', to: 'c', change: 'unchanged' }] } },
+    { name: 'marked-frame', input: { nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c', change: 'removed' }, { id: 'd' }],
+      edges: [{ from: 'd', to: 'a' }],
+      frames: [{ id: 'f', change: 'modified', members: ['a', 'b'] }, { id: 'g', members: ['c'] }, { id: 'h', members: ['d'] }, { id: 'i', change: 'unchanged', wraps: ['b'] }] } },
+    { name: 'empty-members', input: { nodes: [{ id: 'a', change: 'added' }, { id: 'b' }, { id: 'c' }],
+      frames: [{ members: [], wraps: ['b'], change: 'removed' }, { members: [], wraps: ['a'] }, { wraps: ['c'], change: 'added' }, {}] },
+    probes: { nodes: [{ id: 'zz' }], frames: [{ members: ['a'], wraps: [] }] } },
+    { name: 'emphasis-unmarked', input: { nodes: [{ id: 'a' }, { id: 'b' }], edges: [{ from: 'a', to: 'b', emphasis: true }] } },
+    { name: 'emphasis-string', input: { nodes: [{ id: 'a' }, { id: 'b' }], edges: [{ from: 'a', to: 'b', emphasis: 'true' }] } },
+    { name: 'emphasis-on-marked-edge', input: { nodes: [{ id: 'a' }, { id: 'b' }], edges: [{ from: 'a', to: 'b', emphasis: true, change: 'removed' }] } },
+    { name: 'upstream-fixed-and-change', input: { nodes: [{ id: 'a' }, { id: 'b' }],
+      edges: [{ from: 'a', to: 'b', change: 'added' }, { from: 'b', to: 'a', emphasis: true }] } },
+    { name: 'frame-only', input: { frames: [{ change: 'modified', members: ['x'] }] }, probes: { nodes: [{ id: 'x' }, { id: 'y' }], edges: [{ from: 'x', to: 'y' }] } },
+    { name: 'missing-ids', input: { nodes: [{ change: 'added' }, { id: 'b' }, {}], edges: [{ to: 'b' }, { from: 'q', to: 'r' }] } },
+  ];
+  const reviews = {};
+  const review = reviewCases.map(({ name, input, probes = {} }) => {
+    const r = input === null ? cm.changeReviewFor() : cm.changeReviewFor(input);
+    reviews[name] = r;
+    const rows = (key, context, attrsFor) => [...(input?.[key] ?? []), ...(probes[key] ?? [])].map((item) => [item, context(item), attrsFor(r, item)]);
+    return { name, input, probes, active: r.active, fixedEmphasisMarkers: r.fixedEmphasisMarkers,
+      nodes: rows('nodes', r.nodeContext, cm.changeNodeAttrs), edges: rows('edges', r.edgeContext, cm.changeEdgeAttrs),
+      frames: rows('frames', r.frameContext, cm.changeFrameAttrs), definitions: cm.changeMarkerDefinitions(r) };
+  });
+
+  // Per-item helpers over every state and emphasis spelling.
+  const items = [null, {}];
+  for (const change of [undefined, null, 'added', 'modified', 'removed', 'unchanged', 'renamed', 'Added', 5]) {
+    for (const emphasis of [undefined, true, 'true', false, 1]) {
+      const item = {};
+      if (change !== undefined) item.change = change;
+      if (emphasis !== undefined) item.emphasis = emphasis;
+      if (Object.keys(item).length) items.push(item);
+    }
+  }
+  const itemRows = items.map((item) => ({ item, itemAttrs: cm.changeItemAttrs(item), marked: cm.isChangeMarked(item),
+    labelExtra: cm.changeEdgeLabelExtraWidth(item), prefix: cm.renderChangeEdgePrefix(item), frameBadgeWidth: cm.changeFrameBadgeWidth(item),
+    strokeVar: cm.changeStrokeVar(item), badge: cm.renderChangeBadge(item, { x: 10, y: 20 }) }));
+
+  const badgeItems = ['added', 'modified', 'removed', 'unchanged'].map((change) => ({ change }));
+  const badgeOpts = [{ x: 10, y: 20 }, { x: 10, y: 20, size: 'row' }, { x: 10, y: 20, size: 'bogus' }, { x: 10, y: 20, size: 'row', fontSize: 9 },
+    { x: 10, y: 20, fontSize: 10.5 }, { x: 10.05, y: 3.25 }, { x: -4.45, y: -0.65, size: 'row' }, { x: 0.15, y: 7.75, fontSize: 8.25 }, { x: 123.456, y: 78.951 }];
+  const badges = badgeItems.flatMap((item) => badgeOpts.map((opts) => [item, opts, cm.renderChangeBadge(item, opts)]));
+
+  // nodeChangeBadgePos: rx, rightInset, minTop (finite, NaN, Infinity) and avoid (null, [], [false], clear and blocking boxes)
+  // on tall, short, narrow and exactly-threshold rects.
+  const rectsForBadge = [{ x: 100, y: 50, width: 160, height: 60 }, { x: 100, y: 50, width: 160, height: 20 }, { x: 0, y: 0, width: 20, height: 40 },
+    { x: 10, y: 10, width: 120, height: 36 }, { x: 10, y: 10, width: 120, height: 35.9 }, { x: 10.33, y: 7.77, width: 123.45, height: 80 },
+    { x: -40, y: -3, width: 64, height: 48 }];
+  const clearBox = { x: 140, y: 72, width: 80, height: 14 };
+  const blockingBox = { x: 110, y: 56, width: 145, height: 14 };
+  const badgePosOpts = [{}, { rx: 6 }, { rx: 10 }, { rightInset: 26 }, { rx: 8, rightInset: 30 }, { minTop: 60 }, { minTop: -10 }, { minTop: 0 },
+    { minTop: NaN }, { minTop: Infinity }, { minTop: -Infinity }, { avoid: null }, { avoid: [] }, { avoid: [false] }, { avoid: [clearBox] },
+    { avoid: [blockingBox] }, { avoid: [false, clearBox] }, { avoid: [clearBox, blockingBox] }, { avoid: [cm.centredTextBox(30, 30, 12, 'Wide title text')] },
+    { avoid: [clearBox], rightInset: 26 }, { avoid: [], minTop: 70 }, { avoid: [], minTop: NaN, rx: 6 }];
+  const nodeBadgePos = rectsForBadge.flatMap((rect) => badgePosOpts.map((opts) => [rect,
+    { ...opts, ...('minTop' in opts ? { minTop: num(opts.minTop) } : {}), ...(opts.avoid ? { avoid: opts.avoid.map((b) => box(b)) } : {}) },
+    cm.nodeChangeBadgePos(rect, opts)]));
+
+  const texts = [undefined, null, '', 'Checkout API', '漢字ラベル', '✅ done', '👨‍👩‍👧', 'Ledger – v2 (beta)'];
+  const textBoxes = texts.flatMap((text) => [[40, 30, 12], [12.5, 7.25, 10.5], [0, 0, 9]].map(([x, baseline, fontSize]) => ({
+    x, baseline, fontSize, ...(text === undefined ? {} : { text }),
+    centred: cm.centredTextBox(x, baseline, fontSize, text), frameTitle: cm.frameTitleBox(x, baseline, fontSize, text) })));
+
+  const titles = [{ x: 60, y: 20, width: 80, height: 16 }, { x: 12.34, y: 5.55, width: 33.333, height: 11.7 }, cm.frameTitleBox(18, 30, 11, '漢字 lane')];
+  const fallback = { x: 390, y: 30 };
+  const frameOpts = [{}, { maxRight: 400, fallback }, { maxRight: 150, fallback }, { maxRight: 150 }, { maxRight: 162, fallback }, { maxRight: 161.9, fallback },
+    { fallback }, { maxRight: Infinity, fallback }, { maxRight: 90, fallback: cm.nodeChangeBadgePos({ x: 0, y: 0, width: 120, height: 60 }, { rx: 8 }) }];
+  const frameBadgePos = titles.flatMap((title) => frameOpts.map((opts) => [title,
+    { ...opts, ...('maxRight' in opts ? { maxRight: num(opts.maxRight) } : {}) }, cm.frameChangeBadgePos(title, opts)]));
+
+  // Legend entries. Reviews by name; locales include an RTL and a CJK catalog, an unknown tag and none.
+  const legendConfigs = [undefined, null, {}, { mode: 'auto' }, { mode: 'all' }, { mode: 'hidden' }];
+  const changeLegend = ['empty', 'upstream-1hop', 'emphasis-unmarked'].flatMap((name) => legendConfigs.flatMap((config) =>
+    ['en', 'ar', 'zh-CN', 'xx', undefined].map((locale) => ({ review: name, ...(config === undefined ? {} : { config }), ...(locale === undefined ? {} : { locale }),
+      entries: cm.changeLegendEntries(reviews[name], config, locale).map(entryShape) }))));
+
+  const legendEntries = [
+    { kind: 'backend', label: 'Backend' },
+    { kind: 'database', label: 'Database', present: true, interactive: true },
+    { kind: 'security', className: 'a-security', marker: 'arrowhead-security', label: 'Security', swatchWidth: 20, present: true, interactive: true },
+    { kind: 'return', className: 'a-default', marker: 'arrowhead', dash: '3,5', label: 'Return' },
+    { kind: 'dashed', className: 'a-dashed', marker: 'arrowhead-dashed', label: 'Async' },
+    { kind: 'emph', className: 'a-emphasis', marker: 'arrowhead-emphasis', label: 'Emphasis' },
+    { kind: 'sec-empty', className: 'a-security', dash: '', label: 'Empty dash' },
+    { kind: 'emph-empty', className: 'a-emphasis', dash: '', label: 'Empty dash, no default' },
+    { kind: 'cls', className: 'c-backend', marker: 'arrowhead-security', label: 'Not a line type' },
+    { kind: 'swatch-a', className: 'A-security', label: 'Case' },
+  ];
+  const reviewConfigs = [undefined, { mode: 'all' }, { mode: 'auto' }, { mode: 'hidden' }, { entries: { backend: { visible: true } } },
+    { entries: { backend: { visible: 'true' } } }, { entries: { backend: { visible: false }, database: { visible: true } } }, { entries: { backend: 'visible' } }];
+  const reviewLegend = ['empty', 'upstream-1hop'].flatMap((name) => reviewConfigs.flatMap((config) =>
+    [undefined, [], ['backend'], ['backend', 'database', 'security']].map((nodeKinds) => {
+      const result = nodeKinds === undefined ? cm.reviewLegendEntries(reviews[name], legendEntries, config)
+        : cm.reviewLegendEntries(reviews[name], legendEntries, config, nodeKinds);
+      return { review: name, ...(config === undefined ? {} : { config }), ...(nodeKinds === undefined ? {} : { nodeKinds }),
+        sameInstance: result === legendEntries, entries: result.map(entryShape) };
+    })));
+
+  const swatchEntries = [{ kind: 'change-added', label: 'x', change: 'added', x: 10, baseline: 30 }, { kind: 'change-removed', label: 'x', change: 'removed', x: 12.5, baseline: 8.25 },
+    { kind: 'change-unchanged', label: 'x', change: 'unchanged', x: 0, baseline: 0 }, { kind: 'backend', label: 'x', x: 10, baseline: 30 },
+    { kind: 'empty', label: 'x', change: '', x: 10, baseline: 30 }, { kind: 'esc', label: 'x', change: '<b>&"', x: -3.3, baseline: 1e-7 }];
+  const swatches = swatchEntries.map((entry) => [entry, cm.renderChangeLegendSwatch(entry)]);
+
+  // changeMarkerFor: items x fallbacks (incl. unknown and none) x review (none, inactive, active).
+  const markerItems = [null, {}, { emphasis: true }, { emphasis: 'true' }, { change: 'added' }, { change: 'removed', emphasis: true },
+    { change: 'unchanged' }, { change: 'unchanged', emphasis: true }, { change: 'modified' }];
+  const fallbacks = [undefined, 'arrowhead', 'arrowhead-emphasis', 'arrowhead-security', 'arrowhead-dashed', 'arrowhead-fixed', 'erd-one', 'cl-diamond', 'Arrowhead'];
+  const markerReviews = [undefined, 'empty', 'upstream-1hop', 'emphasis-unmarked'];
+  const markerFor = markerItems.flatMap((item) => fallbacks.flatMap((fallback) => markerReviews.map((name) => ({
+    item, ...(fallback === undefined ? {} : { fallback }), ...(name === undefined ? {} : { review: name }),
+    marker: (name === undefined ? cm.changeMarkerFor(item, fallback) : cm.changeMarkerFor(item, fallback, reviews[name])) ?? null }))));
+
+  const toneIds = ['arrowhead', 'arrowhead-emphasis', 'arrowhead-security', 'arrowhead-dashed', 'arrowhead-fixed', 'arrowhead-emphasis-fixed',
+    'arrowhead-security-fixed', 'arrowhead-dashed-fixed', 'arrowhead-change-added', 'arrowhead-change-modified', 'arrowhead-change-removed',
+    'arrowhead-change-added-fixed', 'erd-one', 'cl-diamond-added', 'foo-fixed', '-fixed', '', 'arrowhead-', 'arrowhead-bounded-3'];
+  const markerTone = toneIds.map((id) => [id, cm.changeMarkerTone(id)]);
+
+  return {
+    constants: { CHANGE_STATES: cm.CHANGE_STATES, CHANGE_EDGE_PREFIX_PX: cm.CHANGE_EDGE_PREFIX_PX, CHANGE_BADGE_INSET: cm.CHANGE_BADGE_INSET,
+      CHANGE_FRAME_BADGE_GAP: cm.CHANGE_FRAME_BADGE_GAP },
+    reviewLegendInput: legendEntries.map(entryShape),
+    review, items: itemRows, badges, nodeBadgePos, textBoxes, frameBadgePos, changeLegend, reviewLegend, swatches, markerFor, markerTone,
+  };
+}
+{
+  const grid = JSON.parse(execFileSync(process.execPath, [fileURLToPath(import.meta.url), '--change-marks-grid'],
+    { encoding: 'utf8', env: cleanEnv, maxBuffer: 64 * 1024 * 1024 }));
+  console.log(`change-marks: ${Object.entries(grid).filter(([key]) => key !== 'constants').map(([key, rows]) => `${key} ${rows.length}`).join(', ')}`);
+  write('fixtures/js/change-marks.json', grid);
+}
+// PORT-032 (C14) Task 0: reference-repair.mjs's pure functions, with the probes stubbed (`accept` lists the change sets a
+// stub verifies, as JSON), replayed by SharedLayerTests.Reference_repair_*. A diagnostic without `supportedFixes` is a raw
+// detail object (upstream's `??=` assigns only there).
+{
+  const rr = await imp('renderers/shared/reference-repair.mjs');
+  const { jointEditList } = await imp('renderers/shared/repair-text.mjs');
+  const diagram = {
+    diagram_type: 'workflow', schema_version: 2, meta: { title: 'Repairs', viewBox: [800, 400] },
+    nodes: [{ id: 'api', label: 'API Gateway', sublabel: 'edge traffic' }, { id: 'db', label: 'Database' },
+      { id: 'queue', label: 'Job Queue', sublabel: 'async jobs' }, { id: 'web', label: 'Web' }, { id: 'auth', label: 'Auth' }],
+    edges: [{ from: 'api', to: 'dbx' }, { from: 'apl', to: 'db' }, { from: 'api', to: 'qeue' }, { from: 'web', to: 'qeue' }, { from: 'web', to: 'aut' }],
+  };
+  const withCards = { ...diagram, cards: [{ title: 'Existing', items: ['x'] }] };
+  const D = (code, path, evidence = {}, fixes = []) => ({ code, severity: 'error', message: `${code} at ${path}`,
+    subject: path === undefined ? {} : { path }, evidence, ...(fixes === null ? {} : { supportedFixes: fixes }) });
+  const out = (list) => list.map(({ subject, evidence, supportedFixes }) => ({ subject, evidence, supportedFixes: supportedFixes ?? null }));
+  const stub = (accept, calls) => (changes) => { calls.push(changes); return accept === true || (Array.isArray(accept) && accept.includes(JSON.stringify(changes))); };
+  const set = (path, value) => ({ op: 'replace', path, value });
+  const sceneCases = [
+    { name: 'single', diagnostics: [D('a', '/edges/0/to')], changes: [set('/edges/0/to', 'db')], condition: 'If so, ' },
+    { name: 'ordered', diagnostics: [D('a', '/nodes/2/label'), D('b', '/edges/0/to', { keep: 1 }), D('c', '/meta/viewBox')],
+      changes: [set('/meta/viewBox', [900, 400]), { op: 'remove', path: '/nodes/2/sublabel' }], condition: 'If the canvas can grow, ' },
+    { name: 'shared-pointer', diagnostics: [D('w', '/nodes/1/label'), D('a', '/nodes/1/label'), D('b', '/nodes/1/label', {}, ['keep me'])],
+      changes: [set('/nodes/1/label', 'DB')], condition: '', affected: [1, 2] },
+    { name: 'explicit-primary', diagnostics: [D('a', '/edges/0/to'), D('b', '/edges/3/to')], changes: [set('/edges/3/to', 'queue')],
+      condition: 'If so, ', primary: 1 },
+    { name: 'many-changes', diagnostics: [D('a', '/edges/0/to')], condition: 'If so, ',
+      changes: Array.from({ length: 9 }, (_, index) => ({ op: 'add', path: `/cards/${index}`, value: { title: `t${index}`, items: [index] } })) },
+    { name: 'raw-detail', diagnostics: [D('a', '/edges/4/to', {}, null), D('b', '/edges/2/to', {}, null)], changes: [set('/edges/4/to', 'auth')], condition: 'If so, ' },
+    { name: 'key-order', diagnostics: [D('a', '/edges/3/to'), D('b', '/edges/4/from'), D('c', '/edges/3/from')], changes: [set('/edges/3/to', 'x')], condition: 'If so, ' },
+  ];
+  const scene = sceneCases.map((c) => {
+    const diagnostics = structuredClone(c.diagnostics);
+    rr.addVerifiedSceneRepair(diagram, diagnostics, { kind: 'test-kind', changes: c.changes, condition: c.condition,
+      ...(c.affected ? { affected: c.affected.map((index) => diagnostics[index]) } : {}),
+      ...(c.primary !== undefined ? { primary: diagnostics[c.primary] } : {}) });
+    return { ...c, out: out(diagnostics) };
+  });
+  const applyCases = [
+    [diagram, [set('/nodes/0/label', 'Edge API'), { op: 'remove', path: '/nodes/1/label' }]],
+    [diagram, [{ op: 'add', path: '/nodes/1', value: { id: 'new' } }, { op: 'add', path: '/edges/-', value: { from: 'a', to: 'b' } }]],
+    [diagram, [{ op: 'remove', path: '/edges/0' }, set('/edges/0', { from: 'x', to: 'y' }), { op: 'add', path: '/cards', value: [{ title: 'c', items: [] }] }]],
+    [{ 'a/b': { '~k': 1 }, list: [1, 2, 3] }, [set('/a~1b/~0k', 2), { op: 'add', path: '/a~1b/new', value: [1, { x: 'y' }] }, { op: 'remove', path: '/list/1' }]],
+    [withCards, [{ op: 'add', path: '/cards/1', value: { dot: 'slate', title: 'Web', items: ['w'] } }, { op: 'remove', path: '/meta/viewBox' }]],
+  ];
+  const apply = applyCases.map(([doc, changes]) => { const copy = structuredClone(doc); rr.applyRepairChanges(copy, changes); return { doc, changes, out: copy }; });
+  const jointEdits = [
+    [set('/a', 'x')], [{ op: 'remove', path: '/b' }], [{ op: 'add', path: '/c/0', value: { title: 'T "q"', items: ['é', 1.5] } }],
+    [set('/meta/viewBox', [900, 412.5]), { op: 'remove', path: '/nodes/1/sublabel' }, { op: 'add', path: '/cards', value: [] }, set('/n', null), set('/t', true)],
+  ].map((changes) => [changes, jointEditList(changes)]);
+  const words = ['api', 'apl', 'ap', 'apii', 'pai', 'aip', 'db', 'dbx', 'bd', 'queue', 'qeue', 'quuee', '', 'a', 'b', 'ab', 'ba', 'abc', 'acb', 'é', 'é', '😀', '😁', 'x😀', 'web', 'wbe', 'auth', 'aut'];
+  const oneEdit = words.flatMap((left) => words.map((right) => [left, right, rr.oneEditAway(left, right)]));
+  const bundleCases = [
+    { name: 'one-id-two-sites', diagnostics: [D('x', '/edges/2/to', { id: 'qeue' }), D('x', '/edges/3/to', { id: 'qeue' })], accept: true },
+    { name: 'one-id-two-sites-rejected', diagnostics: [D('x', '/edges/2/to', { id: 'qeue' }, null), D('x', '/edges/3/to', { id: 'qeue' }, null)], accept: false },
+    { name: 'distinct-ids', diagnostics: [D('x', '/edges/0/to', { id: 'dbx' }), D('x', '/edges/1/from', { id: 'apl' }), D('x', '/edges/4/to', { id: 'aut' })], accept: true },
+    { name: 'distinct-ids-no-bundle', diagnostics: [D('x', '/edges/0/to', { id: 'dbx' }), D('x', '/edges/2/to', { id: 'qeue' }, null), D('x', '/edges/3/to', { id: 'qeue' }, null)],
+      accept: true, bundleDistinctIds: false },
+    { name: 'distinct-ids-rejected', diagnostics: [D('x', '/edges/0/to', { id: 'dbx' }), D('x', '/edges/2/to', { id: 'qeue' }), D('x', '/edges/3/to', { id: 'qeue' })], accept: false },
+    { name: 'ambiguous', diagnostics: [D('x', '/edges/0/to', { id: 'zz' }), D('x', '/edges/1/to', { id: 'zz' })], accept: true },
+    { name: 'declared-and-suffix', diagnostics: [D('x', '/edges/0/to', { id: 'db' }), D('x', '/edges/2/to', { id: 'qeue', suffix: '.port' }), D('x', '/edges/3/to', { id: 'qeue', suffix: '.port' })],
+      accept: true, verifiedEvidence: true },
+    { name: 'no-field', diagnostics: [D('x', '/edges/0/to', { id: 'dbx' }), D('x', '/edges/1/from', { id: 'apl' })], accept: true, verifiedField: null, verifiedEvidence: true },
+  ];
+  const bundles = bundleCases.map((c) => {
+    const diagnostics = structuredClone(c.diagnostics);
+    const calls = [];
+    const repeated = rr.addReferenceBundles(diagram, 'nodes', diagnostics, {
+      role: 'node', ...(c.verifiedField === null ? {} : { verifiedField: 'verifiedNodeId' }),
+      ...(c.bundleDistinctIds === undefined ? {} : { bundleDistinctIds: c.bundleDistinctIds }),
+      verifyReference: (changes, mutate) => { const copy = structuredClone(diagram); mutate(copy, changes); calls.push({ changes, edited: copy.edges }); return c.accept; },
+      reference: ({ evidence }) => ({ id: evidence.id, ...(evidence.suffix ? { suffix: evidence.suffix } : {}),
+        ...(c.verifiedEvidence ? { verifiedEvidence: (id) => ({ verifiedIds: [id], seen: true }) } : {}) }),
+    });
+    return { ...c, calls, repeated: diagnostics.flatMap((entry, index) => (repeated.has(entry) ? [index] : [])), out: out(diagnostics) };
+  });
+  const grouped = [
+    [D('x', '/edges/0/to', { id: 'dbx' })], [D('x', '/edges/0/to', { id: 'dbx' }), D('x', '/edges/0/to', { id: 'dbx' })],
+    [D('x', '/edges/0/to', { id: 'dbx' }), D('x', '/edges/1/to', { id: 'dbx' })], [D('x', '/edges/0/to', { id: 'dbx' }), D('x', '/edges/1/from', { id: 'apl' })],
+    [D('x', '/edges/0/to', { id: '' }), D('x', '/edges/1/from', { id: 'apl' }), D('x', '/edges/2/to', {})],
+  ].map((diagnostics) => { const result = rr.groupedReferenceDiagnostics(diagnostics, ({ evidence }) => evidence.id === undefined ? undefined : { id: evidence.id });
+    return { diagnostics, grouped: diagnostics.flatMap((entry, index) => (result.has(entry) ? [index] : [])) }; });
+  const E = (path, from, to, unknownNodeId, endpoint = 'target node') => ({ code: 'workflow/unknown-endpoint', severity: 'error', message: `unknown ${unknownNodeId}`,
+    subject: { path, from, to }, evidence: { endpoint, unknownNodeId, candidates: ['stale'] }, supportedFixes: ['old fix'] });
+  const manyIds = Array.from({ length: 30 }, (_, index) => `node${index}`);
+  const endpointCases = [
+    { name: 'spelling', ids: ['api', 'db', 'queue', 'web', 'auth'], diagnostics: [E('/edges/0/to', 'api', 'dbx', 'dbx'), E('/edges/1/from', 'apl', 'db', 'apl', 'source node')], accept: ['db', 'api'] },
+    { name: 'spelling-unverified', ids: ['api', 'db', 'queue', 'web', 'auth'], diagnostics: [E('/edges/0/to', 'api', 'dbx', 'dbx')], accept: [] },
+    { name: 'ambiguous', ids: ['ab', 'ac', 'ad'], diagnostics: [E('/edges/0/to', 'x', 'aa', 'aa')], accept: ['ab'] },
+    { name: 'ranked', ids: ['api', 'db', 'queue', 'web', 'auth'], diagnostics: [E('/edges/0/to', 'api', 'zzz', 'zzz')], accept: ['auth', 'web'] },
+    { name: 'self-edge', ids: ['api', 'apix'], diagnostics: [E('/edges/0/to', 'api', 'apx', 'apx')], accept: ['api', 'apix'], allowSelfEdges: true },
+    { name: 'skip-verify', ids: ['api', 'db'], diagnostics: [E('/edges/0/to', 'api', 'dbx', 'dbx')], accept: ['db'], skip: [0] },
+    { name: 'search-skipped', ids: manyIds, diagnostics: [E('/edges/0/to', 'node1', 'nodex', 'nodex')], accept: [], skipped: 'scene-size-limit' },
+    { name: 'many-ids', ids: manyIds, diagnostics: [E('/edges/0/to', 'node1', 'zzz', 'zzz')], accept: ['node29'] },
+    { name: 'other-code', ids: ['api'], diagnostics: [{ ...E('/edges/0/to', 'api', 'x', 'x'), code: 'tree/unknown-endpoint' }], accept: ['api'] },
+  ];
+  const endpoints = endpointCases.map((c) => {
+    const diagnostics = structuredClone(c.diagnostics);
+    const calls = [];
+    rr.addEndpointReferenceRepairs(diagnostics, {
+      diagramType: 'workflow', ids: c.ids, repairSearchSkipped: c.skipped,
+      verifyReference: (candidates, index, field) => { calls.push(['verify', candidates, index, field]); return c.accept.includes(candidates[0]); },
+      rank: (eligible, info) => { calls.push(['rank', eligible, info]); return [...eligible].reverse(); },
+      ...(c.allowSelfEdges ? { allowSelfEdges: true } : {}), ...(c.skip ? { skipVerify: new Set(c.skip.map((index) => diagnostics[index])) } : {}),
+    });
+    return { ...c, calls, out: out(diagnostics) };
+  });
+  const L = (path) => D('overflow', path, { text: 'x' });
+  const cardCases = [
+    { name: 'sublabel', kind: 'sublabel', diagram, diagnostics: [L('/nodes/2/sublabel'), L('/nodes/0/sublabel')], accept: true },
+    { name: 'sublabel-cards', kind: 'sublabel', diagram: withCards, diagnostics: [L('/nodes/0/sublabel')], accept: true },
+    { name: 'sublabel-rejected', kind: 'sublabel', diagram, diagnostics: [L('/nodes/0/sublabel')], accept: false },
+    { name: 'sublabel-affected', kind: 'sublabel', diagram, diagnostics: [L('/nodes/0/sublabel'), D('w', '/nodes/0/sublabel')], affected: [0], accept: true },
+    { name: 'sublabel-title-taken', kind: 'sublabel', diagram: { ...withCards, cards: [{ title: ' API   Gateway ', items: [] }] }, diagnostics: [L('/nodes/0/sublabel')], accept: true },
+    { name: 'label', kind: 'label', diagram, diagnostics: [L('/nodes/0/label'), L('/nodes/2/label')], accept: true },
+    { name: 'label-cards', kind: 'label', diagram: withCards, diagnostics: [L('/nodes/2/label')], accept: true },
+    { name: 'label-same-id', kind: 'label', diagram: { ...diagram, nodes: [{ id: 'Web', label: 'Web' }, ...diagram.nodes.slice(1)] }, diagnostics: [L('/nodes/0/label')], accept: true },
+    { name: 'label-no-fit', kind: 'label', diagram, diagnostics: [L('/nodes/0/label')], accept: true, fits: false },
+    { name: 'label-rejected', kind: 'label', diagram, diagnostics: [L('/nodes/0/label')], accept: false },
+  ];
+  const cards = cardCases.map((c) => {
+    const diagnostics = structuredClone(c.diagnostics);
+    const calls = [];
+    let result;
+    if (c.kind === 'sublabel') {
+      result = rr.addCardBackedSublabelRepair(c.diagram, 'nodes', diagnostics, { role: 'node', verifyReference: stub(c.accept, calls),
+        ...(c.affected ? { affected: c.affected.map((index) => diagnostics[index]) } : {}) });
+    } else {
+      rr.addCardBackedLabelRepair(c.diagram, 'nodes', diagnostics, { role: 'node', fits: () => c.fits ?? true, verifyReference: stub(c.accept, calls) });
+    }
+    return { ...c, calls, result: result ?? null, out: out(diagnostics) };
+  });
+  const legendCases = [[600, true], [600, ['[{"op":"remove","path":"/meta/viewBox"}]']], [600, false], [300, true], [Number.NaN, true], [400, true]];
+  const legends = legendCases.map(([height, accept]) => {
+    const diagnostics = [D('legend', '/meta/legend')];
+    const calls = [];
+    rr.addFixedLegendRepair(diagram, diagnostics[0], { height }, stub(accept, calls));
+    return { height: fin(height), accept, calls, out: out(diagnostics) };
+  });
+  const big = { ...diagram, nodes: manyIds.map((id) => ({ id })), edges: Array.from({ length: 171 }, (_, index) => ({ from: 'node0', to: `node${index % 30}` })) };
+  const wraps = { diagram_type: 'architecture', components: Array.from({ length: 150 }, (_, index) => ({ id: `c${index}` })), boundaries: [{ id: 'b', wraps: manyIds }, { id: 'c', wraps: manyIds.slice(0, 20) }] };
+  const dup = { ...diagram, nodes: [...diagram.nodes, { id: 'db' }] };
+  write('fixtures/js/reference-repair.json', {
+    diagram, withCards, scene, apply, jointEdits, oneEdit, bundles, grouped, endpoints, cards, legends,
+    search: [diagram, dup, big, wraps].map((doc) => ({ doc, size: rr.referenceSceneSize(doc), search: rr.endpointReferenceSearch(doc, doc.nodes ? 'nodes' : 'components'),
+      probe: [rr.canProbeSceneRepairs(doc, { template: 't' }), rr.canProbeSceneRepairs(doc, { template: 't', discoverFixes: false })] })),
+  });
+}
+// --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
+// Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
+if (process.argv.includes('--shared-only')) process.exit(0);
 // shortestOrthogonalGridRoute / labelPoint / createRouter take large option objects; architecture goldens exercise them end to end.
 
 // --- goldens for examples without one + synthetic fixtures (architecture only in phase 1) ---
@@ -711,6 +1995,10 @@ const optionGoldens = [   // [type, input, golden, quality]
 ];
 for (const [type, input, golden, quality] of optionGoldens) renderEnv(type, input, out(`goldens/${golden}`), { ARCHIFY_QUALITY_PROFILE: quality });
 for (const [type, input, golden] of targets) render(type, input, out(`goldens/${golden}`));
+// Two hand-authored inputs whose pages live beside them (ParityTests Grid_layout…, No_profile_fixture_is_advisory); until the
+// v3.3.5 re-pin they were rendered by hand.
+render('architecture', out('fixtures/diagrams/grid-layout.architecture.json'), out('fixtures/diagrams/grid-layout-rendered.html'));
+renderEnv('architecture', out('fixtures/diagrams/web-app.no-profile.architecture.json'), out('fixtures/diagrams/web-app.no-profile.showcase-rendered.html'), { ARCHIFY_QUALITY_PROFILE: 'showcase' });
 // TEST-003 outcomes (survey-test3 §1): a later upstream change must not silently empty these rows.
 {
   const html = (n) => fs.readFileSync(out(`goldens/${n}-rendered.html`), 'utf8');
@@ -738,7 +2026,11 @@ for (const [type, input, golden] of targets) render(type, input, out(`goldens/${
 // The standard-profile crossing golden renders, but its report fails `orthogonal_arrows`: the authored `via` routes leave and
 // enter their ports on diagonal segments. `relationship_crossings` passes.
 const checkerFails = new Set(['orders.crossing-standard-rendered']);
-const upstreamGoldens = fs.readdirSync(EX).filter((f) => f.endsWith('.html')).map((f) => path.join(EX, f));
+// v3.3.5 ships no rendered pages in archify/examples: the 20 pages are the port's copy in upstream/examples (UPSTREAM.md), each
+// equal to Node's render of its JSON (scripts/render-examples.mjs).
+const COPIED_EX = path.join(ROOT, 'upstream', 'examples');
+const upstreamGoldens = fs.readdirSync(COPIED_EX).filter((f) => f.endsWith('.html')).map((f) => path.join(COPIED_EX, f));
+if (upstreamGoldens.length !== 20) throw new Error();
 function writeCheckerReport(html) {
   const expectFail = checkerFails.has(path.basename(html, '.html'));
   let stdout;
@@ -759,6 +2051,18 @@ try {
     { env: { ...cleanEnv, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' }, stdio: ['ignore', 'pipe', 'pipe'] });
   throw new Error('remote brand unexpectedly rendered — the fixture URL must not resolve');
 } catch (e) { if (!e.stderr) throw e; write('fixtures/diagrams/remote-brand.expected.json', JSON.parse(String(e.stderr))); }
+// Architecture failure receipt: the hand-authored web-app.invalid input (16 injected layout faults), until the v3.3.5 re-pin
+// rendered by hand. Upstream must fail in validateArchitecture, not at the schema gate.
+try {
+  execFileSync(process.execPath, [path.join(UP, 'renderers/architecture/render-architecture.mjs'), out('fixtures/diagrams/web-app.invalid.architecture.json'), path.join(os.tmpdir(), 'archify-web-app-invalid.html')],
+    { env: { ...cleanEnv, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  throw new Error('web-app.invalid unexpectedly rendered');
+} catch (e) {
+  if (!e.stderr) throw e;
+  const receipt = JSON.parse(String(e.stderr));
+  if (!String(receipt.error).startsWith('Architecture layout validation failed')) throw new Error(`web-app.invalid fails elsewhere: ${receipt.error}`);
+  write('fixtures/diagrams/web-app.invalid.expected.json', receipt);
+}
 // Sequence failure receipts: the sequence goldens are all clean, so these faults (one per validateSequence branch the
 // Task 5 review probed) pin the diagnostic codes, subjects, evidence and fixes. Each input is the upstream cache-miss
 // example with one edit; upstream must FAIL (exit 1, JSON receipt on stderr) or the row is skipped and reported.
@@ -1024,24 +2328,51 @@ for (const [name, input] of [['waterfall-checkout-request', path.join(EX, 'check
     } }
 }
 // --- phase 3 manifest: one row per workflow/dataflow input, with owning task and (workflow) the compiler branches it reaches ---
-// Coverage probe: workflow-compiler.mjs with a tag call inserted after each anchor, imported from a data: URL (relative imports made absolute).
-const wfCompilerPath = path.join(UP, 'renderers/workflow/workflow-compiler.mjs');
-const wfFileUrl = pathToFileURL(wfCompilerPath).href;
-let wfProbeSrc = fs.readFileSync(wfCompilerPath, 'utf8').replace(/\r\n/g, '\n')
-  .replace(/from '(\.[^']+)'/g, (_, rel) => `from '${new URL(rel, wfFileUrl).href}'`);
-for (const [tag, anchor] of [
-  ['controlled', 'function readableControlledRoute(edge, from, to) {\n'],
-  ['preset', 'function readablePresetVia(edge, from, to, start, end, fromSide, toSide) {\n'],
-  ['sizing', 'widthOverrides.set(node.id, width);\n'],
-  ['endpoint-repairs', 'function automaticEndpointRepairs(edge, selected, from, to, naturalFromSide, naturalToSide, narrowSlots = false) {\n'],
-  ['internal-detour', 'function readableInternalDetourPlans(edge, selected, from, to, naturalFromSide, naturalToSide) {\n'],
-  ['free-space', 'function readableFreeSpacePlans(edge, selected, from, to, naturalFromSide, naturalToSide) {\n'],
-]) {
-  const count = wfProbeSrc.split(anchor).length - 1;
-  if (count !== 1) throw new Error(`coverage probe anchor ${tag}: ${count} occurrences, expected 1`);
-  wfProbeSrc = wfProbeSrc.replace(anchor, () => `${anchor}globalThis.__wfcov?.add('${tag}');\n`);
+// A private instance of one renderer directory, with source edits. Since v3.3.x the compilers are split over sibling modules, so
+// an in-thread load hook gives every `./sibling.mjs` of a `?tag` module the same `?tag` (an earlier import cannot serve the
+// unedited module) and rewrites the files named in `edits` in memory; `../shared/*` stays the instance imp() uses. Each anchor
+// must occur exactly once, and every edited file must have been loaded.
+async function taggedImport(tag, rels, edits) {
+  const edited = new Set();
+  const hook = registerHooks({
+    resolve(specifier, context, nextResolve) {
+      const resolved = nextResolve(specifier, context);
+      return context.parentURL?.endsWith(`?${tag}`) && specifier.startsWith('./') ? { ...resolved, url: `${resolved.url}?${tag}` } : resolved;
+    },
+    load(url, context, nextLoad) {
+      const result = nextLoad(url, context);
+      const file = url.endsWith(`?${tag}`) ? path.posix.basename(url.slice(0, -tag.length - 1)) : null;
+      if (!file || !edits[file]) return result;
+      let src = String(result.source).replace(/\r\n/g, '\n');
+      for (const [anchor, replacement] of edits[file]) {
+        const count = src.split(anchor).length - 1;
+        if (count !== 1) throw new Error(`${tag}: anchor in ${file} has ${count} occurrences, expected 1: ${anchor}`);
+        src = src.replace(anchor, () => replacement);
+      }
+      edited.add(file);
+      return { ...result, source: src, shortCircuit: true };
+    },
+  });
+  try {
+    const modules = [];
+    for (const rel of rels) modules.push(await import(`${pathToFileURL(path.join(UP, rel)).href}?${tag}`));
+    for (const file of Object.keys(edits)) if (!edited.has(file)) throw new Error(`${tag}: ${file} was never loaded`);
+    return modules;
+  } finally { hook.deregister(); }
 }
-const wfProbe = await import(`data:text/javascript;base64,${Buffer.from(wfProbeSrc).toString('base64')}`);
+// Coverage probe: the workflow compiler with a tag call inserted after each anchor (workflow-routing.mjs's router closures since
+// the v3.3.x split; `sizing` is still in workflow-compiler.mjs).
+const covered = (tag, anchor) => [anchor, `${anchor}globalThis.__wfcov?.add('${tag}');\n`];
+const [wfProbe] = await taggedImport('wfcov', ['renderers/workflow/workflow-compiler.mjs'], {
+  'workflow-routing.mjs': [
+    covered('controlled', 'function readableControlledRoute(edge, from, to) {\n'),
+    covered('preset', 'function readablePresetVia(edge, from, to, start, end, fromSide, toSide) {\n'),
+    covered('endpoint-repairs', 'function automaticEndpointRepairs(edge, selected, from, to, naturalFromSide, naturalToSide, narrowSlots = false) {\n'),
+    covered('internal-detour', 'function readableInternalDetourPlans(edge, selected, from, to, naturalFromSide, naturalToSide) {\n'),
+    covered('free-space', 'function readableFreeSpacePlans(edge, selected, from, to, naturalFromSide, naturalToSide) {\n'),
+  ],
+  'workflow-compiler.mjs': [covered('sizing', 'widthOverrides.set(node.id, width);\n')],
+});
 const coverageOf = (workflow, qualityProfile) => {
   globalThis.__wfcov = new Set();
   wfProbe.compileWorkflow({ workflow: JSON.parse(JSON.stringify(workflow)), qualityProfile, sourceEvidence: null });
@@ -1257,7 +2588,8 @@ const erdFaults = [   // [name, targets, edit, env]
   ['erd-domain-off-canvas', [['erd/domain-not-drawn', 'off-canvas']], (d) => { d.layout.origin = [5, 44]; }],
   ['erd-domain-band-covers', [['erd/domain-not-drawn', 'band-covers-entity']], (d) => { d.layout.gapY = 16; }],
   ['erd-header-capacity', [['erd/header-text-capacity']], (d) => { d.entities[0].label = 'CUSTOMER_ACCOUNT_DIRECTORY_RECORD_LONG'; }],
-  ['erd-attribute-capacity', [['erd/attribute-text-capacity']], (d) => { d.entities[0].attributes[1].name = 'primary_verified_contact_email_address'; }],
+  // v3.3.5 sizes a table without an explicit width from its rows, so the capacity check needs an authored width.
+  ['erd-attribute-capacity', [['erd/attribute-text-capacity']], (d) => { d.entities[0].width = 200; d.entities[0].attributes[1].name = 'primary_verified_contact_email_address'; }],
   ['erd-marker-capacity', [['layout/marker-capacity']], (d) => {
     d.entities[0].attributes = [{ name: 'id', type: 'bigint', key: 'pk' }];
     for (let i = 0; i < 4; i++) d.relationships.push({ id: 'extra_' + i, from: 'order', to: 'customer', fromCardinality: 'many', toCardinality: 'one' });
@@ -1265,8 +2597,9 @@ const erdFaults = [   // [name, targets, edit, env]
   ['erd-duplicate-entity', [['layout/constraint']], (d) => { d.entities.push({ ...structuredClone(d.entities[0]), row: 2 }); }],
   ['erd-self-loop', [['layout/constraint']], (d) => { d.relationships.push({ from: 'customer', to: 'customer', fromCardinality: 'one', toCardinality: 'many' }); }],
   ['erd-legend-overflow', [['legend/vertical-overflow']], (d) => { d.meta.viewBox = [980, 480]; }],
-  // customer is an endpoint of the one labelled relationship (`placed by`): NaN geometry reaches labelPoint -> JS TypeError (P2).
-  ['erd-unplaced-labelled', [['internal/unclassified']], (d) => { delete d.entities[0].row; delete d.entities[0].col; }],
+  // customer is an endpoint of the one labelled relationship (`placed by`). Up to v3.2.0 NaN geometry reached labelPoint and threw a JS
+  // TypeError (internal/unclassified); v3.3.5 reports the same classified problems as the unlabelled case below.
+  ['erd-unplaced-labelled', [['layout/constraint'], ['erd/domain-not-drawn', 'no-grid'], ['erd/domain-not-drawn', 'off-canvas']], (d) => { delete d.entities[0].row; delete d.entities[0].col; }],
   // Same without labels: no crash, NaN comparisons give the grid problem plus no-grid / off-canvas domains (pinned in full).
   ['erd-unplaced-unlabelled', [['layout/constraint'], ['erd/domain-not-drawn', 'no-grid'], ['erd/domain-not-drawn', 'off-canvas']],
     (d) => { delete d.entities[0].row; delete d.entities[0].col; for (const r of d.relationships) delete r.label; }],
@@ -1438,6 +2771,14 @@ write('fixtures/js/repository-location.json', {
     ['github', 'https://github.com/example/evidence-repo', { path: 'src/中文 # router.js', line: 1, endLine: 2 }],
     ['gitee', 'https://gitee.com/example/evidence-repo', { path: 'src/中文 # router.js', line: 1, endLine: 2 }],
     ['gitee', 'https://gitee.com/example/evidence-repo', { path: 'src/router.js', line: 1, endLine: 3 }],
+    // v3.3.5: GitHub gets the plain Markdown view too; gitee does not. A directory source links the tree (repository-location.mjs:59).
+    ['github', 'https://github.com/example/evidence-repo', { path: 'docs/guide.md', line: 1, endLine: 3 }],
+    ['github', 'https://github.com/example/evidence-repo', { path: 'docs/guide.md' }],
+    ['gitee', 'https://gitee.com/example/evidence-repo', { path: 'docs/guide.md', line: 1 }],
+    ['github', 'https://github.com/example/evidence-repo', { path: 'src/a b', kind: 'directory' }],
+    ['github', 'https://github.com/example/evidence-repo', { path: '.', kind: 'directory' }],
+    ['gitlab', 'https://gitlab.com/example/platform/evidence-repo', { path: 'docs', kind: 'directory', line: 3 }],
+    ['gitee', 'https://gitee.com/example/evidence-repo', { path: '.', kind: 'directory' }],
     ['gitee', 'https://gitee.com/example/evidence-repo', { path: "src/(x)!'*~.js" }],
     ['gitlab', 'https://gitlab.com/example/platform/evidence-repo', { path: 'src/router.js', line: 1, endLine: 3 }],
     ['gitlab', 'https://gitlab.com/example/platform/evidence-repo', { path: 'docs/guide.md', line: 1, endLine: 3 }],
@@ -1458,6 +2799,8 @@ write('fixtures/js/repository-location.json', {
 // are replaced by <ROOT> in every parsed string value, in both the OS-separator and forward-slash (git) spellings; the C# test does
 // the same. scenarios.json carries each input; the outcome is `<name>.payload.json` or `<name>.expected.json` ({ diagnostics }).
 const EVIDENCE_HEAD = '77eb757055fa2c17900278114600cfe23c3957d1';   // EvidenceRepo.PinnedHead
+const EVIDENCE_TREE = '91bf2de4ad1e381173df42ef3f1909cf540bb7b8';   // HEAD's tree
+const EVIDENCE_BASE = 'c5d45c811c63b01d683d5ce709c6121fb1754993';   // branch `base`: an unrelated root that holds src/legacy.js
 const gitEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.toUpperCase().startsWith('GIT_')));
 Object.assign(gitEnv, { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null' });
 const evidenceTemps = [];
@@ -1513,7 +2856,25 @@ const evidenceScenarios = [
     evArch(GH, [{ path: 'src/router.js', line: 1, end_line: 99 }], [{ path: 'src/store.js', line: 1, end_line: 9 }]),
     ['repository-evidence/line-out-of-range', 'repository-evidence/line-out-of-range']],
   ['path-invalid', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src\\router.js' }]), ['repository-evidence/path-invalid']],
-  ['directory-path', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src', line: 1 }]), ['repository-evidence/file-missing']],
+  // v3.3.5 accepts a directory as a source; only a line on it is refused (repository-evidence.mjs:376-382; file-missing up to v3.2.0).
+  ['directory-path', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src', line: 1 }]), ['repository-evidence/directory-line']],
+  ['directory-source', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src' }]), 'payload'],
+  // The repository root, the `./` and trailing-slash aliases (:101-105), and GitHub's plain view for a cited Markdown line.
+  ['directory-root', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: '.' }, { path: './' }]), 'payload'],
+  ['directory-alias', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: './src/' }, { path: './docs/readme.md', line: 2 }]), 'payload'],
+  ['directory-alias-escape', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: './/' }, { path: 'src/./router.js' }]),
+    ['repository-evidence/path-invalid', 'repository-evidence/path-escape']],
+  // A tree object ID is available but is not a commit (:305-311).
+  ['revision-not-commit', 'architecture', GH_ORIGIN, 'repo', evArch({ ...GH, revision: EVIDENCE_TREE }, ROUTER_STORE), ['repository-evidence/revision-not-commit']],
+  // meta.repository.base_revision (:282-303): a removed node is verified against the merge-base, here the fixture's `base` branch.
+  ['base-revision-removed', 'architecture', GH_ORIGIN, 'repo', { meta: { repository: { ...GH, base_revision: EVIDENCE_BASE.toUpperCase() } }, components: [
+    { id: webAppIds[0], change: 'removed', sources: [{ path: 'src/legacy.js', line: 1 }, { path: 'src' }] },
+    { id: webAppIds[1], sources: ROUTER_STORE }] }, 'payload'],
+  ['base-revision-not-removed', 'architecture', GH_ORIGIN, 'repo', { meta: { repository: { ...GH, base_revision: EVIDENCE_BASE } }, components: [
+    { id: webAppIds[0], change: 'modified', sources: [{ path: 'src/legacy.js', line: 1 }] }] }, ['repository-evidence/file-missing']],
+  ['base-revision-invalid', 'architecture', GH_ORIGIN, 'repo', evArch({ ...GH, base_revision: 'c5d45c8' }, ROUTER_STORE), ['repository-evidence/base-revision-invalid']],
+  ['base-revision-unavailable', 'architecture', GH_ORIGIN, 'repo', evArch({ ...GH, base_revision: '0'.repeat(40) }, ROUTER_STORE),
+    ['repository-evidence/base-revision-unavailable']],
   ['line-required', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src/router.js', end_line: 2 }]), ['repository-evidence/line-required']],
   ['line-range-invalid', 'architecture', GH_ORIGIN, 'repo', evArch(GH, [{ path: 'src/router.js', line: 3, end_line: 1 }]),
     ['repository-evidence/line-range-invalid']],
@@ -1623,6 +2984,12 @@ evidenceGoldens.push(['lifecycle', 'lifecycle.evidence-narrow', narrow]);
 const widthDoc = withSources(ex('agent-run.lifecycle.json'), 'states', 'queued');
 widthDoc.states[0].label = 'Queued job';
 evidenceGoldens.push(['lifecycle', 'lifecycle.evidence-width', widthDoc], ['workflow', 'workflow.evidence-shift', withSources(ex('holiday-planning.workflow.json'), 'nodes', 'today')]);
+// PORT-026 (C8): a C8 seed with `evidence` (tools/v335-seeds/C8.json) draws a source badge beside a change badge, so it renders
+// here, with the fixture repository: v335-<name>.<type>.json, goldens/v335-<name>-rendered.html (Evidence_render_…).
+const c8Seeds = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/v335-seeds/C8.json'), 'utf8'));
+const c8Evidence = c8Seeds.filter((seed) => seed.evidence);
+const evidenceCollections = Object.fromEntries(EVIDENCE_TYPES.map(([type, collection]) => [type, collection]));
+for (const seed of c8Evidence) evidenceGoldens.push([seed.type, `v335-${seed.name}`, withSources(structuredClone(seed.doc), evidenceCollections[seed.type], seed.evidence)]);
 const evidenceRoot = evidenceRepo(GH_ORIGIN);
 for (const [type, name, diagram] of evidenceGoldens) {
   write(`fixtures/diagrams/${name}.${type}.json`, diagram);
@@ -1632,6 +2999,9 @@ for (const [type, name, diagram] of evidenceGoldens) {
   if (!html.includes('<script id="archify-source-evidence-data" type="application/json">{')) throw new Error(`evidence golden ${name}: no payload`);
   if (tmpSpellings.some((t) => html.toLowerCase().includes(t))) throw new Error(`evidence golden ${name}: the temp root leaked into the HTML`);
   writeCheckerReport(golden);
+}
+for (const seed of c8Evidence) {
+  if (!new RegExp(seed.reach).test(fs.readFileSync(out(`goldens/v335-${seed.name}-rendered.html`), 'utf8'))) throw new Error(`v335-${seed.name}: branch not reached (${seed.source})`);
 }
 // Coverage probe: text-fit.mjs with a tag call at the compact block and at its return, served by a resolve hook from a data: URL
 // (relative imports made absolute) to the real lifecycle renderer in a child node. Upstream is never modified.
@@ -1646,10 +3016,11 @@ for (const [tag, anchor, before] of [['compact-block', '  if (source) {\n', fals
 }
 const tfProbeChild = String.raw`
 import { registerHooks } from 'node:module';
+import { fileURLToPath } from 'node:url';
 const [tfUrl, dataUrl, renderer, input, output] = process.argv.slice(1);
 registerHooks({ resolve(specifier, context, next) { const r = next(specifier, context); return r.url === tfUrl ? { url: dataUrl, shortCircuit: true } : r; } });
 globalThis.__tfcov = {};
-process.argv = [process.argv[0], renderer, input, output];
+process.argv = [process.argv[0], fileURLToPath(renderer), input, output];   // v3.3.5 renderers run only as the entry (sameEntry on argv[1])
 await import(renderer);
 process.stdout.write('\nTFCOV ' + JSON.stringify(globalThis.__tfcov) + '\n');`;
 const tfProbeOut = path.join(evidenceTemp(), 'probe.html');
@@ -1765,29 +3136,20 @@ write('fixtures/js/label-capacity.json', {
       output: result.map((rect, i) => ({ same: rect === scene.labels[i], ...labelJson(rect) })) };
   }),
 });
-// --- dataflow joint-label-routing.mjs: repairLabelRoutes input and output, recorded inside the real compile. An in-thread load hook
-// rewrites dataflow-compiler.mjs in memory (a `?joint-capture` instance, so an earlier import cannot serve the unhooked module) to route
-// the call through globalThis.__jlr. Relations serialise as {id, from, to, pins}; sideFor becomes a relationIndex -> sides table.
+// --- dataflow joint-label-routing.mjs: repairLabelRoutes input and output, recorded inside the real compile. taggedImport rewrites
+// the call site (dataflow-labels.mjs since the v3.3.x split) in a `?joint-capture` instance of the compiler to route the call
+// through globalThis.__jlr. Relations serialise as {id, from, to, pins}; sideFor becomes a relationIndex -> sides table.
 // `same` flags record identity (R9): the compiler adopts a proposal only when `labels !== resolvedLabelRects`. ---
-const { registerHooks } = await import('node:module');
-const JLR_ANCHOR = 'const proposal = repairLabelRoutes({';
-const jlrHook = registerHooks({
-  load(url, context, nextLoad) {
-    const result = nextLoad(url, context);
-    if (!url.endsWith('/renderers/dataflow/dataflow-compiler.mjs?joint-capture')) return result;
-    const src = String(result.source);
-    if (src.split(JLR_ANCHOR).length !== 2) throw new Error(`anchor not unique: ${JLR_ANCHOR}`);
-    return { ...result, source: src.replace(JLR_ANCHOR, () => 'const proposal = globalThis.__jlr(repairLabelRoutes, {'), shortCircuit: true };
-  },
+const [{ compileDataflow: compileDataflowJoint }] = await taggedImport('joint-capture', ['renderers/dataflow/dataflow-compiler.mjs'], {
+  'dataflow-labels.mjs': [['const proposal = repairLabelRoutes({', 'const proposal = globalThis.__jlr(repairLabelRoutes, {']],
 });
-const { compileDataflow: compileDataflowJoint } = await import(pathToFileURL(path.join(UP, 'renderers/dataflow/dataflow-compiler.mjs')).href + '?joint-capture');
-jlrHook.deregister();
 // PIN_KEYS (manifest block above) is joint-label-routing.mjs:16-18's `pinned` key set plus `via` and `route`.
 const relationJson = (flow) => ({ id: flow.id, from: flow.from, to: flow.to,
   pins: Object.fromEntries(PIN_KEYS.filter((k) => flow[k] !== undefined).map((k) => [k, flow[k]])) });
 const jointLabel = (rect) => ({ ...labelJson(rect), relation: relationJson(rect.relation) });
 const jointRows = [];
-for (const f of fs.readdirSync(out('fixtures/diagrams')).filter((f) => /\.dataflow\.json$/.test(f) && !f.includes('.evidence') && !f.startsWith('t4-')).sort()) {   // evidence inputs: Task 6 goldens, not repair scenes; t4-*: TEST-004 end-to-end receipts (80+ labels would add 6k lines of scene)
+const c7SeedInputs = new Set([...c7Seeds, ...c8Seeds].map((seed) => `v335-${seed.name}.${seed.type}.json`));   // PORT-025/026: written by the C7 and C8 loops below, replayed there
+for (const f of fs.readdirSync(out('fixtures/diagrams')).filter((f) => /\.dataflow\.json$/.test(f) && !f.includes('.evidence') && !f.startsWith('t4-') && !c7SeedInputs.has(f)).sort()) {   // evidence inputs: Task 6 goldens, not repair scenes; t4-*: TEST-004 end-to-end receipts (80+ labels would add 6k lines of scene)
   const d = JSON.parse(fs.readFileSync(out(`fixtures/diagrams/${f}`), 'utf8'));
   const calls = [];
   globalThis.__jlr = (fn, args) => {
@@ -1818,19 +3180,19 @@ for (const name of ['first-draft.joint-label-routing#0', 'first-draft.rejected-g
   if (jointRows.find((r) => r.name === name)?.output.labelsSame !== false) throw new Error(`repairLabelRoutes: ${name} no longer changes a label`);
 }
 write('fixtures/js/joint-label-routing.json', jointRows);
-// --- workflow model (Task 6): workflow-compiler.mjs's module-level clusters A-D through a shimmed copy (relative imports made absolute,
-// so the shim shares every shared/MG module instance with imp(); the private functions exported) written to os.tmpdir(); MG and PR
+// --- workflow model (Task 6): the module-level clusters A-D, since the v3.3.x split in workflow-layout.mjs and
+// workflow-validation.mjs, through a `?wm` instance (taggedImport) that also exports layout's two private functions; MG and PR
 // imported directly. canonicalReadableWorkflow runs before createReadableLayout on every row: it fills the automaticNodeWidths WeakMap.
+// v3.2.0's workflowNodeTextProblems is now the `problems` of measureWorkflowNodeText.
 // Rows: every manifest workflow input (deduplicated by file), three fault inputs (unknown lane → NaN geometry, semantic codes) and
 // crafted edits of holiday-planning / incident-response, embedded as `document` (no new input files). ---
-const WM_EXPORTS = ['createReadableLayout', 'canonicalReadableWorkflow', 'semanticContractDiagnostics', 'automaticNodeWidth', 'authoredNodeWidth',
-  'stableValueKey', 'compareWorkflowEdges', 'resolveWorkflowLegendFootprint', 'createWorkflowLaneGeometry', 'measureWorkflowNodes',
-  'workflowNodeTextProblems', 'createWorkflowStepIndexes', 'createLegacyLayout', 'hasAbsoluteWorkflowPins', 'hasVerticalStack', 'usesIndependentLaneMeasurement'];
-const wmShimPath = path.join(os.tmpdir(), 'archify-net-workflow-model-shim.mjs');
-fs.writeFileSync(wmShimPath, fs.readFileSync(wfCompilerPath, 'utf8').replace(/\r\n/g, '\n')
-  .replace(/from '(\.\.\/shared\/[^']+|\.\/workflow-[^']+)'/g, (_, rel) => `from '${new URL(rel, wfFileUrl).href}'`)
-  + `\nexport { ${WM_EXPORTS.join(', ')} };\n`);
-const wm = await import(pathToFileURL(wmShimPath).href);
+const [wmLayout, wmValidation] = await taggedImport('wm', ['renderers/workflow/workflow-layout.mjs', 'renderers/workflow/workflow-validation.mjs'], {
+  'workflow-layout.mjs': [
+    ['\nfunction usesIndependentLaneMeasurement(workflow) {\n', '\nexport function usesIndependentLaneMeasurement(workflow) {\n'],
+    ['\nfunction authoredNodeWidth(node) {\n', '\nexport function authoredNodeWidth(node) {\n'],
+  ],
+});
+const wm = { ...wmLayout, semanticContractDiagnostics: wmValidation.semanticContractDiagnostics };
 const mg = await imp('renderers/workflow/workflow-migration-geometry.mjs');
 const { proposeWorkflowPlacement } = await imp('renderers/workflow/workflow-placement-repair.mjs');
 const { registerLocale } = await imp('renderers/shared/i18n.mjs');
@@ -1890,17 +3252,18 @@ const layoutJson = (layout) => ({ ...layout, ...(layout.channelLabelEdgeKeys ? {
 function measuredJson(doc) {
   registerLocale(doc.meta?.locale, doc.meta?.translations);   // as the loader does before any renderer runs
   const layout = doc.schema_version === 2 ? wm.createReadableLayout(doc, {}) : wm.createLegacyLayout();
-  const legend = wm.resolveWorkflowLegendFootprint(doc, layout);
+  const legend = wm.resolveWorkflowLegendFootprint(doc, layout, wm.workflowChangeReview(doc));   // workflow-compiler.mjs:331-337
   const lanes = wm.createWorkflowLaneGeometry(doc, layout, legend.legendExtraHeight, legend.minimumCanvasWidth);
   const { nodes, nodeTextFit } = wm.measureWorkflowNodes(doc, layout, lanes);
   return {
-    legend: { entries: legend.workflowLegendEntries.map((e) => [e.kind, e.label]), present: [...legend.presentLegendKinds],
-      packingWidth: legend.legendPackingWidth, rows: legend.packedLegendFootprint.rowCount, extraHeight: legend.legendExtraHeight,
+    // v3.3.5 no longer returns presentLegendKinds or packedLegendFootprint; the fixture lost `present` and `rows`.
+    legend: { entries: legend.workflowLegendEntries.map((e) => [e.kind, e.label]),
+      packingWidth: legend.legendPackingWidth, extraHeight: legend.legendExtraHeight,
       minimumCanvasWidth: legend.minimumCanvasWidth },
     autoHeight: lanes.autoHeight, initialViewBox: lanes.initialViewBox, laneTops: doc.lanes.map((l) => lanes.laneTop(l.id)),
     laneHeights: doc.lanes.map((_, i) => lanes.laneHeight(i)), lastLaneBottom: lanes.lastLaneBottom(), legendY: lanes.legendY(),
     nodes: [...nodes.values()].map((n) => ({ id: n.id, x: n.x, y: n.y, width: n.width, height: n.height, cx: n.cx, cy: n.cy,
-      context: lanes.nodeContext(n), problems: wm.workflowNodeTextProblems(n, nodeTextFit) })),
+      context: lanes.nodeContext(n), problems: wm.measureWorkflowNodeText(n, nodeTextFit).problems })),
   };
 }
 const wmModel = wmRows.map((row) => {
@@ -1994,9 +3357,10 @@ const chartCompile = (text) => {
     return { thrown: { name: e.name, message: e.message, code: e.code, line: e.line } };
   }
 };
-// Only TextDecoder (fatal) throws inside chartFromData; sources.mjs:311 gives that its own message (PORT-009), so record the fact.
+// Only TextDecoder (fatal) throws inside chartFromData; sources.mjs:330 gives that its own message (PORT-009), so record the fact.
+// A seed's `quality` is the caller's fourth argument (sources.mjs:330 `{ quality }`).
 const chartData = (s) => {
-  try { return chartFromData(Buffer.from(s.bytes, 'base64'), s.file, s.spec); } catch (e) {
+  try { return chartFromData(Buffer.from(s.bytes, 'base64'), s.file, s.spec, { quality: s.quality }); } catch (e) {
     if (e.code !== 'ERR_ENCODING_INVALID_ENCODED_DATA') throw e;
     return { notUtf8: true };
   }
@@ -2397,6 +3761,254 @@ write('fixtures/js/pele-tokens.json', {
   fit: { titleRoom: P.titleRoom({ padding: 8 }), capWidth: P.capWidth({}, 480, 200, 30), fitWidth: P.fitWidth({}, 480, 200, (plot, narrow) => ({ svg: `${plot}|${narrow}`, width: plot, height: 1, links: [] })).svg },
 });
 
+// --- v3.3.5 (PORT-014): inputs for behaviour the older groups never looked at. Each row is one edit of an upstream example (or a
+// document from upstream's tests), rendered by Node, with an assertion that the page shows the branch it is there for. The rows
+// go into fixtures/diagrams/v335-manifest.json: {name, type, input, golden, card} with repo-relative paths; `card` is the chain
+// card of the PORT-014 plan that turns the row green. The five drilldown examples and the three checkout-ledger examples
+// (drilldowns, href, parentHref; PR change marks) are rows too. ---
+{
+  const SHAPES = {   // type: [example, node-like collection, relationship-like collection]
+    architecture: ['web-app.architecture.json', 'components', 'connections'],
+    workflow: ['agent-tool-call.workflow.json', 'nodes', 'edges'],
+    sequence: ['cache-miss-request.sequence.json', 'participants', 'messages'],
+    dataflow: ['product-analytics.dataflow.json', 'nodes', 'flows'],
+    lifecycle: ['agent-run.lifecycle.json', 'states', 'transitions'],
+    erd: ['orders.erd.json', 'entities', 'relationships'],
+    tree: ['payment-platform.tree.json', 'nodes', null],
+    class: ['payments.class.json', 'types', 'relationships'],
+    timeline: ['payment-incident.timeline.json', 'events', 'lanes'],
+    waterfall: ['checkout-request.waterfall.json', 'spans', null],
+  };
+  const rows = [];
+  const svgOf = (html) => html.slice(html.indexOf('<svg viewBox='), html.indexOf('</svg>', html.indexOf('<svg viewBox=')));
+  const has = (re) => (html) => re.test(svgOf(html));
+  const script = (id) => (html) => html.includes(`<script id="${id}" type="application/json">{`);
+  const add = (type, name, card, doc, reaches, what) => {
+    const input = `tests/fixtures/diagrams/v335-${name}.${type}.json`, golden = `tests/goldens/v335-${name}.${type}-rendered.html`;
+    write(`fixtures/diagrams/v335-${name}.${type}.json`, doc);
+    render(type, path.join(ROOT, input), path.join(ROOT, golden));
+    const html = fs.readFileSync(path.join(ROOT, golden), 'utf8');
+    if (!reaches(html)) throw new Error(`v335-${name}.${type}: ${what}`);
+    writeCheckerReport(path.join(ROOT, golden));
+    rows.push({ name: `v335-${name}.${type}`, type, input, golden, card });
+  };
+  for (const [type, [file, nodes, rels]] of Object.entries(SHAPES)) {
+    const change = ex(file);
+    ['added', 'modified', 'removed'].forEach((status, i) => { if (change[nodes][i]) change[nodes][i].change = status; });
+    if (rels && change[rels][0]) change[rels][0].change = 'added';
+    add(type, 'change', 'C8', change, has(/ data-change="(?:added|modified|removed)"/), 'no change mark drawn');
+    const emphasis = ex(file);
+    emphasis[nodes][0].emphasis = true;
+    if (rels) emphasis[rels][0].emphasis = true;
+    add(type, 'emphasis', 'C8', emphasis, has(/ data-emphasis=/), 'no emphasis drawn');
+    if (['architecture', 'workflow', 'sequence', 'dataflow', 'lifecycle'].includes(type)) {
+      const explained = ex(file);
+      explained[nodes][0].explanation = 'Why this element exists, in a sentence with <angle> & ampersand.';
+      add(type, 'explanation', 'C8', explained, script('archify-explanations-data'), 'no EXPLANATIONS_DATA block');
+    }
+    if (['sequence', 'dataflow'].includes(type)) {
+      const payload = ex(file);
+      payload[rels][0].payload = { summary: 'Order <draft> & totals', contentType: 'application/json' };
+      add(type, 'payload', 'C8', payload, script('archify-payloads-data'), 'no PAYLOADS_DATA block');
+    }
+    if (['tree', 'timeline', 'waterfall', 'lifecycle'].includes(type)) {
+      const pages = ['all', 'hidden'].map((mode) => {
+        // tree, timeline and waterfall draw a legend only for change marks (changeLegendEntries), so the mode needs them.
+        const legend = type === 'lifecycle' ? ex(file) : structuredClone(change);
+        legend.meta.legend = { ...(legend.meta.legend ?? {}), mode };
+        let page;
+        add(type, `legend-${mode}`, type === 'lifecycle' ? 'C3' : 'C8', legend, (html) => { page = html; return true; }, '');
+        return page;
+      });
+      if (svgOf(pages[0]) === svgOf(pages[1])) throw new Error(`v335-legend.${type}: meta.legend.mode changes nothing`);
+    }
+  }
+  for (const locale of ['ru', 'th']) {
+    const doc = ex('orders.erd.json');
+    doc.meta.locale = locale;
+    add('erd', `locale-${locale}`, 'C5', doc, (html) => html.includes(`<html lang="${locale}"`), 'the page is not in that locale');
+  }
+  { const doc = ex('web-app.architecture.json'); doc.meta.feedback_links = false;
+    add('architecture', 'no-feedback', 'C4', doc, (html) => !html.includes('<footer class="page-feedback'), 'the feedback footer is still there'); }
+  { const doc = ex('agent-run.lifecycle.json'); doc.meta.legend = { entries: { final: { label: 'Finished' } } };
+    add('lifecycle', 'legend-final', 'C3', doc, (html) => svgOf(html).includes('Finished'), 'the final legend entry is not drawn'); }
+  // layout.mode "auto": T/architecture-aesthetic-composition.test.mjs:21-42 (a vertical spine) at both qualities, and an example
+  // with its coordinates taken out.
+  const spine = (quality) => ({
+    schema_version: 1, diagram_type: 'architecture', meta: { title: 'Spine alignment', output: 'out.html', quality_profile: quality },
+    layout: { mode: 'auto' },
+    components: [
+      { id: 'sdk', type: 'frontend', label: 'Python SDK', sublabel: 'Remote client' },
+      { id: 'cli', type: 'frontend', label: 'CLI Runner', sublabel: 'Local dev' },
+      { id: 'api', type: 'external', label: 'API Gateway', sublabel: 'Service' },
+      { id: 'runtime', type: 'backend', label: 'Execution Runtime', sublabel: 'Plan · Dispatch · Commit' },
+      { id: 'cache', type: 'database', label: 'Checkpoint DB', sublabel: 'SQLite' },
+      { id: 'tasks', type: 'backend', label: 'Task Runner', sublabel: 'Retries' },
+      { id: 'store', type: 'database', label: 'Store', sublabel: 'Key-value state' },
+    ],
+    connections: [
+      { from: 'sdk', to: 'api', label: 'HTTP stream' },
+      { from: 'cli', to: 'api', label: 'Start server' },
+      { from: 'api', to: 'runtime', label: 'Load graph' },
+      { from: 'runtime', to: 'cache', label: 'Save checkpoint' },
+      { from: 'runtime', to: 'tasks', label: 'Dispatch', variant: 'emphasis' },
+      { from: 'tasks', to: 'store', label: 'Read and write' },
+    ],
+  });
+  const drawn = has(/ data-node-id="/);
+  add('architecture', 'auto-spine-showcase', 'C13', spine('showcase'), drawn, 'nothing drawn');
+  add('architecture', 'auto-spine-standard', 'C13', spine('standard'), drawn, 'nothing drawn');
+  for (const [name, file, type, card] of [
+    ['drilldown-overview', 'drilldown-overview.html', 'architecture', 'C8'], ['drilldown-platform', 'drilldown-platform.html', 'architecture', 'C8'],
+    ['drilldown-integrations', 'drilldown-integrations.html', 'architecture', 'C8'], ['drilldown-api', 'drilldown-api-dataflow.html', 'dataflow', 'C8'],
+    ['drilldown-api', 'drilldown-api-sequence.html', 'sequence', 'C8']]) {
+    rows.push({ name: `${name}.${type}`, type, input: `upstream/examples/${name}.${type}.json`, golden: `upstream/examples/${file}`, card });
+  }
+  for (const type of ['architecture', 'erd', 'sequence']) {
+    const golden = `tests/goldens/checkout-ledger.${type}-rendered.html`;
+    render(type, path.join(EX, `checkout-ledger.${type}.json`), path.join(ROOT, golden));
+    if (!has(/ data-change="/)(fs.readFileSync(path.join(ROOT, golden), 'utf8'))) throw new Error(`checkout-ledger.${type}: no change mark drawn`);
+    writeCheckerReport(path.join(ROOT, golden));
+    rows.push({ name: `checkout-ledger.${type}`, type, input: `upstream/examples/checkout-ledger.${type}.json`, golden, card: 'C8' });
+  }
+  // T/architecture-aesthetic-composition.test.mjs:53-83: lateral pendant subtrees beside the spine.
+  add('architecture', 'auto-lateral', 'C13', {
+    schema_version: 1, diagram_type: 'architecture', meta: { title: 'Lateral subtree', output: 'out.html', quality_profile: 'showcase' },
+    layout: { mode: 'auto' },
+    components: [
+      { id: 'cfg', type: 'external', label: 'Config CLI', sublabel: 'Admin API' },
+      { id: 'core', type: 'backend', label: 'Core Runtime', sublabel: 'Lifecycle' },
+      { id: 'http', type: 'backend', label: 'HTTP App', sublabel: 'Routing chain' },
+      { id: 'proxy', type: 'backend', label: 'Reverse Proxy', sublabel: 'Upstream pool' },
+      { id: 'up', type: 'external', label: 'Upstream', sublabel: 'Origin' },
+      { id: 'files', type: 'backend', label: 'File Server', sublabel: 'Static files' },
+      { id: 'disk', type: 'database', label: 'Local Disk', sublabel: 'OS filesystem' },
+      { id: 'tls', type: 'security', label: 'TLS Manager', sublabel: 'Handshake & certs' },
+      { id: 'acme', type: 'external', label: 'ACME CA', sublabel: 'Certificate issuer' },
+      { id: 'pki', type: 'security', label: 'Internal PKI', sublabel: 'Local CA' },
+      { id: 'vault', type: 'database', label: 'Cert Storage', sublabel: 'Keys & PEM' },
+    ],
+    connections: [
+      { from: 'cfg', to: 'core', label: 'Load JSON' },
+      { from: 'core', to: 'http', label: 'Start HTTP' },
+      { from: 'http', to: 'proxy', label: 'Route proxy', variant: 'emphasis' },
+      { from: 'proxy', to: 'up', label: 'Forward', variant: 'emphasis' },
+      { from: 'http', to: 'files', label: 'Serve files' },
+      { from: 'files', to: 'disk', label: 'Read file' },
+      { from: 'http', to: 'tls', label: 'Manage TLS domains', variant: 'security' },
+      { from: 'tls', to: 'acme', label: 'Request ACME', variant: 'security' },
+      { from: 'tls', to: 'pki', label: 'Sign internal', variant: 'security' },
+      { from: 'tls', to: 'vault', label: 'Store certs' },
+    ],
+  }, drawn, 'nothing drawn');
+  // T/dataflow-automatic-layout.test.mjs:44-66 pipeline(), with every `row` taken out: the automatic row assignment.
+  add('dataflow', 'no-rows', 'C7', {
+    schema_version: 1, diagram_type: 'dataflow', meta: { title: 'Request processing', output: 'diagram.html', quality_profile: 'showcase' },
+    stages: ['Input', 'Prepare', 'Execute', 'Decode', 'Output'].map((label) => ({ label })),
+    nodes: [
+      { id: 'input', type: 'frontend', label: 'Configuration', stage: 0 },
+      { id: 'prepare', type: 'backend', label: 'Invocation', stage: 1 },
+      { id: 'task', type: 'backend', label: 'Task', stage: 2 },
+      { id: 'provider', type: 'external', label: 'Provider', stage: 2 },
+      { id: 'bytes', type: 'external', label: 'Log bytes', stage: 3 },
+      { id: 'decoded', type: 'backend', label: 'Answer and status', stage: 3, sublabel: 'success / failed / timeout / cancelled' },
+      { id: 'output', type: 'backend', label: 'Ordered results', stage: 4, sublabel: 'complete / partial / failed' },
+      { id: 'archive', type: 'database', label: 'Archive', stage: 4 },
+    ],
+    flows: [
+      ['input', 'prepare', 'configuration'], ['prepare', 'task', 'task input'], ['task', 'provider', 'command'], ['provider', 'bytes', 'log bytes'],
+      ['bytes', 'decoded', 'decode'], ['task', 'decoded', 'timeout / cancellation'], ['decoded', 'output', 'answer'], ['output', 'archive', 'save mode'],
+    ].map(([from, to, label], index) => ({ id: `f${index}`, from, to, label })),
+  }, drawn, 'nothing drawn');
+  write('fixtures/diagrams/v335-manifest.json', rows);
+  // PORT-021 (C3): tools/v335-seeds/C3.json holds inputs that reach the v3.3.5 branches of tree, timeline, waterfall, class,
+  // sequence and lifecycle no example reaches (each with its upstream source and a regex the drawn SVG must match). A page is
+  // about 1 MB of template, so only the diagram's <svg> element is kept: ParityTests.V335_svg_is_byte_identical_to_upstream.
+  const svgRows = [];
+  const seedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-c3-'));
+  fs.mkdirSync(out('goldens/v335-svg'), { recursive: true });
+  for (const seed of JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/v335-seeds/C3.json'), 'utf8'))) {
+    const input = `tests/fixtures/diagrams/v335-${seed.name}.${seed.type}.json`, svg = `tests/goldens/v335-svg/${seed.name}.${seed.type}.svg`;
+    write(`fixtures/diagrams/v335-${seed.name}.${seed.type}.json`, seed.doc);
+    const page = path.join(seedDir, 'page.html');
+    render(seed.type, path.join(ROOT, input), page);
+    const drawn = svgOf(fs.readFileSync(page, 'utf8'));
+    if (!drawn.startsWith('<svg viewBox=') || (seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`v335-${seed.name}.${seed.type}: branch not reached (${seed.source})`);
+    fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
+    svgRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, svg, card: 'C3' });
+  }
+  // PORT-022 (C4) to PORT-026 (C8): the v335 seeds. A rendering seed joins the SVG rows. A rejected seed (`fails`, or C8's
+  // `loadFails`) gets the real CLI's JSON receipt as its golden (ARCHIFY_DIAGNOSTIC_FORMAT=json under the scrubbed
+  // environment), repair content and supportedFixes included (PORT-032 decision 10):
+  // ParityTests.V335_architecture_diagnostics_match_upstream. `reach` is then a diagnostic code.
+  // - C4: tools/v335-seeds/C4.json, architecture inputs without layout.mode "auto", picked by V8 coverage of the non-auto
+  //   modules. PORT-031 (C13): tools/v335-seeds/C13.json (written by make-c13.mjs), the upstream examples as
+  //   layout.mode "auto" first drafts; upstream rejects half of them.
+  // - C5 (ERD, class), C6 (workflow), C7 (dataflow): picked by V8 coverage of the type's modules or taken from upstream's
+  //   tests. A C6 seed with `warns: true` renders and keeps its receipt's warnings, compiled in process the way
+  //   render-workflow.mjs does; its row is marked `ok: true`.
+  // - C8: change marks, emphasis, drilldowns, explanations, payloads and legend modes in the ten renderers; an `evidence`
+  //   seed rendered above.
+  const diagnosticRows = [];
+  fs.mkdirSync(out('goldens/v335-diagnostics'), { recursive: true });
+  const cliReceipt = (seed, input) => {
+    try {
+      execFileSync(process.execPath, [path.join(UP, `renderers/${seed.type}/render-${seed.type}.mjs`), path.join(ROOT, input), path.join(seedDir, 'page.html')],
+        { env: { ...cleanEnv, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' }, stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (e) {
+      if (e.status !== 1 || !e.stderr) throw e;
+      return JSON.parse(String(e.stderr)).diagnostics;
+    }
+    throw new Error(`${input}: the CLI rendered it (${seed.source})`);
+  };
+  const { compileWorkflow: compileWorkflowC6 } = await imp('renderers/workflow/workflow-compiler.mjs');
+  const { loadDiagramWithBrandMarks: loadWorkflowC6 } = await imp('renderers/shared/cli.mjs');
+  const v335Seeds = [
+    ...['C4', 'C13'].flatMap(card => JSON.parse(fs.readFileSync(path.join(ROOT, `tools/v335-seeds/${card}.json`), 'utf8')).map(seed => ({ ...seed, card }))),
+    ...c5Seeds.map(seed => ({ ...seed, card: 'C5' })),
+    ...JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/v335-seeds/C6.json'), 'utf8')).map(seed => ({ ...seed, card: 'C6' })),
+    ...c7Seeds.map(seed => ({ ...seed, card: 'C7' })),
+    ...c8Seeds.filter(seed => !seed.evidence).map(seed => ({ ...seed, card: 'C8' })),
+  ];
+  for (const seed of v335Seeds) {
+    const id = `v335-${seed.name}.${seed.type}`, input = `tests/fixtures/diagrams/${id}.json`;
+    write(`fixtures/diagrams/${id}.json`, seed.doc);
+    if (!seed.fails && !seed.loadFails) {
+      const svg = `tests/goldens/v335-svg/${seed.name}.${seed.type}.svg`;
+      const page = path.join(seedDir, 'page.html');
+      render(seed.type, path.join(ROOT, input), page);
+      const drawn = svgOf(fs.readFileSync(page, 'utf8'));
+      if (!drawn.startsWith('<svg viewBox=') || (!seed.warns && seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`${id}: branch not reached (${seed.source})`);
+      fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
+      svgRows.push({ name: id, type: seed.type, input, svg, card: seed.card });
+      if (!seed.warns) continue;
+    }
+    let diagnostics;
+    if (seed.warns) {
+      // Loaded with its brand marks and compiled as render-workflow.mjs:25 does, under the scrubbed environment.
+      const { diagram: workflow } = await loadWorkflowC6({ rendererDir: path.join(UP, 'renderers/workflow'), diagramType: 'workflow', defaultExample: 'x.json',
+        installProcessBoundary: false, argv: [process.execPath, 'render-workflow.mjs', path.join(ROOT, input), path.join(seedDir, 'page.html')] });
+      const compiled = diag.withIsolatedDiagnosticRecording(() => compileWorkflowC6({ workflow, qualityProfile: cleanEnv.ARCHIFY_QUALITY_PROFILE || workflow.meta?.quality_profile }));
+      if (!compiled.ok) throw new Error(`${id}: the CLI path rejects it (${seed.source})`);
+      diagnostics = compiled.receipt.diagnostics;
+      if (!diagnostics.length || diagnostics.some(({ severity }) => severity !== 'warning')) throw new Error(`${id}: no warning, or a non-warning (${seed.source})`);
+    } else diagnostics = cliReceipt(seed, input);
+    if (seed.reach && !diagnostics.some(({ code }) => new RegExp(seed.reach).test(code))) throw new Error(`${id}: expected diagnostic not reached (${seed.source})`);
+    const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
+    write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
+    diagnosticRows.push({ name: id, type: seed.type, input, diagnostics: golden, card: seed.card, ...(seed.warns ? { ok: true } : {}) });
+  }
+  write('fixtures/diagrams/v335-diagnostics-manifest.json', diagnosticRows);
+  fs.rmSync(seedDir, { recursive: true });
+  write('fixtures/diagrams/v335-svg-manifest.json', svgRows);
+  // The DIAGNOSIS blocks stay only for an architecture with meta.repository: the evidence goldens above are that pair.
+  for (const [type, kept] of [['architecture', true], ['workflow', false]]) {
+    if (fs.readFileSync(out(`goldens/${type}.evidence-rendered.html`), 'utf8').includes('id="code-analysis-dialog"') !== kept) throw new Error(`${type}.evidence: DIAGNOSIS blocks ${kept ? 'missing' : 'kept'}`);
+  }
+  // The notices block every page carries (Decision 3): its length and digest, so the port's embedded copy is checked against Node's.
+  const { softwareNoticesHtml } = await imp('renderers/shared/software-notices.mjs');
+  write('fixtures/js/software-notices.json', { length: Buffer.byteLength(softwareNoticesHtml), sha256: crypto.createHash('sha256').update(softwareNoticesHtml).digest('hex') });
+}
 // --- PORT-009 explainer: Unicode property tables, then tools/explainer-seeds/<group>.json -> tests/goldens/explainer/<group>/<name>.<json|html>
 // (layout: tools/explainer-seeds/README.md) ---
 // The regex classes the explainer modules use, as inclusive [first, last] code point ranges over 0..0x10FFFF, read from V8.
@@ -2412,6 +4024,7 @@ const unicodeRanges = (re) => {
 write('fixtures/js/unicode-props.json', {
   space: unicodeRanges(/^\s$/u), latin: unicodeRanges(/^\p{Script=Latin}$/u), letter: unicodeRanges(/^\p{L}$/u), number: unicodeRanges(/^\p{N}$/u),
   han: unicodeRanges(/^\p{Script=Han}$/u),
+  pictographic: unicodeRanges(/^\p{Extended_Pictographic}$/u), regionalIndicator: unicodeRanges(/^\p{Regional_Indicator}$/u), emojiModifier: unicodeRanges(/^\p{Emoji_Modifier}$/u),
 });
 // The seed runner, as children with the scrubbed environment: Node's oracle writes the goldens, the corrected oracle (Decisions 2 and 3)
 // writes a scratch tree, and each of its files that differs lands beside the Node golden as <name>.fixed.<ext>.

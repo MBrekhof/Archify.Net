@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Data-flow layout validation failed:\n- Node ids must be unique.\n- Nodes \"consent\" and \"consent\" are less than 10px apart — move one to another stage/row or adjust yOffset.\n- Flow \"identity + consent\" has a diagonal segment from (450, 157) to (474, 385) — align via[2] with its adjacent point by sharing the same x or y coordinate.\n- Flow \"accepted events\" references unknown target \"stream\".\n- Flow \"normalized facts\" references unknown source \"stream\".\n- [clean-flow/endpoint-side-direction] dataflow flows[2] id \"consent-enrichment\" \"edge\" -> \"consent\" final segment 3 [450, 157] -> [474, 385] does not honor toSide \"left\" — it must run horizontal rightward from the left; keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly.",
+  "error": "Data-flow layout validation failed:\n- Node ids must be unique.\n- Nodes \"consent\" and \"consent\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.\n- Flow \"identity + consent\" has a diagonal segment from (315, 157) to (474, 385) — give every node a unique id first.\n- Flow \"accepted events\" references unknown target \"stream\".\n- Flow \"normalized facts\" references unknown source \"stream\".\n- [clean-flow/endpoint-side-direction] dataflow flows[2] id \"consent-enrichment\" \"edge\" -> \"consent\" final segment 1 [315, 157] -> [474, 385] does not honor toSide \"left\" — it must run horizontal rightward from the left; keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly.",
   "diagnostics": [
     {
       "code": "clean-flow/endpoint-side-direction",
       "severity": "error",
-      "message": "[clean-flow/endpoint-side-direction] dataflow flows[2] id \"consent-enrichment\" \"edge\" -> \"consent\" final segment 3 [450, 157] -> [474, 385] does not honor toSide \"left\" — it must run horizontal rightward from the left; keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly.",
+      "message": "[clean-flow/endpoint-side-direction] dataflow flows[2] id \"consent-enrichment\" \"edge\" -> \"consent\" final segment 1 [315, 157] -> [474, 385] does not honor toSide \"left\" — it must run horizontal rightward from the left; keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly.",
       "subject": {
         "diagramType": "dataflow",
         "collection": "flows",
@@ -21,9 +21,9 @@
         "authoredField": "toSide",
         "sideOrigin": "authored",
         "side": "left",
-        "segmentIndex": 3,
+        "segmentIndex": 1,
         "from": [
-          450,
+          315,
           157
         ],
         "to": [
@@ -42,30 +42,61 @@
       "severity": "error",
       "message": "Node ids must be unique.",
       "subject": {
-        "diagramType": "dataflow"
+        "diagramType": "dataflow",
+        "path": "/nodes/4/id"
       },
-      "evidence": {},
+      "evidence": {
+        "duplicateId": "consent",
+        "firstPath": "/nodes/3/id",
+        "duplicatePath": "/nodes/4/id"
+      },
       "supportedFixes": []
     },
     {
-      "code": "layout/constraint",
+      "code": "dataflow/node-overlap",
       "severity": "error",
-      "message": "Nodes \"consent\" and \"consent\" are less than 10px apart — move one to another stage/row or adjust yOffset.",
+      "message": "Nodes \"consent\" and \"consent\" are less than 10px apart. Move one node in each overlapping pair to another stage/row or adjust yOffset, then revalidate.",
       "subject": {
-        "diagramType": "dataflow"
+        "diagramType": "dataflow",
+        "node": "consent",
+        "path": "/nodes/4/row"
       },
-      "evidence": {},
+      "evidence": {
+        "otherId": "consent",
+        "minimumGapPx": 10,
+        "stage": 2,
+        "row": 2
+      },
       "supportedFixes": []
     },
     {
-      "code": "layout/constraint",
+      "code": "dataflow/diagonal-via-segment",
       "severity": "error",
-      "message": "Flow \"identity + consent\" has a diagonal segment from (450, 157) to (474, 385) — align via[2] with its adjacent point by sharing the same x or y coordinate.",
+      "message": "Flow \"identity + consent\" has a diagonal segment from (315, 157) to (474, 385) — give every node a unique id first.",
       "subject": {
-        "diagramType": "dataflow"
+        "diagramType": "dataflow",
+        "collection": "flows",
+        "index": 2,
+        "path": "/flows/2/via/0",
+        "id": "consent-enrichment",
+        "from": "edge",
+        "to": "consent"
       },
-      "evidence": {},
-      "supportedFixes": []
+      "evidence": {
+        "segmentIndex": 1,
+        "viaIndex": 0,
+        "start": [
+          315,
+          157
+        ],
+        "end": [
+          474,
+          385
+        ]
+      },
+      "supportedFixes": [
+        "Give every node a unique id before adjusting route waypoints."
+      ]
     },
     {
       "code": "dataflow/unknown-endpoint",
@@ -82,20 +113,23 @@
         "endpoint": "target",
         "unknownNodeId": "stream",
         "availableNodeIds": [
-          "consent",
+          "web",
+          "mobile",
+          "edge",
           "pii",
           "warehouse",
           "features",
           "dashboard",
-          "model",
-          "web",
-          "mobile"
+          "model"
+        ],
+        "candidates": [
+          "pii",
+          "warehouse",
+          "features"
         ]
       },
       "supportedFixes": [
-        "set /flows/3/to to verified node id \"consent\"",
-        "set /flows/3/to to verified node id \"pii\"",
-        "set /flows/3/to to verified node id \"warehouse\""
+        "Check the source for the intended target and validate the diagram after correcting the reference."
       ]
     },
     {
@@ -113,20 +147,23 @@
         "endpoint": "source",
         "unknownNodeId": "stream",
         "availableNodeIds": [
-          "consent",
-          "edge",
           "web",
           "mobile",
-          "dashboard",
-          "model",
+          "edge",
           "pii",
-          "features"
+          "warehouse",
+          "features",
+          "dashboard",
+          "model"
+        ],
+        "candidates": [
+          "edge",
+          "web",
+          "mobile"
         ]
       },
       "supportedFixes": [
-        "set /flows/5/from to verified node id \"consent\"",
-        "set /flows/5/from to verified node id \"edge\"",
-        "set /flows/5/from to verified node id \"web\""
+        "Check the source for the intended source and validate the diagram after correcting the reference."
       ]
     }
   ]

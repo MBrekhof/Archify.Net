@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "source": "renderer",
+  "error": "Lifecycle validation failed:\n- mainPath[2] \"executin\" is not a state.",
+  "diagnostics": [
+    {
+      "code": "lifecycle/unknown-main-path-state",
+      "severity": "error",
+      "message": "mainPath[2] \"executin\" is not a state.",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/mainPath/2"
+      },
+      "evidence": {
+        "unknownStateId": "executin",
+        "candidates": [
+          "executing"
+        ],
+        "verifiedStateId": "executing"
+      },
+      "supportedFixes": [
+        "if \"executing\" is the intended main-path state in the source, set /mainPath/2 to \"executing\"",
+        "Check the source for the intended main-path state before replacing this reference."
+      ]
+    }
+  ]
+}

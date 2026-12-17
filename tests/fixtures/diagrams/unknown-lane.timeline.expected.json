@@ -19,7 +19,8 @@
           "release",
           "monitoring",
           "response"
-        ]
+        ],
+        "candidates": []
       },
       "supportedFixes": [
         "Set lane to one of the declared lane ids.",
@@ -41,7 +42,8 @@
           "release",
           "monitoring",
           "response"
-        ]
+        ],
+        "candidates": []
       },
       "supportedFixes": [
         "Set lane to one of the declared lane ids.",

@@ -1,3 +1,3 @@
 {
-  "text": "pie\n  \"\ud800\" : 1"
+  "error": "Label column \"k\", data row 1 contains a control character, Unicode line/paragraph separator or unpaired surrogate that the chart renderer cannot preserve. Use valid display text and LF line breaks."
 }

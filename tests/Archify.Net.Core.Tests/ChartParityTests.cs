@@ -15,7 +15,7 @@ public class ChartParityTests
     // Rows that differ from Node by a stated deviation (PORT-008 Task 11, docs/deviations.md), each pinned by its own fact below.
     static readonly HashSet<(string Group, string Name)> KnownDeviations =
     [
-        ("data", "json-deep-unread-column"), ("wrapper", "native-treeview"),
+        ("data", "json-deep-unread-column"),
         ("xychart", "pow-clamped-equal"), ("xychart", "pow-clamped-equal-negative"),
         ("quadrantChart", "phantom-empty-quadrant-label"), ("quadrantChart", "phantom-empty-point-label"), ("quadrantChart", "stress-points"),
         .. QuirkRows.SelectMany(group => group.Value.Select(row => (group.Key, row.Name))),
@@ -36,10 +36,10 @@ public class ChartParityTests
             [169] = "L1", [177] = "L1", [178] = "L1", [182] = "L1", [189] = "L1", [195] = "L1", [232] = "L1", [233] = "L1",
             [265] = "L1", [279] = "L1", [303] = "L1", [315] = "L1", [321] = "L1", [327] = "L1", [329] = "L1", [338] = "L1",
             [355] = "L1", [367] = "L1", [413] = "L1", [417] = "L1", [450] = "L1", [457] = "L1", [492] = "L1", [504] = "L1",
-            [509] = "L1", [525] = "L1", [538] = "L1", [544] = "L1", [552] = "L1", [556] = "L1", [563] = "L1", [567] = "L1",
+            [509] = "L1", [525] = "L1", [538] = "L1", [552] = "L1", [556] = "L1", [563] = "L1", [567] = "L1",
             [584] = "L1", [602] = "L1", [608] = "L1", [621] = "L1", [639] = "L1", [687] = "L1", [697] = "L1", [702] = "PL", [705] = "L1",
             [712] = "L1", [713] = "L1", [720] = "L1", [739] = "L1", [742] = "L1", [744] = "L1", [770] = "L1", [777] = "L1",
-            [818] = "L1", [827] = "L1", [841] = "L1", [853] = "L1", [856] = "L1", [880] = "L1", [883] = "L1", [908] = "L1",
+            [818] = "L1", [827] = "L1", [841] = "L1", [853] = "L1", [880] = "L1", [883] = "L1", [908] = "L1",
             [914] = "L1", [916] = "L1", [943] = "L1", [962] = "L1", [989] = "L1",
         },
         ["quadrantChart"] = new() {
@@ -156,11 +156,10 @@ public class ChartParityTests
         Assert.Equal("{\n  \"error\": \"The data file is not valid JSON.\"\n}", Run(Seed("data", "json-deep-unread-column")));
     }
 
-    // UPSTREAM-003: charts.mjs:11 keys NATIVE by `treeview`, but Pele detects `treeView`, so upstream never redirects a
-    // treeView-beta fence. The port keys it `treeView` (Martin, 2026-10-23) and redirects it like every other native type.
-    [Fact] public void TreeView_redirect_is_the_stated_deviation()
+    // UPSTREAM-003: until v3.2.0 charts.mjs keyed NATIVE by `treeview` and never redirected a treeView-beta fence; v3.3.5 keys
+    // it `treeView` (charts.mjs:11), as the port always did. The row is parity now; this fact keeps the text form.
+    [Fact] public void TreeView_redirects_as_upstream()
     {
-        Assert.Contains("A chart fence supports", Fixtures.Lf(Golden("wrapper", "native-treeview")));
         const string port = "{\n  \"error\": \"Mermaid treeView is drawn with the native tree shorthand, which Archify validates and lets readers explore.\",\n  \"example\": \"@tree id=...\"\n}";
         Assert.Equal(port, Run(Seed("wrapper", "native-treeview")));
         Assert.Equal(port, RunText("treeView-beta\n  a\n    b"));
@@ -684,8 +683,8 @@ public class ChartParityTests
 
     // UPSTREAM-007 (mermaid#8537, pele#61; Martin 2026-10-23): upstream counts an error's line in the text the diagram parsed,
     // after front matter, `%%` comment lines, directives and leading blank lines (and in sankey blank lines and, with S1,
-    // rows of blanks) are gone, and archify's pie legend drops a `showData` written on a later line than `pie` with the line
-    // breaks before it. The port counts lines as written in the fence: `\r\n`, `\n` and a lone `\r` each end one, and an
+    // rows of blanks) are gone (archify's pie legend also dropped line breaks until v3.3.5; pieInput keeps them). The port
+    // counts lines as written in the fence: `\r\n`, `\n` and a lone `\r` each end one, and an
     // error at the end of the text is on the last content line (the line of the last kept character that is not blank), not
     // on a blank or comment line after it, nor on the line after the "\n" Pele appends.
     // Each row's port output is Node's (for the row, or for its reference) with the line, in `line` and in the message, set
@@ -697,9 +696,9 @@ public class ChartParityTests
         ("lines", "pie-leading-blank-lines", 4, null), ("lines", "pie-crlf", 3, null), ("lines", "pie-lone-cr", 3, null),
         ("lines", "pie-crlf-front-matter", 7, null), ("lines", "pie-parse-error", 3, null), ("lines", "pie-eof", 3, null),
         ("lines", "pie-unclosed-string", 4, null), ("lines", "pie-color-semicolon", 3, null), ("lines", "pie-entity-before-error", 3, null),
-        ("lines", "pie-html-attribute-before-error", 4, null), ("lines", "pie-show-data-next-line", 4, null),
+        ("lines", "pie-html-attribute-before-error", 4, null),
         ("lines", "pie-show-data-blank-lines", 6, null), ("lines", "pie-show-data-same-line", 4, null),
-        ("lines", "pie-legend-blank-after-slice", 4, null), ("lines", "pie-crlf-parse-error", 3, null), ("lines", "pie-crlf-eof", 3, null),
+        ("lines", "pie-crlf-parse-error", 3, null), ("lines", "pie-crlf-eof", 3, null),
         ("lines", "xychart-comment", 4, null), ("lines", "xychart-front-matter", 5, null), ("lines", "xychart-directive-mid-line", 3, null),
         ("lines", "xychart-directive-before-error", 3, null), ("lines", "xychart-lexical", 3, null), ("lines", "xychart-eof", 4, null),
         ("lines", "quadrant-comment", 4, null), ("lines", "quadrant-front-matter", 5, null), ("lines", "quadrant-crlf", 3, null),
@@ -749,9 +748,10 @@ public class ChartParityTests
             Assert.Equal(WithLine(node, line), Run(Seed(group, name)));
             Assert.Null(FenceOracle(Seed(group, name)["text"]!.GetValue<string>(), line));
         }
-        // Every `lines` seed is a row here or a control.
+        // Every `lines` seed is a row here, a control, or a row Node reports correctly since v3.3.5 (charts.mjs:13-23 pieInput).
+        string[] parity = ["pie-show-data-next-line", "pie-legend-blank-after-slice"];
         foreach (var seed in SeedsOf("lines").Cast<JsonObject>().Select(seed => seed["name"]!.GetValue<string>()))
-            Assert.True(seed.StartsWith("control-", StringComparison.Ordinal) || LineRemapRows.Any(row => row.Group == "lines" && row.Name == seed), seed);
+            Assert.True(seed.StartsWith("control-", StringComparison.Ordinal) || parity.Contains(seed) || LineRemapRows.Any(row => row.Group == "lines" && row.Name == seed), seed);
     }
 
     // Node's error result with its line set to `line`, in `line` and in the message's "line N"; null when the message does
@@ -1360,14 +1360,15 @@ public class ChartParityTests
     static JsonArray SeedsOf(string group) => (JsonArray)DiagramLoader.ParseNode(Fixtures.Lf(SeedFile($"{group}.json")))!;
     static JsonObject Seed(string group, string name) => SeedsOf(group).Cast<JsonObject>().Single(seed => seed["name"]!.GetValue<string>() == name);
 
-    // {name, text} → compileExplainerChart(text); {name, file, bytes, spec} → chartFromData(bytes, file, spec).
+    // {name, text} → compileExplainerChart(text); {name, file, bytes, spec, quality?} → chartFromData(bytes, file, spec, {quality}).
     static string Run(JsonObject seed)
     {
         if (seed["text"] is { } text) return RunText(text.GetValue<string>());
         var spec = seed["spec"]!;
         var y = spec["y"]!.AsArray().Select(column => column!.GetValue<string>()).ToList();
         return ExplainerCharts.FromData(Convert.FromBase64String(seed["bytes"]!.GetValue<string>()), seed["file"]!.GetValue<string>(),
-            new ChartDataSpec(spec["kind"]!.GetValue<string>(), spec["x"]!.GetValue<string>(), y, spec["unit"]?.GetValue<string>())).ToJson();
+            new ChartDataSpec(spec["kind"]!.GetValue<string>(), spec["x"]!.GetValue<string>(), y, spec["unit"]?.GetValue<string>()),
+            seed["quality"]?.GetValue<string>()).ToJson();
     }
 
     static string RunText(string text)

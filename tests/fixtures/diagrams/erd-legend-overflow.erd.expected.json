@@ -15,9 +15,25 @@
       "evidence": {
         "rowCount": 1,
         "requiredTopY": 434,
-        "availableTopY": 438
+        "availableTopY": 438,
+        "verifiedRepair": {
+          "kind": "optional-viewbox-size",
+          "scope": "complete-erd-compile",
+          "changes": [
+            {
+              "op": "replace",
+              "path": "/meta/viewBox",
+              "value": [
+                980,
+                484
+              ]
+            }
+          ]
+        }
       },
       "supportedFixes": [
+        "If the canvas can grow, apply these edits together: set /meta/viewBox to [980,484].",
+        "If the canvas height can change, set /meta/viewBox to [980, 484] to place the legend below the content and routes.",
         "shorten legend labels, hide nonessential entries, or use a wider viewBox"
       ]
     }

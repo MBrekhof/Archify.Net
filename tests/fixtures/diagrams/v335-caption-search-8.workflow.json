@@ -1,0 +1,144 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Captions",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Release"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "col": 0,
+      "type": "backend",
+      "label": "Review"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "col": 1,
+      "type": "backend",
+      "label": "Notify"
+    },
+    {
+      "id": "n2",
+      "lane": "l0",
+      "col": 2,
+      "type": "backend",
+      "label": "Check policy"
+    },
+    {
+      "id": "n3",
+      "lane": "l0",
+      "col": 3,
+      "type": "backend",
+      "label": "Archive records"
+    },
+    {
+      "id": "n4",
+      "lane": "l0",
+      "col": 4,
+      "type": "backend",
+      "label": "Review"
+    },
+    {
+      "id": "n5",
+      "lane": "l0",
+      "col": 5,
+      "type": "backend",
+      "label": "Archive records"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "n0",
+      "to": "n1"
+    },
+    {
+      "id": "e1",
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "id": "e2",
+      "from": "n2",
+      "to": "n3"
+    },
+    {
+      "id": "e3",
+      "from": "n3",
+      "to": "n4"
+    },
+    {
+      "id": "e4",
+      "from": "n4",
+      "to": "n5"
+    }
+  ],
+  "groups": [
+    {
+      "id": "g0",
+      "lane": "l0",
+      "fromCol": 2,
+      "toCol": 5,
+      "label": "Audit"
+    },
+    {
+      "id": "g1",
+      "lane": "l0",
+      "fromCol": 2,
+      "toCol": 2,
+      "label": "Audit"
+    },
+    {
+      "id": "g2",
+      "lane": "l0",
+      "fromCol": 1,
+      "toCol": 3,
+      "label": "Sign-off"
+    },
+    {
+      "id": "g3",
+      "lane": "l0",
+      "fromCol": 0,
+      "toCol": 1,
+      "label": "Audit"
+    },
+    {
+      "id": "g4",
+      "lane": "l0",
+      "fromCol": 1,
+      "toCol": 4,
+      "label": "Blocking checks before release"
+    },
+    {
+      "id": "g5",
+      "lane": "l0",
+      "fromCol": 4,
+      "toCol": 5,
+      "label": "QA"
+    },
+    {
+      "id": "g6",
+      "lane": "l0",
+      "fromCol": 5,
+      "toCol": 5,
+      "label": "Audit"
+    },
+    {
+      "id": "g7",
+      "lane": "l0",
+      "fromCol": 1,
+      "toCol": 1,
+      "label": "Sign-off"
+    }
+  ]
+}

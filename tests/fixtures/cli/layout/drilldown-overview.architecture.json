@@ -1,0 +1,14 @@
+{
+  "args": [
+    "validate",
+    "architecture",
+    "drilldown-overview.architecture.json",
+    "--layout-json"
+  ],
+  "files": {
+    "drilldown-overview.architecture.json": "upstream/examples/drilldown-overview.architecture.json"
+  },
+  "exit": 0,
+  "stdout": "{\n  \"ok\": true,\n  \"diagram_type\": \"architecture\",\n  \"layout\": {\n    \"mode\": \"free\"\n  },\n  \"viewBox\": [\n    900,\n    420\n  ],\n  \"components\": [\n    {\n      \"id\": \"edge\",\n      \"type\": \"cloud\",\n      \"label\": \"Edge Ingress\",\n      \"x\": 60,\n      \"y\": 160,\n      \"width\": 140,\n      \"height\": 70,\n      \"pos\": [\n        60,\n        160\n      ]\n    },\n    {\n      \"id\": \"api\",\n      \"type\": \"backend\",\n      \"label\": \"API Service\",\n      \"x\": 340,\n      \"y\": 160,\n      \"width\": 180,\n      \"height\": 70,\n      \"pos\": [\n        340,\n        160\n      ]\n    },\n    {\n      \"id\": \"db\",\n      \"type\": \"database\",\n      \"label\": \"Database\",\n      \"x\": 640,\n      \"y\": 160,\n      \"width\": 150,\n      \"height\": 70,\n      \"pos\": [\n        640,\n        160\n      ]\n    }\n  ],\n  \"boundaries\": [],\n  \"connections\": [\n    {\n      \"from\": \"edge\",\n      \"to\": \"api\",\n      \"label\": \"HTTPS\",\n      \"variant\": \"emphasis\",\n      \"route\": \"auto\",\n      \"points\": [\n        [\n          200,\n          195\n        ],\n        [\n          340,\n          195\n        ]\n      ],\n      \"labelAt\": [\n        270,\n        185\n      ]\n    },\n    {\n      \"from\": \"api\",\n      \"to\": \"db\",\n      \"label\": \"SQL\",\n      \"variant\": \"default\",\n      \"route\": \"auto\",\n      \"points\": [\n        [\n          520,\n          195\n        ],\n        [\n          640,\n          195\n        ]\n      ],\n      \"labelAt\": [\n        580,\n        185\n      ]\n    }\n  ],\n  \"labels\": [\n    {\n      \"text\": \"HTTPS\",\n      \"x\": 253,\n      \"y\": 175,\n      \"width\": 34,\n      \"height\": 14,\n      \"labelAt\": [\n        270,\n        185\n      ]\n    },\n    {\n      \"text\": \"SQL\",\n      \"x\": 565,\n      \"y\": 175,\n      \"width\": 30,\n      \"height\": 14,\n      \"labelAt\": [\n        580,\n        185\n      ]\n    }\n  ]\n}\n",
+  "stderr": ""
+}

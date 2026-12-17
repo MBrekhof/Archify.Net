@@ -1,0 +1,23 @@
+{
+  "args": [
+    "deliver",
+    "sequence",
+    "checkout-ledger.sequence.json",
+    "--json"
+  ],
+  "files": {
+    "checkout-ledger.sequence.json": "upstream/examples/checkout-ledger.sequence.json"
+  },
+  "exit": 0,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"sequence\",\n  \"input\": \"<WORK>\\\\checkout-ledger.sequence.json\",\n  \"output\": \"<WORK>\\\\examples\\\\checkout-ledger-sequence.html\",\n  \"specification\": {\n    \"sha256\": \"7c0476b170341a64defb3d00c7b8a0b4469cc23fa01fa0c1536b4beb3ccab025\",\n    \"bytes\": 1992\n  },\n  \"artifact\": {\n    \"sha256\": \"97602d009980840f85612d04a54c761a4bee95e15493a09f8c27663539fc0562\",\n    \"bytes\": 932668\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"showcase\",\n    \"compositionStatus\": \"pass\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
+  "stderr": "",
+  "entries": [
+    "checkout-ledger.sequence.json",
+    "examples",
+    "examples\\checkout-ledger-sequence.delivery.json",
+    "examples\\checkout-ledger-sequence.html"
+  ],
+  "sidecars": {
+    "examples\\checkout-ledger-sequence.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"sequence\",\n  \"input\": \"<WORK>\\\\checkout-ledger.sequence.json\",\n  \"output\": \"<WORK>\\\\examples\\\\checkout-ledger-sequence.html\",\n  \"specification\": {\n    \"sha256\": \"7c0476b170341a64defb3d00c7b8a0b4469cc23fa01fa0c1536b4beb3ccab025\",\n    \"bytes\": 1992\n  },\n  \"artifact\": {\n    \"sha256\": \"97602d009980840f85612d04a54c761a4bee95e15493a09f8c27663539fc0562\",\n    \"bytes\": 932668\n  }\n}\n"
+  }
+}

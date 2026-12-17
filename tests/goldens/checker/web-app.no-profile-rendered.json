@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "bd26aa51db6a2751c1263e0c2d763e6b11939cdcf45a2b140e7936751f9e7a98",
-    "bytes": 825806
+    "sha256": "3f65a3010c46a3dbb81c653a2316e048a7528e54961de83bf7b91d146cbe1c08",
+    "bytes": 946217
   },
   "checks": [
     {
@@ -69,16 +69,16 @@
       "containerBorderRuns": 0,
       "labelRouteClearanceIssues": 0,
       "labelCanvasOverflowIssues": 0,
-      "minLabelRouteClearance": 20,
+      "minLabelRouteClearance": 55.2,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
-      "minProjectedNodeTextPx": 7.5,
-      "maxBends": 3,
-      "routesOverSuggestedBends": 1,
+      "minProjectedNodeTextPx": 7.75,
+      "maxBends": 2,
+      "routesOverSuggestedBends": 0,
       "maxStretch": 1,
       "routesOverSuggestedStretch": 0,
-      "minSegmentPx": 54,
-      "minInteriorSegmentPx": 104,
+      "minSegmentPx": 24,
+      "minInteriorSegmentPx": 181,
       "shortSegmentCount": 0,
       "shortEndpointSegmentCount": 0,
       "shortInteriorSegmentCount": 0,
@@ -92,20 +92,7 @@
     },
     "routeReview": {
       "crossings": [],
-      "detours": [
-        {
-          "relationship": {
-            "id": "jwt-verification",
-            "from": "auth",
-            "to": "api",
-            "label": "verify JWT",
-            "collectionIndex": 1,
-            "artifactIndex": 2
-          },
-          "bends": 3,
-          "stretch": 1
-        }
-      ]
+      "detours": []
     },
     "leadingSpace": {
       "measured": true,
@@ -120,10 +107,10 @@
     "desktopReadability": {
       "budgetBasis": "recognized-declared-wide",
       "readerContract": "declared-wide-v1",
-      "availableDiagramWidth": 1012.5,
-      "actualBudgetPx": 1012.5,
-      "actualReaderWidth": 1042.5,
-      "desiredReaderWidth": 1042.5,
+      "availableDiagramWidth": 930,
+      "actualBudgetPx": 930,
+      "actualReaderWidth": 960,
+      "desiredReaderWidth": 960,
       "viewportCap": 1376,
       "limit": "source-size",
       "requestedTargetPx": 7.5,
@@ -131,13 +118,11 @@
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "edge",
-        "id": "users-to-cdn",
-        "from": "users",
-        "to": "cdn"
+        "kind": "node",
+        "id": "auth"
       },
-      "minimumSourceTextPx": 8,
-      "minimumProjectedTextPx": 7.5,
+      "minimumSourceTextPx": 9,
+      "minimumProjectedTextPx": 7.75,
       "semanticTextCount": 28
     },
     "issues": []

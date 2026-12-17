@@ -1,0 +1,32 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Component \"x\" needs pos [x,y] or grid row/col when layout.mode is \"grid\".",
+    "subject": {
+      "diagramType": "architecture"
+    },
+    "evidence": {},
+    "supportedFixes": []
+  },
+  {
+    "code": "architecture/non-finite-component-geometry",
+    "severity": "error",
+    "message": "Component \"x\" has non-finite pos/size — pos and size must be [number, number].",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "x",
+      "path": "/components/0"
+    },
+    "evidence": {
+      "pos": null,
+      "size": [
+        120,
+        60
+      ]
+    },
+    "supportedFixes": [
+      "Set row and col or a finite [x, y] pos array on component \"x\"."
+    ]
+  }
+]

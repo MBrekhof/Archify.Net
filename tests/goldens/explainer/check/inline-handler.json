@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": false,
       "details": [
-        "14 unique DOM IDs"
+        "17 unique DOM IDs"
       ]
     },
     {
@@ -29,6 +29,26 @@
       "details": []
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/inline-handler",
+      "severity": "error",
+      "message": "Inline event attributes are not permitted.",
+      "subject": {
+        "input": "<html>",
+        "line": 531,
+        "component": "document",
+        "id": "x"
+      },
+      "evidence": {
+        "reason": "Inline event attributes are not permitted.",
+        "example": "Use the packaged reader event handlers."
+      },
+      "supportedFixes": [
+        "Use the packaged reader event handlers."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -44,7 +64,7 @@
         "message": "Inline event attributes are not permitted.",
         "subject": {
           "input": "<html>",
-          "line": 474,
+          "line": 531,
           "component": "document",
           "id": "x"
         },
@@ -58,25 +78,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/inline-handler",
-      "severity": "error",
-      "message": "Inline event attributes are not permitted.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "document",
-        "id": "x"
-      },
-      "evidence": {
-        "reason": "Inline event attributes are not permitted.",
-        "example": "Use the packaged reader event handlers."
-      },
-      "supportedFixes": [
-        "Use the packaged reader event handlers."
-      ]
-    }
-  ]
+  }
 }

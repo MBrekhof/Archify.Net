@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": true,
       "details": [
-        "13 unique DOM IDs"
+        "16 unique DOM IDs"
       ]
     },
     {
@@ -29,6 +29,26 @@
       "details": []
     }
   ],
+  "diagnostics": [
+    {
+      "code": "explainer/payload-escaping",
+      "severity": "error",
+      "message": "Unsafe raw characters in explainer-manifest.",
+      "subject": {
+        "input": "<html>",
+        "line": 531,
+        "component": "document",
+        "id": "explainer-manifest"
+      },
+      "evidence": {
+        "reason": "Unsafe raw characters in explainer-manifest.",
+        "example": "Escape <, >, &, U+2028 and U+2029 as JSON Unicode escapes."
+      },
+      "supportedFixes": [
+        "Escape <, >, &, U+2028 and U+2029 as JSON Unicode escapes."
+      ]
+    }
+  ],
   "composition": {
     "schemaVersion": 1,
     "profile": "standard",
@@ -44,7 +64,7 @@
         "message": "Unsafe raw characters in explainer-manifest.",
         "subject": {
           "input": "<html>",
-          "line": 474,
+          "line": 531,
           "component": "document",
           "id": "explainer-manifest"
         },
@@ -58,25 +78,5 @@
       }
     ],
     "nativeDiagrams": []
-  },
-  "diagnostics": [
-    {
-      "code": "explainer/payload-escaping",
-      "severity": "error",
-      "message": "Unsafe raw characters in explainer-manifest.",
-      "subject": {
-        "input": "<html>",
-        "line": 474,
-        "component": "document",
-        "id": "explainer-manifest"
-      },
-      "evidence": {
-        "reason": "Unsafe raw characters in explainer-manifest.",
-        "example": "Escape <, >, &, U+2028 and U+2029 as JSON Unicode escapes."
-      },
-      "supportedFixes": [
-        "Escape <, >, &, U+2028 and U+2029 as JSON Unicode escapes."
-      ]
-    }
-  ]
+  }
 }

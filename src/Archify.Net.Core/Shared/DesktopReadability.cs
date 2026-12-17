@@ -26,6 +26,19 @@ public static class DesktopReadability
     public const double DECLARED_WIDE_REFERENCE_BODY_HORIZONTAL_PX = 64;
     public const double DECLARED_WIDE_REFERENCE_DIAGRAM_HORIZONTAL_PX = 30;
 
+    public static double MaxWideReaderCanvasWidth(double fontPx)
+    {
+        var maxWideDiagramW = Math.Min(DECLARED_WIDE_READER_MAX_WIDTH,
+            DESKTOP_READABILITY_VIEWPORT.Width - DECLARED_WIDE_REFERENCE_BODY_HORIZONTAL_PX)
+            - DECLARED_WIDE_REFERENCE_DIAGRAM_HORIZONTAL_PX;
+        return Math.Floor(maxWideDiagramW * fontPx / MIN_PROJECTED_NODE_TEXT_PX);
+    }
+
+    // For renderers that emit an eligible Reader fit and minimum text declaration.
+    public static bool MeetsDesktopReadabilityFloor(double viewBoxWidth, double viewBoxHeight, double minimumSourceTextPx, double requestedMinimumTextPx) =>
+        DeclaredWideReadabilityBudget(viewBoxWidth, viewBoxHeight, minimumSourceTextPx, requestedMinimumTextPx)?.HardFloorMet
+        ?? ProjectedNodeTextPx(minimumSourceTextPx, viewBoxWidth) >= MIN_PROJECTED_NODE_TEXT_PX;
+
     public static double ProjectedNodeTextPx(double sourceFontPx, double viewBoxWidth, double diagramWidth = DESKTOP_READER_DIAGRAM_WIDTH)
     {
         if (!(double.IsFinite(sourceFontPx) && double.IsFinite(viewBoxWidth) && double.IsFinite(diagramWidth)) || viewBoxWidth <= 0 || diagramWidth <= 0)
