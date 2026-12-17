@@ -11,6 +11,28 @@ PORT-033) and `repin-335` is merged into `master`.
 
 Updated 2026-12-17 (later): **PORT-017 is planned as a chain** on branch `code-analysis` (cut from `master` `12be031`).
 
+Updated 2026-12-18: **PORT-040 (C1) is built, reviewed and pushed** on `code-analysis` (`3d0d7e7`); card in Review.
+
+## State: PORT-040, Code Analysis C1 (2026-12-18)
+
+- `archify code-analysis check` runs in the port with `--facts <raw-facts.json>` as its only input (no extractors yet).
+  Project `src/Archify.Net.CodeAnalysis`: `Check.cs` (bin/check.mjs), `Output.cs` (lock + atomic publish), `ModuleGraph.cs`,
+  `Evaluate.cs` + `Rules/`, `Review.cs`, `Overview.cs` + `Alignment.cs`, `Semantics.cs`, `Schemas.cs`, `Config.cs`.
+  CLI glue: `src/Archify.Net.Cli/Commands/CodeAnalysisCommand.cs`.
+- Commits: `253ebde`, `9348eaf` (foundation), stage branches `2ec784e` graph, `74c87f2` overlay, `7cb8d70` rules,
+  `3f7a7b6` review (merged by `7cab304`, `4f34785`, `2b8ec44`, `34ac774`), glue `55097d8`, review fixes `3d0d7e7`.
+- Goldens: `tests/fixtures/code-analysis` (53 cases, minted by `node tools/capture-code-analysis-fixtures.mjs`; a re-mint
+  was byte-identical). `CodeAnalysisReplayTests` replays every case through `Cli.Run` (77 command steps, 72 written
+  files, byte compare). Test totals: Cli 1319 at `55097d8`, 0 failed; 164 code-analysis tests at `3d0d7e7` (only test
+  files changed after the full run); Core 7272 (non-browser) at `3d0d7e7`, 0 failed.
+- The top-level usage keeps upstream's `code-analysis check` line with `[--facts raw-facts.json]`; `UsageEdit` in
+  `CliTestHost.cs` drops the other nine code-analysis lines.
+- Refusals unique to the port: no `--facts` → `extract/adapter-unavailable`; `--language` ≠ facts → `cli/usage`;
+  `duplicates.enabled` → `duplicates/not-ported` (PORT-045, CARD-3617); `external` → `external/not-ported` (PORT-041);
+  other subcommands print the card that ports them.
+- Reviews: `docs/reviews/2026-12-17-PORT-040/` (plan round 1, implementation round 2). Leftovers below the realistic bar:
+  PORT-046 (CARD-3618).
+
 ## State: Code Analysis chain (PORT-017, planned 2026-12-17)
 
 - Chain plan: `docs/superpowers/plans/2026-12-17-port017-code-analysis.md` (Martin's nine decisions, the "decided without
@@ -178,8 +200,8 @@ viewer stays JavaScript and is embedded verbatim. Correctness bar: rendered HTML
 
 ## Next
 
-0. PORT-040 (C1 of the Code Analysis chain): write its card plan from the chain plan, plan round, implement on
-   `code-analysis`.
+0. PORT-041 (C2, CARD-3606, external imports/SARIF) or PORT-043 (C4, CARD-3608, Roslyn C# adapter): both follow C1; each
+   writes its card plan and gets a plan round. Work stays on `code-analysis`.
 1. DIST-001 (CARD-3304): a binaries-only hand-over package of the MCP server for use from Claude. It carries four open
    questions for Martin (ship the skill, include the CLI, which Claude client, which runtimes).
 2. WB-001 (CARD-3587): ICU `ubrk` word breaks on Windows (decided (a)); takes `v335-han-note` back into the parity theory.
