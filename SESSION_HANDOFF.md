@@ -9,6 +9,19 @@ Updated 2026-11-26: PERF-003 (`7fd83fe`, `d603770`) and UPSTREAM-002 (`349c5a7`)
 Updated 2026-12-17: **the re-pin to upstream archify v3.3.5 is closed** (PORT-014, PORT-020 to PORT-034; C15 is
 PORT-033) and `repin-335` is merged into `master`.
 
+Updated 2026-12-17 (later): **PORT-017 is planned as a chain** on branch `code-analysis` (cut from `master` `12be031`).
+
+## State: Code Analysis chain (PORT-017, planned 2026-12-17)
+
+- Chain plan: `docs/superpowers/plans/2026-12-17-port017-code-analysis.md` (Martin's nine decisions, the "decided without
+  asking" list, the chain table). Plan review round 1 (Vibe) and its decisions: `docs/reviews/2026-12-17-PORT-017/`.
+- Chain cards, in order: C1 PORT-040 (CARD-3605, engine and `check`, `--facts`) → C2 PORT-041 (CARD-3606, external
+  imports/SARIF) → C3 PORT-042 (CARD-3607, `prepare` and the page) ; C4 PORT-043 (CARD-3608, Roslyn C# adapter) after
+  C1; C5 PORT-044 (CARD-3609, docs and merge) last. Each card writes its own plan and gets its own review rounds.
+- Split out: PORT-037 (`start`), PORT-038 (`task`/`--question`), PORT-039 (drift), PR impact on PORT-019. LimsBasic side:
+  ARCH-001 (CARD-3600) on the LimsBasic board, waits on C2.
+- C1 must also mint the duplicate-code rule card (decision 9).
+
 ## State: re-pin to v3.3.5 (closed 2026-12-17)
 
 - Pinned at tag `v3.3.5` (`9045d283`); `C:\projects\archify` is checked out detached there. Chain plan:
@@ -165,6 +178,8 @@ viewer stays JavaScript and is embedded verbatim. Correctness bar: rendered HTML
 
 ## Next
 
+0. PORT-040 (C1 of the Code Analysis chain): write its card plan from the chain plan, plan round, implement on
+   `code-analysis`.
 1. DIST-001 (CARD-3304): a binaries-only hand-over package of the MCP server for use from Claude. It carries four open
    questions for Martin (ship the skill, include the CLI, which Claude client, which runtimes).
 2. WB-001 (CARD-3587): ICU `ubrk` word breaks on Windows (decided (a)); takes `v335-han-note` back into the parity theory.
