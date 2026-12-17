@@ -9,12 +9,14 @@
 
 <sub>Archify.Net drawing itself: [`docs/images/archify-net.architecture.json`](docs/images/archify-net.architecture.json), rendered to [interactive HTML](https://mbrekhof.github.io/Archify.Net/docs/images/archify-net.html) by `archify finalize architecture` through the `archify-mcp` server.</sub>
 
-A C# port of [archify](https://github.com/tt-a1i/archify) 3.2.0, pinned at upstream tag `v3.2.0` (commit `208acba8`).
+A C# port of [archify](https://github.com/tt-a1i/archify) 3.3.5, pinned at upstream tag `v3.3.5` (commit `9045d283`).
+Upstream's Code Analysis, stories, PR review packs and README SVG export are not ported (see [Known deviations](#known-deviations-from-upstream)).
 It renders ten diagram types from JSON into standalone HTML with inline SVG, compiles Markdown or JSON `explainer` drafts (with embedded native diagrams and six Pele chart types) into one-page interactive answers, and checks the result.
-The correctness bar is byte parity: the HTML it writes is byte-identical to upstream's for the same input.
+The correctness bar is byte parity: the HTML it writes is byte-identical to upstream's for the same input, apart from two
+stated defaults (the page carries the port's own notices block, and no feedback footer unless the input asks for it).
 The reader-side viewer stays JavaScript and is embedded verbatim from `upstream/`.
 
-.NET 10, C# 14, no NuGet dependencies in the library.
+.NET 10, C# 14. The library has one NuGet dependency, AngleSharp 1.11.1, which the checkers use to read HTML where upstream uses parse5.
 
 ## Contents
 
@@ -48,8 +50,9 @@ The port is built library first (`Archify.Net.Core`), then a CLI, then an MCP se
 | PORT-007 | Re-pin to upstream 3.2.0: timeline DST ticks, waterfall time precision, erd bridges, migration contracts, CLI `browserCheck` | Done |
 | PORT-008 | Pele charts in C#: pie, xychart, quadrantChart, sankey, radar, venn | Done |
 | PORT-009 | The explainer type: one-page answers from a Markdown draft, `patch`, the explainer browser gate, `archify_patch` and the re-derived skill | Done |
+| PORT-014, PORT-020 to PORT-034 | Re-pin to upstream 3.3.5: all ten renderers, architecture `layout.mode: "auto"`, change marks, drilldowns, layout reports for every type, verified repair, the checker and explainer at v3.3.5, the port's own notices block, the re-derived skill | Done |
 
-The full suite (`dotnet test`) runs 7462 tests: 6387 in `Archify.Net.Core.Tests`, 1058 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (0 failed, 0 warnings; 76 of them are in the `Browser` category and need Chromium).
+The full suite (`dotnet test`) runs 8445 tests: 7272 in `Archify.Net.Core.Tests`, 1156 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (0 failed, 0 warnings; 93 of them are in the `Browser` category and need Chromium).
 Per-phase parity results and test counts are in [`docs/status.md`](docs/status.md).
 
 ## Quick start
@@ -101,7 +104,7 @@ profile as an option) and the repository root for evidence (see [Source evidence
 Input and validation problems come back as `Diagnostic` records with upstream's codes, messages, subjects, evidence
 and supported fixes. Any other renderer error comes back as an `internal/unclassified` diagnostic whose evidence names
 the exception type, as upstream's JSON-mode boundary does. All ten diagram types render. The facade throws only
-`NotSupportedException` (from `Check` when `RequireProvenance` is set, or from `Render`, `Layout` and `Validate` when passed `DiagramType.Explainer` — use `RenderExplainer`), `ArgumentOutOfRangeException` (from `Layout` outside `Architecture` and `Workflow`), and `ArgumentNullException` (when `Check` is given a null `byte[]`).
+`NotSupportedException` (from `Check` when `RequireProvenance` is set, or from `Render`, `Layout` and `Validate` when passed `DiagramType.Explainer` — use `RenderExplainer`) and `ArgumentNullException` (when `Check` is given a null `byte[]`).
 
 The facade is named `ArchifyNet`, not `Archify`: a class of that name inside namespace `Archify.Net` cannot be named
 from consumer code.
@@ -125,29 +128,27 @@ All ten types are ported.
 
 ### Charts
 
-archify 3.2.0 draws charts for its explainer type with a vendored copy of Pele 1.3.0. `src/Archify.Net.Core/Pele` ports
-it. The six chart fence types (pie, xychart, quadrantChart, sankey, radar, venn) render to SVG as archify 3.2.0 does,
+archify 3.3.5 draws charts for its explainer type with a vendored copy of Pele 1.3.0. `src/Archify.Net.Core/Pele` ports
+it. The six chart fence types (pie, xychart, quadrantChart, sankey, radar, venn) render to SVG as archify 3.3.5 does,
 byte for byte, apart from the deviations in [`docs/deviations.md`](docs/deviations.md#pele-charts-port-008). They are
 reached through the explainer type (below): a `mermaid` fence or a chart data file in an explainer draft.
 
 ### Explainer
 
-archify 3.2.0's `explainer` type turns a Markdown (or JSON) draft into a one-page answer: the conclusion first, then
+archify 3.3.5's `explainer` type turns a Markdown (or JSON) draft into a one-page answer: the conclusion first, then
 structured panels with native diagrams and charts. `ArchifyNet.RenderExplainer` renders it from the library; the CLI takes it
 in `validate`, `deliver`, `render`, `check`, `patch` and `finalize` (`archify finalize explainer answer.archify.md answer.html
 --browser-check` adds the browser gate), and `archify-mcp` in `archify_validate`, `archify_render`, `archify_finalize` and
 `archify_patch`. A page equals upstream's byte for byte except its gzip payloads, which are .NET's stream and inflate to the
-same bytes (see [`docs/deviations.md`](docs/deviations.md#explainer-port-009)).
+same bytes, and its notices block and feedback footer (see [`docs/deviations.md`](docs/deviations.md#explainer-port-009)).
 
 Showcase: [`showcase/explainer/`](showcase/explainer/index.html) holds four explainers rendered by the port with
-`archify deliver explainer <case>.archify.md <case>.html --quality standard`, from the drafts of upstream's cases. Three of
-upstream's drafts are Chinese; the showcase has English translations of them, and `tls-first-visit` as upstream wrote it. Live at
+`archify deliver explainer <case>.archify.md <case>.html --quality standard`, from the v3.3.5 drafts of upstream's cases. Three
+of upstream's drafts are Chinese; the showcase has English translations of them, and `tls-first-visit` as upstream wrote it. Live at
 https://mbrekhof.github.io/Archify.Net/showcase/explainer/ next to upstream's own copies at
-https://tt-a1i.github.io/archify/cases/explainer/. The committed pages equal a v3.2.0 render of the same drafts
-(`Showcase_pages_match_upstream`). Upstream's own Chinese drafts stay in the parity suite (the `cases` seed group). Upstream's
-committed `docs/cases/explainer/*.html` do not equal a v3.2.0 render: each of their native children carries
-`<meta name="generator" content="archify 3.1.1-dev.1">` where v3.2.0 writes `archify 3.2.0`, from an older build. So their children's
-SHA-256, manifest, bundle digest and `data-revision` differ from a v3.2.0 render; every other child byte is equal.
+https://tt-a1i.github.io/archify/cases/explainer/. The committed pages are the port's render at its public defaults
+(`Showcase_pages_are_the_ports_render_of_their_drafts`); the same drafts rendered with upstream's defaults equal Node's
+v3.3.5 output (the `showcase` seed group). Upstream's own Chinese drafts stay in the parity suite (the `cases` seed group).
 
 ## Source evidence
 
@@ -346,7 +347,7 @@ locales, HTML template and brand-mark catalog from `upstream/` as resources, so 
 ## Updating fixtures from upstream
 
 `tools/capture-fixtures.mjs` is a dev-time tool that mints the goldens, receipts, layout reports and Js fixtures
-from upstream. Fixtures are minted on Windows with Node 24.12.0 and an upstream repo checkout at `C:\projects\archify` on tag `v3.2.0` (`208acba8`). It reads
+from upstream. Fixtures are minted on Windows with Node 24.12.0 and an upstream repo checkout at `C:\projects\archify` on tag `v3.3.5` (`9045d283`). It reads
 the skill package root inside it, `C:\projects\archify\archify`. It is deterministic: a re-run on the pinned commit
 rewrites every file byte-identically. CI never runs it; the test suite only reads what it committed.
 
@@ -367,6 +368,8 @@ tools/capture-fixtures.mjs`, and add the matching row to `ParityTests`.
 - PORT-008 research and plan (Pele charts): `docs/superpowers/specs/2026-10-23-port008-pele-research.md` and `docs/superpowers/plans/2026-10-23-port008-pele-charts.md`.
 - PORT-009 plan (explainer): `docs/superpowers/plans/2026-10-24-port009-explainer.md`.
 - TRANS-001 plan (English explainer showcase): `docs/superpowers/plans/2026-10-25-trans001-showcase-english.md`.
+- Re-pin to 3.3.5: the chain plan `docs/superpowers/plans/2026-12-14-port014-upstream-335.md` (C1 to C15, each with its own plan
+  in the same folder); reviews per card in `docs/reviews/`.
 - `SESSION_HANDOFF.md`: current state, carried items and the next step.
 
 ## Known deviations from upstream

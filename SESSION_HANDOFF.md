@@ -6,228 +6,38 @@ Updated 2026-12-02: PORT-013 (`39b13e6`) is done and on `master`; see its sectio
 
 Updated 2026-11-26: PERF-003 (`7fd83fe`, `d603770`) and UPSTREAM-002 (`349c5a7`) are done and on `master`; see their sections below.
 
-Updated 2026-12-15: **PORT-014 (C1 of the re-pin to upstream v3.3.5) is done on the integration branch `repin-335`**, and
-PORT-020 (C2, the shared layer), PORT-021 (C3, six renderers) and PORT-022 (C4, architecture without auto) followed the
-same day; the chain continues with PORT-023 to PORT-033. See "State: the re-pin to v3.3.5" directly below. `master`
-stays on v3.2.0 parity until that branch is green.
+Updated 2026-12-17: **the re-pin to upstream archify v3.3.5 is closed** (PORT-014, PORT-020 to PORT-034; C15 is
+PORT-033) and `repin-335` is merged into `master`.
 
-Updated 2026-12-16: PORT-023 (C5, ERD and class relationships), PORT-024 (C6, workflow), PORT-025 (C7, dataflow)
-PORT-026 (C8, change marks) and PORT-027 (C9, layout reports) are done on `repin-335`, then PORT-028 (C10), PORT-031
-(C13), PORT-029 (C11) and PORT-030 (C12); the chain continues with PORT-032 (C14).
+## State: re-pin to v3.3.5 (closed 2026-12-17)
 
-Updated 2026-12-17: PORT-032 (C14, verified repair) is done on `repin-335`; only C15 (PORT-033) is left.
+- Pinned at tag `v3.3.5` (`9045d283`); `C:\projects\archify` is checked out detached there. Chain plan:
+  `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`; every card's plan with its Outcome is in the same folder and
+  its reviews in `docs/reviews/` (`summary.md`, one row per card). Martin's decisions are on PORT-014 and in the plans.
+- Not ported, each on its card: Code Analysis and `start` (PORT-017), stories (PORT-018), PR review packs (PORT-019),
+  `export-svg` (PORT-036); the list of rare-input leftovers is "Not ported" in `docs/deviations.md`.
+- Two v3.3.5 seed rows are exempted by name (`ParityTests.HostDeviationSvgs`, Martin 2026-12-17): `v335-han-note` (WB-001,
+  CARD-3587, option (a) decided, not built) and `v335-showcase-offset-seconds` (TZ-001, still open). Whoever builds either
+  takes its row back in.
+- Test totals at the close (`dotnet test`, Browser included): Core 7272, Cli 1156, Mcp 17, 0 failed.
+- Seams the test assemblies switch on in `UpstreamDefaults.cs`: `TemplateWriter.FeedbackLinksWhenAbsent` (the port's public
+  default is no feedback footer, decision 8) and `SoftwareNotices.Override` (the port's pages carry the repo-root notices,
+  PORT-034), so goldens stay Node's output.
+- Capture tooling: `node tools/capture-fixtures.mjs` (about 15 minutes; `--shared-only` in seconds) and
+  `node tools/capture-cli-fixtures.mjs` (about 25 minutes, needs the Playwright headless shell); seeds per chain card in
+  `tools/v335-seeds/`; explainer seeds in `tools/explainer-seeds/` (`run.mjs --oracle node --only <group>`; the `showcase`
+  group pins each draft's text inline, so sync it when a draft changes).
+- Comparing failure lists: theory names carry truncated path arguments, so compare per (method, first argument) with
+  counts, never as sets of names.
+- Agent worktrees: the Agent tool's `isolation: "worktree"` cuts from `master`; make worktrees by hand
+  (`git worktree add -b <b> .claude/worktrees/<b> <branch>`). Background agents stall silently on their own background
+  runs: tell them to run tests in the foreground, and run the stall check (memory `background-agent-stall-watch`).
+- Open with Martin: TZ-001 (decides the Monrovia row too); UPSTREAM-018/019 ("not now", one issue for both when he says
+  so); PORT-035 stays parked; packed tools / package releases are not refreshed (needs his go).
 
-Updated 2026-12-17 (later): PORT-034 (the port's own notices block, decision 3) is done on `repin-335`. Pages carry the
-repo-root four files; the test assemblies switch to upstream's through `SoftwareNotices.Override` (set in each
-`UpstreamDefaults`), so goldens and receipts stay Node's. The four `showcase/explainer` pages were re-rendered. Plan:
-`docs/superpowers/plans/2026-12-17-port034-notices-block.md`; reviews `docs/reviews/2026-12-17-PORT-034/` (Vibe 0/0/0
-twice). Red unchanged: Core 2 of 7,274, Cli 1 of 1,067, Mcp 2 of 14 (Category!=Browser). Next: PORT-033 (C15).
-
-## State: the re-pin to v3.3.5 (PORT-014, PORT-020 to PORT-022 done 2026-12-15, PORT-023 to PORT-031 2026-12-16, PORT-032 2026-12-17; PORT-033 open)
-
-- The re-pin to archify v3.3.5 (commit `9045d283`) is a chain of fifteen cards, C1 to C15, on the integration branch
-  `repin-335`. Plan with the chain: `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`; its last section maps
-  C2..C15 to the board cards PORT-020..PORT-033 with the red rows each one turns green. Martin's nine decisions are in
-  the plan and on PORT-014. Each later card gets its own plan and plan review when it starts.
-- **C1 (PORT-014) is done on `repin-335`:** `90970d5` (`upstream/` re-copied), `2788fdf` (Apache-2.0 licence files, the
-  software-notices block), `8951100` (template FEEDBACK / DIAGNOSIS blocks, `EXPLANATIONS_DATA` / `PAYLOADS_DATA` filled
-  empty, feedback footer off by default, `ru` and `th`, usage text), `cdab229` (capture tooling for v3.3.5 and every
-  fixture re-minted), `2cd5e8b` (notices block on the contact sheet, two capture gaps), `9fb5ac4` (hand-written
-  expectations), `ccdb20e` (capture gaps from the second implementation review). Reviews: `docs/reviews/2026-12-14-PORT-014/` (plan 2/8/1
-  all taken; implementation Mistral Vibe 0/0/1, Fable 0/4/0 all taken).
-- **The branch is red by design: 892 of 7,706 tests** (Core 628, Cli 261, Mcp 3), every row mapped to a chain card. The
-  work list is `.superpowers/sdd/2026-12-14-port014/red-list.md` with `red-cli.md`, `red-explainer.md` and `red-raw.md`
-  beside it (git-ignored workspace; the counts per card are also in the plan and on each card). `master` stays on v3.2.0
-  parity and green until the branch is green.
-- `C:\projects\archify` is checked out detached at `v3.3.5`. Both capture scripts are deterministic at this commit:
-  `node tools/capture-fixtures.mjs` (about 15 minutes) and `node tools/capture-cli-fixtures.mjs` (about 25 minutes, needs
-  the Playwright headless shell). New in the capture: `taggedImport` (in-memory edits of upstream modules by anchor,
-  through `module.registerHooks`), the `v335` group with `tests/fixtures/diagrams/v335-manifest.json` (each row names
-  its chain card), the folded `sidecar-failure` group.
-- Test seam for decision 8: `TemplateWriter.FeedbackLinksWhenAbsent` is `false` in the port; each test assembly switches
-  it on in `UpstreamDefaults.cs` so that goldens stay Node's output.
-- **C2 (PORT-020, the shared layer) is done on `repin-335`:** `5ac92ab` (repository evidence), `a380907` (leaf
-  functions), `13cc108` (plan and plan review), `b9ec4f0` (diagnostics, load gates, the explanations / payloads data
-  blocks), `366642e` (svg-semantics drilldowns), `b7f46f7` (geometry), `d90fece` (legend), `2f3de04` (route-crossings),
-  `8093ad1` (svg-tags subset), `d0a80ef` (arrowhead), `0f4a531` (route-proposal-clearance), `a291ca4`
-  (automatic-labels), `725e78e` and `14bd5e4` (review fixes). Plan: `docs/superpowers/plans/2026-12-15-port020-shared-layer-335.md`.
-  Reviews: `docs/reviews/2026-12-15-PORT-020/` (plan 0/18/4; implementation Mistral Vibe 0/2/3, Fable 0/2/1).
-  Every shared module has a fixture in `tests/fixtures/js/` read by `SharedLayerTests` (32 tests);
-  `node tools/capture-fixtures.mjs --shared-only` re-captures only those in seconds. What C2 left for later cards is
-  written on PORT-022 (the architecture-only options of `placeAutomaticLabels`), PORT-026 and PORT-032.
-- **Red after C2: Core 618 of 6,586, Cli 258 of 1,149, Mcp 3 of 17.** One test has more red rows than after C1:
-  `ParityTests.Invalid_diagram_diagnostics_match_upstream_receipt` (0 to 1), green at C14. `red-raw.md` was written
-  before `ccdb20e`, so it lacks four Cli rows that commit added (`arguments/validate-with-layout-*` 3, C9;
-  `finalize/no-update-notice-json`, C4).
-- **C3 (PORT-021, six renderers) is done on `repin-335`** (2026-12-15): `f729d84` (plan and plan review), `4317b5d`
-  (reference candidates, emoji classes, `validateTranslations`), `8badd9f` (90 C3 fixture rows), per type `0f719e0`
-  waterfall, `206d0e4` timeline, `c20ac3a` sequence, `ed4dcb9` class, `f0e64fd` tree, `0260048` lifecycle, then
-  `168bb29` (shared `ArchifyNet.RenderDiagramHtml`), `62066c3`, `c9b12ba`, `bda6187` (review fixes). Plan with its
-  outcome: `docs/superpowers/plans/2026-12-15-port021-six-renderers-335.md`. Reviews `docs/reviews/2026-12-15-PORT-021/`
-  (plan 1/6/1; implementation Mistral Vibe 0/1/3, Fable 0/2/0). The six type tasks ran in parallel worktrees under
-  `.claude/worktrees/agent-*` (removed with their branches 2026-12-15; their commits are cherry-picked).
-- **Red after C3 (Category!=Browser unless noted): Core 527 of 6,691, Cli 172 of 1,060, Cli browser 43 of 89, Mcp 3 of
-  14.** Two C3 rows stay red: `v335-showcase-offset-seconds` (follows TZ-001, still open) and `v335-han-note`
-  (WB-001, CARD-3587: Martin chose (a) 2026-12-15, ICU `ubrk` on Windows, today's tokenizer elsewhere; not built yet). What C3 left for C5, C11 and C14 is written on PORT-023, PORT-029, PORT-032.
-- **Comparing failure lists:** theory names carry truncated path arguments, so compare per (method, first argument)
-  with counts, never as sets of names; and a list from another worktree differs in its paths.
-- **C4 (PORT-022, architecture without `layout.mode: "auto"`) is done on `repin-335`** (2026-12-15): `6f73e96` (plan and
-  plan review), `d97293f` (fixtures: 38 seeds in `tools/v335-seeds/C4.json`, `architecture-router.json`, the
-  `v335-diagnostics` manifest and goldens), `95901f0` (`AutomaticLabels` architecture options), `00529b0` (v3.2.0 router
-  renamed `Routing320`, kept for class and ERD until C5), `8eafe99` (v3.3.5 router), `7a2b480` (compiler, boundaries,
-  composition, placement subset, output; `ArchitectureRenderer.cs` is now only the entry), `ef6db0e` (validation),
-  `fc5018b` (diagnostic goldens captured inside a recording), `ebb4e18` (review coverage seeds, 47 seeds now). Plan with
-  its outcome: `docs/superpowers/plans/2026-12-15-port022-architecture-non-auto-335.md`. Reviews
-  `docs/reviews/2026-12-15-PORT-022/` (plan Vibe 0/2/1; implementation Vibe 0/0/0, Fable 0/2/2). `layout.mode: "auto"`
-  throws `NotSupportedException` naming PORT-031 until C13. Tasks 2 and 3 ran in worktrees under `.claude/worktrees/`
-  (removed with their branches; fast-forwarded). The Agent tool's `isolation: "worktree"` cut its worktrees from `master`,
-  not from the current branch: make worktrees by hand (`git worktree add -b <b> .claude/worktrees/<b> repin-335`).
-- **Red after C4: Core 508 of 6,800, Cli 150 (all categories), Mcp 2.** No test turned red. Every C4 row is green.
-- **C5 (PORT-023, ERD and class relationships on the v3.3.5 router) is done on `repin-335`** (2026-12-16).
-  - Commits:
-    - `e4ff95b`: plan and plan review;
-    - `061abf8`: Tasks 1 and 2. 19 seeds in `tools/v335-seeds/C5.json` and `tests/fixtures/js/class-erd-router.json`,
-      replayed by `ClassErdRouterTests`; plus the class/ERD `createRouter` options, `Router.Ports` and `typeOwned`;
-    - `f9b0087`: class `planClassRelationships`;
-    - `8ca053c`: round 2 fixes;
-    - `a162033`: ERD re-ported as `partial class ErdCompiler` in `Erd/ErdLayout.cs`, `ErdRouting.cs`, `ErdSvg.cs` and
-      `ErdValidation.cs`, with `ErdRenderer.cs` now only the entry. Made in the hand-made worktree `c5-erd` and merged
-      in `2513467`;
-    - `4592711`: `Routing320.cs` deleted.
-  - Plan with its outcome: `docs/superpowers/plans/2026-12-16-port023-erd-class-relationships-335.md`.
-  - Reviews in `docs/reviews/2026-12-16-PORT-023/`:
-    - plan, Vibe: 2/3/1;
-    - implementation, Vibe: 0/2/0 and 0/0/0;
-    - final, Fable: 0/0/1.
-  - `erd-unplaced-labelled` is parity now: its deviation is gone.
-- **Red after C5: Core 492 of 6,900, Cli 145, Mcp 2.** No test turned red.
-- **C6 (PORT-024, workflow) is done on `repin-335`** (2026-12-16).
-  - Commits:
-    - `b867a00`: plan and plan review;
-    - `37e0787`: Task 1, 31 seeds `tools/v335-seeds/C6.json` and the C6 capture loop with its two-path check;
-    - `e6a58f6`: Task 2, layout;
-    - `8293f41`: Task 3, gates and receipt;
-    - `be81dcb`: Task 4, routing and retries (via the hand-made worktree `c6-layout`, merged in `7c910fb`);
-    - `6d78b38`: Task 5, renderer warnings in Cli validate and deliver.
-  - The C# files were patched, not re-ported: 171 of 250 upstream functions only moved.
-  - Unlike C3 to C5, the port's v3.2.0 fix probing (`AcceptsFix`, the crossing and placement wrappers) stays until C14
-    (plan decision 2).
-  - Plan with its outcome: `docs/superpowers/plans/2026-12-16-port024-workflow-335.md`. The function map is
-    `.superpowers/sdd/2026-12-16-port024/function-map.md`.
-  - Reviews in `docs/reviews/2026-12-16-PORT-024/`: plan, Vibe 1/5/1; implementation, Vibe 0/0/0; final, Fable 0/0/1.
-- **Red after C6: Core 390 of 6,934, Cli 134, Mcp 2.** No test turned red. The workflow rows still red are C9 (`ok`,
-  `diagram_type`), C14 (`supportedFixes`, `verifiedRepair`) and C8.
-- **C7 (PORT-025, dataflow) is done on `repin-335`** (2026-12-16).
-  - Commits:
-    - `5c0cb65`: plan and plan review;
-    - `79d5470`: the re-port, made in the hand-made worktree `c7-dataflow`;
-    - `b9151ed`: Task 1, 37 seeds `tools/v335-seeds/C7.json`, the C7 capture loop with its two-path check, and
-      `tests/fixtures/js/dataflow-model.json` (the stage-row results and every bypass decision);
-    - `da6edf5`: merge;
-    - `fbe9434`: `DataflowModelTests` (53 rows).
-    - `repin-335` was fast-forwarded to `fbe9434`.
-  - Re-ported module by module, as the ERD was: one `partial class` per build, a file per upstream module. The bypass
-    search recompiles the whole build per candidate. `DataflowCompiler.Automatic.cs` is gone.
-  - No probe or repair code: gates at `discoverFixes: false`, everything else C14.
-  - The spread-rows fallback verifies with the port's v3.2.0 `ArtifactChecker` (plan decision 3; noted on PORT-029).
-  - `DataflowModelRecorder` is a test-only hook, null in every render.
-  - Plan with its outcome: `docs/superpowers/plans/2026-12-16-port025-dataflow-335.md`. Function map, minimal inputs
-    and the `Js.Sort` patch: `.superpowers/sdd/2026-12-16-port025/`.
-  - Reviews in `docs/reviews/2026-12-16-PORT-025/`: plan, Vibe 0/4/2; implementation, Vibe 0/0/0; final, Fable 1/0/0,
-    with 7,470 differential inputs. Its one finding is parked on PORT-035 (CARD-3592, Backlog): `Js.Sort` orders a
-    NaN comparator result differently from V8. It is the same family as PORT-023 R4-1.
-- **Red after C7: Core 380 of 7,024, Cli 134, Mcp 2.** No test turned red. The dataflow rows still red are C14
-  (`df-unknown-endpoint`, `df-duplicate-node`: repair content) and C8 (`v335-change`, `v335-emphasis`).
-- **C8 (PORT-026, change marks in all ten renderers) is done on `repin-335`** (2026-12-16).
-  - Commits: `c5609fb` plan and plan review; `46dc01e` Task 0, `Shared/ChangeMarks.cs` and `change-marks.json`;
-    `c288c69` Task 1, 83 seeds `tools/v335-seeds/C8.json`; renderers in three hand-made worktrees, T1 `77c9035`
-    (architecture, workflow, sequence, dataflow, lifecycle), T2 `dc88e2f` `0af992d` `5994f8f` (ERD, class), T3
-    `ef6993b` (tree, timeline, waterfall), merged in `e9951af`, `e160fae` and earlier; `c2dad55` router fixture rows.
-    Worktrees and branches removed.
-  - Two upstream class-marker defects are fixed in the port (known-deviation rows in `ClassMarkerDefinitionTests`,
-    `docs/deviations.md`; UPSTREAM-018 CARD-3593, UPSTREAM-019 CARD-3594).
-  - Plan with its outcome: `docs/superpowers/plans/2026-12-16-port026-change-marks-335.md`. Reviews in
-    `docs/reviews/2026-12-16-PORT-026/`: plan, Vibe 0/5/2; implementation, Vibe 0/0/2. No Fable.
-- **Red after C8: Core 351 of 7,126, Cli 119, Mcp 2.** No test turned red. The C8 rows still red: 3 render rows on
-  auto layout (C13), 4 `layout/*` Cli rows (C9), 2 workflow `finalize --quality standard` Cli rows (C11).
-- **C9 (PORT-027, layout reports) is done on `repin-335`** (2026-12-16): `59c20c4`. `--layout-json` for all ten native
-  types (each renderer's own branch; dataflow, lifecycle and sequence through the new `LayoutReport.FromSvg`), reports
-  lead with `ok` and `diagram_type`, `validate --json --with-layout`, the v3.3.5 explainer and `inspect` texts, MCP
-  `withLayout`. Plan with its outcome: `docs/superpowers/plans/2026-12-16-port027-layout-reports-335.md`. Reviews in
-  `docs/reviews/2026-12-16-PORT-027/`: plan, Vibe 0/2/0; implementation, Vibe 0/0/1.
-- **Red after C9: Core 268 of 7,126, Cli 82, Mcp 2.** No test turned red. The validate rows still red are C11 (checker
-  issues) and C14 (repair content); `Unclassified_render_failure_names_the_input` is stale since C5 (noted on PORT-033).
-- **C10 (PORT-028, the HTML5 parser spike) is done** (2026-12-16): `b3339a3`,
-  `docs/superpowers/plans/2026-12-16-port028-html-parser-spike.md`; scripts in `.superpowers/sdd/2026-12-16-port028/`.
-  parse5 and AngleSharp 1.11.1 agree on tree shape and element start offsets on all 262 repository pages, but
-  AngleSharp gives no position for `<svg>` and no end offsets, which `explainer/check.mjs` needs. **Martin chose D4
-  (a) on 2026-12-16:** AngleSharp in Core plus a hand-written scanner for the missing offsets.
-- **C13 (PORT-031, architecture `layout.mode: "auto"`) is done** (2026-12-16): plan and Outcome in
-  `docs/superpowers/plans/2026-12-16-port031-architecture-auto-335.md`; reviews in `docs/reviews/2026-12-16-PORT-031/`
-  (plan Vibe 0/3/1; implementation Vibe 1/1/3, the blocking one not reproduced). About 6,100 upstream lines, ported as
-  Task P (main tree) and four parallel worktree tasks B, C, D1 and D2, then merged. All 21 auto rows are byte-identical:
-  the 3 `v335-auto*` rows and 18 new `v335-c13-*` rows (`tools/v335-seeds/make-c13.mjs`: the 9 upstream examples as
-  auto first drafts). **Red after C13: Core 265 of 7,144, Cli 82, Mcp 2.** No test turned red.
-- **C11 (PORT-029: checker, viewer gate fields, finalize at v3.3.5) is done** (2026-12-16).
-  - Commits: task B `f7b85b4` (merge `70bff7d`) and task A `be52ed0` (merge `d17b596`).
-  - Plan and Outcome: `docs/superpowers/plans/2026-12-16-port029-checker-viewer-finalize-335.md`. Reviews: `docs/reviews/2026-12-16-PORT-029/` (plan 0/0/3, implementation 0/0/2).
-  - AngleSharp 1.11.1 is now a Core dependency (`Shared/HtmlFragments.cs`, fragment decoding only).
-  - export-svg was split off to PORT-036 (CARD-3595, Backlog). `codeAnalysisOffer` is not emitted (a row in `docs/deviations.md`).
-  - The not-ported checker branches are listed on PORT-033.
-  - **Red after C11: Core 262 of 7,144, Cli 52, Mcp 2.** No test turned red.
-- **C12 (PORT-030, the explainer at v3.3.5) is done on `repin-335`** (2026-12-16).
-  - Commits:
-    - `41c18a6`: plan and plan review;
-    - six tasks, each in a hand-made worktree, merged: A charts `c8a2a90`, B document `35750ef`, C page `c12e11c`,
-      D checker `75be255`, F CLI and browser gate `5f8cf2c`, E prepare/sources/patch `5555d6a`;
-    - `8766e22` and `96060c0`: two stale test facts (gzip level 6, the routing receipt);
-    - `868bfb1`: showcase pages re-rendered, deviation rows;
-    - `44ec72a`: round-2 fix (patch keeps the shorthand side tables).
-  - The checker runs on an AngleSharp DOM view (`Explainer/ExplainerDomView.cs`). Offsets come from AngleSharp's
-    `OnToken` stream, not from a hand-written scanner.
-  - The four `showcase/explainer/*.html` pages are the port's render at the public default (no feedback footer). The
-    test `Showcase_pages_are_the_ports_render_of_their_drafts` checks this. Node parity of the drafts stays in the
-    `showcase` seed group. Re-translating the drafts is still PORT-033.
-  - Plan with its outcome: `docs/superpowers/plans/2026-12-16-port030-explainer-335.md`. Ledger (skips, decisions):
-    `.superpowers/sdd/2026-12-16-port030/ledger.md`. Reviews in `docs/reviews/2026-12-16-PORT-030/`: plan, Vibe
-    0/4/1; implementation, Vibe 1/0/0 (reproduced, fixed).
-  - Not-ported items (hostile input only) are on PORT-033; repair parts are on PORT-032.
-- **Red after C12: Core 36 of 7,194, Cli 12, Mcp 2.** No test turned red. Every row left is C14 (repair content,
-  including `prepare/dia-render-error` and the new `patch/md-replacement-shorthand-render-error`), the two C3 rows
-  (TZ-001, WB-001), the stale `Unclassified_render_failure_names_the_input` (PORT-033) or C15 (the 2 Mcp skill rows).
-- **C14 (PORT-032, verified repair) is done on `repin-335`** (2026-12-17).
-  - Commits: `868562c` plan and plan review; `acbaa09` Task 0 (shared `Shared/ReferenceRepair.cs`, mutable
-    `SupportedFixes` with `FixesOmitted`, `RebaseRepairIndex`, `RenderContext.ForCandidate`,
-    `CloneDiagramWithBrandMarks`); six worktree tasks merged: A architecture `7740730`, B workflow `16b67f4`,
-    C dataflow `e4f91c4`, D ERD and class `a65ecd9`, E sequence and lifecycle `3633965`, F tree, timeline, waterfall,
-    explainer, finalize `f66692b`; Task H `a34cf1c`.
-  - Task H: the v335 diagnostic goldens are now the real CLI's JSON receipts (one capture loop over the C4-C8 seeds), and
-    `V335_architecture_diagnostics_match_upstream` asserts `supportedFixes` through `AssertReceipt`.
-  - `Js.Sort` follows V8's small-array path below 64 entries (`ffcd433`): upstream's `compareAuthoredPointers` is
-    inconsistent for prefix pointers, so a verified repair's primary depends on V8's order. 64 and up stays `OrderBy`
-    (PORT-035, Backlog).
-  - New seeds: `tools/v335-seeds/C14-<type>.json`, captured twice from the real CLI by `capture-c14.mjs` into
-    `tests/fixtures/diagrams/c14-*`, replayed by `C14ReceiptTests` (50 rows); explainer seeds at the end of
-    `tools/explainer-seeds/{prepare,patch}.json`.
-  - Plan with its outcome: `docs/superpowers/plans/2026-12-16-port032-verified-repair-335.md`. Function maps and the
-    wave ledger: `.superpowers/sdd/2026-12-16-port032/`. Reviews in `docs/reviews/2026-12-16-PORT-032/`: plan, Vibe
-    0/1/2; implementation, Vibe 0/0/0.
-- **Red after C14 (Category!=Browser): Core 2 of 7,271, Cli 1 of 1,066, Mcp 2 of 14.** No test turned red. Left: the two
-  C3 rows (TZ-001, WB-001), the stale `Unclassified_render_failure_names_the_input` and the 2 Mcp skill rows (PORT-033).
-- **Next in the chain:** C15 (PORT-033, close and merge to `master`; the merge needs Martin's go).
-- **Background agents stall silently** when waiting on their own background runs (task A: about 6 hours on 2026-12-16).
-  - Run a 20-minute stall check on agent worktrees (a cron job running the scratchpad's `stallcheck.py`; memory `background-agent-stall-watch`).
-  - Tell agents to run their tests in the foreground.
-- **Open with Martin:** (1) settled 2026-12-15 and built 2026-12-17 (PORT-034): the port emits its own notices
-  block. (2) D4 settled 2026-12-16: (a). (3) TZ-001 (decides the Monrovia
-  C3 row too). (4) UPSTREAM-018/019: Martin 2026-12-16 "not now"; one issue for both when he says so. (5) PORT-035
-  stays parked (Martin 2026-12-16).
-
-Martin's standing order for the arc: merge and push to `repin-335`; no deploy, no merge to `master`, no upstream
-filing. Since 2026-12-16: **no Fable final review** (token budget) and **pragmatic mode**: realistic-input findings
-only, small seed sets, one Vibe plan round and one implementation round, edge cases at most a line on a card.
-External reviews run on Mistral Vibe since 2026-11-26 (Martin); the process and the wrapper are in `~/.claude/docs/external-review.md`,
-and each card's record is in `docs/reviews/` (`summary.md` has one row per card).
+Standing rules for this repo since 2026-12-16: **no Fable final review** (token budget) and **pragmatic mode**:
+realistic-input findings only, small seed sets, one Vibe plan round and one implementation round, edge cases at most a
+line on a card. The review process and wrapper are in `~/.claude/docs/external-review.md`.
 
 ## What this repo is
 
@@ -357,7 +167,7 @@ viewer stays JavaScript and is embedded verbatim. Correctness bar: rendered HTML
 
 1. DIST-001 (CARD-3304): a binaries-only hand-over package of the MCP server for use from Claude. It carries four open
    questions for Martin (ship the skill, include the CLI, which Claude client, which runtimes).
-2. PORT-014 (CARD-3053): the re-pin to upstream 3.2.1, once it ships stable.
+2. WB-001 (CARD-3587): ICU `ubrk` word breaks on Windows (decided (a)); takes `v335-han-note` back into the parity theory.
 
 ## State at end of phase 6
 

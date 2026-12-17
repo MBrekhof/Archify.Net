@@ -1,17 +1,17 @@
-# P99 rose from 80 ms to 600 ms while the mean barely moved: a few requests got slow {#p99-tail}
+# P99 rose from 80 ms to 600 ms: why did the mean barely move? {#p99-tail}
 
-A P99 spike with a flat mean means the slowest 1–2% of requests went from 80 ms to 600 ms while the rest stayed normal. The usual causes are queueing and contention, one bad instance or a slow downstream, or a few requests taking a slow path. Start the triage from the traces of slow requests, not from global metrics.
+Because **only the slowest 1–2% of requests got worse, up to 600 ms**, while the other 98% stayed at 80 ms. That mass of normal requests flattens the mean. The problem is usually not the whole endpoint getting slower but queueing and contention, one bad instance, an occasional downstream stall or a few slow paths. Triage from the traces of slow requests; do not stare at the global mean.
 
-- The mean is blind to the tail: 15 of 1000 requests at 600 ms raise the mean by only about 8 ms.
-- A worse tail almost always means one subset of requests has a problem, not the whole endpoint.
-- The order: first find which segment is slow, then slice by dimension, then compare with changes and resources.
+- The mean barely reacts to the tail: 15 of 1000 requests rising to 600 ms raise the mean by only 7.8 ms.
+- A tail spike means the slow requests share something local, usually a node, a downstream or a request parameter.
+- The order: confirm the metric and sample slow traces first, then slice by dimension, then check changes and resources.
 
-@answer scope="Illustrative numbers · a typical web or microservice endpoint · P99 is the 990th of 1000 values"
+@answer scope="Illustrative numbers · typical web and microservice endpoints · P99 is the 990th of 1000 values"
 @meta locale=en
 
-## Why did the mean not move? {#why-mean-flat}
+## Why does the mean not show a slower tail? {#why-mean-flat}
 
-```mermaid title="Endpoint latency before and after"
+```mermaid title="Endpoint latency before and after (ms)"
 xychart-beta
   x-axis ["Mean", "P50", "P99"]
   y-axis "ms" 0 --> 700
@@ -19,46 +19,51 @@ xychart-beta
   bar "After" [88, 80, 600]
 ```
 
-Take 985 requests at 80 ms plus 15 at 600 ms. The mean is `(985×80 + 15×600) / 1000 = 87.8` ms, only 7.8 ms more. P99 takes the 990th value, which falls among the 15 slow requests, so it jumps to 600 ms. The mean hides tail problems, which is exactly why you monitor P95 and P99.
+Of 1000 requests, 985 take 80 ms and 15 take 600 ms: the mean is `(985×80 + 15×600) / 1000 = 87.8` ms, only 7.8 ms more.
 
-## In what order do you triage? {#triage-order}
+But sorted from fast to slow, the 990th request (P99) lands among those last 15 slow requests and jumps straight to 600 ms. The mean flattens a few stalls, so production alerts must watch P95 and P99.
 
-@workflow id=p99-triage title="Triage order: locate first, then slice"
-| lane locate | Locate |
-| lane split | Slice |
-| lane fix | Compare |
-| confirm | Confirm the metric | external | locate |
-| trace | Sample slow traces | backend | locate |
-| dim | Slice by instance, downstream, parameter | backend | split |
-| change | Compare releases and config | backend | fix |
-| res | Check resource contention | backend | fix |
-| confirm > trace | Real |
-| trace > dim | Slow segment |
-| dim > change | One dimension |
-| change > res | No change |
+## In what order is triage fastest? {#triage-order}
+
+@workflow id=p99-triage title="Triage order for a P99 spike"
+| role frontend | Confirm and sample |
+| role backend | Slice to narrow down |
+| role security | Compare changes and resources |
+| lane locate | Find where it is slow |
+| lane split | Narrow the scope |
+| lane fix | Find the root cause |
+| confirm | Confirm the metric | frontend | locate |
+| trace | Sample slow traces | frontend | locate |
+| dim | Slice by instance and parameter | backend | split |
+| change | Compare releases and config | security | fix |
+| res | Check resources and locks | security | fix |
+| confirm > trace | |
+| trace > dim | |
+| dim > change | |
+| change > res | |
 
 @steps id=triage-steps
-| s1 | Confirm the metric | Check whether P50 and P95 rose too, and rule out a change in aggregation or sampling. | p99-triage | confirm |
-| s2 | Sample slow traces | Pull at least 10 traces of 500 ms or more; see whether the time goes to queueing, downstream calls or own processing. | p99-triage | trace |
-| s3 | Slice by instance, downstream, parameter | Are the slow requests on one instance, one downstream, or do they share a parameter? | p99-triage | dim |
-| s4 | Compare releases and config | Line the spike's start up with deploys, config changes, feature flags and dependency upgrades. | p99-triage | change |
-| s5 | Check resource contention | Look at connection pool waits, thread pool queues, GC pauses, CPU throttling and lock contention. | p99-triage | res |
+| s1 | Confirm the metric | First check whether P50 and P95 rose too, and rule out a change in the aggregation window or sampling rules. | p99-triage | confirm |
+| s2 | Sample slow traces | Pull at least 10 traces of 500 ms or more; see whether the time goes to queueing, downstream calls or local logic. | p99-triage | trace |
+| s3 | Slice by instance and parameter | Are the slow requests on one machine, one downstream, or do they share an endpoint parameter or a large body? | p99-triage | dim |
+| s4 | Compare releases and config | Line the spike's start up with deploys, config pushes, feature flags and dependency upgrades. | p99-triage | change |
+| s5 | Check resources and locks | Look at connection pool waits, thread pool queue backlog, GC pauses, container CPU throttling and hot-lock contention. | p99-triage | res |
 
-## What are the likely causes? {#causes}
+## How do you tell the common causes apart? {#causes}
 
 | Candidate cause | Typical sign | How to confirm |
 | --- | --- | --- |
-| Queueing and contention | Waiting dominates the trace; latency moves with load | Check connection and thread pool wait times and queue depth {caution:Most common} |
-| One bad instance | Slow requests sit on one or two nodes | Slice P99 by instance and find the outlier |
-| Slow downstream tail | Downstream spans take over 80% of slow traces | Check slow queries, lock waits and cache hit rate |
-| Slow path or unusual parameters | Slow requests share a parameter, a user or a large body | Cluster the features of the slow samples |
-| GC or runtime pauses | Periodic spikes that line up with the GC log | Compare stop-the-world pauses with the spike times |
-| Retry amplification | Occasional downstream timeouts trigger retries | Check whether downstream QPS rose in step |
+| Queueing and contention | Waiting dominates the slow traces; latency moves with traffic | Check connection and thread pool wait times and queue depth {caution:Most common} |
+| One bad instance | Slow requests sit on one or two nodes | Group P99 by instance and find the outlier |
+| Slow downstream tail | One downstream span takes over 80% of a slow trace | Check slow database queries, row-lock waits or cache penetration |
+| Slow path or large request | Slow requests share a parameter, a tenant or an oversized payload | Cluster the slow samples by route, parameter and response size |
+| GC or runtime pauses | Spikes come periodically and line up with the GC log | Line stop-the-world pause times up with the latency spikes |
+| Timeout retry amplification | Request volume suddenly multiplies after occasional downstream timeouts | Compare downstream inbound QPS with the retry count curve |
 
-## Checklist {#checklist}
+## What do you check first, right now? {#checklist}
 
-- [ ] Pull the last hour's traces of 500 ms or more, at least 10
-- [ ] Slice the slow requests by instance, downstream and endpoint parameter
-- [ ] Line the spike's start up with the deploy, config and flag timeline
-- [ ] Check pool waits, GC pauses and CPU throttling metrics
-- [ ] Confirm the P50 and P95 trend, to tell a worse tail from a metric change
+- [ ] Pull the last hour's slow request traces of 500 ms or more, at least 10
+- [ ] Slice the share of slow requests by instance, downstream service and key request parameters
+- [ ] Line the spike's start up with deploys, config changes and flag records
+- [ ] Check connection pool waits, thread pool queues, GC pauses and container CPU throttling metrics
+- [ ] Compare the P50 and P95 curves to confirm a local tail got worse, not a change in how the metric is counted

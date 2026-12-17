@@ -4,14 +4,14 @@ Back to [`README.md`](../README.md).
 
 ## Core library, renderers and repository evidence
 
-- The explainer type of upstream 3.2.0 (one-page answers with build-time Pele charts) is ported: the charts in PORT-008 (see [Pele charts](#pele-charts-port-008)), the type itself in PORT-009 (see [Explainer](#explainer-port-009)). `ArchifyNet.Render` and `ArchifyNet.Validate` still refuse `explainer` with `NotSupportedException`: it is reached through `ArchifyNet.RenderExplainer`, `ExplainerPipeline` and the CLI. `skill/archify/SKILL.md` is re-derived from the 3.2.0 skill.
+- The explainer type (one-page answers with build-time Pele charts) is ported: the charts in PORT-008 (see [Pele charts](#pele-charts-port-008)), the type itself in PORT-009 (see [Explainer](#explainer-port-009)). `ArchifyNet.Render` and `ArchifyNet.Validate` still refuse `explainer` with `NotSupportedException`: it is reached through `ArchifyNet.RenderExplainer`, `ExplainerPipeline` and the CLI. `skill/archify/SKILL.md` is re-derived from the 3.3.5 skill (PORT-033).
 - `Check` throws `NotSupportedException` when `RequireProvenance` is set: provenance is checked by `archify check --require-provenance`.
 - `Validate` returns the render diagnostics followed by the checker's. On a check failure upstream `validate` returns only the checker's.
 - Schema errors come in a different order when integer-like keys follow named keys in the authored JSON. The set of errors is the same.
 - Brand diagnostics come in a different order when a brand is pinned as `{url, sha256}`. Upstream appends capture failures after the synchronous problems. The set is the same.
 - A URL with whitespace in its userinfo part is treated as no URL. WHATWG percent-encodes the whitespace instead.
 - `DiagramLoader.Parse` stops at nesting depth 64. `JSON.parse` has no limit.
-- A raw lone surrogate inside a C# input string becomes U+FFFD. The escaped form `\udXXX` survives parsing, but rendering it fails with `internal/unclassified`.
+- A raw lone surrogate inside a C# input string becomes U+FFFD. The escaped form `\udXXX` renders when the input is read by the CLI (from v3.3.5 on, showcase validation reports it as `source/malformed-text` first); a caller-built `JsonNode` that keeps it escaped fails rendering with `internal/unclassified` (`Non_diagnostic_renderer_error_returns_internal_unclassified`).
 - *Word breaks:* `Js.WordBreaks` matches V8's `Intl.Segmenter` word granularity (UAX #29) except in three places. (a) Han, Hiragana, Katakana, Thai, Lao, Khmer and Myanmar runs split per grapheme, where ICU uses a dictionary. This shows in sequence notes and in wrapped dataflow labels of the automatic showcase layout; `first-draft.mixed-port-recovery` differs from upstream in exactly one such label. (b) The grapheme-cluster handling differs in both directions. V8 splits inside clusters the port keeps whole: a Prepend (e.g. U+0600) before a space, and a jamo next to a Hangul syllable. The port splits across clusters V8 joins: a ZWJ before a pictograph after a letter (UAX #29 WB3c; `"a‍😀"` is one word in V8, two in the port) and a Format/Prepend-led cluster after a letter (`"a؀b"` is one word in V8, `["a","؀b"]` in the port). (c) The port assumes a non-POSIX host locale; under a POSIX/`LANG=C` default V8 splits `api.example.com` at the dots. Every other text path (tree, class, timeline wrapping; zh-CN locale) is byte-exact.
 - *Time zones before the OS zone table's history:* conversions use the operating system's zone data, not Node's bundled tzdata. (a) Before a zone's first tzdata transition (local mean time, roughly pre-1900) the port shows the base offset — a `Asia/Shanghai` event at `0001-01-01T00:00:00Z` is labelled `UTC+08:06` by upstream and `UTC+08:00` by the port. (b) Before the OS table's first adjustment rule the rule is extrapolated backwards — `Pacific/Chatham`/`Australia/Lord_Howe` in 1970 read +13:45/+11:00 instead of +12:45/+10:00. UTC and fixed offsets are exact for every year; named zones are exact from the table's history onward (2026 transitions pinned by fixture). Past 9999-12-31 the zone's last rule continues, daylight saving included, as in V8 (year-10000 rows pinned by fixture).
 - *`Date.parse` outside the schema shape:* strings the timeline schema rejects (`2026-10-01 10:00:00Z`, offset-less timestamps) are `NaN` in the port; unreachable through `Render` because the schema gate runs first.
@@ -122,7 +122,7 @@ The directory lock (`.archify-delivery-lock.json`) and the pending journal are k
 
 Diagnostics and messages:
 
-- A full-mode `internal/unclassified` diagnostic names the user's input in `subject.input`; upstream names its deleted temp snapshot.
+- A full-mode `internal/unclassified` diagnostic names the user's input in `subject.input`; upstream names its deleted temp snapshot. No known CLI input reaches it at v3.3.5 (its last one, `erd-unplaced-labelled`, renders since C5), so no test pins the subject.
 - A valid-JSON root that is not an object (`[]`, `null`) reports stage `input` in the CLI receipt; upstream reports stage `render`.
 - Messages that come from the OS or V8 are .NET's: `input/json-parse` reasons, `output/write`, `input/read` (Node's text is reproduced
   for ENOENT, EISDIR and EACCES only). Tests compare them by code and subject.
@@ -177,10 +177,6 @@ seeds from `tools/chart-seeds/`. A deviation row is left out of `Matches_node` a
 Each fix keeps the Node golden. A `-reference` row is the same chart written so that upstream already gives the
 corrected result, and the fact asserts the port equals it.
 
-- *treeView redirect (UPSTREAM-003, [archify#1070](https://github.com/tt-a1i/archify/issues/1070)):* `charts.mjs` keys
-  its native-type table by `treeview`, but Pele detects `treeView`, so upstream never redirects a `treeView-beta` fence
-  to the native tree shorthand. The port keys it `treeView`. Pinned by `wrapper/native-treeview` and
-  `TreeView_redirect_is_the_stated_deviation`.
 - *xychart clamped y range ([pele#56](https://github.com/obsidianmd/pele/issues/56)):* upstream checks an explicit y
   range for `lo !== hi` before it clamps both ends to ±1e300. A range such as `1e301 --> 1e302` then collapses, and the
   chart draws 100 ticks at `NaN`. The port compares the clamped ends and falls back to the data, as `5 --> 5` does.
@@ -233,10 +229,9 @@ corrected result, and the fact asserts the port equals it.
   error `Sankey diagrams need a number for each link's value, and "<v>" on line <n> is not one.`. `1e999` stays
   Infinity. Pinned by `SankeyValueRows` and the same fact.
 - *Error-line remap ([mermaid#8537](https://github.com/mermaid-js/mermaid/issues/8537),
-  [pele#61](https://github.com/obsidianmd/pele/issues/61), with the end-of-input comment there;
-  [archify#1074](https://github.com/tt-a1i/archify/issues/1074) for `pieLegend`):* upstream counts an error's line in
-  the text the diagram parsed, after front matter, comment lines, directives and leading blank lines are removed (and
-  sankey's blank lines). archify's `pieLegend` also drops line breaks. At the end of the input Node reports the line after
+  [pele#61](https://github.com/obsidianmd/pele/issues/61), with the end-of-input comment there):* upstream counts an
+  error's line in the text the diagram parsed, after front matter, comment lines, directives and leading blank lines are
+  removed (and sankey's blank lines). At the end of the input Node reports the line after
   the last, which comes from the newline Pele appends. The port reports the line as written in the fence, for every
   type, and an error at the end of the input on the last content line. Pinned by `LineRemapRows`, the `lines` group,
   `Error_lines_count_the_fence_as_written`, `Every_error_line_holds_the_error` and the `L1` fuzz cases.
@@ -331,10 +326,10 @@ other CLI deviations, in the "Explainer documents" bullet of [CLI (phase 5)](#cl
   where upstream defaults to `zh-CN` (render.mjs:38). Every affected row is compared with its `.fixed` golden; the Node golden
   stays. Pinned by `Default_locale_is_en_the_stated_deviation`, `Fixed_goldens_differ_only_by_the_decided_fixes` and the
   `pages/no-locale` and `pages/r-no-locale` goldens. No upstream issue.
-- *Branch lane label (Decision 2, fixed upstream defect):* the workflow shorthand writes the lane label `分支 N`
-  (diagrams.mjs:270) on a page of any locale; the port writes `Branch N` unless the locale starts with `zh`. Pinned by
-  `Branch_lane_label_is_the_stated_deviation` and the `.fixed` goldens of the shorthand rows. Filed upstream:
-  [archify#1082](https://github.com/tt-a1i/archify/issues/1082).
+- *Branch lane label of a draft without a locale (Decision 2, follows the default locale):* the workflow shorthand writes
+  `分支 N` on a `zh` page and `Branch N` otherwise, in both since v3.3.5 (archify#1082). A draft with no `@meta locale` is
+  `zh-CN` upstream and `en` in the port, so its label is `Branch N`. Pinned by `Branch_lane_label_is_the_stated_deviation`
+  and the `.fixed` golden of `shorthand/workflow-branch-default`.
 - *Prepared bundle in process:* `readPreparedBundle`'s `prepared-mismatch` reasons (`draft-path-mismatch`,
   `draft-or-bundle-digest-mismatch`, `quality-profile-mismatch`, `writing-mode-mismatch`, `normalized-document-mismatch`) need a
   bundle that does not belong to the draft. Upstream reaches them through a hand-made `ARCHIFY_EXPLAINER_PREPARED`; the CLI
@@ -343,8 +338,8 @@ other CLI deviations, in the "Explainer documents" bullet of [CLI (phase 5)](#cl
   `read-bytes-tampered`, `read-quality`, `read-writing-mode`, `read-document`). The file-read `prepared-invalid` reasons
   (missing file, invalid JSON) cannot occur from the CLI; the 64 MiB limit is still checked.
 - *Native children in process:* `prepareExplainerDiagrams` and `checkExplainerHtml` render and check each child in process,
-  with no 120 s or 60 s timeout. The checker receipt's `file` for a child (`%TEMP%\archify-explainer-diagram-<8 hex>\diagram.html`,
-  `%TEMP%\archify-explainer-check-XXXXXX\child.html`) is named but never written; the goldens tokenise it as `<TMP>`. A failing
+  with no 120 s or 60 s timeout. The prepare receipt's `file` for a child (`%TEMP%\archify-explainer-diagram-<8 hex>\diagram.html`)
+  is named but never written; the goldens tokenise it as `<TMP>` (the checker's child `file` is `<explainer:ID>` in both). A failing
   explainer check in `deliver` or `validate` names the output or an unwritten temporary page where upstream names its staged
   candidate (unreachable from a valid draft).
 - *Frozen-file identity:* `readContained` and `readSpec` compare the size and the last-write time before and after a read,
@@ -383,28 +378,13 @@ other CLI deviations, in the "Explainer documents" bullet of [CLI (phase 5)](#cl
 
 ### Fixed upstream defects
 
-- *Heading with a lone CR or U+2028:* `parseExplainer` throws a `TypeError` on a heading line that holds a lone carriage
-  return or U+2028 (parse.mjs:86). The port reads the whole line as the heading and returns the ordinary diagnostics. Pinned by
-  `parse/cr-only`, `parse/line-separator-heading` and `Heading_with_a_line_terminator_is_a_diagnostic_not_a_crash`. Filed
-  upstream: [archify#1083](https://github.com/tt-a1i/archify/issues/1083).
-- *`patch` on a page with a missing, duplicated or invalid payload:* the port reports the real reason, `embedded()`'s own
-  `explainer/patch-payload` diagnostic. Upstream says "Embedded native diagram payload cannot be inflated." because patch.mjs:26
-  reads `error.diagnostics` where the diagnostics are in `archifyDiagnostics`. Pinned by `patch/payload-missing`,
-  `patch/payload-twice`, `patch/payload-invalid-json` (known-deviation rows),
-  `Patch_payload_failures_keep_their_own_message` and, at the CLI, `ExplainerCommandTests.Patch_of_a_native_page_keeps_the_ports_payload_message`.
-  Filed upstream: [archify#1084](https://github.com/tt-a1i/archify/issues/1084).
-- *A patched page embeds the temporary draft (UPSTREAM-016):* `commandPatch` writes the patched draft to an owned temp directory
-  and rebinds the bundle with `inputPath` = that `patched-draft.json` (archify.mjs:5330-5335) so its child `deliver` accepts it;
-  the page then carries that path (relative to the page, so outside the temp folder it names the user's profile) and a bundle
-  digest over it, so it names a deleted file and two identical patches give different bytes. The port's deliver drops the
-  binding once it has read the bundle against the draft (`ExplainerPipeline.Unbind`, called from `ExplainerInput.Prepare`): the
-  page's bundle is bound to the original draft through `sourcePath` only, as a delivered page's is, and is signed again; the
-  receipt's `explainer.preparedSha256` is that bundle's digest. `data-revision`, the manifest and the receipt's `revision` and
-  `sourceSha256` do not depend on the binding. The receipt and provenance `input` also name the original draft (`sourcePath`), where upstream's
-  name the temporary draft. Pinned by the `explainer/patch-json` and `explainer/patch-human` known-deviation rows
-  (`Patched_rows_match_node_but_the_temp_binding`), `Patched_page_does_not_embed_the_temp_draft`,
-  `Patching_twice_gives_identical_pages` and `Patched_page_passes_check_and_patches_again`. Filed upstream:
-  [archify#1085](https://github.com/tt-a1i/archify/issues/1085).
+- *A patch receipt names the temporary draft (UPSTREAM-016, the receipt half of
+  [archify#1085](https://github.com/tt-a1i/archify/issues/1085)):* `commandPatch` writes the patched draft to an owned temp
+  directory and delivers it from there. Since v3.3.5 the page no longer embeds that path (`portableBundle` drops
+  `inputPath`), as the port never did; the receipt and provenance `input` still name the temporary draft upstream, where the
+  port names the original draft (`sourcePath`). Pinned by the `explainer/patch-json` and `explainer/patch-human`
+  known-deviation rows (`Patched_rows_match_node_but_the_temp_binding`), `Patched_page_does_not_embed_the_temp_draft`,
+  `Patching_twice_gives_identical_pages` and `Patched_page_passes_check_and_patches_again`.
 
 ### Known leftovers (PORT-013)
 
@@ -423,8 +403,8 @@ PORT-009. It closed the minors; the contrived cases below stay parked on PORT-01
   errors; `RethrowNative`'s `checks` branch is unreached; AppExecLink reparse points are not refused; `diagram-svg` is
   unreachable; `portableBundle` uses Windows path semantics only; a child whose `html` is not a string; non-number `metric`
   values, a document without `meta`, non-array `lanes` or `lines`; integer-like source or diagram ids.
-- Patch and check: `Same` treats undefined and JSON `null` as one; non-object payload shapes read as empty where JS throws or
-  iterates; `Unpack` on a non-object `preparedDiagrams`; `computeExplainerRevision` with a non-string `sourceText`; integer-like
+- Patch and check: `Same` treats undefined and JSON `null` as one; in `patch`, non-object payload shapes read as empty where JS
+  throws or iterates (the checker reports them as upstream does since v3.3.5); `Unpack` on a non-object `preparedDiagrams`; `computeExplainerRevision` with a non-string `sourceText`; integer-like
   or `__proto__` attribute names in `scanHtml`; a null `baseDir` with a relative path; a dependency `kind` or `id` that is JSON
   `null`; a truncated gzip child.
 - CLI: a failing explainer check's `subject.input` in deliver and validate; `delivery/artifact-family-mismatch` with a `null`
@@ -438,9 +418,39 @@ PORT-009. It closed the minors; the contrived cases below stay parked on PORT-01
 
 ## Re-pin to v3.3.5 (PORT-014)
 
-In flight on the integration branch `repin-335`; rows are added card by card.
+The chain C1 to C15 (PORT-014, PORT-020 to PORT-034). Rows of the sections above that upstream fixed at v3.3.5 were removed
+or cut to their remaining half; their tests compare with Node again.
+
+### Not ported
+
+Out of scope, each on its own card: Code Analysis and Atlas with `start` and `code-analysis` (PORT-017; so no
+`codeAnalysisOffer`, below); stories, the stage player and video (`story`, PORT-018); PR review packs (`pr`, PORT-019);
+`export-svg` (PORT-036). The update notice is never polled (below). Left out on rare or hostile input only, one line each:
+
+- Artifact checker: pages with `<select>` + `<selectedcontent>` (`walkHtmlTags` / `scanDomDiagramMarkup`); the port keeps
+  its root-`<svg>` scan, so `artifact/dom-budget`, `artifact/svg-serialization-budget` and the "root `<svg>` is not closed"
+  text are never emitted.
+- Reader-contract `<meta>` tags are read without head/body precedence (names and contents decoded as upstream).
+- The crossing budgets are constants (50,000 / 3,000,000), not the `ARCHIFY_CHECK_MAX_CROSSING_*` environment variables
+  (the fix text still names them).
+- `finalize`'s `ReplaceCandidate` capture, hard-link and mode checks, so its `publicationWarning` branch never fires; and
+  `persistBrowserEvidenceFailure`'s indeterminate-namespace branch.
+- Explainer checker: see "Explainer checker on AngleSharp" below.
+- Charts: `pieLegend`'s Map merge of two colliding legend labels; a non-string `unit` / `y` in `chartFromData`.
+- Explainer: shorthand `relative` rows (unreachable, port rows carry a line); pinned-source read reuse (`readPinnedBytes`,
+  performance only); upstream's bounded-2 job pool runs sequentially; `deliver`'s 16 MiB source budget in the
+  declared-input step and its re-checks before lock and commit (`delivery-command.mjs:399`, `:827`); an explicit JSON `null`
+  `feedback_links` reads as absent; a dangling `contentRef` drops the key.
+- `Finalize.Compact` lacks upstream's repair-owner preference, `retainOwner` pass and `verifiedRepairIndex` remap
+  (`finalize.mjs:691-760`); visible only when a failing finalize has more than 8 diagnostics with `evidence.verifiedRepair`.
 
 ### Stated deviations
+
+- *Two v3.3.5 seed rows on host text and time data (Martin, 2026-12-17):* `v335-han-note.sequence` (the word-break
+  deviation at the top of this file; WB-001, CARD-3587, decided as ICU `ubrk` on Windows, not built yet) and
+  `v335-showcase-offset-seconds.timeline` (the time-zone deviation: Monrovia's pre-1972 offset with seconds; TZ-001,
+  CARD-2172) are left out of `V335_svg_is_byte_identical_to_upstream` by name (`ParityTests.HostDeviationSvgs`). Whoever
+  builds either card takes its row back in.
 
 - *Feedback footer off by default (Martin, 2026-12-14, decision 8):* upstream keeps the page footer with its feedback
   menu (an issue link and the maintainer's e-mail address) unless the input says `meta.feedback_links: false`
@@ -475,15 +485,6 @@ In flight on the integration branch `repin-335`; rows are added card by card.
   with `--repo-root` passes on a repository with analysable source files (`bin/finalize.mjs:1413-1425`,
   `bin/cli/finalize-command.mjs:204-209`). The offer starts `archify start` (`modules/code-analysis`), a command the re-pin
   leaves out, so the port emits neither. `repositoryReferences` is ported. No upstream issue.
-- *Rows above that upstream fixed at v3.3.5 (their tests compare against Node again; the rows themselves go at the close of
-  the re-pin, C15):* the treeView redirect (archify#1070), the two pie error lines `pie-show-data-next-line` and
-  `pie-legend-blank-after-slice` of the error-line remap (archify#1074; the other rows stay), the branch lane label on a page
-  with an explicit non-zh locale (archify#1082; a draft with no locale still differs), the heading with a lone CR or U+2028
-  (archify#1083) and the `patch` payload message (archify#1084). Since C12 also: the page half of the patched-page binding
-  (archify#1085: `portableBundle` drops `inputPath`; the receipt still names the temporary draft upstream), the checker half of
-  "Native children in process" (the child receipt's `file` is `<explainer:ID>` upstream too; prepare's temporary page stays)
-  and the checker half of "non-object payload shapes" (v3.3.5 reports them as `payload-shape`, `dependency-shape` and the
-  table checks; patch's half stays). The indeterminate sidecar namespace (archify#1071) is parity and its row is gone.
 
 ### Fixed upstream defects
 

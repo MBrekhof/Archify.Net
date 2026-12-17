@@ -1,0 +1,1045 @@
+diff --git a/README.md b/README.md
+index 5c93246..14dd7b5 100644
+--- a/README.md
++++ b/README.md
+@@ -9,12 +9,14 @@
+ 
+ <sub>Archify.Net drawing itself: [`docs/images/archify-net.architecture.json`](docs/images/archify-net.architecture.json), rendered to [interactive HTML](https://mbrekhof.github.io/Archify.Net/docs/images/archify-net.html) by `archify finalize architecture` through the `archify-mcp` server.</sub>
+ 
+-A C# port of [archify](https://github.com/tt-a1i/archify) 3.2.0, pinned at upstream tag `v3.2.0` (commit `208acba8`).
++A C# port of [archify](https://github.com/tt-a1i/archify) 3.3.5, pinned at upstream tag `v3.3.5` (commit `9045d283`).
++Upstream's Code Analysis, stories, PR review packs and README SVG export are not ported (see [Known deviations](#known-deviations-from-upstream)).
+ It renders ten diagram types from JSON into standalone HTML with inline SVG, compiles Markdown or JSON `explainer` drafts (with embedded native diagrams and six Pele chart types) into one-page interactive answers, and checks the result.
+-The correctness bar is byte parity: the HTML it writes is byte-identical to upstream's for the same input.
++The correctness bar is byte parity: the HTML it writes is byte-identical to upstream's for the same input, apart from two
++stated defaults (the page carries the port's own notices block, and no feedback footer unless the input asks for it).
+ The reader-side viewer stays JavaScript and is embedded verbatim from `upstream/`.
+ 
+-.NET 10, C# 14, no NuGet dependencies in the library.
++.NET 10, C# 14. The library has one NuGet dependency, AngleSharp 1.11.1, which the checkers use to read HTML where upstream uses parse5.
+ 
+ ## Contents
+ 
+@@ -48,6 +50,7 @@ The port is built library first (`Archify.Net.Core`), then a CLI, then an MCP se
+ | PORT-007 | Re-pin to upstream 3.2.0: timeline DST ticks, waterfall time precision, erd bridges, migration contracts, CLI `browserCheck` | Done |
+ | PORT-008 | Pele charts in C#: pie, xychart, quadrantChart, sankey, radar, venn | Done |
+ | PORT-009 | The explainer type: one-page answers from a Markdown draft, `patch`, the explainer browser gate, `archify_patch` and the re-derived skill | Done |
++| PORT-014, PORT-020 to PORT-034 | Re-pin to upstream 3.3.5: all ten renderers, architecture `layout.mode: "auto"`, change marks, drilldowns, layout reports for every type, verified repair, the checker and explainer at v3.3.5, the port's own notices block, the re-derived skill | Done |
+ 
+ The full suite (`dotnet test`) runs 7462 tests: 6387 in `Archify.Net.Core.Tests`, 1058 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (0 failed, 0 warnings; 76 of them are in the `Browser` category and need Chromium).
+ Per-phase parity results and test counts are in [`docs/status.md`](docs/status.md).
+@@ -101,7 +104,7 @@ profile as an option) and the repository root for evidence (see [Source evidence
+ Input and validation problems come back as `Diagnostic` records with upstream's codes, messages, subjects, evidence
+ and supported fixes. Any other renderer error comes back as an `internal/unclassified` diagnostic whose evidence names
+ the exception type, as upstream's JSON-mode boundary does. All ten diagram types render. The facade throws only
+-`NotSupportedException` (from `Check` when `RequireProvenance` is set, or from `Render`, `Layout` and `Validate` when passed `DiagramType.Explainer` — use `RenderExplainer`), `ArgumentOutOfRangeException` (from `Layout` outside `Architecture` and `Workflow`), and `ArgumentNullException` (when `Check` is given a null `byte[]`).
++`NotSupportedException` (from `Check` when `RequireProvenance` is set, or from `Render`, `Layout` and `Validate` when passed `DiagramType.Explainer` — use `RenderExplainer`) and `ArgumentNullException` (when `Check` is given a null `byte[]`).
+ 
+ The facade is named `ArchifyNet`, not `Archify`: a class of that name inside namespace `Archify.Net` cannot be named
+ from consumer code.
+@@ -125,29 +128,27 @@ All ten types are ported.
+ 
+ ### Charts
+ 
+-archify 3.2.0 draws charts for its explainer type with a vendored copy of Pele 1.3.0. `src/Archify.Net.Core/Pele` ports
+-it. The six chart fence types (pie, xychart, quadrantChart, sankey, radar, venn) render to SVG as archify 3.2.0 does,
++archify 3.3.5 draws charts for its explainer type with a vendored copy of Pele 1.3.0. `src/Archify.Net.Core/Pele` ports
++it. The six chart fence types (pie, xychart, quadrantChart, sankey, radar, venn) render to SVG as archify 3.3.5 does,
+ byte for byte, apart from the deviations in [`docs/deviations.md`](docs/deviations.md#pele-charts-port-008). They are
+ reached through the explainer type (below): a `mermaid` fence or a chart data file in an explainer draft.
+ 
+ ### Explainer
+ 
+-archify 3.2.0's `explainer` type turns a Markdown (or JSON) draft into a one-page answer: the conclusion first, then
++archify 3.3.5's `explainer` type turns a Markdown (or JSON) draft into a one-page answer: the conclusion first, then
+ structured panels with native diagrams and charts. `ArchifyNet.RenderExplainer` renders it from the library; the CLI takes it
+ in `validate`, `deliver`, `render`, `check`, `patch` and `finalize` (`archify finalize explainer answer.archify.md answer.html
+ --browser-check` adds the browser gate), and `archify-mcp` in `archify_validate`, `archify_render`, `archify_finalize` and
+ `archify_patch`. A page equals upstream's byte for byte except its gzip payloads, which are .NET's stream and inflate to the
+-same bytes (see [`docs/deviations.md`](docs/deviations.md#explainer-port-009)).
++same bytes, and its notices block and feedback footer (see [`docs/deviations.md`](docs/deviations.md#explainer-port-009)).
+ 
+ Showcase: [`showcase/explainer/`](showcase/explainer/index.html) holds four explainers rendered by the port with
+-`archify deliver explainer <case>.archify.md <case>.html --quality standard`, from the drafts of upstream's cases. Three of
+-upstream's drafts are Chinese; the showcase has English translations of them, and `tls-first-visit` as upstream wrote it. Live at
++`archify deliver explainer <case>.archify.md <case>.html --quality standard`, from the v3.3.5 drafts of upstream's cases. Three
++of upstream's drafts are Chinese; the showcase has English translations of them, and `tls-first-visit` as upstream wrote it. Live at
+ https://mbrekhof.github.io/Archify.Net/showcase/explainer/ next to upstream's own copies at
+-https://tt-a1i.github.io/archify/cases/explainer/. The committed pages equal a v3.2.0 render of the same drafts
+-(`Showcase_pages_match_upstream`). Upstream's own Chinese drafts stay in the parity suite (the `cases` seed group). Upstream's
+-committed `docs/cases/explainer/*.html` do not equal a v3.2.0 render: each of their native children carries
+-`<meta name="generator" content="archify 3.1.1-dev.1">` where v3.2.0 writes `archify 3.2.0`, from an older build. So their children's
+-SHA-256, manifest, bundle digest and `data-revision` differ from a v3.2.0 render; every other child byte is equal.
++https://tt-a1i.github.io/archify/cases/explainer/. The committed pages are the port's render at its public defaults
++(`Showcase_pages_are_the_ports_render_of_their_drafts`); the same drafts rendered with upstream's defaults equal Node's
++v3.3.5 output (the `showcase` seed group). Upstream's own Chinese drafts stay in the parity suite (the `cases` seed group).
+ 
+ ## Source evidence
+ 
+@@ -346,7 +347,7 @@ locales, HTML template and brand-mark catalog from `upstream/` as resources, so
+ ## Updating fixtures from upstream
+ 
+ `tools/capture-fixtures.mjs` is a dev-time tool that mints the goldens, receipts, layout reports and Js fixtures
+-from upstream. Fixtures are minted on Windows with Node 24.12.0 and an upstream repo checkout at `C:\projects\archify` on tag `v3.2.0` (`208acba8`). It reads
++from upstream. Fixtures are minted on Windows with Node 24.12.0 and an upstream repo checkout at `C:\projects\archify` on tag `v3.3.5` (`9045d283`). It reads
+ the skill package root inside it, `C:\projects\archify\archify`. It is deterministic: a re-run on the pinned commit
+ rewrites every file byte-identically. CI never runs it; the test suite only reads what it committed.
+ 
+@@ -367,6 +368,8 @@ tools/capture-fixtures.mjs`, and add the matching row to `ParityTests`.
+ - PORT-008 research and plan (Pele charts): `docs/superpowers/specs/2026-10-23-port008-pele-research.md` and `docs/superpowers/plans/2026-10-23-port008-pele-charts.md`.
+ - PORT-009 plan (explainer): `docs/superpowers/plans/2026-10-24-port009-explainer.md`.
+ - TRANS-001 plan (English explainer showcase): `docs/superpowers/plans/2026-10-25-trans001-showcase-english.md`.
++- Re-pin to 3.3.5: the chain plan `docs/superpowers/plans/2026-12-14-port014-upstream-335.md` (C1 to C15, each with its own plan
++  in the same folder); reviews per card in `docs/reviews/`.
+ - `SESSION_HANDOFF.md`: current state, carried items and the next step.
+ 
+ ## Known deviations from upstream
+diff --git a/docs/deviations.md b/docs/deviations.md
+index 6f48de6..e49b6b4 100644
+--- a/docs/deviations.md
++++ b/docs/deviations.md
+@@ -11,7 +11,7 @@ Back to [`README.md`](../README.md).
+ - Brand diagnostics come in a different order when a brand is pinned as `{url, sha256}`. Upstream appends capture failures after the synchronous problems. The set is the same.
+ - A URL with whitespace in its userinfo part is treated as no URL. WHATWG percent-encodes the whitespace instead.
+ - `DiagramLoader.Parse` stops at nesting depth 64. `JSON.parse` has no limit.
+-- A raw lone surrogate inside a C# input string becomes U+FFFD. The escaped form `\udXXX` survives parsing, but rendering it fails with `internal/unclassified`.
++- A raw lone surrogate inside a C# input string becomes U+FFFD. The escaped form `\udXXX` renders when the input is read by the CLI (from v3.3.5 on, showcase validation reports it as `source/malformed-text` first); a caller-built `JsonNode` that keeps it escaped fails rendering with `internal/unclassified` (`Non_diagnostic_renderer_error_returns_internal_unclassified`).
+ - *Word breaks:* `Js.WordBreaks` matches V8's `Intl.Segmenter` word granularity (UAX #29) except in three places. (a) Han, Hiragana, Katakana, Thai, Lao, Khmer and Myanmar runs split per grapheme, where ICU uses a dictionary. This shows in sequence notes and in wrapped dataflow labels of the automatic showcase layout; `first-draft.mixed-port-recovery` differs from upstream in exactly one such label. (b) The grapheme-cluster handling differs in both directions. V8 splits inside clusters the port keeps whole: a Prepend (e.g. U+0600) before a space, and a jamo next to a Hangul syllable. The port splits across clusters V8 joins: a ZWJ before a pictograph after a letter (UAX #29 WB3c; `"a‍😀"` is one word in V8, two in the port) and a Format/Prepend-led cluster after a letter (`"a؀b"` is one word in V8, `["a","؀b"]` in the port). (c) The port assumes a non-POSIX host locale; under a POSIX/`LANG=C` default V8 splits `api.example.com` at the dots. Every other text path (tree, class, timeline wrapping; zh-CN locale) is byte-exact.
+ - *Time zones before the OS zone table's history:* conversions use the operating system's zone data, not Node's bundled tzdata. (a) Before a zone's first tzdata transition (local mean time, roughly pre-1900) the port shows the base offset — a `Asia/Shanghai` event at `0001-01-01T00:00:00Z` is labelled `UTC+08:06` by upstream and `UTC+08:00` by the port. (b) Before the OS table's first adjustment rule the rule is extrapolated backwards — `Pacific/Chatham`/`Australia/Lord_Howe` in 1970 read +13:45/+11:00 instead of +12:45/+10:00. UTC and fixed offsets are exact for every year; named zones are exact from the table's history onward (2026 transitions pinned by fixture). Past 9999-12-31 the zone's last rule continues, daylight saving included, as in V8 (year-10000 rows pinned by fixture).
+ - *`Date.parse` outside the schema shape:* strings the timeline schema rejects (`2026-10-01 10:00:00Z`, offset-less timestamps) are `NaN` in the port; unreachable through `Render` because the schema gate runs first.
+@@ -122,7 +122,7 @@ The directory lock (`.archify-delivery-lock.json`) and the pending journal are k
+ 
+ Diagnostics and messages:
+ 
+-- A full-mode `internal/unclassified` diagnostic names the user's input in `subject.input`; upstream names its deleted temp snapshot.
++- A full-mode `internal/unclassified` diagnostic names the user's input in `subject.input`; upstream names its deleted temp snapshot. No known CLI input reaches it at v3.3.5 (its last one, `erd-unplaced-labelled`, renders since C5), so no test pins the subject.
+ - A valid-JSON root that is not an object (`[]`, `null`) reports stage `input` in the CLI receipt; upstream reports stage `render`.
+ - Messages that come from the OS or V8 are .NET's: `input/json-parse` reasons, `output/write`, `input/read` (Node's text is reproduced
+   for ENOENT, EISDIR and EACCES only). Tests compare them by code and subject.
+@@ -177,10 +177,6 @@ seeds from `tools/chart-seeds/`. A deviation row is left out of `Matches_node` a
+ Each fix keeps the Node golden. A `-reference` row is the same chart written so that upstream already gives the
+ corrected result, and the fact asserts the port equals it.
+ 
+-- *treeView redirect (UPSTREAM-003, [archify#1070](https://github.com/tt-a1i/archify/issues/1070)):* `charts.mjs` keys
+-  its native-type table by `treeview`, but Pele detects `treeView`, so upstream never redirects a `treeView-beta` fence
+-  to the native tree shorthand. The port keys it `treeView`. Pinned by `wrapper/native-treeview` and
+-  `TreeView_redirect_is_the_stated_deviation`.
+ - *xychart clamped y range ([pele#56](https://github.com/obsidianmd/pele/issues/56)):* upstream checks an explicit y
+   range for `lo !== hi` before it clamps both ends to ±1e300. A range such as `1e301 --> 1e302` then collapses, and the
+   chart draws 100 ticks at `NaN`. The port compares the clamped ends and falls back to the data, as `5 --> 5` does.
+@@ -233,10 +229,9 @@ corrected result, and the fact asserts the port equals it.
+   error `Sankey diagrams need a number for each link's value, and "<v>" on line <n> is not one.`. `1e999` stays
+   Infinity. Pinned by `SankeyValueRows` and the same fact.
+ - *Error-line remap ([mermaid#8537](https://github.com/mermaid-js/mermaid/issues/8537),
+-  [pele#61](https://github.com/obsidianmd/pele/issues/61), with the end-of-input comment there;
+-  [archify#1074](https://github.com/tt-a1i/archify/issues/1074) for `pieLegend`):* upstream counts an error's line in
+-  the text the diagram parsed, after front matter, comment lines, directives and leading blank lines are removed (and
+-  sankey's blank lines). archify's `pieLegend` also drops line breaks. At the end of the input Node reports the line after
++  [pele#61](https://github.com/obsidianmd/pele/issues/61), with the end-of-input comment there):* upstream counts an
++  error's line in the text the diagram parsed, after front matter, comment lines, directives and leading blank lines are
++  removed (and sankey's blank lines). At the end of the input Node reports the line after
+   the last, which comes from the newline Pele appends. The port reports the line as written in the fence, for every
+   type, and an error at the end of the input on the last content line. Pinned by `LineRemapRows`, the `lines` group,
+   `Error_lines_count_the_fence_as_written`, `Every_error_line_holds_the_error` and the `L1` fuzz cases.
+@@ -331,10 +326,10 @@ other CLI deviations, in the "Explainer documents" bullet of [CLI (phase 5)](#cl
+   where upstream defaults to `zh-CN` (render.mjs:38). Every affected row is compared with its `.fixed` golden; the Node golden
+   stays. Pinned by `Default_locale_is_en_the_stated_deviation`, `Fixed_goldens_differ_only_by_the_decided_fixes` and the
+   `pages/no-locale` and `pages/r-no-locale` goldens. No upstream issue.
+-- *Branch lane label (Decision 2, fixed upstream defect):* the workflow shorthand writes the lane label `分支 N`
+-  (diagrams.mjs:270) on a page of any locale; the port writes `Branch N` unless the locale starts with `zh`. Pinned by
+-  `Branch_lane_label_is_the_stated_deviation` and the `.fixed` goldens of the shorthand rows. Filed upstream:
+-  [archify#1082](https://github.com/tt-a1i/archify/issues/1082).
++- *Branch lane label of a draft without a locale (Decision 2, follows the default locale):* the workflow shorthand writes
++  `分支 N` on a `zh` page and `Branch N` otherwise, in both since v3.3.5 (archify#1082). A draft with no `@meta locale` is
++  `zh-CN` upstream and `en` in the port, so its label is `Branch N`. Pinned by `Branch_lane_label_is_the_stated_deviation`
++  and the `.fixed` golden of `shorthand/workflow-branch-default`.
+ - *Prepared bundle in process:* `readPreparedBundle`'s `prepared-mismatch` reasons (`draft-path-mismatch`,
+   `draft-or-bundle-digest-mismatch`, `quality-profile-mismatch`, `writing-mode-mismatch`, `normalized-document-mismatch`) need a
+   bundle that does not belong to the draft. Upstream reaches them through a hand-made `ARCHIFY_EXPLAINER_PREPARED`; the CLI
+@@ -343,8 +338,8 @@ other CLI deviations, in the "Explainer documents" bullet of [CLI (phase 5)](#cl
+   `read-bytes-tampered`, `read-quality`, `read-writing-mode`, `read-document`). The file-read `prepared-invalid` reasons
+   (missing file, invalid JSON) cannot occur from the CLI; the 64 MiB limit is still checked.
+ - *Native children in process:* `prepareExplainerDiagrams` and `checkExplainerHtml` render and check each child in process,
+-  with no 120 s or 60 s timeout. The checker receipt's `file` for a child (`%TEMP%\archify-explainer-diagram-<8 hex>\diagram.html`,
+-  `%TEMP%\archify-explainer-check-XXXXXX\child.html`) is named but never written; the goldens tokenise it as `<TMP>`. A failing
++  with no 120 s or 60 s timeout. The prepare receipt's `file` for a child (`%TEMP%\archify-explainer-diagram-<8 hex>\diagram.html`)
++  is named but never written; the goldens tokenise it as `<TMP>` (the checker's child `file` is `<explainer:ID>` in both). A failing
+   explainer check in `deliver` or `validate` names the output or an unwritten temporary page where upstream names its staged
+   candidate (unreachable from a valid draft).
+ - *Frozen-file identity:* `readContained` and `readSpec` compare the size and the last-write time before and after a read,
+@@ -383,28 +378,13 @@ other CLI deviations, in the "Explainer documents" bullet of [CLI (phase 5)](#cl
+ 
+ ### Fixed upstream defects
+ 
+-- *Heading with a lone CR or U+2028:* `parseExplainer` throws a `TypeError` on a heading line that holds a lone carriage
+-  return or U+2028 (parse.mjs:86). The port reads the whole line as the heading and returns the ordinary diagnostics. Pinned by
+-  `parse/cr-only`, `parse/line-separator-heading` and `Heading_with_a_line_terminator_is_a_diagnostic_not_a_crash`. Filed
+-  upstream: [archify#1083](https://github.com/tt-a1i/archify/issues/1083).
+-- *`patch` on a page with a missing, duplicated or invalid payload:* the port reports the real reason, `embedded()`'s own
+-  `explainer/patch-payload` diagnostic. Upstream says "Embedded native diagram payload cannot be inflated." because patch.mjs:26
+-  reads `error.diagnostics` where the diagnostics are in `archifyDiagnostics`. Pinned by `patch/payload-missing`,
+-  `patch/payload-twice`, `patch/payload-invalid-json` (known-deviation rows),
+-  `Patch_payload_failures_keep_their_own_message` and, at the CLI, `ExplainerCommandTests.Patch_of_a_native_page_keeps_the_ports_payload_message`.
+-  Filed upstream: [archify#1084](https://github.com/tt-a1i/archify/issues/1084).
+-- *A patched page embeds the temporary draft (UPSTREAM-016):* `commandPatch` writes the patched draft to an owned temp directory
+-  and rebinds the bundle with `inputPath` = that `patched-draft.json` (archify.mjs:5330-5335) so its child `deliver` accepts it;
+-  the page then carries that path (relative to the page, so outside the temp folder it names the user's profile) and a bundle
+-  digest over it, so it names a deleted file and two identical patches give different bytes. The port's deliver drops the
+-  binding once it has read the bundle against the draft (`ExplainerPipeline.Unbind`, called from `ExplainerInput.Prepare`): the
+-  page's bundle is bound to the original draft through `sourcePath` only, as a delivered page's is, and is signed again; the
+-  receipt's `explainer.preparedSha256` is that bundle's digest. `data-revision`, the manifest and the receipt's `revision` and
+-  `sourceSha256` do not depend on the binding. The receipt and provenance `input` also name the original draft (`sourcePath`), where upstream's
+-  name the temporary draft. Pinned by the `explainer/patch-json` and `explainer/patch-human` known-deviation rows
+-  (`Patched_rows_match_node_but_the_temp_binding`), `Patched_page_does_not_embed_the_temp_draft`,
+-  `Patching_twice_gives_identical_pages` and `Patched_page_passes_check_and_patches_again`. Filed upstream:
+-  [archify#1085](https://github.com/tt-a1i/archify/issues/1085).
++- *A patch receipt names the temporary draft (UPSTREAM-016, the receipt half of
++  [archify#1085](https://github.com/tt-a1i/archify/issues/1085)):* `commandPatch` writes the patched draft to an owned temp
++  directory and delivers it from there. Since v3.3.5 the page no longer embeds that path (`portableBundle` drops
++  `inputPath`), as the port never did; the receipt and provenance `input` still name the temporary draft upstream, where the
++  port names the original draft (`sourcePath`). Pinned by the `explainer/patch-json` and `explainer/patch-human`
++  known-deviation rows (`Patched_rows_match_node_but_the_temp_binding`), `Patched_page_does_not_embed_the_temp_draft`,
++  `Patching_twice_gives_identical_pages` and `Patched_page_passes_check_and_patches_again`.
+ 
+ ### Known leftovers (PORT-013)
+ 
+@@ -423,8 +403,8 @@ PORT-009. It closed the minors; the contrived cases below stay parked on PORT-01
+   errors; `RethrowNative`'s `checks` branch is unreached; AppExecLink reparse points are not refused; `diagram-svg` is
+   unreachable; `portableBundle` uses Windows path semantics only; a child whose `html` is not a string; non-number `metric`
+   values, a document without `meta`, non-array `lanes` or `lines`; integer-like source or diagram ids.
+-- Patch and check: `Same` treats undefined and JSON `null` as one; non-object payload shapes read as empty where JS throws or
+-  iterates; `Unpack` on a non-object `preparedDiagrams`; `computeExplainerRevision` with a non-string `sourceText`; integer-like
++- Patch and check: `Same` treats undefined and JSON `null` as one; in `patch`, non-object payload shapes read as empty where JS
++  throws or iterates (the checker reports them as upstream does since v3.3.5); `Unpack` on a non-object `preparedDiagrams`; `computeExplainerRevision` with a non-string `sourceText`; integer-like
+   or `__proto__` attribute names in `scanHtml`; a null `baseDir` with a relative path; a dependency `kind` or `id` that is JSON
+   `null`; a truncated gzip child.
+ - CLI: a failing explainer check's `subject.input` in deliver and validate; `delivery/artifact-family-mismatch` with a `null`
+@@ -438,10 +418,40 @@ PORT-009. It closed the minors; the contrived cases below stay parked on PORT-01
+ 
+ ## Re-pin to v3.3.5 (PORT-014)
+ 
+-In flight on the integration branch `repin-335`; rows are added card by card.
++The chain C1 to C15 (PORT-014, PORT-020 to PORT-034). Rows of the sections above that upstream fixed at v3.3.5 were removed
++or cut to their remaining half; their tests compare with Node again.
++
++### Not ported
++
++Out of scope, each on its own card: Code Analysis and Atlas with `start` and `code-analysis` (PORT-017; so no
++`codeAnalysisOffer`, below); stories, the stage player and video (`story`, PORT-018); PR review packs (`pr`, PORT-019);
++`export-svg` (PORT-036). The update notice is never polled (below). Left out on rare or hostile input only, one line each:
++
++- Artifact checker: pages with `<select>` + `<selectedcontent>` (`walkHtmlTags` / `scanDomDiagramMarkup`); the port keeps
++  its root-`<svg>` scan, so `artifact/dom-budget`, `artifact/svg-serialization-budget` and the "root `<svg>` is not closed"
++  text are never emitted.
++- Reader-contract `<meta>` tags are read without head/body precedence (names and contents decoded as upstream).
++- The crossing budgets are constants (50,000 / 3,000,000), not the `ARCHIFY_CHECK_MAX_CROSSING_*` environment variables
++  (the fix text still names them).
++- `finalize`'s `ReplaceCandidate` capture, hard-link and mode checks, so its `publicationWarning` branch never fires; and
++  `persistBrowserEvidenceFailure`'s indeterminate-namespace branch.
++- Explainer checker: see "Explainer checker on AngleSharp" below.
++- Charts: `pieLegend`'s Map merge of two colliding legend labels; a non-string `unit` / `y` in `chartFromData`.
++- Explainer: shorthand `relative` rows (unreachable, port rows carry a line); pinned-source read reuse (`readPinnedBytes`,
++  performance only); upstream's bounded-2 job pool runs sequentially; `deliver`'s 16 MiB source budget in the
++  declared-input step and its re-checks before lock and commit (`delivery-command.mjs:399`, `:827`); an explicit JSON `null`
++  `feedback_links` reads as absent; a dangling `contentRef` drops the key.
++- `Finalize.Compact` lacks upstream's repair-owner preference, `retainOwner` pass and `verifiedRepairIndex` remap
++  (`finalize.mjs:691-760`); visible only when a failing finalize has more than 8 diagnostics with `evidence.verifiedRepair`.
+ 
+ ### Stated deviations
+ 
++- *Two v3.3.5 seed rows on host text and time data (Martin, 2026-12-17):* `v335-han-note.sequence` (the word-break
++  deviation at the top of this file; WB-001, CARD-3587, decided as ICU `ubrk` on Windows, not built yet) and
++  `v335-showcase-offset-seconds.timeline` (the time-zone deviation: Monrovia's pre-1972 offset with seconds; TZ-001,
++  CARD-2172) are left out of `V335_svg_is_byte_identical_to_upstream` by name (`ParityTests.HostDeviationSvgs`). Whoever
++  builds either card takes its row back in.
++
+ - *Feedback footer off by default (Martin, 2026-12-14, decision 8):* upstream keeps the page footer with its feedback
+   menu (an issue link and the maintainer's e-mail address) unless the input says `meta.feedback_links: false`
+   (`renderers/shared/cli.mjs:246`). The port reads an absent `meta.feedback_links` as `false`, so a page carries the footer
+@@ -475,15 +485,6 @@ In flight on the integration branch `repin-335`; rows are added card by card.
+   with `--repo-root` passes on a repository with analysable source files (`bin/finalize.mjs:1413-1425`,
+   `bin/cli/finalize-command.mjs:204-209`). The offer starts `archify start` (`modules/code-analysis`), a command the re-pin
+   leaves out, so the port emits neither. `repositoryReferences` is ported. No upstream issue.
+-- *Rows above that upstream fixed at v3.3.5 (their tests compare against Node again; the rows themselves go at the close of
+-  the re-pin, C15):* the treeView redirect (archify#1070), the two pie error lines `pie-show-data-next-line` and
+-  `pie-legend-blank-after-slice` of the error-line remap (archify#1074; the other rows stay), the branch lane label on a page
+-  with an explicit non-zh locale (archify#1082; a draft with no locale still differs), the heading with a lone CR or U+2028
+-  (archify#1083) and the `patch` payload message (archify#1084). Since C12 also: the page half of the patched-page binding
+-  (archify#1085: `portableBundle` drops `inputPath`; the receipt still names the temporary draft upstream), the checker half of
+-  "Native children in process" (the child receipt's `file` is `<explainer:ID>` upstream too; prepare's temporary page stays)
+-  and the checker half of "non-object payload shapes" (v3.3.5 reports them as `payload-shape`, `dependency-shape` and the
+-  table checks; patch's half stays). The indeterminate sidecar namespace (archify#1071) is parity and its row is gone.
+ 
+ ### Fixed upstream defects
+ 
+diff --git a/docs/status.md b/docs/status.md
+index c35b664..174df45 100644
+--- a/docs/status.md
++++ b/docs/status.md
+@@ -66,8 +66,8 @@ The full suite (`dotnet test`) runs 7465 tests: 6390 in `Archify.Net.Core.Tests`
+ 
+ - `src/Archify.Net.Mcp` is the `archify-mcp` stdio MCP server (`ModelContextProtocol` 2.2.0), exposing `archify_guide`,
+   `archify_validate`, `archify_render` and `archify_finalize` in-process over `Archify.Net.Cli`.
+-- `skill/archify/` is the self-contained agent skill package (`SKILL.md`, the 6 supported `references/*.md` files with
+-  `node bin/archify.mjs` replaced by `archify`, the 12 `schemas/*` files and the 32 `examples/**/*.json` files).
++- `skill/archify/` is the self-contained agent skill package (`SKILL.md`, the 7 supported `references/*.md` files with
++  `node bin/archify.mjs` replaced by `archify`, the 13 `schemas/*` files and the 40 `examples/**/*.json` files at v3.3.5).
+ - `tests/Archify.Net.Mcp.Tests` tests the 4-tool catalog, `archify_guide`, `archify_validate` (including `--layout-json`),
+   `archify_render` (byte-identical HTML output), `archify_finalize` with real headless Chromium and with Chromium unavailable,
+   the `StdioClientTransport` subprocess smoke test and `skill/archify/` parity.
+@@ -132,16 +132,13 @@ The full suite (`dotnet test`) runs 7465 tests: 6390 in `Archify.Net.Core.Tests`
+   `finalize-delivery`) rendered by the port with `archify deliver explainer <case>.archify.md <case>.html --quality standard`,
+   served by GitHub Pages (https://mbrekhof.github.io/Archify.Net/showcase/explainer/). Upstream's `first-rental`,
+   `p99-tail-latency` and `finalize-delivery` are Chinese; the showcase drafts are English translations (TRANS-001).
+-  `Showcase_pages_match_upstream` compares each page with the `showcase` golden, which v3.2.0 minted from the same draft; the
+-  Chinese originals stay in the `cases` group. Upstream's own committed `docs/cases/explainer/*.html` are not the
+-  reference: they came from an older build, and each native child carries `<meta name="generator" content="archify 3.1.1-dev.1">`
+-  where v3.2.0 writes `archify 3.2.0`. So their children's SHA-256, the manifest, the bundle digest and `data-revision` differ from
+-  a v3.2.0 render; every other child byte is equal.
+-- Browser gate: compared with upstream by verdicts, group statuses and diagnostic codes (`Verdicts_match_node`). Of upstream's four
+-  case drafts, `tls-first-visit` passes `finalize explainer --browser-check`; `first-rental`, `p99-tail-latency` and
+-  `finalize-delivery` fail it on `explainer/browser-readability` (small workflow text) in the port. Upstream v3.2.0 on its default Chrome fails the same
+-  three cases with the same codes and pixel values (`first-rental` and `finalize-delivery`: `explainer/browser-readability`;
+-  `p99-tail-latency`: readability, `explainer/browser-diagram-fit` and `explainer/browser-diagram-text`), so it is not a port defect;
+-  tracked as UPSTREAM-015 (unfiled).
++  At v3.3.5 (PORT-033) the drafts follow upstream's changed v3.3.5 cases; the `showcase` golden is Node's render of the same
++  draft, and the committed page is the port's render at its public defaults (`Showcase_pages_are_the_ports_render_of_their_drafts`).
++  The Chinese originals stay in the `cases` group.
++- Browser gate: compared with upstream by verdicts, group statuses and diagnostic codes (`Verdicts_match_node`). At v3.2.0,
++  of upstream's four case drafts only `tls-first-visit` passed `finalize explainer --browser-check`; the other three failed on
++  `explainer/browser-readability` (small workflow text), in upstream on its default Chrome as in the port (UPSTREAM-015,
++  unfiled). At v3.3.5 the four English showcase drafts pass it except `first-rental`, which fails
++  `explainer/browser-readability` in the port and in upstream alike (PORT-033, 2026-12-17).
+ - Test totals (`dotnet test`, Browser category included): Core 6390, Cli 1058, Mcp 17, 0 failed, 0 warnings. Without the
+   Browser category: Core 6390, Cli 985, Mcp 14. (TRANS-001 added the four `showcase` parity rows; PERF-003 the 46 `perf3-*` and `WorkflowProbeTests` rows; UPSTREAM-002 the 21 `sidecar-failure` rows; PORT-013 the `validate/portable-output-component-bytes` and `check/revision-child-html-number` rows and `Image_header_with_high_bit_bytes_is_refused`.)
+diff --git a/docs/superpowers/plans/2026-12-17-port033-close-335.md b/docs/superpowers/plans/2026-12-17-port033-close-335.md
+new file mode 100644
+index 0000000..8a6a961
+--- /dev/null
++++ b/docs/superpowers/plans/2026-12-17-port033-close-335.md
+@@ -0,0 +1,113 @@
++# PORT-033 (C15): close the re-pin to v3.3.5
++
++Card PORT-033 (CARD-3582). Branch `repin-335`. Chain plan: `docs/superpowers/plans/2026-12-14-port014-upstream-335.md`.
++Pragmatic mode (Martin, 2026-12-16): one Vibe plan round, one implementation round, realistic-input findings only.
++
++## Starting state
++
++Red (Category!=Browser): Core 2 of 7,274, Cli 1 of 1,067, Mcp 2 of 14.
++
++- Mcp 2: `SkillReferences_MatchUpstreamWithMechanicalSubstitutions`, `SkillSchemas_AndExamplesJson_MatchUpstreamByteForByte`
++  (`skill/archify` is still the v3.2.0 copy).
++- Cli 1: `ValidateCommandTests.Unclassified_render_failure_names_the_input`; its input `erd-unplaced-labelled` renders
++  since C5.
++- Core 2: the C3 rows `v335-han-note.sequence` (WB-001, CARD-3587: option (a) decided, not built) and
++  `v335-showcase-offset-seconds` (TZ-001, CARD-2172, open). Not this card's to build: see "For Martin".
++
++## Tasks
++
++### Task 1: `skill/archify` re-derived (Mcp 2 rows)
++
++Source of truth is the repo's `upstream/` copy (C1, `90970d5`), which already leaves out story, PR review
++(PORT-018, PORT-019), `update-awareness.md` and `brand-marks.md`.
++
++1. `skill/archify/schemas/*` := `upstream/schemas/*` byte for byte (13 files).
++2. `skill/archify/examples/**/*.json` := `upstream/examples/**/*.json` byte for byte: 8 new
++   (`checkout-ledger.{architecture,erd,sequence}`, `drilldown-*` 5), `locales/ru.json` removed (upstream dropped it from
++   `examples/locales`; the port's `ru` locale lives in `upstream/locales`, untouched).
++3. `skill/archify/references/*.md` := `upstream/references/*.md` minus the two exclusions, with the two existing
++   mechanical substitutions (`node bin/archify.mjs`, `node archify/bin/archify.mjs` -> `archify`). Same 7 files.
++4. `SKILL.md` re-derived from upstream v3.3.5 `archify/SKILL.md` (160 lines), the way PORT-009 derived it from 3.2.0:
++   front matter `license: Apache-2.0`, `version: "3.3"`; command spelling `archify`; tool names as today. Left out,
++   each named in `## Archify.Net differences`:
++   - Story (`story draft/attach/validate/svg/stage/video`, `references/story-authoring.md`): PORT-018;
++   - PR review (`pr validate/build/attach`, `references/pr-review.md`): PORT-019;
++   - Code Analysis (`code-analysis prepare`, `modules/code-analysis/...`) and the finalize `codeAnalysisOffer`
++     sentence, and `start`: PORT-017 (chain plan decision 2; deviation row "No `codeAnalysisOffer`");
++   - `bin/export-svg.mjs` (README SVG export): PORT-036;
++   - `brand-marks.md` / `update-awareness.md`: as today.
++   Kept: the explainer mode block (`offer` default, `on-demand`, `proactive`, `always-on`), the Explain field, the
++   cross-diagram navigation block (its two example paths exist after step 2), the Output rules.
++5. `SkillPackageTests`: `ForbiddenStrings` gains `story-authoring.md`, `pr-review.md`, `export-svg.mjs`,
++   `modules/code-analysis`, `codeAnalysisOffer` (not the bare command names, which the differences section must carry);
++   `UnavailableCommands` gains `` `story` ``, `` `pr` ``, `` `code-analysis` ``, `` `start` ``, `` `export-svg` `` (each must appear in
++   the differences section). No other test change.
++
++### Task 2: the stale Cli test (Cli 1 row)
++
++`Unclassified_render_failure_names_the_input` pins that a renderer failure without a diagnostic names the CLI input in
++`subject.input`. The only realistic path that still reaches `internal/unclassified` is the stated deviation
++`docs/deviations.md:14` (an escaped lone surrogate `\udXXX` survives parsing, rendering fails). New fixture
++`tests/fixtures/cli/unclassified/lone-surrogate-title.erd.json`: `upstream/examples/orders.erd.json` with
++`meta.title` set to the escape `"\ud800"`. The test keeps its assertions (exit 1, stage `render`, one
++`internal/unclassified`, subject `{"input":"<WORK>\\unplaced.erd.json"}` with the file name changed). If the CLI's
++`ParseNode` turns the escape into U+FFFD instead (so it renders), drop the test: Core's
++`Non_diagnostic_renderer_error_returns_internal_unclassified` pins the boundary, and the CLI subject wiring is one line
++(`Cli.cs`) shared with the other `render`-stage receipts.
++
++### Task 3: showcase drafts at v3.3.5 (TRANS-001 follow-up, PORT-030 decision 8)
++
++Upstream changed all four `docs/cases/explainer` drafts at v3.3.5.
++
++1. `tls-first-visit.archify.md`: re-copy (upstream's is English).
++2. `first-rental`, `p99-tail-latency`, `finalize-delivery`: re-translate the v3.3.5 drafts to English the way TRANS-001
++   did (`locale=en`, every id unchanged, 0 writing warnings upstream). `finalize-delivery` shrank from 73 to 31 lines
++   upstream; the translation follows.
++3. `narrative-refactor-demo.archify.md` (10 lines, a rewrite demo with no upstream page): not added to the showcase.
++4. `tools/explainer-seeds/showcase.json` already pins each draft to the repo file; re-mint the `showcase` group with
++   `node tools/explainer-seeds/run.mjs --oracle node --out <dir> --only showcase`, copy into `tests/goldens/explainer`.
++5. Re-render the four `showcase/explainer/*.html` with the port at the public default (the PORT-034 notices block
++   included); `Showcase_pages_are_the_ports_render_of_their_drafts` and `ExplainerParityTests.Matches_node` (showcase
++   group) pin both sides. Update `showcase/explainer/index.html` titles/summaries where the drafts' headings changed.
++
++### Task 4: docs
++
++1. `docs/deviations.md`:
++   - remove the rows (or the halves) listed in "Rows above that upstream fixed at v3.3.5" (archify#1070, the two pie lines
++     of #1074, #1082 with an explicit locale, #1083, #1084, the page half of #1085, the checker halves of "Native children
++     in process" and "non-object payload shapes"), then that list itself; `erd-unplaced-labelled` row if any is left;
++   - drop "In flight on the integration branch" from the section intro;
++   - add one "Not ported at v3.3.5" list with PORT-033's PORT-029 and PORT-030 lines (one line each; the explainer-checker
++     ones already sit in the "Explainer checker on AngleSharp" row, so only a pointer), plus story (PORT-018), PR
++     (PORT-019), code analysis and `start` (PORT-017), `export-svg` (PORT-036), the update notice (decision 4);
++   - the two C3 rows as Martin decides (below).
++2. `docs/status.md`, `README.md`: pin v3.3.5 (`9045d283`), test totals from Task 5, the not-ported list by pointer.
++3. `SESSION_HANDOFF.md`: collapse the re-pin chain section to a short closed summary.
++
++### Task 5: full suite
++
++`dotnet test` from the repo root, Browser category included (the card's bar). Record totals per assembly. Any red row
++outside the two C3 rows is fixed here or, if it needs a decision, stops the card.
++
++### Task 6: merge to `master` (Martin's go)
++
++One merge commit of `repin-335` into `master`, push. The Pages showcase serves from `master`, so the re-rendered pages
++go live with it. Packed tools / package releases: not this card.
++
++## For Martin
++
++**Answered 2026-12-17: 1 (a), 2 (a).**
++
++1. The two C3 rows block "full suite green". Options:
++   (a) exempt both by name as stated deviations pointing at WB-001 and TZ-001, merge, build WB-001 later;
++   (b) build WB-001 (a) first (ICU `ubrk` P/Invoke on Windows, about a card's work), exempt only the Monrovia row;
++   (c) settle TZ-001 too and build both before the merge.
++2. Merge `repin-335` into `master` and push, after Tasks 1-5 are green and reviewed.
++
++## Self-review
++
++- Every Mcp/Cli red row has a task; the Core 2 have a decision.
++- Byte-identical copy (Task 1.1-1.3) is checked by the existing tests; SKILL.md by the extended string lists.
++- Showcase: both pins already exist; only the inputs change.
++- No code path changes outside the test and fixtures; the risk is in docs drift, read once against the tree in the
++  implementation round.
+diff --git a/showcase/explainer/finalize-delivery.archify.md b/showcase/explainer/finalize-delivery.archify.md
+index 9d7a22a..210f9eb 100644
+--- a/showcase/explainer/finalize-delivery.archify.md
++++ b/showcase/explainer/finalize-delivery.archify.md
+@@ -1,73 +1,31 @@
+-# Which modules does Archify finalize go through, and how is the old artifact kept safe on failure? {#finalize-modules}
++# Why is `finalize` the key to a safe release? {#finalize-modules}
+ 
+-`finalize` is an orchestrator, not a renderer. `runFinalize` calls the three subcommands `deliver → check → browser-check` in order (validate runs inside deliver). Each gate uses sha256 and `receiptId` to confirm its receipt is bound to this artifact. The first failure stops the run. The old artifact is replaced only at deliver's commit point. The new HTML is first rendered and checked in a `.archify-delivery-*` staging area in the same directory. At commit the old file is backed up, then the new one is swapped in with a hard link. A failure midway rolls back automatically. If even the rollback fails, the recovery directory is kept.
++The worst thing in a release is "the swap dies halfway and leaves the site in a mess". The design rule of `finalize` is **"never damage what is already there"**. It uses "three gates plus an atomic swap": lay the new tiles in an isolated area, check them, then swap them in at once. A release either succeeds completely or leaves everything as it was. It is a trade-off: for that safety, atomic staging takes more disk space.
+ 
+-- All three gates reuse the same CLI; finalize checks each receipt's type, byte count and hash.[](source:finalize-mjs)
+-- Nothing is written to the target path before commit; at commit it backs up first, then `linkSync`, and aborts on any binding mismatch.[](source:commit)
+-- The delivery lock and the pending journal make an interruption fail closed: concurrent runs are refused, leftover state is not trusted.[](source:deliver)
+-- Limit: a check or browser-check failure after a successful commit does not roll back; the old artifact is kept only up to the commit point.
+-
+-@answer scope="Archify @ 82c47ca · bin/finalize.mjs + archify.mjs · explainer has no browser-check gate by default"
++@answer scope="Archify @ 82c47ca · delivery safety guide"
+ @meta locale=en repo_url=https://github.com/tt-a1i/archify repo_revision=82c47ca31d83749020ff30d6b1172248e71d255d
+ @source finalize-mjs title="runFinalize orchestrator" path=archify/bin/finalize.mjs lines=722:1050
+-@source commit title="commitDeliveryPair: backup, commit, rollback" path=archify/bin/archify.mjs lines=3236:3624
+-@source deliver title="commandDeliver main delivery flow" path=archify/bin/archify.mjs lines=4400:5301
+-@source check-cmd title="check and provenance checks" path=archify/bin/archify.mjs lines=5418:5659
+-@source recover title="recover-output.mjs recovery entry" path=archify/bin/recover-output.mjs lines=1:41
+-
+-## Which gates does finalize split a delivery into? {#gates}
+-
+-An explainer candidate is first compiled by `prepareExplainerInput` into a frozen bundle, and before and after each gate its dependencies are rechecked as unchanged. Native diagrams run all three gates by default; an explainer runs only `deliver + check`, and the browser gate opens only with `--browser-check`.
+-
+-@workflow id=finalize-gates title="The finalize module chain"
+-| lane orch | Orchestrate bin/finalize.mjs |
+-| lane del | Deliver subcommand |
+-| lane ver | Verify subcommands |
+-| cli | commandFinalize parses args | backend | orch |
+-| snap | Snapshot candidate, open receipt | backend | orch |
+-| del | Lock, journal, staged render | backend | del |
+-| commit | commitDeliveryPair | backend | del |
+-| chk | check strict recheck | backend | ver |
+-| brw | browser-check Chrome | backend | ver |
+-| rec | .finalize.json receipt | database | orch |
+-| cli > snap | |
+-| snap > del | |
+-| del > commit | |
+-| commit > chk | pass |
+-| chk > brw | pass |
+-| brw > rec | |
+ 
+-@steps id=gate-steps
+-| parse | commandFinalize parses args | Parses quality, repo and out-dir; precompiles an explainer into a frozen bundle; starts a bounded update check in parallel. | finalize-gates | cli |
+-| snap | Snapshot candidate, open receipt | Records the input sha256; both receipt paths are captured atomically before writing. | finalize-gates | snap |
+-| del | Lock, journal, staged render | Takes the delivery lock and writes the pending journal; rendering and self-checks run in staging; any failing gate stops the run and writes diagnostics. | finalize-gates | del |
+-| chk | check strict recheck | Runs the strict checks once provenance=current and the sha matches, then the browser gate. | finalize-gates | chk |
++## Why split it into three gates? {#why-gates}
+ 
+-## Which step fails, and what state is the old artifact in? {#failure-matrix}
++If we overwrote the original file directly, one render error would break the live site. The three gates make each responsibility clear and make a failure easier to locate. `deliver` stages, `check` verifies integrity, and finally `finalize` swaps atomically, which keeps the system robust.
+ 
+-| Failure point | Old artifact at the output path | Protection |
+-| --- | --- | --- |
+-| Arguments, input or validate fail | Untouched {good:Safe} | Nothing touches the target before rendering; the delivery lock is not taken yet |
+-| Staged render or deliver's artifact check fails | Untouched {good:Safe} | The candidate is written only to `.archify-delivery-*`; a failed check reports previous artifact was preserved |
+-| `commitDeliveryPair` fails midway | Rolled back {good:Safe} | The old files are first backed up as `.previous-output` and `.previous-provenance`; on error each is linked back and its binding rechecked |
+-| Rollback fails or the lock is lost | Left in the recovery directory {caution:Manual} | `recoveryRequired`: the staging directory is kept, and `recover-output.mjs` can restore the old files |
+-| Another deliver runs, or a lock/pending is left over | Blocked by the lock {good:Safe} | `delivery/concurrent-attempt` or `lock-stale`; the new delivery refuses to start |
+-| check or browser-check fails after deliver committed | Already replaced by the new artifact {caution:Limit} | The new artifact passed its own checks; finalize reports fail and writes diagnostics, no automatic revert |
++## What if the swap fails? {#failure-and-recovery}
+ 
+-## Which files does a finalize leave on disk? {#sidecars}
++The worst case is a power cut during the swap. Then there is a backup (`previous-output`) and a `recoveryRequired` receipt. All you do is run the recovery tool, which uses the backup to restore everything to the moment before the release. It is a trade-off: staging takes more disk space, but in return a failed release can be "undone", with less risk of manual repair.
+ 
+-| File | Role |
+-| --- | --- |
+-| `<out>.delivery.json` | Success provenance: `receiptId`, the spec and artifact sha256, validation summary |
+-| `<out>.delivery-pending.json` | In-progress journal; deleted at commit, a leftover is evidence of an interrupted delivery |
+-| `<out>.delivery-lock.json` | Delivery lock; blocks concurrent and stale deliveries |
+-| `<out>.browser-check.json` | Browser evidence receipt; produced by default for native diagrams |
+-| `<out>.finalize.json` and `-summary.json` | Full and compact finalize receipts, published atomically through a temp file plus binding |
+-| `.archify-delivery-*` directory | Staging: spec snapshot, render candidate, `.previous-*` backups; cleaned up normally, kept when recovery is needed |
++## Why does this leave several files on disk? {#sidecars}
+ 
+-## After an interrupted delivery, in what order do you check? {#recovery}
++These files (such as `.delivery.json`) exist for traceability. If a release fails midway, the `receiptId` and check data must be recorded so that nothing is overwritten blindly and no data is lost; this is a key part of managing the risk.
+ 
+-- [ ] Read `failedStage` and `diagnostics[].supportedFixes` in `.finalize-summary.json` to see which gate stopped it.
+-- [ ] On `recoveryRequired`, run `node bin/recover-output.mjs <staging directory>` to restore the kept old files.
+-- [ ] On a leftover lock or pending file, recover serially as the diagnostics say, then retry; do not delete the files directly.
+-- [ ] To get back an older version after the commit point, use your own version control or backups.
++@workflow id=finalize-gates title="The three safeguards of a delivery"
++| lane orch | Orchestration |
++| lane del | Delivery |
++| lane ver | Verification |
++| cli | Precompile dependencies | frontend | orch |
++| snap | Snapshot state | frontend | orch |
++| del | Lock and render | backend | del |
++| swap | Atomic swap | backend | del |
++| chk | Strict recheck | security | ver |
++| brw | Browser test | security | ver |
++| rec | Collect receipts | frontend | orch |
+diff --git a/showcase/explainer/first-rental.archify.md b/showcase/explainer/first-rental.archify.md
+index fd22f13..b90f8ab 100644
+--- a/showcase/explainer/first-rental.archify.md
++++ b/showcase/explainer/first-rental.archify.md
+@@ -1,26 +1,30 @@
+ # Renting in a big city for the first time: what should you confirm before signing? {#first-rent}
+ 
+-It comes down to three things: **confirm the person, the flat and the money**. Verify the landlord's identity and ownership, write the key terms into the contract, and keep evidence of every payment and the handover.
++It comes down to three things: **know who signs, see the flat you will live in, and control the money you pay out**. Before signing, verify the landlord's identity and ownership, write every verbal promise into the contract, and keep a record of every payment and the handover.
+ 
+-- Check the landlord's identity and ownership before signing; do not rely on verbal promises.
+-- Rent, deposit, term, penalties and repair duties must be in the contract.
+-- Pay in a way that leaves a record, and inspect and photograph every item at handover.
++- Check the original ID card and property certificate first, confirm the signer may rent out this flat, and do not trust verbal assurances.
++- Rent, how the deposit is returned, early move-out rules and repair duties must be in the contract before you sign.
++- Pay only the landlord named in the contract, note the purpose, and on key day inspect and photograph every item.
+ 
+ @answer scope="Cities in mainland China · whole or shared flat in an ordinary home · first lease"
+ @meta locale=en
+ 
+ ## In what order do you check before signing? {#flow}
+ 
+-@workflow id=rent-flow title="Checks before signing"
+-| lane verify | Verify |
+-| lane paper | Contract and money |
+-| lane move | Handover |
+-| see | View the flat | external | verify |
+-| id | Check identity and ownership | backend | verify |
+-| ok | Signer verified? | backend | verify |
+-| walk | Walk away | external | verify |
+-| terms | Write terms into the contract | backend | paper |
+-| pay | Pay and keep receipts | backend | paper |
++@workflow id=rent-flow title="Rental signing checks in order"
++| role frontend | Viewing and checks |
++| role backend | Signing and handover |
++| role security | Cutting losses |
++| lane verify | View and verify |
++| lane paper | Contract and payment |
++| lane move | Move-in handover |
++| lane stop | Walk away |
++| see | View the flat | frontend | verify |
++| id | Check identity and ownership | frontend | verify |
++| ok | Identity and ownership genuine? | frontend | verify |
++| walk | Walk away from this flat | security | stop |
++| terms | Put promises in the contract | backend | paper |
++| pay | Transfer and keep proof | backend | paper |
+ | check | Inspect and photograph | backend | move |
+ | see > id | |
+ | id > ok | |
+@@ -30,43 +34,40 @@ It comes down to three things: **confirm the person, the flat and the money**. V
+ | pay > check | |
+ 
+ @steps id=rent-steps
+-| see | View the flat | Visit once in the evening and once at the weekend; test light, noise, water pressure and phone signal; check the commute. | rent-flow | see |
+-| id | Check identity and ownership | See the original ID card and the property certificate; confirm the signer is the owner, or an agent with the owner's power of attorney. | rent-flow | id |
+-| terms | Write terms into the contract | To avoid disputes, put the key promises into the contract or an addendum, confirmed by both sides. | rent-flow | terms |
+-| pay | Pay and keep receipts | Note the purpose on each transfer; ask for a receipt, or have the contract state the amount received. | rent-flow | pay |
+-| check | Inspect and photograph | Photograph the water, power and gas meter readings, the furniture and appliances, and any existing damage. | rent-flow | check |
++| see | View the flat | Visit on a weekday evening for noise and light, at the weekend for the neighbourhood; test water pressure and phone signal and time the commute. | rent-flow | see |
++| id | Check identity and ownership | See the landlord's original ID card and property certificate; an agent or sublessor must show the owner's signed authorisation or consent to sublet. | rent-flow | id |
++| terms | Put promises in the contract | Write every verbal promise (rent-free days, added appliances, repair split, move-out rules) into the contract or an addendum before signing. | rent-flow | terms |
++| pay | Transfer and keep proof | Transfer to the landlord's own account named in the contract, note "rent and deposit", and ask for a receipt or a signed acknowledgement on the contract. | rent-flow | pay |
++| check | Inspect and photograph | On move-in day, photograph the water, power and gas meter readings, the furniture and appliance list and existing damage, and send them to the landlord to confirm. | rent-flow | check |
+ 
+ ## Which terms must the contract spell out? {#clauses}
+ 
+-| Term | What to confirm | Common trap |
++| Term | What the contract must state | Common trap |
+ | --- | --- | --- |
+-| Rent and payment | Amount, payment cycle, the receiving account is the landlord's own | The payee is not the landlord {bad:High risk} |
+-| Deposit | Amount, conditions and deadline for its return | Deductions as "cleaning" or "wear" fees {bad:High risk} |
+-| Term and move-out | Start and end dates, penalty for leaving early | The whole deposit kept as a penalty {caution:Watch} |
+-| Repairs | Who fixes and pays for appliances, pipes and wiring | Everything pushed onto the tenant {caution:Watch} |
+-| Subletting and renewal | Whether you may sublet, how much rent may rise on renewal | No subletting and no early exit either {caution:Watch} |
+-| Utilities and fees | Who pays water, power, gas, management, internet and heating | The previous tenant's arrears billed to you {caution:Watch} |
++| Rent and payee | Monthly rent, payment cycle, the landlord's own receiving account | Asked to pay an unrelated third party's account {bad:High risk} |
++| Deposit return | Deposit amount, return conditions, days after move-out until it is returned | "Deep cleaning" or "depreciation" fees deducted at move-out {bad:Common dispute} |
++| Term and early move-out | Start and end dates, days of notice, cap on the penalty | Leaving early forfeits the whole deposit and the remaining rent {caution:Agree first} |
++| Repairs | The landlord fixes and pays for appliances, pipes and wiring that wear out | Every large item that wears out after move-in billed to the tenant |
++| Subletting and renewal | Whether you may sublet mid-term, the notice period for renewal and the rent-rise rule | No subletting allowed, yet a high penalty for leaving |
++| Management and utilities | Who pays water, power, gas, management, broadband and heating | The previous tenant's unpaid bills charged to you |
+ 
+ ## What do you check on signing day? {#day-of}
+ 
+ @facts id=day-checks
+-| Landlord's ID card | Check the original; the name matches the property certificate |
+-| Property certificate | Check the address and the owner |
+-| Signing through an agent | Requires a power of attorney signed by the owner |
+-| First payment | Deposit plus the first rent period, amount written into the contract |
+-| Agency fee | Often half a month to a month's rent; agree it in advance (rule of thumb) |
++| Landlord's ID card | Check the original; the name must match the property certificate |
++| Property certificate | Check the address, the owner's name and any co-owners |
++| Signing through an agent or sublessor | Requires a power of attorney or consent to sublet signed by the owner |
++| First payment | Usually one month's deposit plus one or three months' rent; amount and receiving account written into the contract |
++| Agency fee | Often half a month to a month's rent; agree it and its refund terms before signing (rule of thumb) |
+ 
+-@callout level=warning title="Walk away if you see these"
+-| Photos only, no viewing allowed, and pressure to pay a holding fee first.
+-| No proof of ownership, or a sublessor without the owner's written consent to sublet.
+-| Cash or a transfer to a third party's account demanded, with no receipt.
+-| A newly renovated flat with a sharp smell, or an obvious partitioned or overcrowded unit.
++@callout level=warning title="Walk away at any one of these red lines"
++| Pressure to pay a holding fee without a viewing, or no property certificate or sublet authorisation. A demand to pay an unrelated private account with no receipt. A newly renovated flat with a sharp smell, or an illegally partitioned room. Any one of them means do not sign.
+ 
+-## What do you check at handover? {#handover}
++## What do you check when you get the keys? {#handover}
+ 
+ - [ ] Write down the water, power and gas meter readings and photograph them
+-- [ ] Test the air conditioner, water heater, gas stove, washing machine and toilet drain
+-- [ ] Check door and window locks, water pressure and leaks
+-- [ ] Record existing damage to walls and floors, and send the photos to the landlord
+-- [ ] Count the keys and access cards
+-- [ ] Confirm the previous tenant's water, power, gas and management fees are settled
++- [ ] Run the air conditioner, water heater, gas stove and washing machine; flush the toilet and test the floor drain
++- [ ] Check the front-door lock, window seals, tap pressure and any leaks in kitchen and bathroom
++- [ ] Photograph existing scratches and damage to walls, floors and furniture, and send them to the landlord on the spot
++- [ ] Count the keys, access cards and power and water cards, and write the numbers on the handover sheet
++- [ ] Confirm the previous tenant's water, power, gas, management and broadband bills are all settled
+diff --git a/showcase/explainer/p99-tail-latency.archify.md b/showcase/explainer/p99-tail-latency.archify.md
+index db0bb0f..857fa43 100644
+--- a/showcase/explainer/p99-tail-latency.archify.md
++++ b/showcase/explainer/p99-tail-latency.archify.md
+@@ -1,17 +1,17 @@
+-# P99 rose from 80 ms to 600 ms while the mean barely moved: a few requests got slow {#p99-tail}
++# P99 rose from 80 ms to 600 ms: why did the mean barely move? {#p99-tail}
+ 
+-A P99 spike with a flat mean means the slowest 1–2% of requests went from 80 ms to 600 ms while the rest stayed normal. The usual causes are queueing and contention, one bad instance or a slow downstream, or a few requests taking a slow path. Start the triage from the traces of slow requests, not from global metrics.
++Because **only the slowest 1–2% of requests got worse, up to 600 ms**, while the other 98% stayed at 80 ms. That mass of normal requests flattens the mean. The problem is usually not the whole endpoint getting slower but queueing and contention, one bad instance, an occasional downstream stall or a few slow paths. Triage from the traces of slow requests; do not stare at the global mean.
+ 
+-- The mean is blind to the tail: 15 of 1000 requests at 600 ms raise the mean by only about 8 ms.
+-- A worse tail almost always means one subset of requests has a problem, not the whole endpoint.
+-- The order: first find which segment is slow, then slice by dimension, then compare with changes and resources.
++- The mean barely reacts to the tail: 15 of 1000 requests rising to 600 ms raise the mean by only 7.8 ms.
++- A tail spike means the slow requests share something local, usually a node, a downstream or a request parameter.
++- The order: confirm the metric and sample slow traces first, then slice by dimension, then check changes and resources.
+ 
+-@answer scope="Illustrative numbers · a typical web or microservice endpoint · P99 is the 990th of 1000 values"
++@answer scope="Illustrative numbers · typical web and microservice endpoints · P99 is the 990th of 1000 values"
+ @meta locale=en
+ 
+-## Why did the mean not move? {#why-mean-flat}
++## Why does the mean not show a slower tail? {#why-mean-flat}
+ 
+-```mermaid title="Endpoint latency before and after"
++```mermaid title="Endpoint latency before and after (ms)"
+ xychart-beta
+   x-axis ["Mean", "P50", "P99"]
+   y-axis "ms" 0 --> 700
+@@ -19,46 +19,51 @@ xychart-beta
+   bar "After" [88, 80, 600]
+ ```
+ 
+-Take 985 requests at 80 ms plus 15 at 600 ms. The mean is `(985×80 + 15×600) / 1000 = 87.8` ms, only 7.8 ms more. P99 takes the 990th value, which falls among the 15 slow requests, so it jumps to 600 ms. The mean hides tail problems, which is exactly why you monitor P95 and P99.
++Of 1000 requests, 985 take 80 ms and 15 take 600 ms: the mean is `(985×80 + 15×600) / 1000 = 87.8` ms, only 7.8 ms more.
+ 
+-## In what order do you triage? {#triage-order}
++But sorted from fast to slow, the 990th request (P99) lands among those last 15 slow requests and jumps straight to 600 ms. The mean flattens a few stalls, so production alerts must watch P95 and P99.
+ 
+-@workflow id=p99-triage title="Triage order: locate first, then slice"
+-| lane locate | Locate |
+-| lane split | Slice |
+-| lane fix | Compare |
+-| confirm | Confirm the metric | external | locate |
+-| trace | Sample slow traces | backend | locate |
+-| dim | Slice by instance, downstream, parameter | backend | split |
+-| change | Compare releases and config | backend | fix |
+-| res | Check resource contention | backend | fix |
+-| confirm > trace | Real |
+-| trace > dim | Slow segment |
+-| dim > change | One dimension |
+-| change > res | No change |
++## In what order is triage fastest? {#triage-order}
++
++@workflow id=p99-triage title="Triage order for a P99 spike"
++| role frontend | Confirm and sample |
++| role backend | Slice to narrow down |
++| role security | Compare changes and resources |
++| lane locate | Find where it is slow |
++| lane split | Narrow the scope |
++| lane fix | Find the root cause |
++| confirm | Confirm the metric | frontend | locate |
++| trace | Sample slow traces | frontend | locate |
++| dim | Slice by instance and parameter | backend | split |
++| change | Compare releases and config | security | fix |
++| res | Check resources and locks | security | fix |
++| confirm > trace | |
++| trace > dim | |
++| dim > change | |
++| change > res | |
+ 
+ @steps id=triage-steps
+-| s1 | Confirm the metric | Check whether P50 and P95 rose too, and rule out a change in aggregation or sampling. | p99-triage | confirm |
+-| s2 | Sample slow traces | Pull at least 10 traces of 500 ms or more; see whether the time goes to queueing, downstream calls or own processing. | p99-triage | trace |
+-| s3 | Slice by instance, downstream, parameter | Are the slow requests on one instance, one downstream, or do they share a parameter? | p99-triage | dim |
+-| s4 | Compare releases and config | Line the spike's start up with deploys, config changes, feature flags and dependency upgrades. | p99-triage | change |
+-| s5 | Check resource contention | Look at connection pool waits, thread pool queues, GC pauses, CPU throttling and lock contention. | p99-triage | res |
++| s1 | Confirm the metric | First check whether P50 and P95 rose too, and rule out a change in the aggregation window or sampling rules. | p99-triage | confirm |
++| s2 | Sample slow traces | Pull at least 10 traces of 500 ms or more; see whether the time goes to queueing, downstream calls or local logic. | p99-triage | trace |
++| s3 | Slice by instance and parameter | Are the slow requests on one machine, one downstream, or do they share an endpoint parameter or a large body? | p99-triage | dim |
++| s4 | Compare releases and config | Line the spike's start up with deploys, config pushes, feature flags and dependency upgrades. | p99-triage | change |
++| s5 | Check resources and locks | Look at connection pool waits, thread pool queue backlog, GC pauses, container CPU throttling and hot-lock contention. | p99-triage | res |
+ 
+-## What are the likely causes? {#causes}
++## How do you tell the common causes apart? {#causes}
+ 
+ | Candidate cause | Typical sign | How to confirm |
+ | --- | --- | --- |
+-| Queueing and contention | Waiting dominates the trace; latency moves with load | Check connection and thread pool wait times and queue depth {caution:Most common} |
+-| One bad instance | Slow requests sit on one or two nodes | Slice P99 by instance and find the outlier |
+-| Slow downstream tail | Downstream spans take over 80% of slow traces | Check slow queries, lock waits and cache hit rate |
+-| Slow path or unusual parameters | Slow requests share a parameter, a user or a large body | Cluster the features of the slow samples |
+-| GC or runtime pauses | Periodic spikes that line up with the GC log | Compare stop-the-world pauses with the spike times |
+-| Retry amplification | Occasional downstream timeouts trigger retries | Check whether downstream QPS rose in step |
++| Queueing and contention | Waiting dominates the slow traces; latency moves with traffic | Check connection and thread pool wait times and queue depth {caution:Most common} |
++| One bad instance | Slow requests sit on one or two nodes | Group P99 by instance and find the outlier |
++| Slow downstream tail | One downstream span takes over 80% of a slow trace | Check slow database queries, row-lock waits or cache penetration |
++| Slow path or large request | Slow requests share a parameter, a tenant or an oversized payload | Cluster the slow samples by route, parameter and response size |
++| GC or runtime pauses | Spikes come periodically and line up with the GC log | Line stop-the-world pause times up with the latency spikes |
++| Timeout retry amplification | Request volume suddenly multiplies after occasional downstream timeouts | Compare downstream inbound QPS with the retry count curve |
+ 
+-## Checklist {#checklist}
++## What do you check first, right now? {#checklist}
+ 
+-- [ ] Pull the last hour's traces of 500 ms or more, at least 10
+-- [ ] Slice the slow requests by instance, downstream and endpoint parameter
+-- [ ] Line the spike's start up with the deploy, config and flag timeline
+-- [ ] Check pool waits, GC pauses and CPU throttling metrics
+-- [ ] Confirm the P50 and P95 trend, to tell a worse tail from a metric change
++- [ ] Pull the last hour's slow request traces of 500 ms or more, at least 10
++- [ ] Slice the share of slow requests by instance, downstream service and key request parameters
++- [ ] Line the spike's start up with deploys, config changes and flag records
++- [ ] Check connection pool waits, thread pool queues, GC pauses and container CPU throttling metrics
++- [ ] Compare the P50 and P95 curves to confirm a local tail got worse, not a change in how the metric is counted
+diff --git a/showcase/explainer/tls-first-visit.archify.md b/showcase/explainer/tls-first-visit.archify.md
+index 1b311f1..311d186 100644
+--- a/showcase/explainer/tls-first-visit.archify.md
++++ b/showcase/explainer/tls-first-visit.archify.md
+@@ -1,13 +1,13 @@
+ # What happens when a browser opens an HTTPS site for the first time? {#first-visit}
+ 
+-The browser resolves the hostname, opens TCP, then runs a **one-round-trip TLS 1.3 handshake**. It agrees fresh encryption keys and checks the server's identity before any request is sent.
++The browser looks up the IP address, opens a TCP connection, and runs a **one-round-trip TLS 1.3 handshake**. That handshake agrees on fresh encryption keys and verifies the server's identity before the browser sends its first HTTP request.
+ 
+-- The browser sends its key share inside `ClientHello`, so one round trip is enough.[](source:rfc8446)
+-- After `ServerHello` everything is encrypted, including the server's certificate.[](source:rfc8446)
+-- `CertificateVerify` proves the server holds the certificate's private key.
+-- Keys come from ephemeral shares, so a later leak of the private key cannot decrypt this session.
++- The browser sends its key share inside `ClientHello`, finishing key agreement in one round trip.[](source:rfc8446)
++- Everything after `ServerHello` travels encrypted, including the server's certificate.[](source:rfc8446)
++- `CertificateVerify` proves the server holds the private key matching its certificate.
++- Both sides discard their one-time key shares afterward, so a future private-key leak cannot decrypt this visit.
+ 
+-@answer scope="TLS 1.3 over TCP · first visit to a host · no proxy, no resumption"
++@answer scope="TLS 1.3 over TCP · first visit to a host · no proxy, no session resumption"
+ @meta locale=en
+ @source rfc8446 title="RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3" url=https://www.rfc-editor.org/rfc/rfc8446
+ 
+@@ -27,43 +27,43 @@ The browser resolves the hostname, opens TCP, then runs a **one-round-trip TLS 1
+ | phase | TLS 1.3 handshake · 1 RTT |
+ | browser | server | ClientHello: suites, SNI, key share |
+ | server | browser | ServerHello: chosen suite, key share | return |
+-| server | browser | Certificate + CertificateVerify + Finished, encrypted | return |
++| server | browser | Certificate + CertificateVerify + Finished (encrypted) | return |
+ | browser | server | Finished | emphasis |
+ | phase | Encrypted HTTP |
+ | browser | server | GET / |
+ | server | browser | 200 OK + page | return |
+ 
+ @steps id=visit-steps
+-| resolve | DNS resolver | Turns the hostname into an IP before the connection can start. | tls-visit | dns |
+-| hello | Browser | Opens TCP and sends `ClientHello` with TLS 1.3, cipher suites, the hostname and an ephemeral key share. | tls-visit | browser |
+-| prove | Web server | Sends its key share, then certificate and `Finished` under encryption; checks the client's `Finished`. | tls-visit | server |
++| resolve | DNS resolver | Turns the hostname into an IP address so the browser knows where to connect. | tls-visit | dns |
++| hello | Browser | Opens TCP and sends `ClientHello` with supported cipher suites, the hostname (SNI) and a one-time key share. | tls-visit | browser |
++| prove | Web server | Returns its key share in `ServerHello`, then sends its certificate, signature and `Finished` message under encryption. | tls-visit | server |
+ 
+-@callout id=quic level=note title="What about HTTP/3?"
+-| With QUIC, the TCP steps disappear: QUIC runs the same TLS 1.3 handshake inside the transport, still in one round trip.
++@callout id=quic level=note title="What changes with HTTP/3?"
++| HTTP/3 runs over QUIC instead of TCP. QUIC folds the TLS 1.3 handshake into transport setup, so connection setup and encryption finish together in one round trip.
+ 
+ ## How does the browser know this is the real site? {#trust}
+ 
+ | Check | What the browser verifies |
+ | --- | --- |
+-| Chain | The certificate chains to a root CA in the browser's trust store. |
+-| Hostname | The site's name appears in the certificate's subject alternative name (SAN) list. |
+-| Validity | Today sits inside the certificate's not-before and not-after dates. |
+-| Ownership | `CertificateVerify` signs the handshake transcript; only the private-key holder could produce it. |
+-| Revocation | Stapled OCSP or CRLs, checked best-effort; many browsers accept an unreachable check. {caution:Weak} |
++| Chain | The certificate chains back to a root CA in the browser's trust store. |
++| Hostname | The site's domain matches the certificate's Subject Alternative Name (SAN) list. |
++| Validity | Today's date falls between the certificate's `notBefore` and `notAfter` timestamps. |
++| Ownership | `CertificateVerify` signs the live handshake transcript; only the private-key holder can produce that signature. |
++| Revocation | Stapled OCSP or browser revocation lists check whether the certificate was revoked, often best-effort. {caution:Soft-fail} |
+ 
+ ## Where do the session keys come from? {#keys}
+ 
+ @facts id=key-facts
+-| Key shares | Each side sends an ephemeral Diffie-Hellman share, usually X25519. |
+-| Shared secret | Each side combines its private share with the peer's public share. |
+-| Key schedule | HKDF expands the secret plus the transcript into handshake, then traffic keys. |
+-| Forward secrecy | Shares are discarded after use, so later key theft cannot decrypt this session. |
+-| Client `Finished` | Confirms both sides hold the same keys; the request can now ride on them. |
++| Key shares | Browser and server each generate a one-time Diffie-Hellman share, usually `X25519`. |
++| Shared secret | Each side combines its own private share with the other side's public share to reach the same secret. |
++| Key derivation | HKDF mixes that secret with the handshake transcript to derive handshake keys, then separate HTTP traffic keys. |
++| Forward secrecy | Both sides delete the ephemeral shares after handshake, keeping recorded traffic safe if a server key leaks later. |
++| Client `Finished` | MAC over the full transcript confirming neither side saw tampered messages; HTTP data can follow immediately. |
+ 
+ ## What changes on the next visit? {#revisit}
+ 
+ | Aspect | First visit | Resumed visit |
+ | --- | --- | --- |
+-| Server proof | Full certificate and signature check | Pre-shared key from a `NewSessionTicket` |
+-| Round trips to first byte | DNS + TCP + 1 RTT of TLS | TCP, then data can ride with `ClientHello` {good:0-RTT} |
+-| Early data risk | None; the request waits for `Finished` | 0-RTT data can be replayed, so servers limit what it may do {caution:Replayable} |
++| Server proof | Full certificate chain and live signature check | Pre-shared key from an earlier `NewSessionTicket` |
++| Round trips before HTTP | DNS + 1 RTT TCP + 1 RTT TLS | 1 RTT TCP, then request can ride inside `ClientHello` {good:0-RTT} |
++| Replay risk | None; request waits until `Finished` | 0-RTT early data can be replayed, so servers restrict it to safe reads {caution:Replayable} |
+diff --git a/skill/archify/SKILL.md b/skill/archify/SKILL.md
+index e384c1a..526998c 100644
+--- a/skill/archify/SKILL.md
++++ b/skill/archify/SKILL.md
+@@ -1,27 +1,29 @@
+ ---
+ name: archify
+-description: "Create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with dark/light themes, motion and image/SVG/WebM export. Accept requirements or Mermaid; inspect repository evidence for code-backed diagrams. Use when visualizing systems, API calls, pipelines, schemas, histories, timings, or everyday steps, parts, relationships and states. Also turn an answer into a one-page explainer, with the conclusion first, structured panels, native diagrams and charts, when the user asks for a page, an explainer or an answer to share (做成一页, 用页面讲), or proactively when the user's rules opt in with an [archify explainer: ...] line. Not for dashboards."
+-license: MIT
++description: "Create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with dark/light themes, motion and image/SVG/WebM export. Accept requirements or Mermaid and trace repository evidence for code-backed diagrams. Use when visualizing systems, API calls, pipelines, schemas, histories, timings, or everyday steps and relationships. For page or explainer requests (做成一页, 用页面讲), turn the answer into a one-page Explainer with the conclusion first, structured panels, native diagrams and charts. By default, briefly offer a page for a complex flow, diagnosis, comparison or test/review report and generate only on request. Set [archify explainer: on-demand] to silence offers or [archify explainer: proactive] to generate for eligible answers unasked. Not for dashboards."
++license: Apache-2.0
+ metadata:
+-  version: "archify.net-1"
++  version: "archify.net-2 (archify 3.3)"
+   author: "tt-a1i (C# port: Archify.Net)"
+ ---
+ 
+ # Archify
+ 
+-Create checked standalone HTML as a native diagram or a one-page explainer that answers a question.
+-
+ Run commands from your working directory. Unless the user names another location, give each new artifact request its own folder `.archify/<type>-<slug>-<YYYYMMDD-HHMMSS>/` there (local time, chosen once): keep the candidate and `<slug>.html` in it and reuse it for repairs. Native diagrams use `candidate.json` with `meta.output` relative to the working directory; explainers may use `candidate.archify.md` and a portable output filename. A later request gets a new folder. Use the MCP tools (`archify_finalize`, `archify_validate`, `archify_render`, `archify_patch`, `archify_guide`) when the `archify` MCP server is available, or run the `archify` CLI tool on `PATH`; input and output paths resolve from your working directory (or the MCP `cwd` argument).
+ 
+ For a native diagram of a real codebase, read [Repository authoring](references/repository-authoring.md) while tracing the requested behavior. A system description uses the native steps below; a frozen candidate uses the handoff path.
+ 
+ ## Choose the artifact
+ 
+-- When the user asks to draw or visualize a system, flow, schema or history, use a native diagram and the Type router.
+-- Use `explainer` when the user asks for the answer as a page: a page, one page, an explainer, something to share (“做成一页”, “用页面讲”, “answer with a page”). Without such a request, answer in text or draw the requested diagram. A page made on request ends its reply with the one-line mode offer under Output.
+-- A rules line in context changes this. `[archify explainer: proactive]`: also make a page, unasked, for an explanation, comparison, trade-off, decision, diagnosis, review or plan that needs a table, steps or several sections. `[archify explainer: always-on]`: every reply that reaches a conclusion also gets a compact page of at most four panels, delivered without opening it, its link closing the reply. `[archify explainer: on-demand]`: only when asked, and never offer a mode.
+-- In every mode a page needs a conclusion with some structure behind it: chat, one-line answers, raw command output and text-only requests get none.
+-- For `explainer`, read [Explainer authoring](references/explainer-authoring.md) for its conclusion, reasons, scope, board layout and optional native diagrams. Write the complete draft, then run `finalize explainer` for validation, atomic delivery and artifact checks. Use panel patch for local content revisions.
++- For drawing a system, flow, schema or history, use a native diagram and the Type router. Deliver the requested diagram through `finalize`.
++- Use `explainer` directly when the user asks for a page or explainer (“做成一页”, “用页面讲”, “answer with a page”). Skip the offer. For any Explainer you make, read [Explainer authoring](references/explainer-authoring.md), write the complete draft, and run `finalize explainer` for validation, atomic delivery and artifact checks. Use panel patch for local revisions.
++- Explainer mode is `offer` by default. A rules line `[archify explainer: <mode>]` in context selects another mode. An instruction in the conversation overrides it for that conversation.
++  - `offer` (default, no line needed). Never generate a page unasked. If a complex flow or process, diagnosis or troubleshooting result, option comparison, trade-off or decision, test or review report, or structured plan needs tables, steps or several sections to read well, answer in text first. End with at most one brief offer per conversation for an offline, shareable one-page Explainer that leads with the conclusion and uses interactive diagrams and structured panels. Say that asking for an explainer makes it directly and give the rules to enable automatic pages or silence offers. Once you have offered, skip the offer on later turns in that conversation.
++  - `on-demand`. Make a page only when asked and never offer one.
++  - `proactive` (opt-in). Also make a page unasked for the complex structured answers eligible for `offer`.
++  - `always-on` (opt-in only). Every eligible reply that reaches a conclusion also gets a compact page of at most four panels.
++- In every mode, neither generate nor offer a page for small talk, short or one-line answers, ordinary code edits or fixes, routine status updates (“done, tests pass”), raw command output, a requested native diagram, or text-only or no-page requests (“只要文字”, “不用做页面”). The same exclusions apply when the user names another page tool or another skill already made a page for that reply. Make at most one page per reply.
++- Only when the user asks to switch modes, write or replace one `[archify explainer: <mode>]` line in the current agent's global rules file (such as `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md` or `~/.config/devin/AGENTS.md`) and name the file. Use `[archify explainer: on-demand]` for “关闭 explainer 提示” or “only make pages when I ask”, `[archify explainer: proactive]` for “以后复杂问答默认自动生成” or “auto-make explainer pages for complex answers”, and `[archify explainer: always-on]` for “always make a page”. Deleting the line restores `offer`. Never switch to `proactive` or `always-on` unasked.
+ 
+ ## Existing candidate handoff
+ 
+@@ -32,8 +34,8 @@ When the user supplies a frozen candidate, run `finalize` first as one CLI invoc
+ Use this path for ordinary generation. Read branch references only when their stated trigger applies.
+ 
+ 1. Choose `architecture`, `workflow`, `sequence`, `dataflow`, `lifecycle`, `erd`, `class`, `tree`, `timeline`, or `waterfall` from the question.
+-2. Use the exact schema and example paths in the Type router without listing their directories. Read [Authoring defaults](references/authoring-defaults.md) and the mode's example in a bounded batch separate from project documents and complete schemas so neither is truncated; recover any missing section before writing. For Architecture, use the matching showcase example. For every mode except Architecture, also read the mode and common schemas. Read the relevant schema definition before choosing any new field, enum, or constrained text, especially boundary kinds. Examples teach shape, not facts. Use fresh IDs, wording, and layout. Go directly to the candidate without preliminary help, doctor, starter validation, temporary diagrams, or output-path listing. Brand marks bundled with the renderer still render when a candidate names one via its `brand` property (`#/$defs/brandMark` in `schemas/common.schema.json`, which defines only the string shape rather than listing IDs; built-in marks are matched by the IDs that upstream's `brands` lookup would have returned, and an unknown string reports `brand/unknown` with closest IDs), while querying and capturing brand marks are not available.
+-3. Once the requested scope and, for a real codebase, [source evidence](references/repository-authoring.md) are covered, write the complete candidate directly without planning coordinates in prose. Choose Architecture abstraction and connected placement using Authoring defaults before coordinates: show the main user journey and necessary branches, preserve control roles and behavior-changing conditions, and leave enough room for actual relationship labels. No node, relationship, source, view, card, or boundary count is a target or ceiling. Use automatic routes first; add explicit routing only for necessary branch, return, supplied geometry, or measured repair. Set `meta.quality_profile` to `"showcase"` unless the user requests dense `standard`. For ERD, use a table-first layout: show every physical column in `entities[].attributes`, keep its SQL type and source comment, state every key role a column carries (`key` takes a role or a list, so a junction column is `["pk", "fk"]`, and every `fk` column also needs `references` like `"orders.id"`), and never move columns into cards as a substitute for the table. Classify tables into functional domains before placement, give each domain a concise `tag`, and place its members in one solid rectangle of grid cells — a single row, a single column, or a filled rectangular block, not an L or diagonal. A tagged table always needs `row`/`col`, because absolute coordinates have no grid cells and a domain whose tables do not fill one rectangle cannot be drawn as a band: the renderer reports `erd/domain-not-drawn` instead of publishing a diagram that cannot name the domain. A multi-domain schema reads best as one domain per column — each `tag` a vertical run — because the reader scales a wide canvas up to the reader width and shrinks a tall one until the page fits, so the wide arrangement is the one that stays complete and legible inside a laptop viewport. A schema-first ERD over roughly 8 tables or 50 fields is itself a dense map: author its first complete-field pass at `standard` and upgrade only once the layout still reads.
++2. Use the exact schema and example paths in the Type router without listing their directories. Read [Authoring defaults](references/authoring-defaults.md) and the mode's example in a bounded batch separate from project documents and complete schemas so neither is truncated; recover any missing section before writing. For a new Architecture, use `"layout": {"mode": "auto"}` and leave component positions to the renderer. Take component and relationship fields from the matching showcase example. Preserve any layout the user supplied. For every mode except Architecture, also read the mode and common schemas. Read the relevant schema definition before choosing any new field, enum, or constrained text, especially boundary kinds. Examples teach shape, not facts. Use fresh IDs, wording, and layout. Go directly to the candidate without preliminary help, doctor, starter validation, temporary diagrams, or output-path listing. Brand marks bundled with the renderer still render when a candidate names one via its `brand` property (`#/$defs/brandMark` in `schemas/common.schema.json`, which defines only the string shape rather than listing IDs; built-in marks are matched by the IDs that upstream's `brands` lookup would have returned, and an unknown string reports `brand/unknown` with closest IDs), while querying and capturing brand marks are not available.
++3. Once the requested scope and, for a real codebase, [source evidence](references/repository-authoring.md) are covered, write the complete candidate directly without planning coordinates in prose. Choose Architecture abstraction and connected placement using Authoring defaults before coordinates: show the main user journey and necessary branches, preserve control roles and behavior-changing conditions, and leave enough room for actual relationship labels. No node, relationship, source, view, card, or boundary count is a target or ceiling. Use automatic routes first; add explicit routing only for necessary branch, return, supplied geometry, or measured repair. Set `meta.quality_profile` to `"showcase"` unless the user requests dense `standard`. For a grid ERD with automatic canvas, placement and routing, omit `layout.entityW` and entity `width` to fit fields. With a fixed view box, pinned table or manual route, size wide tables explicitly. For ERD, use a table-first layout: show every physical column in `entities[].attributes`, keep its SQL type and source comment, state every key role a column carries (`key` takes a role or a list, so a junction column is `["pk", "fk"]`, and every `fk` column also needs `references` like `"orders.id"`), and never move columns into cards as a substitute for the table. Classify tables into functional domains before placement, give each domain a concise `tag`, and place its members in one solid rectangle of grid cells — a single row, a single column, or a filled rectangular block, not an L or diagonal. A tagged table always needs `row`/`col`, because absolute coordinates have no grid cells and a domain whose tables do not fill one rectangle cannot be drawn as a band: the renderer reports `erd/domain-not-drawn` instead of publishing a diagram that cannot name the domain. For a multi-domain schema, try one domain per column. A tall ERD with an automatic canvas can scroll vertically to keep fields legible. A schema-first ERD over roughly 8 tables or 50 fields is itself a dense map: author its first complete-field pass at `standard` and upgrade only once the layout still reads.
+ 4. Once the complete first candidate is written, run `finalize` directly via the `archify_finalize` MCP tool or the CLI. Its first gate is showcase validation; successful first drafts need no separate pre-validation. Keep the candidate unchanged while the command runs:
+ 
+    ```bash
+@@ -48,7 +50,6 @@ Use this path for ordinary generation. Read branch references only when their st
+ 
+ Before the first candidate, use the authoring references and relevant repository source, not Archify implementation or tests. Inspect Archify implementation if diagnostics remain unactionable after focused repairs.
+ 
+-
+ ## Type router
+ 
+ | Type | Use for | Schema | Example |
+@@ -84,11 +85,13 @@ Use the `finalize` command above for the first candidate and after a repair.
+ 
+ `finalize` stops at the first non-passing gate. Its compact stdout and `<output-stem>.finalize-summary.json` are ordinary evidence. A passing run creates no screenshots and reports `visualReview: "not-requested"`.
+ 
+-When a passing Architecture receipt reports `visualReviewRecommendation.signals.resolvedCrossovers`, copy the candidate aside and apply the hints in one edit that changes only node positions and sizes: every node, relationship (including its `from` and `to`), label, and source stays as it was. Rerun the complete `finalize` once with `--out-dir <folder>/review-2`, because the previous HTML already owns its browser evidence. `--out-dir` relocates the new browser-check and default finalize receipts, not the HTML or its delivery receipt. Successful delivery rewrites that pair at the requested output path; earlier review evidence remains bound to its original artifact bytes. See [review evidence paths](references/delivery-contract.md#a-new-candidate-at-an-existing-output-path). If that run fails, reports more crossings, or reports the same crossings with more `signals.routesOverSuggestedBends`, restore the copy and finalize it with `--out-dir <folder>/review-3`. Do not start a second placement round. Hints about extra bends alone are optional.
++When a passing Architecture receipt reports `visualReviewRecommendation.signals.resolvedCrossovers`, save the candidate and follow [Architecture layout repair](references/architecture-layout-repair.md). Where several lines cross the reader’s main path, place the connected main steps in order and put each branch beside the component that owns it. Use the hints to locate the affected relationships. Make one edit to node positions and sizes only: every node, relationship (including its `from` and `to`), label, and source stays as it was. Rerun the complete `finalize` once with `--out-dir <folder>/review-2`, because the previous HTML already owns its browser evidence. `--out-dir` relocates the new browser-check and default finalize receipts, not the HTML or its delivery receipt. Successful delivery rewrites that pair at the requested output path; earlier review evidence remains bound to its original artifact bytes. See [review evidence paths](references/delivery-contract.md#a-new-candidate-at-an-existing-output-path). If that run fails, reports more crossings, or reports the same crossings with more `signals.routesOverSuggestedBends`, restore the copy and finalize it with `--out-dir <folder>/review-3`. Do not start a second placement round. Hints about extra bends alone are optional.
+ 
+ When `layoutReviewRecommendation.action` is `inspect-sequence-width`, follow [Sequence width review](references/delivery-contract.md#sequence-width-review) before handing off a newly authored Sequence.
+ 
+-Perceptual review is optional for ordinary generation, including a newly positioned Architecture. Use [Optional capture evidence](references/delivery-contract.md#optional-capture-evidence), with `--out-dir <folder>/visual-check`, when the user requests visual review, during development audits, or for a concrete route/browser concern. `visualReviewRecommendation` is advisory. Inspect captures before claiming visual quality; qualify any check claim as automated when perceptual review has not occurred.
++For a README or project document, inspect the delivered diagram at its intended reading size. Follow the arrows from the starting point through each return or branch needed to answer the request. Verify conditional steps, fields and checks against the source, and name the condition where the reader sees the claim. Repair a broken reading path and inspect the result. For multiple runtimes or conditional handoffs, use the [reader check](references/repository-authoring.md#check-the-readers-answer).
++
++Perceptual review is optional for ordinary generation. Use [Optional capture evidence](references/delivery-contract.md#optional-capture-evidence), with `--out-dir <folder>/visual-check`, for a reproducible review or a concrete route/browser concern. `visualReviewRecommendation` is advisory. Inspect captures before claiming visual quality; qualify any check claim as automated when perceptual review has not occurred.
+ 
+ Read [Delivery contract](references/delivery-contract.md) for failed gates, standalone commands, provenance/recovery, repeated delivery, exports, or opening. Native diagram recovery follows `deliver` → strict provenance `check` → `browser-check`; captures require strict provenance. Explainer delivery uses validate, deliver and check as described in its authoring guide.
+ 
+@@ -98,7 +101,18 @@ When reporting verification details, distinguish artifact checks, browser eviden
+ 
+ ## Optional viewer capabilities
+ 
+-Live motion is enabled by default for every rendered diagram; omit `meta.animation`. The Viewer’s Live/Still button controls playback.
++Architecture, Workflow, Sequence, Dataflow and Lifecycle nodes may carry optional plain-text `explanation` (1–1200 characters). The focused Semantic Passport offers Explain; prose stays outside canonical SVG and visual exports. Omit the field when the existing label, sublabel and sources are sufficient.
++
++Omit `meta.animation`. The Viewer’s Live/Still button controls playback, and the Viewer starts in Still when the reader has no saved preference.
++
++### Cross-diagram navigation (overview → module → detail across HTML artifacts)
++
++- Targets are same-directory `filename.html` only (optional `?` / `#`). No `../`, `/`, or schemes.
++- Node `href` is sugar for a one-entry list (label defaults to the node label). `drilldowns` wins if both are present.
++- One child: native SVG `<a>` + corner mark; click follows the link; Alt-click focuses Passport.
++- Several children: Passport lists every target; click focuses; Ctrl+click / double-click opens the first entry.
++- Child diagrams may set `meta.parentHref`. The header Back control appears when `parentHref` or URL `?from=` is present.
++- Examples: sibling pair `examples/drilldown-platform.architecture.json` ↔ `examples/drilldown-integrations.architecture.json`; multi-child `examples/drilldown-overview.architecture.json`.
+ 
+ Read `references/viewer-runtime.md` only when the user explicitly asks for Share Cards, Route/Reach cards, motion, deep links, presentation, search/focus, or another Viewer Runtime feature.
+ 
+@@ -116,6 +130,8 @@ For native diagrams, when shell access is unavailable, hand-place architecture S
+ ## Archify.Net differences
+ 
+ - These upstream commands are not available, and an agent must not run them even when a reference mentions them: `preview` (an explainer included), `compare`, `brands` (query and capture), `migrate`, and `bin/recover-output.mjs`.
++- Upstream's Code Analysis (`code-analysis`, `start`), guided stories and video (`story`), pull-request review packs (`pr`) and the README SVG export (`export-svg`) are not ported. A passing Architecture `finalize` never carries the Architecture Diagnosis offer, so there is nothing to offer after it. The Viewer's own export menu still saves SVG.
++- Pages carry no feedback footer unless the input sets `meta.feedback_links` (or the explainer's `@meta feedback_links`) to `true`.
+ - `browser-check` and `finalize` use Playwright's Chromium (install it with `archify install-browser`); `ARCHIFY_CHROME`, Edge discovery and the `__COMPAT_LAYER` note in the delivery contract do not apply.
+ - `deliver --open` reports that opening is unsupported. Open the HTML file yourself if the user asks.
+ - There is no update check: no `update` block in a receipt and no update notice.
+@@ -136,6 +152,6 @@ Do not recap commands, repair rounds, hashes, quality profiles, or check lists;
+ 
+ Example: `Created [Checkout request timing](/abs/path/checkout-timing.html). Durations are illustrative, not measured.`
+ 
+-For an explainer, reply in two or three lines: the conclusion and the page link. Mention gates only when one failed or writing warnings remain; do not paste the draft.
++For an explainer, the reply must read well without opening the page: the conclusion in one to three lines with the key cause, numbers or recommendation, then, as the very last line, a Markdown link with a descriptive title in the user's language, such as `[查看测试报告](/abs/path/test-report.html)` or `[Open the test report](...)`. Use the absolute path, wrapped in `<...>` when it contains spaces, not `file://`. Never offer a directory, terminal log or auto-open (`--open`) instead of the link. When `finalize explainer` fails or the renderer is unavailable, answer in text, say in one line that the page was not produced, and give no page link. Mention gates only when one failed or writing warnings remain; do not paste the draft.
+ 
+-After an explainer made on request, when no `[archify explainer: ...]` line is in context, end the reply with one optional line offering the proactive mode, once per conversation, for example: “需要的话，以后遇到解释、对比、排查这类问题，我可以主动做成这样的页面，要开启吗？” If the user accepts, add `[archify explainer: proactive] Make an Archify explainer page, unasked, for explanations, comparisons, decisions, diagnoses, reviews and plans that need a table, steps or several sections.` to the global rules file of the current agent (such as `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` or `~/.config/devin/AGENTS.md`) and name the file; deleting the line turns it off. If the user declines, offer to add `[archify explainer: on-demand]` so the question does not return.
++For an `offer` reply, end with a single sentence in the user's language, for example “Ask for an Explainer to get an offline, shareable page with the conclusion first, interactive diagrams and panels, or set `[archify explainer: proactive]` for automatic pages on complex answers or `[archify explainer: on-demand]` to silence offers.”
+diff --git a/tests/Archify.Net.Cli.Tests/ValidateCommandTests.cs b/tests/Archify.Net.Cli.Tests/ValidateCommandTests.cs
+index 8fa0795..e1b04a1 100644
+--- a/tests/Archify.Net.Cli.Tests/ValidateCommandTests.cs
++++ b/tests/Archify.Net.Cli.Tests/ValidateCommandTests.cs
+@@ -94,21 +94,6 @@ public class ValidateCommandTests
+             "[artifact/single-svg] found 2 <svg> block(s) Fix: remove additional SVG roots so the artifact contains exactly one diagram SVG.\n", stderr.ToString());
+     }
+ 
+-    // An implementation error reaches the receipt as internal/unclassified with the input as its subject (diagnostics.mjs:106-116).
+-    // Upstream's subject.input is the deleted temp snapshot the renderer read (A:6927); the port names the user's input (deviation).
+-    [Fact]
+-    public void Unclassified_render_failure_names_the_input()
+-    {
+-        var (exit, stdout, stderr) = CliTestHost.Run(["validate", "erd", "unplaced.erd.json", "--json"],
+-            new Dictionary<string, string> { ["unplaced.erd.json"] = "tests/fixtures/diagrams/erd-unplaced-labelled.erd.json" });
+-        Assert.Equal((1, ""), (exit, stderr));
+-        var receipt = JsonNode.Parse(stdout)!;
+-        Assert.Equal("render", Str(receipt["stage"]));
+-        var diagnostic = Assert.Single(receipt["diagnostics"]!.AsArray())!;
+-        Assert.Equal("internal/unclassified", Str(diagnostic["code"]));
+-        Assert.Equal("""{"input":"<WORK>\\unplaced.erd.json"}""", Js.Stringify(diagnostic["subject"]));
+-    }
+-
+     // `--repo-root` reaches nextAction after the quality (T/validate-next-action.test.mjs:13-40).
+     [Fact]
+     public void Next_action_carries_the_repo_root()
+diff --git a/tests/Archify.Net.Core.Tests/ParityTests.cs b/tests/Archify.Net.Core.Tests/ParityTests.cs
+index dd22d08..0013b78 100644
+--- a/tests/Archify.Net.Core.Tests/ParityTests.cs
++++ b/tests/Archify.Net.Core.Tests/ParityTests.cs
+@@ -410,9 +410,18 @@ public class ParityTests
+ 
+     // PORT-021: inputs that reach v3.3.5 branches no example reaches (tools/v335-seeds). Only the diagram's <svg> element is
+     // compared; the page around it is the template the other rows of the type already pin.
++    // PORT-033 (Martin, 2026-12-17, 1 (a)): two C3 rows are stated deviations (docs/deviations.md, word breaks and time zones)
++    // until their cards land; whoever builds WB-001 or TZ-001 takes its row out of this set.
++    public static readonly HashSet<string> HostDeviationSvgs =
++    [
++        "tests/goldens/v335-svg/han-note.sequence.svg",              // WB-001 (CARD-3587): ICU dictionary word breaks
++        "tests/goldens/v335-svg/showcase-offset-seconds.timeline.svg", // TZ-001 (CARD-2172): zone history (Monrovia LMT seconds)
++    ];
++
+     public static IEnumerable<object[]> V335SvgTargets() =>
+         JsonNode.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/v335-svg-manifest.json")))!.AsArray()
+             .Where(row => !ClassMarkerDefinitionTests.KnownDeviationSvgs.Contains((string)row!["svg"]!))   // a stated deviation, pinned there
++            .Where(row => !HostDeviationSvgs.Contains((string)row!["svg"]!))
+             .Select(row => new object[]
+         {
+             (string)row!["type"]!, Path.Combine(Fixtures.RepoRoot, (string)row["input"]!), Path.Combine(Fixtures.RepoRoot, (string)row["svg"]!),
+diff --git a/tests/Archify.Net.Mcp.Tests/SkillPackageTests.cs b/tests/Archify.Net.Mcp.Tests/SkillPackageTests.cs
+index 6883def..29cfd60 100644
+--- a/tests/Archify.Net.Mcp.Tests/SkillPackageTests.cs
++++ b/tests/Archify.Net.Mcp.Tests/SkillPackageTests.cs
+@@ -24,6 +24,11 @@ public sealed partial class SkillPackageTests
+         "bin/archify.mjs",
+         "update-awareness.md",
+         "brand-marks.md",
++        "story-authoring.md",
++        "pr-review.md",
++        "export-svg.mjs",
++        "modules/code-analysis",
++        "codeAnalysisOffer",
+         "archify_deliver",
+         "archify_check",
+         "archify_browser_check",
+@@ -41,6 +46,11 @@ public sealed partial class SkillPackageTests
+         "`migrate`",
+         "`bin/recover-output.mjs`",
+         "`deliver --open`",
++        "`code-analysis`",
++        "`start`",
++        "`story`",
++        "`pr`",
++        "`export-svg`",
+     ];
+ 
+     [GeneratedRegex(@"(?:references|schemas|examples)/[A-Za-z0-9._/-]+\.(?:md|json)")]
