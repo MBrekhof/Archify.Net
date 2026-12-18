@@ -186,3 +186,25 @@ usage text (decided 5); cleanup warning format (decided 6); `internal/unclassifi
 - Every `fail(...)` in the scoped files is either a seed, a port-only test, or unreachable through `check` (C2/C3 paths:
   `external/*`, `review/analysis-mismatch`, `baseline/evidence-unverifiable` on external findings).
 - Open for the implementation round: whether the Cli fixture replay helper can host the new group without copying it.
+
+## Outcome (2026-12-18)
+
+- Commits on `code-analysis`:
+  - foundation: `253ebde`, `9348eaf`;
+  - four stages, each built in its own worktree by a background agent: `2ec784e` module graph, `7cb8d70` rules,
+    `3f7a7b6` review and baseline, `74c87f2` overview and alignment (merged by `7cab304`, `4f34785`, `2b8ec44`,
+    `34ac774`);
+  - check, output lock and replay suite: `55097d8`;
+  - review round 2 test fixes: `3d0d7e7`;
+  - then the docs commit.
+- All 53 cases replay byte for byte (77 command runs, 72 written files). Test totals: Core 7272, Cli 1323 (167 of them
+  code-analysis), Mcp 17, 0 failed.
+- Beyond the plan:
+  - The tests live in `Archify.Net.Cli.Tests`, not a new `Archify.Net.CodeAnalysis.Tests` project, so the replay could
+    reuse the CLI fixture helpers.
+  - The top-level usage kept upstream's `code-analysis check` line in place. `UsageEdit` drops the other nine.
+  - The deviations of "Deviations for C5 to record" are already in `docs/deviations.md`, "Code Analysis (PORT-040)".
+- Found for later cards:
+  - C# facts with `functions[].definition` are refused by `ValidDefinitionExtent` (upstream's definition kinds only). This
+    is noted on PORT-043.
+  - Leftovers below the realistic-input bar are on PORT-046.

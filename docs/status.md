@@ -2,7 +2,7 @@
 
 Summary table in [`README.md`](../README.md#status).
 
-The full suite (`dotnet test`) runs 8445 tests: 7272 in `Archify.Net.Core.Tests`, 1156 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-033, 2026-12-17, Browser category included, 0 failed). The sections below record each phase's state when it closed.
+The full suite (`dotnet test`) runs 8612 tests: 7272 in `Archify.Net.Core.Tests`, 1323 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-040, 2026-12-18, Browser category included, 0 failed). The sections below record each phase's state when it closed.
 
 ## Phase 1 — Foundation, validation gates, architecture renderer, artifact checker
 
@@ -155,3 +155,18 @@ The full suite (`dotnet test`) runs 8445 tests: 7272 in `Archify.Net.Core.Tests`
   (WB-001) and `v335-showcase-offset-seconds` (TZ-001).
 - Test totals at the close (`dotnet test`, Browser category included): Core 7272, Cli 1156, Mcp 17, 0 failed. Without the
   Browser category: Core 7272, Cli 1066, Mcp 14.
+
+## PORT-040 — Code Analysis C1: the engine and `code-analysis check`
+
+- `archify code-analysis check` runs in the port with facts read from `--facts <raw-facts.json>` (no extractors yet). Project
+  `src/Archify.Net.CodeAnalysis`: config, module graph, every rule but duplicate code, review and baseline, overview,
+  diagram alignment, the receipts and the `--out` lock with its atomic publish. Plan:
+  `docs/superpowers/plans/2026-12-17-port040-code-analysis-c1.md`; deviations: `docs/deviations.md`, "Code Analysis (PORT-040)".
+- Parity: `tests/fixtures/code-analysis` holds 53 cases minted from upstream v3.3.5 by
+  `tools/capture-code-analysis-fixtures.mjs` (a re-mint is byte-identical). `CodeAnalysisReplayTests` replays all 77 command
+  runs and their 72 written files byte for byte; stage tests compare 12 module graphs, 12 findings, 14 reviews, 7 baselines
+  and 14 overviews.
+- Test totals (`dotnet test`, Browser category included): Core 7272, Cli 1323, Mcp 17, 0 failed. The code-analysis tests are
+  167 of the Cli total.
+- Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-17-PORT-040/`). Leftovers below the
+  realistic-input bar: PORT-046.

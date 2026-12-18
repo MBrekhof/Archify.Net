@@ -30,6 +30,22 @@ public class CodeAnalysisFoundationTests
         Assert.Contains("must reference a recorded file", errors);
     }
 
+    // tools/code-analysis-schema-patch.json (PORT-017 decision 8): the embedded raw-facts schema accepts the port's own
+    // languages, and still refuses one it does not know.
+    [Theory]
+    [InlineData("csharp", true)]
+    [InlineData("limsbasic", true)]
+    [InlineData("cobol", false)]
+    public void Raw_facts_schema_takes_the_ports_languages(string language, bool valid)
+    {
+        var facts = DiagramLoader.ParseNode(CliTestHost.ReadLf(Directory.GetFiles(FactsDir, "*.json").Order(StringComparer.Ordinal).First()))!.AsObject();
+        facts["repository"]!["language"] = language;
+        // A definition extent's digest names the language that produced it, so the Java facts' extents go.
+        foreach (var fn in facts["functions"]!.AsArray()) fn!.AsObject().Remove("definition");
+        var errors = Schemas.Errors("raw-facts", facts);
+        Assert.True(valid == (errors.Count == 0), string.Join("; ", errors.Take(3).Select(e => Js.Stringify(e))));
+    }
+
     [Fact]
     public void UniqueItems_reports_ajvs_indices()
     {

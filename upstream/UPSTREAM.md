@@ -28,7 +28,9 @@ Derived files (never copied, never edited by hand):
   by line range; that no longer works because the literals interpolate.
 
 Not copied (out of the port's scope, each with its card):
-- modules/code-analysis/** (PORT-017);
+- modules/code-analysis/** (PORT-017), except config/defaults.json, package.json and the five schemas/*.schema.json
+  the port embeds (PORT-040): copied by `node tools/capture-code-analysis-fixtures.mjs --copy`, raw-facts.schema.json with
+  the appends of tools/code-analysis-schema-patch.json (the `csharp` and `limsbasic` languages);
 - story/**, schemas/story-choreography.schema.json, references/story-authoring.md (PORT-018);
 - pr/**, schemas/pr-pack.schema.json, references/pr-review.md, examples/checkout-ledger.pr-pack.json (PORT-019).
 

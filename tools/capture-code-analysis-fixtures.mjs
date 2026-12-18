@@ -11,7 +11,7 @@
 //      { tree, files, steps: [ {args, facts, exit, stdout, stderr, written} | {edit: {file, from, to}} | {set: {file, path, value}} ] }
 //    A run step runs `node <SKILL>/bin/archify.mjs code-analysis <args>` in the case's workdir (the tree at repo/, `files` beside
 //    it). `facts` names the facts file extracted from the workdir just before the run (null when extraction fails, e.g. no
-//    such root); the C# test copies it to <WORK>/facts.json and adds `--facts <WORK>\facts.json`. `written` holds every file
+//    such root); the C# test passes it as `--facts <its fixture path>` right after the root. `written` holds every file
 //    outside repo/ the run created or changed. Output is tokenised as capture-cli-fixtures.mjs does: the workdir becomes
 //    <WORK>, the skill root <SKILL>, both raw and JSON-escaped.
 import fs from 'node:fs';

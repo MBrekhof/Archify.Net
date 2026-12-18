@@ -424,7 +424,7 @@ or cut to their remaining half; their tests compare with Node again.
 ### Not ported
 
 Out of scope, each on its own card: Code Analysis and Atlas with `start` and `code-analysis` (PORT-017; so no
-`codeAnalysisOffer`, below); stories, the stage player and video (`story`, PORT-018); PR review packs (`pr`, PORT-019);
+`codeAnalysisOffer`, below; `code-analysis check` has since been ported, see [Code Analysis](#code-analysis-port-040)); stories, the stage player and video (`story`, PORT-018); PR review packs (`pr`, PORT-019);
 `export-svg` (PORT-036). The update notice is never polled (below). Left out on rare or hostile input only, one line each:
 
 - Artifact checker: pages with `<select>` + `<selectedcontent>` (`walkHtmlTags` / `scanDomDiagramMarkup`); the port keeps
@@ -502,3 +502,40 @@ Out of scope, each on its own card: Code Analysis and Atlas with `start` and `co
   change marks. The port also defines each legend entry's plain marker; the SVG otherwise equals Node's. Pinned by
   `ClassMarkerDefinitionTests` against Node's `tests/fixtures/diagrams/class-legend-all-markers.class.svg` and the
   `v335-c8-labels.class` seed row. Upstream issue to follow.
+
+## Code Analysis (PORT-040)
+
+`archify code-analysis check` and the engine behind it (`src/Archify.Net.CodeAnalysis`), chain card C1 of PORT-017. The
+plan with every decision is `docs/superpowers/plans/2026-12-17-port040-code-analysis-c1.md`; reviews in
+`docs/reviews/2026-12-17-PORT-040/`. Byte identity holds on the 53 replayed cases (`CodeAnalysisReplayTests`).
+
+### Stated deviations
+
+- *Facts input:* the port has no extractors. `--facts <raw-facts.json>` gives the facts upstream would extract from the
+  tree. Without it, `check` fails with `extract/adapter-unavailable`. The root checks still run where upstream extracts.
+  `repository.snapshotId` is recomputed from the file, so a facts file from upstream's `--out` gives upstream's ids.
+  `--language`, if given, must match the facts' language (`cli/usage`). A JSON parse failure of the facts file reports
+  `cli/input-not-json`, and a schema failure reports `input/facts-invalid`.
+- *Port-only languages:* the embedded raw-facts schema adds `csharp` and `limsbasic` to the language enum
+  (`tools/code-analysis-schema-patch.json`). Both take Java's branches in the module graph and in the import-cycle and
+  cycle rules, with "C#" and "LimsBasic" in the messages. `internal-leak` stays enabled for them.
+- *Refused, not ported:*
+  - `duplicates.enabled: true` → `duplicates/not-ported` (PORT-045).
+  - A config `external` entry → `external/not-ported` (PORT-041). This fires before upstream's `external/root-required`.
+- *Subcommands:* `prepare`, `serve`, `task`, `verify-change`, `drift`, `verify-drift` and `import-review` print
+  "archify code-analysis <name> is not available in Archify.Net (<card>)." and exit 1. The check usage and the top-level
+  usage line carry `[--facts raw-facts.json]`. The top-level usage keeps only the `check` line of upstream's ten
+  `code-analysis` lines.
+- *Suggested commands:* the adopt and task commands in receipts start with `archify` (not `node …/bin/archify.mjs`), and
+  the adopt command carries `--facts <path>` after the root, as given.
+- *Unclassified errors:* `internal/unclassified` carries the .NET exception message.
+- *Rare input, one line each (umbrella PORT-046):*
+  - Integer-like object keys keep document order where V8 puts them first.
+  - .NET `Math.Log2` in the hotspot reading weight is 1 ulp off V8 from a fan-in of 1375.
+  - Module slugs lower-case Σ to σ where JS gives final ς.
+  - `localeCompare` uses root collation where upstream uses the process locale (C/C++ cycle order).
+  - Non-array or non-object config values where upstream would spread a string read as empty.
+  - `modules.depth` given as an array becomes NaN.
+  - A baseline save resolves a symlink only at the last path component.
+- *Tested on Windows only:* the Linux branch of the `--out` lock (process identity from `/proc`). It is ported, but no test
+  runs it.

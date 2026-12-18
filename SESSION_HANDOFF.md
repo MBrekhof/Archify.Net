@@ -23,8 +23,9 @@ Updated 2026-12-18: **PORT-040 (C1) is built, reviewed and pushed** on `code-ana
   `3f7a7b6` review (merged by `7cab304`, `4f34785`, `2b8ec44`, `34ac774`), glue `55097d8`, review fixes `3d0d7e7`.
 - Goldens: `tests/fixtures/code-analysis` (53 cases, minted by `node tools/capture-code-analysis-fixtures.mjs`; a re-mint
   was byte-identical). `CodeAnalysisReplayTests` replays every case through `Cli.Run` (77 command steps, 72 written
-  files, byte compare). Test totals: Cli 1319 at `55097d8`, 0 failed; 164 code-analysis tests at `3d0d7e7` (only test
-  files changed after the full run); Core 7272 (non-browser) at `3d0d7e7`, 0 failed.
+  files, byte compare). Test totals after the docs commit (Browser included): Core 7272, Cli 1323 (167 code-analysis),
+  Mcp 17, 0 failed. Docs: README "Code Analysis", `docs/status.md`, `docs/deviations.md` "Code Analysis (PORT-040)",
+  `upstream/UPSTREAM.md`, the plan's Outcome. `skill/archify/SKILL.md` still says Code Analysis is not ported (PORT-044).
 - The top-level usage keeps upstream's `code-analysis check` line with `[--facts raw-facts.json]`; `UsageEdit` in
   `CliTestHost.cs` drops the other nine code-analysis lines.
 - Refusals unique to the port: no `--facts` → `extract/adapter-unavailable`; `--language` ≠ facts → `cli/usage`;
