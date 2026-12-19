@@ -246,17 +246,35 @@ public class CodeAnalysisCSharpTests
             ("A/Help.cs", "static class Help { public static void Go() { } }\n"), ("B/Help.cs", "static class Help { public static void Go() { } }\n"),
             ("B/Use.cs", "class Use { void M() { Help.Go(); } }\n"))));
 
-    // The facts of the question fixtures: what LimsBasic is to write (ARCH-001) passes the schema and its semantic checks.
-    [Theory, InlineData("limsbasic"), InlineData("function")]
+    // The facts of the question fixtures: what a producer of a declared language writes (PORT-048) passes the schema and its semantic checks.
+    [Theory, InlineData("declared"), InlineData("function")]
     public void Question_facts_are_valid(string name) =>
         Assert.Empty(Schemas.Errors("raw-facts", DiagramLoader.ParseNode(CodeAnalysisGoldens.Case($"question/{name}")["files"].Str("an/raw-facts.json")!)));
 
     [Fact]
     public void A_call_target_must_be_a_captured_declaration()
     {
-        var facts = DiagramLoader.ParseNode(CodeAnalysisGoldens.Case("question/limsbasic")["files"].Str("an/raw-facts.json")!)!;
+        var facts = DiagramLoader.ParseNode(CodeAnalysisGoldens.Case("question/declared")["files"].Str("an/raw-facts.json")!)!;
         facts["calls"]![0]!["target"]!["column"] = 2;
         Assert.Contains("must match a captured definition start", Schemas.Errors("raw-facts", facts).Select(e => e.Str("message")));
+    }
+
+    [Theory, InlineData("languageScope", """{"language":"StepScript"}"""), InlineData("methodDeclarations", "[]")]
+    public void Declared_facts_leave_out_what_belongs_to_known_languages(string key, string value)
+    {
+        var facts = DiagramLoader.ParseNode(CodeAnalysisGoldens.Case("question/declared")["files"].Str("an/raw-facts.json")!)!;
+        facts[key] = JsonNode.Parse(value);
+        Assert.NotEmpty(Schemas.Errors("raw-facts", facts));
+    }
+
+    // The declared-* resolutions belong to a declared language and its call model.
+    [Theory, InlineData("/callModel", "declared-calls-v2"), InlineData("/repository/language", "csharp")]
+    public void Declared_targets_need_a_declared_language_and_its_call_model(string path, string value)
+    {
+        var facts = DiagramLoader.ParseNode(CodeAnalysisGoldens.Case("question/declared")["files"].Str("an/raw-facts.json")!)!;
+        var keys = path.Split('/')[1..];
+        (keys.Length == 1 ? facts : facts[keys[0]])![keys[^1]] = value;
+        Assert.Contains("requires the declared-calls-v1 call model and a language the facts file declares", Schemas.Errors("raw-facts", facts).Select(e => e.Str("message")));
     }
 
     [Fact]

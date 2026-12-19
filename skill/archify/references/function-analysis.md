@@ -10,7 +10,7 @@ archify code-analysis task <analysis-dir> --question "What does saving do?" --en
 
 `check` exits with `1` when it has findings at or above its gate; the directory is complete then too. `--entry` is relative to
 `<repo-root>`. `--function` takes a name, or a qualname from `raw-facts.json` when the name is not unique; without it the whole file is
-the subject. Supported are C# and saved LimsBasic facts. Comparing two checkouts in one command (upstream's `--base-root`) is not
+the subject. Supported are C# and the saved facts of a language Archify.Net does not know itself (not `ts`, `py`, `java`, `go`, `rust`, `c`, `cpp`). Comparing two checkouts in one command (upstream's `--base-root`) is not
 available: ask the question on each checkout and compare with `git diff`.
 
 1. **Scope.** Record the question, the entry and what is out of scope. For a code change, pin the revisions of both sides and keep the

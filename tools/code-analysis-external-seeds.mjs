@@ -120,21 +120,21 @@ const RICH_RUN = {
   ],
 };
 
-// What a LimsBasic analyzer writes: one run, rules, plain relative URIs, the usual %SRCROOT% without a declared base.
-const LIMS = sarif({
-  tool: { driver: { name: 'LimsBasic.Analyzer', version: '1.4.0', informationUri: 'https://example.com/limsbasic', rules: [
-    { id: 'LB0001', shortDescription: { text: 'Undeclared variable' }, defaultConfiguration: { level: 'warning' }, helpUri: 'https://example.com/LB0001' },
-    { id: 'LB0107', shortDescription: { text: 'Query in a loop' }, defaultConfiguration: { level: 'error' } },
+// What a small language's own analyzer writes: one run, rules, plain relative URIs, the usual %SRCROOT% without a declared base.
+const ANALYZER = sarif({
+  tool: { driver: { name: 'StepScript.Analyzer', version: '1.4.0', informationUri: 'https://example.com/stepscript', rules: [
+    { id: 'ST0001', shortDescription: { text: 'Undeclared variable' }, defaultConfiguration: { level: 'warning' }, helpUri: 'https://example.com/ST0001' },
+    { id: 'ST0107', shortDescription: { text: 'File opened in a loop' }, defaultConfiguration: { level: 'error' } },
   ] } },
   columnKind: 'utf16CodeUnits',
   results: [
-    result("'total' is not declared.", at('src/main.ts', { startLine: 4, startColumn: 9, endLine: 4, endColumn: 15 }), { ruleId: 'LB0001', ruleIndex: 0 }),
-    result('Query runs inside a loop.', at('src/other.ts', { startLine: 2, startColumn: 3 }), { ruleId: 'LB0107', ruleIndex: 1 }),
-    result('Query runs inside a loop.', at('src/other.ts', { startLine: 3, startColumn: 3 }, { uriBaseId: '%SRCROOT%' }), { ruleId: 'LB0107', ruleIndex: 1 }),
+    result("'total' is not declared.", at('src/main.ts', { startLine: 4, startColumn: 9, endLine: 4, endColumn: 15 }), { ruleId: 'ST0001', ruleIndex: 0 }),
+    result('File is opened inside a loop.', at('src/other.ts', { startLine: 2, startColumn: 3 }), { ruleId: 'ST0107', ruleIndex: 1 }),
+    result('File is opened inside a loop.', at('src/other.ts', { startLine: 3, startColumn: 3 }, { uriBaseId: '%SRCROOT%' }), { ruleId: 'ST0107', ruleIndex: 1 }),
   ],
 });
 
-const LIMS_ACCEPTABLE = json({ ...JSON.parse(LIMS), runs: JSON.parse(LIMS).runs.map((r) => ({ ...r, results: r.results.slice(0, 2) })) });
+const ANALYZER_ACCEPTABLE = json({ ...JSON.parse(ANALYZER), runs: JSON.parse(ANALYZER).runs.map((r) => ({ ...r, results: r.results.slice(0, 2) })) });
 
 const SIMPLE_RUN = { tool: { driver: { name: 'Plain' } }, results: [result('One.', at('src/main.ts', { startLine: 1 }))] };
 
@@ -242,10 +242,10 @@ export const EXTERNAL_CASES = {
     'rich.sarif': sarif(RICH_RUN, SIMPLE_RUN, SIMPLE_RUN, { tool: { driver: { name: 'No Results' } } }),
     'config.json': config([{ id: 'scan', format: 'sarif', file: '../rich.sarif', pathMappings: [{ from: 'C:/ci/work/repo', to: '.' }] }], {}, { severity: 'source' }),
   }, steps: [check('--out', 'out', '--json'), check(), check('--baseline', 'b.json', '--update-baseline', '--reason', 'import', '--json'), check('--baseline', 'b.json', '--json')] },
-  'sarif-lims': { tree: 'ext', files: { 'lims.sarif': LIMS, 'config.json': config([{ id: 'lims', format: 'sarif', file: '../lims.sarif', tool: 'LimsBasic.Analyzer' }], {}, { severity: 'source' }) }, steps: [
+  'sarif-analyzer': { tree: 'ext', files: { 'analyzer.sarif': ANALYZER, 'config.json': config([{ id: 'analyzer', format: 'sarif', file: '../analyzer.sarif', tool: 'StepScript.Analyzer' }], {}, { severity: 'source' }) }, steps: [
     check('--out', 'out', '--json'), check(),
     // Without the unresolvable location every finding can be accepted; then one cited file changes.
-    { write: { file: 'lims.sarif', text: LIMS_ACCEPTABLE } }, check('--baseline', 'b.json', '--update-baseline', '--reason', 'known'), check('--baseline', 'b.json', '--json'),
+    { write: { file: 'analyzer.sarif', text: ANALYZER_ACCEPTABLE } }, check('--baseline', 'b.json', '--update-baseline', '--reason', 'known'), check('--baseline', 'b.json', '--json'),
     { edit: { file: 'repo/src/other.ts', from: 'copy = text', to: 'copy = text.trim()' } }, check('--baseline', 'b.json', '--json'),
   ] },
   'github-review': { tree: 'ext', git: true, files: { 'review.json': json({ comments: COMMENTS, headCommit: '<HEAD>', author: 'review-bot[bot]' }), 'config.json': config([{ id: 'bot', format: 'github-review', file: '../review.json' }], {}, { severity: 'source' }) }, steps: [

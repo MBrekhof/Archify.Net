@@ -68,7 +68,7 @@ cards. An empty findings list is the right answer when the change is sound; do n
    `MkdirExclusive`/`ErrorCode` and `Rename` against Node's codes on the same failures.
 4. `Check.cs` against bin/check.mjs: the order of checks (which error wins when two apply), receipt key order, the gate
    (`--fail-on`, `--new-only`, the adopt command), and `--accept`/`--revoke`/`--update-baseline`.
-5. csharp and limsbasic (PORT-017 decision 8): `ModuleGraph.cs`, `Rules/ImportCycle.cs`, `Rules/Cycle.cs`,
+5. csharp and declared languages (PORT-017 decision 8): `ModuleGraph.cs`, `Rules/ImportCycle.cs`, `Rules/Cycle.cs`,
    `Rules/InternalLeak.cs`, `Check.cs FormatText`. Does any rule or graph branch treat them unlike Java where the decision
    says it should match?
 6. `Review.cs SaveBaseline`/`LoadBaseline`: can a failed save leave a truncated or missing baseline?

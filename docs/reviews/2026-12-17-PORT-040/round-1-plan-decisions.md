@@ -13,5 +13,5 @@
 | 5 integer-like keys in `--config` reorder `configDigest` | ACCEPTED-RISK | Contrived (a module group named `123`); no card (board-clutter rule), noted here. | — |
 
 Also taken from the answers: `check/comparison-source-mismatch` needs a `set` step on the previous findings'
-`repository.root` (answer 7), now in the seed table. Answer 1's note on `internal-leak` for C#/LimsBasic stays a
+`repository.root` (answer 7), now in the seed table. Answer 1's note on `internal-leak` for C#/declared-language stays a
 decided-without-asking item open to Martin's veto.

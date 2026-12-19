@@ -24,7 +24,7 @@ Fix: state tree+config+IR+baseline per prepare case and add the seeds. VERIFIED 
 
 **6. SHOULD-FIX (Q3) — atlas.mjs and source-changes.mjs branches** (branch → seed):
 - `moduleLabels` multi-segment disambiguation (overlay/atlas.mjs:79): needs two modules sharing a trailing segment; all listed trees have unique tails. Seed: modules `a/util` and `b/util`.
-- `measured: false` (overlay/atlas.mjs:280): facts without a `functions` array — realistic for LimsBasic-shaped facts. Seed: a facts file without `functions`.
+- `measured: false` (overlay/atlas.mjs:280): facts without a `functions` array — realistic for analyzer-shaped facts. Seed: a facts file without `functions`.
 - Atlas `area` kind + task.mjs `moduleSummaries`: reached only if the py-rules prepare case carries RULES_CONFIG (verified: py-rules + RULES_CONFIG yields module-level concentration findings with `evidenceDigest`, rules/py-rules-out.json).
 - source-changes `fillsBlank` (blank line filled → 'added') and deleted-hunk markers (removed > added): the git case's edit shapes are unstated. Seeds: an edit filling an empty line; an edit net-removing a line.
 - source-changes latin1 fallback (py non-UTF-8 blob): seed: commit the ext tree's cp1252 `app/legacy.py` (already in EXT_TREE) and modify it under `--language py` in a git tree.

@@ -4,10 +4,10 @@
 //   node tools/capture-code-analysis-fixtures.mjs --copy   copies only
 //   node tools/capture-code-analysis-fixtures.mjs --only=serve   copies, then mints one group again
 //
-// 1. upstream/modules/code-analysis/: the files the port reads at run time, verbatim, except the JSON-pointer appends of
-//    tools/code-analysis-schema-patch.json (the port's extended raw-facts schema, PORT-017 decision 8); a patched file is
+// 1. upstream/modules/code-analysis/: the files the port reads at run time, verbatim, except the JSON-pointer edits of
+//    tools/code-analysis-schema-patch.json (the port's extended raw-facts schema, PORT-017 decision 8 and PORT-048); a patched file is
 //    re-serialised as JSON.stringify(…, null, 2). overlay/ (PORT-042) also gets two files extracted from upstream's modules,
-//    messages.zh-CN.json and prelude.js, and the text edits of CLIENT_EDITS for the port's own languages.
+//    messages.zh-CN.json and prelude.js, and the text edits of CLIENT_EDITS for C# and declared languages.
 // 2. tests/fixtures/code-analysis/: the analysed trees (trees/<name>/), the facts upstream's own extractor writes for them
 //    (facts/<sha16>.json, stableJson) and one fixture per case (<group>/<name>.json):
 //      { tree, files, steps: [ {args, facts, exit, stdout, stderr, written} | {edit: {file, from, to}} | {set: {file, path, value}}
@@ -19,7 +19,7 @@
 //    <WORK>, the skill root <SKILL>, both raw and JSON-escaped.
 //    In a page (repo.analysis.html) the delivered diagram around the injection becomes <PAGE:sha256> and each client asset
 //    <ASSET:name>; architecture.html is kept as its sha256. Ids, the --ir temp name and the owner identity are masked.
-//    Question cases run on a temporary copy of upstream with the edits of QUESTION_EDITS, which admit csharp and limsbasic; their C#
+//    Question cases run on a temporary copy of upstream with the edits of QUESTION_EDITS, which admit csharp and declared languages; their C#
 //    facts are the port's own (code-analysis-question-facts.json). The task usage becomes <TASK-USAGE>, the check time <NOW>.
 //    Serve cases (PORT-037) have `args` for `startAnalysisView` and request steps { send, headers, body, facts, status, type, response, written };
 //    <TOKEN> and <ADDRESS> stand for the start's token and 127.0.0.1:port, the page script's parts for <ASSET:name>.
@@ -33,7 +33,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { EXT_TREE, EXTERNAL_CASES, UNITS } from './code-analysis-external-seeds.mjs';
 import { PAGE_TREE, PREPARE_CASES } from './code-analysis-page-seeds.mjs';
-import { CHANGE_CASES, CS_TREE, LIMS_TREE, QUESTION_CASES, QUESTION_EDITS, TASK_CASES } from './code-analysis-question-seeds.mjs';
+import { CHANGE_CASES, CS_TREE, DECLARED_TREE, QUESTION_CASES, QUESTION_EDITS, TASK_CASES } from './code-analysis-question-seeds.mjs';
 import { SERVE_CASES } from './code-analysis-serve-seeds.mjs';
 
 const UP = 'C:/projects/archify/archify';
@@ -46,11 +46,16 @@ const COPIED = ['config/defaults.json', 'package.json', ...['raw-facts', 'module
   .map((name) => `schemas/${name}.schema.json`), ...['sarif-schema-2.1.0.json', 'OASIS-LICENSE.md', 'CODEQL-LICENSE.txt'].map((name) => `import/vendor/${name}`),
   ...['overlay.css', 'entry.css', 'atlas.css', 'atlas3d.css', 'verification.js', 'overlay.js', 'atlas.js', 'atlas3d.js'].map((name) => `overlay/client/${name}`),
   'overlay/vendor/three.min.js', 'overlay/vendor/THREE-LICENSE.txt'];
-// PORT-042 decision 8: C# and LimsBasic read like Java (structural dependencies, no import-time claims) and have a name.
+// PORT-042 decision 8, PORT-048: C# and declared languages read like Java (structural dependencies, no import-time claims). A declared
+// language has no entry in LANGS: overlay.js falls back to the id, which is its name. Upstream calls the structural cycles of every
+// language Java (UPSTREAM-020); named() puts the right name in.
 const CLIENT_EDITS = [
-  ["cpp: 'C++' };", "cpp: 'C++', csharp: 'C#', limsbasic: 'LimsBasic' };"],
-  ["var kind = data.repository.language === 'java' ?", "var kind = ['java', 'csharp', 'limsbasic'].indexOf(data.repository.language) >= 0 ?"],
-  ["plural(unresolved, c.language === 'java' ?", "plural(unresolved, ['java', 'csharp', 'limsbasic'].indexOf(c.language) >= 0 ?"],
+  ["cpp: 'C++' };", "cpp: 'C++', csharp: 'C#' };\n  function named(text) { return text.replace('Java', LANGS[data.repository.language] || data.repository.language || 'Java'); }"],
+  ["var kind = data.repository.language === 'java' ? tr(\"Java source dependency\")", "var kind = data.repository.language && ['ts', 'py', 'go', 'rust', 'c', 'cpp'].indexOf(data.repository.language) < 0 ? named(tr(\"Java source dependency\"))"],
+  ["structural ? tr(\"Java source dependency · solid\")", "structural ? named(tr(\"Java source dependency · solid\"))"],
+  ["structural ? tr(\"A recorded Java import or type reference; class initialization behavior was not assessed.\")", "structural ? named(tr(\"A recorded Java import or type reference; class initialization behavior was not assessed.\"))"],
+  ["tr(\"Structural Java source dependencies. Class initialization order and runtime failure were not assessed.\")", "named(tr(\"Structural Java source dependencies. Class initialization order and runtime failure were not assessed.\"))"],
+  ["plural(unresolved, c.language === 'java' ?", "plural(unresolved, c.language && ['ts', 'py', 'go', 'rust', 'c', 'cpp'].indexOf(c.language) < 0 ?"],
 ];
 const PATCH = JSON.parse(fs.readFileSync(repo('tools/code-analysis-schema-patch.json'), 'utf8'));
 fs.rmSync(repo('upstream/modules/code-analysis'), { recursive: true, force: true });
@@ -61,7 +66,10 @@ for (const rel of COPIED) {
   if (!edits.length) { fs.copyFileSync(`${MODULE}/${rel}`, target); continue; }
   const doc = JSON.parse(fs.readFileSync(`${MODULE}/${rel}`, 'utf8'));
   for (const edit of edits) {
-    const array = edit.path.split('/').slice(1).reduce((node, key) => node[key], doc);
+    const keys = edit.path.split('/').slice(1), last = keys.pop();
+    const parent = keys.reduce((node, key) => node[key], doc), array = parent[last];
+    if (array === undefined) throw new Error(`patch target does not exist: ${rel}${edit.path}`);
+    if (edit.set) { parent[last] = edit.set; continue; }
     if (!Array.isArray(array)) throw new Error(`patch target is not an array: ${rel}${edit.path}`);
     array.push(...edit.append);
   }
@@ -134,7 +142,7 @@ for (const name of UPSTREAM_TREES) fs.cpSync(`${MODULE}/test/fixtures/${name}`, 
 const SEED_TREES = {
   ext: EXT_TREE,
   'cs-question': CS_TREE,
-  'lims-question': Object.fromEntries(Object.entries(LIMS_TREE).map(([rel, text]) => [rel, text.replaceAll('\r\n', '\n')])),
+  'declared-question': Object.fromEntries(Object.entries(DECLARED_TREE).map(([rel, text]) => [rel, text.replaceAll('\r\n', '\n')])),
   page: PAGE_TREE,
   // hub, concentration (reach, size, file), internal-leak (configured entry and detected entry), module and file cycles,
   // a deferred (function-level) import cycle.

@@ -6,7 +6,7 @@
 
 | Finding | Decision | Reasoning | Where |
 |---|---|---|---|
-| 1 `calls` is required in raw facts; C1 had placed the `limsbasic-*` values in C2 | TAKEN | `raw-facts.schema.json:7-15` lists `calls` under `required`. The placement stays with PORT-042, now as an explicit override. | plan, decided 1 |
+| 1 `calls` is required in raw facts; C1 had placed the `declared-*` values in C2 | TAKEN | `raw-facts.schema.json:7-15` lists `calls` under `required`. The placement stays with PORT-042, now as an explicit override. | plan, decided 1 |
 | 2 `date-time` is calendar-aware in ajv-formats' full mode | TAKEN | Read in `vendor/deps.cjs`: `fullFormats["date-time"]` is `getDateTime(true)`, a function, not a pattern. | plan, decided 2 |
 | 3 `https:` bases through `System.Uri` are an untested byte difference | TAKEN | The href does reach `nativeLocations` and `recordKey` (`external.mjs:182,219`). The resolver covers http(s) itself; vectors in `units.json`. | plan, decided 3 |
 | 4 Raw SARIF location objects need a gotcha | TAKEN | `sarif.mjs` pushes `{ ...location, role }` when no file resolves. | plan, gotchas |

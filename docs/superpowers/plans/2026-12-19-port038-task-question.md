@@ -14,7 +14,7 @@ its calls and its dependencies.
 | `Page/AiTask.cs` (changed) | `Create`: several finding ids, `--command` entries, the snapshot check of a saved run; `Payloads` keeps its path |
 | `Page/Evidence.cs` (new) | `lib/evidence.mjs`: `checkLocation`, `digestMatches`, `verifyTask` |
 | `Page/Verification.cs` (changed) | `evaluateVerification` (`lib/verification.mjs`) and reading the history for `verify-change` |
-| `Question.cs` (new) | `lib/explain.mjs`, `lib/question-calls.mjs`, `lib/question-incoming.mjs` for `csharp` and `limsbasic` facts |
+| `Question.cs` (new) | `lib/explain.mjs`, `lib/question-calls.mjs`, `lib/question-incoming.mjs` for facts of `csharp` and of declared languages |
 | `TaskRun.cs` (new) | `bin/task.mjs` and `bin/verify-change.mjs`: arguments, files, receipts |
 | `Core.cs` (changed) | `AssertFactsMatch`: `assertFactsMatch` of `lib/snapshot.mjs`, always with the snapshot id required |
 | `Extract/CSharpAdapter.cs`, `Extract/CSharpFunctions.cs` (changed) | `calls`, `methodDeclarations`, `callModel`, `adapterRevision` 2 |
@@ -43,8 +43,8 @@ upstream's Java model.
 
 No rule of `check` uses calls, but `check` validates every record and the snapshot id covers them.
 
-For LimsBasic (ARCH-001 writes these): `limsbasic-routine-v1`, resolutions `limsbasic-subroutine` and `limsbasic-background-subroutine`
-(function = routine), reasons `limsbasic-variable-dispatch` and `limsbasic-routine-not-captured`.
+For a declared language (its producer writes these): `declared-calls-v1`, resolutions `declared-target` and `declared-background-target`
+(a file can be one function), reasons `declared-dynamic-target` and `declared-target-not-captured`.
 
 The semantic checks treat both like upstream's other captured-range models: exact function ranges, and a target must be a captured
 definition start, or a captured method declaration for `csharp-bodyless-method`.
@@ -53,7 +53,7 @@ definition start, or a captured method declaration for `csharp-bodyless-method`.
 
 - Create and verify as upstream, byte for byte, for every language `--facts` can carry.
 - `--question` accepts `csharp` (`.cs`, also without an analysis directory: then facts are `unverifiable` and the exit code is 1, as
-  upstream for JS/TS) and `limsbasic` (a captured file). Saved facts of other languages are refused with `task/entry-invalid`.
+  upstream for JS/TS) and declared languages (a captured file). Saved facts of other languages are refused with `task/entry-invalid`.
 - The JSON keeps upstream's shape. The limitation texts are written for the two languages. They must
   say: constructors, operators and accessors are not recorded; a binding is static, so a virtual call names the declared method; an
   interface target lists no implementations; calls on NuGet types can stay unresolved; `csharp-not-in-source` means outside the captured
@@ -80,7 +80,7 @@ definition start, or a captured method declaration for `csharp-bodyless-method`.
   JSON and Markdown, review state, external finding), verify (valid, moved, changed, missing, unverifiable, BOM, CRLF), every usage and input
   error, `verify-change` (receipt, template, checks, each error). `checkedAt` is masked.
 - **Questions have an oracle too:** the capture's temporary copy of upstream gets a short list of text edits that admit the two
-  languages (as `CLIENT_EDITS` does for the page); hand-built facts for a small C# and a small LimsBasic tree then go through
+  languages (as `CLIENT_EDITS` does for the page); hand-built facts for a small C# tree and a small tree of a declared language then go through
   upstream's own code. Covered: function and file entry, callers, importers, interface target, changed target, changed origin, more than 40
   records, unknown function, ambiguous name, no facts, git scope.
 - **C# calls by hand:** each resolution and reason once, in `CodeAnalysisCSharpTests`; the facts pass the schema and its checks.

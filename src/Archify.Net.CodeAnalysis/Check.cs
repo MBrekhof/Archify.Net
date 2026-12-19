@@ -374,7 +374,7 @@ public static partial class Check
     static readonly Dictionary<string, string> LanguageLabels = new()
     {
         ["py"] = "Python", ["ts"] = "JS/TS", ["java"] = "Java", ["go"] = "Go", ["rust"] = "Rust", ["c"] = "C", ["cpp"] = "C++",
-        ["csharp"] = "C#", ["limsbasic"] = "LimsBasic",   // PORT-040 decision 2
+        ["csharp"] = "C#",   // PORT-040 decision 2; a declared language prints its id
     };
 
     public static string FormatText(JsonObject r)

@@ -1,26 +1,30 @@
 [
   {
     "file": "schemas/raw-facts.schema.json",
-    "path": "/properties/repository/properties/language/enum",
-    "append": ["csharp", "limsbasic"],
-    "why": "PORT-017 decision 8: the port's own adapters (C# in PORT-043, LimsBasic through --facts, ARCH-001)"
+    "path": "/properties/repository/properties/language",
+    "set": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9+#._-]{0,39}$",
+      "description": "ts, py, java, go, rust, c, cpp and csharp are known languages, written exactly so. Any other id is a language this file declares; it is also the name shown to the reader."
+    },
+    "why": "PORT-048: the port reads the facts of any language; csharp is its own adapter's (PORT-043)"
   },
   {
     "file": "schemas/raw-facts.schema.json",
     "path": "/properties/calls/items/properties/resolution/enum",
-    "append": ["csharp-source-method", "csharp-bodyless-method", "limsbasic-subroutine", "limsbasic-background-subroutine"],
-    "why": "PORT-038: call data of the port's own languages, read by task --question"
+    "append": ["csharp-source-method", "csharp-bodyless-method", "declared-target", "declared-background-target"],
+    "why": "PORT-038, PORT-048: call data of C# and of declared languages, read by task --question"
   },
   {
     "file": "schemas/raw-facts.schema.json",
     "path": "/properties/calls/items/oneOf/1/properties/resolution/enum",
-    "append": ["csharp-source-method", "csharp-bodyless-method", "limsbasic-subroutine", "limsbasic-background-subroutine"],
-    "why": "PORT-038: these carry a target with its file, and no reason"
+    "append": ["csharp-source-method", "csharp-bodyless-method", "declared-target", "declared-background-target"],
+    "why": "PORT-038, PORT-048: these carry a target with its file, and no reason"
   },
   {
     "file": "schemas/raw-facts.schema.json",
     "path": "/properties/calls/items/properties/reason/enum",
-    "append": ["csharp-not-in-source", "csharp-delegate", "csharp-unbound", "csharp-ambiguous", "limsbasic-variable-dispatch", "limsbasic-routine-not-captured"],
-    "why": "PORT-038: why a call of the port's own languages has no target"
+    "append": ["csharp-not-in-source", "csharp-delegate", "csharp-unbound", "csharp-ambiguous", "declared-dynamic-target", "declared-target-not-captured"],
+    "why": "PORT-038, PORT-048: why a call in C# or in a declared language has no target"
   }
 ]

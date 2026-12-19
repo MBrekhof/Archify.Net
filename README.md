@@ -285,7 +285,8 @@ archify code-analysis verify-change <analysis-dir> --task <task.json> [--checks 
 - **Input.** A C# repository is read as it is: `archify code-analysis check .` parses the `.cs` files with Roslyn, without restore
   or build (1,000 files take about 20 seconds). For the other languages the port has no extractors and reads `--facts`, a
   `raw-facts.json` as upstream writes it (with `--out`, upstream saves one next to its findings). `--language`, when given,
-  must match. The raw-facts schema also takes `limsbasic`, for the port's own producer.
+  must match. A facts file can also declare a language neither knows, such as `"language": "COBOL"`, written by your own tool: the
+  rules, the page and the questions below then work under that name (`docs/deviations.md`, "More languages", has the details).
 - **Output.** The same receipt, text report, exit code (`0` passed, `1` gate failed, `2` error) and `--out` documents
   (`raw-facts.json`, `module-graph.json`, `review.json`, `overview.json`, `findings.json`) as upstream, byte for byte. The
   baseline commands (`--update-baseline`, `--accept`, `--revoke`) write the same baseline file. Command lines the report
@@ -304,7 +305,8 @@ archify code-analysis verify-change <analysis-dir> --task <task.json> [--checks 
   same `--out`, `verify-change` says whether the findings are gone and takes the results of the project's own checks.
 - **Questions.** `task --question "Who saves an order?" --entry src/Store.cs --function Save --root .` lists the callers of a C# function,
   its calls and its dependencies, with file and line. It is where an agent starts reading; the skill's
-  `references/function-analysis.md` has the rest of the workflow. It works on C# and LimsBasic facts.
+  `references/function-analysis.md` has the rest of the workflow. It works on C# and on the facts of
+  a language that only the facts file declares.
 - **Other tools' findings.** `external.sources` in the config file names saved reports: `sarif` (2.1.0), `eslint`, `ruff` or
   `github-review`. Their diagnostics join the findings, with the source tool, its rule and whether the report still matches
   the source; the baseline and comparison options apply to them too. Nothing is run or fetched.

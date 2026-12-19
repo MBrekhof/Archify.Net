@@ -518,10 +518,19 @@ Byte identity holds on the 138 replayed cases (`CodeAnalysisReplayTests`).
   `repository.snapshotId` is recomputed from the file, so a facts file from upstream's `--out` gives upstream's ids.
   `--language`, if given, must match the facts' language (`cli/usage`). A JSON parse failure of the facts file reports
   `cli/input-not-json`, and a schema failure reports `input/facts-invalid`.
-- *Port-only languages:* the embedded raw-facts schema adds `csharp` and `limsbasic` to the language enum
-  (`tools/code-analysis-schema-patch.json`). Both take Java's branches in the module graph and in the import-cycle and
-  cycle rules, with "C#" and "LimsBasic" in the messages. `internal-leak` is off for them, as upstream has it for Java, C and
-  C++: they have no entry-file convention (until PORT-043 it was on).
+- *More languages (PORT-048):* upstream accepts seven language ids. The port adds `csharp`, its own extractor's, and takes any other id as
+  a *declared language*: one that only the facts file knows (`tools/code-analysis-schema-patch.json`).
+  - The id is also the name in the messages and on the page: `"language": "COBOL"` gives "COBOL files form a structural dependency cycle".
+    It is a letter, then letters, digits and `+ # . _ -`, at most 40 characters. The eight known ids are written as listed: `Java` or
+    `python` is a declared language, not `java` or `py`.
+  - C# and declared languages take Java's branches in the module graph and in the import-cycle and cycle rules. `internal-leak` is off for
+    them, as upstream has it for Java, C and C++: they have no entry-file convention (for C# it was on until PORT-043).
+  - Calls of a declared language: `callModel: declared-calls-v1`; with a target `declared-target`, or `declared-background-target` when the
+    caller does not wait; without one `unresolved` with the reason `declared-dynamic-target`, `declared-target-not-captured` or one of
+    upstream's general reasons. Every function then needs its exact `sourceRange` with digest, and each target is the start of a captured
+    function. A producer without call data writes `"calls": []`.
+  - `languageScope` and `methodDeclarations` belong to the known languages: `check` and `prepare` refuse the facts of a declared
+    language that have them. `task` validates no facts; it reads the directory one of those two wrote.
 - *C# extractor (PORT-043, port only):* plan `docs/superpowers/plans/2026-12-19-port043-csharp-adapter.md`, after upstream's
   Java adapter. `--language` in the usage texts also lists `csharp`.
   - One Roslyn compilation over all `.cs` files and the framework assemblies. Nothing is restored, built or generated; project
@@ -544,10 +553,9 @@ Byte identity holds on the 138 replayed cases (`CodeAnalysisReplayTests`).
 - *Refused, not ported:*
   - `duplicates.enabled: true` → `duplicates/not-ported` (PORT-045).
 - *`task` and `verify-change` (PORT-038):*
-  - `--question` reads C# and LimsBasic facts only (LimsBasic: call model `limsbasic-routine-v1`, resolutions `limsbasic-subroutine`
-    and `limsbasic-background-subroutine`); upstream's languages are refused with `task/entry-invalid`. `--finding`, `--verify` and
+  - `--question` reads the facts of C# and of declared languages; upstream's languages are refused with `task/entry-invalid`. `--finding`, `--verify` and
     `verify-change` work for every language. The oracle for questions is upstream's own code with the edits of `QUESTION_EDITS`
-    (`tools/code-analysis-question-seeds.mjs`), which admit the two languages and carry their limitation texts.
+    (`tools/code-analysis-question-seeds.mjs`), which admit them and carry their limitation texts.
   - A C# question lists each imported type once, at its first line; the facts have a record per line.
   - `workflow` names the skill's `references/function-analysis.md`, shorter than upstream's document.
   - `--base-root` and `--config` are refused with `cli/not-ported` (PORT-047); `--context` (C/C++) is an invalid option.
@@ -573,7 +581,9 @@ Byte identity holds on the 138 replayed cases (`CodeAnalysisReplayTests`).
   - The owner identity in `verification-owner.json` hashes the real path and the creation time; upstream adds device and inode,
     which .NET does not expose. An `--out` directory written by one program and reused by the other loses the earlier
     captures offered under "Verify a previous task", nothing else.
-  - C# and LimsBasic read like Java in the AI tasks, the diagram's cycle indicator and the page texts, under their own name.
+  - C# and declared languages read like Java in the AI tasks, the diagram's cycle indicator and the page texts, under their own name.
+  - Upstream's page calls the dependencies on every structural cycle "Java source dependency", also in a Rust or C++ repository. The port
+    names the repository's language (UPSTREAM-020).
   - Atlas marks an anonymous TypeScript function expression as unnamed. Upstream parses the file again to find the variable
     it is assigned to.
   - `--ir` that is JSON but not an object is refused by `deliver`, not by a JavaScript type error.

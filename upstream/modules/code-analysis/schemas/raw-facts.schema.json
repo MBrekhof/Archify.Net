@@ -73,17 +73,9 @@
           "description": "Git origin URL as configured; null when there is no Git repository or no origin."
         },
         "language": {
-          "enum": [
-            "ts",
-            "py",
-            "java",
-            "go",
-            "rust",
-            "c",
-            "cpp",
-            "csharp",
-            "limsbasic"
-          ]
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9+#._-]{0,39}$",
+          "description": "ts, py, java, go, rust, c, cpp and csharp are known languages, written exactly so. Any other id is a language this file declares; it is also the name shown to the reader."
         },
         "adapter": {
           "type": "string",
@@ -674,8 +666,8 @@
               "unresolved",
               "csharp-source-method",
               "csharp-bodyless-method",
-              "limsbasic-subroutine",
-              "limsbasic-background-subroutine"
+              "declared-target",
+              "declared-background-target"
             ]
           },
           "via": {
@@ -1002,8 +994,8 @@
               "csharp-delegate",
               "csharp-unbound",
               "csharp-ambiguous",
-              "limsbasic-variable-dispatch",
-              "limsbasic-routine-not-captured"
+              "declared-dynamic-target",
+              "declared-target-not-captured"
             ]
           },
           "contexts": {
@@ -1145,8 +1137,8 @@
                   "java-compiler-source-method",
                   "csharp-source-method",
                   "csharp-bodyless-method",
-                  "limsbasic-subroutine",
-                  "limsbasic-background-subroutine"
+                  "declared-target",
+                  "declared-background-target"
                 ]
               },
               "target": {

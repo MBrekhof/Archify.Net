@@ -4,8 +4,8 @@ using System.Text.RegularExpressions;
 namespace Archify.Net.CodeAnalysis;
 
 // lib/explain.mjs, lib/question-calls.mjs and lib/question-incoming.mjs: where to start reading for a question about one file or function.
-// Input for an agent, not an analysis. PORT-038 decision 2: for the port's own languages, csharp and limsbasic; upstream's other call models
-// are refused. Upstream's shape; the limitation texts are written for the two languages (tools/code-analysis-question-seeds.mjs has them too).
+// Input for an agent, not an analysis. PORT-038 decision 2: for csharp and the languages a facts file declares (PORT-048); upstream's
+// call models are refused. Upstream's shape; the limitation texts are the port's (tools/code-analysis-question-seeds.mjs has them too).
 static class Question
 {
     const int Limit = 40;
@@ -18,10 +18,10 @@ static class Question
         "Each factIndex identifies the unchanged record in raw-facts.calls of this snapshot. Coordinates are one-based UTF-16 columns with an exclusive end. Use targetNavigation.location only when its status is valid; it verifies the captured target text, not a new binding.",
         "At most 40 records are included in source order; total/included/omitted describe only the selected range.",
     ];
-    static readonly string[] LimsBasicCallLimits =
+    static readonly string[] DeclaredCallLimits =
     [
-        "Records are the subroutine calls contained in the selected source range, as the facts file lists them; whether a call runs is not known.",
-        "limsbasic-subroutine and limsbasic-background-subroutine name a routine called by a literal name. A routine name held in a variable stays unresolved (limsbasic-variable-dispatch), and so does a routine outside the captured files (limsbasic-routine-not-captured).",
+        "Records are the calls contained in the selected source range, as the facts file lists them; whether a call runs is not known.",
+        "The producer of the facts file (provenance.adapter) named the targets; nothing here checked the binding. declared-target names the called function, declared-background-target one that the caller does not wait for. A call whose target is only known at run time stays unresolved (declared-dynamic-target), and so does one to a function outside the captured files (declared-target-not-captured).",
         "Each factIndex identifies the unchanged record in raw-facts.calls of this snapshot. Coordinates are one-based UTF-16 columns with an exclusive end. Use targetNavigation.location only when its status is valid; it verifies the captured target text, not a new binding.",
         "At most 40 records are included in source order; total/included/omitted describe only the selected range.",
     ];
@@ -62,9 +62,9 @@ static class Question
         var facts = document as JsonObject;
         var language = facts?["repository"].Str("language");
         // A C# file also works without facts: the brief then says what is missing. Any other file has to be one the facts captured.
-        if (!entry.EndsWith(".cs", StringComparison.Ordinal) && !(language == "limsbasic" && (facts!["files"] as JsonArray)?.Any(f => f.Str("path") == entry) == true))
+        if (!entry.EndsWith(".cs", StringComparison.Ordinal) && !(Languages.IsDeclared(language) && (facts!["files"] as JsonArray)?.Any(f => f.Str("path") == entry) == true))
             throw Ca.Fail("task/entry-invalid", "Question mode needs a supported implementation file captured by matching raw facts.", new JsonObject { ["entry"] = entry }, null,
-                "pass a C# source file, or a file captured in the LimsBasic facts of the analysis directory");
+                "pass a C# source file, or a captured file of a language that only the facts file declares");
         if (document is not null && (facts is null || new[] { "files", "functions", "imports" }.Any(key => facts[key] is not JsonArray)))
             throw Ca.Fail("task/facts-invalid", "Expected raw facts with files, functions and imports.", null, null, "regenerate raw-facts.json with code-analysis check");
 
@@ -113,7 +113,7 @@ static class Question
                 "Empty calls and unresolved/computed imports do not mean no calls or dependencies. Follow current source, subprocesses and configuration as the question requires.",
                 "Valid factsStatus means source freshness, not parse completeness; inspect parseErrors before trusting recovered syntax. Import lists cover the entry file, not only the selected function.",
                 "Freshness checks cover the entry, its direct import/call targets, displayed incoming sources and binding support. Omitted records and unrelated files were not checked; this is not whole-repository freshness or a semantic analysis.",
-                "C# imports are type references, each type listed once at its first line; types reached only through var or new(), and those in Razor, XAML and NuGet packages, are not seen. LimsBasic imports are the routines a file names."),
+                "C# imports are type references, each type listed once at its first line; types reached only through var or new(), and those in Razor, XAML and NuGet packages, are not seen. The imports of any other language are the dependencies the producer of the facts file recorded."),
             ["workflow"] = Workflow,
         };
     }
@@ -168,7 +168,7 @@ static class Question
         var language = repository.Str("language");
         var model = facts.Str("callModel");
         var coverage = language == "csharp" && Regex.IsMatch(repository.Str("adapter") ?? "", "^roslyn@") && model == "csharp-source-v1" ? "roslyn-static-method-bindings-without-restore"
-            : language == "limsbasic" && model == "limsbasic-routine-v1" ? "subroutine-calls-by-literal-name" : null;
+            : Languages.IsDeclared(language) && model == "declared-calls-v1" ? "declared-by-the-facts-file" : null;
         var selection = new JsonObject { ["file"] = entry["file"]!.DeepClone(), ["kind"] = string.IsNullOrEmpty(symbol) ? "entry-file" : "function-source-range", ["range"] = null };
         var result = new JsonObject
         {
@@ -182,7 +182,7 @@ static class Question
             ["factRole"] = "captured-evidence; use targetNavigation for current target locations",
             ["selection"] = selection,
             ["total"] = null, ["included"] = 0, ["omitted"] = null, ["limit"] = Limit, ["records"] = new JsonArray(),
-            ["limitations"] = Ca.Strings(language == "limsbasic" ? LimsBasicCallLimits : CSharpCallLimits),
+            ["limitations"] = Ca.Strings(Languages.IsDeclared(language) ? DeclaredCallLimits : CSharpCallLimits),
         };
         JsonNode? range = null;
         var reason = entry.Str("factsStatus") != "valid" ? $"entry-{entry.Str("factsStatus")}" : HasParseErrors(entry) ? "entry-parse-errors"

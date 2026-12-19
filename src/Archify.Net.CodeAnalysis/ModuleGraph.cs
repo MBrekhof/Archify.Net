@@ -16,8 +16,8 @@ public static partial class ModuleGraph
     static readonly HashSet<string> PackageMarkerSet = ["package.json", "pyproject.toml", "__init__.py"];
     static readonly HashSet<string> JavaBuildMarkerSet = ["pom.xml", "build.gradle", "build.gradle.kts"];
 
-    // PORT-017 decision 8: csharp and limsbasic count no eager imports, like Java. Must agree with ValidateFacts.
-    static readonly string[] NoEagerLanguages = ["java", "rust", "c", "cpp", "csharp", "limsbasic"];
+    // PORT-017 decision 8, PORT-048: csharp and declared languages count no eager imports, like Java. BuildModuleGraph and ValidateFacts must agree.
+    static bool CountsEager(string? language) => language is not ("c" or "cpp") && Languages.StructuralName(language) is null;
 
     sealed class Mod(string label, string path)
     {
@@ -65,7 +65,7 @@ public static partial class ModuleGraph
 
         var lang = facts["repository"].Str("language");
         var isTs = lang == "ts";
-        var countEager = !NoEagerLanguages.Contains(lang);
+        var countEager = CountsEager(lang);
         var files = facts["files"]!.AsArray().Select(f => f!.AsObject()).ToList();
         var groupMatchers = groups.Select(g => (Id: g.Key, Match: Glob.Matcher(g.Value is JsonArray a ? a.Select(Js.String) : [Js.String(g.Value)]))).ToList();
         bool Grouped(string path) => groupMatchers.Any(g => g.Match(path));
@@ -486,8 +486,8 @@ public static partial class ModuleGraph
                 var kind = Js.String(imp["kind"]);
                 Bump(aggregate.Kinds, kind);
                 foreach (var flag in new[] { "lazy", "conditional", "typeOnly", "implicit" }) if (imp[flag].Truthy()) Bump(aggregate.Kinds, flag);
-                // PORT-017 decision 8: the same no-eager language list as BuildModuleGraph (graphs/module.mjs:19).
-                if (!NoEagerLanguages.Contains(language) && !imp["lazy"].Truthy() && !imp["conditional"].Truthy() && !imp["typeOnly"].Truthy()
+                // PORT-017 decision 8: the same no-eager languages as BuildModuleGraph (graphs/module.mjs:19).
+                if (CountsEager(language) && !imp["lazy"].Truthy() && !imp["conditional"].Truthy() && !imp["typeOnly"].Truthy()
                     && !(language == "ts" && kind == "dynamic")) aggregate.Kinds["eager"] += 1;
                 aggregates[(from, to)] = aggregate;
             }

@@ -20,9 +20,10 @@ public static partial class InternalLeak
     // Bundled third-party code is imported the way its bundler laid it out.
     [GeneratedRegex(@"(^|/)(vendor|vendored|third_party|third-party)/")] private static partial Regex Vendored();
 
-    // Upstream switches java, c and cpp off: no entry-file convention to compare against. Nor have csharp and limsbasic (PORT-043).
+    // Upstream switches java, c and cpp off: no entry-file convention to compare against. Nor have csharp (PORT-043) and declared languages (PORT-048).
     public static bool Enabled(JsonObject config, JsonObject? facts) =>
-        facts is not null && facts["imports"] is JsonArray && facts["repository"].Str("language") is not ("java" or "c" or "cpp" or "csharp" or "limsbasic");
+        facts is not null && facts["imports"] is JsonArray && facts["repository"].Str("language") is var language
+        && language is not ("java" or "c" or "cpp" or "csharp") && !Languages.IsDeclared(language);
 
     public static (List<string>? entries, double minFiles) Options(JsonObject? config)
     {

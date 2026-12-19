@@ -22,9 +22,6 @@ public static class ImportCycle
         _ => Js.Stringify(v),
     };
 
-    // PORT-017 decision 8: C# and LimsBasic raw facts take Java's structural branch, under their own display name.
-    static readonly Dictionary<string, string> Structural = new() { ["java"] = "Java", ["rust"] = "Rust", ["csharp"] = "C#", ["limsbasic"] = "LimsBasic" };
-
     public static List<JsonObject> Run(JsonObject graph, JsonObject? facts)
     {
         if (facts is null) return [];
@@ -79,7 +76,8 @@ public static class ImportCycle
         IEnumerable<string> Targets(Dictionary<string, Dictionary<string, JsonObject>> pathEdges, string node) =>
             pathEdges.TryGetValue(node, out var row) ? R.Sorted(row.Keys) : [];
 
-        if (language is not null && Structural.TryGetValue(language, out var display)) return [.. all.Select(scc =>
+        // PORT-017 decision 8: C# and declared languages (PORT-048) take Java's structural branch, under their own name.
+        if (Languages.StructuralName(language) is { } display) return [.. all.Select(scc =>
         {
             var rust = language == "rust";
             var internalEdges = allParts[scc[0]];

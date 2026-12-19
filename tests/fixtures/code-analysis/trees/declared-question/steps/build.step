@@ -1,0 +1,4 @@
+run compile
+start notify
+run $next
+run publish

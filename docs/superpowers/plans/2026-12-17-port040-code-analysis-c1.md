@@ -35,7 +35,7 @@ In: `CA/bin/check.mjs` and what it calls, minus extraction and duplicates:
 
 Out (each to its chain card): `external` sources and SARIF (C2; `config.external` set → refused, see Facts input); `prepare`,
 page, `indicators`, `reviewTargetDigest` in `listed`, Atlas (C3; none of them reaches a `check` output); extractors (C4 C#,
-LimsBasic via ARCH-001); duplicates (new card, below); `task`, `serve`, `start`, drift (split cards).
+declared languages through `--facts`); duplicates (new card, below); `task`, `serve`, `start`, drift (split cards).
 
 ## Decided without asking (Claude, open to veto)
 
@@ -55,12 +55,12 @@ LimsBasic via ARCH-001); duplicates (new card, below); `task`, `serve`, `start`,
      evidence `{ errors: errors.slice(0, 20) }`, fix "regenerate the raw facts with the tool that wrote them". Upstream's
      `extract/schema-invalid` calls it an analyzer bug, which a hand-in is not.
    - `config.external` set → `external/not-ported`, "External diagnostic imports arrive with PORT-041." (removed by C2).
-2. **Language branches for `csharp` and `limsbasic`:** the Java branch everywhere the chain plan lists, with the message
-   naming the language (`C#`, `LimsBasic`) and Java's tail sentence; `formatText`'s language label map gains `csharp: 'C#'`,
-   `limsbasic: 'LimsBasic'`. `internal-leak` stays enabled for them (its exclusion list is Java/C/C++ only; C# `internal`
-   and LimsBasic have no package-private convention the rule would misread). The raw-facts schema patch adds the two
+2. **Language branches for `csharp` and declared languages:** the Java branch everywhere the chain plan lists, with the message
+   naming the language (`C#`, or the language's own id) and Java's tail sentence; `formatText`'s language label map gains `csharp: 'C#'`,
+   an entry for the declared language. `internal-leak` stays enabled for them (its exclusion list is Java/C/C++ only; C# `internal`
+   and a declared language have no package-private convention the rule would misread). The raw-facts schema patch adds the two
    language values only; call-resolution values are added by the card that first produces them (C4 for `csharp-*`;
-   `limsbasic-*` with C2, named on ARCH-001), each through the same patch.
+   `declared-*` with C2, named on ARCH-001), each through the same patch.
 3. **Duplicates:** `duplicateOptions`' validation is ported as is (so `{"enabled": false}` and bad shapes behave as
    upstream); `enabled: true` after validation → `duplicates/not-ported`, "Duplicate detection (jscpd) is not available in
    Archify.Net; set duplicates.enabled to false." The rule's card is PORT-045 (CARD-3617), minted 2026-12-17 (decision 9).
@@ -115,7 +115,7 @@ diff after Task 7.
    - `upstream/modules/code-analysis/`: `config/defaults.json`, the five `schemas/*.schema.json`, `package.json`, verbatim,
      embedded as resources; `upstream/UPSTREAM.md` lists them (its "not copied" row narrowed by C5).
    - `tools/capture-code-analysis-fixtures.mjs` copies those files and applies `tools/code-analysis-schema-patch.json`
-     (JSON-pointer `add` operations; first entry: `csharp`, `limsbasic` appended to
+     (JSON-pointer `add` operations; first entry: `csharp` and the declared language appended to
      `/properties/repository/properties/language/enum`); a test asserts the copy equals upstream plus the patch.
    - Core: `SchemaValidator` loads a schema by name from any registered resource (not only `DiagramType`), adds
      `uniqueItems`, and `Validate` gains `sourceReferencesOnly` (`validator.mjs:46` filter). Existing tests unchanged.
@@ -126,7 +126,7 @@ diff after Task 7.
 3. **Module graph and `validateFacts`**, with the language branches (decided 2). Check: `module-graph.json` of every golden.
 4. **Rules and evaluation:** the seven rules, `evaluate` (sort, `assignIds`, `attachEvidenceDigests`,
    `analysisContext`), duplicates validation and refusal. Check: `findings.json` of every golden; unit tests for the
-   `csharp`/`limsbasic` messages on hand-built facts.
+   `csharp`/declared-language messages on hand-built facts.
 5. **Review, overview, alignment:** `review.mjs`, `overview.mjs` + `architectureBrief` + `layerCounts`, `resolveMapping`
    + `alignDiagram` (minus `indicators` and `reviewTarget`) + `findingModules`. Check: `review.json`, `overview.json`.
 6. **`check` command:** argv (`parseCheckArgs` plus `--facts`), `runCheck`/`finishCheck`, receipts, `formatText`,
@@ -168,11 +168,11 @@ Seed cases (one Node run each; trees are upstream's `test/fixtures/*` or small P
 
 Port-only tests (no oracle): the refusals of decided 1, 3 and 5; `--facts` + a mismatched `--language`; lock reclaim of an abandoned
 owner (a label with a dead pid) and `analysis/output-recovery-required` (a `move-plan.json` in it); `uniqueItems` and
-`sourceReferencesOnly` unit tests; the `csharp`/`limsbasic` branches.
+`sourceReferencesOnly` unit tests; the `csharp`/declared-language branches.
 
 ## Deviations for C5 to record
 
-Facts input (chain plan); `--facts` refusals and codes (decided 1); C#/LimsBasic branches and schema patch (decided 2);
+Facts input (chain plan); `--facts` refusals and codes (decided 1); C#/declared-language branches and schema patch (decided 2);
 duplicates refusal (decided 3); `archify` command strings and the missing launcher (decided 4); sub-command refusals and
 usage text (decided 5); cleanup warning format (decided 6); `internal/unclassified` text (decided 7).
 
@@ -182,7 +182,7 @@ usage text (decided 5); cleanup warning format (decided 6); `internal/unclassifi
   `--compare`, `--out`, `--fail-on` (four values), `--new-only`, `--update-baseline`, `--accept`, `--revoke`, `--reason`,
   `--json`; `--facts` is every seed.
 - Every output document has a byte comparison: the five `--out` files, the baseline file, stdout/stderr.
-- Every rule has a golden that fires it (table "rules"); the Java branch has `java-basic`; C#/LimsBasic unit tests.
+- Every rule has a golden that fires it (table "rules"); the Java branch has `java-basic`; C#/declared-language unit tests.
 - Every `fail(...)` in the scoped files is either a seed, a port-only test, or unreachable through `check` (C2/C3 paths:
   `external/*`, `review/analysis-mismatch`, `baseline/evidence-unverifiable` on external findings).
 - Open for the implementation round: whether the Cli fixture replay helper can host the new group without copying it.

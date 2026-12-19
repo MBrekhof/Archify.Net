@@ -37,9 +37,9 @@ public static class TaskRun
         prepare first and pass that directory; without it, or when the entry changed or
         does not parse, the orientation is incomplete and the exit code is 1. Then follow
         references/function-analysis.md. --function takes a name or a qualname from
-        raw-facts.json, such as "Store.Save(Order)". Facts of other languages than C# and
-        LimsBasic are not supported here, and neither is upstream's --base-root, which
-        compares two checkouts.
+        raw-facts.json, such as "Store.Save(Order)". C# works here, and so does any language
+        that only a facts file declares; facts of ts, py, java, go, rust, c and cpp do not,
+        and neither does upstream's --base-root, which compares two checkouts.
         Callers are bounded source references, not complete runtime impact: calls through an
         interface are listed for the interface's file.
         Output: Markdown by default, the JSON task with --format json; to --out or stdout.

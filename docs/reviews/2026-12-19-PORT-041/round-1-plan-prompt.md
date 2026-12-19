@@ -47,7 +47,7 @@ deferred to later cards. An empty findings list is the right answer when the pla
 ## Questions
 
 1. (No earlier rounds for this card.) Does the card plan contradict a settled decision of the chain plan or of C1? In
-   particular decision 1 (no `limsbasic-*` call resolutions here): does anything `check` reads need them?
+   particular decision 1 (no `declared-*` call resolutions here): does anything `check` reads need them?
 2. Is the scope table complete: does the `external` path of `check` reach an upstream function the table leaves out and that
    changes an output? Name the function and the output.
 3. Gotchas: is any listed one wrong, or is an undefined-against-null, key-order or ordering hazard in `lib/external.mjs` or

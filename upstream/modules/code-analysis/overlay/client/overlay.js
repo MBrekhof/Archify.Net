@@ -474,7 +474,7 @@
       ev += '<div class="ev" style="margin-top:4px">' + (isCycle ? tr("Imports on the cycle — click one to see the code:") : crossing ? tr("Imports that cross the boundary — click one to see the code:") : leak ? tr("Imports that reach inside the module — click one to see the code:") : tr("Evidence — click to see the code:")) + '</div>';
       f.evidence.imports.slice(0, 8).forEach(function (v) {
         if (crossing) {
-          var kind = ['java', 'csharp', 'limsbasic'].indexOf(data.repository.language) >= 0 ? tr("Java source dependency") : v.typeOnly ? tr("type-only import") : (v.lazy || v.conditional) ? tr("deferred or conditional import") : tr("module-scope import");
+          var kind = data.repository.language && ['ts', 'py', 'go', 'rust', 'c', 'cpp'].indexOf(data.repository.language) < 0 ? named(tr("Java source dependency")) : v.typeOnly ? tr("type-only import") : (v.lazy || v.conditional) ? tr("deferred or conditional import") : tr("module-scope import");
           ev += ref(v.file, v.line, '<span>→ ' + esc(short(v.to)) + '</span> <em>· ' + kind + '</em>',
             tr("This import makes ") + crossing.from + tr(" depend on ") + crossing.to + tr(", which the configured rule forbids.") + (v.typeOnly ? tr(" It is type-only: nothing is loaded at runtime, but the layer still depends on code in the other layer.") : ''), tone);
           return;
@@ -486,9 +486,9 @@
         }
         var deferred = v.lazy || v.conditional || v.deferred || v.typeOnly;
         var structural = f.evidence.kind === 'structural';
-        var kindText = structural ? tr("Java source dependency · solid") : deferred ? tr("deferred / conditional / type-only import · dashed") : tr("recorded module-scope import · solid");
+        var kindText = structural ? named(tr("Java source dependency · solid")) : deferred ? tr("deferred / conditional / type-only import · dashed") : tr("recorded module-scope import · solid");
         ev += ref(v.file, v.line, '<span>→ ' + esc(short(v.to)) + '</span> <em>· ' + kindText + '</em>',
-          structural ? tr("A recorded Java import or type reference; class initialization behavior was not assessed.") : deferred ? tr("Execution timing is not proven; deferred functions may be called during initialization. Type-only imports are not runtime dependencies.") : tr("Recorded at module scope; execution order and runtime behavior are not verified."), tone);
+          structural ? named(tr("A recorded Java import or type reference; class initialization behavior was not assessed.")) : deferred ? tr("Execution timing is not proven; deferred functions may be called during initialization. Type-only imports are not runtime dependencies.") : tr("Recorded at module scope; execution order and runtime behavior are not verified."), tone);
       });
       if (f.evidence.imports.length > 8) ev += '<div class="ev">… ' + (f.evidence.imports.length - 8) + (tr(" more in findings.json") + "</div>");
     }
@@ -619,7 +619,8 @@
   }
   // --- overview: project-level reading, built from data.overview ------------
   var GROUPS = { 'coupling/import-cycle': tr("Import cycles"), 'coupling/cycle': tr("Module cycles"), 'coupling/hub': tr("Hub modules"), 'coupling/concentration': tr("Concentration"), 'coupling/internal-leak': tr("Internal imports"), 'architecture/boundary': tr("Boundary violations"), 'complexity/function': tr("Complex functions"), 'redundancy/duplicate-block': tr("Duplicate code") };
-  var LANGS = { py: 'Python', ts: 'JS/TS', java: 'Java', go: 'Go', rust: 'Rust', c: 'C', cpp: 'C++', csharp: 'C#', limsbasic: 'LimsBasic' };
+  var LANGS = { py: 'Python', ts: 'JS/TS', java: 'Java', go: 'Go', rust: 'Rust', c: 'C', cpp: 'C++', csharp: 'C#' };
+  function named(text) { return text.replace('Java', LANGS[data.repository.language] || data.repository.language || 'Java'); }
   function fmt(n) { return Number(n).toLocaleString('en-US'); }
   function plural(n, word) {
     if (locale === 'zh-CN') {
@@ -787,7 +788,7 @@
     if (pe.length) lines.push(plural(pe.length, 'file') + tr(" could not be parsed: ") + pe.slice(0, 3).join(', ') + (pe.length > 3 ? ' …' : ''));
     var u = c.unresolved || {}, unresolved = (u.unknown || 0) + (u.opaque || 0);
     // Java counts each unresolved type reference as well as imports.
-    if (unresolved) lines.push(plural(unresolved, ['java', 'csharp', 'limsbasic'].indexOf(c.language) >= 0 ? 'dependency record' : 'import') + tr(" could not be resolved"));
+    if (unresolved) lines.push(plural(unresolved, c.language && ['ts', 'py', 'go', 'rust', 'c', 'cpp'].indexOf(c.language) < 0 ? 'dependency record' : 'import') + tr(" could not be resolved"));
     if (!standalone && (c.unmappedModules || []).length) lines.push(plural(c.unmappedModules.length, 'module') + tr(" not on this diagram"));
     if ((c.ambiguousModules || []).length) lines.push(plural(c.ambiguousModules.length, 'module') + tr(" mapped to several components; related imports remain at module level"));
     var run = (c.rules && c.rules.run) || [], off = (c.rules && c.rules.suppressed) || [];
@@ -1472,7 +1473,7 @@
     nodes.forEach(function (n) { svg += nodeRect(pos[n].x, pos[n].y, bw, bh, short(n), mine[n] ? 'focus' : ''); });
     svg += '</svg>';
     return svg + '<div class="caption">' + (isFile ? tr("Representative file cycle.") : tr("Representative package-level cycle.")) + (tr(" Runtime failure is not proven.") + "</div>" + "<details>" + "<summary>" + tr("How to read this diagram") + "</summary>" + "<div class=\"caption\">" + tr("Solid = recorded module-scope dependency; dashed = deferred, conditional, type-only or asynchronous dependency. Green box = belongs to this component. Line numbers are in the findings below. ")) +
-      (f.evidence.kind === 'structural' ? tr("Structural Java source dependencies. Class initialization order and runtime failure were not assessed.") : f.evidence.kind !== 'eager' ? tr("This dependency component contains deferred, conditional, or type-only edges. The drawing does not prove import-time safety.") : tr("Module-scope dependency cycle. Inspect execution order and binding access; a graph alone does not prove failure.")) + '</div></details>';
+      (f.evidence.kind === 'structural' ? named(tr("Structural Java source dependencies. Class initialization order and runtime failure were not assessed.")) : f.evidence.kind !== 'eager' ? tr("This dependency component contains deferred, conditional, or type-only edges. The drawing does not prove import-time safety.") : tr("Module-scope dependency cycle. Inspect execution order and binding access; a graph alone does not prove failure.")) + '</div></details>';
   }
   // Star: dependents on the left, dependencies on the right.
   function hubDiagram(c, fl, checked) {

@@ -30,13 +30,18 @@ public class CodeAnalysisFoundationTests
         Assert.Contains("must reference a recorded file", errors);
     }
 
-    // tools/code-analysis-schema-patch.json (PORT-017 decision 8): the embedded raw-facts schema accepts the port's own
-    // languages, and still refuses one it does not know.
+    // tools/code-analysis-schema-patch.json (PORT-048): the embedded raw-facts schema accepts the id of any language, as long as it can be
+    // printed without escaping.
     [Theory]
     [InlineData("csharp", true)]
-    [InlineData("limsbasic", true)]
-    [InlineData("cobol", false)]
-    public void Raw_facts_schema_takes_the_ports_languages(string language, bool valid)
+    [InlineData("COBOL", true)]
+    [InlineData("VB.NET", true)]
+    [InlineData("F#", true)]
+    [InlineData("", false)]
+    [InlineData("Visual Basic", false)]
+    [InlineData("<b>", false)]
+    [InlineData("a12345678901234567890123456789012345678901", false)]
+    public void Raw_facts_schema_takes_any_printable_language_id(string language, bool valid)
     {
         var facts = DiagramLoader.ParseNode(CliTestHost.ReadLf(Directory.GetFiles(FactsDir, "*.json").Order(StringComparer.Ordinal).First()))!.AsObject();
         facts["repository"]!["language"] = language;

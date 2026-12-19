@@ -1,5 +1,7 @@
 using System.Text.Json.Nodes;
+using Archify.Net.Cli.Commands;
 using Archify.Net.CodeAnalysis;
+using Microsoft.Playwright;
 using Xunit;
 
 namespace Archify.Net.Cli.Tests;
@@ -22,7 +24,7 @@ public class CodeAnalysisPrepareTests
 
     [Theory]
     [InlineData("csharp", "C#", "type initialization order")]
-    [InlineData("limsbasic", "LimsBasic", "runtime failure was not assessed")]
+    [InlineData("COBOL", "COBOL", "runtime failure was not assessed")]
     public void A_structural_cycle_reads_like_javas_under_the_languages_own_name(string language, string name, string impact)
     {
         var (exit, receipt, work) = Prepare(facts =>
@@ -45,6 +47,55 @@ public class CodeAnalysisPrepareTests
             Assert.DoesNotContain("import time", markdown);
         }
         finally { Directory.Delete(work, recursive: true); }
+    }
+
+    // The page texts of a declared language in Chromium. Screenshots go to prepare-screens/ beside the test.
+    [Trait("Category", "Browser")]
+    [Theory, InlineData(ColorScheme.Dark), InlineData(ColorScheme.Light)]
+    public async Task The_page_names_a_declared_language(ColorScheme scheme)
+    {
+        Assert.True(DoctorCommand.HeadlessShell() is not null, "Playwright Chromium is not installed: run `archify install-browser`.");
+        var config = Path.GetTempFileName();
+        File.WriteAllText(config, """{"boundaries":{"layers":{"orders":["**/orders/**"],"billing":["**/billing/**"]},"rules":[{"from":"orders","disallow":["billing"],"reason":"orders stay independent"}]}}""");
+        var (exit, receipt, work) = Prepare(facts =>
+        {
+            facts["repository"]!["language"] = "COBOL";
+            facts["functions"] = new JsonArray();
+            var missing = facts["imports"]![0]!.DeepClone().AsObject();
+            missing.Remove("to");
+            (missing["specifier"], missing["resolved"]) = ("MISSING", false);
+            facts["imports"]!.AsArray().Add(missing);
+            facts["unresolved"]!["unknown"] = facts["unresolved"]!["unknown"]!.GetValue<double>() + 1;
+        }, "--config", config);
+        try
+        {
+            Assert.True(exit == 0, receipt.ToJsonString());
+            var findings = Config.ReadJsonInput(Path.Join(work, "out", "analysis", "findings.json"), "test")!["diagnostics"]!.AsArray();
+            string Id(string code) => findings.First(d => d.Str("code") == code).Str("id")!;
+            using var playwright = await Playwright.CreateAsync();
+            await using var browser = await playwright.Chromium.LaunchAsync(new() { ExecutablePath = DoctorCommand.HeadlessShell(), Headless = true });
+            var page = await browser.NewPageAsync(new() { ColorScheme = scheme, ViewportSize = new() { Width = 1440, Height = 900 } });
+            var errors = new List<string>();
+            page.PageError += (_, error) => errors.Add(error);
+            await page.GotoAsync(new Uri(receipt["html"]!.GetValue<string>()).AbsoluteUri);
+            var scope = page.Locator("details.coverage").First;
+            var coverage = await scope.TextContentAsync();
+            Assert.Contains("Analysis scope · COBOL", coverage);
+            Assert.Contains("1 dependency record could not be resolved", coverage);
+            if (scheme == ColorScheme.Light) await page.ClickAsync("#btn-theme");
+            var screens = Directory.CreateDirectory(Path.Join(AppContext.BaseDirectory, "prepare-screens")).FullName;
+            foreach (var (code, text) in new[] { ("architecture/boundary", "· COBOL source dependency"), ("coupling/import-cycle", "· COBOL source dependency · solid") })
+            {
+                await page.EvaluateAsync("id => { window.__archifyShowFinding(id, 'evidence'); document.querySelectorAll('details').forEach(d => d.open = true); }", Id(code));
+                var caption = page.Locator("em", new() { HasText = text }).First;
+                await caption.WaitForAsync(new() { Timeout = 10000 });
+                Assert.DoesNotContain("Java", await page.Locator("#bauify-reader").InnerTextAsync());   // the files are *.java
+                await caption.ScrollIntoViewIfNeededAsync();
+                await page.ScreenshotAsync(new() { Path = Path.Join(screens, $"declared-{scheme}-{code[(code.IndexOf('/') + 1)..]}.png"), Animations = ScreenshotAnimations.Disabled });
+            }
+            Assert.Empty(errors);
+        }
+        finally { Directory.Delete(work, recursive: true); File.Delete(config); }
     }
 
     [Theory]

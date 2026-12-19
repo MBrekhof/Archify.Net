@@ -33,7 +33,7 @@ None for this card.
 1. Does anything reachable from `prepare` without `--pr`/`--base`/`--head` miss from the file table?
 2. Is there a value in the outputs that depends on the clock, randomness, the host or an absolute path, and that the plan does not mask?
 3. Which branches of `task.mjs`, `inject.mjs` `indicators`, `atlas.mjs` and `source-changes.mjs` would the listed cases never reach,
-   although a realistic Python, Java, C# or LimsBasic repository does? Name the branch and a seed that reaches it.
+   although a realistic Python, Java, C# or other repository does? Name the branch and a seed that reaches it.
 4. Decision 9: is there any reader of `calls` in `prepare`'s call graph?
 5. Decision 6: can leaving out device and inode make a realistic run keep or lose history that upstream would not?
 6. `--ir`: what in `DeliverCommand.Run` (exit codes, stdout, lock and sidecar files, paths relative to the working directory) behaves
