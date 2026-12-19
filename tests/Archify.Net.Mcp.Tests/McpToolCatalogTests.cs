@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Archify.Net.Cli;
 using Xunit;
 
@@ -308,6 +309,15 @@ public sealed class McpToolCatalogTests
                 Directory.Delete(tempDir, recursive: true);
             }
         }
+    }
+
+    // DIST-003: a re-pin that forgets ArchifyUpstreamVersion in Directory.Build.props fails here.
+    [Fact]
+    public void ServerVersion_IsSemverWithThePinnedUpstreamVersion()
+    {
+        var pinned = Regex.Match(File.ReadAllText(Path.Combine(McpTestHost.RepoRoot, "upstream", "UPSTREAM.md")), @"tag v(\d+\.\d+\.\d+)").Groups[1].Value;
+        Assert.NotEmpty(pinned);
+        Assert.Matches($@"^\d+\.\d+\.\d+\+archify\.{Regex.Escape(pinned)}(\.[0-9a-f]+)?$", ArchifyMcpServer.ServerVersion);
     }
 
     [Fact]
