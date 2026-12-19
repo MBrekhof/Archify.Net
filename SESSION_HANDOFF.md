@@ -13,6 +13,22 @@ Updated 2026-12-17 (later): **PORT-017 is planned as a chain** on branch `code-a
 
 Updated 2026-12-18: **PORT-040 (C1) is built, reviewed and pushed** on `code-analysis` (`3d0d7e7`); card in Review.
 
+Updated 2026-12-19: **PORT-041 (C2) is built, reviewed and pushed** on `code-analysis` (`f665b91`).
+
+## State: PORT-041, Code Analysis C2 (2026-12-19)
+
+- `config.external` imports SARIF 2.1.0, ESLint, Ruff and GitHub review reports: `src/Archify.Net.CodeAnalysis/External/`
+  (`ExternalImport.cs`, `Sarif.cs`, `LintReports.cs`, `SourceText.cs`, `FileUrl.cs`, `LineFingerprints.cs`), merged into the
+  findings by `Evaluate.AddExternal`. `SchemaValidator` knows `id` and three formats (`SchemaFormats.cs`).
+- Goldens: group `external` (16 cases) and `units.json`; seeds in `tools/code-analysis-external-seeds.mjs`. The stage theories
+  skip the group (`CodeAnalysisGoldens.CaseNames(external: true)` is for the replay only).
+- `limsbasic-*` call resolutions are **not** in: they come with PORT-042. Until then a LimsBasic writer emits `"calls": []`
+  and puts dependencies in `imports` (for ARCH-001 on the LimsBasic board).
+- Changing `THIRD_PARTY_NOTICES.md`, `NOTICE` or a license means rendering the four `showcase/explainer` pages again
+  (`archify render explainer <name>.archify.md <name>.html` in that folder); a Core test compares them.
+- Decisions of Martin, 2026-12-19: TZ-001 option (b); DIST-001 as a win-x64 zip (MCP server, skill folder, CLI); UPSTREAM-018/019
+  not filed yet. The sections below predate this.
+
 ## State: PORT-040, Code Analysis C1 (2026-12-18)
 
 - `archify code-analysis check` runs in the port with `--facts <raw-facts.json>` as its only input (no extractors yet).

@@ -90,7 +90,7 @@ The port is built library first (`Archify.Net.Core`), then a CLI, then an MCP se
 | PORT-040 | Code Analysis C1: the analysis engine and `archify code-analysis check` from a raw-facts file (module graph, rules but duplicate code, baseline and compare, overview, diagram alignment, the five `--out` documents and their lock) | Done |
 | PORT-041 | Code Analysis C2: findings imported from SARIF 2.1.0, ESLint, Ruff and GitHub review reports (`external` in the config) | Done |
 
-The full suite (`dotnet test`) runs 8612 tests: 7272 in `Archify.Net.Core.Tests`, 1323 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (0 failed, 0 warnings; 93 of them are in the `Browser` category and need Chromium).
+The full suite (`dotnet test`) runs 8638 tests: 7272 in `Archify.Net.Core.Tests`, 1349 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (0 failed, 0 warnings; 93 of them are in the `Browser` category and need Chromium).
 Per-phase parity results and test counts are in [`docs/status.md`](docs/status.md).
 
 ## Quick start

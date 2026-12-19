@@ -142,3 +142,12 @@ Decisions 2, 3, 5 and 7, as rows under "Code Analysis" in `docs/deviations.md`; 
 All five findings taken (`docs/reviews/2026-12-19-PORT-041/round-1-plan-decisions.md`): decision 1 reworded, `date-time`
 as functions, no `System.Uri`, the raw-location gotcha, the missing seeds. Finding 6 (junction parity of `RealPath`) is a
 line on PORT-046.
+
+## Outcome (2026-12-19)
+
+Built as planned in `f665b91`. Every `external` replay case passed on its first run; the only unit difference was a relative
+URL against a drive-letter base. Review round 2 found one case (an empty SARIF rule id), fixed before the commit.
+
+Different from the plan: `RealPath` is local to `SourceText.cs` (decision 4); the CodeQL notice refers to the MIT text printed
+under Pele instead of repeating it; `sarif-rich` cannot be baselined (its evidence is unverifiable on purpose), so `sarif-lims`
+carries the accept-and-change steps.

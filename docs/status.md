@@ -2,7 +2,7 @@
 
 Summary table in [`README.md`](../README.md#status).
 
-The full suite (`dotnet test`) runs 8612 tests: 7272 in `Archify.Net.Core.Tests`, 1323 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-040, 2026-12-18, Browser category included, 0 failed). The sections below record each phase's state when it closed.
+The full suite (`dotnet test`) runs 8638 tests: 7272 in `Archify.Net.Core.Tests`, 1349 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-041, 2026-12-19, 0 failed; the 93 tests of the Browser category last ran on 2026-12-18). The sections below record each phase's state when it closed.
 
 ## Phase 1 — Foundation, validation gates, architecture renderer, artifact checker
 
@@ -170,3 +170,14 @@ The full suite (`dotnet test`) runs 8612 tests: 7272 in `Archify.Net.Core.Tests`
   167 of the Cli total.
 - Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-17-PORT-040/`). Leftovers below the
   realistic-input bar: PORT-046.
+
+## PORT-041 — Code Analysis C2: external diagnostics
+
+- `external.sources` in the config imports saved SARIF 2.1.0, ESLint, Ruff and GitHub review reports into the findings of
+  `archify code-analysis check` (`src/Archify.Net.CodeAnalysis/External/`). Plan:
+  `docs/superpowers/plans/2026-12-19-port041-code-analysis-c2.md`; deviations: `docs/deviations.md`, "Code Analysis (PORT-040)".
+- Parity: 16 new cases in the group `external` (118 command runs), 69 cases, 195 runs and 153 written files in total, all byte
+  for byte. `units.json` compares URL resolution, line fingerprints, source decoding and the SARIF formats with upstream's own
+  functions. The external branches that PORT-040 had ported without a golden (review, receipt, overview) are covered now.
+- Test totals without the Browser category: Core 7272, Cli 1259 (193 code-analysis), Mcp 14, 0 failed.
+- Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-041/`).
