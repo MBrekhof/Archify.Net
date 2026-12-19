@@ -10,7 +10,7 @@
 <sub>Archify.Net drawing itself: [`docs/images/archify-net.architecture.json`](docs/images/archify-net.architecture.json), rendered to [interactive HTML](https://mbrekhof.github.io/Archify.Net/docs/images/archify-net.html) by `archify finalize architecture` through the `archify-mcp` server.</sub>
 
 A C# port of [archify](https://github.com/tt-a1i/archify) 3.3.5, pinned at upstream tag `v3.3.5` (commit `9045d283`).
-Upstream's Code Analysis is ported in part: `archify code-analysis check` and `prepare` (the analysis page), reading facts from a `raw-facts.json` file (see [Code Analysis](#code-analysis)).
+Upstream's Code Analysis is ported in part: `archify code-analysis check` and `prepare` (the analysis page), for C# repositories directly and for other languages from a `raw-facts.json` file (see [Code Analysis](#code-analysis)).
 Stories, PR review packs and README SVG export are not ported (see [Known deviations](#known-deviations-from-upstream)).
 It renders ten diagram types from JSON into standalone HTML with inline SVG, compiles Markdown or JSON `explainer` drafts (with embedded native diagrams and six Pele chart types) into one-page interactive answers, and checks the result.
 The correctness bar is byte parity: the HTML it writes is byte-identical to upstream's for the same input, apart from two
@@ -90,8 +90,9 @@ The port is built library first (`Archify.Net.Core`), then a CLI, then an MCP se
 | PORT-040 | Code Analysis C1: the analysis engine and `archify code-analysis check` from a raw-facts file (module graph, rules but duplicate code, baseline and compare, overview, diagram alignment, the five `--out` documents and their lock) | Done |
 | PORT-041 | Code Analysis C2: findings imported from SARIF 2.1.0, ESLint, Ruff and GitHub review reports (`external` in the config) | Done |
 | PORT-042 | Code Analysis C3: `archify code-analysis prepare`, the offline analysis page (findings, AI tasks, Atlas, Atlas 3D on a diagram) | Done |
+| PORT-043 | Code Analysis C4: C# repositories are read directly, with Roslyn and without a build | Done |
 
-The full suite (`dotnet test`) runs 8638 tests: 7272 in `Archify.Net.Core.Tests`, 1349 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (0 failed, 0 warnings; 93 of them are in the `Browser` category and need Chromium).
+The full suite (`dotnet test`) runs 8695 tests: 7274 in `Archify.Net.Core.Tests`, 1404 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-043, 2026-12-19, 0 failed; the 93 tests of the Browser category last ran on 2026-12-18).
 Per-phase parity results and test counts are in [`docs/status.md`](docs/status.md).
 
 ## Quick start
@@ -262,23 +263,24 @@ arguments (`--out-dir` without a value still exits `2`).
 
 Upstream's Code Analysis reads a repository, builds a module graph, runs architecture rules (dependency and import
 cycles, hubs, concentration, internal leaks, layer boundaries, function complexity) and writes reviewable findings. The
-port has its engine, the `check` command and the analysis page (`src/Archify.Net.CodeAnalysis`, PORT-040 to PORT-042):
+port has its engine, the `check` command and the analysis page (`src/Archify.Net.CodeAnalysis`, PORT-040 to PORT-043):
 
 ```
-archify code-analysis check <repo-root> --facts raw-facts.json [--language ts|py|java|go|rust|c|cpp] [--config file]
+archify code-analysis check <repo-root> [--facts raw-facts.json] [--language csharp|ts|py|java|go|rust|c|cpp] [--config file]
   [--ir <architecture.json> [--map file]] [--baseline file] [--compare findings.json] [--out dir]
   [--fail-on error|warning|info|never] [--new-only] [--update-baseline | --accept id | --revoke id] [--reason text] [--json]
-archify code-analysis prepare <repo-root> --facts raw-facts.json --out <dir> [--ir <architecture.json> [--map file]]
+archify code-analysis prepare <repo-root> [--facts raw-facts.json] --out <dir> [--ir <architecture.json> [--map file]]
   [--locale en|zh-CN] [--language …] [--config file] [--baseline file] [--quality standard|showcase]
 ```
 
-- **Input.** Upstream extracts facts from the source itself; the port has no extractors yet and reads them from `--facts`,
-  a `raw-facts.json` as upstream writes it (with `--out`, upstream saves one next to its findings). `--language`, when
-  given, must match the facts. The raw-facts schema also takes `csharp` and `limsbasic`, for the port's own producers.
+- **Input.** A C# repository is read as it is: `archify code-analysis check .` parses the `.cs` files with Roslyn, without restore
+  or build (1,000 files take about 15 seconds). For the other languages the port has no extractors and reads `--facts`, a
+  `raw-facts.json` as upstream writes it (with `--out`, upstream saves one next to its findings). `--language`, when given,
+  must match. The raw-facts schema also takes `limsbasic`, for the port's own producer.
 - **Output.** The same receipt, text report, exit code (`0` passed, `1` gate failed, `2` error) and `--out` documents
   (`raw-facts.json`, `module-graph.json`, `review.json`, `overview.json`, `findings.json`) as upstream, byte for byte. The
   baseline commands (`--update-baseline`, `--accept`, `--revoke`) write the same baseline file. Command lines the report
-  suggests start with `archify` and carry `--facts`.
+  suggests start with `archify` and carry `--facts` when it was given.
 - **The page.** `prepare` writes `<dir>/analysis/repo.analysis.html`, one offline file: the findings with their source, a task
   text per finding to paste into a coding agent, and Atlas, the map of files, functions and imports. With `--ir` the diagram is
   delivered as `<dir>/architecture.html` first, and the page shows the findings on its components and adds Atlas 3D. In a git
@@ -293,7 +295,7 @@ archify code-analysis prepare <repo-root> --facts raw-facts.json --out <dir> [--
 
   `file` is relative to `<repo-root>`. Without `"severity": "source"` a report's errors count as warnings. `pathMappings`
   (`[{ "from": "/ci/work/repo", "to": "." }]`) maps another machine's paths.
-- **Not yet.** Duplicate-code detection (PORT-045), language extractors (C#: PORT-043), `start`/`serve` (PORT-037),
+- **Not yet.** Duplicate-code detection (PORT-045), upstream's seven language extractors, `start`/`serve` (PORT-037),
   `task` (PORT-038) and drift review (PORT-039). Each refuses with a diagnostic or a line naming its card.
 
 The deviations are in [`docs/deviations.md`](docs/deviations.md#code-analysis-port-040).

@@ -97,7 +97,7 @@ public partial class CodeAnalysisReplayTests
         // The adopt command carries `--facts <path>` right after the root (decision 1); anywhere else it stays and fails.
         if (factsPath is not null)
             text = text.Replace($"repo --facts {Js.Quote(factsPath)[1..^1]}", "repo").Replace($"repo --facts {factsPath}", "repo");
-        text = text.Replace(Js.Quote(work)[1..^1], "<WORK>").Replace(work, "<WORK>").Replace(work.Replace('\\', '/'), "<WORK>").Replace(" [--facts raw-facts.json]", "");
+        text = text.Replace(Js.Quote(work)[1..^1], "<WORK>").Replace(work, "<WORK>").Replace(work.Replace('\\', '/'), "<WORK>").Replace(" [--facts raw-facts.json]", "").Replace("csharp|ts|", "ts|");
         return mask ? Reason().Replace(text, "\"<parser>\"") : text;
     }
 

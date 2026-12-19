@@ -2,7 +2,7 @@
 
 Summary table in [`README.md`](../README.md#status).
 
-The full suite (`dotnet test`) runs 8688 tests: 7274 in `Archify.Net.Core.Tests`, 1397 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-042, 2026-12-19, 0 failed; the 93 tests of the Browser category last ran on 2026-12-18). The sections below record each phase's state when it closed.
+The full suite (`dotnet test`) runs 8695 tests: 7274 in `Archify.Net.Core.Tests`, 1404 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-043, 2026-12-19, 0 failed; the 93 tests of the Browser category last ran on 2026-12-18). The sections below record each phase's state when it closed.
 
 ## Phase 1 — Foundation, validation gates, architecture renderer, artifact checker
 
@@ -192,3 +192,17 @@ The full suite (`dotnet test`) runs 8688 tests: 7274 in `Archify.Net.Core.Tests`
 - Looked at in Chromium, light and dark, standalone and with a diagram: no console errors, Atlas and Atlas 3D draw.
 - Test totals without the Browser category: Core 7274, Cli 1307, Mcp 14, 0 failed.
 - Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-042/`).
+
+## PORT-043 — Code Analysis C4: C# repositories
+
+- `check` and `prepare` read a C# repository without `--facts` (`src/Archify.Net.CodeAnalysis/Extract/`: `CSharpAdapter.cs`,
+  `CSharpFunctions.cs`), with one Roslyn compilation and no restore or build. Upstream has no C# adapter, so there are no goldens:
+  `CodeAnalysisCSharpTests` has hand-checked trees. Plan: `docs/superpowers/plans/2026-12-19-port043-csharp-adapter.md`; limits:
+  `docs/deviations.md`, "Code Analysis (PORT-040)".
+- Cross-check: for `GitRunner`, `SourceText` and `Glob` of this repository the adapter's referring files are exactly those of
+  mcpRoslyn's `find_references` (6, 4 and 5 files).
+- Run on five repositories of 121 to 1,026 C# files: 3 to 21 seconds, no parse errors, at most 10 references to a name of the
+  tree left unresolved (against 877 to 18,249 resolved).
+- `internal-leak` is off for `csharp` and `limsbasic`.
+- Test totals without the Browser category: Core 7274, Cli 1314, Mcp 14, 0 failed.
+- Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-043/`).

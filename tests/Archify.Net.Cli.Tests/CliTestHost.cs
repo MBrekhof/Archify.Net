@@ -193,7 +193,7 @@ public static class UsageEdit
         {
             var at = lines.FindIndex(l => l.StartsWith(kept, StringComparison.Ordinal));
             if (at < 0) throw new InvalidOperationException($"help/help no longer has upstream's usage line{kept}.");
-            lines[at] = kept + "[--facts raw-facts.json] " + lines[at][kept.Length..];
+            lines[at] = kept + "[--facts raw-facts.json] " + lines[at][kept.Length..].Replace("--language ts|", "--language csharp|ts|");
         }
         foreach (var (command, count) in Out)
             if (lines.RemoveAll(l => l.StartsWith($"  archify {command} ", StringComparison.Ordinal) && !CodeAnalysis.Any(kept => l.StartsWith(kept, StringComparison.Ordinal))) != count)

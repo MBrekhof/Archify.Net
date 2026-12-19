@@ -19,6 +19,17 @@ Updated 2026-12-19 (later): **TZ-001** (`07a8dc3`) and **DIST-001** (`7fbe936`) 
 
 Updated 2026-12-19 (evening): **PORT-042 (C3, `prepare` and the analysis page)** is built, reviewed and pushed on `code-analysis`.
 
+Updated 2026-12-19 (night): **PORT-043 (C4, C# repositories)** is built, reviewed and pushed on `code-analysis`.
+
+## State: PORT-043, Code Analysis C4 (2026-12-19)
+
+- `code-analysis check` and `prepare` read a C# repository without `--facts`: `src/Archify.Net.CodeAnalysis/Extract/CSharpAdapter.cs`
+  (selection, roles, one Roslyn compilation, type dependencies) and `CSharpFunctions.cs` (function records). No oracle: hand-checked
+  trees in `CodeAnalysisCSharpTests`, and a cross-check with mcpRoslyn (`docs/status.md`).
+- `calls` is empty; PORT-038 fills it (`csharp-*` resolutions in the schema patch). No per-project compilation: names declared in two
+  projects count as `unknown` (at most 10 per repository in five real ones).
+- Roslyn adds about 20 MB to both published programs; `SatelliteResourceLanguages` is `en` in `Directory.Build.props`.
+
 ## State: PORT-042, Code Analysis C3 (2026-12-19)
 
 - `archify code-analysis prepare <root> --facts … --out <dir> [--ir …]` writes `<dir>/analysis/repo.analysis.html`.

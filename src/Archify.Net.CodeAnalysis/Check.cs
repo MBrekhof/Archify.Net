@@ -10,7 +10,7 @@ public static partial class Check
 {
     public static readonly string Usage = """
         Usage:
-          archify code-analysis check <repo-root> [--facts raw-facts.json] [--language ts|py|java|go|rust|c|cpp] [--config file.json]
+          archify code-analysis check <repo-root> [--facts raw-facts.json] [--language csharp|ts|py|java|go|rust|c|cpp] [--config file.json]
                                       [--ir architecture.json [--map overlay-map.json]]
                                       [--baseline baseline.json] [--compare findings.json] [--out dir]
                                       [--fail-on error|warning|info|never] [--new-only]
@@ -146,14 +146,18 @@ public static partial class Check
     {
         if (!Directory.Exists(root)) throw Ca.Fail("cli/root-invalid", $"Not a directory: {root}", new JsonObject { ["root"] = root }, null, "pass an existing directory");
         var config = Config.Load(configOption, cwd);
-        if (factsOption is null) throw Ca.Fail("extract/adapter-unavailable",
-            "Archify.Net has no source extractor for this repository yet; pass --facts <raw-facts.json> written by a language tool.",
+        // Without --facts the C# adapter reads the tree (PORT-043); upstream's seven adapters are not ported.
+        var node = factsOption is not null ? Config.ReadJsonInput(Resolve(cwd, factsOption), $"{command} --facts") : language is null or "csharp" ? CSharpAdapter.Extract(root, config) : null;
+        if (node is null && factsOption is null) throw Ca.Fail("extract/adapter-unavailable",
+            $"Archify.Net extracts facts from C# sources only, and {(language is null or "csharp" ? "found none here" : $"not from {language}")}; pass --facts <raw-facts.json> written by a language tool.",
             new JsonObject { ["root"] = root }, null, "pass --facts <raw-facts.json>");
-        var node = Config.ReadJsonInput(Resolve(cwd, factsOption), $"{command} --facts");
         if (node is JsonObject withRepository && withRepository["repository"] is JsonObject repository) repository["snapshotId"] = Ca.FactsSnapshotId(withRepository);
         var errors = Schemas.Errors("raw-facts", node);
-        if (errors.Count > 0) throw Ca.Fail("input/facts-invalid", "The --facts file violates raw-facts.schema.json.", null,
-            new JsonObject { ["errors"] = Schemas.First20(errors) }, "regenerate the raw facts with the tool that wrote them");
+        if (errors.Count > 0) throw factsOption is null
+            ? Ca.Fail("extract/facts-invalid", "The C# adapter produced facts that violate raw-facts.schema.json.", null,
+                new JsonObject { ["errors"] = Schemas.First20(errors) }, "this is an analyzer bug; report it with the evidence")
+            : Ca.Fail("input/facts-invalid", "The --facts file violates raw-facts.schema.json.", null,
+                new JsonObject { ["errors"] = Schemas.First20(errors) }, "regenerate the raw facts with the tool that wrote them");
         var facts = node!.AsObject();
         var factsLanguage = facts["repository"].Str("language")!;
         if (language is not null && language != factsLanguage)
