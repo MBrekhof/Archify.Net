@@ -15,6 +15,19 @@ Updated 2026-12-18: **PORT-040 (C1) is built, reviewed and pushed** on `code-ana
 
 Updated 2026-12-19: **PORT-041 (C2) is built, reviewed and pushed** on `code-analysis` (`f665b91`).
 
+Updated 2026-12-19 (later): **TZ-001** (`07a8dc3`) and **DIST-001** (`7fbe936`) are built and pushed, also on `code-analysis`.
+
+## State: TZ-001 and DIST-001 (2026-12-19)
+
+- TZ-001, option (b): `Js.NamedOffsetMs` (`src/Archify.Net.Core/Js/JsTime.cs`) asks `TimeZoneInfo`, and Windows' `icu.dll` for
+  ids it cannot resolve and for dates before `HistoryStart`, the start of the history `TimeZoneInfo` has. Against Node over 434
+  ids and 351,045 instants: wrong rows 192,814 before, 49,446 after; from 2020 on 2,385 before, 787 after. Using ICU for
+  everything before 2023 would leave 6,795 (783 from 2020 on), but goes beyond option (b); it is Martin's to choose.
+- `time-zones.json` is written by the full `node tools/capture-fixtures.mjs`, not by `--shared-only`.
+- DIST-001: `powershell -ExecutionPolicy Bypass -File tools\pack-handover.ps1` builds `dist\archify-net-win-x64.zip` (75 MB,
+  gitignored). Its README is `tools/handover/README.txt`. Tested unpacked in a folder with a space, without .NET on PATH, with
+  and without Chromium; not tested in Claude Desktop or on another PC. Not sent or published anywhere.
+
 ## State: PORT-041, Code Analysis C2 (2026-12-19)
 
 - `config.external` imports SARIF 2.1.0, ESLint, Ruff and GitHub review reports: `src/Archify.Net.CodeAnalysis/External/`
@@ -68,9 +81,8 @@ Updated 2026-12-19: **PORT-041 (C2) is built, reviewed and pushed** on `code-ana
   its reviews in `docs/reviews/` (`summary.md`, one row per card). Martin's decisions are on PORT-014 and in the plans.
 - Not ported, each on its card: Code Analysis and `start` (PORT-017), stories (PORT-018), PR review packs (PORT-019),
   `export-svg` (PORT-036); the list of rare-input leftovers is "Not ported" in `docs/deviations.md`.
-- Two v3.3.5 seed rows are exempted by name (`ParityTests.HostDeviationSvgs`, Martin 2026-12-17): `v335-han-note` (WB-001,
-  CARD-3587, option (a) decided, not built) and `v335-showcase-offset-seconds` (TZ-001, still open). Whoever builds either
-  takes its row back in.
+- One v3.3.5 seed row is exempted by name (`ParityTests.HostDeviationSvgs`, Martin 2026-12-17): `v335-han-note` (WB-001,
+  CARD-3587, option (a) decided, not built). Whoever builds it takes the row back in.
 - Test totals at the close (`dotnet test`, Browser included): Core 7272, Cli 1156, Mcp 17, 0 failed.
 - Seams the test assemblies switch on in `UpstreamDefaults.cs`: `TemplateWriter.FeedbackLinksWhenAbsent` (the port's public
   default is no feedback footer, decision 8) and `SoftwareNotices.Override` (the port's pages carry the repo-root notices,
@@ -84,7 +96,7 @@ Updated 2026-12-19: **PORT-041 (C2) is built, reviewed and pushed** on `code-ana
 - Agent worktrees: the Agent tool's `isolation: "worktree"` cuts from `master`; make worktrees by hand
   (`git worktree add -b <b> .claude/worktrees/<b> <branch>`). Background agents stall silently on their own background
   runs: tell them to run tests in the foreground, and run the stall check (memory `background-agent-stall-watch`).
-- Open with Martin: TZ-001 (decides the Monrovia row too); UPSTREAM-018/019 ("not now", one issue for both when he says
+- Open with Martin: UPSTREAM-018/019 ("not now", one issue for both when he says
   so); PORT-035 stays parked; packed tools / package releases are not refreshed (needs his go).
 
 Standing rules for this repo since 2026-12-16: **no Fable final review** (token budget) and **pragmatic mode**:
@@ -217,11 +229,9 @@ viewer stays JavaScript and is embedded verbatim. Correctness bar: rendered HTML
 
 ## Next
 
-0. PORT-041 (C2, CARD-3606, external imports/SARIF) or PORT-043 (C4, CARD-3608, Roslyn C# adapter): both follow C1; each
-   writes its card plan and gets a plan round. Work stays on `code-analysis`.
-1. DIST-001 (CARD-3304): a binaries-only hand-over package of the MCP server for use from Claude. It carries four open
-   questions for Martin (ship the skill, include the CLI, which Claude client, which runtimes).
-2. WB-001 (CARD-3587): ICU `ubrk` word breaks on Windows (decided (a)); takes `v335-han-note` back into the parity theory.
+0. PORT-042 (C3, CARD-3607, `prepare` and the page) or PORT-043 (C4, CARD-3608, Roslyn C# adapter); each writes its card
+   plan and gets a plan round. Work stays on `code-analysis`.
+1. WB-001 (CARD-3587): ICU `ubrk` word breaks on Windows (decided (a)); takes `v335-han-note` back into the parity theory.
 
 ## State at end of phase 6
 
@@ -328,8 +338,7 @@ of `ArchifyNet.Render`:
   `https://bücher..example/o/r`, `https://xn--bcher-kva..example/o/r`.
 - Evidence tests: the `subdirectory-root` receipt is Windows-only (path separator).
 
-Zone acceptance differs by host as well: ids the OS ICU list or `TimeZoneInfo` cannot resolve are rejected
-(card TZ-001), and Windows without ICU accepts only UTC and fixed offsets (card TZ-002). Since GLOB-001 (`9f70132`), a host with
+Zone acceptance differs by host as well: ids the OS ICU list does not have are rejected, and Windows without ICU accepts only UTC and fixed offsets (card TZ-002). Since GLOB-001 (`9f70132`), a host with
 `InvariantGlobalization` on works. Its only difference: the three localeCompare tie-breaks sort ordinally.
 
 ## Carried into later phases
@@ -378,16 +387,7 @@ The open cards on the board (project 46) beyond the PORT-008/009/012 chain above
   - UPSTREAM-001: four upstream examples fail upstream's own gates. Report it upstream, or fix our copies of the examples?
   - PERF-002: an optional GitRunner timeout. It would be a new deviation from upstream, so it needs a decision on the
     diagnostic code.
-  - TZ-001: the 19 ids V8 accepts and the port rejects. A survey found that ICU `ucal_*` P/Invoke against Windows' `icu.dll` would fix
-    them plus LMT and history. But Windows' ICU zone data is frozen at tzdata 2022g, so Africa/Cairo 2023+, America/Nuuk 2024+ and
-    America/Asuncion 2025+ would go wrong, while Chihuahua, Ojinaga and Casablanca would go right. Options on the card:
-    - (a) ICU on Windows;
-    - (b) hybrid;
-    - (c) keep as a stated deviation.
-
-    Linux keeps `TimeZoneInfo` either way. Survey:
-    `.superpowers/sdd/2026-10-15-cleanup-batch2/survey-tz.md`.
-- **Parked:** TZ-002 (pre-1903 Windows / Server 2019 only; TZ-001's ICU route would cover `UseNls`). Revisit when a user
+- **Parked:** TZ-002 (pre-1903 Windows / Server 2019 only). Revisit when a user
   runs such a host.
 - **Done in cleanup batch 1** (plan `docs/superpowers/plans/2026-10-15-cleanup-batch1.md`, all four reviewed by agy):
   - GLOB-001 `9f70132`;
