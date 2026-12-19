@@ -6,13 +6,13 @@ using System.Text.RegularExpressions;
 namespace Archify.Net.CodeAnalysis;
 
 // bin/prepare.mjs over bin/serve.mjs (parseArgs, createAnalysisSession, runSessionAnalysis) and overlay/page.mjs analyzeRepository:
-// one analysis written as <out>/analysis, the run before kept in <out>/analysis.previous. Everything runs in this process; facts
-// come from --facts. Pull requests (PORT-019) and pinned commits (PORT-039) are refused.
+// one analysis written as <out>/analysis, the run before kept in <out>/analysis.previous. Everything runs in this process. The live
+// page (Serve.cs) uses the same session and runs. Pull requests (PORT-019) and pinned commits (PORT-039) are refused.
 public static partial class Prepare
 {
     public const string Usage = "Usage: archify code-analysis prepare <repo-root> [--facts raw-facts.json] --out <dir> [--ir <architecture.json>] [--locale en|zh-CN] [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language csharp|ts|py|java|go|rust|c|cpp] [--config file] [--map file] [--baseline file] [--quality standard|showcase]\nPrepare an offline analysis view (optionally with an authored diagram) with captured tasks, and exit. Output: <dir>/analysis/repo.analysis.html. No local server is left running.";
 
-    const string ServeUsage = """
+    public static readonly string ServeUsage = """
         Usage:
           archify code-analysis serve <repo-root> [--facts raw-facts.json] --out <dir> [--ir <architecture.json>] [--locale en|zh-CN]
                                       [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language csharp|ts|py|java|go|rust|c|cpp] [--map overlay-map.json] [--config file.json]
@@ -26,7 +26,7 @@ public static partial class Prepare
         Output: with --ir, <dir>/architecture.html (Archify's artifact, untouched); always
         <dir>/analysis/{raw-facts,module-graph,findings,review,overview}.json + repo.analysis.html;
         the run before is kept in <dir>/analysis.previous and compared with.
-        """;
+        """.ReplaceLineEndings("\n");
 
     static readonly string[] Options = ["--facts", "--ir", "--out", "--language", "--config", "--map", "--quality", "--baseline", "--locale", "--pr", "--repository", "--scope", "--base", "--head"];
 
@@ -35,32 +35,49 @@ public static partial class Prepare
     // Runs `archify <args>` in this process: its exit code and what it printed.
     public delegate (int Exit, string Stdout, string Stderr) RunArchify(string[] args);
 
+    public sealed class UsageException(string message) : Exception(message);
+
+    // What one start keeps: the analyzed root, the diagram as delivered, and the settings of every run. Paths are resolved but --facts.
+    public sealed record Session(string Root, string Out, string? Ir, byte[]? IrBytes, JsonObject? Doc, string Locale, string? Delivered, string Baseline, JsonObject Resume,
+        string? Language, string? Config, string? Map, string? Facts, string Cwd);
+
     static (string Repo, Dictionary<string, string> Options) ParseArgs(string[] argv)
     {
-        var usage = ServeUsage.ReplaceLineEndings("\n");
-        if (argv.Length == 0 || argv[0].Length == 0 || argv[0].StartsWith('-')) throw new ArgumentException(usage);
+        var usage = ServeUsage;
+        if (argv.Length == 0 || argv[0].Length == 0 || argv[0].StartsWith('-')) throw new UsageException(usage);
         var options = new Dictionary<string, string>();
         for (var i = 1; i < argv.Length; i += 2)
         {
             var key = argv[i];
-            if (!Options.Contains(key) || i + 1 >= argv.Length || argv[i + 1].Length == 0 || argv[i + 1].StartsWith("--", StringComparison.Ordinal)) throw new ArgumentException($"Invalid option: {key}\n{usage}");
-            if (key is "--base" or "--head" && options.ContainsKey(key)) throw new ArgumentException("Pass each pinned commit option once.");
+            if (!Options.Contains(key) || i + 1 >= argv.Length || argv[i + 1].Length == 0 || argv[i + 1].StartsWith("--", StringComparison.Ordinal)) throw new UsageException($"Invalid option: {key}\n{usage}");
+            if (key is "--base" or "--head" && options.ContainsKey(key)) throw new UsageException("Pass each pinned commit option once.");
             options[key] = argv[i + 1];
         }
         bool Has(string key) => options.ContainsKey(key);
-        if (!Has("--out")) throw new ArgumentException($"serve requires --out\n{usage}");
-        if (Has("--map") && !Has("--ir")) throw new ArgumentException("--map requires --ir: mapping belongs to an authored architecture diagram.");
-        if (Has("--locale") && options["--locale"] is not ("en" or "zh-CN")) throw new ArgumentException("--locale must be en or zh-CN.");
-        if (Has("--base") != Has("--head")) throw new ArgumentException("--base and --head must be provided together.");
-        if (Has("--base") && Has("--pr")) throw new ArgumentException("Choose either --pr or --base with --head.");
-        if (!Has("--pr") && Has("--repository")) throw new ArgumentException("--repository requires --pr.");
-        if (!Has("--pr") && !Has("--base") && Has("--scope")) throw new ArgumentException("--scope requires --pr or --base with --head.");
+        if (!Has("--out")) throw new UsageException($"serve requires --out\n{usage}");
+        if (Has("--map") && !Has("--ir")) throw new UsageException("--map requires --ir: mapping belongs to an authored architecture diagram.");
+        if (Has("--locale") && options["--locale"] is not ("en" or "zh-CN")) throw new UsageException("--locale must be en or zh-CN.");
+        if (Has("--base") != Has("--head")) throw new UsageException("--base and --head must be provided together.");
+        if (Has("--base") && Has("--pr")) throw new UsageException("Choose either --pr or --base with --head.");
+        if (!Has("--pr") && Has("--repository")) throw new UsageException("--repository requires --pr.");
+        if (!Has("--pr") && !Has("--base") && Has("--scope")) throw new UsageException("--scope requires --pr or --base with --head.");
         if (Has("--pr")) throw Ca.Fail("cli/not-ported", "--pr is not available in Archify.Net (PORT-019).", null, null, "check out the pull request and run prepare on the working tree");
         if (Has("--base")) throw Ca.Fail("cli/not-ported", "--base and --head are not available in Archify.Net (PORT-039).", null, null, "check out the commit and run prepare on the working tree");
         return (argv[0], options);
     }
 
-    public static JsonObject Run(string[] argv, Check.Host host, RunArchify archify)
+    public static JsonObject Run(string[] argv, Check.Host host, RunArchify archify) => WithSession(argv, host, archify, (session, lockPath) =>
+    {
+        var (_, summary) = RunAnalysis(session, lockPath, open: true);
+        return Ca.Receipt("ok", new JsonObject
+        {
+            ["command"] = "prepare", ["summary"] = summary,
+            ["diagram"] = session.Delivered, ["html"] = Path.Join(session.Out, "analysis", "repo.analysis.html"), ["resume"] = session.Resume.DeepClone(),
+        });
+    });
+
+    // prepareAnalysisSession: reads the inputs, then delivers the diagram and calls `run` while this process owns the output directory.
+    public static T WithSession<T>(string[] argv, Check.Host host, RunArchify archify, Func<Session, string, T> run)
     {
         var (repo, options) = ParseArgs(argv);
         string? Opt(string key) => options.GetValueOrDefault(key);
@@ -91,35 +108,34 @@ public static partial class Prepare
             var baseline = Resolved("--baseline") ?? Path.Join(@out, "baseline.json");
             var resume = new JsonObject
             {
-                ["command"] = TaskCommand.Start(root, ir, @out, locale, Opt("--language"), Resolved("--config"), Resolved("--map"), baseline, quality, host.Windows),
+                ["command"] = TaskCommand.Start(root, Opt("--facts"), ir, @out, locale, Opt("--language"), Resolved("--config"), Resolved("--map"), baseline, quality, host.Windows),
                 ["shell"] = host.Windows ? "cmd.exe" : "POSIX sh",
             };
-            string analysisDir = Path.Join(@out, "analysis"), previousDir = Path.Join(@out, "analysis.previous"), next = Path.Join(lockPath, "next");
-            bool current = Output.OutputEntry(analysisDir, directory: true), previous = Output.OutputEntry(previousDir, directory: true);
-            Directory.CreateDirectory(next);
-            JsonObject overview;
-            try
-            {
-                overview = Analyze(root, doc, delivered, next, locale, Opt("--language"), Resolved("--config"), Resolved("--map"), Opt("--facts"),
-                    File.Exists(baseline) ? baseline : null, current ? analysisDir : previousDir, resume, host.Cwd);
-            }
-            // Upstream's worker process reports any other failure under this code.
-            catch (Exception error) when (error is not CodeAnalysisException) { throw Ca.Fail("internal/unclassified", error.Message); }
-            var moves = new List<(string from, string to)>();
-            if (current)
-            {
-                if (previous) moves.Add((previousDir, Path.Join(lockPath, "previous")));
-                moves.Add((analysisDir, previousDir));
-            }
-            moves.Add((next, analysisDir));
-            Output.PublishAnalysisMoves(moves, lockPath);
-            return Ca.Receipt("ok", new JsonObject
-            {
-                ["command"] = "prepare",
-                ["summary"] = new JsonObject { ["counts"] = overview["counts"]!.DeepClone(), ["coverage"] = overview["coverage"]!.DeepClone(), ["leads"] = overview["investigation"]!["leads"]!.DeepClone() },
-                ["diagram"] = delivered, ["html"] = Path.Join(analysisDir, "repo.analysis.html"), ["resume"] = resume.DeepClone(),
-            });
+            return run(new Session(root, @out, ir, irBytes, doc, locale, delivered, baseline, resume, Opt("--language"), Resolved("--config"), Resolved("--map"), Opt("--facts"), host.Cwd), lockPath);
         }, host.Warn);
+    }
+
+    // runSessionAnalysis: one run in a fresh directory, published only when it succeeded. The caller owns the output directory. A page with
+    // a diagram opens on the diagram, unless `open`.
+    public static (string Html, JsonObject Summary) RunAnalysis(Session s, string lockPath, bool open)
+    {
+        string analysisDir = Path.Join(s.Out, "analysis"), previousDir = Path.Join(s.Out, "analysis.previous"), next = Path.Join(lockPath, "next");
+        bool current = Output.OutputEntry(analysisDir, directory: true), previous = Output.OutputEntry(previousDir, directory: true);
+        Directory.CreateDirectory(next);
+        string html;
+        JsonObject overview;
+        try { (html, overview) = Analyze(s, next, File.Exists(s.Baseline) ? s.Baseline : null, current ? analysisDir : previousDir, open || s.Ir is null); }
+        // Upstream's worker process reports any other failure under this code.
+        catch (Exception error) when (error is not CodeAnalysisException) { throw Ca.Fail("internal/unclassified", error.Message); }
+        var moves = new List<(string from, string to)>();
+        if (current)
+        {
+            if (previous) moves.Add((previousDir, Path.Join(lockPath, "previous")));
+            moves.Add((analysisDir, previousDir));
+        }
+        moves.Add((next, analysisDir));
+        Output.PublishAnalysisMoves(moves, lockPath);
+        return (html, new JsonObject { ["counts"] = overview["counts"]!.DeepClone(), ["coverage"] = overview["coverage"]!.DeepClone(), ["leads"] = overview["investigation"]!["leads"]!.DeepClone() });
     }
 
     // Delivers exactly the bytes read for this run, without touching the authored IR.
@@ -156,12 +172,23 @@ public static partial class Prepare
         finally { File.Delete(input); }
     }
 
-    // analyzeRepository: each stage written to `dir`; returns the overview.
-    static JsonObject Analyze(string root, JsonObject? ir, string? delivered, string dir, string locale, string? language, string? configFile, string? mapFile, string? factsFile,
-        string? baseline, string previousDir, JsonObject resume, string cwd)
+    // The parts of a page's `run` that come from the findings and the review, not from the saved view context.
+    public static void Complete(JsonObject run, JsonObject findings, JsonNode review, JsonArray? verification)
     {
+        var analysis = findings["analysis"];
+        run["rules"] = findings["rules"]!.DeepClone();
+        run["duplicates"] = (analysis?["duplicates"]).Truthy() ? analysis!["duplicates"]!.DeepClone() : null;
+        run["external"] = (analysis?["external"]).Truthy() ? analysis!["external"]!.DeepClone() : new JsonArray();
+        run["review"] = review.DeepClone();
+        run["verification"] = verification;
+    }
+
+    // analyzeRepository: each stage written to `dir`.
+    static (string Html, JsonObject Overview) Analyze(Session s, string dir, string? baseline, string previousDir, bool open)
+    {
+        var (root, ir) = (s.Root, s.Doc);
         void Write(string name, JsonNode document) => File.WriteAllText(Path.Join(dir, name), Ca.StableJson(document));
-        var (facts, config, otherLanguages) = Check.ExtractFacts(root, language, configFile, factsFile, cwd, "prepare");
+        var (facts, config, otherLanguages) = Check.ExtractFacts(root, s.Language, s.Config, s.Facts, s.Cwd, "prepare");
         Write("raw-facts.json", facts);
         var graph = ModuleGraph.BuildGraph(facts, config);
         Write("module-graph.json", graph);
@@ -170,10 +197,10 @@ public static partial class Prepare
         var prior = Review.LoadPrevious(Path.Join(previousDir, "findings.json")) as JsonObject;
         var review = Review.ReviewAnalysis(findings, facts, Review.LoadBaseline(baseline), prior);
         var history = Verification.Retain(dir, previousDir, prior, findings, root);
-        var map = mapFile is null ? null : Config.ReadJsonInput(mapFile, "analysis --map");
+        var map = s.Map is null ? null : CodeAnalysis.Config.ReadJsonInput(s.Map, "analysis --map");
         var run = new JsonObject
         {
-            ["locale"] = locale, ["openAnalysis"] = true, ["resume"] = resume.DeepClone(),
+            ["locale"] = s.Locale, ["openAnalysis"] = open, ["resume"] = s.Resume.DeepClone(),
             ["suppressed"] = config["ignore"].Truthy() ? config["ignore"]!.DeepClone() : new JsonArray(),
             ["exclude"] = config["exclude"].Truthy() ? config["exclude"]!.DeepClone() : new JsonArray(),
             ["otherLanguages"] = otherLanguages.DeepClone(), ["boundaries"] = config["boundaries"].Truthy() ? config["boundaries"]!.DeepClone() : null,
@@ -183,16 +210,9 @@ public static partial class Prepare
             ["schema_version"] = 1, ["mode"] = ir is null ? "standalone" : "diagram", ["ir"] = ir?.DeepClone(), ["map"] = map?.DeepClone(),
             ["inputs"] = new JsonObject { ["graphSha256"] = Ca.DocumentDigest(graph), ["findingsSha256"] = review["findingsSha256"]!.DeepClone() }, ["run"] = run.DeepClone(),
         });
-        var analysis = findings["analysis"];
-        run["rules"] = findings["rules"]!.DeepClone();
-        run["duplicates"] = (analysis?["duplicates"]).Truthy() ? analysis!["duplicates"]!.DeepClone() : null;
-        run["external"] = (analysis?["external"]).Truthy() ? analysis!["external"]!.DeepClone() : new JsonArray();
-        run["review"] = review.DeepClone();
-        run["verification"] = Verification.Contexts(Verification.SameRepository(dir, previousDir) ? prior : null, findings, () => facts, history);
-        var (html, overview) = Overlay.Build(ir, delivered is null ? null : Config.ReadUtf8(delivered), graph, facts, findings, map as JsonObject, root, run);
-        Write("review.json", review);
-        Write("overview.json", overview);
-        File.WriteAllText(Path.Join(dir, "repo.analysis.html"), html);
-        return overview;
+        Complete(run, findings, review, Verification.Contexts(Verification.SameRepository(dir, previousDir) ? prior : null, findings, () => facts, history));
+        var (html, overview) = Overlay.Build(ir, s.Delivered is null ? null : Config.ReadUtf8(s.Delivered), graph, facts, findings, map as JsonObject, root, run);
+        Snapshot.Write(dir, html, overview, review);
+        return (html, overview);
     }
 }

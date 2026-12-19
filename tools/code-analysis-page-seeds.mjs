@@ -116,6 +116,11 @@ export const PREPARE_CASES = {
     prepare('--repository', 'a/b'),
     prepare('--scope', 'app'),
   ] },
+  // `serve` refuses the same arguments before it listens (PORT-037).
+  'serve-refused': { tree: 'py-basic', files: { 'bad.json': '{ nope\n' }, steps: [
+    run('serve'), run('serve', '--help'), run('serve', 'repo'), run('serve', 'repo', '--out', 'out', '--bogus', 'x'), run('serve', 'repo', '--out', 'out', '--locale', 'fr'),
+    run('serve', 'repo', '--out', 'out', '--ir', 'bad.json'),
+  ] },
   'errors': { tree: 'py-basic', files: { 'bad.json': '{ nope\n', 'config.json': '[]\n' }, steps: [
     prepare('--ir', 'missing.json'),
     prepare('--ir', 'bad.json'),

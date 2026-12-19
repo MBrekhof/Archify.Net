@@ -25,6 +25,8 @@ public sealed record CliServices
     public Func<string[], int> PlaywrightMain { get; init; } = Microsoft.Playwright.Program.Main;
     // browser-check / visual-check (Q4): Playwright's pinned Chromium, the headless shell doctor probes for
     public Browser.IBrowserInspectorFactory BrowserInspectors { get; init; } = new Browser.PlaywrightInspectorFactory(Commands.DoctorCommand.HeadlessShell);
+    // start and serve run until the process is stopped (PORT-037)
+    public Action<CodeAnalysis.Serve> WaitForStop { get; init; } = _ => Thread.Sleep(Timeout.Infinite);
     // finalize's stages (Q2, Q5): deliver and check in process, browser-check through the browser gate
     public Finalize.IStageRunner StageRunner { get; init; } = new Finalize.StageRunner();
 }

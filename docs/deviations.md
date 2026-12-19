@@ -423,8 +423,7 @@ or cut to their remaining half; their tests compare with Node again.
 
 ### Not ported
 
-Out of scope, each on its own card: of Code Analysis the subcommands other than `check`, `prepare`, `task` and `verify-change` (PORT-037 `start` and `serve`,
-so no `codeAnalysisOffer`, below; PORT-047 `task --base-root`; PORT-039 `drift` and `verify-drift`; PORT-019 `import-review`), duplicate code (PORT-045) and upstream's language extractors, see
+Out of scope, each on its own card: of Code Analysis the subcommands other than `check`, `prepare`, `serve`, `task` and `verify-change` (PORT-047 `task --base-root`; PORT-039 `drift` and `verify-drift`; PORT-019 `import-review`), duplicate code (PORT-045) and upstream's language extractors, see
 [Code Analysis](#code-analysis-port-040); stories, the stage player and video (`story`, PORT-018); PR review packs (`pr`, PORT-019);
 `export-svg` (PORT-036). The update notice is never polled (below). Left out on rare or hostile input only, one line each:
 
@@ -479,11 +478,9 @@ so no `codeAnalysisOffer`, below; PORT-047 `task --base-root`; PORT-039 `drift` 
   to the upstream-block page with that one block swapped. No upstream issue.
 - *`--no-update-notice` has no effect:* `deliver` and `finalize` accept the option; the port never polls `archify.si`
   (decision 4), so there is no notice to leave out.
-- *No `codeAnalysisOffer` after an architecture finalize (PORT-029 decision 2):* upstream adds `codeAnalysisOffer` to the
-  receipt and its summary, and the human line `Architecture Diagnosis available (not run)…`, when an architecture finalize
-  with `--repo-root` passes on a repository with analysable source files (`bin/finalize.mjs:1413-1425`,
-  `bin/cli/finalize-command.mjs:204-209`). The offer starts `archify start` (`modules/code-analysis`), a command the re-pin
-  leaves out, so the port emits neither. `repositoryReferences` is ported. No upstream issue.
+- *`codeAnalysisOffer` after an architecture finalize (PORT-037):* only for a repository with a `.cs` file outside `bin` and
+  `obj`; upstream looks for its own seven languages, which the port cannot read without a facts file. `start.argv` begins with
+  `archify` instead of node and the script's path, and `dependencies` is always `installed`. No upstream issue.
 
 ### Fixed upstream defects
 
@@ -557,15 +554,22 @@ Byte identity holds on the 138 replayed cases (`CodeAnalysisReplayTests`).
   - `--entry` may use backslashes and a leading `./` in question mode; upstream finds no captured facts for such a path.
   - The git queries behind `scope.git` have no time limit; upstream gives each two seconds.
   - `task/input-invalid` carries .NET's parser text for a file that is not JSON.
-- *Subcommands:* `serve`, `drift`, `verify-drift` and `import-review` print
+- *Subcommands:* `drift`, `verify-drift` and `import-review` print
   "archify code-analysis <name> is not available in Archify.Net (<card>)." and exit 1. The usage texts of
   `check` and `prepare` carry `[--facts raw-facts.json]`. The top-level usage keeps the lines of the four ported subcommands,
   six of upstream's ten `code-analysis` lines, without `--base-root` and `--config` on the question line.
+- *The live page (`start`, `code-analysis serve`, PORT-037):*
+  - An analysis runs on a thread of the server; upstream starts a process for each. One that runs out of memory ends the server.
+    The saved files stay.
+  - `--facts` names a facts file, which is read again for each analysis. Without it a C# repository is read.
+  - The server is .NET's `HttpListener`. The port is chosen before it is bound; if another program takes it in between, the next of
+    five tries gets another.
+  - The oracle is upstream's own server: the group `serve` holds its answers to a list of requests.
 - *The analysis page (`prepare`, PORT-042):*
   - `--pr` and `--base`/`--head` pass upstream's argument checks and are then refused with `cli/not-ported` (PORT-019, PORT-039).
   - Everything runs in one process: no worker and no second `archify` process for the diagram.
-  - `resume.command` (receipt, page, `view-context.json`) is `archify start …` with upstream's options and without `--facts`.
-    The port has no `start` yet (PORT-037).
+  - `resume.command` (receipt, page, `view-context.json`) is `archify start …` with upstream's options, and `--facts` when the
+    run had it.
   - The owner identity in `verification-owner.json` hashes the real path and the creation time; upstream adds device and inode,
     which .NET does not expose. An `--out` directory written by one program and reused by the other loses the earlier
     captures offered under "Verify a previous task", nothing else.

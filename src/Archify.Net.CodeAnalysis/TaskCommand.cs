@@ -21,14 +21,14 @@ public static partial class TaskCommand
             .. config is { Length: > 0 } ? new[] { "--config", config } : [],
             "--baseline", baseline, "--update-baseline", "--reason", "existing findings recorded when adopting Code Analysis"], windows);
 
-    // Resumes an offline report with the same captured IR and settings. The port has no `start` yet (PORT-037).
-    public static string Start(string root, string? ir, string @out, string locale, string? language, string? config, string? map, string baseline, string quality, bool windows)
+    // Resumes an offline report with the same captured IR and settings, and the same facts file (port only, as above).
+    public static string Start(string root, string? facts, string? ir, string @out, string locale, string? language, string? config, string? map, string baseline, string quality, bool windows)
     {
-        (string, string?)[] options = [("--ir", ir), ("--out", @out), ("--locale", locale), ("--language", language), ("--config", config), ("--map", map), ("--baseline", baseline), ("--quality", quality)];
+        (string, string?)[] options = [("--facts", facts), ("--ir", ir), ("--out", @out), ("--locale", locale), ("--language", language), ("--config", config), ("--map", map), ("--baseline", baseline), ("--quality", quality)];
         return ArchifyCommand(["start", root, .. options.Where(o => !string.IsNullOrEmpty(o.Item2)).SelectMany(o => new[] { o.Item1, o.Item2! })], windows);
     }
 
-    static string ArchifyCommand(IEnumerable<string> args, bool windows) => "archify " + string.Join(" ", args.Select(a => Quote(a, windows)));
+    public static string ArchifyCommand(IEnumerable<string> args, bool windows) => "archify " + string.Join(" ", args.Select(a => Quote(a, windows)));
 
     static string Quote(string text, bool windows) => windows ? CmdQuote(text) : PosixQuote(text);
 

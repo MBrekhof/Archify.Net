@@ -93,6 +93,8 @@ static class FinalizeCommand
             if (errors.Count > 0) io.Err(Cli.FormatDiagnostics("finalize failed", errors));
             foreach (var entry in summary["diagnostics"]!.AsArray().Where(entry => (string?)entry!["severity"] == "warning"))
                 io.Err($"warning [{entry!["code"]}] {entry["message"]}");
+            if (summary["codeAnalysisOffer"]?["start"]?["argv"] is JsonArray argv)
+                io.Out($"Architecture Diagnosis available (not run): {CodeAnalysis.TaskCommand.ArchifyCommand(CodeAnalysis.Ca.StringItems(argv).Skip(1), OperatingSystem.IsWindows())}");
         }
         return result.ExitCode;
     }

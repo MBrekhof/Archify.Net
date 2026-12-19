@@ -5,10 +5,12 @@ namespace Archify.Net.Cli;
 
 public static class Cli
 {
-    // COMMAND_USAGE (bin/cli/runtime.mjs:15-57 at v3.3.5), Q3: without start, code-analysis (but prepare, check, verify-change and task: PORT-042, PORT-040, PORT-038), story, compare, preview, export-svg (until
+    // COMMAND_USAGE (bin/cli/runtime.mjs:15-57 at v3.3.5), Q3: without code-analysis (but prepare, check, verify-change and task: PORT-042, PORT-040, PORT-038), story, compare, preview, export-svg (until
     // card C11), pr, migrate and brands; install-browser after doctor.
     static readonly (string Command, string Form)[] CommandUsage =
     [
+        // PORT-037, with the facts input.
+        ("start", "<repo-root> [--facts raw-facts.json] [--ir <architecture.json>] [--locale en|zh-CN] [--out <dir>] [--pr <URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language csharp|ts|py|java|go|rust|c|cpp] [--map file] [--config file] [--baseline file] [--quality standard|showcase]"),
         // `prepare` and `check` with the facts input (PORT-040 decision 5); `task` without --base-root (PORT-038).
         ("code-analysis", "prepare <repo-root> [--facts raw-facts.json] --out <dir> [--ir <architecture.json>] [--locale en|zh-CN] [--language csharp|ts|py|java|go|rust|c|cpp] [--map file] [--config file] [--baseline file] [--quality standard|showcase] [--pr <URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path]"),
         ("code-analysis", "check <repo-root> [--facts raw-facts.json] [--language csharp|ts|py|java|go|rust|c|cpp] [--config file] [--ir <architecture.json> [--map file]] [--baseline file] [--compare findings.json] [--out dir] [--fail-on error|warning|info|never] [--new-only] [--update-baseline | --accept id | --revoke id] [--reason text] [--json]"),
@@ -31,6 +33,8 @@ public static class Cli
         ("install-browser", ""),
         ("demo", "[output-directory]"),
     ];
+
+    internal static string UsageOf(string command) => CommandUsage.First(u => u.Command == command).Form;
 
     // usage() (A:2212-2225 at v3.2.0)
     internal static string Usage() =>
@@ -80,6 +84,7 @@ public static class Cli
                 case "doctor": return Commands.DoctorCommand.Run(args, io);
                 case "install-browser": return Commands.InstallBrowserCommand.Run(args, io);
                 case "demo": return Commands.DemoCommand.Run(args, io);
+                case "start": return Commands.CodeAnalysisCommand.RunStart(args, io);
                 case "code-analysis": return Commands.CodeAnalysisCommand.Run(args, io);
                 default:
                     throw new CliFailException($"Unknown command \"{command}\".\n\n{Usage()}");

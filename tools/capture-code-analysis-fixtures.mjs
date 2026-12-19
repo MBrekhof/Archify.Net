@@ -2,6 +2,7 @@
 // Dev-time only (PORT-040 to PORT-042, Code Analysis C1 to C3, and PORT-038). Two jobs, from the repo root with Node 24 and C:\projects\archify at tag v3.3.5:
 //   node tools/capture-code-analysis-fixtures.mjs          copies the module files the port embeds, then mints every case
 //   node tools/capture-code-analysis-fixtures.mjs --copy   copies only
+//   node tools/capture-code-analysis-fixtures.mjs --only=serve   copies, then mints one group again
 //
 // 1. upstream/modules/code-analysis/: the files the port reads at run time, verbatim, except the JSON-pointer appends of
 //    tools/code-analysis-schema-patch.json (the port's extended raw-facts schema, PORT-017 decision 8); a patched file is
@@ -20,8 +21,11 @@
 //    <ASSET:name>; architecture.html is kept as its sha256. Ids, the --ir temp name and the owner identity are masked.
 //    Question cases run on a temporary copy of upstream with the edits of QUESTION_EDITS, which admit csharp and limsbasic; their C#
 //    facts are the port's own (code-analysis-question-facts.json). The task usage becomes <TASK-USAGE>, the check time <NOW>.
+//    Serve cases (PORT-037) have `args` for `startAnalysisView` and request steps { send, headers, body, facts, status, type, response, written };
+//    <TOKEN> and <ADDRESS> stand for the start's token and 127.0.0.1:port, the page script's parts for <ASSET:name>.
 //    units.json: upstream's own functions on single inputs (URLs, line hashes, source decoding, SARIF formats).
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -30,6 +34,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { EXT_TREE, EXTERNAL_CASES, UNITS } from './code-analysis-external-seeds.mjs';
 import { PAGE_TREE, PREPARE_CASES } from './code-analysis-page-seeds.mjs';
 import { CHANGE_CASES, CS_TREE, LIMS_TREE, QUESTION_CASES, QUESTION_EDITS, TASK_CASES } from './code-analysis-question-seeds.mjs';
+import { SERVE_CASES } from './code-analysis-serve-seeds.mjs';
 
 const UP = 'C:/projects/archify/archify';
 const MODULE = `${UP}/modules/code-analysis`;
@@ -73,6 +78,10 @@ for (const rel of COPIED) {
   put('prelude.js', `window.__archifyMakeAnalysisTranslator = ${createTranslator.toString()};\n`
     + `window.__archifyCreateVerificationTaskId = ${createTaskId.toString()};\n`
     + `window.__archifyEvaluateVerification = ${evaluateVerification.toString()};\n`);
+  // bin/serve.mjs writes its page script with client.toString(), which is the text of the function (PORT-037).
+  const serve = fs.readFileSync(`${MODULE}/bin/serve.mjs`, 'utf8');
+  const start = serve.indexOf('\nfunction client(') + 1;
+  put('serve-client.js', serve.slice(start, serve.indexOf('\n}\n', start) + 2));
   const overlay = repo('upstream/modules/code-analysis/overlay/client/overlay.js');
   let text = fs.readFileSync(overlay, 'utf8');
   for (const [from, to] of CLIENT_EDITS) {
@@ -87,7 +96,8 @@ if (process.argv.includes('--copy')) process.exit(0);
 if (!new Intl.Collator().resolvedOptions().locale.startsWith('en')) throw new Error('cycle.mjs:63 sorts with the default locale; run under an en locale');
 
 const FIX = 'tests/fixtures/code-analysis';
-fs.rmSync(repo(FIX), { recursive: true, force: true });
+const ONLY = process.argv.find((arg) => arg.startsWith('--only='))?.slice(7);
+fs.rmSync(repo(ONLY ? `${FIX}/${ONLY}` : FIX), { recursive: true, force: true });
 const writeFile = (rel, text) => { fs.mkdirSync(path.dirname(repo(rel)), { recursive: true }); fs.writeFileSync(repo(rel), text); };
 
 const tmpRoot = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'archify-ca-fixtures-')));
@@ -112,7 +122,7 @@ const { stableJson } = await import(pathToFileURL(path.join(SKILL, 'modules/code
 const escaped = (p) => p.replaceAll('\\', '\\\\');
 function tokenise(text, work) {
   let t = text.replaceAll(TASK_USAGE, '<TASK-USAGE>').replaceAll(JSON.stringify(TASK_USAGE).slice(1, -1), '<TASK-USAGE>');   // the port has its own
-  t = t.replace(/("checkedAt": "|\(checked )\d{4}-\d\d-\d\dT[\d:.]+Z/g, '$1<NOW>');
+  t = t.replace(/("checkedAt": ?"|\(checked )\d{4}-\d\d-\d\dT[\d:.]+Z/g, '$1<NOW>');
   for (const [p, token] of [[work, '<WORK>'], [SKILL, '<SKILL>']]) t = t.replaceAll(escaped(p), token).replaceAll(p, token).replaceAll(p.replaceAll('\\', '/'), token);   // the last: git's spelling
   if (t.includes(tmpRoot) || t.includes(escaped(tmpRoot)) || t.includes(path.basename(tmpRoot))) throw new Error(`untokenised temp path:\n${t}`);
   return t;
@@ -352,7 +362,7 @@ function commitTree(dir, remote) {
   return git('rev-parse', 'HEAD');
 }
 
-for (const [group, cases] of Object.entries(CASES)) for (const [name, kase] of Object.entries(cases)) {
+for (const [group, cases] of Object.entries(CASES)) if (!ONLY || group === ONLY) for (const [name, kase] of Object.entries(cases)) {
   const work = fs.realpathSync.native(fs.mkdtempSync(path.join(tmpRoot, 'w-')));
   if (kase.tree) fs.cpSync(repo(`${FIX}/trees/${kase.tree}`), path.join(work, 'repo'), { recursive: true });
   const paged = ['prepare', 'change'].includes(group);
@@ -414,6 +424,88 @@ for (const [group, cases] of Object.entries(CASES)) for (const [name, kase] of O
   }
   writeFile(`${FIX}/${group}/${name}.json`, json({ tree: kase.tree ?? null, ...(['prepare', 'question'].includes(group) && kase.git ? { git: true } : {}), files, setup: kase.setup ?? [], steps }));
   console.log(`${group}/${name}: ${steps.filter((s) => s.args).map((s) => s.exit).join(',')}`);
+}
+
+// --- 2b. serve ------------------------------------------------------------------------------------------------------
+if (!ONLY || ONLY === 'serve') {
+  process.env.ARCHIFY_UPDATE_CHECK_DISABLED = '1';   // this server runs in the capture process
+  const { startAnalysisView } = await import(pathToFileURL(path.join(SKILL, 'modules/code-analysis/bin/serve.mjs')).href);
+  const { reviewTargetDigest } = await import(pathToFileURL(path.join(SKILL, 'modules/code-analysis/lib/review.mjs')).href);
+  const CLIENT = fs.readFileSync(repo('upstream/modules/code-analysis/overlay/serve-client.js'), 'utf8');
+  const request = (url, method, headers, body) => new Promise((resolve, reject) => {
+    const req = http.request(url, { method, headers, agent: false }, (res) => {
+      const chunks = [];
+      res.on('data', (chunk) => chunks.push(chunk)).on('end', () => resolve({ res, text: Buffer.concat(chunks).toString('utf8') }));
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
+  const pack = (text, type, requested) => {
+    if (type.startsWith('text/html') && requested === 'GET') {
+      const at = text.indexOf(`<script>(${CLIENT})(`);
+      if (at < 0) throw new Error('the page has no start script');
+      const script = text.slice(at).replace(CLIENT, () => '<ASSET:serve-client.js>').replace(JSON.stringify(ASSETS.find(([name]) => name === 'entry.css')[1]).slice(1, -1), () => '<ASSET:entry.css>')
+        .replace(ZH.replaceAll('\\u003c', '<'), () => '<ASSET:zh-CN>');
+      return `<PAGE:${sha256(text.slice(0, at))}>${script}`;
+    }
+    if (type.startsWith('text/html')) return packed('repo.analysis.html', text);
+    const body = JSON.parse(text);
+    if (typeof body.html !== 'string') return text;
+    return `${JSON.stringify({ ...body, html: undefined })}\n${packed('repo.analysis.html', body.html)}`;
+  };
+  for (const [name, kase] of Object.entries(SERVE_CASES)) {
+    const work = fs.realpathSync.native(fs.mkdtempSync(path.join(tmpRoot, 'w-')));
+    fs.cpSync(repo(`${FIX}/trees/${kase.tree}`), path.join(work, 'repo'), { recursive: true });
+    await new Promise((resolve) => { setTimeout(resolve, 1200); });
+    for (const [rel, text] of Object.entries(kase.files ?? {})) fs.writeFileSync(path.join(work, rel), text);
+    const args = ['repo', '--out', 'out', ...kase.args];
+    process.chdir(work);   // for the whole case: upstream resolves --config and --map at each run
+    const view = await startAnalysisView(args);
+    const address = new URL(view.url).host;
+    const masked = (text) => tokenise(text, work).replaceAll(view.token, '<TOKEN>').replaceAll(address, '<ADDRESS>');
+    let id, claim;
+    const filled = (text) => text.replaceAll('"F"', `"${id}"`).replaceAll('"CLAIM"', `"${claim}"`);
+    const steps = [];
+    for (const step of kase.steps) {
+      if (step.pickFinding) {
+        const found = JSON.parse(fs.readFileSync(path.join(work, step.pickFinding.from), 'utf8')).diagnostics.find((d) => d.code === step.pickFinding.code);
+        [id, claim] = [found.id, reviewTargetDigest(found)];
+        continue;
+      }
+      if (step.send) {
+        const [method, target] = step.send.split(' ');
+        const facts = step.send === 'POST /analyze' ? factsFor(work, ['serve', ...args]) : null;
+        const body = step.body === undefined ? null : typeof step.body === 'string' ? step.body : filled(JSON.stringify(step.body));
+        const headers = Object.fromEntries(Object.entries({ Host: address, ...(method === 'GET' ? {} : { Origin: view.url, 'X-Analysis-Token': view.token }), ...step.headers }).filter(([, value]) => value !== null));
+        const before = snapshot(work);
+        const { res, text } = await request(view.url + target, method, headers, body ?? undefined);
+        if (res.headers['cache-control'] !== 'no-store' || res.headers['x-content-type-options'] !== 'nosniff') throw new Error(`${name}: response headers`);
+        const written = {};
+        for (const [rel, now] of snapshot(work)) if (before.get(rel) !== now) written[rel] = tokenise(packed(rel, now), work);
+        steps.push({ send: step.send, headers: step.headers ?? {}, body, facts, status: res.statusCode, type: res.headers['content-type'], response: masked(pack(text, res.headers['content-type'], method)), written });
+        continue;
+      }
+      if (step.write) {
+        const file = path.join(work, step.write.file);
+        if (step.write.text === null) fs.rmSync(file); else fs.writeFileSync(file, step.write.text);
+      }
+      if (step.edit) {
+        const file = path.join(work, step.edit.file), text = fs.readFileSync(file, 'utf8');
+        if (!text.includes(step.edit.from)) throw new Error(`serve/${name}: edit anchor missing`);
+        fs.writeFileSync(file, text.replace(step.edit.from, step.edit.to));
+      }
+      if (step.set) {
+        const file = path.join(work, step.set.file), doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+        setPointer(doc, step.set.path, step.set.value);
+        fs.writeFileSync(file, JSON.stringify(doc, null, 2) + '\n');
+      }
+      steps.push(step);
+    }
+    await new Promise((resolve) => { view.server.close(resolve); view.server.closeAllConnections(); });
+    process.chdir(ROOT);
+    writeFile(`${FIX}/serve/${name}.json`, json({ tree: kase.tree, args, files: kase.files ?? {}, steps }));
+    console.log(`serve/${name}: ${steps.filter((s) => s.send).map((s) => s.status).join(',')}`);
+  }
 }
 
 // --- 3. units.json --------------------------------------------------------------------------------------------------
