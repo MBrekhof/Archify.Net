@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "47d0a2a6425fe8cca682bb6d7f7b354d006e36e3",
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": "https://github.com/example/seed.git",
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "snapshotId": "8c2d65fde3b836c37d293d34a5ad6e9c87b8dd21b73f4aa73a51a192c5041c4f"
+  },
+  "files": [
+    {
+      "path": "app/legacy.py",
+      "loc": 2,
+      "role": "source",
+      "sourceText": "NAME = \"café\"\nx = 1\n"
+    },
+    {
+      "path": "app/worker.py",
+      "loc": 6,
+      "role": "source",
+      "sourceText": "import os\n\n\ndef work():\n    label = \"😀\"; unused = 1\n    return label\n"
+    }
+  ],
+  "packageMarkers": [],
+  "imports": [
+    {
+      "from": "app/worker.py",
+      "specifier": "os",
+      "kind": "static",
+      "line": 1,
+      "resolved": false,
+      "names": [
+        "*"
+      ]
+    }
+  ],
+  "symbols": [
+    {
+      "file": "app/legacy.py",
+      "name": "NAME",
+      "kind": "variable",
+      "line": 1
+    },
+    {
+      "file": "app/legacy.py",
+      "name": "x",
+      "kind": "variable",
+      "line": 2
+    },
+    {
+      "file": "app/worker.py",
+      "name": "os",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "app/worker.py",
+      "name": "work",
+      "kind": "function",
+      "line": 4
+    }
+  ],
+  "functions": [
+    {
+      "file": "app/worker.py",
+      "name": "work",
+      "qualname": "work",
+      "line": 4,
+      "endLine": 6,
+      "sourceRange": {
+        "line": 4,
+        "column": 1,
+        "endLine": 6,
+        "endColumn": 17,
+        "sha256": "fcede1291cbdc98ef32d0fce0fffa02845cdae9031a0a51e05e1c8a54e1f262e"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 4,
+          "column": 1,
+          "endLine": 6,
+          "endColumn": 17,
+          "sha256": "fcede1291cbdc98ef32d0fce0fffa02845cdae9031a0a51e05e1c8a54e1f262e"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 4
+    }
+  ],
+  "callModel": "python-source-v3",
+  "calls": [],
+  "unresolved": {
+    "external": 1,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

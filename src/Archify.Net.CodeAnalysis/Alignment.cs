@@ -5,8 +5,6 @@ namespace Archify.Net.CodeAnalysis;
 
 // overlay/inject.mjs alignDiagram + findingModules, and lib/diagram-mapping.mjs resolveMapping: which modules each diagram
 // component owns, the component-level edges, and every finding with the modules and components it touches.
-// Port decision (PORT-040): each component's `indicators` and the listed findings' `reviewTarget` are left out; `check`
-// serializes neither (overview.json and the receipt read other fields), only the HTML overlay payload does.
 public static partial class Alignment
 {
     // alignDiagram({ ir, graph, map, facts, findings, run }) → { components, edges, undeclaredEdges, unmapped, listed, mapped,
@@ -38,7 +36,10 @@ public static partial class Alignment
             foreach (var file in FindingFiles(f))
                 (findingsByFile.TryGetValue(file, out var list) ? list : findingsByFile[file] = []).Add(f);
 
-        // ponytail: `accepted`/`openFindings` (inject.mjs:69-70) only feed `indicators`, which is left out.
+        // Indicators show open findings: one accepted in the baseline stays listed but does not colour the diagram. An accepted
+        // error keeps its red ring: the baseline stops it from failing CI, it does not make the structure sound.
+        var accepted = (run["review"]?["findings"] as JsonObject ?? []).Where(p => p.Value.Str("status") == "accepted").Select(p => p.Key).ToHashSet();
+        var openFindings = fs.Where(f => !accepted.Contains(Overview.Id(f)) || f.Str("severity") == "error").ToList();
         var componentFindingSets = new List<List<JsonObject>>();
         var components = new List<JsonObject>();
         foreach (var c in ir?["components"].AsArrayOrEmpty().Select(c => c!.AsObject()) ?? [])
@@ -74,6 +75,7 @@ public static partial class Alignment
                 return (JsonNode)item;
             }))]);
             component["findings"] = Copies(componentFindings);
+            component["indicators"] = Indicators(set, mods, openFindings, uniqueOwner, filePaths, run, componentFindings, accepted, graph["repository"].Str("language"));
             components.Add(component);
         }
 
@@ -123,7 +125,7 @@ public static partial class Alignment
             var item = new JsonObject();
             if (reviewed?[Overview.Id(f)].Truthy() == true) item["review"] = reviewed[Overview.Id(f)]!.DeepClone();
             foreach (var (key, value) in f) item[key] = value?.DeepClone();
-            // ponytail: `reviewTarget: reviewTargetDigest(f)` left out (port decision above).
+            item["reviewTarget"] = Review.ReviewTargetDigest(f);
             item["moduleIds"] = FindingModules(f, fileModule);
             item["componentIds"] = Ca.Strings(components.Where((c, ci) => componentFindingSets[ci].Contains(f)).Select(c => Js.String(c["id"])));
             listed.Add(item);
@@ -189,6 +191,104 @@ public static partial class Alignment
         if (sub["module"].Truthy() && Ca.IsString(sub["module"]) && set.Contains(Js.String(sub["module"]))) return true;
         if (sub["modules"] is JsonArray modules && modules.Any(m => Ca.IsString(m) && set.Contains(Js.String(m)))) return true;
         return false;
+    }
+
+    // Key indicators shown on the diagram and at the top of the panel: what was checked and the value found, as red / amber / blue /
+    // green / neutral.
+    static JsonObject Indicators(HashSet<string> set, List<JsonObject> mods, List<JsonObject> findings, Dictionary<string, string> owner, HashSet<string> filePaths,
+        JsonObject run, List<JsonObject> componentFindings, HashSet<string> accepted, string? language)
+    {
+        if (mods.Count == 0) return new JsonObject { ["status"] = "grey", ["items"] = new JsonArray() };
+        static string Plural(int n) => n == 1 ? "" : "s";
+        static string S(JsonNode? node) => Js.String(node);
+        static string Files(IEnumerable<JsonObject> cycles) => string.Join(", ", cycles.Select(f => f["subject"]!["files"]!.AsArray().Count));
+        static string Colour(string? severity) => severity switch { "error" => "red", "warning" => "amber", _ => "blue" };
+        static string? Worst(IEnumerable<JsonObject> group) => new[] { "error", "warning", "info" }.FirstOrDefault(level => group.Any(f => f.Str("severity") == level));
+        bool Measured(string code) => !run["suppressed"].AsArrayOrEmpty().Any(c => S(c) == code) && (run["rules"] is not JsonArray rules || rules.Any(c => S(c) == code));
+        bool InModule(JsonObject f) => (f["subject"]!["module"]).Truthy() && set.Contains(S(f["subject"]!["module"]));
+        bool InFile(JsonObject f) => (f["subject"]!["file"]).Truthy() && filePaths.Contains(S(f["subject"]!["file"]));
+        bool IsFileCycle(JsonObject f) => f.Str("code") == "coupling/import-cycle" && f["subject"]!["files"]!.AsArray().Any(p => filePaths.Contains(S(p)));
+        bool IsModuleCycle(JsonObject f) => f.Str("code") == "coupling/cycle" && f["subject"]!["modules"]!.AsArray().Any(m => set.Contains(S(m)));
+        var items = new JsonArray();
+        void Item(string key, string label, string status, string value, IEnumerable<JsonObject> of, IEnumerable<string>? detail = null) => items.Add((JsonNode)new JsonObject
+        {
+            ["key"] = key, ["label"] = label, ["status"] = status, ["value"] = value, ["detail"] = Ca.Strings(detail ?? []), ["findings"] = Ca.Strings(of.Select(Overview.Id)),
+        });
+
+        // The colour follows the highest severity among the cycles here, the text the kind of cycle. Neither a deferred cycle nor a
+        // missing finding establishes import safety.
+        bool fileChecked = Measured("coupling/import-cycle"), moduleChecked = Measured("coupling/cycle");
+        List<JsonObject> fileCycles = findings.Where(IsFileCycle).ToList(), cycles = findings.Where(IsModuleCycle).ToList();
+        static string? Kind(JsonObject f) => f["evidence"].Str("kind");
+        List<JsonObject> eager = fileCycles.Where(f => Kind(f) == "eager").ToList(), structural = fileCycles.Where(f => Kind(f) == "structural").ToList();
+        var lazy = fileCycles.Where(f => Kind(f) is not ("eager" or "structural")).ToList();
+        bool acceptedFile = componentFindings.Any(f => accepted.Contains(Overview.Id(f)) && IsFileCycle(f)), acceptedModule = componentFindings.Any(f => accepted.Contains(Overview.Id(f)) && IsModuleCycle(f));
+        var fileConclusion = !fileChecked ? "file cycles not checked" : acceptedFile ? "no open file-cycle findings" : "no file cycles";
+        var moduleConclusion = !moduleChecked ? "module cycles not checked" : acceptedModule ? "no open module-cycle findings" : "no module cycles";
+        var partners = cycles.SelectMany(f => f["subject"]!["modules"]!.AsArray()).Select(S).Where(m => !set.Contains(m))
+            .Select(m => owner.TryGetValue(m, out var id) ? $"component:{id}" : $"module:{m}").Distinct().ToList();
+        Js.SortDefault(partners);
+        var worst = Worst([.. fileCycles, .. cycles]);
+        var cycleStatus = worst is not null ? Colour(worst) : fileChecked || moduleChecked ? "green" : "neutral";
+        // PORT-042 decision 8: C# and LimsBasic cycles under their own name, where upstream knows Rust and Java.
+        var (name, note) = language switch
+        {
+            "rust" => ("Rust", "runtime loading order not implied"), "csharp" => ("C#", "type initialization not assessed"),
+            "limsbasic" => ("LimsBasic", "runtime loading not assessed"), _ => ("Java", "class initialization not assessed"),
+        };
+        Item("cycle", "Circular dependency", cycleStatus,
+            eager.Count > 0 ? $"module-scope import cycle ({Files(eager)} files); load-time behavior unverified"
+            : structural.Count > 0 ? $"structural {name} dependency cycle ({Files(structural)} files); {note}"
+            : lazy.Count > 0 ? $"cycle with deferred or conditional imports ({Files(lazy)} files); initialization behavior not proven"
+            : cycles.Count > 0 ? $"{(partners.Count == 0 ? "package-level cycle inside this component" : $"package-level cycle with {partners.Count} other{Plural(partners.Count)}")}; {fileConclusion}"
+            : fileChecked && moduleChecked ? acceptedFile || acceptedModule ? "no open cycle findings" : "none"
+            : fileChecked ? $"{fileConclusion}; {moduleConclusion}" : moduleChecked ? $"{moduleConclusion}; {fileConclusion}" : "not checked",
+            [.. fileCycles, .. cycles], cycleStatus == "green" ? [] : partners);
+        var hubs = findings.Where(f => f.Str("code") == "coupling/hub" && InModule(f)).ToList();
+        var hubChecked = Measured("coupling/hub");
+        Item("hub", "Hub module", hubs.Count > 0 ? "amber" : hubChecked ? "green" : "neutral",
+            hubs.Count > 0 ? string.Join(", ", hubs.Select(h => $"{S(h["subject"]!["module"])} (in {S(h["evidence"]!["fanIn"])} · out {S(h["evidence"]!["fanOut"])})")) : hubChecked ? "none" : "not checked", hubs);
+        // The rest is present only when the rule reported something here: an unconfigured check must not read as a green "no violations".
+        var concentrated = findings.Where(f => f.Str("code") == "coupling/concentration" && (InModule(f) || InFile(f))).ToList();
+        if (concentrated.Count > 0) Item("concentration", "Concentration", concentrated.Any(f => f.Str("severity") == "warning") ? "amber" : "blue", string.Join("; ", concentrated.Select(f =>
+        {
+            JsonNode s = f["subject"]!, ev = f["evidence"]!;
+            if (s["file"].Truthy()) return $"{S(s["file"])}: {S(ev["loc"])} lines";
+            var parts = new List<string>();
+            if (ev["reach"].Truthy()) parts.Add($"{S(ev["reach"]!["dependents"])} of {S(ev["reach"]!["modules"])} other modules depend on it");
+            if (ev["size"].Truthy()) parts.Add($"{Js.Num(Js.Round(ev["size"]!["share"]!.D() * 100))}% of the analyzed lines");
+            return $"{S(s["module"])}: {string.Join(", ", parts)}";
+        })), concentrated);
+        var boundaries = findings.Where(f => f.Str("code") == "architecture/boundary" && BoundaryFiles(f).Any(p => p is not null && filePaths.Contains(S(p)))).ToList();
+        if (boundaries.Count > 0) Item("boundary", "Architecture boundary", boundaries.Any(f => f.Str("severity") == "error") ? "red" : "amber",
+            string.Join(", ", boundaries.Select(f => $"{S(f["subject"]!["boundary"]!["from"])} → {S(f["subject"]!["boundary"]!["to"])} ({S(f["evidence"]!["totalImports"])} import{(f["evidence"].Num("totalImports") == 1 ? "" : "s")})")) + " cross a configured boundary", boundaries);
+        var leaks = findings.Where(f => f.Str("code") == "coupling/internal-leak" && InModule(f)).ToList();
+        if (leaks.Count > 0) Item("entry", "Entry point", leaks.Any(f => f.Str("severity") == "warning") ? "amber" : "blue", string.Join("; ", leaks.Select(f =>
+        {
+            var ev = f["evidence"]!;
+            int consumers = ev["consumers"]!.AsArray().Count, internals = ev["internalFiles"]!.AsArray().Count;
+            return $"{S(f["subject"]!["module"])}: {consumers} module{Plural(consumers)} import {internals} internal file{Plural(internals)}{(ev["entries"]!.AsArray().Count > 0 ? ", bypassing its entry point" : ", no entry file")}";
+        })), leaks);
+        var complex = findings.Where(f => f.Str("code") == "complexity/function" && InFile(f)).ToList();
+        static double Measure(JsonObject f, string key) => f["evidence"]![key]!.D();
+        Js.Sort(complex, (a, b) => Measure(b, "complexity") - Measure(a, "complexity") is var c && c != 0 ? c : Measure(b, "nesting") - Measure(a, "nesting"));
+        if (complex.Count > 0) Item("complexity", "Complex functions", complex.Any(f => f.Str("severity") == "warning") ? "amber" : "blue",
+            $"{complex.Count} function{Plural(complex.Count)} over the threshold; highest {S(complex[0]["subject"]!["function"])} (complexity {S(complex[0]["evidence"]!["complexity"])}, nesting {S(complex[0]["evidence"]!["nesting"])})", complex);
+        var imported = findings.Where(f => f["external"].Truthy() && FindingFiles(f).Any(filePaths.Contains)).ToList();
+        foreach (var (key, label, reviews) in new[] { ("conventions", "Project conventions", false), ("external-review", "External review", true) })
+        {
+            var group = imported.Where(f => f.Str("dimension") == "external-review" == reviews).ToList();
+            if (group.Count == 0) continue;
+            var tools = group.Select(f => S(f["external"]!["tool"])).Distinct().ToList();
+            Js.SortDefault(tools);
+            Item(key, label, Colour(Worst(group)), $"{group.Count} finding{Plural(group.Count)} from {string.Join(", ", tools)}", group);
+        }
+        double fanIn = mods.Sum(m => m["fanIn"]!.D()), fanOut = mods.Sum(m => m["fanOut"]!.D());
+        double? instability = fanIn + fanOut == 0 ? null : Js.Round(fanOut / (fanIn + fanOut) * 100) / 100;
+        Item("instability", "Instability", "neutral", instability is { } v ? $"{Js.Num(v)} (in {Js.Num(fanIn)} · out {Js.Num(fanOut)})" : "n/a (no edges)", []);
+        var last = items[^1]!;
+        last["fanIn"] = fanIn; last["fanOut"] = fanOut; last["instability"] = instability;
+        return new JsonObject { ["status"] = new[] { "red", "amber", "blue" }.FirstOrDefault(t => items.Any(i => i.Str("status") == t)) ?? "green", ["items"] = items };
     }
 
     // moduleId -> [{ path, loc, role, importsOut, importedBy }] from raw-facts (per-file counts are resolved in-tree edges only).

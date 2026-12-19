@@ -17,6 +17,19 @@ Updated 2026-12-19: **PORT-041 (C2) is built, reviewed and pushed** on `code-ana
 
 Updated 2026-12-19 (later): **TZ-001** (`07a8dc3`) and **DIST-001** (`7fbe936`) are built and pushed, also on `code-analysis`.
 
+Updated 2026-12-19 (evening): **PORT-042 (C3, `prepare` and the analysis page)** is built, reviewed and pushed on `code-analysis`.
+
+## State: PORT-042, Code Analysis C3 (2026-12-19)
+
+- `archify code-analysis prepare <root> --facts … --out <dir> [--ir …]` writes `<dir>/analysis/repo.analysis.html`.
+  `src/Archify.Net.CodeAnalysis/Page/`: `Prepare.cs` (the command), `Overlay.cs` (payloads and injection), `Atlas.cs`, `AiTask.cs`
+  (task texts), `Verification.cs` (history and owner), `SourceChanges.cs` (git), `Shell.cs` (standalone page). Upstream's browser
+  files are embedded from `upstream/modules/code-analysis/overlay/`; the capture tool copies them with three edits (`CLIENT_EDITS`).
+- Goldens: group `prepare` (33 cases); seeds in `tools/code-analysis-page-seeds.mjs`. 102 cases and 251 runs in total.
+- `AiTask.cs` is the base for PORT-038 (`task`), which still needs `assertFactsMatch`, the verification commands and the
+  `limsbasic-*`/`csharp-*` call resolutions. `resume.command` names `archify start`, which PORT-037 brings.
+- A multi-line string in a `.cs` file that is printed needs `.ReplaceLineEndings("\n")`: `.gitattributes` checks them out as CRLF.
+
 ## State: TZ-001 and DIST-001 (2026-12-19)
 
 - TZ-001, option (b): `Js.NamedOffsetMs` (`src/Archify.Net.Core/Js/JsTime.cs`) asks `TimeZoneInfo`, and Windows' `icu.dll` for
@@ -35,7 +48,7 @@ Updated 2026-12-19 (later): **TZ-001** (`07a8dc3`) and **DIST-001** (`7fbe936`) 
   findings by `Evaluate.AddExternal`. `SchemaValidator` knows `id` and three formats (`SchemaFormats.cs`).
 - Goldens: group `external` (16 cases) and `units.json`; seeds in `tools/code-analysis-external-seeds.mjs`. The stage theories
   skip the group (`CodeAnalysisGoldens.CaseNames(external: true)` is for the replay only).
-- `limsbasic-*` call resolutions are **not** in: they come with PORT-042. Until then a LimsBasic writer emits `"calls": []`
+- `limsbasic-*` call resolutions are **not** in: they come with PORT-038. Until then a LimsBasic writer emits `"calls": []`
   and puts dependencies in `imports` (for ARCH-001 on the LimsBasic board).
 - Changing `THIRD_PARTY_NOTICES.md`, `NOTICE` or a license means rendering the four `showcase/explainer` pages again
   (`archify render explainer <name>.archify.md <name>.html` in that folder); a Core test compares them.

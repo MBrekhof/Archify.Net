@@ -8,7 +8,7 @@ namespace Archify.Net.CodeAnalysis;
 // an exit code a pipeline can gate on. PORT-040: facts come from --facts (decision 1), not from a source extractor.
 public static partial class Check
 {
-    public const string Usage = """
+    public static readonly string Usage = """
         Usage:
           archify code-analysis check <repo-root> [--facts raw-facts.json] [--language ts|py|java|go|rust|c|cpp] [--config file.json]
                                       [--ir architecture.json [--map overlay-map.json]]
@@ -31,9 +31,9 @@ public static partial class Check
         one accepted id without re-running analysis. Both require --baseline.
         Exit codes: 0 passed, 1 gate failed, 2 analysis or usage error.
         Outputs with --out: raw-facts, module-graph, findings, review, overview (.json).
-        """;
+        """.ReplaceLineEndings("\n");   // a CRLF checkout must not reach the output
 
-    public const string UsageSuffix = "\n" + Usage;
+    public static readonly string UsageSuffix = "\n" + Usage;
     static readonly string[] ValueOptions = ["--facts", "--language", "--config", "--ir", "--map", "--baseline", "--compare", "--out", "--fail-on", "--reason", "--accept", "--revoke"];
     static readonly string[] FlagOptions = ["--new-only", "--update-baseline", "--json"];
     static readonly Dictionary<string, int> Severity = new() { ["error"] = 0, ["warning"] = 1, ["info"] = 2 };
@@ -68,7 +68,7 @@ public static partial class Check
         return (repo, options);
     }
 
-    static string Resolve(string cwd, string path) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path, cwd));
+    internal static string Resolve(string cwd, string path) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path, cwd));
 
     public static Result RunCheck(string[] argv, Host host)
     {
@@ -110,7 +110,7 @@ public static partial class Check
             throw Ca.Fail("cli/input-invalid", $"Not a file: {Opt("--compare")}", new JsonObject { ["option"] = "--compare" }, null, "pass the findings.json of an earlier run");
         var explicitPrevious = compare is not null ? Review.LoadPrevious(compare, strict: true) as JsonObject : null;
 
-        var (facts, config, otherLanguages) = ExtractFacts(root, Opt("--language"), Opt("--config"), Opt("--facts"), host.Cwd);
+        var (facts, config, otherLanguages) = ExtractFacts(root, Opt("--language"), Opt("--config"), Opt("--facts"), host.Cwd, "check");
         var graph = ModuleGraph.BuildGraph(facts, config);
         var findings = Evaluate.EvaluateGraph(graph, config, facts, ModuleGraph.ValidateFacts, root);
         if (Opt("--accept") is { } accept)
@@ -142,21 +142,25 @@ public static partial class Check
     }
 
     // lib/analysis.mjs extractFacts with the PORT-040 facts input (decision 1) in place of selectAdapter + adapter.extract.
-    static (JsonObject facts, JsonObject config, JsonArray otherLanguages) ExtractFacts(string root, string? language, string? configOption, string? factsOption, string cwd)
+    internal static (JsonObject facts, JsonObject config, JsonArray otherLanguages) ExtractFacts(string root, string? language, string? configOption, string? factsOption, string cwd, string command)
     {
         if (!Directory.Exists(root)) throw Ca.Fail("cli/root-invalid", $"Not a directory: {root}", new JsonObject { ["root"] = root }, null, "pass an existing directory");
         var config = Config.Load(configOption, cwd);
         if (factsOption is null) throw Ca.Fail("extract/adapter-unavailable",
             "Archify.Net has no source extractor for this repository yet; pass --facts <raw-facts.json> written by a language tool.",
             new JsonObject { ["root"] = root }, null, "pass --facts <raw-facts.json>");
-        var node = Config.ReadJsonInput(Resolve(cwd, factsOption), "check --facts");
+        var node = Config.ReadJsonInput(Resolve(cwd, factsOption), $"{command} --facts");
         if (node is JsonObject withRepository && withRepository["repository"] is JsonObject repository) repository["snapshotId"] = Ca.FactsSnapshotId(withRepository);
         var errors = Schemas.Errors("raw-facts", node);
         if (errors.Count > 0) throw Ca.Fail("input/facts-invalid", "The --facts file violates raw-facts.schema.json.", null,
             new JsonObject { ["errors"] = Schemas.First20(errors) }, "regenerate the raw facts with the tool that wrote them");
         var facts = node!.AsObject();
         var factsLanguage = facts["repository"].Str("language")!;
-        if (language is not null && language != factsLanguage) throw UsageError($"--language must match the language of the --facts file (got {language}, facts are {factsLanguage}).");
+        if (language is not null && language != factsLanguage)
+        {
+            var message = $"--language must match the language of the --facts file (got {language}, facts are {factsLanguage}).";
+            throw command == "check" ? UsageError(message) : Ca.Fail("cli/usage", message, null, null, "drop --language or pass the matching facts");
+        }
         return (facts, config, SourceInventory.OtherLanguageFiles(root, config, factsLanguage));
     }
 

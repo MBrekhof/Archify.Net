@@ -10,6 +10,9 @@
     <EmbeddedResource Include="..\..\upstream\modules\code-analysis\config\*.json" LogicalName="code-analysis/config/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\upstream\modules\code-analysis\schemas\*.json" LogicalName="code-analysis/schemas/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\upstream\modules\code-analysis\import\vendor\*.json" LogicalName="code-analysis/import/vendor/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\upstream\modules\code-analysis\overlay\*.js*" WithCulture="false" LogicalName="code-analysis/overlay/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\upstream\modules\code-analysis\overlay\client\*" LogicalName="code-analysis/overlay/client/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\upstream\modules\code-analysis\overlay\vendor\*.js" LogicalName="code-analysis/overlay/vendor/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Archify.Net.Core\Archify.Net.Core.csproj" />

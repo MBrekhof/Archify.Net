@@ -2,7 +2,7 @@
 
 Summary table in [`README.md`](../README.md#status).
 
-The full suite (`dotnet test`) runs 8638 tests: 7272 in `Archify.Net.Core.Tests`, 1349 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-041, 2026-12-19, 0 failed; the 93 tests of the Browser category last ran on 2026-12-18). The sections below record each phase's state when it closed.
+The full suite (`dotnet test`) runs 8688 tests: 7274 in `Archify.Net.Core.Tests`, 1397 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-042, 2026-12-19, 0 failed; the 93 tests of the Browser category last ran on 2026-12-18). The sections below record each phase's state when it closed.
 
 ## Phase 1 — Foundation, validation gates, architecture renderer, artifact checker
 
@@ -180,3 +180,15 @@ The full suite (`dotnet test`) runs 8638 tests: 7272 in `Archify.Net.Core.Tests`
   functions. The external branches that PORT-040 had ported without a golden (review, receipt, overview) are covered now.
 - Test totals without the Browser category: Core 7272, Cli 1259 (193 code-analysis), Mcp 14, 0 failed.
 - Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-041/`).
+
+## PORT-042 — Code Analysis C3: `prepare` and the analysis page
+
+- `archify code-analysis prepare` writes upstream's offline analysis page from a facts file, standalone or on a delivered
+  architecture diagram (`src/Archify.Net.CodeAnalysis/Page/`). Upstream's browser code is embedded; the C# side builds its data.
+  Plan: `docs/superpowers/plans/2026-12-19-port042-prepare-page.md`; deviations: `docs/deviations.md`, "Code Analysis (PORT-040)".
+- Parity: 33 new cases in the group `prepare` (56 command runs), 102 cases and 251 runs in total. Pages are compared whole, with
+  the embedded assets and the delivered diagram replaced by a name or a hash on both sides. Masked: delivery ids, the temporary
+  input name and the owner identity.
+- Looked at in Chromium, light and dark, standalone and with a diagram: no console errors, Atlas and Atlas 3D draw.
+- Test totals without the Browser category: Core 7274, Cli 1307, Mcp 14, 0 failed.
+- Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-042/`).

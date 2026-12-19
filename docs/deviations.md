@@ -507,12 +507,14 @@ Out of scope, each on its own card: Code Analysis and Atlas with `start` and `co
 plan with every decision is `docs/superpowers/plans/2026-12-17-port040-code-analysis-c1.md`; reviews in
 `docs/reviews/2026-12-17-PORT-040/`. Card C2 (PORT-041) added the import of external diagnostics; its plan is
 `docs/superpowers/plans/2026-12-19-port041-code-analysis-c2.md`, its reviews are in `docs/reviews/2026-12-19-PORT-041/`.
-Byte identity holds on the 69 replayed cases (`CodeAnalysisReplayTests`).
+Card C3 (PORT-042) added `prepare` and the analysis page: `docs/superpowers/plans/2026-12-19-port042-prepare-page.md` and
+`docs/reviews/2026-12-19-PORT-042/`.
+Byte identity holds on the 102 replayed cases (`CodeAnalysisReplayTests`).
 
 ### Stated deviations
 
 - *Facts input:* the port has no extractors. `--facts <raw-facts.json>` gives the facts upstream would extract from the
-  tree. Without it, `check` fails with `extract/adapter-unavailable`. The root checks still run where upstream extracts.
+  tree. Without it, `check` and `prepare` fail with `extract/adapter-unavailable`. The root checks still run where upstream extracts.
   `repository.snapshotId` is recomputed from the file, so a facts file from upstream's `--out` gives upstream's ids.
   `--language`, if given, must match the facts' language (`cli/usage`). A JSON parse failure of the facts file reports
   `cli/input-not-json`, and a schema failure reports `input/facts-invalid`.
@@ -521,10 +523,23 @@ Byte identity holds on the 69 replayed cases (`CodeAnalysisReplayTests`).
   cycle rules, with "C#" and "LimsBasic" in the messages. `internal-leak` stays enabled for them.
 - *Refused, not ported:*
   - `duplicates.enabled: true` → `duplicates/not-ported` (PORT-045).
-- *Subcommands:* `prepare`, `serve`, `task`, `verify-change`, `drift`, `verify-drift` and `import-review` print
-  "archify code-analysis <name> is not available in Archify.Net (<card>)." and exit 1. The check usage and the top-level
-  usage line carry `[--facts raw-facts.json]`. The top-level usage keeps only the `check` line of upstream's ten
+- *Subcommands:* `serve`, `task`, `verify-change`, `drift`, `verify-drift` and `import-review` print
+  "archify code-analysis <name> is not available in Archify.Net (<card>)." and exit 1. The usage texts of
+  `check` and `prepare` carry `[--facts raw-facts.json]`. The top-level usage keeps only those two of upstream's ten
   `code-analysis` lines.
+- *The analysis page (`prepare`, PORT-042):*
+  - `--pr` and `--base`/`--head` pass upstream's argument checks and are then refused with `cli/not-ported` (PORT-019, PORT-039).
+  - Everything runs in one process: no worker and no second `archify` process for the diagram.
+  - `resume.command` (receipt, page, `view-context.json`) is `archify start …` with upstream's options and without `--facts`.
+    The port has no `start` yet (PORT-037).
+  - The owner identity in `verification-owner.json` hashes the real path and the creation time; upstream adds device and inode,
+    which .NET does not expose. An `--out` directory written by one program and reused by the other loses the earlier
+    captures offered under "Verify a previous task", nothing else.
+  - C# and LimsBasic read like Java in the AI tasks, the diagram's cycle indicator and the page texts, under their own name.
+  - Atlas marks an anonymous TypeScript function expression as unnamed. Upstream parses the file again to find the variable
+    it is assigned to.
+  - `--ir` that is JSON but not an object is refused by `deliver`, not by a JavaScript type error.
+  - The message for a failed `git rev-parse` (a pinned diagram outside a git repository) is .NET's or git's, not Node's.
 - *Suggested commands:* the adopt and task commands in receipts start with `archify` (not `node …/bin/archify.mjs`), and
   the adopt command carries `--facts <path>` after the root, as given.
 - *External diagnostics (`config.external`, PORT-041):*

@@ -1,0 +1,1472 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": null,
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": null,
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "snapshotId": "d0e996c5869512bb228bbef2367922dfd1ce478d17fdf30567d2286963b9f6c0"
+  },
+  "files": [
+    {
+      "path": "domain/__init__.py",
+      "loc": 0,
+      "role": "source",
+      "sourceText": ""
+    },
+    {
+      "path": "domain/model.py",
+      "loc": 73,
+      "role": "source",
+      "sourceText": "def rule_0():\n    from ui import view\n    return view.render(0)\n\n\ndef rule_1():\n    from ui import view\n    return view.render(1)\n\n\ndef rule_2():\n    from ui import view\n    return view.render(2)\n\n\ndef rule_3():\n    from ui import view\n    return view.render(3)\n\n\ndef rule_4():\n    from ui import view\n    return view.render(4)\n\n\ndef rule_5():\n    from ui import view\n    return view.render(5)\n\n\ndef rule_6():\n    from ui import view\n    return view.render(6)\n\n\ndef rule_7():\n    from ui import view\n    return view.render(7)\n\n\ndef rule_8():\n    from ui import view\n    return view.render(8)\n\n\ndef rule_9():\n    from ui import view\n    return view.render(9)\n\n\ndef rule_10():\n    from ui import view\n    return view.render(10)\n\n\ndef rule_11():\n    from ui import view\n    return view.render(11)\n\n\ndef rule_12():\n    from ui import view\n    return view.render(12)\n\n\ndef rule_13():\n    from ui import view\n    return view.render(13)\n\n\ndef rule_14():\n    from ui import view\n    return view.render(14)\n"
+    },
+    {
+      "path": "domain/text.py",
+      "loc": 7,
+      "role": "source",
+      "sourceText": "MARKUP = \"<!-- <script>alert(1)</script>   &amp;\"\nFENCE = \"\"\"\n```python\ncode\n````\n\"\"\"\n"
+    },
+    {
+      "path": "domain/twice.py",
+      "loc": 8,
+      "role": "source",
+      "sourceText": "def first():\n    from domain import text\n    return text\n\n\ndef second():\n    from domain import text\n    return text\n"
+    },
+    {
+      "path": "ui/__init__.py",
+      "loc": 0,
+      "role": "source",
+      "sourceText": ""
+    },
+    {
+      "path": "ui/view.py",
+      "loc": 80,
+      "role": "source",
+      "sourceText": "from domain import model\n\n\ndef render(value):\n    total = 0\n    if value == 0:\n        total += 0\n        # note 0\n    if value == 1:\n        total += 1\n        # note 1\n    if value == 2:\n        total += 2\n        # note 2\n    if value == 3:\n        total += 3\n        # note 3\n    if value == 4:\n        total += 4\n        # note 4\n    if value == 5:\n        total += 5\n        # note 5\n    if value == 6:\n        total += 6\n        # note 6\n    if value == 7:\n        total += 7\n        # note 7\n    if value == 8:\n        total += 8\n        # note 8\n    if value == 9:\n        total += 9\n        # note 9\n    if value == 10:\n        total += 10\n        # note 10\n    if value == 11:\n        total += 11\n        # note 11\n    if value == 12:\n        total += 12\n        # note 12\n    if value == 13:\n        total += 13\n        # note 13\n    for row in range(value):\n        if row:\n            while total:\n                if row > 3:\n                    if total > 4:\n                        total -= 1\n                    total -= 1\n                total -= 1\n    if value == 0:\n        total += 0\n        # note 0\n    if value == 1:\n        total += 1\n        # note 1\n    if value == 2:\n        total += 2\n        # note 2\n    if value == 3:\n        total += 3\n        # note 3\n    if value == 4:\n        total += 4\n        # note 4\n    if value == 5:\n        total += 5\n        # note 5\n    if value == 6:\n        total += 6\n        # note 6\n    if value == 7:\n        total += 7\n        # note 7\n    return total\n"
+    },
+    {
+      "path": "web/static/app.py",
+      "loc": 4,
+      "role": "source",
+      "sourceText": "def outer():\n    def inner(a, b):\n        return a if b else b\n    return inner\n"
+    },
+    {
+      "path": "web/ui/panel.py",
+      "loc": 5,
+      "role": "source",
+      "sourceText": "from ui import view\n\n\ndef panel():\n    return view.render(1)\n"
+    }
+  ],
+  "packageMarkers": [
+    "domain/__init__.py",
+    "ui/__init__.py"
+  ],
+  "imports": [
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 7,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 7,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 12,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 12,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 17,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 17,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 22,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 22,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 27,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 27,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 32,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 32,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 37,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 37,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 42,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 42,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 47,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 47,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 52,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 52,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 57,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 57,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 62,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 62,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 67,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 67,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 72,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "domain/model.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 72,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    },
+    {
+      "from": "domain/twice.py",
+      "specifier": "domain.text",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "domain/text.py"
+    },
+    {
+      "from": "domain/twice.py",
+      "specifier": "domain.text",
+      "kind": "static",
+      "line": 7,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "domain/text.py"
+    },
+    {
+      "from": "ui/view.py",
+      "specifier": "domain.model",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "domain/__init__.py"
+    },
+    {
+      "from": "ui/view.py",
+      "specifier": "domain.model",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "domain/model.py"
+    },
+    {
+      "from": "web/ui/panel.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "ui/__init__.py"
+    },
+    {
+      "from": "web/ui/panel.py",
+      "specifier": "ui.view",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "ui/view.py"
+    }
+  ],
+  "symbols": [
+    {
+      "file": "domain/model.py",
+      "name": "rule_0",
+      "kind": "function",
+      "line": 1
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_1",
+      "kind": "function",
+      "line": 6
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_2",
+      "kind": "function",
+      "line": 11
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_3",
+      "kind": "function",
+      "line": 16
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_4",
+      "kind": "function",
+      "line": 21
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_5",
+      "kind": "function",
+      "line": 26
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_6",
+      "kind": "function",
+      "line": 31
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_7",
+      "kind": "function",
+      "line": 36
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_8",
+      "kind": "function",
+      "line": 41
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_9",
+      "kind": "function",
+      "line": 46
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_10",
+      "kind": "function",
+      "line": 51
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_11",
+      "kind": "function",
+      "line": 56
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_12",
+      "kind": "function",
+      "line": 61
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_13",
+      "kind": "function",
+      "line": 66
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_14",
+      "kind": "function",
+      "line": 71
+    },
+    {
+      "file": "domain/text.py",
+      "name": "MARKUP",
+      "kind": "variable",
+      "line": 1
+    },
+    {
+      "file": "domain/text.py",
+      "name": "FENCE",
+      "kind": "variable",
+      "line": 2
+    },
+    {
+      "file": "domain/twice.py",
+      "name": "first",
+      "kind": "function",
+      "line": 1
+    },
+    {
+      "file": "domain/twice.py",
+      "name": "second",
+      "kind": "function",
+      "line": 6
+    },
+    {
+      "file": "ui/view.py",
+      "name": "model",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "ui/view.py",
+      "name": "render",
+      "kind": "function",
+      "line": 4
+    },
+    {
+      "file": "web/static/app.py",
+      "name": "outer",
+      "kind": "function",
+      "line": 1
+    },
+    {
+      "file": "web/ui/panel.py",
+      "name": "view",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "web/ui/panel.py",
+      "name": "panel",
+      "kind": "function",
+      "line": 4
+    }
+  ],
+  "functions": [
+    {
+      "file": "domain/model.py",
+      "name": "rule_0",
+      "qualname": "rule_0",
+      "line": 1,
+      "endLine": 3,
+      "sourceRange": {
+        "line": 1,
+        "column": 1,
+        "endLine": 3,
+        "endColumn": 26,
+        "sha256": "2b1091b571870757ec743eac64d4b58993ed17fab94d7a050ecdd01807ddf66a"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 1,
+          "column": 1,
+          "endLine": 3,
+          "endColumn": 26,
+          "sha256": "2b1091b571870757ec743eac64d4b58993ed17fab94d7a050ecdd01807ddf66a"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 1
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_1",
+      "qualname": "rule_1",
+      "line": 6,
+      "endLine": 8,
+      "sourceRange": {
+        "line": 6,
+        "column": 1,
+        "endLine": 8,
+        "endColumn": 26,
+        "sha256": "d26615aeb4716d91fcda1b7033b281a83d5ba0a4a44e5c71c74d119f5f8a0849"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 6,
+          "column": 1,
+          "endLine": 8,
+          "endColumn": 26,
+          "sha256": "d26615aeb4716d91fcda1b7033b281a83d5ba0a4a44e5c71c74d119f5f8a0849"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 6
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_2",
+      "qualname": "rule_2",
+      "line": 11,
+      "endLine": 13,
+      "sourceRange": {
+        "line": 11,
+        "column": 1,
+        "endLine": 13,
+        "endColumn": 26,
+        "sha256": "c469ae3145fbb22d587182b515bd2f9539094b95353fcf5b3d2658e8a989afa9"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 11,
+          "column": 1,
+          "endLine": 13,
+          "endColumn": 26,
+          "sha256": "c469ae3145fbb22d587182b515bd2f9539094b95353fcf5b3d2658e8a989afa9"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 11
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_3",
+      "qualname": "rule_3",
+      "line": 16,
+      "endLine": 18,
+      "sourceRange": {
+        "line": 16,
+        "column": 1,
+        "endLine": 18,
+        "endColumn": 26,
+        "sha256": "b4897623cb2a81e9e66821c5a1a6fa1531e6a7551e705afff3c46d6fc4654a0a"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 16,
+          "column": 1,
+          "endLine": 18,
+          "endColumn": 26,
+          "sha256": "b4897623cb2a81e9e66821c5a1a6fa1531e6a7551e705afff3c46d6fc4654a0a"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 16
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_4",
+      "qualname": "rule_4",
+      "line": 21,
+      "endLine": 23,
+      "sourceRange": {
+        "line": 21,
+        "column": 1,
+        "endLine": 23,
+        "endColumn": 26,
+        "sha256": "ef1fbdb6ba46de978196b8479dfa689217ab5cea9cb6cd383889bd4f4dbccc29"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 21,
+          "column": 1,
+          "endLine": 23,
+          "endColumn": 26,
+          "sha256": "ef1fbdb6ba46de978196b8479dfa689217ab5cea9cb6cd383889bd4f4dbccc29"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 21
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_5",
+      "qualname": "rule_5",
+      "line": 26,
+      "endLine": 28,
+      "sourceRange": {
+        "line": 26,
+        "column": 1,
+        "endLine": 28,
+        "endColumn": 26,
+        "sha256": "4ad7c056ce1b6a78e7bd88d5289f576fa13bf3a9ddfae55b0a8b96be65726801"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 26,
+          "column": 1,
+          "endLine": 28,
+          "endColumn": 26,
+          "sha256": "4ad7c056ce1b6a78e7bd88d5289f576fa13bf3a9ddfae55b0a8b96be65726801"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 26
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_6",
+      "qualname": "rule_6",
+      "line": 31,
+      "endLine": 33,
+      "sourceRange": {
+        "line": 31,
+        "column": 1,
+        "endLine": 33,
+        "endColumn": 26,
+        "sha256": "dc76e5c2f61d86c1863df46873d8fac1a751ce831d05d199f92b6addbbe7ea7f"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 31,
+          "column": 1,
+          "endLine": 33,
+          "endColumn": 26,
+          "sha256": "dc76e5c2f61d86c1863df46873d8fac1a751ce831d05d199f92b6addbbe7ea7f"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 31
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_7",
+      "qualname": "rule_7",
+      "line": 36,
+      "endLine": 38,
+      "sourceRange": {
+        "line": 36,
+        "column": 1,
+        "endLine": 38,
+        "endColumn": 26,
+        "sha256": "a3a0c811c93014d0e6c000697e1e2b63c1d5e77930509a848429433623370c46"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 36,
+          "column": 1,
+          "endLine": 38,
+          "endColumn": 26,
+          "sha256": "a3a0c811c93014d0e6c000697e1e2b63c1d5e77930509a848429433623370c46"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 36
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_8",
+      "qualname": "rule_8",
+      "line": 41,
+      "endLine": 43,
+      "sourceRange": {
+        "line": 41,
+        "column": 1,
+        "endLine": 43,
+        "endColumn": 26,
+        "sha256": "65b695a47d8fc77707d91a393705238e958e8857e46505ed16575a9d31f5304f"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 41,
+          "column": 1,
+          "endLine": 43,
+          "endColumn": 26,
+          "sha256": "65b695a47d8fc77707d91a393705238e958e8857e46505ed16575a9d31f5304f"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 41
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_9",
+      "qualname": "rule_9",
+      "line": 46,
+      "endLine": 48,
+      "sourceRange": {
+        "line": 46,
+        "column": 1,
+        "endLine": 48,
+        "endColumn": 26,
+        "sha256": "c08caa3848252db9762f240920dd038368b726884f3ac78d01d3c01cf3947f50"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 46,
+          "column": 1,
+          "endLine": 48,
+          "endColumn": 26,
+          "sha256": "c08caa3848252db9762f240920dd038368b726884f3ac78d01d3c01cf3947f50"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 46
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_10",
+      "qualname": "rule_10",
+      "line": 51,
+      "endLine": 53,
+      "sourceRange": {
+        "line": 51,
+        "column": 1,
+        "endLine": 53,
+        "endColumn": 27,
+        "sha256": "c0ef4e5fcafd53a8dce4d590d1d71fbb2c6448f7354e65c9d3c999faac7aeac4"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 51,
+          "column": 1,
+          "endLine": 53,
+          "endColumn": 27,
+          "sha256": "c0ef4e5fcafd53a8dce4d590d1d71fbb2c6448f7354e65c9d3c999faac7aeac4"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 51
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_11",
+      "qualname": "rule_11",
+      "line": 56,
+      "endLine": 58,
+      "sourceRange": {
+        "line": 56,
+        "column": 1,
+        "endLine": 58,
+        "endColumn": 27,
+        "sha256": "0252bc6c55cf05560fcfae3a1322c6197b9eb6c5528c2523c7be2d311e291a78"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 56,
+          "column": 1,
+          "endLine": 58,
+          "endColumn": 27,
+          "sha256": "0252bc6c55cf05560fcfae3a1322c6197b9eb6c5528c2523c7be2d311e291a78"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 56
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_12",
+      "qualname": "rule_12",
+      "line": 61,
+      "endLine": 63,
+      "sourceRange": {
+        "line": 61,
+        "column": 1,
+        "endLine": 63,
+        "endColumn": 27,
+        "sha256": "c0bc4a0f55333096e7ca7c7074ef11cf9280d4dc6ec6e822f40fea71d7d0c972"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 61,
+          "column": 1,
+          "endLine": 63,
+          "endColumn": 27,
+          "sha256": "c0bc4a0f55333096e7ca7c7074ef11cf9280d4dc6ec6e822f40fea71d7d0c972"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 61
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_13",
+      "qualname": "rule_13",
+      "line": 66,
+      "endLine": 68,
+      "sourceRange": {
+        "line": 66,
+        "column": 1,
+        "endLine": 68,
+        "endColumn": 27,
+        "sha256": "36a3685bf02ef0c34b6e6ae05d5e77b94d3473311c303c57122aae0d5a7b8e49"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 66,
+          "column": 1,
+          "endLine": 68,
+          "endColumn": 27,
+          "sha256": "36a3685bf02ef0c34b6e6ae05d5e77b94d3473311c303c57122aae0d5a7b8e49"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 66
+    },
+    {
+      "file": "domain/model.py",
+      "name": "rule_14",
+      "qualname": "rule_14",
+      "line": 71,
+      "endLine": 73,
+      "sourceRange": {
+        "line": 71,
+        "column": 1,
+        "endLine": 73,
+        "endColumn": 27,
+        "sha256": "4f478ffa106ba994bd05eed11c3774f9185864c57531ee145f29ed15230ff41b"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 71,
+          "column": 1,
+          "endLine": 73,
+          "endColumn": 27,
+          "sha256": "4f478ffa106ba994bd05eed11c3774f9185864c57531ee145f29ed15230ff41b"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 71
+    },
+    {
+      "file": "domain/twice.py",
+      "name": "first",
+      "qualname": "first",
+      "line": 1,
+      "endLine": 3,
+      "sourceRange": {
+        "line": 1,
+        "column": 1,
+        "endLine": 3,
+        "endColumn": 16,
+        "sha256": "a75b4d195efdf47f40543ffb831a4f04eea848ae81306cfc573d895fc68a0977"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 1,
+          "column": 1,
+          "endLine": 3,
+          "endColumn": 16,
+          "sha256": "a75b4d195efdf47f40543ffb831a4f04eea848ae81306cfc573d895fc68a0977"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 1
+    },
+    {
+      "file": "domain/twice.py",
+      "name": "second",
+      "qualname": "second",
+      "line": 6,
+      "endLine": 8,
+      "sourceRange": {
+        "line": 6,
+        "column": 1,
+        "endLine": 8,
+        "endColumn": 16,
+        "sha256": "4adb8e8345d74b3c1916c4006514c37121d53ff160a939bcc2004dd1e8289eb1"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 6,
+          "column": 1,
+          "endLine": 8,
+          "endColumn": 16,
+          "sha256": "4adb8e8345d74b3c1916c4006514c37121d53ff160a939bcc2004dd1e8289eb1"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 6
+    },
+    {
+      "file": "ui/view.py",
+      "name": "render",
+      "qualname": "render",
+      "line": 4,
+      "endLine": 80,
+      "sourceRange": {
+        "line": 4,
+        "column": 1,
+        "endLine": 80,
+        "endColumn": 17,
+        "sha256": "92e518449c08e179c0834f8deafdaed375e46cf323e94f91fb34ea6a5ec9706a"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 4,
+          "column": 1,
+          "endLine": 80,
+          "endColumn": 17,
+          "sha256": "92e518449c08e179c0834f8deafdaed375e46cf323e94f91fb34ea6a5ec9706a"
+        }
+      },
+      "complexity": 28,
+      "nesting": 5,
+      "deepestLine": 52
+    },
+    {
+      "file": "web/static/app.py",
+      "name": "outer",
+      "qualname": "outer",
+      "line": 1,
+      "endLine": 4,
+      "sourceRange": {
+        "line": 1,
+        "column": 1,
+        "endLine": 4,
+        "endColumn": 17,
+        "sha256": "61804b8ba1e03fd9b2d74c7f4cfc4a2c69b3e3a2c1f82a2819967ce16bab46c7"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 1,
+          "column": 1,
+          "endLine": 4,
+          "endColumn": 17,
+          "sha256": "61804b8ba1e03fd9b2d74c7f4cfc4a2c69b3e3a2c1f82a2819967ce16bab46c7"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 1
+    },
+    {
+      "file": "web/static/app.py",
+      "name": "inner",
+      "qualname": "outer.<locals>.inner",
+      "line": 2,
+      "endLine": 3,
+      "sourceRange": {
+        "line": 2,
+        "column": 5,
+        "endLine": 3,
+        "endColumn": 29,
+        "sha256": "88dbafbe1ed3eebfe2b0d3dcc29a5d9855f7c46d701d2af4f0ad1dad4b8626f2"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 2,
+          "column": 5,
+          "endLine": 3,
+          "endColumn": 29,
+          "sha256": "88dbafbe1ed3eebfe2b0d3dcc29a5d9855f7c46d701d2af4f0ad1dad4b8626f2"
+        }
+      },
+      "complexity": 2,
+      "nesting": 0,
+      "deepestLine": 2
+    },
+    {
+      "file": "web/ui/panel.py",
+      "name": "panel",
+      "qualname": "panel",
+      "line": 4,
+      "endLine": 5,
+      "sourceRange": {
+        "line": 4,
+        "column": 1,
+        "endLine": 5,
+        "endColumn": 26,
+        "sha256": "782496279aa4ef7354c99c37be2191464d63905333608cb529618db1705f23f8"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 4,
+          "column": 1,
+          "endLine": 5,
+          "endColumn": 26,
+          "sha256": "782496279aa4ef7354c99c37be2191464d63905333608cb529618db1705f23f8"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 4
+    }
+  ],
+  "callModel": "python-source-v3",
+  "calls": [
+    {
+      "file": "domain/model.py",
+      "line": 3,
+      "column": 12,
+      "endLine": 3,
+      "endColumn": 26,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "domain/model.py",
+      "line": 8,
+      "column": 12,
+      "endLine": 8,
+      "endColumn": 26,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "domain/model.py",
+      "line": 13,
+      "column": 12,
+      "endLine": 13,
+      "endColumn": 26,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "domain/model.py",
+      "line": 18,
+      "column": 12,
+      "endLine": 18,
+      "endColumn": 26,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "domain/model.py",
+      "line": 23,
+      "column": 12,
+      "endLine": 23,
+      "endColumn": 26,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "domain/model.py",
+      "line": 28,
+      "column": 12,
+      "endLine": 28,
+      "endColumn": 26,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "domain/model.py",
+      "line": 33,
+      "column": 12,
+      "endLine": 33,
+      "endColumn": 26,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "domain/model.py",
+      "line": 38,
+      "column": 12,
+      "endLine": 38,
+      "endColumn": 26,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "domain/model.py",
+      "line": 43,
+      "column": 12,
+      "endLine": 43,
+      "endColumn": 26,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "domain/model.py",
+      "line": 48,
+      "column": 12,
+      "endLine": 48,
+      "endColumn": 26,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "domain/model.py",
+      "line": 53,
+      "column": 12,
+      "endLine": 53,
+      "endColumn": 27,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "domain/model.py",
+      "line": 58,
+      "column": 12,
+      "endLine": 58,
+      "endColumn": 27,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "domain/model.py",
+      "line": 63,
+      "column": 12,
+      "endLine": 63,
+      "endColumn": 27,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "domain/model.py",
+      "line": 68,
+      "column": 12,
+      "endLine": 68,
+      "endColumn": 27,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "domain/model.py",
+      "line": 73,
+      "column": 12,
+      "endLine": 73,
+      "endColumn": 27,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "ui/view.py",
+      "line": 48,
+      "column": 16,
+      "endLine": 48,
+      "endColumn": 28,
+      "resolution": "unresolved",
+      "reason": "no-local-function-binding"
+    },
+    {
+      "file": "web/ui/panel.py",
+      "line": 5,
+      "column": 12,
+      "endLine": 5,
+      "endColumn": 26,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "ui/view.py",
+        "name": "render",
+        "line": 4,
+        "column": 1
+      }
+    }
+  ],
+  "unresolved": {
+    "external": 0,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

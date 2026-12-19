@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Dev-time only (PORT-040 and PORT-041, Code Analysis C1 and C2). Two jobs, from the repo root with Node 24 and C:\projects\archify at tag v3.3.5:
+// Dev-time only (PORT-040 to PORT-042, Code Analysis C1 to C3). Two jobs, from the repo root with Node 24 and C:\projects\archify at tag v3.3.5:
 //   node tools/capture-code-analysis-fixtures.mjs          copies the module files the port embeds, then mints every case
 //   node tools/capture-code-analysis-fixtures.mjs --copy   copies only
 //
 // 1. upstream/modules/code-analysis/: the files the port reads at run time, verbatim, except the JSON-pointer appends of
 //    tools/code-analysis-schema-patch.json (the port's extended raw-facts schema, PORT-017 decision 8); a patched file is
-//    re-serialised as JSON.stringify(…, null, 2).
+//    re-serialised as JSON.stringify(…, null, 2). overlay/ (PORT-042) also gets two files extracted from upstream's modules,
+//    messages.zh-CN.json and prelude.js, and the text edits of CLIENT_EDITS for the port's own languages.
 // 2. tests/fixtures/code-analysis/: the analysed trees (trees/<name>/), the facts upstream's own extractor writes for them
 //    (facts/<sha16>.json, stableJson) and one fixture per case (<group>/<name>.json):
 //      { tree, files, steps: [ {args, facts, exit, stdout, stderr, written} | {edit: {file, from, to}} | {set: {file, path, value}}
@@ -15,6 +16,8 @@
 //    such root); the C# test passes it as `--facts <its fixture path>` right after the root. `written` holds every file
 //    outside repo/ the run created or changed. Output is tokenised as capture-cli-fixtures.mjs does: the workdir becomes
 //    <WORK>, the skill root <SKILL>, both raw and JSON-escaped.
+//    In a page (repo.analysis.html) the delivered diagram around the injection becomes <PAGE:sha256> and each client asset
+//    <ASSET:name>; architecture.html is kept as its sha256. Ids, the --ir temp name and the owner identity are masked.
 //    units.json: upstream's own functions on single inputs (URLs, line hashes, source decoding, SARIF formats).
 import fs from 'node:fs';
 import os from 'node:os';
@@ -23,6 +26,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { EXT_TREE, EXTERNAL_CASES, UNITS } from './code-analysis-external-seeds.mjs';
+import { PAGE_TREE, PREPARE_CASES } from './code-analysis-page-seeds.mjs';
 
 const UP = 'C:/projects/archify/archify';
 const MODULE = `${UP}/modules/code-analysis`;
@@ -31,7 +35,15 @@ const repo = (rel) => path.join(ROOT, rel);
 
 // --- 1. the embedded copy -------------------------------------------------------------------------------------------
 const COPIED = ['config/defaults.json', 'package.json', ...['raw-facts', 'module-graph', 'findings', 'baseline', 'ai-task']
-  .map((name) => `schemas/${name}.schema.json`), ...['sarif-schema-2.1.0.json', 'OASIS-LICENSE.md', 'CODEQL-LICENSE.txt'].map((name) => `import/vendor/${name}`)];
+  .map((name) => `schemas/${name}.schema.json`), ...['sarif-schema-2.1.0.json', 'OASIS-LICENSE.md', 'CODEQL-LICENSE.txt'].map((name) => `import/vendor/${name}`),
+  ...['overlay.css', 'entry.css', 'atlas.css', 'atlas3d.css', 'verification.js', 'overlay.js', 'atlas.js', 'atlas3d.js'].map((name) => `overlay/client/${name}`),
+  'overlay/vendor/three.min.js', 'overlay/vendor/THREE-LICENSE.txt'];
+// PORT-042 decision 8: C# and LimsBasic read like Java (structural dependencies, no import-time claims) and have a name.
+const CLIENT_EDITS = [
+  ["cpp: 'C++' };", "cpp: 'C++', csharp: 'C#', limsbasic: 'LimsBasic' };"],
+  ["var kind = data.repository.language === 'java' ?", "var kind = ['java', 'csharp', 'limsbasic'].indexOf(data.repository.language) >= 0 ?"],
+  ["plural(unresolved, c.language === 'java' ?", "plural(unresolved, ['java', 'csharp', 'limsbasic'].indexOf(c.language) >= 0 ?"],
+];
 const PATCH = JSON.parse(fs.readFileSync(repo('tools/code-analysis-schema-patch.json'), 'utf8'));
 fs.rmSync(repo('upstream/modules/code-analysis'), { recursive: true, force: true });
 for (const rel of COPIED) {
@@ -46,6 +58,25 @@ for (const rel of COPIED) {
     array.push(...edit.append);
   }
   fs.writeFileSync(target, JSON.stringify(doc, null, 2) + '\n');
+}
+{
+  const load = (rel) => import(pathToFileURL(`${MODULE}/${rel}`).href);
+  const { createTranslator, messagesFor } = await load('overlay/i18n.mjs');
+  const { createTaskId } = await load('lib/task-id.mjs');
+  const { evaluateVerification } = await load('lib/verification.mjs');
+  const put = (name, text) => fs.writeFileSync(repo(`upstream/modules/code-analysis/overlay/${name}`), text);
+  put('messages.zh-CN.json', JSON.stringify(messagesFor('zh-CN'), null, 2) + '\n');
+  // overlay/inject.mjs's JS constant up to its first client asset.
+  put('prelude.js', `window.__archifyMakeAnalysisTranslator = ${createTranslator.toString()};\n`
+    + `window.__archifyCreateVerificationTaskId = ${createTaskId.toString()};\n`
+    + `window.__archifyEvaluateVerification = ${evaluateVerification.toString()};\n`);
+  const overlay = repo('upstream/modules/code-analysis/overlay/client/overlay.js');
+  let text = fs.readFileSync(overlay, 'utf8');
+  for (const [from, to] of CLIENT_EDITS) {
+    if (text.split(from).length !== 2) throw new Error(`client edit anchor does not occur once: ${from}`);
+    text = text.replace(from, () => to);
+  }
+  fs.writeFileSync(overlay, text);
 }
 if (process.argv.includes('--copy')) process.exit(0);
 
@@ -70,7 +101,7 @@ const { stableJson } = await import(pathToFileURL(path.join(SKILL, 'modules/code
 const escaped = (p) => p.replaceAll('\\', '\\\\');
 function tokenise(text, work) {
   let t = text;
-  for (const [p, token] of [[work, '<WORK>'], [SKILL, '<SKILL>']]) t = t.replaceAll(escaped(p), token).replaceAll(p, token);
+  for (const [p, token] of [[work, '<WORK>'], [SKILL, '<SKILL>']]) t = t.replaceAll(escaped(p), token).replaceAll(p, token).replaceAll(p.replaceAll('\\', '/'), token);   // the last: git's spelling
   if (t.includes(tmpRoot) || t.includes(escaped(tmpRoot)) || t.includes(path.basename(tmpRoot))) throw new Error(`untokenised temp path:\n${t}`);
   return t;
 }
@@ -80,6 +111,7 @@ const UPSTREAM_TREES = ['py-basic', 'py-tasks', 'java-basic', 'ts-basic', 'mixed
 for (const name of UPSTREAM_TREES) fs.cpSync(`${MODULE}/test/fixtures/${name}`, repo(`${FIX}/trees/${name}`), { recursive: true });
 const SEED_TREES = {
   ext: EXT_TREE,
+  page: PAGE_TREE,
   // hub, concentration (reach, size, file), internal-leak (configured entry and detected entry), module and file cycles,
   // a deferred (function-level) import cycle.
   'py-rules': {
@@ -226,6 +258,7 @@ const CASES = {
     'path-conflict': { tree: 'py-basic', setup: [{ mkdir: 'out/findings.json' }], steps: [run('check', 'repo', '--out', 'out', '--json')] },
   },
   external: EXTERNAL_CASES,
+  prepare: PREPARE_CASES,
   help: {
     'no-args': { steps: [run('check')] },
     'help': { steps: [run('check', '--help')] },
@@ -262,6 +295,26 @@ function snapshot(dir, base = dir, out = new Map()) {
   return out;
 }
 
+// The constant parts of a page, in the order inject.mjs writes them. Both sides replace their own copies.
+const ASSETS = ['three.min.js', 'overlay.css', 'entry.css', 'atlas.css', 'atlas3d.css', 'verification.js', 'overlay.js', 'atlas.js', 'atlas3d.js']
+  .map((name) => [name, fs.readFileSync(path.join(SKILL, 'modules/code-analysis/overlay', name === 'three.min.js' ? 'vendor' : 'client', name), 'utf8')]);
+const PRELUDE = fs.readFileSync(repo('upstream/modules/code-analysis/overlay/prelude.js'), 'utf8');
+const ZH = JSON.stringify(JSON.parse(fs.readFileSync(repo('upstream/modules/code-analysis/overlay/messages.zh-CN.json'), 'utf8'))).replace(/</g, '\\u003c');
+const sha256 = (text) => createHash('sha256').update(text).digest('hex');
+function packed(rel, text) {
+  if (rel.endsWith('architecture.html')) return `<SHA256:${sha256(text)}>`;
+  if (rel.endsWith('verification-owner.json')) return text.replace(/[0-9a-f]{64}/, '<IDENTITY>');
+  if (!rel.endsWith('repo.analysis.html')) return text.replace(/\.analysis-input-[0-9a-f]{24}\.json/g, '.analysis-input-<HEX>.json')
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/g, '<uuid>');
+  const at = text.indexOf('\n<!-- bauify overlay:');
+  const tail = text.lastIndexOf('</body>');
+  if (at < 0 || tail < at) throw new Error(`${rel}: no injection`);
+  let body = text.slice(at, tail);
+  for (const [name, asset] of [...ASSETS, ['prelude.js', PRELUDE], ['zh-CN', ZH]]) body = body.replaceAll(asset, () => `<ASSET:${name}>`);
+  const page = text.slice(0, at) + text.slice(tail);
+  return (page.includes('data-analysis-mode="standalone"') ? page.replace('</body>', () => `${body}</body>`) : `<PAGE:${sha256(page)}>${body}`);
+}
+
 const setPointer = (doc, pointer, value) => {
   const keys = pointer.split('/').slice(1);
   const last = keys.pop();
@@ -270,7 +323,7 @@ const setPointer = (doc, pointer, value) => {
 };
 
 // One commit with fixed author, date and message, so the facts' baseRevision is stable.
-function commitTree(dir) {
+function commitTree(dir, remote) {
   const git = (...args) => {
     const result = spawnSync('git', ['-c', 'core.autocrlf=false', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=', '-c', 'user.name=seed', '-c', 'user.email=seed@example.com', ...args],
       { cwd: dir, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_DATE: '2026-01-01T00:00:00Z', GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z' } });
@@ -278,6 +331,7 @@ function commitTree(dir) {
     return result.stdout.trim();
   };
   git('init', '-q', '-b', 'main'); git('add', '.'); git('commit', '-q', '-m', 'seed');
+  if (remote) git('remote', 'add', 'origin', 'https://github.com/example/seed.git');
   return git('rev-parse', 'HEAD');
 }
 
@@ -285,8 +339,9 @@ for (const [group, cases] of Object.entries(CASES)) for (const [name, kase] of O
   const work = fs.realpathSync.native(fs.mkdtempSync(path.join(tmpRoot, 'w-')));
   if (kase.tree) fs.cpSync(repo(`${FIX}/trees/${kase.tree}`), path.join(work, 'repo'), { recursive: true });
   const put = (rel, text) => { const file = path.join(work, rel); if (text === null) return fs.rmSync(file); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
-  const head = kase.git ? commitTree(path.join(work, 'repo')) : null;
+  const head = kase.git ? commitTree(path.join(work, 'repo'), group === 'prepare') : null;
   const filled = (text) => head && text ? text.replaceAll('<HEAD>', head) : text;
+  if (group === 'prepare' && kase.tree) await new Promise((resolve) => { setTimeout(resolve, 1200); });   // a directory younger than a second has no identity
   const files = Object.fromEntries(Object.entries(kase.files || {}).map(([rel, text]) => [rel, filled(text)]));
   for (const [rel, text] of Object.entries(files)) put(rel, text);
   for (const step of kase.setup || []) fs.mkdirSync(path.join(work, step.mkdir), { recursive: true });
@@ -323,15 +378,15 @@ for (const [group, cases] of Object.entries(CASES)) for (const [name, kase] of O
       continue;
     }
     const args = step.map((a) => vars[a] ?? a);
-    const facts = args[0] === 'check' ? factsFor(work, args) : null;
+    const facts = ['check', 'prepare'].includes(args[0]) ? factsFor(work, args) : null;
     const before = snapshot(work);
     const result = spawnSync(process.execPath, [cli, 'code-analysis', ...args], { cwd: work, env, encoding: 'utf8' });
     if (result.error) throw result.error;
     const written = {};
-    for (const [rel, text] of snapshot(work)) if (before.get(rel) !== text) written[rel] = tokenise(text, work);
+    for (const [rel, text] of snapshot(work)) if (before.get(rel) !== text) written[rel] = tokenise(group === 'prepare' ? packed(rel, text) : text, work);
     steps.push({ args, facts, exit: result.status, stdout: tokenise(result.stdout, work), stderr: tokenise(result.stderr, work), written });
   }
-  writeFile(`${FIX}/${group}/${name}.json`, json({ tree: kase.tree ?? null, files, setup: kase.setup ?? [], steps }));
+  writeFile(`${FIX}/${group}/${name}.json`, json({ tree: kase.tree ?? null, ...(group === 'prepare' && kase.git ? { git: true } : {}), files, setup: kase.setup ?? [], steps }));
   console.log(`${group}/${name}: ${steps.filter((s) => s.args).map((s) => s.exit).join(',')}`);
 }
 

@@ -1,0 +1,3070 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "e73bf0ca4ad570514e328feecaccece76b92ea49",
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": "https://github.com/example/seed.git",
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "snapshotId": "987c6d7bf1cf9ebe5cfff4f956c61f66df602e8081c561abb1a2fb273c16a928"
+  },
+  "files": [
+    {
+      "path": "big/__init__.py",
+      "loc": 0,
+      "role": "source",
+      "sourceText": ""
+    },
+    {
+      "path": "big/bulk.py",
+      "loc": 179,
+      "role": "source",
+      "sourceText": "def f0():\n    return 0\n\ndef f1():\n    return 1\n\ndef f2():\n    return 2\n\ndef f3():\n    return 3\n\ndef f4():\n    return 4\n\ndef f5():\n    return 5\n\ndef f6():\n    return 6\n\ndef f7():\n    return 7\n\ndef f8():\n    return 8\n\ndef f9():\n    return 9\n\ndef f10():\n    return 10\n\ndef f11():\n    return 11\n\ndef f12():\n    return 12\n\ndef f13():\n    return 13\n\ndef f14():\n    return 14\n\ndef f15():\n    return 15\n\ndef f16():\n    return 16\n\ndef f17():\n    return 17\n\ndef f18():\n    return 18\n\ndef f19():\n    return 19\n\ndef f20():\n    return 20\n\ndef f21():\n    return 21\n\ndef f22():\n    return 22\n\ndef f23():\n    return 23\n\ndef f24():\n    return 24\n\ndef f25():\n    return 25\n\ndef f26():\n    return 26\n\ndef f27():\n    return 27\n\ndef f28():\n    return 28\n\ndef f29():\n    return 29\n\ndef f30():\n    return 30\n\ndef f31():\n    return 31\n\ndef f32():\n    return 32\n\ndef f33():\n    return 33\n\ndef f34():\n    return 34\n\ndef f35():\n    return 35\n\ndef f36():\n    return 36\n\ndef f37():\n    return 37\n\ndef f38():\n    return 38\n\ndef f39():\n    return 39\n\ndef f40():\n    return 40\n\ndef f41():\n    return 41\n\ndef f42():\n    return 42\n\ndef f43():\n    return 43\n\ndef f44():\n    return 44\n\ndef f45():\n    return 45\n\ndef f46():\n    return 46\n\ndef f47():\n    return 47\n\ndef f48():\n    return 48\n\ndef f49():\n    return 49\n\ndef f50():\n    return 50\n\ndef f51():\n    return 51\n\ndef f52():\n    return 52\n\ndef f53():\n    return 53\n\ndef f54():\n    return 54\n\ndef f55():\n    return 55\n\ndef f56():\n    return 56\n\ndef f57():\n    return 57\n\ndef f58():\n    return 58\n\ndef f59():\n    return 59\n"
+    },
+    {
+      "path": "cli/main.py",
+      "loc": 6,
+      "role": "source",
+      "sourceText": "from svc import api\nfrom store import cache, index_rows\n\n\ndef main():\n    return api.handle()\n"
+    },
+    {
+      "path": "core/__init__.py",
+      "loc": 0,
+      "role": "source",
+      "sourceText": ""
+    },
+    {
+      "path": "core/base.py",
+      "loc": 5,
+      "role": "source",
+      "sourceText": "from util import helpers\n\n\ndef base():\n    return helpers.helper()\n"
+    },
+    {
+      "path": "jobs/tasks.py",
+      "loc": 6,
+      "role": "source",
+      "sourceText": "from svc import api\nfrom store import index_rows\n\n\ndef run():\n    return api.handle()\n"
+    },
+    {
+      "path": "lazy/first.py",
+      "loc": 3,
+      "role": "source",
+      "sourceText": "def first():\n    from lazy import second\n    return second.second()\n"
+    },
+    {
+      "path": "lazy/second.py",
+      "loc": 5,
+      "role": "source",
+      "sourceText": "from lazy import first\n\n\ndef second():\n    return first.first\n"
+    },
+    {
+      "path": "store/__init__.py",
+      "loc": 0,
+      "role": "source",
+      "sourceText": ""
+    },
+    {
+      "path": "store/cache.py",
+      "loc": 2,
+      "role": "source",
+      "sourceText": "def get():\n    return None\n"
+    },
+    {
+      "path": "store/index_rows.py",
+      "loc": 2,
+      "role": "source",
+      "sourceText": "def rows():\n    return []\n"
+    },
+    {
+      "path": "store/repo.py",
+      "loc": 5,
+      "role": "source",
+      "sourceText": "from svc import api\n\n\ndef save():\n    return api.handle()\n"
+    },
+    {
+      "path": "svc/__init__.py",
+      "loc": 0,
+      "role": "source",
+      "sourceText": ""
+    },
+    {
+      "path": "svc/api.py",
+      "loc": 9,
+      "role": "source",
+      "sourceText": "from core import base\nfrom util import helpers\nfrom store import repo\nfrom web import views\nfrom jobs import tasks\n\n\ndef handle():\n    return base.base() + helpers.helper()\n"
+    },
+    {
+      "path": "util/__init__.py",
+      "loc": 0,
+      "role": "source",
+      "sourceText": ""
+    },
+    {
+      "path": "util/helpers.py",
+      "loc": 9,
+      "role": "source",
+      "sourceText": "from core import base\n\n\ndef helper():\n    return 1\n\n\ndef use():\n    return base.base()\n"
+    },
+    {
+      "path": "web/views.py",
+      "loc": 6,
+      "role": "source",
+      "sourceText": "from svc import api\nfrom store import cache\n\n\ndef view():\n    return api.handle()\n"
+    }
+  ],
+  "packageMarkers": [
+    "big/__init__.py",
+    "core/__init__.py",
+    "store/__init__.py",
+    "svc/__init__.py",
+    "util/__init__.py"
+  ],
+  "imports": [
+    {
+      "from": "cli/main.py",
+      "specifier": "svc.api",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "svc/__init__.py"
+    },
+    {
+      "from": "cli/main.py",
+      "specifier": "svc.api",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "svc/api.py"
+    },
+    {
+      "from": "cli/main.py",
+      "specifier": "store.cache",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "store/__init__.py"
+    },
+    {
+      "from": "cli/main.py",
+      "specifier": "store.cache",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "store/cache.py"
+    },
+    {
+      "from": "cli/main.py",
+      "specifier": "store.index_rows",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "store/index_rows.py"
+    },
+    {
+      "from": "core/base.py",
+      "specifier": "util.helpers",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "util/__init__.py"
+    },
+    {
+      "from": "core/base.py",
+      "specifier": "util.helpers",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "util/helpers.py"
+    },
+    {
+      "from": "jobs/tasks.py",
+      "specifier": "svc.api",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "svc/__init__.py"
+    },
+    {
+      "from": "jobs/tasks.py",
+      "specifier": "svc.api",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "svc/api.py"
+    },
+    {
+      "from": "jobs/tasks.py",
+      "specifier": "store.index_rows",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "store/__init__.py"
+    },
+    {
+      "from": "jobs/tasks.py",
+      "specifier": "store.index_rows",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "store/index_rows.py"
+    },
+    {
+      "from": "lazy/first.py",
+      "specifier": "lazy.second",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "lazy/second.py"
+    },
+    {
+      "from": "lazy/second.py",
+      "specifier": "lazy.first",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "lazy/first.py"
+    },
+    {
+      "from": "store/repo.py",
+      "specifier": "svc.api",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "svc/__init__.py"
+    },
+    {
+      "from": "store/repo.py",
+      "specifier": "svc.api",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "svc/api.py"
+    },
+    {
+      "from": "svc/api.py",
+      "specifier": "core.base",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "core/__init__.py"
+    },
+    {
+      "from": "svc/api.py",
+      "specifier": "core.base",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "core/base.py"
+    },
+    {
+      "from": "svc/api.py",
+      "specifier": "util.helpers",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "util/__init__.py"
+    },
+    {
+      "from": "svc/api.py",
+      "specifier": "util.helpers",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "util/helpers.py"
+    },
+    {
+      "from": "svc/api.py",
+      "specifier": "store.repo",
+      "kind": "static",
+      "line": 3,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "store/__init__.py"
+    },
+    {
+      "from": "svc/api.py",
+      "specifier": "store.repo",
+      "kind": "static",
+      "line": 3,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "store/repo.py"
+    },
+    {
+      "from": "svc/api.py",
+      "specifier": "web.views",
+      "kind": "static",
+      "line": 4,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "web/views.py"
+    },
+    {
+      "from": "svc/api.py",
+      "specifier": "jobs.tasks",
+      "kind": "static",
+      "line": 5,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "jobs/tasks.py"
+    },
+    {
+      "from": "util/helpers.py",
+      "specifier": "core.base",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "core/__init__.py"
+    },
+    {
+      "from": "util/helpers.py",
+      "specifier": "core.base",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "core/base.py"
+    },
+    {
+      "from": "web/views.py",
+      "specifier": "svc.api",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "svc/__init__.py"
+    },
+    {
+      "from": "web/views.py",
+      "specifier": "svc.api",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "svc/api.py"
+    },
+    {
+      "from": "web/views.py",
+      "specifier": "store.cache",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "store/__init__.py"
+    },
+    {
+      "from": "web/views.py",
+      "specifier": "store.cache",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "store/cache.py"
+    }
+  ],
+  "symbols": [
+    {
+      "file": "big/bulk.py",
+      "name": "f0",
+      "kind": "function",
+      "line": 1
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f1",
+      "kind": "function",
+      "line": 4
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f2",
+      "kind": "function",
+      "line": 7
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f3",
+      "kind": "function",
+      "line": 10
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f4",
+      "kind": "function",
+      "line": 13
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f5",
+      "kind": "function",
+      "line": 16
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f6",
+      "kind": "function",
+      "line": 19
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f7",
+      "kind": "function",
+      "line": 22
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f8",
+      "kind": "function",
+      "line": 25
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f9",
+      "kind": "function",
+      "line": 28
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f10",
+      "kind": "function",
+      "line": 31
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f11",
+      "kind": "function",
+      "line": 34
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f12",
+      "kind": "function",
+      "line": 37
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f13",
+      "kind": "function",
+      "line": 40
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f14",
+      "kind": "function",
+      "line": 43
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f15",
+      "kind": "function",
+      "line": 46
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f16",
+      "kind": "function",
+      "line": 49
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f17",
+      "kind": "function",
+      "line": 52
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f18",
+      "kind": "function",
+      "line": 55
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f19",
+      "kind": "function",
+      "line": 58
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f20",
+      "kind": "function",
+      "line": 61
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f21",
+      "kind": "function",
+      "line": 64
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f22",
+      "kind": "function",
+      "line": 67
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f23",
+      "kind": "function",
+      "line": 70
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f24",
+      "kind": "function",
+      "line": 73
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f25",
+      "kind": "function",
+      "line": 76
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f26",
+      "kind": "function",
+      "line": 79
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f27",
+      "kind": "function",
+      "line": 82
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f28",
+      "kind": "function",
+      "line": 85
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f29",
+      "kind": "function",
+      "line": 88
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f30",
+      "kind": "function",
+      "line": 91
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f31",
+      "kind": "function",
+      "line": 94
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f32",
+      "kind": "function",
+      "line": 97
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f33",
+      "kind": "function",
+      "line": 100
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f34",
+      "kind": "function",
+      "line": 103
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f35",
+      "kind": "function",
+      "line": 106
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f36",
+      "kind": "function",
+      "line": 109
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f37",
+      "kind": "function",
+      "line": 112
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f38",
+      "kind": "function",
+      "line": 115
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f39",
+      "kind": "function",
+      "line": 118
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f40",
+      "kind": "function",
+      "line": 121
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f41",
+      "kind": "function",
+      "line": 124
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f42",
+      "kind": "function",
+      "line": 127
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f43",
+      "kind": "function",
+      "line": 130
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f44",
+      "kind": "function",
+      "line": 133
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f45",
+      "kind": "function",
+      "line": 136
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f46",
+      "kind": "function",
+      "line": 139
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f47",
+      "kind": "function",
+      "line": 142
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f48",
+      "kind": "function",
+      "line": 145
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f49",
+      "kind": "function",
+      "line": 148
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f50",
+      "kind": "function",
+      "line": 151
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f51",
+      "kind": "function",
+      "line": 154
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f52",
+      "kind": "function",
+      "line": 157
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f53",
+      "kind": "function",
+      "line": 160
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f54",
+      "kind": "function",
+      "line": 163
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f55",
+      "kind": "function",
+      "line": 166
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f56",
+      "kind": "function",
+      "line": 169
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f57",
+      "kind": "function",
+      "line": 172
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f58",
+      "kind": "function",
+      "line": 175
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f59",
+      "kind": "function",
+      "line": 178
+    },
+    {
+      "file": "cli/main.py",
+      "name": "api",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "cli/main.py",
+      "name": "cache",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "file": "cli/main.py",
+      "name": "index_rows",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "file": "cli/main.py",
+      "name": "main",
+      "kind": "function",
+      "line": 5
+    },
+    {
+      "file": "core/base.py",
+      "name": "helpers",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "core/base.py",
+      "name": "base",
+      "kind": "function",
+      "line": 4
+    },
+    {
+      "file": "jobs/tasks.py",
+      "name": "api",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "jobs/tasks.py",
+      "name": "index_rows",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "file": "jobs/tasks.py",
+      "name": "run",
+      "kind": "function",
+      "line": 5
+    },
+    {
+      "file": "lazy/first.py",
+      "name": "first",
+      "kind": "function",
+      "line": 1
+    },
+    {
+      "file": "lazy/second.py",
+      "name": "first",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "lazy/second.py",
+      "name": "second",
+      "kind": "function",
+      "line": 4
+    },
+    {
+      "file": "store/cache.py",
+      "name": "get",
+      "kind": "function",
+      "line": 1
+    },
+    {
+      "file": "store/index_rows.py",
+      "name": "rows",
+      "kind": "function",
+      "line": 1
+    },
+    {
+      "file": "store/repo.py",
+      "name": "api",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "store/repo.py",
+      "name": "save",
+      "kind": "function",
+      "line": 4
+    },
+    {
+      "file": "svc/api.py",
+      "name": "base",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "svc/api.py",
+      "name": "helpers",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "file": "svc/api.py",
+      "name": "repo",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "file": "svc/api.py",
+      "name": "views",
+      "kind": "import",
+      "line": 4
+    },
+    {
+      "file": "svc/api.py",
+      "name": "tasks",
+      "kind": "import",
+      "line": 5
+    },
+    {
+      "file": "svc/api.py",
+      "name": "handle",
+      "kind": "function",
+      "line": 8
+    },
+    {
+      "file": "util/helpers.py",
+      "name": "base",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "util/helpers.py",
+      "name": "helper",
+      "kind": "function",
+      "line": 4
+    },
+    {
+      "file": "util/helpers.py",
+      "name": "use",
+      "kind": "function",
+      "line": 8
+    },
+    {
+      "file": "web/views.py",
+      "name": "api",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "web/views.py",
+      "name": "cache",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "file": "web/views.py",
+      "name": "view",
+      "kind": "function",
+      "line": 5
+    }
+  ],
+  "functions": [
+    {
+      "file": "big/bulk.py",
+      "name": "f0",
+      "qualname": "f0",
+      "line": 1,
+      "endLine": 2,
+      "sourceRange": {
+        "line": 1,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 13,
+        "sha256": "a1f12656eb683961cc3ad30875a5cc4a3aece5015cd6abdccbfaa5d8577e485d"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 1,
+          "column": 1,
+          "endLine": 2,
+          "endColumn": 13,
+          "sha256": "a1f12656eb683961cc3ad30875a5cc4a3aece5015cd6abdccbfaa5d8577e485d"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 1
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f1",
+      "qualname": "f1",
+      "line": 4,
+      "endLine": 5,
+      "sourceRange": {
+        "line": 4,
+        "column": 1,
+        "endLine": 5,
+        "endColumn": 13,
+        "sha256": "08251a5e919fc74510330c071ca50e15463c145a64d4c2f8f1fc7834de5ed7fd"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 4,
+          "column": 1,
+          "endLine": 5,
+          "endColumn": 13,
+          "sha256": "08251a5e919fc74510330c071ca50e15463c145a64d4c2f8f1fc7834de5ed7fd"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 4
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f2",
+      "qualname": "f2",
+      "line": 7,
+      "endLine": 8,
+      "sourceRange": {
+        "line": 7,
+        "column": 1,
+        "endLine": 8,
+        "endColumn": 13,
+        "sha256": "952febb32a74278841e063a6e09c68cdef009a186bcc661d51989b74ddc516a6"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 7,
+          "column": 1,
+          "endLine": 8,
+          "endColumn": 13,
+          "sha256": "952febb32a74278841e063a6e09c68cdef009a186bcc661d51989b74ddc516a6"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 7
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f3",
+      "qualname": "f3",
+      "line": 10,
+      "endLine": 11,
+      "sourceRange": {
+        "line": 10,
+        "column": 1,
+        "endLine": 11,
+        "endColumn": 13,
+        "sha256": "e54ea4c40911966d096b5f50a4b00105d0c9c1092ebfd86f4ad19c2583a7d7be"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 10,
+          "column": 1,
+          "endLine": 11,
+          "endColumn": 13,
+          "sha256": "e54ea4c40911966d096b5f50a4b00105d0c9c1092ebfd86f4ad19c2583a7d7be"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 10
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f4",
+      "qualname": "f4",
+      "line": 13,
+      "endLine": 14,
+      "sourceRange": {
+        "line": 13,
+        "column": 1,
+        "endLine": 14,
+        "endColumn": 13,
+        "sha256": "44e8e5297c13d7af11e9633cad29a8a0571177a316e74ae8fb2a9fae37be88c8"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 13,
+          "column": 1,
+          "endLine": 14,
+          "endColumn": 13,
+          "sha256": "44e8e5297c13d7af11e9633cad29a8a0571177a316e74ae8fb2a9fae37be88c8"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 13
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f5",
+      "qualname": "f5",
+      "line": 16,
+      "endLine": 17,
+      "sourceRange": {
+        "line": 16,
+        "column": 1,
+        "endLine": 17,
+        "endColumn": 13,
+        "sha256": "1a42a3c05b359abb033d304480f0c19fe86aebed36bc63ad09072a4523ab4830"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 16,
+          "column": 1,
+          "endLine": 17,
+          "endColumn": 13,
+          "sha256": "1a42a3c05b359abb033d304480f0c19fe86aebed36bc63ad09072a4523ab4830"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 16
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f6",
+      "qualname": "f6",
+      "line": 19,
+      "endLine": 20,
+      "sourceRange": {
+        "line": 19,
+        "column": 1,
+        "endLine": 20,
+        "endColumn": 13,
+        "sha256": "e37e2db0575dd80ba4ed3a90464e1b20dc4f1414b834b14fb97f337de49c603a"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 19,
+          "column": 1,
+          "endLine": 20,
+          "endColumn": 13,
+          "sha256": "e37e2db0575dd80ba4ed3a90464e1b20dc4f1414b834b14fb97f337de49c603a"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 19
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f7",
+      "qualname": "f7",
+      "line": 22,
+      "endLine": 23,
+      "sourceRange": {
+        "line": 22,
+        "column": 1,
+        "endLine": 23,
+        "endColumn": 13,
+        "sha256": "9200926db07e3ce98c095ffd05b1865d88e7dfe59e3fcf73750213cca4f66e70"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 22,
+          "column": 1,
+          "endLine": 23,
+          "endColumn": 13,
+          "sha256": "9200926db07e3ce98c095ffd05b1865d88e7dfe59e3fcf73750213cca4f66e70"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 22
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f8",
+      "qualname": "f8",
+      "line": 25,
+      "endLine": 26,
+      "sourceRange": {
+        "line": 25,
+        "column": 1,
+        "endLine": 26,
+        "endColumn": 13,
+        "sha256": "81910d85a28cf01e0b93c82747d5e022a24972c35e1b97ccd7522464e475c29a"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 25,
+          "column": 1,
+          "endLine": 26,
+          "endColumn": 13,
+          "sha256": "81910d85a28cf01e0b93c82747d5e022a24972c35e1b97ccd7522464e475c29a"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 25
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f9",
+      "qualname": "f9",
+      "line": 28,
+      "endLine": 29,
+      "sourceRange": {
+        "line": 28,
+        "column": 1,
+        "endLine": 29,
+        "endColumn": 13,
+        "sha256": "7804780a557e46dc8e0917b29445061a8de7c8a271109a5b9d588e3f5edd4c09"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 28,
+          "column": 1,
+          "endLine": 29,
+          "endColumn": 13,
+          "sha256": "7804780a557e46dc8e0917b29445061a8de7c8a271109a5b9d588e3f5edd4c09"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 28
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f10",
+      "qualname": "f10",
+      "line": 31,
+      "endLine": 32,
+      "sourceRange": {
+        "line": 31,
+        "column": 1,
+        "endLine": 32,
+        "endColumn": 14,
+        "sha256": "abdba93b730780326d7fdf81d90e95c5df085fe7ece70915ccd80bcc21258981"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 31,
+          "column": 1,
+          "endLine": 32,
+          "endColumn": 14,
+          "sha256": "abdba93b730780326d7fdf81d90e95c5df085fe7ece70915ccd80bcc21258981"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 31
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f11",
+      "qualname": "f11",
+      "line": 34,
+      "endLine": 35,
+      "sourceRange": {
+        "line": 34,
+        "column": 1,
+        "endLine": 35,
+        "endColumn": 14,
+        "sha256": "ad67d7aeeb527f6a569a8f52d65de110bf6ea89161f6ecd7984ad3650f179333"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 34,
+          "column": 1,
+          "endLine": 35,
+          "endColumn": 14,
+          "sha256": "ad67d7aeeb527f6a569a8f52d65de110bf6ea89161f6ecd7984ad3650f179333"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 34
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f12",
+      "qualname": "f12",
+      "line": 37,
+      "endLine": 38,
+      "sourceRange": {
+        "line": 37,
+        "column": 1,
+        "endLine": 38,
+        "endColumn": 14,
+        "sha256": "86f1615864fec68fc16047d20e84724a14bba7d4a7cd9d0694a3fc6a7144c388"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 37,
+          "column": 1,
+          "endLine": 38,
+          "endColumn": 14,
+          "sha256": "86f1615864fec68fc16047d20e84724a14bba7d4a7cd9d0694a3fc6a7144c388"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 37
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f13",
+      "qualname": "f13",
+      "line": 40,
+      "endLine": 41,
+      "sourceRange": {
+        "line": 40,
+        "column": 1,
+        "endLine": 41,
+        "endColumn": 14,
+        "sha256": "7202b28722c4f769e1aad44bec61425d2a3bfa51e0b5a1056683e943446858e1"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 40,
+          "column": 1,
+          "endLine": 41,
+          "endColumn": 14,
+          "sha256": "7202b28722c4f769e1aad44bec61425d2a3bfa51e0b5a1056683e943446858e1"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 40
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f14",
+      "qualname": "f14",
+      "line": 43,
+      "endLine": 44,
+      "sourceRange": {
+        "line": 43,
+        "column": 1,
+        "endLine": 44,
+        "endColumn": 14,
+        "sha256": "13c5cb231912b8caeb277bcba9f006c5683c4958fd064829b129db5b6fadb4fa"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 43,
+          "column": 1,
+          "endLine": 44,
+          "endColumn": 14,
+          "sha256": "13c5cb231912b8caeb277bcba9f006c5683c4958fd064829b129db5b6fadb4fa"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 43
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f15",
+      "qualname": "f15",
+      "line": 46,
+      "endLine": 47,
+      "sourceRange": {
+        "line": 46,
+        "column": 1,
+        "endLine": 47,
+        "endColumn": 14,
+        "sha256": "7b2e506a2654a017c4f8610fa497e2f5296d91624f4dfd20ecdb232e3b093d95"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 46,
+          "column": 1,
+          "endLine": 47,
+          "endColumn": 14,
+          "sha256": "7b2e506a2654a017c4f8610fa497e2f5296d91624f4dfd20ecdb232e3b093d95"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 46
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f16",
+      "qualname": "f16",
+      "line": 49,
+      "endLine": 50,
+      "sourceRange": {
+        "line": 49,
+        "column": 1,
+        "endLine": 50,
+        "endColumn": 14,
+        "sha256": "737503c893a42df9054a3fc11b9ef5881c38e280499daa5c51963916b5248228"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 49,
+          "column": 1,
+          "endLine": 50,
+          "endColumn": 14,
+          "sha256": "737503c893a42df9054a3fc11b9ef5881c38e280499daa5c51963916b5248228"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 49
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f17",
+      "qualname": "f17",
+      "line": 52,
+      "endLine": 53,
+      "sourceRange": {
+        "line": 52,
+        "column": 1,
+        "endLine": 53,
+        "endColumn": 14,
+        "sha256": "78543fc72134ba14caebe20af4ee85a6bfdd3a9f47f1701b53bb66e50c8f4999"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 52,
+          "column": 1,
+          "endLine": 53,
+          "endColumn": 14,
+          "sha256": "78543fc72134ba14caebe20af4ee85a6bfdd3a9f47f1701b53bb66e50c8f4999"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 52
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f18",
+      "qualname": "f18",
+      "line": 55,
+      "endLine": 56,
+      "sourceRange": {
+        "line": 55,
+        "column": 1,
+        "endLine": 56,
+        "endColumn": 14,
+        "sha256": "19d507dd502ffaf198355ef52aaaf580ffc4b6ffe8df31a512547a66b4b35715"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 55,
+          "column": 1,
+          "endLine": 56,
+          "endColumn": 14,
+          "sha256": "19d507dd502ffaf198355ef52aaaf580ffc4b6ffe8df31a512547a66b4b35715"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 55
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f19",
+      "qualname": "f19",
+      "line": 58,
+      "endLine": 59,
+      "sourceRange": {
+        "line": 58,
+        "column": 1,
+        "endLine": 59,
+        "endColumn": 14,
+        "sha256": "9c31ed9ac6876d0cfa607dc5d6f5010a16933f238910c815adf00660fd50a180"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 58,
+          "column": 1,
+          "endLine": 59,
+          "endColumn": 14,
+          "sha256": "9c31ed9ac6876d0cfa607dc5d6f5010a16933f238910c815adf00660fd50a180"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 58
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f20",
+      "qualname": "f20",
+      "line": 61,
+      "endLine": 62,
+      "sourceRange": {
+        "line": 61,
+        "column": 1,
+        "endLine": 62,
+        "endColumn": 14,
+        "sha256": "1988d45e8a64dc922f688f4e11b29881f64c229570be31c31b8b982638c9e669"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 61,
+          "column": 1,
+          "endLine": 62,
+          "endColumn": 14,
+          "sha256": "1988d45e8a64dc922f688f4e11b29881f64c229570be31c31b8b982638c9e669"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 61
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f21",
+      "qualname": "f21",
+      "line": 64,
+      "endLine": 65,
+      "sourceRange": {
+        "line": 64,
+        "column": 1,
+        "endLine": 65,
+        "endColumn": 14,
+        "sha256": "1a2f508c8763e24d04b179a1bc9cc52d29988660f64dd208412a0ef6daa838d5"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 64,
+          "column": 1,
+          "endLine": 65,
+          "endColumn": 14,
+          "sha256": "1a2f508c8763e24d04b179a1bc9cc52d29988660f64dd208412a0ef6daa838d5"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 64
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f22",
+      "qualname": "f22",
+      "line": 67,
+      "endLine": 68,
+      "sourceRange": {
+        "line": 67,
+        "column": 1,
+        "endLine": 68,
+        "endColumn": 14,
+        "sha256": "e3ff0ea5736b242e3d746a9fc39be0fcece5eb7072ce1da2197dabbdb24e6557"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 67,
+          "column": 1,
+          "endLine": 68,
+          "endColumn": 14,
+          "sha256": "e3ff0ea5736b242e3d746a9fc39be0fcece5eb7072ce1da2197dabbdb24e6557"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 67
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f23",
+      "qualname": "f23",
+      "line": 70,
+      "endLine": 71,
+      "sourceRange": {
+        "line": 70,
+        "column": 1,
+        "endLine": 71,
+        "endColumn": 14,
+        "sha256": "2aa4f0e43f2bd76d9d362fdff80dfd313a7e180b7632e7fe3ef847167386b00b"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 70,
+          "column": 1,
+          "endLine": 71,
+          "endColumn": 14,
+          "sha256": "2aa4f0e43f2bd76d9d362fdff80dfd313a7e180b7632e7fe3ef847167386b00b"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 70
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f24",
+      "qualname": "f24",
+      "line": 73,
+      "endLine": 74,
+      "sourceRange": {
+        "line": 73,
+        "column": 1,
+        "endLine": 74,
+        "endColumn": 14,
+        "sha256": "eb388ee0f32d1d2077b55c8a8616db6119a1981911f86f947d3215c3c8e2cc10"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 73,
+          "column": 1,
+          "endLine": 74,
+          "endColumn": 14,
+          "sha256": "eb388ee0f32d1d2077b55c8a8616db6119a1981911f86f947d3215c3c8e2cc10"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 73
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f25",
+      "qualname": "f25",
+      "line": 76,
+      "endLine": 77,
+      "sourceRange": {
+        "line": 76,
+        "column": 1,
+        "endLine": 77,
+        "endColumn": 14,
+        "sha256": "4d90d84361d35ce7f54830951395f8ab26fa8783b85d31342ac5d1b8b99f0700"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 76,
+          "column": 1,
+          "endLine": 77,
+          "endColumn": 14,
+          "sha256": "4d90d84361d35ce7f54830951395f8ab26fa8783b85d31342ac5d1b8b99f0700"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 76
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f26",
+      "qualname": "f26",
+      "line": 79,
+      "endLine": 80,
+      "sourceRange": {
+        "line": 79,
+        "column": 1,
+        "endLine": 80,
+        "endColumn": 14,
+        "sha256": "08b33eef7d04ee581dd45864a33350b8b9a93675c405f4297fd31dcbaa66114a"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 79,
+          "column": 1,
+          "endLine": 80,
+          "endColumn": 14,
+          "sha256": "08b33eef7d04ee581dd45864a33350b8b9a93675c405f4297fd31dcbaa66114a"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 79
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f27",
+      "qualname": "f27",
+      "line": 82,
+      "endLine": 83,
+      "sourceRange": {
+        "line": 82,
+        "column": 1,
+        "endLine": 83,
+        "endColumn": 14,
+        "sha256": "07527779f4006ac02d84aaff9f7ffeb9a56b3953bff3845a1b610ae69fda4cfb"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 82,
+          "column": 1,
+          "endLine": 83,
+          "endColumn": 14,
+          "sha256": "07527779f4006ac02d84aaff9f7ffeb9a56b3953bff3845a1b610ae69fda4cfb"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 82
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f28",
+      "qualname": "f28",
+      "line": 85,
+      "endLine": 86,
+      "sourceRange": {
+        "line": 85,
+        "column": 1,
+        "endLine": 86,
+        "endColumn": 14,
+        "sha256": "6ed259eef1351c4fb304f6bb630f7f9e06dd6c27cd325a16ecd8858e9da8dfdf"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 85,
+          "column": 1,
+          "endLine": 86,
+          "endColumn": 14,
+          "sha256": "6ed259eef1351c4fb304f6bb630f7f9e06dd6c27cd325a16ecd8858e9da8dfdf"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 85
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f29",
+      "qualname": "f29",
+      "line": 88,
+      "endLine": 89,
+      "sourceRange": {
+        "line": 88,
+        "column": 1,
+        "endLine": 89,
+        "endColumn": 14,
+        "sha256": "cf4a08350115546b17e9ac017572c6304929e3e6dae1a3922cd390e4bc1ba58d"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 88,
+          "column": 1,
+          "endLine": 89,
+          "endColumn": 14,
+          "sha256": "cf4a08350115546b17e9ac017572c6304929e3e6dae1a3922cd390e4bc1ba58d"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 88
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f30",
+      "qualname": "f30",
+      "line": 91,
+      "endLine": 92,
+      "sourceRange": {
+        "line": 91,
+        "column": 1,
+        "endLine": 92,
+        "endColumn": 14,
+        "sha256": "46573ed63b1b68b2947413c2c56d70e530f43c0846a57bc0907911e6e7848a73"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 91,
+          "column": 1,
+          "endLine": 92,
+          "endColumn": 14,
+          "sha256": "46573ed63b1b68b2947413c2c56d70e530f43c0846a57bc0907911e6e7848a73"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 91
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f31",
+      "qualname": "f31",
+      "line": 94,
+      "endLine": 95,
+      "sourceRange": {
+        "line": 94,
+        "column": 1,
+        "endLine": 95,
+        "endColumn": 14,
+        "sha256": "5cdb5bea2bf459687fd6e97779a54368c561336d2d0c2e4cce6f3492ac22f323"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 94,
+          "column": 1,
+          "endLine": 95,
+          "endColumn": 14,
+          "sha256": "5cdb5bea2bf459687fd6e97779a54368c561336d2d0c2e4cce6f3492ac22f323"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 94
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f32",
+      "qualname": "f32",
+      "line": 97,
+      "endLine": 98,
+      "sourceRange": {
+        "line": 97,
+        "column": 1,
+        "endLine": 98,
+        "endColumn": 14,
+        "sha256": "fbae0207a243fad23f295bb097c5542117dd76b46bc1e0c00b457587398b8d85"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 97,
+          "column": 1,
+          "endLine": 98,
+          "endColumn": 14,
+          "sha256": "fbae0207a243fad23f295bb097c5542117dd76b46bc1e0c00b457587398b8d85"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 97
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f33",
+      "qualname": "f33",
+      "line": 100,
+      "endLine": 101,
+      "sourceRange": {
+        "line": 100,
+        "column": 1,
+        "endLine": 101,
+        "endColumn": 14,
+        "sha256": "b31150aab3c16bd768ec6bf12bfe2d5e8ac1dac48e7f29371c62f535e06e1f16"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 100,
+          "column": 1,
+          "endLine": 101,
+          "endColumn": 14,
+          "sha256": "b31150aab3c16bd768ec6bf12bfe2d5e8ac1dac48e7f29371c62f535e06e1f16"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 100
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f34",
+      "qualname": "f34",
+      "line": 103,
+      "endLine": 104,
+      "sourceRange": {
+        "line": 103,
+        "column": 1,
+        "endLine": 104,
+        "endColumn": 14,
+        "sha256": "d212955c49edbae874d103efaaaf01baff352222e1d6dd8aabe16db6a3eb0571"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 103,
+          "column": 1,
+          "endLine": 104,
+          "endColumn": 14,
+          "sha256": "d212955c49edbae874d103efaaaf01baff352222e1d6dd8aabe16db6a3eb0571"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 103
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f35",
+      "qualname": "f35",
+      "line": 106,
+      "endLine": 107,
+      "sourceRange": {
+        "line": 106,
+        "column": 1,
+        "endLine": 107,
+        "endColumn": 14,
+        "sha256": "bd49587ec124307ca1c859367fe3e4d7263661fd0864d6005b0af099f7ad4a7c"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 106,
+          "column": 1,
+          "endLine": 107,
+          "endColumn": 14,
+          "sha256": "bd49587ec124307ca1c859367fe3e4d7263661fd0864d6005b0af099f7ad4a7c"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 106
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f36",
+      "qualname": "f36",
+      "line": 109,
+      "endLine": 110,
+      "sourceRange": {
+        "line": 109,
+        "column": 1,
+        "endLine": 110,
+        "endColumn": 14,
+        "sha256": "c6f0a666eeb3700959f774525689b6de34a9a78f3189ad355914e3fdb11e3a1a"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 109,
+          "column": 1,
+          "endLine": 110,
+          "endColumn": 14,
+          "sha256": "c6f0a666eeb3700959f774525689b6de34a9a78f3189ad355914e3fdb11e3a1a"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 109
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f37",
+      "qualname": "f37",
+      "line": 112,
+      "endLine": 113,
+      "sourceRange": {
+        "line": 112,
+        "column": 1,
+        "endLine": 113,
+        "endColumn": 14,
+        "sha256": "ec1c47f4912bb9ab3457c50beb5a806793e454ec213b85d864fe8eb482b3a8a9"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 112,
+          "column": 1,
+          "endLine": 113,
+          "endColumn": 14,
+          "sha256": "ec1c47f4912bb9ab3457c50beb5a806793e454ec213b85d864fe8eb482b3a8a9"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 112
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f38",
+      "qualname": "f38",
+      "line": 115,
+      "endLine": 116,
+      "sourceRange": {
+        "line": 115,
+        "column": 1,
+        "endLine": 116,
+        "endColumn": 14,
+        "sha256": "f7e2f2a10a19197ad70c800c87485a9ef8ac5bdd600493404b1c91393253d571"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 115,
+          "column": 1,
+          "endLine": 116,
+          "endColumn": 14,
+          "sha256": "f7e2f2a10a19197ad70c800c87485a9ef8ac5bdd600493404b1c91393253d571"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 115
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f39",
+      "qualname": "f39",
+      "line": 118,
+      "endLine": 119,
+      "sourceRange": {
+        "line": 118,
+        "column": 1,
+        "endLine": 119,
+        "endColumn": 14,
+        "sha256": "44039ff5f51a18fccdf9a23073ae53fc2554eb7e4717d0a80d702167227767c5"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 118,
+          "column": 1,
+          "endLine": 119,
+          "endColumn": 14,
+          "sha256": "44039ff5f51a18fccdf9a23073ae53fc2554eb7e4717d0a80d702167227767c5"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 118
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f40",
+      "qualname": "f40",
+      "line": 121,
+      "endLine": 122,
+      "sourceRange": {
+        "line": 121,
+        "column": 1,
+        "endLine": 122,
+        "endColumn": 14,
+        "sha256": "069c9a19f8ffb8bbac8e0ffd6e62b56ac4cbf2f32478bb335b16b730b43df302"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 121,
+          "column": 1,
+          "endLine": 122,
+          "endColumn": 14,
+          "sha256": "069c9a19f8ffb8bbac8e0ffd6e62b56ac4cbf2f32478bb335b16b730b43df302"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 121
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f41",
+      "qualname": "f41",
+      "line": 124,
+      "endLine": 125,
+      "sourceRange": {
+        "line": 124,
+        "column": 1,
+        "endLine": 125,
+        "endColumn": 14,
+        "sha256": "fd6a20c3258dad0a99af41415346d8f24ae76273372d79e2e6769ed09e66347c"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 124,
+          "column": 1,
+          "endLine": 125,
+          "endColumn": 14,
+          "sha256": "fd6a20c3258dad0a99af41415346d8f24ae76273372d79e2e6769ed09e66347c"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 124
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f42",
+      "qualname": "f42",
+      "line": 127,
+      "endLine": 128,
+      "sourceRange": {
+        "line": 127,
+        "column": 1,
+        "endLine": 128,
+        "endColumn": 14,
+        "sha256": "5049d02ff4023f2301a74f9b7c7c47761d5a887f4232e3a400273e44ae53973d"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 127,
+          "column": 1,
+          "endLine": 128,
+          "endColumn": 14,
+          "sha256": "5049d02ff4023f2301a74f9b7c7c47761d5a887f4232e3a400273e44ae53973d"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 127
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f43",
+      "qualname": "f43",
+      "line": 130,
+      "endLine": 131,
+      "sourceRange": {
+        "line": 130,
+        "column": 1,
+        "endLine": 131,
+        "endColumn": 14,
+        "sha256": "fb7089a1ed5e15491a1d82a7a0e65bafe35e37968ea8bf99148875a766f48c47"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 130,
+          "column": 1,
+          "endLine": 131,
+          "endColumn": 14,
+          "sha256": "fb7089a1ed5e15491a1d82a7a0e65bafe35e37968ea8bf99148875a766f48c47"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 130
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f44",
+      "qualname": "f44",
+      "line": 133,
+      "endLine": 134,
+      "sourceRange": {
+        "line": 133,
+        "column": 1,
+        "endLine": 134,
+        "endColumn": 14,
+        "sha256": "c979a34b5c5998b05c0e9683d9ca7945cefc1841c6bab76762dfe9af2b6a2fa3"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 133,
+          "column": 1,
+          "endLine": 134,
+          "endColumn": 14,
+          "sha256": "c979a34b5c5998b05c0e9683d9ca7945cefc1841c6bab76762dfe9af2b6a2fa3"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 133
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f45",
+      "qualname": "f45",
+      "line": 136,
+      "endLine": 137,
+      "sourceRange": {
+        "line": 136,
+        "column": 1,
+        "endLine": 137,
+        "endColumn": 14,
+        "sha256": "3ee352a0cb4d4606e51ef03421b93f50f3a0ca9548d33d8def8329cb9cbfe7dc"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 136,
+          "column": 1,
+          "endLine": 137,
+          "endColumn": 14,
+          "sha256": "3ee352a0cb4d4606e51ef03421b93f50f3a0ca9548d33d8def8329cb9cbfe7dc"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 136
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f46",
+      "qualname": "f46",
+      "line": 139,
+      "endLine": 140,
+      "sourceRange": {
+        "line": 139,
+        "column": 1,
+        "endLine": 140,
+        "endColumn": 14,
+        "sha256": "d742b8de9f9f2eee58757384af10f9f4f3b98ff4447356589a01119180c5a957"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 139,
+          "column": 1,
+          "endLine": 140,
+          "endColumn": 14,
+          "sha256": "d742b8de9f9f2eee58757384af10f9f4f3b98ff4447356589a01119180c5a957"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 139
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f47",
+      "qualname": "f47",
+      "line": 142,
+      "endLine": 143,
+      "sourceRange": {
+        "line": 142,
+        "column": 1,
+        "endLine": 143,
+        "endColumn": 14,
+        "sha256": "6c35f4b895ce530146a14bce7df1a313753f791f2c1853af565a2bdb1abc0ddf"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 142,
+          "column": 1,
+          "endLine": 143,
+          "endColumn": 14,
+          "sha256": "6c35f4b895ce530146a14bce7df1a313753f791f2c1853af565a2bdb1abc0ddf"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 142
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f48",
+      "qualname": "f48",
+      "line": 145,
+      "endLine": 146,
+      "sourceRange": {
+        "line": 145,
+        "column": 1,
+        "endLine": 146,
+        "endColumn": 14,
+        "sha256": "099fd433d939646ad69d79668be3f8ae728da01c751f0cf1e4059fdc91015998"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 145,
+          "column": 1,
+          "endLine": 146,
+          "endColumn": 14,
+          "sha256": "099fd433d939646ad69d79668be3f8ae728da01c751f0cf1e4059fdc91015998"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 145
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f49",
+      "qualname": "f49",
+      "line": 148,
+      "endLine": 149,
+      "sourceRange": {
+        "line": 148,
+        "column": 1,
+        "endLine": 149,
+        "endColumn": 14,
+        "sha256": "de069c0965a4fe0e2dd5cf0f1e5a5510f60643b7fac7aafa8a128763f3b98d8b"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 148,
+          "column": 1,
+          "endLine": 149,
+          "endColumn": 14,
+          "sha256": "de069c0965a4fe0e2dd5cf0f1e5a5510f60643b7fac7aafa8a128763f3b98d8b"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 148
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f50",
+      "qualname": "f50",
+      "line": 151,
+      "endLine": 152,
+      "sourceRange": {
+        "line": 151,
+        "column": 1,
+        "endLine": 152,
+        "endColumn": 14,
+        "sha256": "fba22102e58943971070ac0d7c1fd6bcaab41a474511e47ef8bb77d0a66e4b9c"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 151,
+          "column": 1,
+          "endLine": 152,
+          "endColumn": 14,
+          "sha256": "fba22102e58943971070ac0d7c1fd6bcaab41a474511e47ef8bb77d0a66e4b9c"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 151
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f51",
+      "qualname": "f51",
+      "line": 154,
+      "endLine": 155,
+      "sourceRange": {
+        "line": 154,
+        "column": 1,
+        "endLine": 155,
+        "endColumn": 14,
+        "sha256": "63bc01695e86a54945bc19c9e32000b2707230d02bf46abc22cff7166fbf201a"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 154,
+          "column": 1,
+          "endLine": 155,
+          "endColumn": 14,
+          "sha256": "63bc01695e86a54945bc19c9e32000b2707230d02bf46abc22cff7166fbf201a"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 154
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f52",
+      "qualname": "f52",
+      "line": 157,
+      "endLine": 158,
+      "sourceRange": {
+        "line": 157,
+        "column": 1,
+        "endLine": 158,
+        "endColumn": 14,
+        "sha256": "5e43fcfb66b2152e45f0c0d688770190fd358331ba5254ab241db95d245e6463"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 157,
+          "column": 1,
+          "endLine": 158,
+          "endColumn": 14,
+          "sha256": "5e43fcfb66b2152e45f0c0d688770190fd358331ba5254ab241db95d245e6463"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 157
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f53",
+      "qualname": "f53",
+      "line": 160,
+      "endLine": 161,
+      "sourceRange": {
+        "line": 160,
+        "column": 1,
+        "endLine": 161,
+        "endColumn": 14,
+        "sha256": "6b6735a1dd9721ca1229c2240b5427be534909e9ce3fa7306a192a475275ca69"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 160,
+          "column": 1,
+          "endLine": 161,
+          "endColumn": 14,
+          "sha256": "6b6735a1dd9721ca1229c2240b5427be534909e9ce3fa7306a192a475275ca69"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 160
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f54",
+      "qualname": "f54",
+      "line": 163,
+      "endLine": 164,
+      "sourceRange": {
+        "line": 163,
+        "column": 1,
+        "endLine": 164,
+        "endColumn": 14,
+        "sha256": "36ebcff3066537dd3888606468b466cbeb08a432a69350cdcc0910dee01416c4"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 163,
+          "column": 1,
+          "endLine": 164,
+          "endColumn": 14,
+          "sha256": "36ebcff3066537dd3888606468b466cbeb08a432a69350cdcc0910dee01416c4"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 163
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f55",
+      "qualname": "f55",
+      "line": 166,
+      "endLine": 167,
+      "sourceRange": {
+        "line": 166,
+        "column": 1,
+        "endLine": 167,
+        "endColumn": 14,
+        "sha256": "a39074d9300617f99c695f7645830eef8c6307c718cd58815751a7f5e727621a"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 166,
+          "column": 1,
+          "endLine": 167,
+          "endColumn": 14,
+          "sha256": "a39074d9300617f99c695f7645830eef8c6307c718cd58815751a7f5e727621a"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 166
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f56",
+      "qualname": "f56",
+      "line": 169,
+      "endLine": 170,
+      "sourceRange": {
+        "line": 169,
+        "column": 1,
+        "endLine": 170,
+        "endColumn": 14,
+        "sha256": "a446571d7ff6125ea88e448ba54be3b37088d043832135ca8041488b3581eb2f"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 169,
+          "column": 1,
+          "endLine": 170,
+          "endColumn": 14,
+          "sha256": "a446571d7ff6125ea88e448ba54be3b37088d043832135ca8041488b3581eb2f"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 169
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f57",
+      "qualname": "f57",
+      "line": 172,
+      "endLine": 173,
+      "sourceRange": {
+        "line": 172,
+        "column": 1,
+        "endLine": 173,
+        "endColumn": 14,
+        "sha256": "b3824218b255865cbe5f6bcda8710b8fd826e7969efb734d6a0c576cdf907248"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 172,
+          "column": 1,
+          "endLine": 173,
+          "endColumn": 14,
+          "sha256": "b3824218b255865cbe5f6bcda8710b8fd826e7969efb734d6a0c576cdf907248"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 172
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f58",
+      "qualname": "f58",
+      "line": 175,
+      "endLine": 176,
+      "sourceRange": {
+        "line": 175,
+        "column": 1,
+        "endLine": 176,
+        "endColumn": 14,
+        "sha256": "fec79109e87b108deb35d72b54211d2714465abbc5306c9e59b09166f7b57dda"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 175,
+          "column": 1,
+          "endLine": 176,
+          "endColumn": 14,
+          "sha256": "fec79109e87b108deb35d72b54211d2714465abbc5306c9e59b09166f7b57dda"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 175
+    },
+    {
+      "file": "big/bulk.py",
+      "name": "f59",
+      "qualname": "f59",
+      "line": 178,
+      "endLine": 179,
+      "sourceRange": {
+        "line": 178,
+        "column": 1,
+        "endLine": 179,
+        "endColumn": 14,
+        "sha256": "cfdba819059e6f175190944c4254d216ec6e38d39d033b48a61e231a863f2b1c"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 178,
+          "column": 1,
+          "endLine": 179,
+          "endColumn": 14,
+          "sha256": "cfdba819059e6f175190944c4254d216ec6e38d39d033b48a61e231a863f2b1c"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 178
+    },
+    {
+      "file": "cli/main.py",
+      "name": "main",
+      "qualname": "main",
+      "line": 5,
+      "endLine": 6,
+      "sourceRange": {
+        "line": 5,
+        "column": 1,
+        "endLine": 6,
+        "endColumn": 24,
+        "sha256": "ff3b4e6dd0edc2e6a6f964bb62ef6ce618bbcf02dc0bbc08e7be03904933daa4"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 5,
+          "column": 1,
+          "endLine": 6,
+          "endColumn": 24,
+          "sha256": "ff3b4e6dd0edc2e6a6f964bb62ef6ce618bbcf02dc0bbc08e7be03904933daa4"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 5
+    },
+    {
+      "file": "core/base.py",
+      "name": "base",
+      "qualname": "base",
+      "line": 4,
+      "endLine": 5,
+      "sourceRange": {
+        "line": 4,
+        "column": 1,
+        "endLine": 5,
+        "endColumn": 28,
+        "sha256": "ca1b4d02b9f7cb57bb1c6412fd87097e246989dd2b5fbeb5b760a0defad3fb41"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 4,
+          "column": 1,
+          "endLine": 5,
+          "endColumn": 28,
+          "sha256": "ca1b4d02b9f7cb57bb1c6412fd87097e246989dd2b5fbeb5b760a0defad3fb41"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 4
+    },
+    {
+      "file": "jobs/tasks.py",
+      "name": "run",
+      "qualname": "run",
+      "line": 5,
+      "endLine": 6,
+      "sourceRange": {
+        "line": 5,
+        "column": 1,
+        "endLine": 6,
+        "endColumn": 24,
+        "sha256": "6c96a5e4b44c610b26762f552dfa34019a3fbaa78705ac49768410b4449d5d6a"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 5,
+          "column": 1,
+          "endLine": 6,
+          "endColumn": 24,
+          "sha256": "6c96a5e4b44c610b26762f552dfa34019a3fbaa78705ac49768410b4449d5d6a"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 5
+    },
+    {
+      "file": "lazy/first.py",
+      "name": "first",
+      "qualname": "first",
+      "line": 1,
+      "endLine": 3,
+      "sourceRange": {
+        "line": 1,
+        "column": 1,
+        "endLine": 3,
+        "endColumn": 27,
+        "sha256": "7640cfde6fd5fb197759c8c0e9f5253634806e4424f1683712c02b7e8baa9490"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 1,
+          "column": 1,
+          "endLine": 3,
+          "endColumn": 27,
+          "sha256": "7640cfde6fd5fb197759c8c0e9f5253634806e4424f1683712c02b7e8baa9490"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 1
+    },
+    {
+      "file": "lazy/second.py",
+      "name": "second",
+      "qualname": "second",
+      "line": 4,
+      "endLine": 5,
+      "sourceRange": {
+        "line": 4,
+        "column": 1,
+        "endLine": 5,
+        "endColumn": 23,
+        "sha256": "6826805135aea90ac1f8df493ee81c69831e6b1a81a891cbb8e68fd70ca5873a"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 4,
+          "column": 1,
+          "endLine": 5,
+          "endColumn": 23,
+          "sha256": "6826805135aea90ac1f8df493ee81c69831e6b1a81a891cbb8e68fd70ca5873a"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 4
+    },
+    {
+      "file": "store/cache.py",
+      "name": "get",
+      "qualname": "get",
+      "line": 1,
+      "endLine": 2,
+      "sourceRange": {
+        "line": 1,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 16,
+        "sha256": "93ca2cf7579767918dd3d3143ff578ee5ecc21f5fb8c2a713c3b28e12a156e1d"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 1,
+          "column": 1,
+          "endLine": 2,
+          "endColumn": 16,
+          "sha256": "93ca2cf7579767918dd3d3143ff578ee5ecc21f5fb8c2a713c3b28e12a156e1d"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 1
+    },
+    {
+      "file": "store/index_rows.py",
+      "name": "rows",
+      "qualname": "rows",
+      "line": 1,
+      "endLine": 2,
+      "sourceRange": {
+        "line": 1,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 14,
+        "sha256": "3cc21e45f0c527368eda8c51ad53dcba3976b97ad589100b23964a335f7249f4"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 1,
+          "column": 1,
+          "endLine": 2,
+          "endColumn": 14,
+          "sha256": "3cc21e45f0c527368eda8c51ad53dcba3976b97ad589100b23964a335f7249f4"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 1
+    },
+    {
+      "file": "store/repo.py",
+      "name": "save",
+      "qualname": "save",
+      "line": 4,
+      "endLine": 5,
+      "sourceRange": {
+        "line": 4,
+        "column": 1,
+        "endLine": 5,
+        "endColumn": 24,
+        "sha256": "7142f9b412a06a0a121df1cedeacb042972a43c2aac92789b2a908069d740ba1"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 4,
+          "column": 1,
+          "endLine": 5,
+          "endColumn": 24,
+          "sha256": "7142f9b412a06a0a121df1cedeacb042972a43c2aac92789b2a908069d740ba1"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 4
+    },
+    {
+      "file": "svc/api.py",
+      "name": "handle",
+      "qualname": "handle",
+      "line": 8,
+      "endLine": 9,
+      "sourceRange": {
+        "line": 8,
+        "column": 1,
+        "endLine": 9,
+        "endColumn": 42,
+        "sha256": "656258bb2167850a01be2dfb2107b7632cf88417934142cc9b59033b19cd6ca4"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 8,
+          "column": 1,
+          "endLine": 9,
+          "endColumn": 42,
+          "sha256": "656258bb2167850a01be2dfb2107b7632cf88417934142cc9b59033b19cd6ca4"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 8
+    },
+    {
+      "file": "util/helpers.py",
+      "name": "helper",
+      "qualname": "helper",
+      "line": 4,
+      "endLine": 5,
+      "sourceRange": {
+        "line": 4,
+        "column": 1,
+        "endLine": 5,
+        "endColumn": 13,
+        "sha256": "2b41f631f4a93d4140b1665e536d4a9c55708d9c72034e899586306c302ed1e7"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 4,
+          "column": 1,
+          "endLine": 5,
+          "endColumn": 13,
+          "sha256": "2b41f631f4a93d4140b1665e536d4a9c55708d9c72034e899586306c302ed1e7"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 4
+    },
+    {
+      "file": "util/helpers.py",
+      "name": "use",
+      "qualname": "use",
+      "line": 8,
+      "endLine": 9,
+      "sourceRange": {
+        "line": 8,
+        "column": 1,
+        "endLine": 9,
+        "endColumn": 23,
+        "sha256": "985d0ce9c517f6801f3495f7895302fbfba8dd2c122b55873ee9b8c3b1d988e3"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 8,
+          "column": 1,
+          "endLine": 9,
+          "endColumn": 23,
+          "sha256": "985d0ce9c517f6801f3495f7895302fbfba8dd2c122b55873ee9b8c3b1d988e3"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 8
+    },
+    {
+      "file": "web/views.py",
+      "name": "view",
+      "qualname": "view",
+      "line": 5,
+      "endLine": 6,
+      "sourceRange": {
+        "line": 5,
+        "column": 1,
+        "endLine": 6,
+        "endColumn": 24,
+        "sha256": "a809cbd0fc3301d561fc14dc69b6b34e35c16aeb054c3249f669021771824cfc"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 5,
+          "column": 1,
+          "endLine": 6,
+          "endColumn": 24,
+          "sha256": "a809cbd0fc3301d561fc14dc69b6b34e35c16aeb054c3249f669021771824cfc"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 5
+    }
+  ],
+  "callModel": "python-source-v3",
+  "calls": [
+    {
+      "file": "cli/main.py",
+      "line": 6,
+      "column": 12,
+      "endLine": 6,
+      "endColumn": 24,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "svc/api.py",
+        "name": "handle",
+        "line": 8,
+        "column": 1
+      }
+    },
+    {
+      "file": "core/base.py",
+      "line": 5,
+      "column": 12,
+      "endLine": 5,
+      "endColumn": 28,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "util/helpers.py",
+        "name": "helper",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "jobs/tasks.py",
+      "line": 6,
+      "column": 12,
+      "endLine": 6,
+      "endColumn": 24,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "svc/api.py",
+        "name": "handle",
+        "line": 8,
+        "column": 1
+      }
+    },
+    {
+      "file": "lazy/first.py",
+      "line": 3,
+      "column": 12,
+      "endLine": 3,
+      "endColumn": 27,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "lazy/second.py",
+        "name": "second",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "store/repo.py",
+      "line": 5,
+      "column": 12,
+      "endLine": 5,
+      "endColumn": 24,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "svc/api.py",
+        "name": "handle",
+        "line": 8,
+        "column": 1
+      }
+    },
+    {
+      "file": "svc/api.py",
+      "line": 9,
+      "column": 12,
+      "endLine": 9,
+      "endColumn": 23,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "core/base.py",
+        "name": "base",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "svc/api.py",
+      "line": 9,
+      "column": 26,
+      "endLine": 9,
+      "endColumn": 42,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "util/helpers.py",
+        "name": "helper",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "util/helpers.py",
+      "line": 9,
+      "column": 12,
+      "endLine": 9,
+      "endColumn": 23,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "core/base.py",
+        "name": "base",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "file": "web/views.py",
+      "line": 6,
+      "column": 12,
+      "endLine": 6,
+      "endColumn": 24,
+      "resolution": "python-source-declaration",
+      "target": {
+        "file": "svc/api.py",
+        "name": "handle",
+        "line": 8,
+        "column": 1
+      }
+    }
+  ],
+  "unresolved": {
+    "external": 0,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

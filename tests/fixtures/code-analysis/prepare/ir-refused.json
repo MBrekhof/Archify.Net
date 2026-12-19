@@ -1,0 +1,45 @@
+{
+  "tree": "py-tasks",
+  "git": true,
+  "files": {
+    "arch.json": "{\n  \"schema_version\": 1,\n  \"diagram_type\": \"architecture\",\n  \"meta\": {\n    \"title\": \"Seed diagram\",\n    \"output\": \"seed.html\",\n    \"repository\": {\n      \"url\": \"https://github.com/example/seed\",\n      \"revision\": \"74e137e87e5c06995de1cfbafe0b78215e1cb14d\"\n    }\n  },\n  \"components\": [\n    {\n      \"id\": \"ui\",\n      \"type\": \"backend\",\n      \"label\": \"UI\",\n      \"pos\": [\n        40,\n        200\n      ],\n      \"size\": [\n        130,\n        60\n      ],\n      \"sources\": [\n        {\n          \"path\": \"ui\"\n        }\n      ]\n    }\n  ],\n  \"connections\": [\n    {\n      \"id\": \"ui-nowhere\",\n      \"from\": \"ui\",\n      \"to\": \"nowhere\",\n      \"label\": \"uses\"\n    }\n  ]\n}\n",
+    "shape.json": "{\n  \"diagram_type\": \"architecture\",\n  \"components\": []\n}\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "prepare",
+        "repo",
+        "--out",
+        "out",
+        "--ir",
+        "arch.json"
+      ],
+      "facts": "1d1a97c817a5d60e",
+      "exit": 2,
+      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"Archify did not deliver arch.json (render failed, quality \\\"standard\\\"). The diagram must pass before it can be served:\\n  - [architecture/unknown-endpoint] Connection \\\"uses\\\" references unknown target \\\"nowhere\\\".\\nRepair the IR, then check with:\\n  node ..\\\\skill\\\\bin\\\\archify.mjs validate architecture arch.json --quality standard --repo-root <WORK>/repo --json\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
+      "stderr": "",
+      "written": {
+        "out/architecture.delivery-pending.json": "{\n  \"schemaVersion\": 1,\n  \"command\": \"deliver\",\n  \"status\": \"pending\",\n  \"receiptId\": \"<uuid>\",\n  \"input\": \"<WORK>\\\\out\\\\.analysis-input-<HEX>.json\",\n  \"output\": \"<WORK>\\\\out\\\\architecture.html\"\n}\n"
+      }
+    },
+    {
+      "args": [
+        "prepare",
+        "repo",
+        "--out",
+        "out",
+        "--ir",
+        "shape.json",
+        "--quality",
+        "showcase"
+      ],
+      "facts": "1d1a97c817a5d60e",
+      "exit": 2,
+      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"Archify did not deliver shape.json (prepare failed, quality \\\"showcase\\\"). The diagram must pass before it can be served:\\n  - [output/meta-path-syntax] meta.output must be a portable POSIX-relative path.\\nRepair the IR, then check with:\\n  node ..\\\\skill\\\\bin\\\\archify.mjs validate architecture shape.json --quality showcase --json\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}
