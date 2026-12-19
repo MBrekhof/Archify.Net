@@ -28,10 +28,10 @@ sealed partial class CSharpSource(string path, string text, SyntaxTree tree)
 }
 
 // PORT-043: raw facts of a C# repository, after upstream's Java adapter (extract/java). One compilation over the captured sources and the
-// framework assemblies: no restore, no MSBuild, no generators. NuGet types stay unresolved. `calls` is empty: its first reader is PORT-038.
+// framework assemblies: no restore, no MSBuild, no generators. NuGet types stay unresolved. `calls` (PORT-038) is read by `task --question`.
 static class CSharpAdapter
 {
-    const int Revision = 1;
+    const int Revision = 2;   // 2: calls and methodDeclarations (PORT-038)
 
     static readonly string[] TestRoles = ["**/{Test,Tests}/**", "**/*.{Test,Tests,UnitTests,IntegrationTests}/**", "**/*{Test,Tests}.cs"];
     static readonly string[] GeneratedRoles = ["**/*.g.cs", "**/*.g.i.cs", "**/*.{D,d}esigner.cs", "**/*ModelSnapshot.cs"];
@@ -83,7 +83,8 @@ static class CSharpAdapter
         var scope = new Scope(units, compilation);
         var parsed = units.FindAll(u => !errors.ContainsKey(u.Path));
         var records = parsed.AsParallel().AsOrdered().SelectMany(scope.Dependencies).ToList();
-        var functions = parsed.AsParallel().AsOrdered().SelectMany(CSharpFunctions.Measure).ToList();
+        var measured = parsed.AsParallel().AsOrdered().Select(unit => (unit, functions: CSharpFunctions.Measure(unit))).ToList();
+        var calls = new CSharpCalls(compilation, measured);
 
         var isTest = Glob.Matcher(Ca.StringItems(config["roles"]?["test"]).Concat(IsDefault(config["roles"]?["test"], "roles", "test") ? TestRoles : []));
         var ownGenerated = IsDefault(config["roles"]?["generated"], "roles", "generated");
@@ -91,6 +92,7 @@ static class CSharpAdapter
         var facts = new JsonObject
         {
             ["schema_version"] = 1,
+            ["callModel"] = "csharp-source-v1",
             ["repository"] = DescribeRepository(root),
             ["files"] = new JsonArray([.. units.Select(u => (JsonNode?)new JsonObject
             {
@@ -100,8 +102,9 @@ static class CSharpAdapter
             ["packageMarkers"] = new JsonArray(),   // modules group by directory depth (plan, decided 2)
             ["imports"] = new JsonArray([.. records.Select(r => (JsonNode?)r.Record)]),
             ["symbols"] = new JsonArray(),
-            ["functions"] = new JsonArray([.. functions]),
-            ["calls"] = new JsonArray(),
+            ["methodDeclarations"] = new JsonArray([.. measured.SelectMany(m => m.functions.Declarations)]),
+            ["functions"] = new JsonArray([.. measured.SelectMany(m => m.functions.Functions)]),
+            ["calls"] = new JsonArray([.. measured.AsParallel().AsOrdered().SelectMany(m => calls.Of(m.unit, m.functions))]),
         };
         if (errors.Count > 0) facts["parse_errors"] = new JsonArray([.. units.Where(u => errors.ContainsKey(u.Path)).Select(u => (JsonNode?)new JsonObject { ["path"] = u.Path, ["message"] = errors[u.Path] })]);
         facts["unresolved"] = new JsonObject

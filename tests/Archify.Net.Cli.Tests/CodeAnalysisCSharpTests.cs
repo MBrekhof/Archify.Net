@@ -160,6 +160,105 @@ public class CodeAnalysisCSharpTests
         ], Functions(facts));
     }
 
+    static string[] Calls(JsonObject facts) =>
+    [
+        .. facts["calls"]!.AsArray().Select(c => $"{c.Str("file")}:{c!["line"]}:{c["column"]} "
+            + (c["target"] is { } t ? $"{c.Str("resolution")} {t.Str("file")}:{t["line"]}:{t["column"]} {t.Str("name")}" : c.Str("reason")) + $" < {c["directCaller"].Str("qualname") ?? "-"}"),
+    ];
+
+    [Fact]
+    public void Calls_name_the_declaration_they_bind_to()
+    {
+        var facts = Extract(
+            ("Lib.cs", """
+                using System;
+                namespace Lib;
+                public interface IJob { void Run(); int Size() => 1; }
+                public abstract class Base { public abstract void Do(); public virtual void Open() { } }
+                public class Job : Base, IJob
+                {
+                    public void Run() { }
+                    public override void Do() { }
+                    public override void Open() { base.Open(); }
+                    public T Map<T>(T value) => value;
+                    public static void Send(string a) { }
+                    public static void Send(int a) { }
+                }
+                public static class Ext { public static Job Twice(this Job job) => job; }
+                public partial class Split { partial void Hook(); partial void Empty(); partial int Full(); public void Go() { Hook(); Empty(); } }
+                public partial class Split { partial void Hook() { } partial int Full() => 2; }
+                """),
+            ("Use.cs", """
+                using Lib;
+                class Use
+                {
+                    int field = Lists.Count(x => Local(x));
+                    static int Local(int x) => x;
+                    void M(Job job, IJob any, Base b, Action<int> act, dynamic dyn)
+                    {
+                        job.Run(); any.Run(); any.Size();
+                        b.Do(); b.Open();
+                        job?.Twice().Map("x");
+                        Ext.Twice(job);
+                        act(1); act.Invoke(2); dyn.Go();
+                        Job.Send(Acme.Value()); Job.Send(1);
+                        Inner(nameof(M));
+                        void Inner(string s) { Local(1); }
+                        job.ToString();
+                        System.Func<int> f = () => Local(2);
+                        job.Gone();
+                    }
+                }
+                static class Lists { public static int Count(System.Func<int, int> f) => f(0); }
+                """),
+            ("Top.cs", "new Lib.Job().Run();\nSystem.Console.WriteLine();\n"));
+        Assert.Equal("csharp-source-v1", facts.Str("callModel"));
+        Assert.Equal([
+            "Lib.cs:9:35 csharp-source-method Lib.cs:4:57 Open < Job.Open()",
+            "Lib.cs:15:112 csharp-source-method Lib.cs:16:30 Hook < Split.Go()",
+            "Lib.cs:15:120 csharp-bodyless-method Lib.cs:15:51 Empty < Split.Go()",
+            "Top.cs:1:1 csharp-source-method Lib.cs:7:5 Run < <top-level statements>",
+            "Top.cs:2:1 csharp-not-in-source < <top-level statements>",
+            "Use.cs:4:17 csharp-source-method Use.cs:21:22 Count < Use.field",
+            "Use.cs:4:34 csharp-source-method Use.cs:5:5 Local < Use.field",
+            "Use.cs:8:9 csharp-source-method Lib.cs:7:5 Run < Use.M(Job,IJob,Base,Action<int>,dynamic)",
+        ], Calls(facts).Take(8));
+        Assert.Equal([
+            "8:20 csharp-bodyless-method Lib.cs:3:25 Run", "8:31 csharp-source-method Lib.cs:3:37 Size",
+            "9:9 csharp-bodyless-method Lib.cs:4:30 Do", "9:17 csharp-source-method Lib.cs:4:57 Open",
+            "10:13 csharp-source-method Lib.cs:14:27 Twice", "10:13 csharp-source-method Lib.cs:10:5 Map",
+            "11:9 csharp-source-method Lib.cs:14:27 Twice",
+            "12:9 csharp-delegate", "12:17 csharp-delegate", "12:32 csharp-unbound",
+            "13:9 csharp-ambiguous", "13:18 csharp-unbound", "13:33 csharp-source-method Lib.cs:12:5 Send",
+            "14:9 csharp-source-method Use.cs:15:9 Inner", "15:32 csharp-source-method Use.cs:5:5 Local",
+            "16:9 csharp-not-in-source", "17:36 csharp-source-method Use.cs:5:5 Local", "18:9 csharp-unbound",
+            "21:74 csharp-delegate",
+        ], Calls(facts).Skip(8).Select(c => c["Use.cs:".Length..c.IndexOf(" < ")]));
+        Assert.Equal("local-function", facts["calls"]!.AsArray().Single(c => c!["directCaller"].Str("name") == "Inner")!["directCaller"].Str("kind"));
+        Assert.Equal(["Run interfaceMethodDeclaration", "Do methodDeclaration", "Hook methodDeclaration", "Empty methodDeclaration", "Full methodDeclaration"],
+            facts["methodDeclarations"]!.AsArray().Select(d => $"{d.Str("name")} {d.Str("kind")}"));
+    }
+
+    // Two projects that declare the same type share one compilation.
+    [Fact]
+    public void Calls_on_a_type_declared_twice_are_not_guessed() =>
+        Assert.Equal(["B/Use.cs:1:24 csharp-ambiguous < Use.M()"], Calls(Extract(
+            ("A/Help.cs", "static class Help { public static void Go() { } }\n"), ("B/Help.cs", "static class Help { public static void Go() { } }\n"),
+            ("B/Use.cs", "class Use { void M() { Help.Go(); } }\n"))));
+
+    // The facts of the question fixtures: what LimsBasic is to write (ARCH-001) passes the schema and its semantic checks.
+    [Theory, InlineData("limsbasic"), InlineData("function")]
+    public void Question_facts_are_valid(string name) =>
+        Assert.Empty(Schemas.Errors("raw-facts", DiagramLoader.ParseNode(CodeAnalysisGoldens.Case($"question/{name}")["files"].Str("an/raw-facts.json")!)));
+
+    [Fact]
+    public void A_call_target_must_be_a_captured_declaration()
+    {
+        var facts = DiagramLoader.ParseNode(CodeAnalysisGoldens.Case("question/limsbasic")["files"].Str("an/raw-facts.json")!)!;
+        facts["calls"]![0]!["target"]!["column"] = 2;
+        Assert.Contains("must match a captured definition start", Schemas.Errors("raw-facts", facts).Select(e => e.Str("message")));
+    }
+
     [Fact]
     public void Roles_broken_files_line_ends_and_top_level_statements()
     {
@@ -204,6 +303,10 @@ public class CodeAnalysisCSharpTests
             (exit, text) = Run("prepare", "repo", "--out", "out");
             Assert.True(exit == 0, text);
             Assert.True(File.Exists(Path.Join(work, "out", "analysis", "repo.analysis.html")));
+            // A Windows shell completes the entry with backslashes.
+            (exit, text) = Run("task", Path.Join("out", "analysis"), "--question", "Who uses this?", "--entry", ".\\Core\\Order.cs", "--root", "repo", "--format", "json");
+            Assert.True(exit == 0, text);
+            Assert.Equal("Ui/View.cs", DiagramLoader.ParseNode(text)!["importers"]!["records"]![0]!["fact"].Str("from"));
             (exit, text) = Run("check", "repo", "--language", "ts", "--json");
             Assert.Equal(2, exit);
             Assert.Contains("extract/adapter-unavailable", text);

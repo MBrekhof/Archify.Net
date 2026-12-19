@@ -48,6 +48,19 @@ public static class Ca
         return DocumentDigest(copy);
     }
 
+    // lib/snapshot.mjs assertFactsMatch with requireSnapshotId: a saved pair must be one intact capture.
+    public static void AssertFactsMatch(JsonObject findings, JsonObject facts, string code)
+    {
+        JsonNode? reported = findings["repository"], captured = facts["repository"];
+        var actual = captured?["snapshotId"];
+        var recomputed = actual is null ? null : FactsSnapshotId(facts);
+        var metadata = new[] { "root", "revision", "language", "sourceKind", "baseRevision" };
+        if (actual is null || recomputed != captured.Str("snapshotId") || !JsonNode.DeepEquals(reported?["snapshotId"], actual)
+            || metadata.Any(key => reported is JsonObject r && captured is JsonObject c && r.ContainsKey(key) && c.ContainsKey(key) && !JsonNode.DeepEquals(r[key], c[key])))
+            throw Fail(code, "findings.json and raw-facts.json do not describe the same intact source capture.", null,
+                new JsonObject { ["findings"] = reported?["snapshotId"]?.DeepClone(), ["facts"] = actual?.DeepClone(), ["recomputed"] = recomputed }, "regenerate both files together and retry");
+    }
+
     // createHash('sha256').update(text): UTF-8, a lone surrogate as U+FFFD (as Node and Encoding.UTF8 both do).
     public static string Sha256(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 

@@ -176,7 +176,7 @@ public static class UsageEdit
     // this list with card C11.
     static readonly (string Command, int Lines)[] Out =
     [
-        ("start", 1), ("code-analysis", 8), ("story", 7), ("compare", 1), ("preview", 1), ("export-svg", 1), ("pr", 4), ("migrate", 1), ("brands", 2),
+        ("start", 1), ("code-analysis", 4), ("story", 7), ("compare", 1), ("preview", 1), ("export-svg", 1), ("pr", 4), ("migrate", 1), ("brands", 2),
     ];
 
     // usage() as Node printed it: the help fixture minus console.log's "\n".
@@ -184,8 +184,9 @@ public static class UsageEdit
     public static readonly string Edited = Edit(Upstream);
 
     // The unported commands' lines go, each command checked on its own; install-browser follows doctor. PORT-040 keeps
-    // code-analysis check and PORT-042 prepare, with the facts input (decision 5).
+    // code-analysis check and PORT-042 prepare, with the facts input (decision 5); PORT-038 task, without --base-root, and verify-change.
     static string[] CodeAnalysis => ["  archify code-analysis prepare <repo-root> ", "  archify code-analysis check <repo-root> "];
+    static string[] Kept => [.. CodeAnalysis, "  archify code-analysis verify-change ", "  archify code-analysis task "];
     static string Edit(string usage)
     {
         var lines = usage.Split('\n').ToList();
@@ -196,8 +197,10 @@ public static class UsageEdit
             lines[at] = kept + "[--facts raw-facts.json] " + lines[at][kept.Length..].Replace("--language ts|", "--language csharp|ts|");
         }
         foreach (var (command, count) in Out)
-            if (lines.RemoveAll(l => l.StartsWith($"  archify {command} ", StringComparison.Ordinal) && !CodeAnalysis.Any(kept => l.StartsWith(kept, StringComparison.Ordinal))) != count)
+            if (lines.RemoveAll(l => l.StartsWith($"  archify {command} ", StringComparison.Ordinal) && !Kept.Any(kept => l.StartsWith(kept, StringComparison.Ordinal))) != count)
                 throw new InvalidOperationException($"help/help no longer has upstream's usage() lines for {command}.");
+        var question = lines.FindIndex(l => l.Contains(" --question <text> ", StringComparison.Ordinal));
+        lines[question] = lines[question].Replace(" [--base-root <base>]", "").Replace(" [--config file]", "");
         var doctor = lines.IndexOf("  archify doctor");
         if (doctor < 0) throw new InvalidOperationException("help/help no longer has upstream's usage() shape.");
         lines.Insert(doctor + 1, "  archify install-browser");

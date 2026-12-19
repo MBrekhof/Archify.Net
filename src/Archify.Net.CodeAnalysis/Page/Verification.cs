@@ -1,11 +1,12 @@
 using System.Text;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace Archify.Net.CodeAnalysis;
 
 // lib/verification-context.mjs and lib/verification-history.mjs: earlier captures kept next to the analysis, so the page can tell
 // whether a finding selected from one of them is still there. Without matchingPreviousPullRequest (PORT-019).
-static class Verification
+static partial class Verification
 {
     const string HistoryName = "verification-history.json", OwnerName = "verification-owner.json";
     const int MaxCaptures = 6, MaxBytes = 4 * 1024 * 1024;
@@ -74,7 +75,7 @@ static class Verification
 
     public static bool SameRepository(string currentDir, string previousDir) => Owner(currentDir) is { } identity && identity == Owner(previousDir);
 
-    static List<JsonObject> ReadHistory(string dir)
+    public static List<JsonObject> ReadHistory(string dir)
     {
         try
         {
@@ -120,13 +121,82 @@ static class Verification
         return saved;
     }
 
-    public static JsonArray? Contexts(JsonObject? previous, JsonObject current, JsonObject facts, List<JsonObject> history)
+    // `facts` is read only when there is a capture to compare with.
+    public static JsonArray? Contexts(JsonObject? previous, JsonObject current, Func<JsonObject> facts, List<JsonObject> history)
     {
         var captures = history.Append(previous).OfType<JsonObject>().Where(capture => SameSource(capture, current)).DistinctBy(TaskAnalysisDigest).ToList();
         if (captures.Count == 0) return null;
-        var files = facts["files"]!.AsArray().Concat(current["externalEvidence"].AsArrayOrEmpty()).Select(f => Js.String(f!["path"])).ToList();
+        var files = facts()["files"]!.AsArray().Concat(current["externalEvidence"].AsArrayOrEmpty()).Select(f => Js.String(f!["path"])).ToList();
         var contexts = captures.Select(capture => Context(capture, current,
             Review.ReviewFindings(current["diagnostics"]!.AsArray(), null, capture, current["analysis"], current["repository"], files))).OfType<JsonObject>().ToList();
         return contexts.Count > 0 ? new JsonArray([.. contexts]) : null;
+    }
+
+    [GeneratedRegex(@"^TASK-[a-f0-9]{12}\z")] private static partial Regex TaskIdFormat();
+    [GeneratedRegex(@"[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]")] private static partial Regex Control();
+
+    // lib/verification.mjs evaluateVerification: what became of a task's findings between the capture it was made from and the current one.
+    public static (string? Error, JsonObject? Template, JsonObject? Receipt) Evaluate(JsonArray? contexts, JsonNode? task, JsonNode? reported, bool hasReport)
+    {
+        if (contexts is null) return ("no-comparison", null, null);
+        static bool IsOne(JsonNode? node) => Same(node, JsonValue.Create(1));
+        if (task is not JsonObject || !IsOne(task["schema_version"]) || task.Str("kind") != "archify-code-analysis-task" || !TaskIdFormat().IsMatch(task.Str("taskId") ?? "")
+            || task["findings"] is not JsonArray { Count: > 0 and <= 100 } findings) return ("invalid-task", null, null);
+        var source = task["source"] as JsonObject;
+        var matches = contexts.Where(capture => Same(source?["snapshotId"], capture!["before"]!["snapshotId"]) && Same(source?["root"], capture["root"]) && Same(source?["configDigest"], capture["configDigest"])
+            && (source?.ContainsKey("analysisSha256") != true || Same(source["analysisSha256"], capture["taskAnalysisSha256"]))).ToList();
+        if (matches.Count != 1) return ("wrong-task-snapshot", null, null);
+        var context = matches[0]!;
+
+        var comparable = context["comparable"] is JsonValue value && value.TryGetValue<bool>(out var yes) && yes;
+        var selected = new JsonArray();
+        var ids = new HashSet<string>();
+        foreach (var finding in findings)
+        {
+            if (finding.Str("id") is not { } id || context["selectedFrom"]![id] is not { } old || !ids.Add(id)) return ("wrong-task-findings", null, null);
+            if (!Same(finding!["code"], old["code"]) || !Same(finding["evidenceDigest"]?["sha256"], old["evidence"]) || finding["external"].Truthy() != (old["sourceId"] is not null)
+                || !Same(finding["external"]?["reviewDigest"], old["claim"]) || !Same(finding["external"]?["sourceId"], old["sourceId"])) return ("wrong-task-findings", null, null);
+            var limitation = old["limitation"].Truthy() ? old["limitation"]!.DeepClone() : IsSha(old["evidence"]) ? null : JsonValue.Create("missing-evidence");
+            var report = old.Str("report");
+            selected.Add(new JsonObject
+            {
+                ["id"] = id, ["code"] = old["code"]?.DeepClone(), ["sourceId"] = old["sourceId"]?.DeepClone(), ["externalReport"] = report,
+                ["outcome"] = !comparable || limitation is not null || report is not (null or "different-bytes") ? "inconclusive" : old["outcome"]!.DeepClone(),
+                ["observed"] = old["outcome"]!.DeepClone(), ["limitation"] = limitation,
+            });
+        }
+        if (AiTask.TaskId([.. findings.Select(f => f!.AsObject())]) != task.Str("taskId")) return ("wrong-task-id", null, null);
+
+        JsonObject Identified(string kind)
+        {
+            return new JsonObject
+            {
+                ["schema_version"] = 1, ["kind"] = kind, ["taskId"] = task["taskId"]!.DeepClone(), ["findingIds"] = Ca.Strings(ids.Order(StringComparer.Ordinal)),
+                ["before"] = context["before"]!.DeepClone(), ["after"] = context["after"]!.DeepClone(),
+            };
+        }
+        var template = Identified("archify-code-analysis-project-checks");
+        template["checks"] = new JsonArray(new JsonObject { ["name"] = "Project check", ["status"] = "not-run" });
+        var checks = new JsonArray();
+        if (hasReport)
+        {
+            if (reported is not JsonObject || !IsOne(reported["schema_version"]) || reported.Str("kind") != template.Str("kind") || reported["checks"] is not JsonArray { Count: > 0 and <= 40 } rows) return ("invalid-checks", null, null);
+            bool SameSide(string key) => Same(reported[key]?["snapshotId"], template[key]!["snapshotId"]) && Same(reported[key]?["analysisSha256"], template[key]!["analysisSha256"]);
+            if (!Same(reported["taskId"], template["taskId"]) || !SameSide("before") || !SameSide("after") || !Same(reported["findingIds"], template["findingIds"])) return ("wrong-checks-snapshot", null, null);
+            var names = new HashSet<string>();
+            foreach (var row in rows)
+            {
+                var name = Js.Trim(row.Str("name") ?? "");
+                if (name.Length is 0 or > 120 || Control().IsMatch(name) || row.Str("status") is not ("passed" or "failed" or "skipped" or "not-run") || !names.Add(name)) return ("invalid-checks", null, null);
+                checks.Add(new JsonObject { ["name"] = name, ["status"] = row.Str("status") });
+            }
+        }
+        var receipt = Identified("archify-code-analysis-verification");
+        receipt["analysis"] = new JsonObject
+        {
+            ["comparable"] = context["comparable"]?.DeepClone(), ["reasons"] = context["reasons"]!.DeepClone(), ["newCount"] = comparable ? context["newCount"]?.DeepClone() : null, ["selected"] = selected,
+        };
+        receipt["projectChecks"] = new JsonObject { ["status"] = hasReport ? "reported-not-independently-verified" : "not-reported", ["checks"] = checks };
+        return (null, template, receipt);
     }
 }

@@ -23,19 +23,32 @@ Updated 2026-12-19 (night): **PORT-043 (C4, C# repositories)** is built, reviewe
 
 Updated 2026-12-19 (night): **PORT-044 (C5) closes the Code Analysis chain**; `code-analysis` is merged into `master`.
 
+Updated 2026-12-19 (late night): **PORT-038 (`task`, questions about a function, `verify-change`)** is built, reviewed and merged.
+
 ## Next
 
-- No card is in Doing. Open after the chain: PORT-037 (`start`, `serve`), PORT-038 (`task`, with the `csharp-*` and `limsbasic-*` call
-  facts), PORT-039 (drift), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
-- The Browser category last ran on 2026-12-18; it runs when Martin asks.
+- No card is in Doing. Open after the chain: PORT-037 (`start`, `serve`), PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
+- The Browser category last ran on 2026-12-19, green (93), before PORT-038; it runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19).
+
+## State: PORT-038, tasks and questions (2026-12-19)
+
+- `code-analysis task` and `verify-change` are in `src/Archify.Net.CodeAnalysis/TaskRun.cs`; a question's brief is built in `Question.cs`,
+  the evidence check is `Page/Evidence.cs`. C# calls: `Extract/CSharpCalls.cs` (`csharp-source-v1`, adapter revision 2).
+- Seeds: `tools/code-analysis-question-seeds.mjs`. `QUESTION_EDITS` are the edits to the temporary upstream copy; a limitation text in
+  `Question.cs` and its twin there must change together. The question cases read `tools/code-analysis-question-facts.json`, which is
+  the output of the port's own `code-analysis check --out` on the tree `CS_TREE`: write it again when the C# extractor changes.
+- LimsBasic (ARCH-001, CARD-3600) can write `callModel: limsbasic-routine-v1` with `limsbasic-subroutine`,
+  `limsbasic-background-subroutine`, `limsbasic-variable-dispatch` and `limsbasic-routine-not-captured`; the fixture
+  `question/limsbasic.json` holds a small valid facts file.
+- `JsMathTests.ToNumber_radix_literals_are_linear` measures time and can fail when all suites run at once; it passes alone.
 
 ## State: PORT-043, Code Analysis C4 (2026-12-19)
 
 - `code-analysis check` and `prepare` read a C# repository without `--facts`: `src/Archify.Net.CodeAnalysis/Extract/CSharpAdapter.cs`
   (selection, roles, one Roslyn compilation, type dependencies) and `CSharpFunctions.cs` (function records). No oracle: hand-checked
   trees in `CodeAnalysisCSharpTests`, and a cross-check with mcpRoslyn (`docs/status.md`).
-- `calls` is empty; PORT-038 fills it (`csharp-*` resolutions in the schema patch). No per-project compilation: names declared in two
+- No per-project compilation: names declared in two
   projects count as `unknown` (at most 10 per repository in five real ones).
 - Roslyn adds about 10 MB to both published programs; `SatelliteResourceLanguages` is `en` in `Directory.Build.props`.
 

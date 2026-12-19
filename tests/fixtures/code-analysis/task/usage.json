@@ -1,0 +1,179 @@
+{
+  "tree": "py-tasks",
+  "files": {},
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "task",
+        "out"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "[cli/usage] task requires at least one --finding <id>.\n<TASK-USAGE>\n",
+      "written": {}
+    },
+    {
+      "args": [
+        "task",
+        "--json"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"task\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/usage\",\n      \"severity\": \"error\",\n      \"message\": \"task requires an <analysis-dir> (or --verify <task.json>).\\n<TASK-USAGE>\",\n      \"subject\": {},\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"see the usage above\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "args": [
+        "task",
+        "a",
+        "b"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "[cli/usage] Unexpected argument: b\n<TASK-USAGE>\n",
+      "written": {}
+    },
+    {
+      "args": [
+        "task",
+        "out",
+        "--finding"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "[cli/usage] Invalid option: --finding\n<TASK-USAGE>\n",
+      "written": {}
+    },
+    {
+      "args": [
+        "task",
+        "out",
+        "--finding",
+        "--json"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"task\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/usage\",\n      \"severity\": \"error\",\n      \"message\": \"Invalid option: --finding\\n<TASK-USAGE>\",\n      \"subject\": {},\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"see the usage above\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "args": [
+        "task",
+        "out",
+        "--nope",
+        "x"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "[cli/usage] Invalid option: --nope\n<TASK-USAGE>\n",
+      "written": {}
+    },
+    {
+      "args": [
+        "task",
+        "out",
+        "--finding",
+        "F",
+        "--format",
+        "xml"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "[cli/usage] --format must be md or json (got xml).\n<TASK-USAGE>\n",
+      "written": {}
+    },
+    {
+      "args": [
+        "task",
+        "--question",
+        "Why?"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "[cli/usage] --question needs --root and --entry.\n<TASK-USAGE>\n",
+      "written": {}
+    },
+    {
+      "args": [
+        "task",
+        "--question",
+        "Why?",
+        "--root",
+        "repo",
+        "--entry",
+        "a.cs",
+        "--finding",
+        "F"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "[cli/usage] Question mode is separate from finding/verify/command/require-valid options.\n<TASK-USAGE>\n",
+      "written": {}
+    },
+    {
+      "args": [
+        "task",
+        "out",
+        "--entry",
+        "a.cs"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "[cli/usage] --entry, --function and --context require --question.\n<TASK-USAGE>\n",
+      "written": {}
+    },
+    {
+      "args": [
+        "task",
+        "out",
+        "--verify",
+        "t.json",
+        "--root",
+        "repo"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "[cli/usage] --verify takes a task file, not an analysis directory or --finding.\n<TASK-USAGE>\n",
+      "written": {}
+    },
+    {
+      "args": [
+        "task",
+        "--verify",
+        "t.json"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "[cli/usage] --verify needs --root <repo-root> to compare with.\n<TASK-USAGE>\n",
+      "written": {}
+    },
+    {
+      "args": [
+        "task",
+        "out",
+        "--finding",
+        "F",
+        "--require-valid",
+        "--json"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"task\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/usage\",\n      \"severity\": \"error\",\n      \"message\": \"--require-valid needs --root to check against.\\n<TASK-USAGE>\",\n      \"subject\": {},\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"see the usage above\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}
