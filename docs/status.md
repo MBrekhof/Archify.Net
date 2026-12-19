@@ -229,3 +229,16 @@ The full suite (`dotnet test`) runs 8739 tests: 7274 in `Archify.Net.Core.Tests`
 - Not ported: `task --base-root`, a question over two checkouts (PORT-047).
 - Test totals without the Browser category: Core 7274, Cli 1358, Mcp 14, 0 failed.
 - Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-038/`).
+
+## PORT-037 — Code Analysis: the live page
+
+- `archify start` and `code-analysis serve` run in the port (`Page/Serve.cs`, `Page/Snapshot.cs`; `Page/Prepare.cs` split into a session
+  and its runs, which the server and `prepare` share). Plan: `docs/superpowers/plans/2026-12-19-port037-start-server.md`; limits:
+  `docs/deviations.md`, "Code Analysis (PORT-040)".
+- A passing `finalize architecture` with `--repo-root` offers the command again (`codeAnalysisOffer`), for C# repositories.
+- Parity: the group `serve`, 100 requests in six sequences to upstream's own server (guards, tasks, reviews, a diagram, a damaged view,
+  Chinese). Status, type, body and written files are equal. One more `prepare` case holds the refused arguments.
+- Browser: the live page in Chromium, with and without a diagram, dark and light: analyze, copy a task, accept, re-analyze after an edit.
+- Run on this repository (31 seconds, a page of 16.8 MB) and on XafHeadless (5 seconds). A killed server does not block the next run.
+- Not run on Linux or macOS.
+- Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-037/`).

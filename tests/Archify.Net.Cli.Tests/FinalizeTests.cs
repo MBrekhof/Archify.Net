@@ -115,6 +115,43 @@ public sealed class FinalizeTests
 
     static string Code(FinalizeResult result, int index = 0) => result.Summary["diagnostics"]![index]!["code"]!.GetValue<string>();
 
+    // PORT-037: codeAnalysisOffer (finalize.mjs:974-991, 1413-1425), for a repository with a C# source outside build output.
+    [Theory]
+    [InlineData("architecture", "src/a.cs", "showcase", true)]
+    [InlineData("architecture", "src/a.cs", "standard", true)]
+    [InlineData("workflow", "src/a.cs", "showcase", false)]
+    [InlineData("architecture", "src/a.py", "showcase", false)]
+    [InlineData("architecture", "src/obj/Debug/a.cs", "showcase", false)]
+    [InlineData("architecture", "node_modules/x/a.cs", "showcase", false)]
+    [InlineData("architecture", null, "showcase", false)]
+    public async Task Finalize_offers_code_analysis_after_a_passing_architecture_diagram(string type, string? file, string quality, bool offered)
+    {
+        using var w = new Workspace();
+        var (input, output) = (w.At("diagram.json"), w.At("diagram.html"));
+        if (file is not null)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(w.At("repo/" + file))!);
+            File.WriteAllText(w.At("repo/" + file), "class A { }", Utf8);
+        }
+        var linked = quality == "standard";
+        var source = linked ? """{"meta":{"quality_profile":"standard"},"components":[{"id":"a","href":"b.html"}]}""" : """{"meta":{"quality_profile":"showcase","repository":{"url":"https://example.com/r"}}}""";
+        File.WriteAllText(input, source, Utf8);
+        var delivery = PassingDelivery(input, output, source, quality: quality, type: type);
+        var runner = new FakeStages(stage => Result(stage == "deliver" ? delivery : stage == "check" ? PassingCheck(output, delivery["artifact"], delivery["receiptId"], quality)
+            : PassingBrowserCheck(output, delivery["artifact"], delivery["receiptId"], null)));
+
+        var finalized = await Finalize(new FinalizeRequest(type, input, output, w.Root) { RepoRoot = "repo", Quality = quality }, runner);
+
+        Assert.True(finalized.ExitCode == 0, Js.Stringify(finalized.Summary));
+        Assert.Equal(offered, finalized.Receipt.ContainsKey("codeAnalysisOffer"));
+        Assert.Equal(offered, finalized.Summary.ContainsKey("codeAnalysisOffer"));
+        if (!offered) return;
+        var offer = finalized.Summary["codeAnalysisOffer"]!.AsObject();
+        Assert.Equal(["action", "reason", "instruction", "dependencies", "diagramButton", "quality", "start", .. linked ? new[] { "linkedDiagrams" } : [], "reference"], offer.Select(p => p.Key));
+        Assert.Equal(!linked, (bool)offer["diagramButton"]!);
+        Assert.Equal(["archify", "start", Path.Join(w.Root, "repo"), "--ir", input, "--quality", quality], offer["start"]!["argv"]!.AsArray().Select(a => (string?)a));
+    }
+
     // T:131
     [Fact]
     public async Task Finalize_reuses_delivery_validation_runs_one_build_and_keeps_full_stage_receipts_out_of_its_compact_summary()

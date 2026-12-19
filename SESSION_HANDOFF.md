@@ -25,11 +25,23 @@ Updated 2026-12-19 (night): **PORT-044 (C5) closes the Code Analysis chain**; `c
 
 Updated 2026-12-19 (late night): **PORT-038 (`task`, questions about a function, `verify-change`)** is built, reviewed and merged.
 
+Updated 2026-12-19 (last): **PORT-037 (`archify start`, the live Code Analysis page)** is built, reviewed and merged.
+
 ## Next
 
-- No card is in Doing. Open after the chain: PORT-037 (`start`, `serve`), PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
-- The Browser category last ran on 2026-12-19, green (93), before PORT-038; it runs when Martin asks.
+- **PORT-048 (CARD-3642) is next** (Martin, 2026-12-19): any language that a facts file declares, by a generic rule. The card holds the plan;
+  read it before adding text about languages to this repository.
+- No card is in Doing. Open after the chain: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
+- The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19).
+
+## State: PORT-037, the live page (2026-12-19)
+
+- `src/Archify.Net.CodeAnalysis/Page/Serve.cs` is the server (`HttpListener` on 127.0.0.1), `Snapshot.cs` renders and writes a page.
+  `Prepare.cs` is split into `WithSession` and `RunAnalysis`; `prepare` and the server share both.
+- Fixtures `serve/*.json` come from upstream's own server: `node tools/capture-code-analysis-fixtures.mjs --only=serve`, seeds in
+  `tools/code-analysis-serve-seeds.mjs`. A seed whose server starts without an error must stop by itself, or the capture hangs.
+- The browser tests leave screenshots in `tests/Archify.Net.Cli.Tests/bin/Debug/net10.0/serve-screens`.
 
 ## State: PORT-038, tasks and questions (2026-12-19)
 

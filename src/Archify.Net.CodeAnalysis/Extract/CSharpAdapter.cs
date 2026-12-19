@@ -54,6 +54,29 @@ static class CSharpAdapter
             .FindAll(f => f.EndsWith(".cs", StringComparison.Ordinal));
     }
 
+    // extract/shared/files.mjs hasDefaultAnalysisSources, for the one language the port reads itself: a look for one source file that stops
+    // after 8,192 entries. Any doubt means no.
+    public static bool HasDefaultSources(string root)
+    {
+        try
+        {
+            var exclude = Glob.Matcher([.. Ca.StringItems(Config.Defaults()["exclude"]), "**/bin/**", "**/obj/**"]);
+            var remaining = 8192;
+            var pending = new Stack<(DirectoryInfo Dir, string Rel)>([(new DirectoryInfo(SourceText.RealPath(root) ?? root), "")]);
+            while (pending.TryPop(out var at))
+                foreach (var entry in at.Dir.EnumerateFileSystemInfos())
+                {
+                    if (remaining-- == 0) return false;
+                    if (entry.Name is ".git" or "node_modules" || entry.Attributes.HasFlag(FileAttributes.ReparsePoint)) continue;
+                    var rel = at.Rel.Length > 0 ? $"{at.Rel}/{entry.Name}" : entry.Name;
+                    if (entry is DirectoryInfo dir) { if (!exclude($"{rel}/")) pending.Push((dir, rel)); }
+                    else if (rel.EndsWith(".cs", StringComparison.Ordinal) && !exclude(rel)) return true;
+                }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        return false;
+    }
+
     // Null when the tree has no C# sources.
     public static JsonObject? Extract(string root, JsonObject config)
     {

@@ -1,0 +1,305 @@
+{
+  "tree": "py-basic",
+  "args": [
+    "repo",
+    "--out",
+    "out"
+  ],
+  "files": {},
+  "steps": [
+    {
+      "send": "GET /",
+      "headers": {},
+      "body": null,
+      "facts": null,
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "response": "<PAGE:e3062d1b623c49700b11935e8e65db8f889ca3444ade85bb11668893f3b48b65><script>(<ASSET:serve-client.js>)(\"<TOKEN>\", {}, function createTranslator(messages = {}) {\n  return function t(message, values = {}) {\n    const text = Object.prototype.hasOwnProperty.call(messages, message) ? messages[message] : message;\n    return text.replace(/\\{([A-Za-z][A-Za-z0-9]*)\\}/g, (match, key) => Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : match);\n  };\n}, true, \"\\n<ASSET:entry.css>\")</script></body></html>",
+      "written": {}
+    },
+    {
+      "send": "GET /?analysis=open",
+      "headers": {},
+      "body": null,
+      "facts": null,
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "response": "<PAGE:e3062d1b623c49700b11935e8e65db8f889ca3444ade85bb11668893f3b48b65><script>(<ASSET:serve-client.js>)(\"<TOKEN>\", {}, function createTranslator(messages = {}) {\n  return function t(message, values = {}) {\n    const text = Object.prototype.hasOwnProperty.call(messages, message) ? messages[message] : message;\n    return text.replace(/\\{([A-Za-z][A-Za-z0-9]*)\\}/g, (match, key) => Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : match);\n  };\n}, true, \"\\n<ASSET:entry.css>\")</script></body></html>",
+      "written": {}
+    },
+    {
+      "send": "GET /analyze",
+      "headers": {},
+      "body": null,
+      "facts": null,
+      "status": 404,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "GET /favicon.ico",
+      "headers": {},
+      "body": null,
+      "facts": null,
+      "status": 404,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /",
+      "headers": {},
+      "body": null,
+      "facts": null,
+      "status": 404,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /analyze?x=1",
+      "headers": {},
+      "body": null,
+      "facts": null,
+      "status": 404,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "PUT /task",
+      "headers": {},
+      "body": null,
+      "facts": null,
+      "status": 404,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "GET /",
+      "headers": {
+        "Host": "evil.example"
+      },
+      "body": null,
+      "facts": null,
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /analyze",
+      "headers": {
+        "Host": "localhost:1"
+      },
+      "body": null,
+      "facts": "c71090bacd4a3706",
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /analyze",
+      "headers": {
+        "Origin": null
+      },
+      "body": null,
+      "facts": "c71090bacd4a3706",
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /analyze",
+      "headers": {
+        "Origin": "https://example.com"
+      },
+      "body": null,
+      "facts": "c71090bacd4a3706",
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /analyze",
+      "headers": {
+        "Origin": "null"
+      },
+      "body": null,
+      "facts": "c71090bacd4a3706",
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /analyze",
+      "headers": {
+        "X-Analysis-Token": null
+      },
+      "body": null,
+      "facts": "c71090bacd4a3706",
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /analyze",
+      "headers": {
+        "X-Analysis-Token": "wrong"
+      },
+      "body": null,
+      "facts": "c71090bacd4a3706",
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /task",
+      "headers": {
+        "Origin": null
+      },
+      "body": null,
+      "facts": null,
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /task",
+      "headers": {
+        "Origin": "https://example.com"
+      },
+      "body": null,
+      "facts": null,
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /task",
+      "headers": {
+        "Origin": "null"
+      },
+      "body": null,
+      "facts": null,
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /task",
+      "headers": {
+        "X-Analysis-Token": null
+      },
+      "body": null,
+      "facts": null,
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /task",
+      "headers": {
+        "X-Analysis-Token": "wrong"
+      },
+      "body": null,
+      "facts": null,
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /review",
+      "headers": {
+        "Origin": null
+      },
+      "body": null,
+      "facts": null,
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /review",
+      "headers": {
+        "Origin": "https://example.com"
+      },
+      "body": null,
+      "facts": null,
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /review",
+      "headers": {
+        "Origin": "null"
+      },
+      "body": null,
+      "facts": null,
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /review",
+      "headers": {
+        "X-Analysis-Token": null
+      },
+      "body": null,
+      "facts": null,
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /review",
+      "headers": {
+        "X-Analysis-Token": "wrong"
+      },
+      "body": null,
+      "facts": null,
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /task",
+      "headers": {},
+      "body": "{\"ids\":[\"COMP-000000000000\"]}",
+      "facts": null,
+      "status": 409,
+      "type": "application/json",
+      "response": "{\"error\":\"Run the analysis before building a task.\",\"diagnostics\":[{\"code\":\"task/no-analysis\",\"severity\":\"error\",\"message\":\"Run the analysis before building a task.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"click Code Analysis first\"]}]}",
+      "written": {}
+    },
+    {
+      "send": "POST /review",
+      "headers": {},
+      "body": "{\"action\":\"revoke\",\"id\":\"COMP-000000000000\"}",
+      "facts": null,
+      "status": 409,
+      "type": "application/json",
+      "response": "{\"error\":\"Run an analysis before reviewing a finding.\"}",
+      "written": {}
+    }
+  ]
+}

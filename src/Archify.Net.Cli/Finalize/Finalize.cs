@@ -211,6 +211,26 @@ internal static partial class FinalizeGate
 
     static bool AllChecksPassed(JsonNode? checks) => checks is JsonArray array && array.Count > 0 && array.All(check => check is JsonObject && IsTrue(P(check, "ok")));
 
+    // finalize.mjs codeAnalysisOffer. The command is `archify`, not this process: the MCP server finalizes as well. Nothing can be missing.
+    static JsonObject CodeAnalysisOffer(byte[] bytes, string root, string candidate, string quality)
+    {
+        var doc = DiagramLoader.ParseNode(Encoding.UTF8.GetString(bytes));
+        var offer = new JsonObject
+        {
+            ["action"] = "offer-code-analysis",
+            ["reason"] = "Archify’s built-in Architecture Diagnosis adds component findings, a radial star map, and a rotatable 3D view of repository dependencies.",
+            ["instruction"] = "Use the referenced pitch once per repository and wait for consent before starting.",
+            ["dependencies"] = "installed",
+            ["diagramButton"] = P(P(doc, "meta"), "repository").Truthy(),
+            ["quality"] = quality,
+            ["start"] = new JsonObject { ["argv"] = new JsonArray("archify", "start", root, "--ir", candidate, "--quality", quality) },
+        };
+        if (P(P(doc, "meta"), "parentHref").Truthy() || P(doc, "components") is JsonArray components && components.Any(c => P(c, "href").Truthy() || P(c, "drilldowns") is JsonArray { Count: > 0 }))
+            offer["linkedDiagrams"] = true;
+        offer["reference"] = "references/delivery-contract.md#architecture-diagnosis-offer";
+        return offer;
+    }
+
     static bool ValidCheckComposition(JsonNode? receipt, string quality)
     {
         var composition = P(receipt, "composition");
@@ -849,7 +869,7 @@ internal static partial class FinalizeGate
                 if (ok) receipt["autoRepair"] = repair.Outcome("applied");
                 else RestoreRepair();
             }
-            // finalize.mjs:1407-1412; codeAnalysisOffer (:1413-1425) is not emitted (docs/deviations.md)
+            // finalize.mjs:1407-1425
             if (ok && request.RepoRoot is { Length: > 0 } && type != "explainer")
             {
                 var source = P(P(stages["deliver"], "receipt"), "evidence");
@@ -867,6 +887,13 @@ internal static partial class FinalizeGate
                     references["guidance"] = "For a repository diagram, pin meta.repository and cite the source ranges on its primary elements, then rerun finalize.";
                 }
                 receipt["repositoryReferences"] = references;
+                // The optional offer must never invalidate a successful delivery.
+                try
+                {
+                    var root = NodePath.Resolve(request.Cwd, request.RepoRoot);
+                    if (type == "architecture" && CodeAnalysis.CSharpAdapter.HasDefaultSources(root)) receipt["codeAnalysisOffer"] = CodeAnalysisOffer(candidateBytes!, root, resolvedInput, quality);
+                }
+                catch (Exception) { }
             }
             receipt["artifact"] = ok ? Spread(new JsonObject { ["path"] = resolvedOutput }, P(P(stages["deliver"], "receipt"), "artifact")) : Identity(resolvedOutput);
             receipt["finishedAt"] = Iso(services.Now());
@@ -1153,6 +1180,7 @@ internal static partial class FinalizeGate
         compact["diagnosticSummary"] = summary;
         CopyIfPresent(compact, "evidence", receipt);
         if (P(receipt, "repositoryReferences").Truthy()) compact["repositoryReferences"] = P(receipt, "repositoryReferences")!.DeepClone();
+        if (P(receipt, "codeAnalysisOffer").Truthy()) compact["codeAnalysisOffer"] = P(receipt, "codeAnalysisOffer")!.DeepClone();
         compact["visualReview"] = P(receipt, "visualReview").Truthy() ? P(receipt, "visualReview")!.DeepClone() : "not-requested";
         CopyIfPresent(compact, "durationMs", receipt);
         if (P(receipt, "browserCheck").Truthy()) compact["browserCheck"] = P(receipt, "browserCheck")!.DeepClone();

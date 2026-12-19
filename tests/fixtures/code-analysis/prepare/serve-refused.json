@@ -1,0 +1,86 @@
+{
+  "tree": "py-basic",
+  "files": {
+    "bad.json": "{ nope\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "serve"
+      ],
+      "facts": null,
+      "exit": 0,
+      "stdout": "Usage:\n  archify code-analysis serve <repo-root> --out <dir> [--ir <architecture.json>] [--locale en|zh-CN]\n                              [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language ts|py|java|go|rust|c|cpp] [--map overlay-map.json] [--config file.json]\n                              [--baseline baseline.json] [--quality standard|showcase]\n\nWithout --ir, opens a standalone workbench with Atlas and analyzes on page load.\nWith --ir, delivers the authored diagram and waits for a Code Analysis click.\nRe-analyze runs again after source changes; --locale overrides the IR locale.\nThe page can request an AI optimization task for selected findings (POST /task),\nchecked against the current working tree.\nOutput: with --ir, <dir>/architecture.html (Archify's artifact, untouched); always\n<dir>/analysis/{raw-facts,module-graph,findings,review,overview}.json + repo.analysis.html;\nthe run before is kept in <dir>/analysis.previous and compared with.\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "args": [
+        "serve",
+        "--help"
+      ],
+      "facts": null,
+      "exit": 0,
+      "stdout": "Usage:\n  archify code-analysis serve <repo-root> --out <dir> [--ir <architecture.json>] [--locale en|zh-CN]\n                              [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language ts|py|java|go|rust|c|cpp] [--map overlay-map.json] [--config file.json]\n                              [--baseline baseline.json] [--quality standard|showcase]\n\nWithout --ir, opens a standalone workbench with Atlas and analyzes on page load.\nWith --ir, delivers the authored diagram and waits for a Code Analysis click.\nRe-analyze runs again after source changes; --locale overrides the IR locale.\nThe page can request an AI optimization task for selected findings (POST /task),\nchecked against the current working tree.\nOutput: with --ir, <dir>/architecture.html (Archify's artifact, untouched); always\n<dir>/analysis/{raw-facts,module-graph,findings,review,overview}.json + repo.analysis.html;\nthe run before is kept in <dir>/analysis.previous and compared with.\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "args": [
+        "serve",
+        "repo"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "serve requires --out\nUsage:\n  archify code-analysis serve <repo-root> --out <dir> [--ir <architecture.json>] [--locale en|zh-CN]\n                              [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language ts|py|java|go|rust|c|cpp] [--map overlay-map.json] [--config file.json]\n                              [--baseline baseline.json] [--quality standard|showcase]\n\nWithout --ir, opens a standalone workbench with Atlas and analyzes on page load.\nWith --ir, delivers the authored diagram and waits for a Code Analysis click.\nRe-analyze runs again after source changes; --locale overrides the IR locale.\nThe page can request an AI optimization task for selected findings (POST /task),\nchecked against the current working tree.\nOutput: with --ir, <dir>/architecture.html (Archify's artifact, untouched); always\n<dir>/analysis/{raw-facts,module-graph,findings,review,overview}.json + repo.analysis.html;\nthe run before is kept in <dir>/analysis.previous and compared with.\n",
+      "written": {}
+    },
+    {
+      "args": [
+        "serve",
+        "repo",
+        "--out",
+        "out",
+        "--bogus",
+        "x"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "Invalid option: --bogus\nUsage:\n  archify code-analysis serve <repo-root> --out <dir> [--ir <architecture.json>] [--locale en|zh-CN]\n                              [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language ts|py|java|go|rust|c|cpp] [--map overlay-map.json] [--config file.json]\n                              [--baseline baseline.json] [--quality standard|showcase]\n\nWithout --ir, opens a standalone workbench with Atlas and analyzes on page load.\nWith --ir, delivers the authored diagram and waits for a Code Analysis click.\nRe-analyze runs again after source changes; --locale overrides the IR locale.\nThe page can request an AI optimization task for selected findings (POST /task),\nchecked against the current working tree.\nOutput: with --ir, <dir>/architecture.html (Archify's artifact, untouched); always\n<dir>/analysis/{raw-facts,module-graph,findings,review,overview}.json + repo.analysis.html;\nthe run before is kept in <dir>/analysis.previous and compared with.\n",
+      "written": {}
+    },
+    {
+      "args": [
+        "serve",
+        "repo",
+        "--out",
+        "out",
+        "--locale",
+        "fr"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "--locale must be en or zh-CN.\n",
+      "written": {}
+    },
+    {
+      "args": [
+        "serve",
+        "repo",
+        "--out",
+        "out",
+        "--ir",
+        "bad.json"
+      ],
+      "facts": null,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Expected property name or '}' in JSON at position 2 (line 1 column 3)\n",
+      "written": {}
+    }
+  ]
+}

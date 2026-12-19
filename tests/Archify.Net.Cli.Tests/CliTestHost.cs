@@ -176,7 +176,7 @@ public static class UsageEdit
     // this list with card C11.
     static readonly (string Command, int Lines)[] Out =
     [
-        ("start", 1), ("code-analysis", 4), ("story", 7), ("compare", 1), ("preview", 1), ("export-svg", 1), ("pr", 4), ("migrate", 1), ("brands", 2),
+        ("code-analysis", 4), ("story", 7), ("compare", 1), ("preview", 1), ("export-svg", 1), ("pr", 4), ("migrate", 1), ("brands", 2),
     ];
 
     // usage() as Node printed it: the help fixture minus console.log's "\n".
@@ -184,8 +184,8 @@ public static class UsageEdit
     public static readonly string Edited = Edit(Upstream);
 
     // The unported commands' lines go, each command checked on its own; install-browser follows doctor. PORT-040 keeps
-    // code-analysis check and PORT-042 prepare, with the facts input (decision 5); PORT-038 task, without --base-root, and verify-change.
-    static string[] CodeAnalysis => ["  archify code-analysis prepare <repo-root> ", "  archify code-analysis check <repo-root> "];
+    // code-analysis check and PORT-042 prepare, with the facts input (decision 5); PORT-037 start, also with it; PORT-038 task, without --base-root, and verify-change.
+    static string[] CodeAnalysis => ["  archify code-analysis prepare <repo-root> ", "  archify code-analysis check <repo-root> ", "  archify start <repo-root> "];
     static string[] Kept => [.. CodeAnalysis, "  archify code-analysis verify-change ", "  archify code-analysis task "];
     static string Edit(string usage)
     {

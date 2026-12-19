@@ -130,8 +130,9 @@ Native diagrams also need the `archify` CLI or the `archify-mcp` server: this pa
 ## Archify.Net differences
 
 - These upstream commands are not available, and an agent must not run them even when a reference mentions them: `preview` (an explainer included), `compare`, `brands` (query and capture), `migrate`, and `bin/recover-output.mjs`.
-- Code Analysis is ported in part; see Code Analysis below. `start`, `code-analysis serve`, `drift`, `verify-drift` and `import-review` are not: do not run them, and ignore the Architecture Diagnosis offer, the Code Analysis button and `start.argv` in the delivery contract.
-- Guided stories and video (`story`), pull-request review packs (`pr`) and the README SVG export (`export-svg`) are not ported. A passing Architecture `finalize` never carries the Architecture Diagnosis offer, so there is nothing to offer after it. The Viewer's own export menu still saves SVG.
+- Code Analysis is ported in part; see Code Analysis below. `drift`, `verify-drift` and `import-review` are not: do not run them. `start` and its other name `code-analysis serve` work, without `--pr`, `--base` and `--head`.
+- The Architecture Diagnosis offer of the delivery contract comes only when the repository has C# files, because the port reads no other language itself. Its components are never missing. Run `start.argv` as it is, without `--language`, and ignore the contract's link to the Code Analysis guide.
+- Guided stories and video (`story`), pull-request review packs (`pr`) and the README SVG export (`export-svg`) are not ported. The Viewer's own export menu still saves SVG.
 - Pages carry no feedback footer unless the input sets `meta.feedback_links` (or the explainer's `@meta feedback_links`) to `true`.
 - `browser-check` and `finalize` use Playwright's Chromium (install it with `archify install-browser`); `ARCHIFY_CHROME`, Edge discovery and the `__COMPAT_LAYER` note in the delivery contract do not apply.
 - `deliver --open` reports that opening is unsupported. Open the HTML file yourself if the user asks.
@@ -148,6 +149,7 @@ Use it when the user asks about a repository's architecture health: module coupl
 - Another language: the same command with `--facts <raw-facts.json>`, a file upstream's archify wrote. Without one the command stops with `extract/adapter-unavailable`; say that the port reads C# only.
 - Mixed repository: only the `.cs` files are analyzed. The report lists the files of other languages as not analyzed; say so when delivering.
 - Add `--ir <architecture.json>` only when a relevant architecture diagram already exists; the page then shows the findings on it.
+- Live page: `archify start <repo-root> [--ir <architecture.json>] [--out <dir>]` prints a local URL and runs until it is stopped. Start it in the background and give the user the URL. The page analyzes when it opens, or on a click on **Code Analysis** with `--ir`. It can re-analyze after an edit, check a task against the current files, and accept or revoke a finding. Stop it when the user is done.
 - Headless: `archify code-analysis check <repo-root> [--out <dir>] [--json]` prints the ranked findings. Exit code `1` means findings at or above `--fail-on` (default `warning`), not a failure of the command.
 - Cycles are between files and between directories, not between classes: files whose classes refer to each other give a `coupling/import-cycle` warning, and directories that do so a `coupling/cycle` error. In C# both are common and compile fine. References through `var`, `new()`, Razor, XAML and NuGet types are not seen. Read the cited source before judging a finding; a finding is static evidence, not a proven defect, and no finding proves nothing either.
 - One finding for a coding agent: `archify code-analysis task <analysis-dir> --finding <id> --root <repo-root>` prints the task text with the cited code. `<analysis-dir>` is `check --out`'s directory, or the `analysis` folder `prepare` wrote.

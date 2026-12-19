@@ -4,12 +4,11 @@ using Archify.Net.CodeAnalysis;
 namespace Archify.Net.Cli.Commands;
 
 // bin/archify.mjs:216-229 `code-analysis` dispatch and bin/check.mjs's main block. PORT-040 decision 5: `check` runs the port;
-// PORT-042 `prepare`; PORT-038 `task` and `verify-change`; the other subcommands name the card that ports them.
+// PORT-042 `prepare`; PORT-038 `task` and `verify-change`; PORT-037 `serve` and `archify start`; the other subcommands name the card that ports them.
 public static class CodeAnalysisCommand
 {
     static readonly Dictionary<string, string> NotPorted = new()
     {
-        ["serve"] = "PORT-037",
         ["drift"] = "PORT-039", ["verify-drift"] = "PORT-039", ["import-review"] = "PORT-019",
     };
 
@@ -22,6 +21,7 @@ public static class CodeAnalysisCommand
             return 1;
         }
         if (sub == "prepare") return RunPrepare(args[1..], io);
+        if (sub == "serve") return RunServe(args[1..], io);
         if (sub == "task") return RunTask(args[1..], io);
         if (sub == "verify-change") return RunVerifyChange(args[1..], io);
         if (sub != "check")
@@ -91,17 +91,54 @@ public static class CodeAnalysisCommand
 
     static Check.Host HostOf(CliIo io) => new(io.Cwd, OperatingSystem.IsWindows(), warning => io.Err($"Warning: {warning}"));
 
+    static (int, string, string) RunArchify(string[] argv, CliIo io)
+    {
+        StringWriter stdout = new(), stderr = new();
+        return (Cli.Run(argv, io with { Stdout = stdout, Stderr = stderr }), stdout.ToString(), stderr.ToString());
+    }
+
+    // bin/archify.mjs:201-215 `start`: the live page, in a new temporary directory unless --out names one.
+    public static int RunStart(string[] args, CliIo io)
+    {
+        if (args.Length == 0 || args[0] is "--help" or "-h") { io.Out($"Usage: archify start {Cli.UsageOf("start")}"); return 0; }
+        if (!args.Contains("--out")) args = [.. args, "--out", Directory.CreateTempSubdirectory($"archify-{Ca.Sha256(Check.Resolve(io.Cwd, args[0]))[..16]}-").FullName];
+        return RunServer(args, io, view => $"Archify: {view.Url}\n" + (view.Delivered is { } diagram
+            ? $"Diagram: {diagram}\nOpen the URL, then click \"Code Analysis\" to analyze."
+            : $"Analysis: {Path.Join(view.Out, "analysis", "repo.analysis.html")}\nOpen the URL to analyze the repository.") + " Press Ctrl+C to stop.");
+    }
+
+    // bin/serve.mjs main block.
+    static int RunServe(string[] args, CliIo io)
+    {
+        if (args.Length == 0 || args[0] is "--help" or "-h") { io.Out(Prepare.ServeUsage); return 0; }
+        return RunServer(args, io, view => (view.Delivered is { } diagram ? $"Diagram delivered: {diagram}" : "Standalone analysis")
+            + $"\nCode Analysis: {view.Url}\n{(view.Delivered is not null ? "Open the URL and click \"Code Analysis\"." : "Open the URL to analyze the repository.")} Press Ctrl+C to stop.");
+    }
+
+    static int RunServer(string[] args, CliIo io, Func<Serve, string> announce)
+    {
+        Serve view;
+        try { view = Serve.Start(args, HostOf(io), argv => RunArchify(argv, io)); }
+        catch (Exception error)
+        {
+            io.Err(error.Message);
+            return error is Prepare.UsageException ? 2 : 1;
+        }
+        using (view)
+        {
+            io.Out(announce(view));
+            io.Services.WaitForStop(view);
+        }
+        return 0;
+    }
+
     // bin/prepare.mjs main block: one JSON line, whatever happens.
     static int RunPrepare(string[] args, CliIo io)
     {
         if (args.Length == 0 || args[0] is "--help" or "-h") { io.Out(Prepare.Usage); return 0; }
         try
         {
-            io.Out(Js.Stringify(Prepare.Run(args, HostOf(io), argv =>
-            {
-                StringWriter stdout = new(), stderr = new();
-                return (Cli.Run(argv, io with { Stdout = stdout, Stderr = stderr }), stdout.ToString(), stderr.ToString());
-            })));
+            io.Out(Js.Stringify(Prepare.Run(args, HostOf(io), argv => RunArchify(argv, io))));
             return 0;
         }
         catch (Exception error)
