@@ -69,6 +69,16 @@ Ask Claude:
 Open the file in your browser.
 
 
+5. Check the structure of a C# repository (optional)
+----------------------------------------------------
+This reads the .cs files of a repository, without building it, and writes one page with dependency cycles, heavily used parts
+and complex functions:
+
+    C:\Tools\Archify.Net\app\archify.exe code-analysis prepare C:\path\to\repository --out C:\Temp\analysis
+
+Open C:\Temp\analysis\analysis\repo.analysis.html in your browser. Claude Code can do this for you; tell it where archify.exe is.
+
+
 If it does not work
 -------------------
 - Windows says the app is blocked: right-click the zip before unpacking, Properties, Unblock, then unpack again. A company policy

@@ -206,3 +206,10 @@ The full suite (`dotnet test`) runs 8695 tests: 7274 in `Archify.Net.Core.Tests`
 - `internal-leak` is off for `csharp` and `limsbasic`.
 - Test totals without the Browser category: Core 7274, Cli 1314, Mcp 14, 0 failed.
 - Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-043/`).
+
+## PORT-044 — Code Analysis C5: skill, documents, merge
+
+- `skill/archify/SKILL.md` has a Code Analysis section (when to use it, C# directly, other languages with `--facts`, how to read
+  the exit code and the limits); the hand-over README has the command. `SkillPackageTests` follows.
+- Review: Mistral Vibe, one implementation round (`docs/reviews/2026-12-19-PORT-044/`); a document card has no plan of its own.
+- The chain is merged into `master` with this card. Open on their own cards: PORT-037, PORT-038, PORT-039, PORT-045, PORT-046.

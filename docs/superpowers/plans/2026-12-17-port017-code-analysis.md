@@ -153,3 +153,9 @@ depends on C2.
   every golden as a check of `Js.Stringify`).
 - Open for each card's own plan: the exact capture seeds, the output-lock port (`lib/output.mjs`), the SARIF draft-04
   keyword set.
+
+## Outcome (2026-12-19)
+
+C1 to C5 are built: PORT-040, PORT-041, PORT-042, PORT-043 and PORT-044. `check` and `prepare` run on C# repositories directly and on
+other languages through `--facts`. Changed on the way: `internal-leak` is off for `csharp` and `limsbasic` (decision 8 had it on), and the
+`limsbasic-*` and `csharp-*` call resolutions moved to PORT-038, their first reader. Open: PORT-037, PORT-038, PORT-039, PORT-045, PORT-046.

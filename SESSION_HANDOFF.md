@@ -21,6 +21,15 @@ Updated 2026-12-19 (evening): **PORT-042 (C3, `prepare` and the analysis page)**
 
 Updated 2026-12-19 (night): **PORT-043 (C4, C# repositories)** is built, reviewed and pushed on `code-analysis`.
 
+Updated 2026-12-19 (night): **PORT-044 (C5) closes the Code Analysis chain**; `code-analysis` is merged into `master`.
+
+## Next
+
+- No card is in Doing. Open after the chain: PORT-037 (`start`, `serve`), PORT-038 (`task`, with the `csharp-*` and `limsbasic-*` call
+  facts), PORT-039 (drift), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
+- The Browser category last ran on 2026-12-18; it runs when Martin asks.
+- Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19).
+
 ## State: PORT-043, Code Analysis C4 (2026-12-19)
 
 - `code-analysis check` and `prepare` read a C# repository without `--facts`: `src/Archify.Net.CodeAnalysis/Extract/CSharpAdapter.cs`
@@ -28,7 +37,7 @@ Updated 2026-12-19 (night): **PORT-043 (C4, C# repositories)** is built, reviewe
   trees in `CodeAnalysisCSharpTests`, and a cross-check with mcpRoslyn (`docs/status.md`).
 - `calls` is empty; PORT-038 fills it (`csharp-*` resolutions in the schema patch). No per-project compilation: names declared in two
   projects count as `unknown` (at most 10 per repository in five real ones).
-- Roslyn adds about 20 MB to both published programs; `SatelliteResourceLanguages` is `en` in `Directory.Build.props`.
+- Roslyn adds about 10 MB to both published programs; `SatelliteResourceLanguages` is `en` in `Directory.Build.props`.
 
 ## State: PORT-042, Code Analysis C3 (2026-12-19)
 
@@ -78,7 +87,7 @@ Updated 2026-12-19 (night): **PORT-043 (C4, C# repositories)** is built, reviewe
   was byte-identical). `CodeAnalysisReplayTests` replays every case through `Cli.Run` (77 command steps, 72 written
   files, byte compare). Test totals after the docs commit (Browser included): Core 7272, Cli 1323 (167 code-analysis),
   Mcp 17, 0 failed. Docs: README "Code Analysis", `docs/status.md`, `docs/deviations.md` "Code Analysis (PORT-040)",
-  `upstream/UPSTREAM.md`, the plan's Outcome. `skill/archify/SKILL.md` still says Code Analysis is not ported (PORT-044).
+  `upstream/UPSTREAM.md`, the plan's Outcome.
 - The top-level usage keeps upstream's `code-analysis check` line with `[--facts raw-facts.json]`; `UsageEdit` in
   `CliTestHost.cs` drops the other nine code-analysis lines.
 - Refusals unique to the port: no `--facts` → `extract/adapter-unavailable`; `--language` ≠ facts → `cli/usage`;

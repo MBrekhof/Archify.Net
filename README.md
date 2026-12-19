@@ -48,8 +48,8 @@ The port moved from archify 3.2.0 to 3.3.5 (December 2026). New and improved, al
 - **Licence and page defaults.** Archify is Apache-2.0 since 3.3.x and so is the port. Pages carry the port's own notices,
   and no feedback footer unless the input sets `meta.feedback_links: true`.
 
-Code Analysis is under way as its own chain (PORT-017): `code-analysis check` and `prepare` are ported (see [Code Analysis](#code-analysis));
-its other subcommands and `start` are not yet. Not ported: stories and video (`story`), PR review packs (`pr`) and the README
+Code Analysis was ported as its own chain (PORT-017): `code-analysis check` and `prepare` (see [Code Analysis](#code-analysis)).
+Its other subcommands and `start` are not ported yet. Not ported either: stories and video (`story`), PR review packs (`pr`) and the README
 SVG export (`export-svg`). Details per card are in [`docs/status.md`](docs/status.md).
 
 ## Contents
@@ -91,6 +91,7 @@ The port is built library first (`Archify.Net.Core`), then a CLI, then an MCP se
 | PORT-041 | Code Analysis C2: findings imported from SARIF 2.1.0, ESLint, Ruff and GitHub review reports (`external` in the config) | Done |
 | PORT-042 | Code Analysis C3: `archify code-analysis prepare`, the offline analysis page (findings, AI tasks, Atlas, Atlas 3D on a diagram) | Done |
 | PORT-043 | Code Analysis C4: C# repositories are read directly, with Roslyn and without a build | Done |
+| PORT-044 | Code Analysis C5: the skill and the documents, chain merged | Done |
 
 The full suite (`dotnet test`) runs 8695 tests: 7274 in `Archify.Net.Core.Tests`, 1404 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-043, 2026-12-19, 0 failed; the 93 tests of the Browser category last ran on 2026-12-18).
 Per-phase parity results and test counts are in [`docs/status.md`](docs/status.md).
@@ -408,7 +409,7 @@ src/Archify.Net.Core/        the library
   Evidence/                  repository evidence verifier, remote URL parser, git runner
   Pele/                      the Pele 1.3.0 chart port (six chart types)
   Explainer/                 the explainer type: parser, validator, preparation, renderer, checker, panel patch, and the chart entry points
-src/Archify.Net.CodeAnalysis/ Code Analysis: config, module graph, rules, review and baseline, overview, diagram alignment, check, prepare and the page
+src/Archify.Net.CodeAnalysis/ Code Analysis: config, module graph, rules, review and baseline, overview, diagram alignment, check, prepare, the page and the C# extractor
 src/Archify.Net.Cli/         the archify dotnet tool: dispatch, commands, delivery (lock, journal, sidecars), browser gates, finalize
 src/Archify.Net.Mcp/         the archify-mcp stdio MCP server (archify_guide, archify_validate, archify_render, archify_finalize, archify_patch)
 skill/archify/               self-contained agent skill package (SKILL.md, references/, schemas/, examples/)
@@ -466,8 +467,8 @@ new case in an existing group (`run`, `rules`, `review`, `diagram`, `errors`, `o
 - TRANS-001 plan (English explainer showcase): `docs/superpowers/plans/2026-10-25-trans001-showcase-english.md`.
 - Re-pin to 3.3.5: the chain plan `docs/superpowers/plans/2026-12-14-port014-upstream-335.md` (C1 to C15, each with its own plan
   in the same folder); reviews per card in `docs/reviews/`.
-- Code Analysis: the chain plan `docs/superpowers/plans/2026-12-17-port017-code-analysis.md` and the C1 plan
-  `docs/superpowers/plans/2026-12-17-port040-code-analysis-c1.md`.
+- Code Analysis: the chain plan `docs/superpowers/plans/2026-12-17-port017-code-analysis.md` (C1 to C4 each have their own
+  plan in the same folder).
 - `SESSION_HANDOFF.md`: current state, carried items and the next step.
 
 ## Known deviations from upstream

@@ -46,7 +46,7 @@ public sealed partial class SkillPackageTests
         "`migrate`",
         "`bin/recover-output.mjs`",
         "`deliver --open`",
-        "`code-analysis`",
+        "`code-analysis serve`",
         "`start`",
         "`story`",
         "`pr`",
