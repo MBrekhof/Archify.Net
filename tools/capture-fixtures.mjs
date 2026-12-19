@@ -1446,21 +1446,27 @@ write('fixtures/js/dates.json', dateStrings.map((s) => ({ s, inSchema: AT_SHAPE.
 // Acceptance battery: IANA ids, case variants, legacy links, fixed offsets in V8's accepted and rejected spellings, Windows display ids.
 const zoneIds = ['UTC', 'Etc/UTC', 'GMT', 'Asia/Shanghai', 'America/New_York', 'Europe/Berlin', 'Asia/Kolkata', 'Pacific/Chatham', 'Australia/Lord_Howe',
   'asia/shanghai', 'America/new_york', 'Asia/Calcutta', 'US/Eastern', 'EST', 'PST', 'Etc/GMT+8', '+08:00', '-05:30', '+0800', '+08', '+08:00:00', '+8:00',
-  'China Standard Time', 'Eastern Standard Time', 'Mars/Olympus', '', 'UTC+8', 'utc', 'est', 'japan', 'etc/utc', 'america/new_york'];
+  'China Standard Time', 'Eastern Standard Time', 'Mars/Olympus', '', 'UTC+8', 'utc', 'est', 'japan', 'etc/utc', 'america/new_york',
+  // TZ-001: ids only ICU resolves on Windows, the one ICU id V8 rejects, and ICU's answer to an unknown id.
+  'CET', 'EET', 'MET', 'WET', 'America/Ciudad_Juarez', 'Antarctica/Troll', ...['AST4', 'AST4ADT', 'CST6', 'CST6CDT', 'EST5', 'EST5EDT', 'HST10', 'MST7', 'MST7MDT', 'PST8',
+    'PST8PDT', 'YST9', 'YST9YDT'].map((id) => `SystemV/${id}`), 'Factory', 'Etc/Unknown'];
 const zoneValid = zoneIds.map((id) => { try { new Intl.DateTimeFormat('en-US', { timeZone: id }); return { id, valid: true }; } catch { return { id, valid: false }; } });
-const wallZones = ['UTC', 'Asia/Shanghai', 'America/New_York', 'Europe/Berlin', 'Asia/Kolkata', 'Pacific/Chatham', 'Australia/Lord_Howe', '+08:00', '-05:30', '+0800', '+08', 'Australia/Sydney'];
+const wallZones = ['UTC', 'Asia/Shanghai', 'America/New_York', 'Europe/Berlin', 'Asia/Kolkata', 'Pacific/Chatham', 'Australia/Lord_Howe', '+08:00', '-05:30', '+0800', '+08', 'Australia/Sydney',
+  'CET', 'America/Ciudad_Juarez', 'Antarctica/Troll', 'SystemV/EST5EDT', 'Africa/Monrovia', 'Africa/Cairo', 'America/Nuuk', 'America/Asuncion'];
 const instants = ['2026-03-08T06:59:59Z', '2026-03-08T07:00:00Z', '2026-03-08T07:00:00.750Z', '2026-11-01T05:59:59Z', '2026-11-01T06:00:00Z', '2026-11-01T06:30:00Z',
   '2026-10-01T02:00:00Z', '2026-10-04T16:00:00Z', '2026-04-05T02:30:00Z', '2026-01-01T00:00:00Z', '2026-12-31T23:59:59Z', '1970-01-01T00:00:00Z', '1969-12-31T23:59:59Z',
-  '0001-01-01T00:00:00Z', '0099-01-01T00:00:00Z', '0000-01-01T00:00:00Z', '9999-12-31T23:59:59Z', '+010000-01-01T00:00:00Z'].map((s) => Date.parse(s));
+  '0001-01-01T00:00:00Z', '0099-01-01T00:00:00Z', '0000-01-01T00:00:00Z', '9999-12-31T23:59:59Z', '+010000-01-01T00:00:00Z',
+  '1900-01-01T00:00:00Z', '1972-01-07T00:00:00Z', '2026-07-15T12:00:00Z'].map((s) => Date.parse(s));
 function wallParts(timezone, ms) {   // verbatim render-timeline.mjs:113-119
   const partsFormat = new Intl.DateTimeFormat('en-US', { timeZone: timezone, hourCycle: 'h23', era: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const parts = Object.fromEntries(partsFormat.formatToParts(new Date(ms)).map((part) => [part.type, part.value]));
   return { y: parts.era === 'BC' ? String(1 - Number(parts.year)) : parts.year, mo: parts.month, d: parts.day, h: parts.hour, mi: parts.minute, s: parts.second };
 }
-// `guaranteed`: rows the port must reproduce exactly — UTC and fixed offsets for every year, every zone for 2026 and 9999. The other
-// rows (LMT years 0000/0001/0099, and 1969/1970 for zones whose OS rule is extrapolated backwards) are the stated deviation and are
-// kept for information only.
-const guaranteedWall = (zone, ms) => zone === 'UTC' || /^[+-]\d{2}(:?\d{2})?$/.test(zone) || ms >= Date.parse('2026-01-01T00:00:00Z');
+// `guaranteed`: rows the port must reproduce exactly. The others are the stated deviation and kept for information only: dates
+// after local mean time that TimeZoneInfo answers by extrapolating its first rule backwards, and the history of CET, which tzdata
+// 2024b made a link to Brussels (icu.dll has 2022g) (TZ-001).
+const guaranteedWall = (zone, ms) => ms >= Date.parse('2026-01-01T00:00:00Z') || (ms < Date.parse('1800-01-01T00:00:00Z') && zone !== 'CET')
+  || /^(UTC|[+-].*|Asia\/Shanghai|America\/Ciudad_Juarez|Antarctica\/Troll|SystemV\/.*|Africa\/Monrovia)$/.test(zone);
 write('fixtures/js/time-zones.json', { valid: zoneValid,
   wall: wallZones.flatMap((zone) => instants.map((ms) => ({ zone, ms, guaranteed: guaranteedWall(zone, ms), parts: wallParts(zone, ms) }))) });
 

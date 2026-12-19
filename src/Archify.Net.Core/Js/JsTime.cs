@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 
@@ -38,18 +39,17 @@ public static partial class Js
     /// True iff <c>new Intl.DateTimeFormat('en-US', { timeZone: id })</c> does not throw (time-zones.json "valid"). IANA ids match
     /// case-insensitively against ICU's own list, as V8 does.
     /// Deviation, by host: a Windows host with icu.dll gets the full ICU list. On non-Windows hosts the list is not read, and only
-    /// exact-case IANA ids are accepted, through TimeZoneInfo. On Windows without ICU (builds before 10 1903, Server 2019, or
-    /// System.Globalization.UseNls=true) TimeZoneInfo cannot resolve IANA ids, so only UTC and fixed-offset zones are accepted.
-    /// Deviation: ids present in V8's ICU but absent from, or unresolvable by, the Windows ICU/TimeZoneInfo build are rejected; the
-    /// set varies with the OS build. On this machine (ICU 72.1, 2026-10-14) examples are CET, EET, MET, WET, America/Ciudad_Juarez,
-    /// Antarctica/Troll, Asia/Urumqi, Asia/Kashgar, Antarctica/Vostok, America/Coyhaique and the SystemV/* legacy ids.
+    /// exact-case IANA ids are accepted, through TimeZoneInfo. On Windows without icu.dll (builds before 10 1903, Server 2019)
+    /// TimeZoneInfo cannot resolve IANA ids, so only UTC and fixed-offset zones are accepted.
+    /// Deviation: ids V8's ICU knows and the Windows ICU does not are rejected; the set varies with the OS build. With ICU 72.1 it is
+    /// Asia/Urumqi, Asia/Kashgar, Antarctica/Vostok and America/Coyhaique.
     /// </summary>
     // ponytail: V8 parity — rule order: UTC, fixed offset, exact IANA→Windows mapping, then the ICU case-insensitive list.
     public static bool IsIanaTimeZone(string id) =>
         id == "UTC" || FixedOffsetMs(id) is not null || TimeZoneInfo.TryConvertIanaIdToWindowsId(id, out _)
         || (IcuZones.Value is null
             ? IanaShaped.IsMatch(id) && TimeZoneInfo.TryFindSystemTimeZoneById(id, out _)
-            : CanonicalZoneId(id) is { } c && TimeZoneInfo.TryFindSystemTimeZoneById(c, out _));
+            : CanonicalZoneId(id) is not null);
 
     // ponytail: V8 parity — ICU's spelling of a zone id, matched case-insensitively ("asia/shanghai" → "Asia/Shanghai"); null when
     // ICU does not list it or the ICU list is unavailable (non-Windows, or Windows without icu.dll).
@@ -71,13 +71,15 @@ public static partial class Js
                     if (Marshal.PtrToStringUni(p, len) is { } zone) map[zone] = zone;
             }
             finally { Icu.uenum_close(e); }
+            map.Remove("Factory");   // the one id of ICU's list that V8 rejects
+            Icu.At("UTC", 0, Icu.Offset); Icu.At("UTC", 0, Icu.Next);   // a missing ucal_* export degrades here, not in ZoneWall
             return status > 0 ? null : map;
         }
         catch { return null; }   // ponytail: any failure (no icu.dll before Windows 10 1903, missing export, …) degrades to the exact-case path
     });
 
-    // ponytail: ucal_openTimeZones / uenum_unext / uenum_close from the OS icu.dll (Windows 10 1903+), Windows-only. Linux ICU exports
-    // version-suffixed names (ucal_openTimeZones_74); add a suffix probe if the off-Windows deviation matters.
+    // ponytail: the OS icu.dll (Windows 10 1903+), Windows-only. Linux keeps TimeZoneInfo by choice: its tzdata is newer than its ICU's,
+    // whose exports also carry version suffixes (ucal_open_74).
     static class Icu
     {
         [DllImport("icu.dll", CallingConvention = CallingConvention.Cdecl), DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -86,6 +88,39 @@ public static partial class Js
         internal static extern IntPtr uenum_unext(IntPtr e, out int len, ref int status);
         [DllImport("icu.dll", CallingConvention = CallingConvention.Cdecl), DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         internal static extern void uenum_close(IntPtr e);
+        [DllImport("icu.dll", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Unicode), DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        static extern IntPtr ucal_open(string zoneId, int length, IntPtr locale, int type, ref int status);
+        [DllImport("icu.dll", CallingConvention = CallingConvention.Cdecl), DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        static extern void ucal_setMillis(IntPtr calendar, double ms, ref int status);
+        [DllImport("icu.dll", CallingConvention = CallingConvention.Cdecl), DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        static extern int ucal_get(IntPtr calendar, int field, ref int status);
+        [DllImport("icu.dll", CallingConvention = CallingConvention.Cdecl), DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        static extern sbyte ucal_getTimeZoneTransitionDate(IntPtr calendar, int type, out double ms, ref int status);
+        [DllImport("icu.dll", CallingConvention = CallingConvention.Cdecl), DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        static extern void ucal_close(IntPtr calendar);
+
+        internal delegate double Query(IntPtr calendar, ref int status);
+
+        // One question to a calendar of `zone` (an id from IcuZones: ucal_open answers an unknown id with Etc/Unknown and no error)
+        // set to `ms`. Opened per call, a few microseconds: a UCalendar is not thread-safe.
+        internal static double At(string zone, double ms, Query query)
+        {
+            var status = 0;
+            var calendar = ucal_open(zone, zone.Length, IntPtr.Zero, 1 /* UCAL_GREGORIAN */, ref status);
+            try
+            {
+                ucal_setMillis(calendar, ms, ref status);
+                var result = query(calendar, ref status);
+                return status > 0 ? throw new InvalidOperationException($"ICU error {status} for time zone {zone}") : result;
+            }
+            finally { ucal_close(calendar); }
+        }
+
+        // UCAL_ZONE_OFFSET + UCAL_DST_OFFSET
+        internal static double Offset(IntPtr calendar, ref int status) => ucal_get(calendar, 15, ref status) + ucal_get(calendar, 16, ref status);
+        // The zone's next (0) or previous (2) offset change; -∞ when there is none.
+        internal static double Next(IntPtr calendar, ref int status) => ucal_getTimeZoneTransitionDate(calendar, 0, out var ms, ref status) != 0 ? ms : double.NegativeInfinity;
+        internal static double Previous(IntPtr calendar, ref int status) => ucal_getTimeZoneTransitionDate(calendar, 2, out var ms, ref status) != 0 ? ms : double.NegativeInfinity;
     }
 
     // ponytail: V8 parity — ±HH[:MM] / ±HHMM with hour ≤ 23 and minute ≤ 59; `+08` means +08:00. Null when not a fixed offset.
@@ -102,15 +137,37 @@ public static partial class Js
     public readonly record struct WallClock(string Y, string Mo, string D, string H, string Mi, string S);
 
     // ponytail: V8 parity — wall(ms), render-timeline.mjs:116-119. Callers gate the zone with IsIanaTimeZone (TimeZoneInfo throws otherwise).
-    // Deviation (stated): non-fixed zones use the OS zone table, so LMT years (< ~1900) and pre-rule years differ from ICU.
+    // Deviation (stated): named zones use the OS's zone data, not V8's; see NamedOffsetMs.
     public static WallClock ZoneWall(string timeZone, double ms)
     {
         long floorMs = (long)Math.Floor(ms / 1000) * 1000;
-        long offsetMs = FixedOffsetMs(timeZone) ?? ZoneOffsetMs(TimeZoneInfo.FindSystemTimeZoneById(CanonicalZoneId(timeZone) ?? timeZone), floorMs);
+        long offsetMs = FixedOffsetMs(timeZone) ?? NamedOffsetMs(CanonicalZoneId(timeZone) ?? timeZone, floorMs);
         long local = floorMs + offsetMs, days = FloorDiv(local, DayMs), t = local - days * DayMs;
         var (y, mo, d) = CivilFromDays(days);
         static string Two(long v) => Num(v).PadLeft(2, '0');
         return new(Num(y), Two(mo), Two(d), Two(t / 3_600_000), Two(t / 60_000 % 60), Two(t / 1000 % 60));
+    }
+
+    // TZ-001 (Martin, 2026-12-19: hybrid). TimeZoneInfo has the current rules (Windows Update; icu.dll's tzdata stays at 2022g), but no
+    // history before its own first rule, and not every id. ICU answers for those ids and for instants before HistoryStart.
+    static long NamedOffsetMs(string zone, long ms) =>
+        IcuZones.Value is { } icu && icu.ContainsKey(zone) && ms < HistoryStart.GetOrAdd(zone, FindHistoryStart)
+            ? (long)Icu.At(zone, ms, Icu.Offset)
+            : ZoneOffsetMs(TimeZoneInfo.FindSystemTimeZoneById(zone), ms);
+
+    const double IcuDataEnd = 1672531200000;   // 2023-01-01T00:00:00Z
+
+    static readonly ConcurrentDictionary<string, double> HistoryStart = new(StringComparer.Ordinal);
+
+    // The instant from which TimeZoneInfo is asked: +∞ for an id it cannot resolve; the zone's last change for a zone it has one
+    // offset and no rules for; otherwise its first dated rule, or the end of local mean time when its first rule has no start.
+    // Never after 2023-01-01 for an id it knows: icu.dll's 2022g has nothing to add from there.
+    static double FindHistoryStart(string zone)
+    {
+        if (!TimeZoneInfo.TryFindSystemTimeZoneById(zone, out var z)) return double.PositiveInfinity;
+        if (z.GetAdjustmentRules() is not [var first, ..]) return Math.Min(IcuDataEnd, Icu.At(zone, MaxMs, Icu.Previous));
+        var rule = (first.DateStart.Ticks - DateTime.UnixEpoch.Ticks) / TimeSpan.TicksPerMillisecond;
+        return Math.Min(IcuDataEnd, Math.Max(rule, Icu.At(zone, MinMs - 366 * DayMs, Icu.Next)));
     }
 
     // ponytail: V8 parity — ZoneWall's offset lookup (fixture: time-zones.json `wall`; JsTimeTests past-MaxValue fact).

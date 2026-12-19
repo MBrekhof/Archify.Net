@@ -355,7 +355,7 @@ references were minted with Chromium headless shell 1243 on Windows fonts. The r
 
 The parity suite reads the goldens and fixtures committed under `tests/` and `upstream/`. It needs no network and no Node.
 Warnings are errors (`Directory.Build.props`). The time-zone tests assume Windows with ICU (Windows 10 1903 or later);
-two facts fail elsewhere by design (see the time-zone deviations in [`docs/deviations.md`](docs/deviations.md)).
+a few facts fail elsewhere by design (see the time-zone deviations in [`docs/deviations.md`](docs/deviations.md)).
 
 ## How parity is tested
 

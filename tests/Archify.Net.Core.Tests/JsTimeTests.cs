@@ -34,8 +34,8 @@ public class JsTimeTests
         Assert.True(Js.IsIanaTimeZone("+0800")); Assert.True(Js.IsIanaTimeZone("+08")); Assert.False(Js.IsIanaTimeZone("+08:00:00")); Assert.False(Js.IsIanaTimeZone("+8:00"));
     }
     [Fact] public void ZoneWall_matches_formatToParts_on_every_guaranteed_row()
-    {   // guaranteed = UTC and fixed offsets for every year, every zone for 2026/9999. The other rows are the stated OS-zone-table deviation (LMT
-        // before ~1900, pre-rule years for Chatham/Lord Howe) and are kept in the fixture for information only.
+    {   // guaranteed: see capture-fixtures.mjs. The other rows are the stated deviation (TimeZoneInfo extrapolates its first rule backwards) and are
+        // kept in the fixture for information only. Cairo, Nuuk and Asuncion in July 2026 are right only through TimeZoneInfo (icu.dll: tzdata 2022g).
         var rows = Fx("time-zones.json")["wall"]!.AsArray();
         Assert.Contains(rows, r => !r!["guaranteed"]!.GetValue<bool>());   // the fixture still carries the deviation rows
         foreach (var e in rows.Where(r => r!["guaranteed"]!.GetValue<bool>()))
@@ -60,6 +60,10 @@ public class JsTimeTests
         Assert.Equal("Etc/UTC", Js.CanonicalZoneId("etc/utc")); Assert.Equal("Japan", Js.CanonicalZoneId("japan"));
         Assert.Null(Js.CanonicalZoneId("China Standard Time")); Assert.Null(Js.CanonicalZoneId("Eastern Standard Time")); Assert.Null(Js.CanonicalZoneId("UTC-08"));
         Assert.Equal(Js.ZoneWall("Asia/Shanghai", 0), Js.ZoneWall("asia/shanghai", 0));
+    }
+    [Fact] public void Ids_absent_from_Windows_ICU_are_rejected()   // stated deviation; V8 accepts them
+    {
+        foreach (var id in new[] { "Asia/Urumqi", "Asia/Kashgar", "Antarctica/Vostok", "America/Coyhaique" }) Assert.False(Js.IsIanaTimeZone(id), id);
     }
     [Fact] public void ZoneWall_past_DateTime_MaxValue_uses_the_offset_clamped_to_MaxValue()   // node 24.12: formatToParts → 10000-01-01 00:00:00 AD; named zones keep their last rule (DST) instead of BaseUtcOffset
     {
