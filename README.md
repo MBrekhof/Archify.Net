@@ -338,6 +338,10 @@ Tools exposed by `archify-mcp`:
 
 CLI exit code `0` maps to `IsError = false`; exit codes `1` and `2` map to `IsError = true` with the full JSON receipt or diagnostic text in the tool result content.
 
+For someone without the .NET SDK or the source, `powershell -ExecutionPolicy Bypass -File tools\pack-handover.ps1` builds
+`dist\archify-net-win-x64.zip`: the MCP server, the CLI and the skill as self-contained win-x64 binaries, with a `README.txt` of
+cmd-only, non-admin steps for Claude Code and Claude Desktop.
+
 To install the self-contained agent skill (`SKILL.md`, `references/`, `schemas/`, `examples/`), copy `skill/archify/` into `~/.claude/skills/archify` (or `<repo>/.claude/skills/archify`).
 
 ## Build and test
