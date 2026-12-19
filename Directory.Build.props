@@ -5,6 +5,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- README, "Versions and releases": the port's own semver, raised at a release; upstream's version is build metadata. -->
+    <ArchifyUpstreamVersion>3.3.5</ArchifyUpstreamVersion>
+    <Version>1.1.0+archify.$(ArchifyUpstreamVersion)</Version>
     <InvariantGlobalization>false</InvariantGlobalization>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <!-- Roslyn brings thirteen languages of compiler messages; nothing prints them. -->

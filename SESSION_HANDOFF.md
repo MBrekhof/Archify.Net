@@ -29,12 +29,20 @@ Updated 2026-12-19 (last): **PORT-037 (`archify start`, the live Code Analysis p
 
 Updated 2026-12-19 (after PORT-037): **PORT-048 (any language a facts file declares)** is built, reviewed and merged.
 
+Updated 2026-12-19 (after PORT-048): **DIST-003 (semantic version)** is built, reviewed and merged.
+
 ## Next
 
 - No card is chosen; Martin picks. Read CARD-3642 before adding text about languages to this repository.
 - Open: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), and UPSTREAM-020 (to reproduce first).
+
+## State: DIST-003, versions (2026-12-19)
+
+- `Directory.Build.props` holds `Version` and `ArchifyUpstreamVersion`. Rules and release steps: README, "Versions and releases". The
+  version goes up at a release, not per card (Martin, 2026-12-19).
+- `v1.1.0` is `b6cd61c`, the first tag. That build still reports itself as 1.0.0; DIST-003 came after it and is in no release yet.
 
 ## State: PORT-048, declared languages (2026-12-19)
 

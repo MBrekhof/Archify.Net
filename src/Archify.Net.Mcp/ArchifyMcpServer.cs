@@ -7,7 +7,9 @@ namespace Archify.Net.Mcp;
 public static class ArchifyMcpServer
 {
     public const string ServerName = "archify-mcp";
-    public const string ServerVersion = "1.0.0";
+    /// <summary>The semver of Directory.Build.props; the SDK appends the commit: <c>1.1.0+archify.3.3.5.(sha)</c>.</summary>
+    public static readonly string ServerVersion =
+        typeof(ArchifyMcpServer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
 
     public const string Instructions =
         "Archify MCP server for recommending, validating, rendering, and finalizing interactive HTML diagrams. " +

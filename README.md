@@ -222,11 +222,11 @@ Install (there is no NuGet feed yet; pack it first):
 
 ```
 dotnet pack src/Archify.Net.Cli -o nupkg
-dotnet tool install --global Archify.Net.Cli --add-source nupkg
+dotnet tool update --global Archify.Net.Cli --add-source nupkg
 archify install-browser
 ```
 
-`archify install-browser` downloads the pinned Playwright Chromium headless shell. Only `browser-check`, `visual-check` and
+`dotnet tool update` also does the first install. `archify install-browser` downloads the pinned Playwright Chromium headless shell. Only `browser-check`, `visual-check` and
 `finalize` need it; `archify doctor` reports whether it is installed.
 
 Commands, each with one example (`<type>` is one of architecture, workflow, sequence, dataflow, lifecycle, erd, tree, class,
@@ -331,10 +331,12 @@ Pack and install both dotnet tools (and the Chromium headless shell for `archify
 ```
 dotnet pack src/Archify.Net.Cli -o nupkg
 dotnet pack src/Archify.Net.Mcp -o nupkg
-dotnet tool install --global Archify.Net.Cli --add-source nupkg
-dotnet tool install --global Archify.Net.Mcp --add-source nupkg
+dotnet tool update --global Archify.Net.Cli --add-source nupkg
+dotnet tool update --global Archify.Net.Mcp --add-source nupkg
 archify install-browser
 ```
+
+`archify-mcp --version` prints the installed version (see [Versions and releases](#versions-and-releases)).
 
 Register the server with Claude Code (`--` before the command is required; `--transport stdio` may be written before the name since `stdio` is the default):
 
@@ -391,6 +393,27 @@ references were minted with Chromium headless shell 1243 on Windows fonts. The r
 The parity suite reads the goldens and fixtures committed under `tests/` and `upstream/`. It needs no network and no Node.
 Warnings are errors (`Directory.Build.props`). The time-zone tests assume Windows with ICU (Windows 10 1903 or later);
 a few facts fail elsewhere by design (see the time-zone deviations in [`docs/deviations.md`](docs/deviations.md)).
+
+## Versions and releases
+
+Archify.Net has its own [semantic version](https://semver.org), and upstream's version is its build metadata: `1.1.0+archify.3.3.5`
+is Archify.Net 1.1.0, a port of archify 3.3.5. Both are set in `Directory.Build.props`; the build appends the commit. Metadata does not
+count when versions are compared, so every release needs a new `X.Y.Z`:
+
+| Raise | When |
+|---|---|
+| Major | Existing diagram files, CLI options or MCP tool parameters stop working |
+| Minor | A new tool, command or diagram type, or a re-pin to a newer upstream |
+| Patch | Fixes only |
+
+The version goes up at a release, not with every change:
+
+1. Raise `Version` in `Directory.Build.props`, commit and push.
+2. Tag that commit and push the tag: `git tag -a vX.Y.Z -m "Archify.Net X.Y.Z"`, `git push origin vX.Y.Z`.
+3. Stop every running `archify-mcp` (close the MCP clients), because Windows locks its files.
+4. Pack and update both tools, as in [MCP server and skill](#mcp-server-and-skill), and restart the MCP clients.
+
+A re-pin also changes `ArchifyUpstreamVersion` in the same file; a test compares it with `upstream/UPSTREAM.md`.
 
 ## How parity is tested
 
