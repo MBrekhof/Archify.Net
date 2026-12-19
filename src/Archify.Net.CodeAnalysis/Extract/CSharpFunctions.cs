@@ -9,15 +9,20 @@ namespace Archify.Net.CodeAnalysis;
 // if, loops, catch, ?:, case labels and arms, when, && || ?? ??=. Lambdas belong to the function that contains them; local functions do not.
 static class CSharpFunctions
 {
-    public static List<JsonObject> Measure(CSharpSource unit)
+    // Functions, the methods without a body (methodDeclarations), and each record's node by its extent, for the callers of CSharpCalls.
+    public sealed record Result(List<JsonObject> Functions, List<JsonObject> Declarations, Dictionary<(int Start, int End), JsonObject> ByExtent);
+
+    public static Result Measure(CSharpSource unit)
     {
         var records = new List<JsonObject>();
+        var declarations = new List<JsonObject>();
+        var byExtent = new Dictionary<(int Start, int End), JsonObject>();
         void Record(string owner, string name, string signature, int start, int end, IEnumerable<SyntaxNode> bodies)
         {
             var (line, column) = unit.Point(start);
             var (endLine, endColumn) = unit.Point(end);
             var (complexity, nesting, deepestLine) = Complexity(unit, bodies, line);
-            records.Add(new JsonObject
+            records.Add(byExtent[(start, end)] = new JsonObject
             {
                 ["file"] = unit.Path, ["name"] = name, ["qualname"] = Join(owner, name + signature), ["line"] = line, ["endLine"] = endLine,
                 ["complexity"] = complexity, ["nesting"] = nesting, ["deepestLine"] = deepestLine,
@@ -32,7 +37,19 @@ static class CSharpFunctions
             var (node, owner) = item;
             void Function(string name, string signature, SyntaxNode? body, SyntaxNode? initializer = null)
             {
-                if (body is null) return;   // abstract, extern, partial definition, auto-property accessor
+                if (body is null)   // abstract, extern, partial definition, auto-property accessor
+                {
+                    if (node is not (MethodDeclarationSyntax or LocalFunctionStatementSyntax)) return;
+                    var (line, column) = unit.Point(node.SpanStart);
+                    var (endLine, endColumn) = unit.Point(node.Span.End);
+                    declarations.Add(new JsonObject
+                    {
+                        ["file"] = unit.Path, ["name"] = name, ["kind"] = node.Parent is InterfaceDeclarationSyntax ? "interfaceMethodDeclaration" : "methodDeclaration",
+                        ["line"] = line, ["endLine"] = endLine,
+                        ["sourceRange"] = new JsonObject { ["line"] = line, ["column"] = column, ["endLine"] = endLine, ["endColumn"] = endColumn, ["sha256"] = Ca.Sha256(unit.Text[node.SpanStart..node.Span.End]) },
+                    });
+                    return;
+                }
                 Record(owner, name, signature, node.SpanStart, node.Span.End, initializer is null ? [body] : [initializer, body]);
                 owner = Join(owner, $"{name}{signature}.<locals>");
             }
@@ -91,7 +108,8 @@ static class CSharpFunctions
             foreach (var child in node.ChildNodes()) pending.Push((child, owner));
         }
         Js.Sort(records, (a, b) => a["line"]!.D() - b["line"]!.D() is var n && n != 0 ? n : Ca.CompareText(Js.String(a["qualname"]), Js.String(b["qualname"])));
-        return records;
+        Js.Sort(declarations, (a, b) => a["line"]!.D() - b["line"]!.D() is var n && n != 0 ? n : a["sourceRange"]!["column"]!.D() - b["sourceRange"]!["column"]!.D());
+        return new(records, declarations, byExtent);
     }
 
     // An extension block has no name.

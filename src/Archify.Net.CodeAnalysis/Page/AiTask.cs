@@ -15,15 +15,15 @@ static class LineRanges
 
     public static string Digest(string[] lines, int startLine, int endLine) => Ca.Sha256(string.Join("\n", lines[(startLine - 1)..endLine]));
 
-    // How many ranges of `length` lines have digest `sha`. A different first line cannot match, except where UTF-8 folds a lone
-    // surrogate to U+FFFD.
-    public static int Count(string[] lines, int length, string sha, string first)
+    // Start lines of every range of `length` lines with digest `sha`. A first line that differs from `first` cannot match, except where
+    // UTF-8 folds a lone surrogate to U+FFFD.
+    public static List<int> Find(string[] lines, int length, string sha, string? first = null)
     {
-        var folds = lines.Any(HasLoneSurrogate);
-        var count = 0;
+        if (first is not null && lines.Any(HasLoneSurrogate)) first = null;
+        var starts = new List<int>();
         for (var start = 1; start + length - 1 <= lines.Length; start++)
-            if ((folds || lines[start - 1] == first) && Digest(lines, start, start + length - 1) == sha) count++;
-        return count;
+            if ((first is null || lines[start - 1] == first) && Digest(lines, start, start + length - 1) == sha) starts.Add(start);
+        return starts;
     }
 
     static bool HasLoneSurrogate(string line)
@@ -40,8 +40,6 @@ static class LineRanges
 
 // lib/task.mjs: findings turned into a brief a coding agent can act on, as JSON (schemas/ai-task.schema.json) and as Markdown
 // rendered from that JSON. Everything comes from the analysis snapshot. Also lib/task-id.mjs and lib/module-summary.mjs.
-// Not ported here: user-supplied verification commands and the snapshot check of a saved run (both belong to `task`, PORT-038);
-// the findings and facts of a page are from the same run.
 static partial class AiTask
 {
     // Excerpt sizes; the hashed range is never truncated.
@@ -135,10 +133,27 @@ static partial class AiTask
         }
     }
 
+    // buildTask with requireSnapshotId: the chosen findings of a saved run as one task.
+    public static JsonObject Create(JsonObject findings, JsonObject facts, IEnumerable<string> ids, IEnumerable<string> commands, JsonNode? review)
+    {
+        if (findings["diagnostics"] is not JsonArray) throw Ca.Fail("task/input-invalid", "buildTask needs a findings document.", null, null, "pass findings.json of the analysis run");
+        if (facts["files"] is not JsonArray) throw Ca.Fail("task/input-invalid", "buildTask needs the raw facts of the same run.", null, null, "pass raw-facts.json of the analysis run");
+        Ca.AssertFactsMatch(findings, facts, "task/snapshot-mismatch");
+        var wanted = ids.Distinct().ToList();
+        var byId = findings["diagnostics"]!.AsArray().DistinctBy(d => S(d!["id"])).ToDictionary(d => S(d!["id"]), d => d!.AsObject());
+        var unknown = wanted.FindAll(id => !byId.ContainsKey(id));
+        if (unknown.Count > 0) throw Ca.Fail("task/finding-unknown", $"Unknown finding id{(unknown.Count == 1 ? "" : "s")}: {string.Join(", ", unknown)}.", new JsonObject { ["ids"] = Ca.Strings(unknown) }, null,
+            "use ids from findings.json of the same run", "re-run the analysis if the ids come from an older page");
+        return Build(findings, facts, [.. wanted.Select(id => byId[id])], review, SourceLines(facts), Verification.TaskAnalysisDigest(findings), commands);
+    }
+
+    static Dictionary<string, string[]?> SourceLines(JsonObject facts) =>
+        facts["files"]!.AsArray().ToDictionary(f => S(f!["path"]), f => Ca.IsString(f!["sourceText"]) ? LineRanges.Split(S(f["sourceText"])) : null);
+
     // buildTaskPayloads: one task per finding, for a page that offers "Copy AI task" without a server.
     public static JsonObject Payloads(JsonObject findings, JsonObject facts, JsonNode? review)
     {
-        var source = facts["files"]!.AsArray().ToDictionary(f => S(f!["path"]), f => Ca.IsString(f!["sourceText"]) ? LineRanges.Split(S(f["sourceText"])) : null);
+        var source = SourceLines(facts);
         var digest = Verification.TaskAnalysisDigest(findings);
         var payloads = new JsonObject();
         foreach (var d in findings["diagnostics"]!.AsArray())
@@ -151,7 +166,7 @@ static partial class AiTask
     }
 
     // lib/task-id.mjs
-    static string TaskId(List<JsonObject> selected)
+    public static string TaskId(List<JsonObject> selected)
     {
         var identity = selected.ToList();
         Js.Sort(identity, (a, b) => Ca.CompareText(S(a["id"]), S(b["id"])));
@@ -163,7 +178,8 @@ static partial class AiTask
         })])))[..12];
     }
 
-    static JsonObject Build(JsonObject findings, JsonObject facts, List<JsonObject> selected, JsonNode? review, Dictionary<string, string[]?> source, string analysisSha256)
+    static JsonObject Build(JsonObject findings, JsonObject facts, List<JsonObject> selected, JsonNode? review, Dictionary<string, string[]?> source, string analysisSha256,
+        IEnumerable<string>? provided = null)
     {
         var language = facts["repository"].Str("language");
         var summaries = selected.Select(d => ModuleSummary(d, facts, findings["analysis"])).OfType<JsonObject>().ToList();
@@ -187,12 +203,13 @@ static partial class AiTask
             supplemental[path] = (text, LineRanges.Split(text));
         }
         static bool HasCommand(JsonObject s) => Js.Trim(s.Str("command") ?? "").Length > 0;
-        var commands = externalSources.Where(HasCommand).Select(s => new JsonObject
+        var commands = (provided ?? []).Select(command => new JsonObject { ["command"] = command, ["purpose"] = "project check", ["source"] = "provided with --command" })
+            .Concat(externalSources.Where(HasCommand).Select(s => new JsonObject
         {
             ["command"] = s.Str("command"),
             ["purpose"] = $"Regenerate the {S(s["tool"])} report for {S(s["id"])} using its original configuration and scan scope, then import the updated report.",
             ["source"] = $"external source manifest: {S(s["id"])}",
-        }).ToList();
+        })).ToList();
 
         var locations = new List<JsonObject>();
         var truncated = new List<string>();
@@ -407,7 +424,7 @@ static partial class AiTask
         int start = Int("startLine"), end = Int("endLine"), length = end - start + 1;
         var sha256 = LineRanges.Digest(lines, start, end);
         // More than one identical range means a later match elsewhere cannot be taken as this location having moved.
-        var occurrences = LineRanges.Count(lines, length, sha256, lines[start - 1]);
+        var occurrences = LineRanges.Find(lines, length, sha256, lines[start - 1]).Count;
         var segments = new List<(int Start, int End)>();
         void Push(int a, int b)
         {

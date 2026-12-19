@@ -671,7 +671,11 @@
               "java-qualified-static-method",
               "java-compiler-source-method",
               "cpp-direct-source",
-              "unresolved"
+              "unresolved",
+              "csharp-source-method",
+              "csharp-bodyless-method",
+              "limsbasic-subroutine",
+              "limsbasic-background-subroutine"
             ]
           },
           "via": {
@@ -993,7 +997,13 @@
               "cpp-function-pointer",
               "cpp-macro-expansion",
               "cpp-template",
-              "cpp-context-dependent"
+              "cpp-context-dependent",
+              "csharp-not-in-source",
+              "csharp-delegate",
+              "csharp-unbound",
+              "csharp-ambiguous",
+              "limsbasic-variable-dispatch",
+              "limsbasic-routine-not-captured"
             ]
           },
           "contexts": {
@@ -1132,7 +1142,11 @@
                   "commonjs-function",
                   "java-qualified-static-method",
                   "cpp-direct-source",
-                  "java-compiler-source-method"
+                  "java-compiler-source-method",
+                  "csharp-source-method",
+                  "csharp-bodyless-method",
+                  "limsbasic-subroutine",
+                  "limsbasic-background-subroutine"
                 ]
               },
               "target": {

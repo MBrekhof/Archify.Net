@@ -18,9 +18,12 @@ public partial class CodeAnalysisReplayTests
 
     [GeneratedRegex("(?<=\"reason\": |\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":)\"(?:[^\"\\\\]|\\\\.)*\"")] private static partial Regex Reason();
 
+    [GeneratedRegex(@"(""checkedAt"": ""|\(checked )\d{4}-\d\d-\d\dT[\d:.]+Z")] private static partial Regex CheckedAt();
+
     [Theory, MemberData(nameof(Cases))]
     public void Replays_upstream(string name)
     {
+        var paged = name.StartsWith("prepare/", StringComparison.Ordinal) || name.StartsWith("change/", StringComparison.Ordinal);
         var doc = CodeAnalysisGoldens.Case(name);
         var work = Directory.CreateTempSubdirectory("archify-ca-").FullName;
         try
@@ -28,7 +31,7 @@ public partial class CodeAnalysisReplayTests
             if (doc["tree"]?.GetValue<string>() is { } tree) CopyTree(Path.Combine(CodeAnalysisGoldens.Root, "trees", tree), Path.Join(work, "repo"));
             if (doc["git"].Truthy()) CommitTree(Path.Join(work, "repo"));
             // A directory younger than a second has no identity (verification-owner.json).
-            if (name.StartsWith("prepare/", StringComparison.Ordinal) && doc["tree"] is not null) Directory.SetCreationTimeUtc(Path.Join(work, "repo"), DateTime.UtcNow.AddMinutes(-1));
+            if (paged && doc["tree"] is not null) Directory.SetCreationTimeUtc(Path.Join(work, "repo"), DateTime.UtcNow.AddMinutes(-1));
             foreach (var (rel, text) in doc["files"]!.AsObject()) Put(Path.Join(work, rel), text!.GetValue<string>());
             foreach (var step in doc["setup"]!.AsArray()) Directory.CreateDirectory(Path.Join(work, step!["mkdir"]!.GetValue<string>()));
             var index = 0;
@@ -66,7 +69,7 @@ public partial class CodeAnalysisReplayTests
                 var exit = Cli.Run(["code-analysis", .. args], new CliIo(stdout, stderr, work, CliServices.Default));
                 var at = $"{name} step {index}";
                 // Only a JSON parse failure carries V8's parser text (decision 7 family); every other "reason" is compared.
-                var mask = new[] { "cli/input-not-json", "cli/config-invalid", "external/input-not-json", " in JSON at position " }.Any((step.Str("stdout") + step.Str("stderr")).Contains);
+                var mask = new[] { "cli/input-not-json", "cli/config-invalid", "external/input-not-json", "task/input-invalid", " in JSON at position " }.Any((step.Str("stdout") + step.Str("stderr")).Contains);
                 Assert.True(step["exit"]!.GetValue<double>() == exit, $"{at}: exit {exit}\n{stdout}{stderr}");
                 Assert.Equal(Expected(step.Str("stdout")!, mask), Actual(stdout.ToString(), work, factsPath, mask));
                 if (name == "help/unknown-subcommand")
@@ -76,7 +79,7 @@ public partial class CodeAnalysisReplayTests
                 var after = Snapshot(work);
                 Assert.True(before.Keys.All(after.ContainsKey), $"{at}: removed {string.Join(", ", before.Keys.Where(k => !after.ContainsKey(k)))}");
                 var written = after.Where(p => !before.TryGetValue(p.Key, out var old) || old != p.Value)
-                    .ToDictionary(p => p.Key, p => Actual(name.StartsWith("prepare/", StringComparison.Ordinal) ? Packed(p.Key, p.Value) : p.Value, work, factsPath, false));
+                    .ToDictionary(p => p.Key, p => Actual(paged ? Packed(p.Key, p.Value) : p.Value, work, factsPath, false));
                 var expectedWritten = step["written"]!.AsObject().ToDictionary(p => p.Key, p => Expected(p.Value!.GetValue<string>(), false));
                 Assert.Equal(expectedWritten.Keys.Order(StringComparer.Ordinal), written.Keys.Order(StringComparer.Ordinal));
                 foreach (var (rel, text) in expectedWritten) Assert.True(text == written[rel], $"{at}: {rel} differs\n--- expected\n{text}\n--- actual\n{written[rel]}");
@@ -97,6 +100,7 @@ public partial class CodeAnalysisReplayTests
         // The adopt command carries `--facts <path>` right after the root (decision 1); anywhere else it stays and fails.
         if (factsPath is not null)
             text = text.Replace($"repo --facts {Js.Quote(factsPath)[1..^1]}", "repo").Replace($"repo --facts {factsPath}", "repo");
+        text = CheckedAt().Replace(text.Replace(TaskRun.Usage, "<TASK-USAGE>").Replace(Js.Quote(TaskRun.Usage)[1..^1], "<TASK-USAGE>"), "$1<NOW>");
         text = text.Replace(Js.Quote(work)[1..^1], "<WORK>").Replace(work, "<WORK>").Replace(work.Replace('\\', '/'), "<WORK>").Replace(" [--facts raw-facts.json]", "").Replace("csharp|ts|", "ts|");
         return mask ? Reason().Replace(text, "\"<parser>\"") : text;
     }

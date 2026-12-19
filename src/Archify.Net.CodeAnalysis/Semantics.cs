@@ -52,17 +52,18 @@ static partial class Semantics
     {
         ["py"] = ("python-lexical", 2), ["java"] = ("java-static-lexical", 6), ["go"] = ("go-source-direct", 4),
         ["rust"] = ("rust-source-direct", 15), ["c"] = ("cpp-source-direct", 1), ["cpp"] = ("cpp-source-direct", 1),
+        ["csharp"] = ("csharp-source", 1), ["limsbasic"] = ("limsbasic-routine", 1),   // the port's own (PORT-038)
     };
 
-    sealed record Model(int Py, int Java, int Go, int Rust, int C, int Cpp)
+    sealed record Model(int Py, int Java, int Go, int Rust, int C, int Cpp, int CSharp, int LimsBasic)
     {
-        public int Of(string language) => language switch { "py" => Py, "java" => Java, "go" => Go, "rust" => Rust, "c" => C, "cpp" => Cpp, _ => 0 };
-        public bool Any => Py != 0 || Java != 0 || Go != 0 || Rust != 0 || C != 0 || Cpp != 0;
+        public int Of(string language) => language switch { "py" => Py, "java" => Java, "go" => Go, "rust" => Rust, "c" => C, "cpp" => Cpp, "csharp" => CSharp, "limsbasic" => LimsBasic, _ => 0 };
+        public bool Any => Py != 0 || Java != 0 || Go != 0 || Rust != 0 || C != 0 || Cpp != 0 || CSharp != 0 || LimsBasic != 0;
     }
 
     static Model CallModelVersions(JsonObject data)
     {
-        var versions = new Dictionary<string, int> { ["py"] = 0, ["java"] = 0, ["go"] = 0, ["rust"] = 0, ["c"] = 0, ["cpp"] = 0 };
+        var versions = new Dictionary<string, int> { ["py"] = 0, ["java"] = 0, ["go"] = 0, ["rust"] = 0, ["c"] = 0, ["cpp"] = 0, ["csharp"] = 0, ["limsbasic"] = 0 };
         var language = data["repository"].Str("language");
         var callModel = data.Str("callModel");
         if (language is not null && CallModels.TryGetValue(language, out var model))
@@ -73,7 +74,7 @@ static partial class Semantics
             if (language == "py" && callModel == "python-source-v2") versions["py"] = 4;
             if (language == "py" && callModel == "python-source-v3") versions["py"] = 5;
         }
-        return new(versions["py"], versions["java"], versions["go"], versions["rust"], versions["c"], versions["cpp"]);
+        return new(versions["py"], versions["java"], versions["go"], versions["rust"], versions["c"], versions["cpp"], versions["csharp"], versions["limsbasic"]);
     }
 
     static readonly Dictionary<string, (string language, int version, string message)> ResolutionModels = new()
@@ -91,6 +92,10 @@ static partial class Semantics
         ["go-interface-method"] = ("go", 3, "requires the Go v3 interface-declaration model"),
         ["go-direct-function"] = ("go", 1, "requires the Go source-direct model"),
         ["cpp-direct-source"] = ("cpp", 1, "requires the C/C++ source-direct model"),
+        ["csharp-source-method"] = ("csharp", 1, "requires the C# source model"),
+        ["csharp-bodyless-method"] = ("csharp", 1, "requires the C# source model"),
+        ["limsbasic-subroutine"] = ("limsbasic", 1, "requires the LimsBasic routine model"),
+        ["limsbasic-background-subroutine"] = ("limsbasic", 1, "requires the LimsBasic routine model"),
     };
 
     static void RawFactsErrors(JsonObject data, Report report)
@@ -300,7 +305,7 @@ static partial class Semantics
 
     static void MethodDeclarationErrors(JsonObject data, Dictionary<string, string?> sourceTexts, Model model, Report report)
     {
-        if (data["methodDeclarations"].Truthy() && model.Java < 6) report.Add("/methodDeclarations", "requires the Java v6 compiler binding model");
+        if (data["methodDeclarations"].Truthy() && model.Java < 6 && model.CSharp == 0) report.Add("/methodDeclarations", "requires the Java v6 compiler binding model");
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var i = 0;
         foreach (var declaration in data["methodDeclarations"].AsArrayOrEmpty())
@@ -396,7 +401,7 @@ static partial class Semantics
         {
             (Report, Files, Model, sourceTexts, Metadata, TraitDeclarations) = (report, files, model, texts, metadata, traitDeclarations);
             // Each producer counts lines by its own language's line terminators.
-            lineBreak = model.Go != 0 || model.Rust != 0 ? GoBreak() : model.Py != 0 ? PyBreak() : OtherBreak();
+            lineBreak = model.Go != 0 || model.Rust != 0 ? GoBreak() : model.Py != 0 || model.CSharp != 0 || model.LimsBasic != 0 ? PyBreak() : OtherBreak();
             BrokenFiles = data["parse_errors"].AsArrayOrEmpty().Select(error => Key(error!["path"])).ToHashSet();
             foreach (var edge in data["imports"].AsArrayOrEmpty())
                 if (edge!["resolved"].Truthy() && edge.Str("kind") == "static" && !edge["typeOnly"].Truthy())
@@ -558,7 +563,7 @@ static partial class Semantics
         // A trait candidate points at a declaration, which need not be a measured function.
         if (traitCandidate) return;
         var point = StringifyList(targetFile, target["name"], target["line"], target["column"]);
-        var abstractMethod = c.Model.Java >= 6 && resolution == "java-compiler-source-method" && c.MethodDeclarationPoints.Contains(point);
+        var abstractMethod = (c.Model.Java >= 6 && resolution == "java-compiler-source-method" || resolution == "csharp-bodyless-method") && c.MethodDeclarationPoints.Contains(point);
         if (c.Model.Any && !c.FunctionPoints.Contains(point) && !abstractMethod) c.Report.Add($"{at}/target", "must match a captured definition start");
         if (!c.FunctionStarts.Contains(StringifyList(targetFile, target["name"], target["line"])) && !abstractMethod) c.Report.Add($"{at}/target", "target must reference a recorded function in its target file");
     }

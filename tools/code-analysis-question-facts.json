@@ -1,0 +1,2410 @@
+{
+  "schema_version": 1,
+  "callModel": "csharp-source-v1",
+  "repository": {
+    "revision": null,
+    "baseRevision": null,
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": null,
+    "language": "csharp",
+    "adapter": "roslyn@5.3.0",
+    "adapterRevision": 2,
+    "snapshotId": "3ffd79822b9e03a8d38503e764658b840163ce05a4f7b01267c5a566ea68b0b2"
+  },
+  "files": [
+    {
+      "path": "app/Broken.cs",
+      "sourceText": "namespace App;\n\npublic class Broken\n{\n    public void Run( { new Store().Save(\"d\"); }\n}\n",
+      "loc": 6,
+      "role": "source"
+    },
+    {
+      "path": "app/IStore.cs",
+      "sourceText": "namespace App;\n\npublic interface IStore\n{\n    void Save(string name);\n}\n",
+      "loc": 6,
+      "role": "source"
+    },
+    {
+      "path": "app/Many.cs",
+      "sourceText": "namespace App;\n\npublic static class Many\n{\n    public static void All(Service service, Store other)\n    {\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n        service.Run(); other.Save(\"x\");\n    }\n}\n",
+      "loc": 53,
+      "role": "source"
+    },
+    {
+      "path": "app/Service.cs",
+      "sourceText": "using System;\nusing Vendor.Queue;\n\nnamespace App;\n\npublic class Service(IStore store, Action done)\n{\n    public void Run()\n    {\n        store.Save(\"a\");\n        new Store().Save(\"b\");\n        done();\n        Missing.Call();\n        Report();\n\n        void Report() => new Store().Save(\"c\");\n    }\n}\n",
+      "loc": 18,
+      "role": "source"
+    },
+    {
+      "path": "app/Store.cs",
+      "sourceText": "namespace App;\n\npublic class Store : IStore\n{\n    public void Save(string name)\n    {\n        Log(name);\n        Log(name, 2);\n        System.Console.WriteLine(name);\n    }\n\n    static void Log(string text) { }\n    static void Log(string text, int times) { }\n}\n",
+      "loc": 14,
+      "role": "source"
+    }
+  ],
+  "packageMarkers": [],
+  "imports": [
+    {
+      "from": "app/Many.cs",
+      "specifier": "App.Service",
+      "kind": "static",
+      "line": 5,
+      "resolved": true,
+      "to": "app/Service.cs"
+    },
+    {
+      "from": "app/Many.cs",
+      "specifier": "App.Store",
+      "kind": "static",
+      "line": 5,
+      "resolved": true,
+      "to": "app/Store.cs"
+    },
+    {
+      "from": "app/Service.cs",
+      "specifier": "System",
+      "kind": "static",
+      "line": 1,
+      "resolved": false
+    },
+    {
+      "from": "app/Service.cs",
+      "specifier": "Vendor.Queue",
+      "kind": "static",
+      "line": 2,
+      "resolved": false
+    },
+    {
+      "from": "app/Service.cs",
+      "specifier": "App.IStore",
+      "kind": "static",
+      "line": 6,
+      "resolved": true,
+      "to": "app/IStore.cs"
+    },
+    {
+      "from": "app/Service.cs",
+      "specifier": "App.Store",
+      "kind": "static",
+      "line": 11,
+      "resolved": true,
+      "to": "app/Store.cs"
+    },
+    {
+      "from": "app/Service.cs",
+      "specifier": "App.Store",
+      "kind": "static",
+      "line": 16,
+      "resolved": true,
+      "to": "app/Store.cs"
+    },
+    {
+      "from": "app/Store.cs",
+      "specifier": "App.IStore",
+      "kind": "static",
+      "line": 3,
+      "resolved": true,
+      "to": "app/IStore.cs"
+    }
+  ],
+  "symbols": [],
+  "methodDeclarations": [
+    {
+      "file": "app/IStore.cs",
+      "name": "Save",
+      "kind": "interfaceMethodDeclaration",
+      "line": 5,
+      "endLine": 5,
+      "sourceRange": {
+        "line": 5,
+        "column": 5,
+        "endLine": 5,
+        "endColumn": 28,
+        "sha256": "a06ddc2ac0d31a9517ce21846c9788734a5889f6aa550e6a5dd6fb1be612394b"
+      }
+    }
+  ],
+  "functions": [
+    {
+      "file": "app/Many.cs",
+      "name": "All",
+      "qualname": "Many.All(Service,Store)",
+      "line": 5,
+      "endLine": 52,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 5,
+      "sourceRange": {
+        "line": 5,
+        "column": 5,
+        "endLine": 52,
+        "endColumn": 6,
+        "sha256": "ce144559b5bc9d52fdcc0af0868e85ce6a0e79fc207214c2cb409466bd33e4a4"
+      }
+    },
+    {
+      "file": "app/Service.cs",
+      "name": "Run",
+      "qualname": "Service.Run()",
+      "line": 8,
+      "endLine": 17,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 8,
+      "sourceRange": {
+        "line": 8,
+        "column": 5,
+        "endLine": 17,
+        "endColumn": 6,
+        "sha256": "3841e3edc78f38e34f00b111051e5732e21b3c5bc65b121d987df767205d3a6d"
+      }
+    },
+    {
+      "file": "app/Service.cs",
+      "name": "Report",
+      "qualname": "Service.Run().<locals>.Report()",
+      "line": 16,
+      "endLine": 16,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 16,
+      "sourceRange": {
+        "line": 16,
+        "column": 9,
+        "endLine": 16,
+        "endColumn": 48,
+        "sha256": "d0e57aeb7ab280c53bd5c39f833476c81666972c0f8a5738fcdc1b093466972f"
+      }
+    },
+    {
+      "file": "app/Store.cs",
+      "name": "Save",
+      "qualname": "Store.Save(string)",
+      "line": 5,
+      "endLine": 10,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 5,
+      "sourceRange": {
+        "line": 5,
+        "column": 5,
+        "endLine": 10,
+        "endColumn": 6,
+        "sha256": "a27e5a60d6d87a7299e1bc70d20def8f152877fda8250d8228680803d5ab01ec"
+      }
+    },
+    {
+      "file": "app/Store.cs",
+      "name": "Log",
+      "qualname": "Store.Log(string)",
+      "line": 12,
+      "endLine": 12,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 12,
+      "sourceRange": {
+        "line": 12,
+        "column": 5,
+        "endLine": 12,
+        "endColumn": 37,
+        "sha256": "5fdc91fecd546149483ec6f6e4e95c1f641bc490719e265b8150a6932aec11a9"
+      }
+    },
+    {
+      "file": "app/Store.cs",
+      "name": "Log",
+      "qualname": "Store.Log(string,int)",
+      "line": 13,
+      "endLine": 13,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 13,
+      "sourceRange": {
+        "line": 13,
+        "column": 5,
+        "endLine": 13,
+        "endColumn": 48,
+        "sha256": "65a53f70e52ffafe9bc1a9d4041568c51ab89138d209149bcd1077852e04f5b0"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "file": "app/Many.cs",
+      "line": 7,
+      "column": 9,
+      "endLine": 7,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 7,
+      "column": 24,
+      "endLine": 7,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 8,
+      "column": 9,
+      "endLine": 8,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 8,
+      "column": 24,
+      "endLine": 8,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 9,
+      "column": 9,
+      "endLine": 9,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 9,
+      "column": 24,
+      "endLine": 9,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 10,
+      "column": 9,
+      "endLine": 10,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 10,
+      "column": 24,
+      "endLine": 10,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 11,
+      "column": 9,
+      "endLine": 11,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 11,
+      "column": 24,
+      "endLine": 11,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 12,
+      "column": 9,
+      "endLine": 12,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 12,
+      "column": 24,
+      "endLine": 12,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 13,
+      "column": 9,
+      "endLine": 13,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 13,
+      "column": 24,
+      "endLine": 13,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 14,
+      "column": 9,
+      "endLine": 14,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 14,
+      "column": 24,
+      "endLine": 14,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 15,
+      "column": 9,
+      "endLine": 15,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 15,
+      "column": 24,
+      "endLine": 15,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 16,
+      "column": 9,
+      "endLine": 16,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 16,
+      "column": 24,
+      "endLine": 16,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 17,
+      "column": 9,
+      "endLine": 17,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 17,
+      "column": 24,
+      "endLine": 17,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 18,
+      "column": 9,
+      "endLine": 18,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 18,
+      "column": 24,
+      "endLine": 18,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 19,
+      "column": 9,
+      "endLine": 19,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 19,
+      "column": 24,
+      "endLine": 19,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 20,
+      "column": 9,
+      "endLine": 20,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 20,
+      "column": 24,
+      "endLine": 20,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 21,
+      "column": 9,
+      "endLine": 21,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 21,
+      "column": 24,
+      "endLine": 21,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 22,
+      "column": 9,
+      "endLine": 22,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 22,
+      "column": 24,
+      "endLine": 22,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 23,
+      "column": 9,
+      "endLine": 23,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 23,
+      "column": 24,
+      "endLine": 23,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 24,
+      "column": 9,
+      "endLine": 24,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 24,
+      "column": 24,
+      "endLine": 24,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 25,
+      "column": 9,
+      "endLine": 25,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 25,
+      "column": 24,
+      "endLine": 25,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 26,
+      "column": 9,
+      "endLine": 26,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 26,
+      "column": 24,
+      "endLine": 26,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 27,
+      "column": 9,
+      "endLine": 27,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 27,
+      "column": 24,
+      "endLine": 27,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 28,
+      "column": 9,
+      "endLine": 28,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 28,
+      "column": 24,
+      "endLine": 28,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 29,
+      "column": 9,
+      "endLine": 29,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 29,
+      "column": 24,
+      "endLine": 29,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 30,
+      "column": 9,
+      "endLine": 30,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 30,
+      "column": 24,
+      "endLine": 30,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 31,
+      "column": 9,
+      "endLine": 31,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 31,
+      "column": 24,
+      "endLine": 31,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 32,
+      "column": 9,
+      "endLine": 32,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 32,
+      "column": 24,
+      "endLine": 32,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 33,
+      "column": 9,
+      "endLine": 33,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 33,
+      "column": 24,
+      "endLine": 33,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 34,
+      "column": 9,
+      "endLine": 34,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 34,
+      "column": 24,
+      "endLine": 34,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 35,
+      "column": 9,
+      "endLine": 35,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 35,
+      "column": 24,
+      "endLine": 35,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 36,
+      "column": 9,
+      "endLine": 36,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 36,
+      "column": 24,
+      "endLine": 36,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 37,
+      "column": 9,
+      "endLine": 37,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 37,
+      "column": 24,
+      "endLine": 37,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 38,
+      "column": 9,
+      "endLine": 38,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 38,
+      "column": 24,
+      "endLine": 38,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 39,
+      "column": 9,
+      "endLine": 39,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 39,
+      "column": 24,
+      "endLine": 39,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 40,
+      "column": 9,
+      "endLine": 40,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 40,
+      "column": 24,
+      "endLine": 40,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 41,
+      "column": 9,
+      "endLine": 41,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 41,
+      "column": 24,
+      "endLine": 41,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 42,
+      "column": 9,
+      "endLine": 42,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 42,
+      "column": 24,
+      "endLine": 42,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 43,
+      "column": 9,
+      "endLine": 43,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 43,
+      "column": 24,
+      "endLine": 43,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 44,
+      "column": 9,
+      "endLine": 44,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 44,
+      "column": 24,
+      "endLine": 44,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 45,
+      "column": 9,
+      "endLine": 45,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 45,
+      "column": 24,
+      "endLine": 45,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 46,
+      "column": 9,
+      "endLine": 46,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 46,
+      "column": 24,
+      "endLine": 46,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 47,
+      "column": 9,
+      "endLine": 47,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 47,
+      "column": 24,
+      "endLine": 47,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 48,
+      "column": 9,
+      "endLine": 48,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 48,
+      "column": 24,
+      "endLine": 48,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 49,
+      "column": 9,
+      "endLine": 49,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 49,
+      "column": 24,
+      "endLine": 49,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 50,
+      "column": 9,
+      "endLine": 50,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 50,
+      "column": 24,
+      "endLine": 50,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 51,
+      "column": 9,
+      "endLine": 51,
+      "endColumn": 22,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "line": 8,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Many.cs",
+      "line": 51,
+      "column": 24,
+      "endLine": 51,
+      "endColumn": 39,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Many.cs",
+        "name": "All",
+        "qualname": "Many.All(Service,Store)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Service.cs",
+      "line": 10,
+      "column": 9,
+      "endLine": 10,
+      "endColumn": 24,
+      "resolution": "csharp-bodyless-method",
+      "target": {
+        "file": "app/IStore.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "qualname": "Service.Run()",
+        "kind": "method",
+        "line": 8,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Service.cs",
+      "line": 11,
+      "column": 9,
+      "endLine": 11,
+      "endColumn": 30,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "qualname": "Service.Run()",
+        "kind": "method",
+        "line": 8,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Service.cs",
+      "line": 12,
+      "column": 9,
+      "endLine": 12,
+      "endColumn": 15,
+      "resolution": "unresolved",
+      "reason": "csharp-delegate",
+      "directCaller": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "qualname": "Service.Run()",
+        "kind": "method",
+        "line": 8,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Service.cs",
+      "line": 13,
+      "column": 9,
+      "endLine": 13,
+      "endColumn": 23,
+      "resolution": "unresolved",
+      "reason": "csharp-unbound",
+      "directCaller": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "qualname": "Service.Run()",
+        "kind": "method",
+        "line": 8,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Service.cs",
+      "line": 14,
+      "column": 9,
+      "endLine": 14,
+      "endColumn": 17,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Service.cs",
+        "name": "Report",
+        "line": 16,
+        "column": 9
+      },
+      "directCaller": {
+        "file": "app/Service.cs",
+        "name": "Run",
+        "qualname": "Service.Run()",
+        "kind": "method",
+        "line": 8,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Service.cs",
+      "line": 16,
+      "column": 26,
+      "endLine": 16,
+      "endColumn": 47,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "line": 5,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Service.cs",
+        "name": "Report",
+        "qualname": "Service.Run().<locals>.Report()",
+        "kind": "local-function",
+        "line": 16,
+        "column": 9
+      }
+    },
+    {
+      "file": "app/Store.cs",
+      "line": 7,
+      "column": 9,
+      "endLine": 7,
+      "endColumn": 18,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Log",
+        "line": 12,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "qualname": "Store.Save(string)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Store.cs",
+      "line": 8,
+      "column": 9,
+      "endLine": 8,
+      "endColumn": 21,
+      "resolution": "csharp-source-method",
+      "target": {
+        "file": "app/Store.cs",
+        "name": "Log",
+        "line": 13,
+        "column": 5
+      },
+      "directCaller": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "qualname": "Store.Save(string)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    },
+    {
+      "file": "app/Store.cs",
+      "line": 9,
+      "column": 9,
+      "endLine": 9,
+      "endColumn": 39,
+      "resolution": "unresolved",
+      "reason": "csharp-not-in-source",
+      "directCaller": {
+        "file": "app/Store.cs",
+        "name": "Save",
+        "qualname": "Store.Save(string)",
+        "kind": "method",
+        "line": 5,
+        "column": 5
+      }
+    }
+  ],
+  "parse_errors": [
+    {
+      "path": "app/Broken.cs",
+      "message": "line 5: ) expected"
+    }
+  ],
+  "unresolved": {
+    "external": 2,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

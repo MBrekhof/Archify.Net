@@ -2,7 +2,7 @@
 
 Summary table in [`README.md`](../README.md#status).
 
-The full suite (`dotnet test`) runs 8695 tests: 7274 in `Archify.Net.Core.Tests`, 1404 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-043, 2026-12-19, 0 failed; the 93 tests of the Browser category last ran on 2026-12-18). The sections below record each phase's state when it closed.
+The full suite (`dotnet test`) runs 8739 tests: 7274 in `Archify.Net.Core.Tests`, 1448 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-038, 2026-12-19, 0 failed; the 93 tests of the Browser category last ran on 2026-12-19, before PORT-038). The sections below record each phase's state when it closed.
 
 ## Phase 1 — Foundation, validation gates, architecture renderer, artifact checker
 
@@ -213,3 +213,19 @@ The full suite (`dotnet test`) runs 8695 tests: 7274 in `Archify.Net.Core.Tests`
   the exit code and the limits); the hand-over README has the command. `SkillPackageTests` follows.
 - Review: Mistral Vibe, one implementation round (`docs/reviews/2026-12-19-PORT-044/`); a document card has no plan of its own.
 - The chain is merged into `master` with this card. Open on their own cards: PORT-037, PORT-038, PORT-039, PORT-045, PORT-046.
+
+## PORT-038 — Code Analysis: `task`, questions about a function, `verify-change`
+
+- `archify code-analysis task` (`--finding`, `--verify`, `--question`) and `verify-change` run in the port (`TaskRun.cs`, `Question.cs`,
+  `Page/Evidence.cs`, `Page/AiTask.cs`, `Page/Verification.cs` in `src/Archify.Net.CodeAnalysis`). The C# extractor writes the calls of
+  every method (`Extract/CSharpCalls.cs`). Plan: `docs/superpowers/plans/2026-12-19-port038-task-question.md`; limits:
+  `docs/deviations.md`, "Code Analysis (PORT-040)".
+- Parity: 36 new cases (groups `task`, `question`, `change`), 138 cases and 400 command runs in total. Questions run through upstream's
+  own code with a short list of edits that admit C# and LimsBasic. The C# bindings are hand-checked in `CodeAnalysisCSharpTests`.
+- Cross-check: the callers of `GitRunner.Run`, `SourceText.RealPath` and `Ca.FactsSnapshotId` in this repository are exactly those of
+  mcpRoslyn's `find_callers` (14, 11 and 3 calls).
+- Run on five repositories of 121 to 1,026 C# files: 4 to 31 seconds (3 to 21 before the calls), facts files of 4 to 52 MB, 4,098 to
+  62,050 calls. Where NuGet types carry most calls, many stay unbound: 79% in ContextBoard, 4% in this repository.
+- Not ported: `task --base-root`, a question over two checkouts (PORT-047).
+- Test totals without the Browser category: Core 7274, Cli 1358, Mcp 14, 0 failed.
+- Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-038/`).

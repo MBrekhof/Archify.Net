@@ -138,7 +138,8 @@ public sealed partial class SkillPackageTests
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToArray();
 
-        Assert.Equal(expectedFiles, actualFiles);
+        // PORT-038: the port's own, after upstream's modules/code-analysis/docs/FUNCTION-ANALYSIS.md.
+        Assert.Equal(expectedFiles.Append("function-analysis.md").Order(StringComparer.Ordinal), actualFiles);
 
         var utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
         foreach (var fileName in expectedFiles)

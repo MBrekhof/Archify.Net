@@ -4,5 +4,23 @@
     "path": "/properties/repository/properties/language/enum",
     "append": ["csharp", "limsbasic"],
     "why": "PORT-017 decision 8: the port's own adapters (C# in PORT-043, LimsBasic through --facts, ARCH-001)"
+  },
+  {
+    "file": "schemas/raw-facts.schema.json",
+    "path": "/properties/calls/items/properties/resolution/enum",
+    "append": ["csharp-source-method", "csharp-bodyless-method", "limsbasic-subroutine", "limsbasic-background-subroutine"],
+    "why": "PORT-038: call data of the port's own languages, read by task --question"
+  },
+  {
+    "file": "schemas/raw-facts.schema.json",
+    "path": "/properties/calls/items/oneOf/1/properties/resolution/enum",
+    "append": ["csharp-source-method", "csharp-bodyless-method", "limsbasic-subroutine", "limsbasic-background-subroutine"],
+    "why": "PORT-038: these carry a target with its file, and no reason"
+  },
+  {
+    "file": "schemas/raw-facts.schema.json",
+    "path": "/properties/calls/items/properties/reason/enum",
+    "append": ["csharp-not-in-source", "csharp-delegate", "csharp-unbound", "csharp-ambiguous", "limsbasic-variable-dispatch", "limsbasic-routine-not-captured"],
+    "why": "PORT-038: why a call of the port's own languages has no target"
   }
 ]

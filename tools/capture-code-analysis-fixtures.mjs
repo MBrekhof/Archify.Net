@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Dev-time only (PORT-040 to PORT-042, Code Analysis C1 to C3). Two jobs, from the repo root with Node 24 and C:\projects\archify at tag v3.3.5:
+// Dev-time only (PORT-040 to PORT-042, Code Analysis C1 to C3, and PORT-038). Two jobs, from the repo root with Node 24 and C:\projects\archify at tag v3.3.5:
 //   node tools/capture-code-analysis-fixtures.mjs          copies the module files the port embeds, then mints every case
 //   node tools/capture-code-analysis-fixtures.mjs --copy   copies only
 //
@@ -18,6 +18,8 @@
 //    <WORK>, the skill root <SKILL>, both raw and JSON-escaped.
 //    In a page (repo.analysis.html) the delivered diagram around the injection becomes <PAGE:sha256> and each client asset
 //    <ASSET:name>; architecture.html is kept as its sha256. Ids, the --ir temp name and the owner identity are masked.
+//    Question cases run on a temporary copy of upstream with the edits of QUESTION_EDITS, which admit csharp and limsbasic; their C#
+//    facts are the port's own (code-analysis-question-facts.json). The task usage becomes <TASK-USAGE>, the check time <NOW>.
 //    units.json: upstream's own functions on single inputs (URLs, line hashes, source decoding, SARIF formats).
 import fs from 'node:fs';
 import os from 'node:os';
@@ -27,6 +29,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { EXT_TREE, EXTERNAL_CASES, UNITS } from './code-analysis-external-seeds.mjs';
 import { PAGE_TREE, PREPARE_CASES } from './code-analysis-page-seeds.mjs';
+import { CHANGE_CASES, CS_TREE, LIMS_TREE, QUESTION_CASES, QUESTION_EDITS, TASK_CASES } from './code-analysis-question-seeds.mjs';
 
 const UP = 'C:/projects/archify/archify';
 const MODULE = `${UP}/modules/code-analysis`;
@@ -92,7 +95,15 @@ process.on('exit', () => fs.rmSync(tmpRoot, { recursive: true, force: true }));
 if (spawnSync('git', ['-C', tmpRoot, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).status === 0) throw new Error('the temp directory is inside a git repository');
 const SKILL = path.join(tmpRoot, 'skill');
 fs.cpSync(UP, SKILL, { recursive: true, filter: (src) => !path.relative(UP, src).split(path.sep).includes('node_modules') });
+// `task --question` for the port's own languages: upstream's reader with the edits of code-analysis-question-seeds.mjs (PORT-038).
+for (const [rel, from, to] of QUESTION_EDITS) {
+  const file = path.join(SKILL, 'modules/code-analysis', rel);
+  const text = fs.readFileSync(file, 'utf8');
+  if (text.split(from).length !== 2) throw new Error(`question edit anchor does not occur once in ${rel}: ${from}`);
+  fs.writeFileSync(file, text.replace(from, () => to));
+}
 const cli = path.join(SKILL, 'bin', 'archify.mjs');
+const { USAGE: TASK_USAGE } = await import(pathToFileURL(path.join(SKILL, 'modules/code-analysis/bin/task.mjs')).href);
 const env = { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' };
 for (const k of Object.keys(env)) if (k.startsWith('ARCHIFY_') && k !== 'ARCHIFY_UPDATE_CHECK_DISABLED') delete env[k];
 const { extractFacts, loadConfig } = await import(pathToFileURL(path.join(SKILL, 'modules/code-analysis/lib/analysis.mjs')).href);
@@ -100,7 +111,8 @@ const { stableJson } = await import(pathToFileURL(path.join(SKILL, 'modules/code
 
 const escaped = (p) => p.replaceAll('\\', '\\\\');
 function tokenise(text, work) {
-  let t = text;
+  let t = text.replaceAll(TASK_USAGE, '<TASK-USAGE>').replaceAll(JSON.stringify(TASK_USAGE).slice(1, -1), '<TASK-USAGE>');   // the port has its own
+  t = t.replace(/("checkedAt": "|\(checked )\d{4}-\d\d-\d\dT[\d:.]+Z/g, '$1<NOW>');
   for (const [p, token] of [[work, '<WORK>'], [SKILL, '<SKILL>']]) t = t.replaceAll(escaped(p), token).replaceAll(p, token).replaceAll(p.replaceAll('\\', '/'), token);   // the last: git's spelling
   if (t.includes(tmpRoot) || t.includes(escaped(tmpRoot)) || t.includes(path.basename(tmpRoot))) throw new Error(`untokenised temp path:\n${t}`);
   return t;
@@ -111,6 +123,8 @@ const UPSTREAM_TREES = ['py-basic', 'py-tasks', 'java-basic', 'ts-basic', 'mixed
 for (const name of UPSTREAM_TREES) fs.cpSync(`${MODULE}/test/fixtures/${name}`, repo(`${FIX}/trees/${name}`), { recursive: true });
 const SEED_TREES = {
   ext: EXT_TREE,
+  'cs-question': CS_TREE,
+  'lims-question': Object.fromEntries(Object.entries(LIMS_TREE).map(([rel, text]) => [rel, text.replaceAll('\r\n', '\n')])),
   page: PAGE_TREE,
   // hub, concentration (reach, size, file), internal-leak (configured entry and detected entry), module and file cycles,
   // a deferred (function-level) import cycle.
@@ -259,6 +273,9 @@ const CASES = {
   },
   external: EXTERNAL_CASES,
   prepare: PREPARE_CASES,
+  task: TASK_CASES,
+  question: QUESTION_CASES,
+  change: CHANGE_CASES,
   help: {
     'no-args': { steps: [run('check')] },
     'help': { steps: [run('check', '--help')] },
@@ -338,23 +355,32 @@ function commitTree(dir, remote) {
 for (const [group, cases] of Object.entries(CASES)) for (const [name, kase] of Object.entries(cases)) {
   const work = fs.realpathSync.native(fs.mkdtempSync(path.join(tmpRoot, 'w-')));
   if (kase.tree) fs.cpSync(repo(`${FIX}/trees/${kase.tree}`), path.join(work, 'repo'), { recursive: true });
+  const paged = ['prepare', 'change'].includes(group);
   const put = (rel, text) => { const file = path.join(work, rel); if (text === null) return fs.rmSync(file); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
   const head = kase.git ? commitTree(path.join(work, 'repo'), group === 'prepare') : null;
   const filled = (text) => head && text ? text.replaceAll('<HEAD>', head) : text;
-  if (group === 'prepare' && kase.tree) await new Promise((resolve) => { setTimeout(resolve, 1200); });   // a directory younger than a second has no identity
+  if (paged && kase.tree) await new Promise((resolve) => { setTimeout(resolve, 1200); });   // a directory younger than a second has no identity
   const files = Object.fromEntries(Object.entries(kase.files || {}).map(([rel, text]) => [rel, filled(text)]));
   for (const [rel, text] of Object.entries(files)) put(rel, text);
   for (const step of kase.setup || []) fs.mkdirSync(path.join(work, step.mkdir), { recursive: true });
   const vars = {};
   const steps = [];
-  for (const step of kase.steps) {
+  for (let step of kase.steps) {
+    if (step.pickFile) { vars[step.pickFile.as] = `repo/${JSON.parse(fs.readFileSync(path.join(work, step.pickFile.from), 'utf8')).locations[0].file}`; continue; }
+    const changed = step.prepend ?? step.append ?? step.crlf;   // recorded as a write
+    if (changed) {
+      const text = fs.readFileSync(path.join(work, vars[changed.file] ?? changed.file), 'utf8');
+      step = { write: { file: changed.file, text: step.prepend ? changed.text + text : step.append ? text + changed.text : text.replaceAll('\n', '\r\n') } };
+    }
+    if (step.capture) step = { write: { file: step.capture.file, text: steps.at(-1).stdout } };
     if (step.write) {
-      const write = { file: step.write.file, text: filled(step.write.text) };
+      const write = { file: vars[step.write.file] ?? step.write.file, text: filled(step.write.text) };
       put(write.file, write.text);
       steps.push({ write });
       continue;
     }
     if (step.edit) {
+      step = { edit: { ...step.edit, file: vars[step.edit.file] ?? step.edit.file } };
       const file = path.join(work, step.edit.file);
       const text = fs.readFileSync(file, 'utf8');
       if (!text.includes(step.edit.from)) throw new Error(`${group}/${name}: edit anchor missing`);
@@ -372,7 +398,7 @@ for (const [group, cases] of Object.entries(CASES)) for (const [name, kase] of O
     }
     if (step.pickFinding) {
       const doc = JSON.parse(fs.readFileSync(path.join(work, step.pickFinding.from), 'utf8'));
-      const found = doc.diagnostics.find((d) => d.code === step.pickFinding.code);
+      const found = doc.diagnostics.find((d) => step.pickFinding.code === 'external' ? d.external : d.code === step.pickFinding.code);
       if (!found) throw new Error(`${group}/${name}: no ${step.pickFinding.code} finding`);
       vars[step.pickFinding.as] = found.id;
       continue;
@@ -383,10 +409,10 @@ for (const [group, cases] of Object.entries(CASES)) for (const [name, kase] of O
     const result = spawnSync(process.execPath, [cli, 'code-analysis', ...args], { cwd: work, env, encoding: 'utf8' });
     if (result.error) throw result.error;
     const written = {};
-    for (const [rel, text] of snapshot(work)) if (before.get(rel) !== text) written[rel] = tokenise(group === 'prepare' ? packed(rel, text) : text, work);
+    for (const [rel, text] of snapshot(work)) if (before.get(rel) !== text) written[rel] = tokenise(paged ? packed(rel, text) : text, work);
     steps.push({ args, facts, exit: result.status, stdout: tokenise(result.stdout, work), stderr: tokenise(result.stderr, work), written });
   }
-  writeFile(`${FIX}/${group}/${name}.json`, json({ tree: kase.tree ?? null, ...(group === 'prepare' && kase.git ? { git: true } : {}), files, setup: kase.setup ?? [], steps }));
+  writeFile(`${FIX}/${group}/${name}.json`, json({ tree: kase.tree ?? null, ...(['prepare', 'question'].includes(group) && kase.git ? { git: true } : {}), files, setup: kase.setup ?? [], steps }));
   console.log(`${group}/${name}: ${steps.filter((s) => s.args).map((s) => s.exit).join(',')}`);
 }
 

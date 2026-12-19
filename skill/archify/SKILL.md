@@ -130,7 +130,7 @@ Native diagrams also need the `archify` CLI or the `archify-mcp` server: this pa
 ## Archify.Net differences
 
 - These upstream commands are not available, and an agent must not run them even when a reference mentions them: `preview` (an explainer included), `compare`, `brands` (query and capture), `migrate`, and `bin/recover-output.mjs`.
-- Code Analysis is ported in part; see Code Analysis below. `start`, `code-analysis serve`, `task`, `verify-change`, `drift`, `verify-drift` and `import-review` are not: do not run them, and ignore the Architecture Diagnosis offer, the Code Analysis button and `start.argv` in the delivery contract.
+- Code Analysis is ported in part; see Code Analysis below. `start`, `code-analysis serve`, `drift`, `verify-drift` and `import-review` are not: do not run them, and ignore the Architecture Diagnosis offer, the Code Analysis button and `start.argv` in the delivery contract.
 - Guided stories and video (`story`), pull-request review packs (`pr`) and the README SVG export (`export-svg`) are not ported. A passing Architecture `finalize` never carries the Architecture Diagnosis offer, so there is nothing to offer after it. The Viewer's own export menu still saves SVG.
 - Pages carry no feedback footer unless the input sets `meta.feedback_links` (or the explainer's `@meta feedback_links`) to `true`.
 - `browser-check` and `finalize` use Playwright's Chromium (install it with `archify install-browser`); `ARCHIFY_CHROME`, Edge discovery and the `__COMPAT_LAYER` note in the delivery contract do not apply.
@@ -150,7 +150,9 @@ Use it when the user asks about a repository's architecture health: module coupl
 - Add `--ir <architecture.json>` only when a relevant architecture diagram already exists; the page then shows the findings on it.
 - Headless: `archify code-analysis check <repo-root> [--out <dir>] [--json]` prints the ranked findings. Exit code `1` means findings at or above `--fail-on` (default `warning`), not a failure of the command.
 - Cycles are between files and between directories, not between classes: files whose classes refer to each other give a `coupling/import-cycle` warning, and directories that do so a `coupling/cycle` error. In C# both are common and compile fine. References through `var`, `new()`, Razor, XAML and NuGet types are not seen. Read the cited source before judging a finding; a finding is static evidence, not a proven defect, and no finding proves nothing either.
-- Deliver the page with one or two scoped observations. After an edit, run the analysis and the project's tests again.
+- One finding for a coding agent: `archify code-analysis task <analysis-dir> --finding <id> --root <repo-root>` prints the task text with the cited code. `<analysis-dir>` is `check --out`'s directory, or the `analysis` folder `prepare` wrote.
+- What a C# function does, who calls it, how a feature works: `archify code-analysis task <analysis-dir> --question "<question>" --entry <file> [--function <name>] --root <repo-root> --format json` lists its callers, calls and dependencies. Follow [function analysis](references/function-analysis.md) from there; the list is where to start reading, not the answer.
+- Deliver the page with one or two scoped observations. After an edit, run `prepare` again into the same `--out` and the project's tests. `archify code-analysis verify-change <analysis-dir> --task <task.json>` then says whether the finding is gone; `<task.json>` is the task saved earlier with `--format json --out <task.json>`.
 
 ## Output
 

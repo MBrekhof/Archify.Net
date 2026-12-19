@@ -5,13 +5,17 @@ namespace Archify.Net.Cli;
 
 public static class Cli
 {
-    // COMMAND_USAGE (bin/cli/runtime.mjs:15-57 at v3.3.5), Q3: without start, code-analysis (but prepare and check, PORT-042 and PORT-040), story, compare, preview, export-svg (until
+    // COMMAND_USAGE (bin/cli/runtime.mjs:15-57 at v3.3.5), Q3: without start, code-analysis (but prepare, check, verify-change and task: PORT-042, PORT-040, PORT-038), story, compare, preview, export-svg (until
     // card C11), pr, migrate and brands; install-browser after doctor.
     static readonly (string Command, string Form)[] CommandUsage =
     [
-        // PORT-040 and PORT-042: `prepare` and `check` only, with the facts input (decision 5).
+        // `prepare` and `check` with the facts input (PORT-040 decision 5); `task` without --base-root (PORT-038).
         ("code-analysis", "prepare <repo-root> [--facts raw-facts.json] --out <dir> [--ir <architecture.json>] [--locale en|zh-CN] [--language csharp|ts|py|java|go|rust|c|cpp] [--map file] [--config file] [--baseline file] [--quality standard|showcase] [--pr <URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path]"),
         ("code-analysis", "check <repo-root> [--facts raw-facts.json] [--language csharp|ts|py|java|go|rust|c|cpp] [--config file] [--ir <architecture.json> [--map file]] [--baseline file] [--compare findings.json] [--out dir] [--fail-on error|warning|info|never] [--new-only] [--update-baseline | --accept id | --revoke id] [--reason text] [--json]"),
+        ("code-analysis", "verify-change <analysis-dir> --task <task.json> [--checks <checks.json> | --checks-template]"),
+        ("code-analysis", "task <analysis-dir> --finding <id> [--finding <id> …] [--root <repo-root>] [--command cmd] [--format md|json] [--out file] [--require-valid]"),
+        ("code-analysis", "task [<analysis-dir>] --question <text> --entry <file> --root <repo-root> [--function <name>] [--format md|json] [--out file]"),
+        ("code-analysis", "task --verify <task.json> --root <repo-root> [--format md|json] [--out file] [--require-valid]"),
         ("render", "<type> <input.json> [output.html] [--quality standard|showcase] [--repo-root path]"),
         ("deliver", "<type> <input.json> [output.html] [--json] [--open] [--no-update-notice] [--quality standard|showcase] [--repo-root path]"),
         ("patch", "explainer <artifact.html> <panel-id> <replacement-file> <output.html> [--json] [--quality standard|showcase] [--repo-root path]"),

@@ -188,7 +188,7 @@ public static partial class Prepare
         run["duplicates"] = (analysis?["duplicates"]).Truthy() ? analysis!["duplicates"]!.DeepClone() : null;
         run["external"] = (analysis?["external"]).Truthy() ? analysis!["external"]!.DeepClone() : new JsonArray();
         run["review"] = review.DeepClone();
-        run["verification"] = Verification.Contexts(Verification.SameRepository(dir, previousDir) ? prior : null, findings, facts, history);
+        run["verification"] = Verification.Contexts(Verification.SameRepository(dir, previousDir) ? prior : null, findings, () => facts, history);
         var (html, overview) = Overlay.Build(ir, delivered is null ? null : Config.ReadUtf8(delivered), graph, facts, findings, map as JsonObject, root, run);
         Write("review.json", review);
         Write("overview.json", overview);
