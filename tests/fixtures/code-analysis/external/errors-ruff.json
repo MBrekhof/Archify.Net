@@ -1,0 +1,186 @@
+{
+  "tree": "ext",
+  "files": {
+    "report.json": "[]\n",
+    "config.json": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"r\",\n        \"format\": \"ruff\",\n        \"file\": \"../report.json\"\n      }\n    ]\n  }\n}\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "write": {
+        "file": "report.json",
+        "text": "{}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Ruff input must be the JSON array produced by ruff check --output-format json.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "[\n  {}\n]\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Each Ruff diagnostic needs non-empty message text.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "[\n  {\n    \"message\": \"m\",\n    \"filename\": 1\n  }\n]\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Ruff filename must be a string or null.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "[\n  {\n    \"message\": \"m\",\n    \"code\": 1\n  }\n]\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Ruff code must be a string or null.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "[\n  {\n    \"message\": \"m\",\n    \"name\": 1\n  }\n]\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Ruff name must be a string or null.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "[\n  {\n    \"message\": \"m\",\n    \"location\": []\n  }\n]\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Ruff locations must be position objects or null.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "[\n  {\n    \"message\": \"m\",\n    \"fix\": \"x\"\n  }\n]\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Ruff fix must be an object or null.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "[\n  {\n    \"message\": \"m\",\n    \"severity\": \"critical\"\n  }\n]\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Unsupported source severity.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\",\n        \"value\": \"critical\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

@@ -46,7 +46,6 @@ public class CodeAnalysisPortTests
 
     [Theory]
     [InlineData("{\"duplicates\":{\"enabled\":true}}", "duplicates/not-ported")]
-    [InlineData("{\"external\":[]}", "external/not-ported")]
     public void Unported_config_refuses(string config, string code)
     {
         var root = Temp();

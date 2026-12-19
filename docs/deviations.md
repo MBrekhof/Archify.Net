@@ -507,7 +507,9 @@ Out of scope, each on its own card: Code Analysis and Atlas with `start` and `co
 
 `archify code-analysis check` and the engine behind it (`src/Archify.Net.CodeAnalysis`), chain card C1 of PORT-017. The
 plan with every decision is `docs/superpowers/plans/2026-12-17-port040-code-analysis-c1.md`; reviews in
-`docs/reviews/2026-12-17-PORT-040/`. Byte identity holds on the 53 replayed cases (`CodeAnalysisReplayTests`).
+`docs/reviews/2026-12-17-PORT-040/`. Card C2 (PORT-041) added the import of external diagnostics; its plan is
+`docs/superpowers/plans/2026-12-19-port041-code-analysis-c2.md`, its reviews are in `docs/reviews/2026-12-19-PORT-041/`.
+Byte identity holds on the 69 replayed cases (`CodeAnalysisReplayTests`).
 
 ### Stated deviations
 
@@ -521,13 +523,21 @@ plan with every decision is `docs/superpowers/plans/2026-12-17-port040-code-anal
   cycle rules, with "C#" and "LimsBasic" in the messages. `internal-leak` stays enabled for them.
 - *Refused, not ported:*
   - `duplicates.enabled: true` → `duplicates/not-ported` (PORT-045).
-  - A config `external` entry → `external/not-ported` (PORT-041). This fires before upstream's `external/root-required`.
 - *Subcommands:* `prepare`, `serve`, `task`, `verify-change`, `drift`, `verify-drift` and `import-review` print
   "archify code-analysis <name> is not available in Archify.Net (<card>)." and exit 1. The check usage and the top-level
   usage line carry `[--facts raw-facts.json]`. The top-level usage keeps only the `check` line of upstream's ten
   `code-analysis` lines.
 - *Suggested commands:* the adopt and task commands in receipts start with `archify` (not `node …/bin/archify.mjs`), and
   the adopt command carries `--facts <path>` after the root, as given.
+- *External diagnostics (`config.external`, PORT-041):*
+  - A report or manifest that cannot be read: a missing file gives Node's `ENOENT: …` text; any other I/O error gives the .NET
+    message. `external/input-not-json` carries the .NET parser's text.
+  - `new URL` is a resolver of its own (`External/FileUrl.cs`): `file:`, `http(s):` and drive-letter schemes as Node; a
+    non-ASCII or percent-encoded host stays as written.
+  - A Python file with a coding cookie other than UTF-8, Latin-1 or cp1252 is decoded by .NET's code-page provider, not by
+    `TextDecoder`'s label table.
+  - `SchemaValidator` knows the formats `uri`, `uri-reference` and `date-time` only. A schema with another one is refused when
+    it is registered.
 - *Unclassified errors:* `internal/unclassified` carries the .NET exception message.
 - *Rare input, one line each (umbrella PORT-046):*
   - Integer-like object keys keep document order where V8 puts them first.

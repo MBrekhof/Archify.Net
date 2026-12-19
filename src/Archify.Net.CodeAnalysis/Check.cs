@@ -112,7 +112,7 @@ public static partial class Check
 
         var (facts, config, otherLanguages) = ExtractFacts(root, Opt("--language"), Opt("--config"), Opt("--facts"), host.Cwd);
         var graph = ModuleGraph.BuildGraph(facts, config);
-        var findings = Evaluate.EvaluateGraph(graph, config, facts, ModuleGraph.ValidateFacts);
+        var findings = Evaluate.EvaluateGraph(graph, config, facts, ModuleGraph.ValidateFacts, root);
         if (Opt("--accept") is { } accept)
         {
             var diagnostic = findings["diagnostics"]!.AsArray().FirstOrDefault(d => d.Str("id") == accept)?.AsObject()

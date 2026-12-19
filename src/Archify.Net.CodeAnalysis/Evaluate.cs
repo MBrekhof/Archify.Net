@@ -12,19 +12,48 @@ public static partial class Evaluate
 
     // lib/analysis.mjs evaluateGraph: module graph (+ facts) → validated findings. `validateFacts` is lib/analysis.mjs
     // validateFacts (ported elsewhere as ModuleGraph.ValidateFacts); null skips it.
-    public static JsonObject EvaluateGraph(JsonObject graph, JsonObject config, JsonObject? facts, Action<JsonObject, JsonObject?>? validateFacts = null)
+    public static JsonObject EvaluateGraph(JsonObject graph, JsonObject config, JsonObject? facts, Action<JsonObject, JsonObject?>? validateFacts = null,
+        string? root = null)
     {
         var graphErrors = Schemas.Errors("module-graph", graph);
         if (graphErrors.Count > 0) throw Ca.Fail("evaluate/input-schema-invalid", "Input does not conform to module-graph.schema.json.", null,
             new JsonObject { ["errors"] = Schemas.First20(graphErrors) }, "regenerate the module graph");
         validateFacts?.Invoke(graph, facts);
         var findings = Run(graph, config, facts);
-        // Port decision: lib/external.mjs (imported external diagnostics) arrives with PORT-041.
-        if (config["external"] is not null) throw Ca.Fail("external/not-ported", "External diagnostic imports arrive with PORT-041.");
+        if (config["external"] is not null) AddExternal(findings, config, facts, root);
         var errors = Schemas.Errors("findings", findings);
         if (errors.Count > 0) throw Ca.Fail("evaluate/schema-invalid", "Findings violate findings.schema.json.", null,
             new JsonObject { ["errors"] = Schemas.First20(errors) }, "this is an analyzer bug; report it with the evidence");
         return findings;
+    }
+
+    // lib/analysis.mjs:109-126: imported diagnostics join the findings under the same schema, sort order and summary.
+    static void AddExternal(JsonObject findings, JsonObject config, JsonObject? facts, string? root)
+    {
+        if (root is null) throw Ca.Fail("external/root-required", "External diagnostic imports need the analyzed repository root.", null, null,
+            "pass { root } to evaluateGraph, or use code-analysis check/serve");
+        var imported = ExternalImport.Import(root, config, facts);
+        if (imported.Sources.Count > 0)
+        {
+            var ignored = Ignored(config);
+            var analysis = findings["analysis"]!.AsObject();
+            analysis["external"] = R.Arr(imported.Sources);
+            var diagnostics = findings["diagnostics"]!.AsArray().Select(d => d!.DeepClone().AsObject())
+                .Concat(imported.Diagnostics.Where(d => !ignored.Contains(d.Str("code")!))).ToList();
+            Js.Sort(diagnostics, (a, b) => Js.LocaleCompare(a.Str("code")!, b.Str("code")!) is var c and not 0 ? c : Js.LocaleCompare(a.Str("id")!, b.Str("id")!));
+            findings["diagnostics"] = R.Arr(diagnostics);
+            var codes = imported.Sources.Select(s => s.Str("code")!).ToList();
+            findings["rules"] = Ca.Strings(R.Sorted(Ca.StringItems(findings["rules"]).Concat(codes).Distinct()));
+            var summary = findings["summary"]!.AsObject();
+            foreach (var code in codes.Distinct())
+            {
+                if (ignored.Contains(code)) { summary["suppressed"] = summary["suppressed"]!.D() + 1; continue; }
+                analysis["ruleVersions"]![code] = R.Clone(imported.Sources.First(s => s.Str("code") == code)["adapterRevision"]);
+            }
+            foreach (var (key, severity) in new[] { ("errors", "error"), ("warnings", "warning"), ("info", "info") })
+                summary[key] = diagnostics.Count(d => d.Str("severity") == severity);
+        }
+        if (imported.EvidenceFiles.Count > 0) findings["externalEvidence"] = R.Arr(imported.EvidenceFiles);
     }
 
     static HashSet<string> Ignored(JsonObject? config) => [.. (config?["ignore"]).AsArrayOrEmpty().Where(Ca.IsString).Select(v => v!.GetValue<string>())];

@@ -88,6 +88,7 @@ The port is built library first (`Archify.Net.Core`), then a CLI, then an MCP se
 | PORT-009 | The explainer type: one-page answers from a Markdown draft, `patch`, the explainer browser gate, `archify_patch` and the re-derived skill | Done |
 | PORT-014, PORT-020 to PORT-034 | Re-pin to upstream 3.3.5: all ten renderers, architecture `layout.mode: "auto"`, change marks, drilldowns, layout reports for every type, verified repair, the checker and explainer at v3.3.5, the port's own notices block, the re-derived skill | Done |
 | PORT-040 | Code Analysis C1: the analysis engine and `archify code-analysis check` from a raw-facts file (module graph, rules but duplicate code, baseline and compare, overview, diagram alignment, the five `--out` documents and their lock) | Done |
+| PORT-041 | Code Analysis C2: findings imported from SARIF 2.1.0, ESLint, Ruff and GitHub review reports (`external` in the config) | Done |
 
 The full suite (`dotnet test`) runs 8612 tests: 7272 in `Archify.Net.Core.Tests`, 1323 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (0 failed, 0 warnings; 93 of them are in the `Browser` category and need Chromium).
 Per-phase parity results and test counts are in [`docs/status.md`](docs/status.md).
@@ -275,8 +276,17 @@ archify code-analysis check <repo-root> --facts raw-facts.json [--language ts|py
   (`raw-facts.json`, `module-graph.json`, `review.json`, `overview.json`, `findings.json`) as upstream, byte for byte. The
   baseline commands (`--update-baseline`, `--accept`, `--revoke`) write the same baseline file. Command lines the report
   suggests start with `archify` and carry `--facts`.
-- **Not yet.** Duplicate-code detection (PORT-045), external diagnostics such as SARIF (`external` in the config,
-  PORT-041), language extractors (C#: PORT-043), the analysis page (`prepare`, PORT-042), `start`/`serve` (PORT-037),
+- **Other tools' findings.** `external.sources` in the config file names saved reports: `sarif` (2.1.0), `eslint`, `ruff` or
+  `github-review`. Their diagnostics join the findings, with the source tool, its rule and whether the report still matches
+  the source; the baseline and comparison options apply to them too. Nothing is run or fetched.
+
+  ```json
+  { "external": { "severity": "source", "sources": [{ "id": "lint", "format": "eslint", "file": "reports/eslint.json" }] } }
+  ```
+
+  `file` is relative to `<repo-root>`. Without `"severity": "source"` a report's errors count as warnings. `pathMappings`
+  (`[{ "from": "/ci/work/repo", "to": "." }]`) maps another machine's paths.
+- **Not yet.** Duplicate-code detection (PORT-045), language extractors (C#: PORT-043), the analysis page (`prepare`, PORT-042), `start`/`serve` (PORT-037),
   `task` (PORT-038) and drift review (PORT-039). Each refuses with a diagnostic or a line naming its card.
 
 The deviations are in [`docs/deviations.md`](docs/deviations.md#code-analysis-port-040).
@@ -368,8 +378,8 @@ Every expected value in the suite was produced by upstream, never written by han
   The `Js` layer in `src/Archify.Net.Core/Js` reproduces them, and `JsTests`, `JsTextTests` and `JsTimeTests` pin it.
 - **Schema battery**: the JSON Schemas in `upstream/schemas` are embedded and enforced by a port of the ajv subset
   upstream uses; `ValidationTests` checks the error set against ajv's.
-- **Code Analysis replays** (`tests/fixtures/code-analysis`): 53 cases of upstream's `code-analysis check` (77 command
-  runs: rules, review and baseline states, diagrams, errors, the `--out` lock, help). `CodeAnalysisReplayTests` runs each
+- **Code Analysis replays** (`tests/fixtures/code-analysis`): 69 cases of upstream's `code-analysis check` (195 command
+  runs: rules, review and baseline states, diagrams, imported tool reports, errors, the `--out` lock, help). `CodeAnalysisReplayTests` runs each
   through the port with the case's captured facts and compares exit code, stdout, stderr and every written file. Stage
   tests compare the module graph, findings, review and overview documents on their own.
 
@@ -425,7 +435,7 @@ tools/capture-fixtures.mjs`, and add the matching row to `ParityTests`.
 Code Analysis has its own capture, `node tools/capture-code-analysis-fixtures.mjs`: it copies upstream's
 `modules/code-analysis` config and schemas into `upstream/modules/code-analysis/` (applying
 `tools/code-analysis-schema-patch.json`) and rewrites `tests/fixtures/code-analysis/`. `CodeAnalysisReplayTests` picks up a
-new case in an existing group (`run`, `rules`, `review`, `diagram`, `errors`, `output`, `help`) without a code change.
+new case in an existing group (`run`, `rules`, `review`, `diagram`, `errors`, `output`, `help`, `external`) without a code change.
 
 ## Design documents
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Dev-time only (PORT-040, Code Analysis C1). Two jobs, from the repo root with Node 24 and C:\projects\archify at tag v3.3.5:
+// Dev-time only (PORT-040 and PORT-041, Code Analysis C1 and C2). Two jobs, from the repo root with Node 24 and C:\projects\archify at tag v3.3.5:
 //   node tools/capture-code-analysis-fixtures.mjs          copies the module files the port embeds, then mints every case
 //   node tools/capture-code-analysis-fixtures.mjs --copy   copies only
 //
@@ -8,18 +8,21 @@
 //    re-serialised as JSON.stringify(…, null, 2).
 // 2. tests/fixtures/code-analysis/: the analysed trees (trees/<name>/), the facts upstream's own extractor writes for them
 //    (facts/<sha16>.json, stableJson) and one fixture per case (<group>/<name>.json):
-//      { tree, files, steps: [ {args, facts, exit, stdout, stderr, written} | {edit: {file, from, to}} | {set: {file, path, value}} ] }
+//      { tree, files, steps: [ {args, facts, exit, stdout, stderr, written} | {edit: {file, from, to}} | {set: {file, path, value}}
+//        | {write: {file, text}} ] }   (text null deletes the file; <HEAD> in a `git: true` case is the tree's commit)
 //    A run step runs `node <SKILL>/bin/archify.mjs code-analysis <args>` in the case's workdir (the tree at repo/, `files` beside
 //    it). `facts` names the facts file extracted from the workdir just before the run (null when extraction fails, e.g. no
 //    such root); the C# test passes it as `--facts <its fixture path>` right after the root. `written` holds every file
 //    outside repo/ the run created or changed. Output is tokenised as capture-cli-fixtures.mjs does: the workdir becomes
 //    <WORK>, the skill root <SKILL>, both raw and JSON-escaped.
+//    units.json: upstream's own functions on single inputs (URLs, line hashes, source decoding, SARIF formats).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { EXT_TREE, EXTERNAL_CASES, UNITS } from './code-analysis-external-seeds.mjs';
 
 const UP = 'C:/projects/archify/archify';
 const MODULE = `${UP}/modules/code-analysis`;
@@ -28,7 +31,7 @@ const repo = (rel) => path.join(ROOT, rel);
 
 // --- 1. the embedded copy -------------------------------------------------------------------------------------------
 const COPIED = ['config/defaults.json', 'package.json', ...['raw-facts', 'module-graph', 'findings', 'baseline', 'ai-task']
-  .map((name) => `schemas/${name}.schema.json`)];
+  .map((name) => `schemas/${name}.schema.json`), ...['sarif-schema-2.1.0.json', 'OASIS-LICENSE.md', 'CODEQL-LICENSE.txt'].map((name) => `import/vendor/${name}`)];
 const PATCH = JSON.parse(fs.readFileSync(repo('tools/code-analysis-schema-patch.json'), 'utf8'));
 fs.rmSync(repo('upstream/modules/code-analysis'), { recursive: true, force: true });
 for (const rel of COPIED) {
@@ -76,6 +79,7 @@ function tokenise(text, work) {
 const UPSTREAM_TREES = ['py-basic', 'py-tasks', 'java-basic', 'ts-basic', 'mixed'];
 for (const name of UPSTREAM_TREES) fs.cpSync(`${MODULE}/test/fixtures/${name}`, repo(`${FIX}/trees/${name}`), { recursive: true });
 const SEED_TREES = {
+  ext: EXT_TREE,
   // hub, concentration (reach, size, file), internal-leak (configured entry and detected entry), module and file cycles,
   // a deferred (function-level) import cycle.
   'py-rules': {
@@ -221,6 +225,7 @@ const CASES = {
     'busy': { tree: 'py-basic', setup: [{ mkdir: 'out/.archify-analysis.lock' }], steps: [run('check', 'repo', '--out', 'out', '--json'), run('check', 'repo', '--out', 'out')] },
     'path-conflict': { tree: 'py-basic', setup: [{ mkdir: 'out/findings.json' }], steps: [run('check', 'repo', '--out', 'out', '--json')] },
   },
+  external: EXTERNAL_CASES,
   help: {
     'no-args': { steps: [run('check')] },
     'help': { steps: [run('check', '--help')] },
@@ -264,14 +269,36 @@ const setPointer = (doc, pointer, value) => {
   if (Array.isArray(parent) && last === '-') parent.push(value); else parent[last] = value;
 };
 
+// One commit with fixed author, date and message, so the facts' baseRevision is stable.
+function commitTree(dir) {
+  const git = (...args) => {
+    const result = spawnSync('git', ['-c', 'core.autocrlf=false', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=', '-c', 'user.name=seed', '-c', 'user.email=seed@example.com', ...args],
+      { cwd: dir, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_DATE: '2026-01-01T00:00:00Z', GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z' } });
+    if (result.status !== 0) throw new Error(`git ${args[0]}: ${result.stderr}`);
+    return result.stdout.trim();
+  };
+  git('init', '-q', '-b', 'main'); git('add', '.'); git('commit', '-q', '-m', 'seed');
+  return git('rev-parse', 'HEAD');
+}
+
 for (const [group, cases] of Object.entries(CASES)) for (const [name, kase] of Object.entries(cases)) {
   const work = fs.realpathSync.native(fs.mkdtempSync(path.join(tmpRoot, 'w-')));
   if (kase.tree) fs.cpSync(repo(`${FIX}/trees/${kase.tree}`), path.join(work, 'repo'), { recursive: true });
-  for (const [rel, text] of Object.entries(kase.files || {})) fs.writeFileSync(path.join(work, rel), text);
+  const put = (rel, text) => { const file = path.join(work, rel); if (text === null) return fs.rmSync(file); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
+  const head = kase.git ? commitTree(path.join(work, 'repo')) : null;
+  const filled = (text) => head && text ? text.replaceAll('<HEAD>', head) : text;
+  const files = Object.fromEntries(Object.entries(kase.files || {}).map(([rel, text]) => [rel, filled(text)]));
+  for (const [rel, text] of Object.entries(files)) put(rel, text);
   for (const step of kase.setup || []) fs.mkdirSync(path.join(work, step.mkdir), { recursive: true });
   const vars = {};
   const steps = [];
   for (const step of kase.steps) {
+    if (step.write) {
+      const write = { file: step.write.file, text: filled(step.write.text) };
+      put(write.file, write.text);
+      steps.push({ write });
+      continue;
+    }
     if (step.edit) {
       const file = path.join(work, step.edit.file);
       const text = fs.readFileSync(file, 'utf8');
@@ -304,6 +331,27 @@ for (const [group, cases] of Object.entries(CASES)) for (const [name, kase] of O
     for (const [rel, text] of snapshot(work)) if (before.get(rel) !== text) written[rel] = tokenise(text, work);
     steps.push({ args, facts, exit: result.status, stdout: tokenise(result.stdout, work), stderr: tokenise(result.stderr, work), written });
   }
-  writeFile(`${FIX}/${group}/${name}.json`, json({ tree: kase.tree ?? null, files: kase.files ?? {}, setup: kase.setup ?? [], steps }));
+  writeFile(`${FIX}/${group}/${name}.json`, json({ tree: kase.tree ?? null, files, setup: kase.setup ?? [], steps }));
   console.log(`${group}/${name}: ${steps.filter((s) => s.args).map((s) => s.exit).join(',')}`);
+}
+
+// --- 3. units.json --------------------------------------------------------------------------------------------------
+{
+  const load = (rel) => import(pathToFileURL(path.join(SKILL, 'modules/code-analysis', rel)).href);
+  const { lineFingerprints } = await load('import/fingerprints.mjs');
+  const { decodeSource } = await load('lib/evidence.mjs');
+  const { parseSarif } = await load('import/sarif.mjs');
+  const href = (args) => { try { return new URL(...args).href; } catch { return null; } };
+  const at = {
+    uri: (v) => ({ tool: { driver: { name: 'x', informationUri: v } } }),
+    'uri-reference': (v) => ({ tool: { driver: { name: 'x' } }, artifacts: [{ location: { uri: v } }] }),
+    'date-time': (v) => ({ tool: { driver: { name: 'x' } }, invocations: [{ executionSuccessful: true, startTimeUtc: v }] }),
+  };
+  const accepts = (format, value) => { try { parseSarif({ version: '2.1.0', runs: [at[format](value)] }); return true; } catch { return false; } };
+  writeFile(`${FIX}/units.json`, json({
+    urls: UNITS.urls.map((args) => ({ args, href: href(args) })),
+    fingerprints: UNITS.fingerprints.map((text) => ({ text, lines: Object.fromEntries(lineFingerprints(text)) })),
+    sources: UNITS.sources.map(([file, bytes]) => ({ file, base64: bytes.toString('base64'), text: decodeSource(bytes, file) })),
+    formats: UNITS.formats.map(([format, value]) => ({ format, value, valid: accepts(format, value) })),
+  }));
 }

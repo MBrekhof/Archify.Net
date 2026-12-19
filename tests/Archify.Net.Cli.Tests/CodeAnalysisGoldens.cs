@@ -35,8 +35,10 @@ public static class CodeAnalysisGoldens
 
     public static JsonObject Facts(string id) => DiagramLoader.ParseNode(CliTestHost.ReadLf(Path.Combine(Root, "facts", id + ".json")))!.AsObject();
 
-    public static IEnumerable<string> CaseNames() =>
-        from dir in new[] { "run", "rules", "review", "diagram", "errors", "output", "help" }
+    // The stage theories evaluate a golden graph without its tree, so the cases whose config reads tool reports (`external`, PORT-041)
+    // are for the replay only.
+    public static IEnumerable<string> CaseNames(bool external = false) =>
+        from dir in external ? new[] { "external" } : new[] { "run", "rules", "review", "diagram", "errors", "output", "help" }
         from file in Directory.GetFiles(Path.Combine(Root, dir), "*.json").Order(StringComparer.Ordinal)
         select $"{dir}/{Path.GetFileNameWithoutExtension(file)}";
 

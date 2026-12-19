@@ -12,7 +12,7 @@ namespace Archify.Net.Cli.Tests;
 // (decisions 1, 4); `[--facts raw-facts.json]` in usage text (decision 5); V8's JSON.parse reason (decision 7 family).
 public partial class CodeAnalysisReplayTests
 {
-    public static TheoryData<string> Cases() => [.. CodeAnalysisGoldens.CaseNames()];
+    public static TheoryData<string> Cases() => [.. CodeAnalysisGoldens.CaseNames(), .. CodeAnalysisGoldens.CaseNames(external: true)];
 
     [GeneratedRegex("\"reason\": \"(?:[^\"\\\\]|\\\\.)*\"")] private static partial Regex Reason();
 
@@ -24,13 +24,14 @@ public partial class CodeAnalysisReplayTests
         try
         {
             if (doc["tree"]?.GetValue<string>() is { } tree) CopyTree(Path.Combine(CodeAnalysisGoldens.Root, "trees", tree), Path.Join(work, "repo"));
-            foreach (var (rel, text) in doc["files"]!.AsObject()) File.WriteAllText(Path.Join(work, rel), text!.GetValue<string>(), new UTF8Encoding(false));
+            foreach (var (rel, text) in doc["files"]!.AsObject()) Put(Path.Join(work, rel), text!.GetValue<string>());
             foreach (var step in doc["setup"]!.AsArray()) Directory.CreateDirectory(Path.Join(work, step!["mkdir"]!.GetValue<string>()));
             var index = 0;
             foreach (var node in doc["steps"]!.AsArray())
             {
                 index++;
                 var step = node!.AsObject();
+                if (step["write"] is JsonObject write) { Put(Path.Join(work, write.Str("file")!), write.Str("text")); continue; }
                 if (step["edit"] is JsonObject edit)
                 {
                     var file = Path.Join(work, edit.Str("file")!);
@@ -60,7 +61,7 @@ public partial class CodeAnalysisReplayTests
                 var exit = Cli.Run(["code-analysis", .. args], new CliIo(stdout, stderr, work, CliServices.Default));
                 var at = $"{name} step {index}";
                 // Only a JSON parse failure carries V8's parser text (decision 7 family); every other "reason" is compared.
-                var mask = (step.Str("stdout") + step.Str("stderr")).Contains("cli/input-not-json") || (step.Str("stdout") + step.Str("stderr")).Contains("cli/config-invalid");
+                var mask = new[] { "cli/input-not-json", "cli/config-invalid", "external/input-not-json" }.Any((step.Str("stdout") + step.Str("stderr")).Contains);
                 Assert.True(step["exit"]!.GetValue<double>() == exit, $"{at}: exit {exit}\n{stdout}{stderr}");
                 Assert.Equal(Expected(step.Str("stdout")!, mask), Actual(stdout.ToString(), work, factsPath, mask));
                 if (name == "help/unknown-subcommand")
@@ -104,6 +105,13 @@ public partial class CodeAnalysisReplayTests
             files[rel] = CliTestHost.ReadLf(file);
         }
         return files;
+    }
+
+    static void Put(string file, string? text)
+    {
+        if (text is null) { File.Delete(file); return; }
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.WriteAllText(file, text, new UTF8Encoding(false));
     }
 
     static void CopyTree(string from, string to)

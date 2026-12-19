@@ -20,7 +20,7 @@ public static partial class SchemaValidator
     static readonly Dictionary<DiagramType, string> TypeSchemaIds = [];
     static readonly ConcurrentDictionary<string, Regex> Patterns = new(StringComparer.Ordinal);
     static readonly string[] NumberKeywords = ["maximum", "minimum", "exclusiveMaximum", "exclusiveMinimum", "multipleOf"];
-    static readonly string[] StringKeywords = ["maxLength", "minLength", "pattern"];
+    static readonly string[] StringKeywords = ["maxLength", "minLength", "pattern", "format"];
     // ajv's applicator keywords run `before: "uniqueItems"`, so it closes the array group.
     static readonly string[] ArrayKeywords = ["maxItems", "minItems", "prefixItems", "items", "contains", "uniqueItems"];
     static readonly string[] ObjectKeywords = ["maxProperties", "minProperties", "required", "propertyNames", "additionalProperties", "properties"];
@@ -33,12 +33,13 @@ public static partial class SchemaValidator
         static string Load(string name) => Register(Resources.Text($"schemas/{name}.schema.json"));
     }
 
-    // Adds a schema document under its $id (code-analysis/schemas/validate.mjs: one Ajv2020 instance per module, same options)
+    // Adds a schema document under its $id, or `id` for draft-04 (code-analysis/schemas/validate.mjs: one Ajv2020 instance per
+    // module, same options; import/sarif.mjs: AjvDraft04, whose rule groups and messages are the same for the keywords in use)
     // and returns that id for Errors(string, …). Registering the same $id again keeps the first document.
     internal static string Register(string json)
     {
         var schema = JsonNode.Parse(json)!.AsObject();
-        var id = schema["$id"]!.GetValue<string>();
+        var id = (schema["$id"] ?? schema["id"])!.GetValue<string>();
         CollectPatterns(schema);
         SchemasById.TryAdd(id, schema);
         return id;
@@ -50,6 +51,8 @@ public static partial class SchemaValidator
                 case JsonObject obj:
                     foreach (var (key, value) in obj)
                         if (key == "pattern" && value is JsonValue v && v.TryGetValue<string>(out var source)) Patterns.GetOrAdd(source, JsRegex.Translate);
+                        else if (key == "format" && value is JsonValue f && f.TryGetValue<string>(out var format) && !Formats.ContainsKey(format))
+                            throw new NotSupportedException($"JSON Schema format \"{format}\" is not ported");
                         else CollectPatterns(value);
                     break;
                 case JsonArray arr: foreach (var item in arr) CollectPatterns(item); break;
@@ -268,6 +271,8 @@ public static partial class SchemaValidator
                     Fail("minLength", new JsonObject { ["limit"] = min.D() }, $"must NOT have fewer than {Js.Num(min.D())} characters");
                 if (schema["pattern"] is JsonNode patternNode && !Patterns[patternNode.GetValue<string>()].IsMatch(s))
                     Fail("pattern", new JsonObject { ["pattern"] = patternNode.GetValue<string>() }, $"must match pattern \"{patternNode.GetValue<string>()}\"");
+                if (schema["format"] is JsonNode formatNode && formatNode.GetValue<string>() is var format && !Formats[format](s))
+                    Fail("format", new JsonObject { ["format"] = format }, $"must match format \"{format}\"");
             }
             else if (groupType == "string") TypeError();
         }

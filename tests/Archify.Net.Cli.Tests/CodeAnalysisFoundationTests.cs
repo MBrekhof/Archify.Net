@@ -55,4 +55,14 @@ public class CodeAnalysisFoundationTests
         var deep = SchemaValidator.Errors(id, JsonNode.Parse("""{"o":[{"a":1},{"b":2},{"a":1}]}"""));
         Assert.Equal("must NOT have duplicate items (items ## 0 and 2 are identical)", Assert.Single(deep).Message);
     }
+
+    // PORT-041: `format` is validated since the SARIF schema. A property named "format" (findings.schema.json) is not the keyword.
+    [Fact]
+    public void Format_is_validated_and_an_unknown_one_refuses_to_register()
+    {
+        var id = SchemaValidator.Register("""{"id":"urn:test:format","type":"object","properties":{"format":{"type":"string","format":"uri"}}}""");
+        Assert.Equal("must match format \"uri\"", Assert.Single(SchemaValidator.Errors(id, JsonNode.Parse("""{"format":"a b"}"""))).Message);
+        Assert.Empty(SchemaValidator.Errors(id, JsonNode.Parse("""{"format":"https://example.com/"}""")));
+        Assert.Throws<NotSupportedException>(() => SchemaValidator.Register("""{"$id":"urn:test:format-unknown","format":"email"}"""));
+    }
 }

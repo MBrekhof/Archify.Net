@@ -45,8 +45,8 @@ Out: `import-review` (GitHub network collector; refused with PORT-019, as today)
    schemes (`C:/x`). The href reaches `origin.nativeLocations` as text, and ids through `recordKey`, so `System.Uri` is
    not used. Non-ASCII hosts stay as written.
 4. **Realpath of the root and of cited files** is component-wise link resolution in `SourceText.cs` (the JS
-   `fs.realpathSync`, which resolves links but not 8.3 names or case). `NativeFs.PortableRealPath` already does this in Cli;
-   it moves to Core (`Shared/RealPath.cs`) and both use it.
+   `fs.realpathSync`, which resolves links but not 8.3 names or case). `NativeFs.PortableRealPath` does nearly the same in
+   Cli, but reports Node's error codes; this module cannot see Cli and only needs "missing", so it has its own ten lines.
 5. **Python source encodings** other than UTF-8, latin-1 and cp1252 go through .NET's code-page provider instead of
    `TextDecoder`'s label table; an unknown name falls back to UTF-8, as upstream.
 6. **The `utf8Bytes` column branch** (`external.mjs:317-322`) is not ported: no parser produces that column kind and the
@@ -87,7 +87,7 @@ Out: `import-review` (GitHub network collector; refused with PORT-019, as today)
 
 ## Tasks
 
-1. **Core:** `SchemaValidator` `id` and `format`; `RealPath` moved. Check: existing suites green, unit table for formats.
+1. **Core:** `SchemaValidator` `id` and `format`. Check: existing suites green, unit table for formats.
 2. **Import:** `External/*` as in the scope table. Check: the unit table (below).
 3. **Wire-up:** `EvaluateGraph(graph, config, facts, validateFacts, root)`; `external/root-required` when `root` is null;
    the refusal removed. Check: replay of the `external` group.

@@ -1,0 +1,120 @@
+{
+  "tree": "ext",
+  "files": {
+    "report.json": "[]\n",
+    "config.json": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"r\",\n        \"format\": \"github-review\",\n        \"file\": \"../report.json\"\n      }\n    ]\n  }\n}\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "write": {
+        "file": "report.json",
+        "text": "{}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"GitHub review input must be an exported review-comments array or { comments, headCommit?, author? }.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "[\n  1\n]\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Each GitHub review comment must be an object.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "{\n  \"comments\": [],\n  \"author\": 1\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"GitHub review author must be a login string.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "[\n  {\n    \"id\": 1,\n    \"body\": \" \"\n  }\n]\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Each review comment needs id and non-empty body.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "[\n  {\n    \"id\": 1,\n    \"body\": \"x\",\n    \"path\": 1\n  }\n]\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Review comment path must be a string or null.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}
