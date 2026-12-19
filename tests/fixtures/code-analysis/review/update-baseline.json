@@ -1,0 +1,50 @@
+{
+  "tree": "py-tasks",
+  "files": {},
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--baseline",
+        "baseline.json",
+        "--update-baseline"
+      ],
+      "facts": "8238ee70e79c047b",
+      "exit": 0,
+      "stdout": "Baseline written: <WORK>\\baseline.json\n  5 accepted findings (0 kept, 5 added, 0 no longer found and dropped)\n",
+      "stderr": "",
+      "written": {
+        "baseline.json": "{\n  \"schema_version\": 1,\n  \"accepted\": [\n    {\n      \"id\": \"COMP-bcd966585099\",\n      \"code\": \"complexity/function\",\n      \"reason\": \"Accepted as existing when the baseline was written; review before relying on it.\",\n      \"sha256\": \"c0eb49a8f79eb88e5ac368cf58c55dee1a9d368aee06d4a8549bbf3b708cd1b0\"\n    },\n    {\n      \"id\": \"COUP-2c7a6dad8b09\",\n      \"code\": \"coupling/internal-leak\",\n      \"reason\": \"Accepted as existing when the baseline was written; review before relying on it.\",\n      \"sha256\": \"3af49bf23d2671819b40d9009eaa856746f4910d135ad74693702bad740e3bfd\"\n    },\n    {\n      \"id\": \"COUP-543346eb7923\",\n      \"code\": \"coupling/cycle\",\n      \"reason\": \"Accepted as existing when the baseline was written; review before relying on it.\",\n      \"sha256\": \"60196ed4d4a03173e23371a8bae2178c56d339ac040addb1e22bd609e0582a60\"\n    },\n    {\n      \"id\": \"COUP-65773eadb104\",\n      \"code\": \"coupling/import-cycle\",\n      \"reason\": \"Accepted as existing when the baseline was written; review before relying on it.\",\n      \"sha256\": \"d1c02b515886c5360db7ca128d1ea09403eccb6cd38fabb337571456504e7578\"\n    },\n    {\n      \"id\": \"COUP-81b9df85cf15\",\n      \"code\": \"coupling/internal-leak\",\n      \"reason\": \"Accepted as existing when the baseline was written; review before relying on it.\",\n      \"sha256\": \"32567b9facb6745b8eb919959e6d336b8f865ab31438a088323090989a79df8b\"\n    }\n  ]\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--baseline",
+        "baseline.json",
+        "--json"
+      ],
+      "facts": "8238ee70e79c047b",
+      "exit": 0,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"ok\",\n  \"command\": \"check\",\n  \"root\": \"<WORK>\\\\repo\",\n  \"out\": null,\n  \"language\": \"py\",\n  \"files\": 9,\n  \"rules\": [\n    \"coupling/import-cycle\",\n    \"coupling/cycle\",\n    \"coupling/hub\",\n    \"coupling/concentration\",\n    \"coupling/internal-leak\",\n    \"complexity/function\"\n  ],\n  \"verdict\": \"none-found\",\n  \"counts\": {\n    \"findings\": 5,\n    \"error\": 0,\n    \"warning\": 0,\n    \"info\": 0,\n    \"accepted\": 5,\n    \"acceptedErrors\": 2,\n    \"offDiagram\": null\n  },\n  \"gate\": {\n    \"failOn\": \"warning\",\n    \"newOnly\": false,\n    \"failing\": []\n  },\n  \"review\": {\n    \"baseline\": {\n      \"entries\": 5,\n      \"accepted\": 5,\n      \"changed\": 0,\n      \"stale\": 0\n    },\n    \"comparison\": null\n  },\n  \"comparisonReasons\": [],\n  \"staleBaseline\": [],\n  \"priorities\": [],\n  \"ruleCounts\": [],\n  \"investigation\": {\n    \"shell\": \"cmd.exe\",\n    \"leads\": [],\n    \"architecture\": {\n      \"modules\": 3,\n      \"edges\": 2,\n      \"hotspots\": [\n        {\n          \"id\": \"domain\",\n          \"path\": \"domain\",\n          \"files\": 3,\n          \"loc\": 17,\n          \"fanIn\": 1,\n          \"fanOut\": 1,\n          \"instability\": 0.5,\n          \"entry\": [\n            \"domain/__init__.py\",\n            \"domain/model.py\",\n            \"domain/order.py\"\n          ],\n          \"readingWeight\": 34\n        },\n        {\n          \"id\": \"ui\",\n          \"path\": \"ui\",\n          \"files\": 2,\n          \"loc\": 10,\n          \"fanIn\": 1,\n          \"fanOut\": 1,\n          \"instability\": 0.5,\n          \"entry\": [\n            \"ui/__init__.py\",\n            \"ui/view.py\"\n          ],\n          \"readingWeight\": 20\n        }\n      ],\n      \"hotspotRanking\": \"Connected modules ordered by loc * (1 + log2(1 + fanIn)), then fanIn, fanOut and id. A bounded reading order, not inferred business importance, defect severity or refactoring advice.\",\n      \"strongestEdges\": [\n        {\n          \"from\": \"domain\",\n          \"to\": \"ui\",\n          \"weight\": 2,\n          \"sample\": \"domain/order.py:3\"\n        },\n        {\n          \"from\": \"ui\",\n          \"to\": \"domain\",\n          \"weight\": 2,\n          \"sample\": \"ui/view.py:2\"\n        }\n      ],\n      \"structuralSignals\": []\n    },\n    \"drillDown\": \"Re-run with --out <dir> to drill down with the task command.\"\n  },\n  \"coverage\": {\n    \"parseErrors\": [],\n    \"otherLanguages\": []\n  }\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--baseline",
+        "baseline.json"
+      ],
+      "facts": "8238ee70e79c047b",
+      "exit": 0,
+      "stdout": "Code analysis: none-found — 5 findings (0 error, 0 warning, 0 info open; 5 accepted)\n  2 accepted errors are still present: the baseline keeps them from failing this run, the findings remain.\n  Python · 9 files · rules: coupling/import-cycle, coupling/cycle, coupling/hub, coupling/concentration, coupling/internal-leak, complexity/function\n  Baseline: 5 accepted, 0 changed since accepted, 0 stale entries\nPASSED: no open finding at or above warning.\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

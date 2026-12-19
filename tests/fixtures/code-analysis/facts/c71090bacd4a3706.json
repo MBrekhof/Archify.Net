@@ -1,0 +1,530 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": null,
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": null,
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "snapshotId": "54c7c8cd5c71fda8869a15faa4d33657c99dd2faa8a11993a966f0d931cf61e9"
+  },
+  "files": [
+    {
+      "path": "app/__init__.py",
+      "loc": 2,
+      "role": "source",
+      "sourceText": "from . import core\nfrom .core import run\n"
+    },
+    {
+      "path": "app/core.py",
+      "loc": 7,
+      "role": "source",
+      "sourceText": "import os\nfrom app.util.text import clean\nfrom ..sibling import x\n\n\ndef run():\n    return clean(x, os.sep)\n"
+    },
+    {
+      "path": "app/util/__init__.py",
+      "loc": 0,
+      "role": "source",
+      "sourceText": ""
+    },
+    {
+      "path": "app/util/text.py",
+      "loc": 11,
+      "role": "source",
+      "sourceText": "import requests\nimport importlib\nfrom . import missing\nfrom .nothere import z\n\n\ndef clean(value, sep):\n    from app import core as lazy_core\n    importlib.import_module(\"app.core\")\n    importlib.import_module(value)\n    return value\n"
+    },
+    {
+      "path": "broken.py",
+      "loc": 2,
+      "role": "source",
+      "sourceText": "def (:\n    pass\n"
+    },
+    {
+      "path": "ns/mod.py",
+      "loc": 1,
+      "role": "source",
+      "sourceText": "VALUE = 1\n"
+    },
+    {
+      "path": "sibling.py",
+      "loc": 5,
+      "role": "source",
+      "sourceText": "import app\nfrom ...nowhere import y\nfrom ns import mod, nope\n\nx = 1\n"
+    },
+    {
+      "path": "tests/test_core.py",
+      "loc": 5,
+      "role": "test",
+      "sourceText": "from app.core import run\n\n\ndef test_run():\n    assert run()\n"
+    }
+  ],
+  "packageMarkers": [
+    "app/__init__.py",
+    "app/util/__init__.py"
+  ],
+  "imports": [
+    {
+      "from": "app/__init__.py",
+      "specifier": ".core",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "app/core.py"
+    },
+    {
+      "from": "app/__init__.py",
+      "specifier": ".core",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "names": [
+        "run"
+      ],
+      "to": "app/core.py"
+    },
+    {
+      "from": "app/core.py",
+      "specifier": "os",
+      "kind": "static",
+      "line": 1,
+      "resolved": false,
+      "names": [
+        "*"
+      ]
+    },
+    {
+      "from": "app/core.py",
+      "specifier": "app.util.text",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "app/util/__init__.py"
+    },
+    {
+      "from": "app/core.py",
+      "specifier": "app.util.text",
+      "kind": "static",
+      "line": 2,
+      "resolved": true,
+      "names": [
+        "clean"
+      ],
+      "to": "app/util/text.py"
+    },
+    {
+      "from": "app/core.py",
+      "specifier": "..sibling",
+      "kind": "static",
+      "line": 3,
+      "resolved": false,
+      "names": [
+        "x"
+      ]
+    },
+    {
+      "from": "app/util/text.py",
+      "specifier": "requests",
+      "kind": "static",
+      "line": 1,
+      "resolved": false,
+      "names": [
+        "*"
+      ]
+    },
+    {
+      "from": "app/util/text.py",
+      "specifier": "importlib",
+      "kind": "static",
+      "line": 2,
+      "resolved": false,
+      "names": [
+        "*"
+      ]
+    },
+    {
+      "from": "app/util/text.py",
+      "specifier": ".",
+      "kind": "static",
+      "line": 3,
+      "resolved": true,
+      "names": [
+        "missing"
+      ],
+      "to": "app/util/__init__.py"
+    },
+    {
+      "from": "app/util/text.py",
+      "specifier": ".nothere",
+      "kind": "static",
+      "line": 4,
+      "resolved": false,
+      "names": [
+        "z"
+      ]
+    },
+    {
+      "from": "app/util/text.py",
+      "specifier": "app.core",
+      "kind": "static",
+      "line": 8,
+      "resolved": true,
+      "lazy": true,
+      "names": [
+        "*"
+      ],
+      "to": "app/core.py"
+    },
+    {
+      "from": "app/util/text.py",
+      "specifier": "app.core",
+      "kind": "dynamic",
+      "line": 9,
+      "resolved": true,
+      "lazy": true,
+      "to": "app/core.py"
+    },
+    {
+      "from": "app/util/text.py",
+      "specifier": "<computed>",
+      "kind": "dynamic",
+      "line": 10,
+      "resolved": false,
+      "lazy": true
+    },
+    {
+      "from": "sibling.py",
+      "specifier": "app",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "app/__init__.py"
+    },
+    {
+      "from": "sibling.py",
+      "specifier": "...nowhere",
+      "kind": "static",
+      "line": 2,
+      "resolved": false,
+      "names": [
+        "y"
+      ]
+    },
+    {
+      "from": "sibling.py",
+      "specifier": "ns.mod",
+      "kind": "static",
+      "line": 3,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "to": "ns/mod.py"
+    },
+    {
+      "from": "sibling.py",
+      "specifier": "ns.nope",
+      "kind": "static",
+      "line": 3,
+      "resolved": false,
+      "names": [
+        "*"
+      ]
+    },
+    {
+      "from": "tests/test_core.py",
+      "specifier": "app.core",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "*"
+      ],
+      "implicit": true,
+      "to": "app/__init__.py"
+    },
+    {
+      "from": "tests/test_core.py",
+      "specifier": "app.core",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "run"
+      ],
+      "to": "app/core.py"
+    }
+  ],
+  "symbols": [
+    {
+      "file": "app/__init__.py",
+      "name": "core",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "app/__init__.py",
+      "name": "run",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "file": "app/core.py",
+      "name": "os",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "app/core.py",
+      "name": "clean",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "file": "app/core.py",
+      "name": "x",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "file": "app/core.py",
+      "name": "run",
+      "kind": "function",
+      "line": 6
+    },
+    {
+      "file": "app/util/text.py",
+      "name": "requests",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "app/util/text.py",
+      "name": "importlib",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "file": "app/util/text.py",
+      "name": "missing",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "file": "app/util/text.py",
+      "name": "z",
+      "kind": "import",
+      "line": 4
+    },
+    {
+      "file": "app/util/text.py",
+      "name": "clean",
+      "kind": "function",
+      "line": 7
+    },
+    {
+      "file": "ns/mod.py",
+      "name": "VALUE",
+      "kind": "variable",
+      "line": 1
+    },
+    {
+      "file": "sibling.py",
+      "name": "app",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "sibling.py",
+      "name": "y",
+      "kind": "import",
+      "line": 2
+    },
+    {
+      "file": "sibling.py",
+      "name": "mod",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "file": "sibling.py",
+      "name": "nope",
+      "kind": "import",
+      "line": 3
+    },
+    {
+      "file": "sibling.py",
+      "name": "x",
+      "kind": "variable",
+      "line": 5
+    },
+    {
+      "file": "tests/test_core.py",
+      "name": "run",
+      "kind": "import",
+      "line": 1
+    },
+    {
+      "file": "tests/test_core.py",
+      "name": "test_run",
+      "kind": "function",
+      "line": 4
+    }
+  ],
+  "functions": [
+    {
+      "file": "app/core.py",
+      "name": "run",
+      "qualname": "run",
+      "line": 6,
+      "endLine": 7,
+      "sourceRange": {
+        "line": 6,
+        "column": 1,
+        "endLine": 7,
+        "endColumn": 28,
+        "sha256": "d42b280f1da66bc5588975b90db0e4d789efaccd128043aae925f97a370a4ec8"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 6,
+          "column": 1,
+          "endLine": 7,
+          "endColumn": 28,
+          "sha256": "d42b280f1da66bc5588975b90db0e4d789efaccd128043aae925f97a370a4ec8"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 6
+    },
+    {
+      "file": "app/util/text.py",
+      "name": "clean",
+      "qualname": "clean",
+      "line": 7,
+      "endLine": 11,
+      "sourceRange": {
+        "line": 7,
+        "column": 1,
+        "endLine": 11,
+        "endColumn": 17,
+        "sha256": "064a8a57caa09a895df4a5fea58cc34231fd9a1459fc317b09c2183b7a9c1d5b"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 7,
+          "column": 1,
+          "endLine": 11,
+          "endColumn": 17,
+          "sha256": "064a8a57caa09a895df4a5fea58cc34231fd9a1459fc317b09c2183b7a9c1d5b"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 7
+    },
+    {
+      "file": "tests/test_core.py",
+      "name": "test_run",
+      "qualname": "test_run",
+      "line": 4,
+      "endLine": 5,
+      "sourceRange": {
+        "line": 4,
+        "column": 1,
+        "endLine": 5,
+        "endColumn": 17,
+        "sha256": "2a224bf3bea2f0f8913573b07b407a1ac592c9939bb1cc0539b51295135dcb9b"
+      },
+      "definition": {
+        "kind": "FunctionDef",
+        "sourceRange": {
+          "line": 4,
+          "column": 1,
+          "endLine": 5,
+          "endColumn": 17,
+          "sha256": "2a224bf3bea2f0f8913573b07b407a1ac592c9939bb1cc0539b51295135dcb9b"
+        }
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 4
+    }
+  ],
+  "callModel": "python-source-v3",
+  "calls": [
+    {
+      "file": "app/core.py",
+      "line": 7,
+      "column": 12,
+      "endLine": 7,
+      "endColumn": 28,
+      "resolution": "imported-function",
+      "target": {
+        "file": "app/util/text.py",
+        "name": "clean",
+        "line": 7,
+        "column": 1
+      }
+    },
+    {
+      "file": "app/util/text.py",
+      "line": 9,
+      "column": 5,
+      "endLine": 9,
+      "endColumn": 40,
+      "resolution": "unresolved",
+      "reason": "unsupported-callee"
+    },
+    {
+      "file": "app/util/text.py",
+      "line": 10,
+      "column": 5,
+      "endLine": 10,
+      "endColumn": 35,
+      "resolution": "unresolved",
+      "reason": "unsupported-callee"
+    },
+    {
+      "file": "tests/test_core.py",
+      "line": 5,
+      "column": 12,
+      "endLine": 5,
+      "endColumn": 17,
+      "resolution": "imported-function",
+      "target": {
+        "file": "app/core.py",
+        "name": "run",
+        "line": 6,
+        "column": 1
+      }
+    }
+  ],
+  "unresolved": {
+    "external": 3,
+    "outside": 2,
+    "unknown": 2,
+    "opaque": 1
+  },
+  "parse_errors": [
+    {
+      "path": "broken.py",
+      "message": "Expected function name after \"def\" (line 1); \"(\" was not closed (line 1); Statements must be separated by newlines or semicolons (line 3)"
+    }
+  ]
+}

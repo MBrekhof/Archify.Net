@@ -1,0 +1,252 @@
+{
+  "tree": "ext",
+  "files": {
+    "report.json": "[]\n",
+    "config.json": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"r\",\n        \"format\": \"sarif\",\n        \"file\": \"../report.json\"\n      }\n    ]\n  }\n}\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "write": {
+        "file": "report.json",
+        "text": "{\n  \"version\": \"2.1.0\",\n  \"runs\": []\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"A SARIF report with no runs cannot identify a checked source; regenerate a report containing its tool run.\",\n      \"subject\": {\n        \"sourceId\": \"r\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "{\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"X\",\n          \"rules\": [\n            {\n              \"id\": \"A\",\n              \"guid\": \"00000001-0000-4000-8000-000000000000\"\n            },\n            {\n              \"id\": \"B\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"message\": {\n            \"text\": \"m\"\n          },\n          \"rule\": {\n            \"id\": \"A\",\n            \"toolComponent\": {\n              \"index\": 4\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"SARIF tool component reference does not identify an available driver or extension.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/runs/0/results/0/rule\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "{\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"X\",\n          \"rules\": [\n            {\n              \"id\": \"A\",\n              \"guid\": \"00000001-0000-4000-8000-000000000000\"\n            },\n            {\n              \"id\": \"B\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"message\": {\n            \"text\": \"m\"\n          },\n          \"ruleId\": \"B\",\n          \"rule\": {\n            \"guid\": \"00000001-0000-4000-8000-000000000000\"\n          }\n        }\n      ]\n    }\n  ]\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"SARIF rule GUID conflicts with the declared rule id.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/runs/0/results/0/rule\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "{\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"X\",\n          \"rules\": [\n            {\n              \"id\": \"A\",\n              \"guid\": \"00000001-0000-4000-8000-000000000000\"\n            },\n            {\n              \"id\": \"B\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"message\": {\n            \"text\": \"m\"\n          },\n          \"ruleId\": \"B\",\n          \"ruleIndex\": 0\n        }\n      ]\n    }\n  ]\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"SARIF ruleIndex does not identify the declared rule.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/runs/0/results/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "{}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Input does not conform to the official SARIF 2.1.0 schema.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\",\n        \"errors\": [\n          {\n            \"path\": \"\",\n            \"message\": \"must have required property 'version'\"\n          },\n          {\n            \"path\": \"\",\n            \"message\": \"must have required property 'runs'\"\n          }\n        ]\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "{\n  \"version\": \"2.0.0\",\n  \"runs\": [\n    {}\n  ],\n  \"extra\": 1\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Input does not conform to the official SARIF 2.1.0 schema.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\",\n        \"errors\": [\n          {\n            \"path\": \"\",\n            \"message\": \"must NOT have additional properties\"\n          },\n          {\n            \"path\": \"/version\",\n            \"message\": \"must be equal to one of the allowed values\"\n          },\n          {\n            \"path\": \"/runs/0\",\n            \"message\": \"must have required property 'tool'\"\n          }\n        ]\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "[]\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Input does not conform to the official SARIF 2.1.0 schema.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\",\n        \"errors\": [\n          {\n            \"path\": \"\",\n            \"message\": \"must be object\"\n          }\n        ]\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "{\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": 1,\n          \"guid\": \"nope\",\n          \"rules\": [\n            {\n              \"id\": \"A\",\n              \"helpUri\": \"not a uri\",\n              \"guid\": \"x\"\n            },\n            {\n              \"id\": \"A\",\n              \"helpUri\": \"not a uri\",\n              \"guid\": \"x\"\n            }\n          ],\n          \"language\": \"english\"\n        }\n      },\n      \"columnKind\": \"utf8\",\n      \"redactionTokens\": [\n        \"a\",\n        \"a\"\n      ],\n      \"invocations\": [\n        {\n          \"startTimeUtc\": \"2021-02-29T00:00:00Z\",\n          \"endTimeUtc\": \"yesterday\",\n          \"exitCode\": 1.5\n        }\n      ]\n    }\n  ]\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Input does not conform to the official SARIF 2.1.0 schema.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\",\n        \"errors\": [\n          {\n            \"path\": \"/runs/0/tool/driver/guid\",\n            \"message\": \"must match pattern \\\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$\\\"\"\n          },\n          {\n            \"path\": \"/runs/0/tool/driver/name\",\n            \"message\": \"must be string\"\n          },\n          {\n            \"path\": \"/runs/0/tool/driver/rules/0/guid\",\n            \"message\": \"must match pattern \\\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$\\\"\"\n          },\n          {\n            \"path\": \"/runs/0/tool/driver/rules/0/helpUri\",\n            \"message\": \"must match format \\\"uri\\\"\"\n          },\n          {\n            \"path\": \"/runs/0/tool/driver/rules/1/guid\",\n            \"message\": \"must match pattern \\\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$\\\"\"\n          },\n          {\n            \"path\": \"/runs/0/tool/driver/rules/1/helpUri\",\n            \"message\": \"must match format \\\"uri\\\"\"\n          },\n          {\n            \"path\": \"/runs/0/tool/driver/rules\",\n            \"message\": \"must NOT have duplicate items (items ## 0 and 1 are identical)\"\n          },\n          {\n            \"path\": \"/runs/0/tool/driver/language\",\n            \"message\": \"must match pattern \\\"^[a-zA-Z]{2}(-[a-zA-Z]{2})?$\\\"\"\n          },\n          {\n            \"path\": \"/runs/0/invocations/0\",\n            \"message\": \"must have required property 'executionSuccessful'\"\n          },\n          {\n            \"path\": \"/runs/0/invocations/0/startTimeUtc\",\n            \"message\": \"must match format \\\"date-time\\\"\"\n          },\n          {\n            \"path\": \"/runs/0/invocations/0/endTimeUtc\",\n            \"message\": \"must match format \\\"date-time\\\"\"\n          },\n          {\n            \"path\": \"/runs/0/invocations/0/exitCode\",\n            \"message\": \"must be integer\"\n          },\n          {\n            \"path\": \"/runs/0/redactionTokens\",\n            \"message\": \"must NOT have duplicate items (items ## 1 and 0 are identical)\"\n          },\n          {\n            \"path\": \"/runs/0/columnKind\",\n            \"message\": \"must be equal to one of the allowed values\"\n          }\n        ]\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "{\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"X\",\n          \"rules\": [\n            {\n              \"id\": \"A\",\n              \"guid\": \"00000001-0000-4000-8000-000000000000\"\n            },\n            {\n              \"id\": \"B\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"message\": {},\n          \"locations\": [\n            {\n              \"physicalLocation\": {}\n            },\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"a b\",\n                  \"index\": -2\n                },\n                \"region\": {\n                  \"startLine\": 0\n                }\n              }\n            }\n          ],\n          \"rank\": 200,\n          \"level\": \"fatal\",\n          \"fixes\": [\n            {\n              \"artifactChanges\": []\n            }\n          ],\n          \"occurrenceCount\": 0\n        }\n      ],\n      \"graphs\": [\n        {\n          \"nodes\": [\n            {}\n          ]\n        }\n      ]\n    }\n  ]\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Input does not conform to the official SARIF 2.1.0 schema.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\",\n        \"errors\": [\n          {\n            \"path\": \"/runs/0/graphs/0/nodes/0\",\n            \"message\": \"must have required property 'id'\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/level\",\n            \"message\": \"must be equal to one of the allowed values\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/message\",\n            \"message\": \"must have required property 'text'\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/message\",\n            \"message\": \"must have required property 'id'\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/message\",\n            \"message\": \"must match a schema in anyOf\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/locations/0/physicalLocation\",\n            \"message\": \"must have required property 'address'\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/locations/0/physicalLocation\",\n            \"message\": \"must have required property 'artifactLocation'\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/locations/0/physicalLocation\",\n            \"message\": \"must match a schema in anyOf\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/locations/1/physicalLocation/artifactLocation/uri\",\n            \"message\": \"must match format \\\"uri-reference\\\"\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/locations/1/physicalLocation/artifactLocation/index\",\n            \"message\": \"must be >= -1\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/locations/1/physicalLocation/region/startLine\",\n            \"message\": \"must be >= 1\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/occurrenceCount\",\n            \"message\": \"must be >= 1\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/rank\",\n            \"message\": \"must be <= 100\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/fixes/0/artifactChanges\",\n            \"message\": \"must NOT have fewer than 1 items\"\n          }\n        ]\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "{\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"X\",\n          \"rules\": [\n            {\n              \"id\": \"A\",\n              \"guid\": \"00000001-0000-4000-8000-000000000000\"\n            },\n            {\n              \"id\": \"B\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"message\": {\n            \"text\": \"m\"\n          },\n          \"graphTraversals\": [\n            {},\n            {\n              \"runGraphIndex\": 0,\n              \"resultGraphIndex\": 0\n            }\n          ]\n        }\n      ],\n      \"externalPropertyFileReferences\": {\n        \"results\": [\n          {}\n        ]\n      }\n    }\n  ]\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Input does not conform to the official SARIF 2.1.0 schema.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\",\n        \"errors\": [\n          {\n            \"path\": \"/runs/0/results/0/graphTraversals/0\",\n            \"message\": \"must have required property 'runGraphIndex'\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/graphTraversals/0\",\n            \"message\": \"must have required property 'resultGraphIndex'\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/graphTraversals/0\",\n            \"message\": \"must match exactly one schema in oneOf\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/graphTraversals/1\",\n            \"message\": \"must match exactly one schema in oneOf\"\n          },\n          {\n            \"path\": \"/runs/0/externalPropertyFileReferences/results/0\",\n            \"message\": \"must have required property 'location'\"\n          },\n          {\n            \"path\": \"/runs/0/externalPropertyFileReferences/results/0\",\n            \"message\": \"must have required property 'guid'\"\n          },\n          {\n            \"path\": \"/runs/0/externalPropertyFileReferences/results/0\",\n            \"message\": \"must match a schema in anyOf\"\n          }\n        ]\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "report.json",
+        "text": "{\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"X\",\n          \"rules\": [\n            {\n              \"id\": \"A\",\n              \"guid\": \"00000001-0000-4000-8000-000000000000\"\n            },\n            {\n              \"id\": \"B\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"message\": {\n            \"text\": 0\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 1\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 2\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 3\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 4\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 5\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 6\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 7\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 8\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 9\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 10\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 11\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 12\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 13\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 14\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 15\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 16\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 17\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 18\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 19\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 20\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 21\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 22\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 23\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 24\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 25\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 26\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 27\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 28\n          },\n          \"level\": \"bad\"\n        },\n        {\n          \"message\": {\n            \"text\": 29\n          },\n          \"level\": \"bad\"\n        }\n      ]\n    }\n  ]\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Input does not conform to the official SARIF 2.1.0 schema.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\",\n        \"errors\": [\n          {\n            \"path\": \"/runs/0/results/0/level\",\n            \"message\": \"must be equal to one of the allowed values\"\n          },\n          {\n            \"path\": \"/runs/0/results/0/message/text\",\n            \"message\": \"must be string\"\n          },\n          {\n            \"path\": \"/runs/0/results/1/level\",\n            \"message\": \"must be equal to one of the allowed values\"\n          },\n          {\n            \"path\": \"/runs/0/results/1/message/text\",\n            \"message\": \"must be string\"\n          },\n          {\n            \"path\": \"/runs/0/results/2/level\",\n            \"message\": \"must be equal to one of the allowed values\"\n          },\n          {\n            \"path\": \"/runs/0/results/2/message/text\",\n            \"message\": \"must be string\"\n          },\n          {\n            \"path\": \"/runs/0/results/3/level\",\n            \"message\": \"must be equal to one of the allowed values\"\n          },\n          {\n            \"path\": \"/runs/0/results/3/message/text\",\n            \"message\": \"must be string\"\n          },\n          {\n            \"path\": \"/runs/0/results/4/level\",\n            \"message\": \"must be equal to one of the allowed values\"\n          },\n          {\n            \"path\": \"/runs/0/results/4/message/text\",\n            \"message\": \"must be string\"\n          },\n          {\n            \"path\": \"/runs/0/results/5/level\",\n            \"message\": \"must be equal to one of the allowed values\"\n          },\n          {\n            \"path\": \"/runs/0/results/5/message/text\",\n            \"message\": \"must be string\"\n          },\n          {\n            \"path\": \"/runs/0/results/6/level\",\n            \"message\": \"must be equal to one of the allowed values\"\n          },\n          {\n            \"path\": \"/runs/0/results/6/message/text\",\n            \"message\": \"must be string\"\n          },\n          {\n            \"path\": \"/runs/0/results/7/level\",\n            \"message\": \"must be equal to one of the allowed values\"\n          },\n          {\n            \"path\": \"/runs/0/results/7/message/text\",\n            \"message\": \"must be string\"\n          },\n          {\n            \"path\": \"/runs/0/results/8/level\",\n            \"message\": \"must be equal to one of the allowed values\"\n          },\n          {\n            \"path\": \"/runs/0/results/8/message/text\",\n            \"message\": \"must be string\"\n          },\n          {\n            \"path\": \"/runs/0/results/9/level\",\n            \"message\": \"must be equal to one of the allowed values\"\n          },\n          {\n            \"path\": \"/runs/0/results/9/message/text\",\n            \"message\": \"must be string\"\n          }\n        ]\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

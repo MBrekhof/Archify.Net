@@ -1,6 +1,6 @@
 ---
 name: archify
-description: "Create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with dark/light themes, motion and image/SVG/WebM export. Accept requirements or Mermaid and trace repository evidence for code-backed diagrams. Use when visualizing systems, API calls, pipelines, schemas, histories, timings, or everyday steps and relationships. For page or explainer requests (做成一页, 用页面讲), turn the answer into a one-page Explainer with the conclusion first, structured panels, native diagrams and charts. By default, briefly offer a page for a complex flow, diagnosis, comparison or test/review report and generate only on request. Set [archify explainer: on-demand] to silence offers or [archify explainer: proactive] to generate for eligible answers unasked. Not for dashboards."
+description: "Create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with dark/light themes, motion and image/SVG/WebM export. Accept requirements or Mermaid and trace repository evidence for code-backed diagrams. Use when visualizing systems, API calls, pipelines, schemas, histories, timings, or everyday steps and relationships. For page or explainer requests (做成一页, 用页面讲), turn the answer into a one-page Explainer with the conclusion first, structured panels, native diagrams and charts. By default, briefly offer a page for a complex flow, diagnosis, comparison or test/review report and generate only on request. Set [archify explainer: on-demand] to silence offers or [archify explainer: proactive] to generate for eligible answers unasked. Also analyzes the architecture health of a C# repository: module coupling, dependency cycles, complexity hotspots. Not for dashboards."
 license: Apache-2.0
 metadata:
   version: "archify.net-2 (archify 3.3)"
@@ -130,7 +130,8 @@ Native diagrams also need the `archify` CLI or the `archify-mcp` server: this pa
 ## Archify.Net differences
 
 - These upstream commands are not available, and an agent must not run them even when a reference mentions them: `preview` (an explainer included), `compare`, `brands` (query and capture), `migrate`, and `bin/recover-output.mjs`.
-- Upstream's Code Analysis (`code-analysis`, `start`), guided stories and video (`story`), pull-request review packs (`pr`) and the README SVG export (`export-svg`) are not ported. A passing Architecture `finalize` never carries the Architecture Diagnosis offer, so there is nothing to offer after it. The Viewer's own export menu still saves SVG.
+- Code Analysis is ported in part; see Code Analysis below. `start`, `code-analysis serve`, `task`, `verify-change`, `drift`, `verify-drift` and `import-review` are not: do not run them, and ignore the Architecture Diagnosis offer, the Code Analysis button and `start.argv` in the delivery contract.
+- Guided stories and video (`story`), pull-request review packs (`pr`) and the README SVG export (`export-svg`) are not ported. A passing Architecture `finalize` never carries the Architecture Diagnosis offer, so there is nothing to offer after it. The Viewer's own export menu still saves SVG.
 - Pages carry no feedback footer unless the input sets `meta.feedback_links` (or the explainer's `@meta feedback_links`) to `true`.
 - `browser-check` and `finalize` use Playwright's Chromium (install it with `archify install-browser`); `ARCHIFY_CHROME`, Edge discovery and the `__COMPAT_LAYER` note in the delivery contract do not apply.
 - `deliver --open` reports that opening is unsupported. Open the HTML file yourself if the user asks.
@@ -138,6 +139,18 @@ Native diagrams also need the `archify` CLI or the `archify-mcp` server: this pa
 - Every other command named in the references maps to `archify <command>`. The MCP server exposes `archify_guide`, `archify_validate`, `archify_render`, `archify_finalize` and `archify_patch`. Commands with no tool, such as standalone `deliver`, `check`, `browser-check` and `visual-check`, run as CLI commands.
 - `patch explainer` maps to `archify patch` or `archify_patch`.
 - Explainer pages carry a different gzip byte stream (.NET's GZip level 6) for their embedded diagram payloads than upstream's Node zlib. It is invisible to a reader: the pages inflate to the same bytes.
+
+## Code Analysis (local repository architecture)
+
+Use it when the user asks about a repository's architecture health: module coupling, dependency cycles, hubs, large or complex functions, where to start refactoring. A request for a diagram is not such a request. It is a CLI command; there is no MCP tool for it. If `archify` is not on `PATH`, ask the user where `archify.exe` is (in the Windows package it is in the `app` folder). A command that was not found is not an analysis result.
+
+- C# repository: `archify code-analysis prepare <repo-root> --out <analysis-dir> [--locale zh-CN|en]`. It reads the `.cs` files without a build and writes `<analysis-dir>/analysis/repo.analysis.html`, one offline page with the findings, their source, a task text per finding and Atlas. Put `<analysis-dir>` outside the repository or in an ignored folder.
+- Another language: the same command with `--facts <raw-facts.json>`, a file upstream's archify wrote. Without one the command stops with `extract/adapter-unavailable`; say that the port reads C# only.
+- Mixed repository: only the `.cs` files are analyzed. The report lists the files of other languages as not analyzed; say so when delivering.
+- Add `--ir <architecture.json>` only when a relevant architecture diagram already exists; the page then shows the findings on it.
+- Headless: `archify code-analysis check <repo-root> [--out <dir>] [--json]` prints the ranked findings. Exit code `1` means findings at or above `--fail-on` (default `warning`), not a failure of the command.
+- Cycles are between files and between directories, not between classes: files whose classes refer to each other give a `coupling/import-cycle` warning, and directories that do so a `coupling/cycle` error. In C# both are common and compile fine. References through `var`, `new()`, Razor, XAML and NuGet types are not seen. Read the cited source before judging a finding; a finding is static evidence, not a proven defect, and no finding proves nothing either.
+- Deliver the page with one or two scoped observations. After an edit, run the analysis and the project's tests again.
 
 ## Output
 

@@ -1,0 +1,68 @@
+{
+  "tree": "py-basic",
+  "files": {
+    "bad.json": "{ nope\n",
+    "config.json": "[]\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "prepare",
+        "repo",
+        "--out",
+        "out",
+        "--ir",
+        "missing.json"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 2,
+      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"ENOENT: no such file or directory, open '<WORK>\\\\missing.json'\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "args": [
+        "prepare",
+        "repo",
+        "--out",
+        "out",
+        "--ir",
+        "bad.json"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 2,
+      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"Expected property name or '}' in JSON at position 2 (line 1 column 3)\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "args": [
+        "prepare",
+        "repo",
+        "--out",
+        "out",
+        "--config",
+        "config.json"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"cli/config-invalid\",\"severity\":\"error\",\"message\":\"<WORK>\\\\config.json must contain a JSON object.\",\"subject\":{\"option\":\"--config\"},\"evidence\":{\"path\":\"<WORK>\\\\config.json\"},\"supportedFixes\":[\"wrap the settings in { … }\"]}]}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "args": [
+        "prepare",
+        "missing",
+        "--out",
+        "out"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"cli/root-invalid\",\"severity\":\"error\",\"message\":\"Not a directory: <WORK>\\\\missing\",\"subject\":{\"root\":\"<WORK>\\\\missing\"},\"evidence\":{},\"supportedFixes\":[\"pass an existing directory\"]}]}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

@@ -28,7 +28,13 @@ Derived files (never copied, never edited by hand):
   by line range; that no longer works because the literals interpolate.
 
 Not copied (out of the port's scope, each with its card):
-- modules/code-analysis/** (PORT-017);
+- modules/code-analysis/** (PORT-017), except config/defaults.json, package.json, the five schemas/*.schema.json
+  the port embeds (PORT-040), import/vendor/ (PORT-041: the SARIF schema, and the OASIS and CodeQL licenses) and overlay/
+  (PORT-042: client/ without drift.*, vendor/three.min.js and its license): copied by
+  `node tools/capture-code-analysis-fixtures.mjs --copy`. Two of them are edited for the `csharp` and `limsbasic` languages:
+  raw-facts.schema.json (tools/code-analysis-schema-patch.json) and overlay/client/overlay.js (CLIENT_EDITS in the tool).
+  overlay/messages.zh-CN.json and overlay/prelude.js are written by the same tool from overlay/i18n.mjs, lib/task-id.mjs and
+  lib/verification.mjs;
 - story/**, schemas/story-choreography.schema.json, references/story-authoring.md (PORT-018);
 - pr/**, schemas/pr-pack.schema.json, references/pr-review.md, examples/checkout-ledger.pr-pack.json (PORT-019).
 

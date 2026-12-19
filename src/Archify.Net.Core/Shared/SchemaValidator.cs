@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -10,16 +11,18 @@ namespace Archify.Net;
 // then the untyped group ($ref const enum not anyOf oneOf allOf if), then the number, string, array and object groups,
 // each skipped when the data is not of its type. A single declared type whose group has keywords reports its type error
 // at that group's position, as ajv does.
-public static class SchemaValidator
+public static partial class SchemaValidator
 {
     internal sealed record SchemaError(string Keyword, string InstancePath, JsonObject Params, string Message);
 
-    static readonly Dictionary<string, JsonObject> SchemasById = new(StringComparer.Ordinal);   // lookups only
+    // Concurrent: Register (code analysis) can add schemas while other threads validate diagrams.
+    static readonly ConcurrentDictionary<string, JsonObject> SchemasById = new(StringComparer.Ordinal);
     static readonly Dictionary<DiagramType, string> TypeSchemaIds = [];
-    static readonly Dictionary<string, Regex> Patterns = new(StringComparer.Ordinal);
+    static readonly ConcurrentDictionary<string, Regex> Patterns = new(StringComparer.Ordinal);
     static readonly string[] NumberKeywords = ["maximum", "minimum", "exclusiveMaximum", "exclusiveMinimum", "multipleOf"];
-    static readonly string[] StringKeywords = ["maxLength", "minLength", "pattern"];
-    static readonly string[] ArrayKeywords = ["maxItems", "minItems", "prefixItems", "items", "contains"];
+    static readonly string[] StringKeywords = ["maxLength", "minLength", "pattern", "format"];
+    // ajv's applicator keywords run `before: "uniqueItems"`, so it closes the array group.
+    static readonly string[] ArrayKeywords = ["maxItems", "minItems", "prefixItems", "items", "contains", "uniqueItems"];
     static readonly string[] ObjectKeywords = ["maxProperties", "minProperties", "required", "propertyNames", "additionalProperties", "properties"];
 
     static SchemaValidator()
@@ -27,21 +30,29 @@ public static class SchemaValidator
         Load("common");
         foreach (var type in Enum.GetValues<DiagramType>()) TypeSchemaIds[type] = Load(type.Name());
 
-        static string Load(string name)
-        {
-            var schema = JsonNode.Parse(Resources.Text($"schemas/{name}.schema.json"))!.AsObject();
-            var id = schema["$id"]!.GetValue<string>();
-            SchemasById[id] = schema;
-            CollectPatterns(schema);
-            return id;
-        }
+        static string Load(string name) => Register(Resources.Text($"schemas/{name}.schema.json"));
+    }
+
+    // Adds a schema document under its $id, or `id` for draft-04 (code-analysis/schemas/validate.mjs: one Ajv2020 instance per
+    // module, same options; import/sarif.mjs: AjvDraft04, whose rule groups and messages are the same for the keywords in use)
+    // and returns that id for Errors(string, …). Registering the same $id again keeps the first document.
+    internal static string Register(string json)
+    {
+        var schema = JsonNode.Parse(json)!.AsObject();
+        var id = (schema["$id"] ?? schema["id"])!.GetValue<string>();
+        CollectPatterns(schema);
+        SchemasById.TryAdd(id, schema);
+        return id;
+
         static void CollectPatterns(JsonNode? node)
         {
             switch (node)
             {
                 case JsonObject obj:
                     foreach (var (key, value) in obj)
-                        if (key == "pattern" && value is JsonValue v && v.TryGetValue<string>(out var source)) Patterns.TryAdd(source, JsRegex.Translate(source));
+                        if (key == "pattern" && value is JsonValue v && v.TryGetValue<string>(out var source)) Patterns.GetOrAdd(source, JsRegex.Translate);
+                        else if (key == "format" && value is JsonValue f && f.TryGetValue<string>(out var format) && !Formats.ContainsKey(format))
+                            throw new NotSupportedException($"JSON Schema format \"{format}\" is not ported");
                         else CollectPatterns(value);
                     break;
                 case JsonArray arr: foreach (var item in arr) CollectPatterns(item); break;
@@ -49,10 +60,20 @@ public static class SchemaValidator
         }
     }
 
-    // validator.mjs validateSchema (:38-83)
-    public static void Validate(DiagramType type, JsonObject data, DiagnosticSink sink)
+    // ajv's `validate.errors` for a registered schema; empty when the data is valid.
+    internal static IReadOnlyList<SchemaError> Errors(string schemaId, JsonNode? data)
+    {
+        var errors = new List<SchemaError>();
+        Evaluate(SchemasById[schemaId], data, "", schemaId, errors);
+        return errors;
+    }
+
+    // validator.mjs validateSchema (:38-83). sourceReferencesOnly (:44-47): headless code analysis accepts a partial architecture
+    // IR and keeps only the errors under /components/N/sources.
+    public static void Validate(DiagramType type, JsonObject data, DiagnosticSink sink, bool sourceReferencesOnly = false)
     {
         var errors = Errors(type, data);
+        if (sourceReferencesOnly) errors = [.. errors.Where(e => SourceReference().IsMatch(e.InstancePath))];
         if (errors.Count == 0) return;
 
         var diagramType = type.Name();
@@ -250,6 +271,8 @@ public static class SchemaValidator
                     Fail("minLength", new JsonObject { ["limit"] = min.D() }, $"must NOT have fewer than {Js.Num(min.D())} characters");
                 if (schema["pattern"] is JsonNode patternNode && !Patterns[patternNode.GetValue<string>()].IsMatch(s))
                     Fail("pattern", new JsonObject { ["pattern"] = patternNode.GetValue<string>() }, $"must match pattern \"{patternNode.GetValue<string>()}\"");
+                if (schema["format"] is JsonNode formatNode && formatNode.GetValue<string>() is var format && !Formats[format](s))
+                    Fail("format", new JsonObject { ["format"] = format }, $"must match format \"{format}\"");
             }
             else if (groupType == "string") TypeError();
         }
@@ -289,6 +312,8 @@ public static class SchemaValidator
                         Fail("contains", new JsonObject { ["minContains"] = 1 }, "must contain at least 1 valid item(s)");
                     }
                 }
+                if (schema["uniqueItems"] is JsonValue unique && unique.GetValue<bool>() && arr.Count > 1 && Duplicate(arr, schema["items"]) is (int dupI, int dupJ))
+                    Fail("uniqueItems", new JsonObject { ["i"] = dupI, ["j"] = dupJ }, $"must NOT have duplicate items (items ## {Js.Num(dupJ)} and {Js.Num(dupI)} are identical)");
             }
             else if (groupType == "array") TypeError();
         }
@@ -327,6 +352,41 @@ public static class SchemaValidator
 
         return valid;
     }
+
+    // ajv uniqueItems (validation/uniqueItems.js), the first pair its generated loop reports as (i, j). With scalar item types
+    // (loopN) it scans from the end keyed by the item's property-key string, skipping items of another type, so j is the later
+    // index; otherwise (loopN2) it compares each item with every earlier one by deep equality, so j is the earlier index.
+    static (int i, int j)? Duplicate(JsonArray arr, JsonNode? items)
+    {
+        List<string> itemTypes = items is JsonObject itemSchema ? itemSchema["type"] switch
+        {
+            JsonArray a => [.. a.Select(t => t!.GetValue<string>())],
+            JsonValue v => [v.GetValue<string>()],
+            _ => [],
+        } : [];
+        if (itemTypes.Count > 0 && !itemTypes.Any(t => t is "object" or "array"))
+        {
+            var indices = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (var i = arr.Count - 1; i >= 0; i--)
+            {
+                var item = arr[i];
+                if (!itemTypes.Any(t => TypeMatches(t, item))) continue;
+                var key = item is JsonValue s && s.GetValueKind() == JsonValueKind.String
+                    ? s.GetValue<string>() + (itemTypes.Count > 1 ? "_" : "")
+                    : Js.String(item);
+                if (indices.TryGetValue(key, out var j)) return (i, j);
+                indices[key] = i;
+            }
+            return null;
+        }
+        for (var i = arr.Count - 1; i > 0; i--)
+            for (var j = i - 1; j >= 0; j--)
+                if (JsonEqual(arr[i], arr[j])) return (i, j);
+        return null;
+    }
+
+    [GeneratedRegex(@"^/components/\d+/sources(?:/|$)")]
+    private static partial Regex SourceReference();
 
     static string[]? GroupKeywords(string type) => type switch
     {

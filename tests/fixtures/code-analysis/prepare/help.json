@@ -1,0 +1,28 @@
+{
+  "tree": null,
+  "files": {},
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "prepare"
+      ],
+      "facts": null,
+      "exit": 0,
+      "stdout": "Usage: archify code-analysis prepare <repo-root> --out <dir> [--ir <architecture.json>] [--locale en|zh-CN] [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language ts|py|java|go|rust|c|cpp] [--config file] [--map file] [--baseline file] [--quality standard|showcase]\nPrepare an offline analysis view (optionally with an authored diagram) with captured tasks, and exit. Output: <dir>/analysis/repo.analysis.html. No local server is left running.\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "args": [
+        "prepare",
+        "--help"
+      ],
+      "facts": null,
+      "exit": 0,
+      "stdout": "Usage: archify code-analysis prepare <repo-root> --out <dir> [--ir <architecture.json>] [--locale en|zh-CN] [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language ts|py|java|go|rust|c|cpp] [--config file] [--map file] [--baseline file] [--quality standard|showcase]\nPrepare an offline analysis view (optionally with an authored diagram) with captured tasks, and exit. Output: <dir>/analysis/repo.analysis.html. No local server is left running.\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

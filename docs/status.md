@@ -2,7 +2,7 @@
 
 Summary table in [`README.md`](../README.md#status).
 
-The full suite (`dotnet test`) runs 8445 tests: 7272 in `Archify.Net.Core.Tests`, 1156 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-033, 2026-12-17, Browser category included, 0 failed). The sections below record each phase's state when it closed.
+The full suite (`dotnet test`) runs 8695 tests: 7274 in `Archify.Net.Core.Tests`, 1404 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-043, 2026-12-19, 0 failed; the 93 tests of the Browser category last ran on 2026-12-18). The sections below record each phase's state when it closed.
 
 ## Phase 1 — Foundation, validation gates, architecture renderer, artifact checker
 
@@ -151,7 +151,65 @@ The full suite (`dotnet test`) runs 8445 tests: 7272 in `Archify.Net.Core.Tests`
 - New parity groups: the `v335` manifest (example inputs, drilldowns, `ru`/`th`, auto layout), `v335-svg` (seed inputs per
   chain card, SVG compared byte for byte), `v335-diagnostics` (the real CLI's JSON receipts, verified repair included), the
   C14 receipts (`C14ReceiptTests`), and fixtures for the shared layer, the class/ERD router, change marks and the dataflow model.
-- Two `v335-svg` rows are stated host deviations left out by name (`ParityTests.HostDeviationSvgs`): `v335-han-note`
-  (WB-001) and `v335-showcase-offset-seconds` (TZ-001).
+- One `v335-svg` row is a stated host deviation left out by name (`ParityTests.HostDeviationSvgs`): `v335-han-note` (WB-001).
 - Test totals at the close (`dotnet test`, Browser category included): Core 7272, Cli 1156, Mcp 17, 0 failed. Without the
   Browser category: Core 7272, Cli 1066, Mcp 14.
+
+## PORT-040 — Code Analysis C1: the engine and `code-analysis check`
+
+- `archify code-analysis check` runs in the port with facts read from `--facts <raw-facts.json>` (no extractors yet). Project
+  `src/Archify.Net.CodeAnalysis`: config, module graph, every rule but duplicate code, review and baseline, overview,
+  diagram alignment, the receipts and the `--out` lock with its atomic publish. Plan:
+  `docs/superpowers/plans/2026-12-17-port040-code-analysis-c1.md`; deviations: `docs/deviations.md`, "Code Analysis (PORT-040)".
+- Parity: `tests/fixtures/code-analysis` holds 53 cases minted from upstream v3.3.5 by
+  `tools/capture-code-analysis-fixtures.mjs` (a re-mint is byte-identical). `CodeAnalysisReplayTests` replays all 77 command
+  runs and their 72 written files byte for byte; stage tests compare 12 module graphs, 12 findings, 14 reviews, 7 baselines
+  and 14 overviews.
+- Test totals (`dotnet test`, Browser category included): Core 7272, Cli 1323, Mcp 17, 0 failed. The code-analysis tests are
+  167 of the Cli total.
+- Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-17-PORT-040/`). Leftovers below the
+  realistic-input bar: PORT-046.
+
+## PORT-041 — Code Analysis C2: external diagnostics
+
+- `external.sources` in the config imports saved SARIF 2.1.0, ESLint, Ruff and GitHub review reports into the findings of
+  `archify code-analysis check` (`src/Archify.Net.CodeAnalysis/External/`). Plan:
+  `docs/superpowers/plans/2026-12-19-port041-code-analysis-c2.md`; deviations: `docs/deviations.md`, "Code Analysis (PORT-040)".
+- Parity: 16 new cases in the group `external` (118 command runs), 69 cases, 195 runs and 153 written files in total, all byte
+  for byte. `units.json` compares URL resolution, line fingerprints, source decoding and the SARIF formats with upstream's own
+  functions. The external branches that PORT-040 had ported without a golden (review, receipt, overview) are covered now.
+- Test totals without the Browser category: Core 7272, Cli 1259 (193 code-analysis), Mcp 14, 0 failed.
+- Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-041/`).
+
+## PORT-042 — Code Analysis C3: `prepare` and the analysis page
+
+- `archify code-analysis prepare` writes upstream's offline analysis page from a facts file, standalone or on a delivered
+  architecture diagram (`src/Archify.Net.CodeAnalysis/Page/`). Upstream's browser code is embedded; the C# side builds its data.
+  Plan: `docs/superpowers/plans/2026-12-19-port042-prepare-page.md`; deviations: `docs/deviations.md`, "Code Analysis (PORT-040)".
+- Parity: 33 new cases in the group `prepare` (56 command runs), 102 cases and 251 runs in total. Pages are compared whole, with
+  the embedded assets and the delivered diagram replaced by a name or a hash on both sides. Masked: delivery ids, the temporary
+  input name and the owner identity.
+- Looked at in Chromium, light and dark, standalone and with a diagram: no console errors, Atlas and Atlas 3D draw.
+- Test totals without the Browser category: Core 7274, Cli 1307, Mcp 14, 0 failed.
+- Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-042/`).
+
+## PORT-043 — Code Analysis C4: C# repositories
+
+- `check` and `prepare` read a C# repository without `--facts` (`src/Archify.Net.CodeAnalysis/Extract/`: `CSharpAdapter.cs`,
+  `CSharpFunctions.cs`), with one Roslyn compilation and no restore or build. Upstream has no C# adapter, so there are no goldens:
+  `CodeAnalysisCSharpTests` has hand-checked trees. Plan: `docs/superpowers/plans/2026-12-19-port043-csharp-adapter.md`; limits:
+  `docs/deviations.md`, "Code Analysis (PORT-040)".
+- Cross-check: for `GitRunner`, `SourceText` and `Glob` of this repository the adapter's referring files are exactly those of
+  mcpRoslyn's `find_references` (6, 4 and 5 files).
+- Run on five repositories of 121 to 1,026 C# files: 3 to 21 seconds, no parse errors, at most 10 references to a name of the
+  tree left unresolved (against 877 to 18,249 resolved).
+- `internal-leak` is off for `csharp` and `limsbasic`.
+- Test totals without the Browser category: Core 7274, Cli 1314, Mcp 14, 0 failed.
+- Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-043/`).
+
+## PORT-044 — Code Analysis C5: skill, documents, merge
+
+- `skill/archify/SKILL.md` has a Code Analysis section (when to use it, C# directly, other languages with `--facts`, how to read
+  the exit code and the limits); the hand-over README has the command. `SkillPackageTests` follows.
+- Review: Mistral Vibe, one implementation round (`docs/reviews/2026-12-19-PORT-044/`); a document card has no plan of its own.
+- The chain is merged into `master` with this card. Open on their own cards: PORT-037, PORT-038, PORT-039, PORT-045, PORT-046.

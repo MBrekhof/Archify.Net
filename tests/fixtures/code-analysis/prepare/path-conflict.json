@@ -1,0 +1,22 @@
+{
+  "tree": "py-basic",
+  "files": {
+    "out/analysis": "a file\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "prepare",
+        "repo",
+        "--out",
+        "out"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 2,
+      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/output-path-conflict\",\"severity\":\"error\",\"message\":\"An analysis output path is occupied by an unexpected entry: <WORK>\\\\out\\\\analysis\",\"subject\":{\"file\":\"<WORK>\\\\out\\\\analysis\"},\"evidence\":{},\"supportedFixes\":[\"choose another --out directory or move the conflicting entry\"]}]}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

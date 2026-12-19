@@ -10,7 +10,8 @@
 <sub>Archify.Net drawing itself: [`docs/images/archify-net.architecture.json`](docs/images/archify-net.architecture.json), rendered to [interactive HTML](https://mbrekhof.github.io/Archify.Net/docs/images/archify-net.html) by `archify finalize architecture` through the `archify-mcp` server.</sub>
 
 A C# port of [archify](https://github.com/tt-a1i/archify) 3.3.5, pinned at upstream tag `v3.3.5` (commit `9045d283`).
-Upstream's Code Analysis, stories, PR review packs and README SVG export are not ported (see [Known deviations](#known-deviations-from-upstream)).
+Upstream's Code Analysis is ported in part: `archify code-analysis check` and `prepare` (the analysis page), for C# repositories directly and for other languages from a `raw-facts.json` file (see [Code Analysis](#code-analysis)).
+Stories, PR review packs and README SVG export are not ported (see [Known deviations](#known-deviations-from-upstream)).
 It renders ten diagram types from JSON into standalone HTML with inline SVG, compiles Markdown or JSON `explainer` drafts (with embedded native diagrams and six Pele chart types) into one-page interactive answers, and checks the result.
 The correctness bar is byte parity: the HTML it writes is byte-identical to upstream's for the same input, apart from two
 stated defaults (the page carries the port's own notices block, and no feedback footer unless the input asks for it).
@@ -47,7 +48,8 @@ The port moved from archify 3.2.0 to 3.3.5 (December 2026). New and improved, al
 - **Licence and page defaults.** Archify is Apache-2.0 since 3.3.x and so is the port. Pages carry the port's own notices,
   and no feedback footer unless the input sets `meta.feedback_links: true`.
 
-Not ported: Code Analysis (`code-analysis`, `start`), stories and video (`story`), PR review packs (`pr`) and the README
+Code Analysis was ported as its own chain (PORT-017): `code-analysis check` and `prepare` (see [Code Analysis](#code-analysis)).
+Its other subcommands and `start` are not ported yet. Not ported either: stories and video (`story`), PR review packs (`pr`) and the README
 SVG export (`export-svg`). Details per card are in [`docs/status.md`](docs/status.md).
 
 ## Contents
@@ -59,6 +61,7 @@ SVG export (`export-svg`). Details per card are in [`docs/status.md`](docs/statu
 - [Diagram types](#diagram-types)
 - [Source evidence](#source-evidence)
 - [Command-line tool](#command-line-tool)
+- [Code Analysis](#code-analysis)
 - [MCP server and skill](#mcp-server-and-skill)
 - [Build and test](#build-and-test)
 - [How parity is tested](#how-parity-is-tested)
@@ -84,8 +87,13 @@ The port is built library first (`Archify.Net.Core`), then a CLI, then an MCP se
 | PORT-008 | Pele charts in C#: pie, xychart, quadrantChart, sankey, radar, venn | Done |
 | PORT-009 | The explainer type: one-page answers from a Markdown draft, `patch`, the explainer browser gate, `archify_patch` and the re-derived skill | Done |
 | PORT-014, PORT-020 to PORT-034 | Re-pin to upstream 3.3.5: all ten renderers, architecture `layout.mode: "auto"`, change marks, drilldowns, layout reports for every type, verified repair, the checker and explainer at v3.3.5, the port's own notices block, the re-derived skill | Done |
+| PORT-040 | Code Analysis C1: the analysis engine and `archify code-analysis check` from a raw-facts file (module graph, rules but duplicate code, baseline and compare, overview, diagram alignment, the five `--out` documents and their lock) | Done |
+| PORT-041 | Code Analysis C2: findings imported from SARIF 2.1.0, ESLint, Ruff and GitHub review reports (`external` in the config) | Done |
+| PORT-042 | Code Analysis C3: `archify code-analysis prepare`, the offline analysis page (findings, AI tasks, Atlas, Atlas 3D on a diagram) | Done |
+| PORT-043 | Code Analysis C4: C# repositories are read directly, with Roslyn and without a build | Done |
+| PORT-044 | Code Analysis C5: the skill and the documents, chain merged | Done |
 
-The full suite (`dotnet test`) runs 8445 tests: 7272 in `Archify.Net.Core.Tests`, 1156 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (0 failed, 0 warnings; 93 of them are in the `Browser` category and need Chromium).
+The full suite (`dotnet test`) runs 8695 tests: 7274 in `Archify.Net.Core.Tests`, 1404 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-043, 2026-12-19, 0 failed; the 93 tests of the Browser category last ran on 2026-12-18).
 Per-phase parity results and test counts are in [`docs/status.md`](docs/status.md).
 
 ## Quick start
@@ -252,6 +260,47 @@ One exception, as upstream (A:5633-5635): `browser-check` and `visual-check` exi
 arguments (`--out-dir` without a value still exits `2`).
 `--json` prints the receipt on stdout; without it the diagnostics go to stderr.
 
+## Code Analysis
+
+Upstream's Code Analysis reads a repository, builds a module graph, runs architecture rules (dependency and import
+cycles, hubs, concentration, internal leaks, layer boundaries, function complexity) and writes reviewable findings. The
+port has its engine, the `check` command and the analysis page (`src/Archify.Net.CodeAnalysis`, PORT-040 to PORT-043):
+
+```
+archify code-analysis check <repo-root> [--facts raw-facts.json] [--language csharp|ts|py|java|go|rust|c|cpp] [--config file]
+  [--ir <architecture.json> [--map file]] [--baseline file] [--compare findings.json] [--out dir]
+  [--fail-on error|warning|info|never] [--new-only] [--update-baseline | --accept id | --revoke id] [--reason text] [--json]
+archify code-analysis prepare <repo-root> [--facts raw-facts.json] --out <dir> [--ir <architecture.json> [--map file]]
+  [--locale en|zh-CN] [--language …] [--config file] [--baseline file] [--quality standard|showcase]
+```
+
+- **Input.** A C# repository is read as it is: `archify code-analysis check .` parses the `.cs` files with Roslyn, without restore
+  or build (1,000 files take about 15 seconds). For the other languages the port has no extractors and reads `--facts`, a
+  `raw-facts.json` as upstream writes it (with `--out`, upstream saves one next to its findings). `--language`, when given,
+  must match. The raw-facts schema also takes `limsbasic`, for the port's own producer.
+- **Output.** The same receipt, text report, exit code (`0` passed, `1` gate failed, `2` error) and `--out` documents
+  (`raw-facts.json`, `module-graph.json`, `review.json`, `overview.json`, `findings.json`) as upstream, byte for byte. The
+  baseline commands (`--update-baseline`, `--accept`, `--revoke`) write the same baseline file. Command lines the report
+  suggests start with `archify` and carry `--facts` when it was given.
+- **The page.** `prepare` writes `<dir>/analysis/repo.analysis.html`, one offline file: the findings with their source, a task
+  text per finding to paste into a coding agent, and Atlas, the map of files, functions and imports. With `--ir` the diagram is
+  delivered as `<dir>/architecture.html` first, and the page shows the findings on its components and adds Atlas 3D. In a git
+  tree, changed lines are marked. The run before stays in `<dir>/analysis.previous` and is compared with. The receipt names the files.
+- **Other tools' findings.** `external.sources` in the config file names saved reports: `sarif` (2.1.0), `eslint`, `ruff` or
+  `github-review`. Their diagnostics join the findings, with the source tool, its rule and whether the report still matches
+  the source; the baseline and comparison options apply to them too. Nothing is run or fetched.
+
+  ```json
+  { "external": { "severity": "source", "sources": [{ "id": "lint", "format": "eslint", "file": "reports/eslint.json" }] } }
+  ```
+
+  `file` is relative to `<repo-root>`. Without `"severity": "source"` a report's errors count as warnings. `pathMappings`
+  (`[{ "from": "/ci/work/repo", "to": "." }]`) maps another machine's paths.
+- **Not yet.** Duplicate-code detection (PORT-045), upstream's seven language extractors, `start`/`serve` (PORT-037),
+  `task` (PORT-038) and drift review (PORT-039). Each refuses with a diagnostic or a line naming its card.
+
+The deviations are in [`docs/deviations.md`](docs/deviations.md#code-analysis-port-040).
+
 ## MCP server and skill
 
 `src/Archify.Net.Mcp` is the `archify-mcp` stdio MCP server (`ModelContextProtocol` 2.2.0). It dispatches its five tools in-process through `Archify.Net.Cli`.
@@ -299,6 +348,10 @@ Tools exposed by `archify-mcp`:
 
 CLI exit code `0` maps to `IsError = false`; exit codes `1` and `2` map to `IsError = true` with the full JSON receipt or diagnostic text in the tool result content.
 
+For someone without the .NET SDK or the source, `powershell -ExecutionPolicy Bypass -File tools\pack-handover.ps1` builds
+`dist\archify-net-win-x64.zip`: the MCP server, the CLI and the skill as self-contained win-x64 binaries, with a `README.txt` of
+cmd-only, non-admin steps for Claude Code and Claude Desktop.
+
 To install the self-contained agent skill (`SKILL.md`, `references/`, `schemas/`, `examples/`), copy `skill/archify/` into `~/.claude/skills/archify` (or `<repo>/.claude/skills/archify`).
 
 ## Build and test
@@ -316,7 +369,7 @@ references were minted with Chromium headless shell 1243 on Windows fonts. The r
 
 The parity suite reads the goldens and fixtures committed under `tests/` and `upstream/`. It needs no network and no Node.
 Warnings are errors (`Directory.Build.props`). The time-zone tests assume Windows with ICU (Windows 10 1903 or later);
-two facts fail elsewhere by design (see the time-zone deviations in [`docs/deviations.md`](docs/deviations.md)).
+a few facts fail elsewhere by design (see the time-zone deviations in [`docs/deviations.md`](docs/deviations.md)).
 
 ## How parity is tested
 
@@ -339,6 +392,10 @@ Every expected value in the suite was produced by upstream, never written by han
   The `Js` layer in `src/Archify.Net.Core/Js` reproduces them, and `JsTests`, `JsTextTests` and `JsTimeTests` pin it.
 - **Schema battery**: the JSON Schemas in `upstream/schemas` are embedded and enforced by a port of the ajv subset
   upstream uses; `ValidationTests` checks the error set against ajv's.
+- **Code Analysis replays** (`tests/fixtures/code-analysis`): 102 cases of upstream's `code-analysis check` and `prepare`
+  (251 command runs: rules, review and baseline states, diagrams, imported tool reports, pages, errors, the `--out` lock, help). `CodeAnalysisReplayTests` runs each
+  through the port with the case's captured facts and compares exit code, stdout, stderr and every written file. Stage
+  tests compare the module graph, findings, review and overview documents on their own.
 
 ## Repository layout
 
@@ -352,6 +409,7 @@ src/Archify.Net.Core/        the library
   Evidence/                  repository evidence verifier, remote URL parser, git runner
   Pele/                      the Pele 1.3.0 chart port (six chart types)
   Explainer/                 the explainer type: parser, validator, preparation, renderer, checker, panel patch, and the chart entry points
+src/Archify.Net.CodeAnalysis/ Code Analysis: config, module graph, rules, review and baseline, overview, diagram alignment, check, prepare, the page and the C# extractor
 src/Archify.Net.Cli/         the archify dotnet tool: dispatch, commands, delivery (lock, journal, sidecars), browser gates, finalize
 src/Archify.Net.Mcp/         the archify-mcp stdio MCP server (archify_guide, archify_validate, archify_render, archify_finalize, archify_patch)
 skill/archify/               self-contained agent skill package (SKILL.md, references/, schemas/, examples/)
@@ -365,6 +423,7 @@ upstream/                    verbatim copy of the upstream skill package files t
                              (schemas, locales, viewer, template, brand marks, references, examples)
 tools/capture-fixtures.mjs   dev-time fixture minting from upstream (Node)
 tools/capture-cli-fixtures.mjs  dev-time CLI fixture minting: runs upstream's bin/archify.mjs, records args, exit, stdout, stderr
+tools/capture-code-analysis-fixtures.mjs  dev-time Code Analysis minting: copies upstream's config and schemas, records each case's facts and runs
 tools/chart-seeds/           chart seed inputs and fuzz settings for the capture (see its README)
 tools/explainer-seeds/       explainer seed inputs for the capture (see its README)
 tools/pele-internals/        a bundle of Pele 1.3.0 internals the capture calls
@@ -387,6 +446,11 @@ rewrites every file byte-identically. CI never runs it; the test suite only read
 To add a parity case, add the input mutation to the script, run it from the repo root with `node
 tools/capture-fixtures.mjs`, and add the matching row to `ParityTests`.
 
+Code Analysis has its own capture, `node tools/capture-code-analysis-fixtures.mjs`: it copies upstream's
+`modules/code-analysis` config and schemas into `upstream/modules/code-analysis/` (applying
+`tools/code-analysis-schema-patch.json`) and rewrites `tests/fixtures/code-analysis/`. `CodeAnalysisReplayTests` picks up a
+new case in an existing group (`run`, `rules`, `review`, `diagram`, `errors`, `output`, `help`, `external`) without a code change.
+
 ## Design documents
 
 - Design spec: `docs/superpowers/specs/2026-10-13-archify-csharp-port-design.md`, with its review next to it.
@@ -403,11 +467,13 @@ tools/capture-fixtures.mjs`, and add the matching row to `ParityTests`.
 - TRANS-001 plan (English explainer showcase): `docs/superpowers/plans/2026-10-25-trans001-showcase-english.md`.
 - Re-pin to 3.3.5: the chain plan `docs/superpowers/plans/2026-12-14-port014-upstream-335.md` (C1 to C15, each with its own plan
   in the same folder); reviews per card in `docs/reviews/`.
+- Code Analysis: the chain plan `docs/superpowers/plans/2026-12-17-port017-code-analysis.md` (C1 to C4 each have their own
+  plan in the same folder).
 - `SESSION_HANDOFF.md`: current state, carried items and the next step.
 
 ## Known deviations from upstream
 
-See [`docs/deviations.md`](docs/deviations.md) for the list of library, renderer, repository-evidence, CLI, chart and explainer deviations from upstream.
+See [`docs/deviations.md`](docs/deviations.md) for the list of library, renderer, repository-evidence, CLI, chart, explainer and Code Analysis deviations from upstream.
 
 ## Credits and license
 

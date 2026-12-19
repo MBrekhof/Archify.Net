@@ -13,10 +13,10 @@ Back to [`README.md`](../README.md).
 - `DiagramLoader.Parse` stops at nesting depth 64. `JSON.parse` has no limit.
 - A raw lone surrogate inside a C# input string becomes U+FFFD. The escaped form `\udXXX` renders when the input is read by the CLI (from v3.3.5 on, showcase validation reports it as `source/malformed-text` first); a caller-built `JsonNode` that keeps it escaped fails rendering with `internal/unclassified` (`Non_diagnostic_renderer_error_returns_internal_unclassified`).
 - *Word breaks:* `Js.WordBreaks` matches V8's `Intl.Segmenter` word granularity (UAX #29) except in three places. (a) Han, Hiragana, Katakana, Thai, Lao, Khmer and Myanmar runs split per grapheme, where ICU uses a dictionary. This shows in sequence notes and in wrapped dataflow labels of the automatic showcase layout; `first-draft.mixed-port-recovery` differs from upstream in exactly one such label. (b) The grapheme-cluster handling differs in both directions. V8 splits inside clusters the port keeps whole: a Prepend (e.g. U+0600) before a space, and a jamo next to a Hangul syllable. The port splits across clusters V8 joins: a ZWJ before a pictograph after a letter (UAX #29 WB3c; `"a‍😀"` is one word in V8, two in the port) and a Format/Prepend-led cluster after a letter (`"a؀b"` is one word in V8, `["a","؀b"]` in the port). (c) The port assumes a non-POSIX host locale; under a POSIX/`LANG=C` default V8 splits `api.example.com` at the dots. Every other text path (tree, class, timeline wrapping; zh-CN locale) is byte-exact.
-- *Time zones before the OS zone table's history:* conversions use the operating system's zone data, not Node's bundled tzdata. (a) Before a zone's first tzdata transition (local mean time, roughly pre-1900) the port shows the base offset — a `Asia/Shanghai` event at `0001-01-01T00:00:00Z` is labelled `UTC+08:06` by upstream and `UTC+08:00` by the port. (b) Before the OS table's first adjustment rule the rule is extrapolated backwards — `Pacific/Chatham`/`Australia/Lord_Howe` in 1970 read +13:45/+11:00 instead of +12:45/+10:00. UTC and fixed offsets are exact for every year; named zones are exact from the table's history onward (2026 transitions pinned by fixture). Past 9999-12-31 the zone's last rule continues, daylight saving included, as in V8 (year-10000 rows pinned by fixture).
+- *Time zones before the OS zone table's history:* conversions use the operating system's zone data, not Node's bundled tzdata. On Windows (TZ-001) `TimeZoneInfo` answers from the start of the history it has for a zone, and `icu.dll` (ICU 72.1, tzdata 2022g) before that and for the ids `TimeZoneInfo` cannot resolve; local mean time (roughly pre-1900) is therefore exact. What still differs: (a) a zone whose first OS rule has no start date has that rule extrapolated backwards to the end of local mean time — `Pacific/Chatham`/`Australia/Lord_Howe` in 1970 read +13:45/+11:00 instead of +12:45/+10:00; (b) the history of the ids that tzdata 2024b turned into links (`CET`, `EET`, `MET`, `WET`); (c) recent rule changes Windows lacks, such as `America/Chihuahua` from 2022 and `Asia/Almaty` from 2024. Off Windows local mean time is cut to whole minutes. UTC and fixed offsets are exact for every year. Past 9999-12-31 the zone's last rule continues, daylight saving included, as in V8 (year-10000 rows pinned by fixture).
 - *`Date.parse` outside the schema shape:* strings the timeline schema rejects (`2026-10-01 10:00:00Z`, offset-less timestamps) are `NaN` in the port; unreachable through `Render` because the schema gate runs first.
-- *Time zone ids the OS cannot resolve:* `meta.timezone` ids that V8's ICU accepts but the host's ICU list or `TimeZoneInfo` cannot resolve are rejected with `timeline/invalid-timezone`. The set varies with the OS build. On Windows with ICU 72.1 it includes `CET`, `EET`, `MET`, `WET`, `America/Ciudad_Juarez`, `Antarctica/Troll`, `Asia/Urumqi`, `Asia/Kashgar`, `Antarctica/Vostok`, `America/Coyhaique` and the `SystemV/*` legacy ids (card TZ-001).
-- *Time zones by host:* Windows with `icu.dll` matches IANA ids case-insensitively, as V8 does. Off Windows only exact-case IANA ids are accepted. On Windows without ICU (before Windows 10 1903, Server 2019, or `System.Globalization.UseNls=true`) only UTC and fixed offsets are accepted (card TZ-002).
+- *Time zone ids the OS cannot resolve:* `meta.timezone` ids that V8's ICU accepts but the host's ICU list does not have are rejected with `timeline/invalid-timezone`. The set varies with the OS build. On Windows with ICU 72.1 it is `Asia/Urumqi`, `Asia/Kashgar`, `Antarctica/Vostok` and `America/Coyhaique`; off Windows it is the `SystemV/*` legacy ids.
+- *Time zones by host:* Windows with `icu.dll` matches IANA ids case-insensitively, as V8 does. Off Windows only exact-case IANA ids are accepted. On Windows without `icu.dll` (before Windows 10 1903, Server 2019) only UTC and fixed offsets are accepted (card TZ-002).
 - With `InvariantGlobalization` on, `localeCompare` orderings (unknown-component suggestions, brand suggestions, workflow placement repair ties) compare ordinally instead of by ICU root collation (card GLOB-001).
 - A valid-JSON root that is not an object reports `input/json-parse`. Upstream reports `schema/type` at `/`.
 - `Js.Sort` equals V8 only for consistent comparators. A comparator that returns NaN diverges.
@@ -423,8 +423,9 @@ or cut to their remaining half; their tests compare with Node again.
 
 ### Not ported
 
-Out of scope, each on its own card: Code Analysis and Atlas with `start` and `code-analysis` (PORT-017; so no
-`codeAnalysisOffer`, below); stories, the stage player and video (`story`, PORT-018); PR review packs (`pr`, PORT-019);
+Out of scope, each on its own card: of Code Analysis the subcommands other than `check` and `prepare` (PORT-037 `start` and `serve`,
+so no `codeAnalysisOffer`, below; PORT-038 `task` and `verify-change`; PORT-039 `drift` and `verify-drift`; PORT-019 `import-review`), duplicate code (PORT-045) and upstream's language extractors, see
+[Code Analysis](#code-analysis-port-040); stories, the stage player and video (`story`, PORT-018); PR review packs (`pr`, PORT-019);
 `export-svg` (PORT-036). The update notice is never polled (below). Left out on rare or hostile input only, one line each:
 
 - Artifact checker: pages with `<select>` + `<selectedcontent>` (`walkHtmlTags` / `scanDomDiagramMarkup`); the port keeps
@@ -446,11 +447,9 @@ Out of scope, each on its own card: Code Analysis and Atlas with `start` and `co
 
 ### Stated deviations
 
-- *Two v3.3.5 seed rows on host text and time data (Martin, 2026-12-17):* `v335-han-note.sequence` (the word-break
-  deviation at the top of this file; WB-001, CARD-3587, decided as ICU `ubrk` on Windows, not built yet) and
-  `v335-showcase-offset-seconds.timeline` (the time-zone deviation: Monrovia's pre-1972 offset with seconds; TZ-001,
-  CARD-2172) are left out of `V335_svg_is_byte_identical_to_upstream` by name (`ParityTests.HostDeviationSvgs`). Whoever
-  builds either card takes its row back in.
+- *One v3.3.5 seed row on host text data (Martin, 2026-12-17):* `v335-han-note.sequence` (the word-break deviation at the
+  top of this file; WB-001, CARD-3587, decided as ICU `ubrk` on Windows, not built yet) is left out of
+  `V335_svg_is_byte_identical_to_upstream` by name (`ParityTests.HostDeviationSvgs`). Whoever builds the card takes it back in.
 
 - *Feedback footer off by default (Martin, 2026-12-14, decision 8):* upstream keeps the page footer with its feedback
   menu (an issue link and the maintainer's e-mail address) unless the input says `meta.feedback_links: false`
@@ -502,3 +501,82 @@ Out of scope, each on its own card: Code Analysis and Atlas with `start` and `co
   change marks. The port also defines each legend entry's plain marker; the SVG otherwise equals Node's. Pinned by
   `ClassMarkerDefinitionTests` against Node's `tests/fixtures/diagrams/class-legend-all-markers.class.svg` and the
   `v335-c8-labels.class` seed row. Upstream issue to follow.
+
+## Code Analysis (PORT-040)
+
+`archify code-analysis check` and the engine behind it (`src/Archify.Net.CodeAnalysis`), chain card C1 of PORT-017. The
+plan with every decision is `docs/superpowers/plans/2026-12-17-port040-code-analysis-c1.md`; reviews in
+`docs/reviews/2026-12-17-PORT-040/`. Card C2 (PORT-041) added the import of external diagnostics; its plan is
+`docs/superpowers/plans/2026-12-19-port041-code-analysis-c2.md`, its reviews are in `docs/reviews/2026-12-19-PORT-041/`.
+Card C3 (PORT-042) added `prepare` and the analysis page: `docs/superpowers/plans/2026-12-19-port042-prepare-page.md` and
+`docs/reviews/2026-12-19-PORT-042/`.
+Byte identity holds on the 102 replayed cases (`CodeAnalysisReplayTests`).
+
+### Stated deviations
+
+- *Facts input:* none of upstream's seven extractors is ported. `--facts <raw-facts.json>` gives the facts upstream would
+  extract from the tree. Without it the port reads C# (below); a tree without `.cs` files, or another `--language`, fails with
+  `extract/adapter-unavailable`. The root checks still run where upstream extracts.
+  `repository.snapshotId` is recomputed from the file, so a facts file from upstream's `--out` gives upstream's ids.
+  `--language`, if given, must match the facts' language (`cli/usage`). A JSON parse failure of the facts file reports
+  `cli/input-not-json`, and a schema failure reports `input/facts-invalid`.
+- *Port-only languages:* the embedded raw-facts schema adds `csharp` and `limsbasic` to the language enum
+  (`tools/code-analysis-schema-patch.json`). Both take Java's branches in the module graph and in the import-cycle and
+  cycle rules, with "C#" and "LimsBasic" in the messages. `internal-leak` is off for them, as upstream has it for Java, C and
+  C++: they have no entry-file convention (until PORT-043 it was on).
+- *C# extractor (PORT-043, port only):* plan `docs/superpowers/plans/2026-12-19-port043-csharp-adapter.md`, after upstream's
+  Java adapter. `--language` in the usage texts also lists `csharp`.
+  - One Roslyn compilation over all `.cs` files and the framework assemblies. Nothing is restored, built or generated; project
+    files are not read. NuGet types stay unresolved, and an extension method called on one may stay unseen. A full type name
+    declared in two projects is counted as `unknown`, not guessed.
+  - Razor, XAML, source generators, `new()` and types reached only through `var` give no dependency. A partial type is
+    represented by one file.
+  - A primary constructor is no function record: it has no body. Parameter modifiers (`ref`, `out`) are not part of a function's name.
+  - A file that cannot be read stops the run (`extract/source-changed`); one that changes while it is read is not noticed.
+  - `calls` is empty until `task --question` (PORT-038) reads it.
+  - `bin` and `obj` are always skipped; upstream's default `exclude` also skips `build`, `dist` and `vendor`. `*.Tests/`, `Tests/`,
+    `*Tests.cs`, `*.Designer.cs`, `*.g.cs`, EF model snapshots and files with an `<auto-generated>` header get their role
+    unless `roles` is configured.
+  - Modules group by directory, not by `.csproj`. Files that refer to each other are a "structural dependency
+    cycle" warning and directories that do so an error, as for Java, so a first run usually fails the gate: record a baseline.
+- *Refused, not ported:*
+  - `duplicates.enabled: true` → `duplicates/not-ported` (PORT-045).
+- *Subcommands:* `serve`, `task`, `verify-change`, `drift`, `verify-drift` and `import-review` print
+  "archify code-analysis <name> is not available in Archify.Net (<card>)." and exit 1. The usage texts of
+  `check` and `prepare` carry `[--facts raw-facts.json]`. The top-level usage keeps only those two of upstream's ten
+  `code-analysis` lines.
+- *The analysis page (`prepare`, PORT-042):*
+  - `--pr` and `--base`/`--head` pass upstream's argument checks and are then refused with `cli/not-ported` (PORT-019, PORT-039).
+  - Everything runs in one process: no worker and no second `archify` process for the diagram.
+  - `resume.command` (receipt, page, `view-context.json`) is `archify start …` with upstream's options and without `--facts`.
+    The port has no `start` yet (PORT-037).
+  - The owner identity in `verification-owner.json` hashes the real path and the creation time; upstream adds device and inode,
+    which .NET does not expose. An `--out` directory written by one program and reused by the other loses the earlier
+    captures offered under "Verify a previous task", nothing else.
+  - C# and LimsBasic read like Java in the AI tasks, the diagram's cycle indicator and the page texts, under their own name.
+  - Atlas marks an anonymous TypeScript function expression as unnamed. Upstream parses the file again to find the variable
+    it is assigned to.
+  - `--ir` that is JSON but not an object is refused by `deliver`, not by a JavaScript type error.
+  - The message for a failed `git rev-parse` (a pinned diagram outside a git repository) is .NET's or git's, not Node's.
+- *Suggested commands:* the adopt and task commands in receipts start with `archify` (not `node …/bin/archify.mjs`), and
+  the adopt command carries `--facts <path>` after the root, as given.
+- *External diagnostics (`config.external`, PORT-041):*
+  - A report or manifest that cannot be read: a missing file gives Node's `ENOENT: …` text; any other I/O error gives the .NET
+    message. `external/input-not-json` carries the .NET parser's text.
+  - `new URL` is a resolver of its own (`External/FileUrl.cs`): `file:`, `http(s):` and drive-letter schemes as Node; a
+    non-ASCII or percent-encoded host stays as written.
+  - A Python file with a coding cookie other than UTF-8, Latin-1 or cp1252 is decoded by .NET's code-page provider, not by
+    `TextDecoder`'s label table.
+  - `SchemaValidator` knows the formats `uri`, `uri-reference` and `date-time` only. A schema with another one is refused when
+    it is registered.
+- *Unclassified errors:* `internal/unclassified` carries the .NET exception message.
+- *Rare input, one line each (umbrella PORT-046):*
+  - Integer-like object keys keep document order where V8 puts them first.
+  - .NET `Math.Log2` in the hotspot reading weight is 1 ulp off V8 from a fan-in of 1375.
+  - Module slugs lower-case Σ to σ where JS gives final ς.
+  - `localeCompare` uses root collation where upstream uses the process locale (C/C++ cycle order).
+  - Non-array or non-object config values where upstream would spread a string read as empty.
+  - `modules.depth` given as an array becomes NaN.
+  - A baseline save resolves a symlink only at the last path component.
+- *Tested on Windows only:* the Linux branch of the `--out` lock (process identity from `/proc`). It is ported, but no test
+  runs it.

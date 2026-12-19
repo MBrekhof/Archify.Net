@@ -31,5 +31,7 @@
     <!-- the parity seam TemplateWriter.FeedbackLinksWhenAbsent -->
     <InternalsVisibleTo Include="Archify.Net.Cli.Tests" />
     <InternalsVisibleTo Include="Archify.Net.Mcp.Tests" />
+    <!-- SchemaValidator.Register/Errors and RepositoryLocation (PORT-040) -->
+    <InternalsVisibleTo Include="Archify.Net.CodeAnalysis" />
   </ItemGroup>
 </Project>

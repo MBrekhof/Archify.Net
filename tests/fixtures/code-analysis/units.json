@@ -1,0 +1,657 @@
+{
+  "urls": [
+    {
+      "args": [
+        "file:///C:/ci/work/a.ts"
+      ],
+      "href": "file:///C:/ci/work/a.ts"
+    },
+    {
+      "args": [
+        "file:///C|/ci/a.ts"
+      ],
+      "href": "file:///C:/ci/a.ts"
+    },
+    {
+      "args": [
+        "FILE:///c:/x/../y/./z.ts"
+      ],
+      "href": "file:///c:/y/z.ts"
+    },
+    {
+      "args": [
+        "file://localhost/C:/a.ts"
+      ],
+      "href": "file:///C:/a.ts"
+    },
+    {
+      "args": [
+        "file://Server/share/a b.ts"
+      ],
+      "href": "file://server/share/a%20b.ts"
+    },
+    {
+      "args": [
+        "file:/srv/app/a.ts"
+      ],
+      "href": "file:///srv/app/a.ts"
+    },
+    {
+      "args": [
+        "file:C:\\x\\a.ts"
+      ],
+      "href": "file:///C:/x/a.ts"
+    },
+    {
+      "args": [
+        "file:///C:/../../a.ts"
+      ],
+      "href": "file:///C:/a.ts"
+    },
+    {
+      "args": [
+        "file:///srv/%2f/%2e%2e/é.ts"
+      ],
+      "href": "file:///srv/%C3%A9.ts"
+    },
+    {
+      "args": [
+        "file:///srv/a.ts?x#y"
+      ],
+      "href": "file:///srv/a.ts?x#y"
+    },
+    {
+      "args": [
+        "file:///a^b{c}|d"
+      ],
+      "href": "file:///a%5Eb%7Bc%7D|d"
+    },
+    {
+      "args": [
+        "file:"
+      ],
+      "href": "file:///"
+    },
+    {
+      "args": [
+        "src/a.ts"
+      ],
+      "href": null
+    },
+    {
+      "args": [
+        "a.ts",
+        "file:///C:/work/repo/"
+      ],
+      "href": "file:///C:/work/repo/a.ts"
+    },
+    {
+      "args": [
+        "a.ts",
+        "file:///C:/work/repo"
+      ],
+      "href": "file:///C:/work/a.ts"
+    },
+    {
+      "args": [
+        "/abs/a.ts",
+        "file:///C:/work/repo/"
+      ],
+      "href": "file:///C:/abs/a.ts"
+    },
+    {
+      "args": [
+        "../../../../a.ts",
+        "file:///C:/work/repo/"
+      ],
+      "href": "file:///C:/a.ts"
+    },
+    {
+      "args": [
+        "..\\a.ts",
+        "file:///srv/work/repo/"
+      ],
+      "href": "file:///srv/work/a.ts"
+    },
+    {
+      "args": [
+        "",
+        "file:///srv/work/repo/"
+      ],
+      "href": "file:///srv/work/repo/"
+    },
+    {
+      "args": [
+        "#f",
+        "file:///srv/x?q"
+      ],
+      "href": "file:///srv/x?q#f"
+    },
+    {
+      "args": [
+        "?n",
+        "file:///srv/x?q#f"
+      ],
+      "href": "file:///srv/x?n"
+    },
+    {
+      "args": [
+        "//host/share/x",
+        "file:///srv/"
+      ],
+      "href": "file://host/share/x"
+    },
+    {
+      "args": [
+        "D:/x/a.ts",
+        "file:///C:/work/"
+      ],
+      "href": "d:/x/a.ts"
+    },
+    {
+      "args": [
+        "file:a.ts",
+        "file:///srv/work/"
+      ],
+      "href": "file:///srv/work/a.ts"
+    },
+    {
+      "args": [
+        "src/a b.ts",
+        "https://CI.example.com:443/work/repo"
+      ],
+      "href": "https://ci.example.com/work/src/a%20b.ts"
+    },
+    {
+      "args": [
+        "src/%7Ea.ts",
+        "https://ci.example.com/work/repo/"
+      ],
+      "href": "https://ci.example.com/work/repo/src/%7Ea.ts"
+    },
+    {
+      "args": [
+        "../x",
+        "http://h:8080/a/b/c"
+      ],
+      "href": "http://h:8080/a/x"
+    },
+    {
+      "args": [
+        "/x?a='b'",
+        "https://h/a"
+      ],
+      "href": "https://h/x?a=%27b%27"
+    },
+    {
+      "args": [
+        "//other.example/x",
+        "https://h/a"
+      ],
+      "href": "https://other.example/x"
+    },
+    {
+      "args": [
+        "https://example.com"
+      ],
+      "href": "https://example.com/"
+    },
+    {
+      "args": [
+        "a.ts",
+        "C:/work/repo/"
+      ],
+      "href": "c:/work/repo/a.ts"
+    },
+    {
+      "args": [
+        "a.ts",
+        "relative/"
+      ],
+      "href": null
+    },
+    {
+      "args": [
+        "a.ts",
+        "urn:x:y"
+      ],
+      "href": null
+    },
+    {
+      "args": [
+        "http:///"
+      ],
+      "href": null
+    }
+  ],
+  "fingerprints": [
+    {
+      "text": "",
+      "lines": {
+        "1": "c129715d7a2bc9a3:1"
+      }
+    },
+    {
+      "text": "a",
+      "lines": {
+        "1": "53b5d4aabe50d64:1"
+      }
+    },
+    {
+      "text": "a\n",
+      "lines": {
+        "1": "243cbaa4685aab12:1",
+        "2": "c129715d7a2bc9a3:1"
+      }
+    },
+    {
+      "text": "\n\n",
+      "lines": {
+        "1": "5b5d4caf73a13177:1",
+        "2": "3c5bef55b72b93c9:1",
+        "3": "c129715d7a2bc9a3:1"
+      }
+    },
+    {
+      "text": "x = 1\ny = 2\nx = 1\n",
+      "lines": {
+        "1": "858f94d505d7cd59:1",
+        "2": "a4dfee780b6f909d:1",
+        "3": "8e00d41f0ebba6bf:1",
+        "4": "c129715d7a2bc9a3:1"
+      }
+    },
+    {
+      "text": "a\r\nb\rc\n",
+      "lines": {
+        "1": "52668e89249e7477:1",
+        "2": "9ed7939040abc6c0:1",
+        "3": "3791504be0bd17cc:1",
+        "4": "c129715d7a2bc9a3:1"
+      }
+    },
+    {
+      "text": "\t a b\tc\n\ta bc\n",
+      "lines": {
+        "1": "7f0a40e7306551d3:1",
+        "2": "861c3fe48942a2fb:1",
+        "3": "c129715d7a2bc9a3:1"
+      }
+    },
+    {
+      "text": "é😀\n",
+      "lines": {
+        "1": "16a367e7bde89037:1",
+        "2": "c129715d7a2bc9a3:1"
+      }
+    },
+    {
+      "text": "line 0 of text\nline 1 of text\nline 2 of text\nline 3 of text\nline 4 of text\nline 5 of text\nline 6 of text\nline 0 of text\nline 1 of text\nline 2 of text\nline 3 of text\nline 4 of text\nline 5 of text\nline 6 of text\nline 0 of text\nline 1 of text\nline 2 of text\nline 3 of text\nline 4 of text\nline 5 of text\nline 6 of text\nline 0 of text\nline 1 of text\nline 2 of text\nline 3 of text\nline 4 of text\nline 5 of text\nline 6 of text\nline 0 of text\nline 1 of text\nline 2 of text\nline 3 of text\nline 4 of text\nline 5 of text\nline 6 of text\nline 0 of text\nline 1 of text\nline 2 of text\nline 3 of text\nline 4 of text\n",
+      "lines": {
+        "1": "ecb5416749e75fc9:1",
+        "2": "24a91a017f42c6d6:1",
+        "3": "a9845b987b57c0f3:1",
+        "4": "b54b15df5fa9b20:1",
+        "5": "9271c5f7a577325d:1",
+        "6": "7ab18fb30f05f3aa:1",
+        "7": "45acf59f3750dc07:1",
+        "8": "ecb5416749e75fc9:2",
+        "9": "24a91a017f42c6d6:2",
+        "10": "a9845b987b57c0f3:2",
+        "11": "b54b15df5fa9b20:2",
+        "12": "9271c5f7a577325d:2",
+        "13": "7ab18fb30f05f3aa:2",
+        "14": "45acf59f3750dc07:2",
+        "15": "ecb5416749e75fc9:3",
+        "16": "24a91a017f42c6d6:3",
+        "17": "a9845b987b57c0f3:3",
+        "18": "b54b15df5fa9b20:3",
+        "19": "9271c5f7a577325d:3",
+        "20": "7ab18fb30f05f3aa:3",
+        "21": "45acf59f3750dc07:3",
+        "22": "ecb5416749e75fc9:4",
+        "23": "24a91a017f42c6d6:4",
+        "24": "a9845b987b57c0f3:4",
+        "25": "b54b15df5fa9b20:4",
+        "26": "9271c5f7a577325d:4",
+        "27": "7ab18fb30f05f3aa:4",
+        "28": "45acf59f3750dc07:4",
+        "29": "ecb5416749e75fc9:5",
+        "30": "24a91a017f42c6d6:5",
+        "31": "a9845b987b57c0f3:5",
+        "32": "b54b15df5fa9b20:5",
+        "33": "9271c5f86afdb178:1",
+        "34": "4a22c8335d09521c:1",
+        "35": "2f417bb9bedcba43:1",
+        "36": "eb345c0fde29b5d:1",
+        "37": "c272d9d7f30fbe05:1",
+        "38": "a82fade4c9a1bf70:1",
+        "39": "4bfe35e71898750e:1",
+        "40": "a35b1db415bacf4f:1",
+        "41": "c129715d7a2bc9a3:1"
+      }
+    },
+    {
+      "text": "same line of text\nsame line of text\nsame line of text\nsame line of text\nsame line of text\nsame line of text\nsame line of text\nsame line of text\nsame line of text\nsame line of text\nsame line of text\nsame line of text\n",
+      "lines": {
+        "1": "3b8de8fad04ece0b:1",
+        "2": "3b8de8fad04ece0b:2",
+        "3": "3b8de8fad04ece0b:3",
+        "4": "3b8de8fad04ece0b:4",
+        "5": "3b8de8fad04ece0b:5",
+        "6": "3b8de8fad04ece0b:6",
+        "7": "b18a2da4936bf677:1",
+        "8": "82d8e02f13f02ca5:1",
+        "9": "3070007f6a24fa3b:1",
+        "10": "63470f70875d8f19:1",
+        "11": "d2c1536154cb0d9f:1",
+        "12": "404029bb00bd8ad:1",
+        "13": "c129715d7a2bc9a3:1"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "file": "a.ts",
+      "base64": "77u/eA==",
+      "text": "﻿x"
+    },
+    {
+      "file": "a.ts",
+      "base64": "//7pAAoA",
+      "text": "é\n"
+    },
+    {
+      "file": "a.mjs",
+      "base64": "/v8AYQBi",
+      "text": "ab"
+    },
+    {
+      "file": "a.ts",
+      "base64": "Yf9i",
+      "text": "a�b"
+    },
+    {
+      "file": "a.py",
+      "base64": "77u/eA==",
+      "text": "x"
+    },
+    {
+      "file": "a.py",
+      "base64": "IyBjb2Rpbmc6IGxhdGluLTEK6YA=",
+      "text": "# coding: latin-1\né"
+    },
+    {
+      "file": "a.pyi",
+      "base64": "IyEvdXNyL2Jpbi9weXRob24KIyB2aW06IHNldCBmaWxlZW5jb2Rpbmc9V2luZG93cy0xMjUyIDoKgIH/",
+      "text": "#!/usr/bin/python\n# vim: set fileencoding=Windows-1252 :\n€�ÿ"
+    },
+    {
+      "file": "a.py",
+      "base64": "eCA9IDEKIyBjb2Rpbmc6IGxhdGluLTEK6Q==",
+      "text": "x = 1\n# coding: latin-1\n�"
+    },
+    {
+      "file": "a.py",
+      "base64": "IyBjb2Rpbmc6IHNoaWZ0X2ppcwqDZYNY",
+      "text": "# coding: shift_jis\nテス"
+    },
+    {
+      "file": "a.py",
+      "base64": "IyBjb2Rpbmc6IGdiawrE4w==",
+      "text": "# coding: gbk\n你"
+    },
+    {
+      "file": "a.py",
+      "base64": "IyBjb2Rpbmc6IGV1Yy1rcgqwoQ==",
+      "text": "# coding: euc-kr\n가"
+    },
+    {
+      "file": "a.py",
+      "base64": "IyBjb2Rpbmc6IG5vbnNlbnNlCsOp",
+      "text": "# coding: nonsense\né"
+    },
+    {
+      "file": "a.py",
+      "base64": "IyBjb2Rpbmc6IHV0Zi04CsOp",
+      "text": "# coding: utf-8\né"
+    },
+    {
+      "file": "a.py",
+      "base64": "IyBjb2Rpbmc6IGlzby04ODU5LTE1CqQ=",
+      "text": "# coding: iso-8859-15\n€"
+    },
+    {
+      "file": "a.java",
+      "base64": "77u/eA==",
+      "text": "﻿x"
+    }
+  ],
+  "formats": [
+    {
+      "format": "uri",
+      "value": "https://example.com/a?b#c",
+      "valid": true
+    },
+    {
+      "format": "uri",
+      "value": "urn:x:y",
+      "valid": true
+    },
+    {
+      "format": "uri",
+      "value": "C:/a",
+      "valid": true
+    },
+    {
+      "format": "uri",
+      "value": "a/b",
+      "valid": false
+    },
+    {
+      "format": "uri",
+      "value": "word",
+      "valid": false
+    },
+    {
+      "format": "uri",
+      "value": "#f",
+      "valid": false
+    },
+    {
+      "format": "uri",
+      "value": "",
+      "valid": false
+    },
+    {
+      "format": "uri",
+      "value": "http://[::1]/",
+      "valid": true
+    },
+    {
+      "format": "uri",
+      "value": "http://a b/",
+      "valid": false
+    },
+    {
+      "format": "uri",
+      "value": "https://example.com/%zz",
+      "valid": false
+    },
+    {
+      "format": "uri",
+      "value": "https://exämple.com/",
+      "valid": false
+    },
+    {
+      "format": "uri",
+      "value": "mailto:a@b.c",
+      "valid": true
+    },
+    {
+      "format": "uri",
+      "value": "file:///C:/a%20b",
+      "valid": true
+    },
+    {
+      "format": "uri-reference",
+      "value": "src/a.ts",
+      "valid": true
+    },
+    {
+      "format": "uri-reference",
+      "value": "src/a b.ts",
+      "valid": false
+    },
+    {
+      "format": "uri-reference",
+      "value": "src\\a.ts",
+      "valid": false
+    },
+    {
+      "format": "uri-reference",
+      "value": "src/a%20b.ts",
+      "valid": true
+    },
+    {
+      "format": "uri-reference",
+      "value": "a%2",
+      "valid": false
+    },
+    {
+      "format": "uri-reference",
+      "value": "",
+      "valid": true
+    },
+    {
+      "format": "uri-reference",
+      "value": "#x",
+      "valid": true
+    },
+    {
+      "format": "uri-reference",
+      "value": "../x",
+      "valid": true
+    },
+    {
+      "format": "uri-reference",
+      "value": "C:/a",
+      "valid": true
+    },
+    {
+      "format": "uri-reference",
+      "value": "C:\\a",
+      "valid": false
+    },
+    {
+      "format": "uri-reference",
+      "value": "é.ts",
+      "valid": false
+    },
+    {
+      "format": "uri-reference",
+      "value": "%SRCROOT%",
+      "valid": false
+    },
+    {
+      "format": "uri-reference",
+      "value": "a:b",
+      "valid": true
+    },
+    {
+      "format": "uri-reference",
+      "value": "src/[id].ts",
+      "valid": false
+    },
+    {
+      "format": "date-time",
+      "value": "2026-02-28T10:00:00Z",
+      "valid": true
+    },
+    {
+      "format": "date-time",
+      "value": "2026-02-28t10:00:00.123z",
+      "valid": true
+    },
+    {
+      "format": "date-time",
+      "value": "2026-02-28 10:00:00Z",
+      "valid": true
+    },
+    {
+      "format": "date-time",
+      "value": "2026-02-29T10:00:00Z",
+      "valid": false
+    },
+    {
+      "format": "date-time",
+      "value": "2024-02-29T10:00:00Z",
+      "valid": true
+    },
+    {
+      "format": "date-time",
+      "value": "1900-02-29T10:00:00Z",
+      "valid": false
+    },
+    {
+      "format": "date-time",
+      "value": "2026-13-01T10:00:00Z",
+      "valid": false
+    },
+    {
+      "format": "date-time",
+      "value": "2026-02-28T10:00:00",
+      "valid": false
+    },
+    {
+      "format": "date-time",
+      "value": "2026-02-28T10:00:00+02:00",
+      "valid": true
+    },
+    {
+      "format": "date-time",
+      "value": "2026-02-28T10:00:00+0200",
+      "valid": true
+    },
+    {
+      "format": "date-time",
+      "value": "2026-02-28T10:00:00+02",
+      "valid": true
+    },
+    {
+      "format": "date-time",
+      "value": "2026-02-28T24:00:00Z",
+      "valid": false
+    },
+    {
+      "format": "date-time",
+      "value": "2026-02-28T23:59:60Z",
+      "valid": true
+    },
+    {
+      "format": "date-time",
+      "value": "2026-02-28T22:59:60-01:00",
+      "valid": true
+    },
+    {
+      "format": "date-time",
+      "value": "2026-02-28T10:59:60Z",
+      "valid": false
+    },
+    {
+      "format": "date-time",
+      "value": "2026-02-28T10:00Z",
+      "valid": false
+    },
+    {
+      "format": "date-time",
+      "value": "2026-02-28T10:00:00+24:00",
+      "valid": false
+    },
+    {
+      "format": "date-time",
+      "value": "2026-02-28",
+      "valid": false
+    }
+  ]
+}

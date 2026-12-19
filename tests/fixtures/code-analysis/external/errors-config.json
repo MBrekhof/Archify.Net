@@ -1,0 +1,340 @@
+{
+  "tree": "ext",
+  "files": {
+    "eslint.json": "[]\n",
+    "config.json": "{}\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": false\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"external must contain sources[] and an optional severity policy (source or warning).\",\n      \"subject\": {\n        \"sourceId\": null\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": []\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"external must contain sources[] and an optional severity policy (source or warning).\",\n      \"subject\": {\n        \"sourceId\": null\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": {}\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"external must contain sources[] and an optional severity policy (source or warning).\",\n      \"subject\": {\n        \"sourceId\": null\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [],\n    \"severity\": \"error\"\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"external must contain sources[] and an optional severity policy (source or warning).\",\n      \"subject\": {\n        \"sourceId\": null\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [],\n    \"severity\": null\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"external must contain sources[] and an optional severity policy (source or warning).\",\n      \"subject\": {\n        \"sourceId\": null\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"format\": \"eslint\",\n        \"file\": \"x\"\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Every external source needs a unique stable id (letters, digits, underscore, dot, colon or hyphen).\",\n      \"subject\": {\n        \"sourceId\": null\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"-a\",\n        \"format\": \"eslint\",\n        \"file\": \"x\"\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Every external source needs a unique stable id (letters, digits, underscore, dot, colon or hyphen).\",\n      \"subject\": {\n        \"sourceId\": null\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\"\n      },\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\"\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Every external source needs a unique stable id (letters, digits, underscore, dot, colon or hyphen).\",\n      \"subject\": {\n        \"sourceId\": null\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"pylint\",\n        \"file\": \"../eslint.json\"\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Every external source needs a supported format and report file.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"\"\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Every external source needs a supported format and report file.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"pathBase\": null\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"External pathBase must be a path string.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"tool\": \" \"\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"External tool must be a non-empty string.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"author\": \"\"\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"GitHub review author must be a non-empty login string.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"pathMappings\": {}\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"External pathMappings must be an array of { from, to } path strings.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"pathMappings\": [\n          {\n            \"from\": \"\",\n            \"to\": \"x\"\n          }\n        ]\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"External pathMappings must be an array of { from, to } path strings.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

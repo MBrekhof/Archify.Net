@@ -1,0 +1,20 @@
+{
+  "tree": "py-tasks",
+  "files": {},
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--fail-on",
+        "never"
+      ],
+      "facts": "8238ee70e79c047b",
+      "exit": 0,
+      "stdout": "Code analysis: attention — 5 findings (2 error, 0 warning, 3 info open; 0 accepted)\n  Python · 9 files · rules: coupling/import-cycle, coupling/cycle, coupling/hub, coupling/concentration, coupling/internal-leak, complexity/function\nStart here: 3 ranked leads. Each is static evidence, not a proven defect; read the cited source first.\n  1. error   coupling/cycle  domain/order.py:3  [COUP-543346eb7923]\n  2. error   coupling/import-cycle  app/a.py:2  [COUP-65773eadb104]\n  3. info    complexity/function  app/engine.py:4  [COMP-bcd966585099]\n  Architecture signals (outside top leads):\n    - info    coupling/internal-leak  ui/view.py:2  [COUP-2c7a6dad8b09]\n    - info    coupling/internal-leak  domain/order.py:3  [COUP-81b9df85cf15]\n  Drill down (cmd.exe): Re-run with --out <dir> to drill down with the task command.\nPASSED: no open finding at or above never.\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

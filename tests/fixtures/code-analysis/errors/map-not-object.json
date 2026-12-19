@@ -1,0 +1,26 @@
+{
+  "tree": "py-basic",
+  "files": {
+    "arch.json": "{\n  \"diagram_type\": \"architecture\",\n  \"title\": \"Seed\",\n  \"components\": [\n    {\n      \"id\": \"a\",\n      \"label\": \"A\"\n    }\n  ],\n  \"connections\": []\n}\n",
+    "map.json": "[1]\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--ir",
+        "arch.json",
+        "--map",
+        "map.json",
+        "--json"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/input-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Overlay map must be a JSON object: map.json\",\n      \"subject\": {\n        \"option\": \"--map\",\n        \"file\": \"map.json\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"pass a JSON object mapping componentId to [moduleId, ...]\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "tree": "mixed",
+  "files": {},
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "py"
+      ],
+      "facts": "ac4175e55f1ba085",
+      "exit": 0,
+      "stdout": "Code analysis: none-found — 0 findings (0 error, 0 warning, 0 info open; 0 accepted)\n  Python · 1 files · rules: coupling/import-cycle, coupling/cycle, coupling/hub, coupling/concentration, coupling/internal-leak, complexity/function\n  Not analyzed, other language: 1 ts\nPASSED: no open finding at or above warning.\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

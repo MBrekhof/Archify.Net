@@ -1,0 +1,252 @@
+{
+  "tree": "ext",
+  "files": {
+    "eslint.json": "[]\n",
+    "config.json": "{}\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"manifest\": {\n          \"schema_version\": 2\n        }\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"External manifests need schema_version: 1.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"manifest\": {\n          \"schema_version\": 1,\n          \"toolVersion\": \"\"\n        }\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Manifest toolVersion must be a non-empty string or null.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"manifest\": {\n          \"schema_version\": 1,\n          \"configDigest\": \"ABC\"\n        }\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Manifest configDigest must be a lowercase SHA-256 digest or null.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"manifest\": {\n          \"schema_version\": 1,\n          \"command\": null\n        }\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Manifest command must be a string.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"manifest\": {\n          \"schema_version\": 1,\n          \"exitCode\": -1\n        }\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Manifest exitCode must be a non-negative integer.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"manifest\": {\n          \"schema_version\": 1,\n          \"exitCode\": 1.5\n        }\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Manifest exitCode must be a non-negative integer.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"manifest\": {\n          \"schema_version\": 1,\n          \"scope\": {\n            \"files\": []\n          }\n        }\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Manifest scope needs files[] and complete boolean.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"manifest\": {\n          \"schema_version\": 1,\n          \"scope\": {\n            \"files\": [\n              \"\"\n            ],\n            \"complete\": true\n          }\n        }\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Manifest scope needs files[] and complete boolean.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"manifest\": {\n          \"schema_version\": 1,\n          \"files\": {\n            \"src/main.ts\": \"x\"\n          }\n        }\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Manifest files must map paths to lowercase SHA-256 hashes of the generated-time source.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"manifest\": {\n          \"schema_version\": 1,\n          \"files\": {\n            \"../x\": \"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\"\n          }\n        }\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Manifest source and scope paths must identify files inside the analyzed repository.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "write": {
+        "file": "config.json",
+        "text": "{\n  \"external\": {\n    \"sources\": [\n      {\n        \"id\": \"a\",\n        \"format\": \"eslint\",\n        \"file\": \"../eslint.json\",\n        \"manifest\": {\n          \"schema_version\": 1,\n          \"scope\": {\n            \"files\": [\n              \".\"\n            ],\n            \"complete\": true\n          }\n        }\n      }\n    ]\n  }\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--language",
+        "ts",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "b7b895dfa6cbcf75",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Manifest source and scope paths must identify files inside the analyzed repository.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"check config.external.sources and the versioned source manifest\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "47d0a2a6425fe8cca682bb6d7f7b354d006e36e3",
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": "https://github.com/example/seed.git",
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "adapterRevision": 30,
+    "snapshotId": "7ad222afe9e75977574b04fdccb3b6f5ce7f63c3f1d02b417b609fdc757c5456"
+  },
+  "languageScope": {
+    "language": "ts",
+    "sdk": {
+      "version": "5.9.3",
+      "source": "bundled",
+      "status": "fallback"
+    },
+    "sdks": [
+      {
+        "version": "5.9.3",
+        "source": "bundled",
+        "status": "fallback",
+        "packagePath": null
+      }
+    ],
+    "projects": [
+      {
+        "config": null,
+        "optionsDigest": "9167281fd736d5b33fbf5d47ebaf96e43bc05c1e45b269faf80a3020c23a13fd",
+        "files": [
+          "src/main.ts",
+          "src/other.ts",
+          "src/with space.ts"
+        ],
+        "members": [
+          "src/main.ts",
+          "src/other.ts",
+          "src/with space.ts"
+        ],
+        "sdkIndex": 0,
+        "sdkVersion": "5.9.3"
+      }
+    ],
+    "excludedByProject": [],
+    "limitations": []
+  },
+  "files": [
+    {
+      "path": "src/main.ts",
+      "loc": 6,
+      "role": "source",
+      "sourceText": "import { other } from './other';\n\nexport function main() {\n  const unused = 1;\n  return other(\"😀 hi\") + other(\"there\");\n}\n"
+    },
+    {
+      "path": "src/other.ts",
+      "loc": 4,
+      "role": "source",
+      "sourceText": "export function other(text: string) {\n  var copy = text;\n  return copy;\n}\n"
+    },
+    {
+      "path": "src/with space.ts",
+      "loc": 1,
+      "role": "source",
+      "sourceText": "export const spaced = 1;\n"
+    }
+  ],
+  "packageMarkers": [],
+  "imports": [
+    {
+      "from": "src/main.ts",
+      "specifier": "./other",
+      "kind": "static",
+      "line": 1,
+      "resolved": true,
+      "names": [
+        "other"
+      ],
+      "to": "src/other.ts"
+    }
+  ],
+  "symbols": [],
+  "functions": [
+    {
+      "file": "src/main.ts",
+      "name": "main",
+      "qualname": "main",
+      "syntaxKind": "FunctionDeclaration",
+      "line": 3,
+      "endLine": 6,
+      "sourceRange": {
+        "line": 3,
+        "column": 1,
+        "endLine": 6,
+        "endColumn": 2,
+        "sha256": "06368176297e4a171b9f89bf2794fae7941a62e4c6c05b31046227d31acc8a65"
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 3
+    },
+    {
+      "file": "src/other.ts",
+      "name": "other",
+      "qualname": "other",
+      "syntaxKind": "FunctionDeclaration",
+      "line": 1,
+      "endLine": 4,
+      "sourceRange": {
+        "line": 1,
+        "column": 1,
+        "endLine": 4,
+        "endColumn": 2,
+        "sha256": "95a99c4583c3c267c87dc455805ef3efe001c3ceeee412efa6d99101d422bc2d"
+      },
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 1
+    }
+  ],
+  "callModel": "js-ts-lexical-v6",
+  "calls": [
+    {
+      "file": "src/main.ts",
+      "line": 5,
+      "column": 10,
+      "endLine": 5,
+      "endColumn": 24,
+      "resolution": "imported-function",
+      "target": {
+        "file": "src/other.ts",
+        "name": "other",
+        "line": 1,
+        "column": 1
+      }
+    },
+    {
+      "file": "src/main.ts",
+      "line": 5,
+      "column": 27,
+      "endLine": 5,
+      "endColumn": 41,
+      "resolution": "imported-function",
+      "target": {
+        "file": "src/other.ts",
+        "name": "other",
+        "line": 1,
+        "column": 1
+      }
+    }
+  ],
+  "unresolved": {
+    "external": 0,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

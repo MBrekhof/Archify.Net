@@ -1,0 +1,46 @@
+{
+  "tree": "py-tasks",
+  "files": {
+    "config.json": "{\n  \"ignore\": [\n    \"complexity/function\"\n  ]\n}\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--config",
+        "config.json",
+        "--baseline",
+        "baseline.json",
+        "--update-baseline",
+        "--reason",
+        "first pass"
+      ],
+      "facts": "8238ee70e79c047b",
+      "exit": 0,
+      "stdout": "Baseline written: <WORK>\\baseline.json\n  4 accepted findings (0 kept, 4 added, 0 no longer found and dropped)\n",
+      "stderr": "",
+      "written": {
+        "baseline.json": "{\n  \"schema_version\": 1,\n  \"accepted\": [\n    {\n      \"id\": \"COUP-2c7a6dad8b09\",\n      \"code\": \"coupling/internal-leak\",\n      \"reason\": \"first pass\",\n      \"sha256\": \"3af49bf23d2671819b40d9009eaa856746f4910d135ad74693702bad740e3bfd\"\n    },\n    {\n      \"id\": \"COUP-543346eb7923\",\n      \"code\": \"coupling/cycle\",\n      \"reason\": \"first pass\",\n      \"sha256\": \"60196ed4d4a03173e23371a8bae2178c56d339ac040addb1e22bd609e0582a60\"\n    },\n    {\n      \"id\": \"COUP-65773eadb104\",\n      \"code\": \"coupling/import-cycle\",\n      \"reason\": \"first pass\",\n      \"sha256\": \"d1c02b515886c5360db7ca128d1ea09403eccb6cd38fabb337571456504e7578\"\n    },\n    {\n      \"id\": \"COUP-81b9df85cf15\",\n      \"code\": \"coupling/internal-leak\",\n      \"reason\": \"first pass\",\n      \"sha256\": \"32567b9facb6745b8eb919959e6d336b8f865ab31438a088323090989a79df8b\"\n    }\n  ]\n}\n"
+      }
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--baseline",
+        "baseline.json",
+        "--update-baseline",
+        "--json"
+      ],
+      "facts": "8238ee70e79c047b",
+      "exit": 0,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"ok\",\n  \"command\": \"check\",\n  \"action\": \"update-baseline\",\n  \"baseline\": \"<WORK>\\\\baseline.json\",\n  \"entries\": 5,\n  \"kept\": 4,\n  \"added\": 1,\n  \"dropped\": 0\n}\n",
+      "stderr": "",
+      "written": {
+        "baseline.json": "{\n  \"schema_version\": 1,\n  \"accepted\": [\n    {\n      \"id\": \"COMP-bcd966585099\",\n      \"code\": \"complexity/function\",\n      \"reason\": \"Accepted as existing when the baseline was written; review before relying on it.\",\n      \"sha256\": \"c0eb49a8f79eb88e5ac368cf58c55dee1a9d368aee06d4a8549bbf3b708cd1b0\"\n    },\n    {\n      \"id\": \"COUP-2c7a6dad8b09\",\n      \"code\": \"coupling/internal-leak\",\n      \"reason\": \"first pass\",\n      \"sha256\": \"3af49bf23d2671819b40d9009eaa856746f4910d135ad74693702bad740e3bfd\"\n    },\n    {\n      \"id\": \"COUP-543346eb7923\",\n      \"code\": \"coupling/cycle\",\n      \"reason\": \"first pass\",\n      \"sha256\": \"60196ed4d4a03173e23371a8bae2178c56d339ac040addb1e22bd609e0582a60\"\n    },\n    {\n      \"id\": \"COUP-65773eadb104\",\n      \"code\": \"coupling/import-cycle\",\n      \"reason\": \"first pass\",\n      \"sha256\": \"d1c02b515886c5360db7ca128d1ea09403eccb6cd38fabb337571456504e7578\"\n    },\n    {\n      \"id\": \"COUP-81b9df85cf15\",\n      \"code\": \"coupling/internal-leak\",\n      \"reason\": \"first pass\",\n      \"sha256\": \"32567b9facb6745b8eb919959e6d336b8f865ab31438a088323090989a79df8b\"\n    }\n  ]\n}\n"
+      }
+    }
+  ]
+}

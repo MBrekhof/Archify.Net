@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Archify.Net.Core\Archify.Net.Core.csproj" />
+    <ProjectReference Include="..\Archify.Net.CodeAnalysis\Archify.Net.CodeAnalysis.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- Q9: the upstream viewer-gate page scripts, verbatim; logical names "viewer-gate/settle.js", "viewer-gate/metrics.js" -->

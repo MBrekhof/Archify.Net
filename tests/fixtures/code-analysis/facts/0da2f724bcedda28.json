@@ -1,0 +1,513 @@
+{
+  "schema_version": 1,
+  "callModel": "java-static-lexical-v5",
+  "repository": {
+    "revision": null,
+    "baseRevision": null,
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": null,
+    "language": "java",
+    "adapter": "java-parser@3.0.1",
+    "adapterRevision": 14,
+    "snapshotId": "d7b9a3f25761aa5d185a2c5a1a31b2ecce984cea2c70f5df4ea4ab3499aeddda"
+  },
+  "files": [
+    {
+      "path": "src/main/java/com/example/model/BaseEntity.java",
+      "sourceText": "package com.example.model;\n\nimport java.io.Serializable;\n\n// A listed JDK supertype: subclasses' bodies stay open to same-package names.\npublic class BaseEntity implements Serializable {\n  protected Integer id;\n\n  public boolean isNew() {\n    return id == null;\n  }\n}\n",
+      "loc": 12,
+      "role": "source"
+    },
+    {
+      "path": "src/main/java/com/example/model/Named.java",
+      "sourceText": "package com.example.model;\n\npublic interface Named {\n  String name();\n}\n",
+      "loc": 5,
+      "role": "source"
+    },
+    {
+      "path": "src/main/java/com/example/owner/Owner.java",
+      "sourceText": "package com.example.owner;\n\nimport com.example.model.BaseEntity;\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class Owner extends BaseEntity {\n  // Pet is in the same package: no import.\n  private final List<Pet> pets = new ArrayList<>();\n\n  public Owner() {\n  }\n\n  public void addPet(Pet pet) {\n    if (pet == null) {\n      throw new IllegalArgumentException(\"pet\");\n    }\n    for (Pet existing : pets) {\n      if (existing == pet || (existing.name().equals(pet.name()) && !pet.isNew())) {\n        return;\n      }\n    }\n    pets.add(pet);\n  }\n}\n",
+      "loc": 25,
+      "role": "source"
+    },
+    {
+      "path": "src/main/java/com/example/owner/Pet.java",
+      "sourceText": "package com.example.owner;\n\nimport com.example.model.*;\n\n// Named comes from an on-demand import; Visit.Kind is a member type in the same package.\npublic class Pet extends BaseEntity implements Named {\n  private Owner owner;\n  private Visit.Kind lastVisit;\n\n  public String name() {\n    return owner == null ? \"\" : \"pet\";\n  }\n}\n",
+      "loc": 13,
+      "role": "source"
+    },
+    {
+      "path": "src/main/java/com/example/owner/PetValidator.java",
+      "sourceText": "package com.example.owner;\n\nimport org.springframework.validation.Validator;\n\n// An external supertype could contribute a member type named Pet, so the body\n// keeps the conservative guard and Pet stays unresolved.\npublic class PetValidator implements Validator {\n  public boolean supports(Class<?> type) {\n    return Pet.class.isAssignableFrom(type);\n  }\n}\n",
+      "loc": 11,
+      "role": "source"
+    },
+    {
+      "path": "src/main/java/com/example/owner/Visit.java",
+      "sourceText": "package com.example.owner;\n\npublic class Visit {\n  public enum Kind { CHECKUP, SURGERY }\n\n  Kind kind;\n  Pet pet;\n\n  int cost() {\n    switch (kind) {\n      case CHECKUP:\n        return 40;\n      case SURGERY:\n        return 400;\n      default:\n        return 0;\n    }\n  }\n}\n",
+      "loc": 19,
+      "role": "source"
+    },
+    {
+      "path": "src/main/java/com/example/util/Escaped.java",
+      "sourceText": "package com.example.util;\n\npublic class Escaped {\n  char letter = '\\u0041';\n}\n",
+      "loc": 5,
+      "role": "source"
+    },
+    {
+      "path": "src/test/java/com/example/owner/OwnerTest.java",
+      "sourceText": "package com.example.owner;\n\nimport org.junit.jupiter.api.Test;\n\nclass OwnerTest {\n  @Test\n  void addsPet() {\n    new Owner().addPet(new Pet());\n  }\n}\n",
+      "loc": 10,
+      "role": "test"
+    }
+  ],
+  "packageMarkers": [
+    "pom.xml"
+  ],
+  "imports": [
+    {
+      "from": "src/main/java/com/example/model/BaseEntity.java",
+      "specifier": "java.io.Serializable",
+      "kind": "static",
+      "line": 3,
+      "resolved": false
+    },
+    {
+      "from": "src/main/java/com/example/owner/Owner.java",
+      "specifier": "com.example.model.BaseEntity",
+      "kind": "static",
+      "line": 3,
+      "resolved": true,
+      "to": "src/main/java/com/example/model/BaseEntity.java"
+    },
+    {
+      "from": "src/main/java/com/example/owner/Owner.java",
+      "specifier": "java.util.ArrayList",
+      "kind": "static",
+      "line": 4,
+      "resolved": false
+    },
+    {
+      "from": "src/main/java/com/example/owner/Owner.java",
+      "specifier": "java.util.List",
+      "kind": "static",
+      "line": 5,
+      "resolved": false
+    },
+    {
+      "from": "src/main/java/com/example/owner/Owner.java",
+      "specifier": "BaseEntity",
+      "kind": "static",
+      "line": 7,
+      "resolved": true,
+      "to": "src/main/java/com/example/model/BaseEntity.java"
+    },
+    {
+      "from": "src/main/java/com/example/owner/Owner.java",
+      "specifier": "Pet",
+      "kind": "static",
+      "line": 9,
+      "resolved": true,
+      "to": "src/main/java/com/example/owner/Pet.java"
+    },
+    {
+      "from": "src/main/java/com/example/owner/Owner.java",
+      "specifier": "Pet",
+      "kind": "static",
+      "line": 14,
+      "resolved": true,
+      "to": "src/main/java/com/example/owner/Pet.java"
+    },
+    {
+      "from": "src/main/java/com/example/owner/Owner.java",
+      "specifier": "Pet",
+      "kind": "static",
+      "line": 18,
+      "resolved": true,
+      "to": "src/main/java/com/example/owner/Pet.java"
+    },
+    {
+      "from": "src/main/java/com/example/owner/Pet.java",
+      "specifier": "com.example.model.*",
+      "kind": "static",
+      "line": 3,
+      "resolved": false
+    },
+    {
+      "from": "src/main/java/com/example/owner/Pet.java",
+      "specifier": "BaseEntity",
+      "kind": "static",
+      "line": 6,
+      "resolved": false
+    },
+    {
+      "from": "src/main/java/com/example/owner/Pet.java",
+      "specifier": "Named",
+      "kind": "static",
+      "line": 6,
+      "resolved": false
+    },
+    {
+      "from": "src/main/java/com/example/owner/Pet.java",
+      "specifier": "Owner",
+      "kind": "static",
+      "line": 7,
+      "resolved": false
+    },
+    {
+      "from": "src/main/java/com/example/owner/Pet.java",
+      "specifier": "Visit.Kind",
+      "kind": "static",
+      "line": 8,
+      "resolved": false
+    },
+    {
+      "from": "src/main/java/com/example/owner/PetValidator.java",
+      "specifier": "org.springframework.validation.Validator",
+      "kind": "static",
+      "line": 3,
+      "resolved": false
+    },
+    {
+      "from": "src/main/java/com/example/owner/PetValidator.java",
+      "specifier": "Pet",
+      "kind": "static",
+      "line": 9,
+      "resolved": false
+    },
+    {
+      "from": "src/main/java/com/example/owner/Visit.java",
+      "specifier": "Pet",
+      "kind": "static",
+      "line": 7,
+      "resolved": true,
+      "to": "src/main/java/com/example/owner/Pet.java"
+    },
+    {
+      "from": "src/test/java/com/example/owner/OwnerTest.java",
+      "specifier": "org.junit.jupiter.api.Test",
+      "kind": "static",
+      "line": 3,
+      "resolved": false
+    },
+    {
+      "from": "src/test/java/com/example/owner/OwnerTest.java",
+      "specifier": "Owner",
+      "kind": "static",
+      "line": 8,
+      "resolved": true,
+      "to": "src/main/java/com/example/owner/Owner.java"
+    },
+    {
+      "from": "src/test/java/com/example/owner/OwnerTest.java",
+      "specifier": "Pet",
+      "kind": "static",
+      "line": 8,
+      "resolved": true,
+      "to": "src/main/java/com/example/owner/Pet.java"
+    }
+  ],
+  "symbols": [],
+  "languageScope": {
+    "language": "java",
+    "build": {
+      "model": "maven-declared-direct-projects-v1",
+      "execution": "none",
+      "dependencyDepth": 1,
+      "properties": "captured-defaults-only",
+      "profiles": "not-executed",
+      "sourceLayouts": [
+        "src/main/java",
+        "src/test/java"
+      ]
+    },
+    "metadata": [
+      {
+        "file": "pom.xml",
+        "sourceText": "<project>\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.example</groupId>\n  <artifactId>java-basic</artifactId>\n  <version>1.0</version>\n</project>\n",
+        "sha256": "f94a87b446e642cb11807c3aa0a8c4dd97cedc7ce4fb51d85dbb4ae1cb0c32a4"
+      }
+    ],
+    "projects": [
+      {
+        "file": "pom.xml",
+        "groupId": "com.example",
+        "artifactId": "java-basic",
+        "version": "1.0",
+        "packaging": "jar",
+        "parents": [],
+        "profiles": [],
+        "dependencies": []
+      }
+    ],
+    "unknowns": [],
+    "limitations": [
+      "Declared direct jar/test-jar source candidates only, with unique captured coordinates and a shared literal reactor declaration. No Maven/Gradle execution, artifact resolution or complete classpath proof.",
+      "Only conventional main/test source layouts and captured default properties are used. Relevant profiles, unresolved or unavailable parents/properties, duplicate coordinates and Gradle configurations cannot grant cross-project targets.",
+      "New inputs and profile/CLI/settings/plugin activation outside the recorded metadata are not re-resolved. Existing no-parent/global source candidates retain their earlier contract; new dependency evidence does not rebind historical captures or establish runtime loading, argument applicability or complete impact."
+    ]
+  },
+  "functions": [
+    {
+      "file": "src/main/java/com/example/model/BaseEntity.java",
+      "name": "isNew",
+      "qualname": "BaseEntity.isNew()",
+      "line": 9,
+      "endLine": 11,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 9,
+      "definition": {
+        "kind": "methodDeclaration",
+        "sourceRange": {
+          "line": 9,
+          "column": 3,
+          "endLine": 11,
+          "endColumn": 4,
+          "sha256": "8d56db4592337b423e8f76e75539a17da7a641650f998b4a3f2947d734838030"
+        }
+      },
+      "sourceRange": {
+        "line": 9,
+        "column": 3,
+        "endLine": 11,
+        "endColumn": 4,
+        "sha256": "8d56db4592337b423e8f76e75539a17da7a641650f998b4a3f2947d734838030"
+      }
+    },
+    {
+      "file": "src/main/java/com/example/owner/Owner.java",
+      "name": "Owner",
+      "qualname": "Owner.Owner()",
+      "line": 11,
+      "endLine": 12,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 11,
+      "definition": {
+        "kind": "constructorDeclaration",
+        "sourceRange": {
+          "line": 11,
+          "column": 3,
+          "endLine": 12,
+          "endColumn": 4,
+          "sha256": "22e8bc2dc95fce94397902ee8ac058ff783add5b12a5ee0c40468c377f9ea6ae"
+        }
+      },
+      "sourceRange": {
+        "line": 11,
+        "column": 3,
+        "endLine": 12,
+        "endColumn": 4,
+        "sha256": "22e8bc2dc95fce94397902ee8ac058ff783add5b12a5ee0c40468c377f9ea6ae"
+      }
+    },
+    {
+      "file": "src/main/java/com/example/owner/Owner.java",
+      "name": "addPet",
+      "qualname": "Owner.addPet(Pet)",
+      "line": 14,
+      "endLine": 24,
+      "complexity": 6,
+      "nesting": 2,
+      "deepestLine": 19,
+      "definition": {
+        "kind": "methodDeclaration",
+        "sourceRange": {
+          "line": 14,
+          "column": 3,
+          "endLine": 24,
+          "endColumn": 4,
+          "sha256": "9bd107fe0d6f495ef47d3009eac5d49ac1a01fd6c91a33f4357bd032662532c3"
+        }
+      },
+      "sourceRange": {
+        "line": 14,
+        "column": 3,
+        "endLine": 24,
+        "endColumn": 4,
+        "sha256": "9bd107fe0d6f495ef47d3009eac5d49ac1a01fd6c91a33f4357bd032662532c3"
+      }
+    },
+    {
+      "file": "src/main/java/com/example/owner/Pet.java",
+      "name": "name",
+      "qualname": "Pet.name()",
+      "line": 10,
+      "endLine": 12,
+      "complexity": 2,
+      "nesting": 0,
+      "deepestLine": 10,
+      "definition": {
+        "kind": "methodDeclaration",
+        "sourceRange": {
+          "line": 10,
+          "column": 3,
+          "endLine": 12,
+          "endColumn": 4,
+          "sha256": "d95a7a1bbc74ddfabb5ee2a2ede8eafc8127986e63b4441f68282e708db1b3be"
+        }
+      },
+      "sourceRange": {
+        "line": 10,
+        "column": 3,
+        "endLine": 12,
+        "endColumn": 4,
+        "sha256": "d95a7a1bbc74ddfabb5ee2a2ede8eafc8127986e63b4441f68282e708db1b3be"
+      }
+    },
+    {
+      "file": "src/main/java/com/example/owner/PetValidator.java",
+      "name": "supports",
+      "qualname": "PetValidator.supports(Class<?>)",
+      "line": 8,
+      "endLine": 10,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 8,
+      "definition": {
+        "kind": "methodDeclaration",
+        "sourceRange": {
+          "line": 8,
+          "column": 3,
+          "endLine": 10,
+          "endColumn": 4,
+          "sha256": "faae31fee0212438f9db5e3bc72f7dd2515002bb62845d4b108254c210843288"
+        }
+      },
+      "sourceRange": {
+        "line": 8,
+        "column": 3,
+        "endLine": 10,
+        "endColumn": 4,
+        "sha256": "faae31fee0212438f9db5e3bc72f7dd2515002bb62845d4b108254c210843288"
+      }
+    },
+    {
+      "file": "src/main/java/com/example/owner/Visit.java",
+      "name": "cost",
+      "qualname": "Visit.cost()",
+      "line": 9,
+      "endLine": 18,
+      "complexity": 3,
+      "nesting": 1,
+      "deepestLine": 10,
+      "definition": {
+        "kind": "methodDeclaration",
+        "sourceRange": {
+          "line": 9,
+          "column": 3,
+          "endLine": 18,
+          "endColumn": 4,
+          "sha256": "93efed61097fcaccfa273871ef9174133f3a7337817472415c738ff43cddf503"
+        }
+      },
+      "sourceRange": {
+        "line": 9,
+        "column": 3,
+        "endLine": 18,
+        "endColumn": 4,
+        "sha256": "93efed61097fcaccfa273871ef9174133f3a7337817472415c738ff43cddf503"
+      }
+    },
+    {
+      "file": "src/test/java/com/example/owner/OwnerTest.java",
+      "name": "addsPet",
+      "qualname": "OwnerTest.addsPet()",
+      "line": 6,
+      "endLine": 9,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 6,
+      "definition": {
+        "kind": "methodDeclaration",
+        "sourceRange": {
+          "line": 6,
+          "column": 3,
+          "endLine": 9,
+          "endColumn": 4,
+          "sha256": "75456cee325cec34f868616a93f82a219e553f664f9dee4dae508aff6b479fd2"
+        }
+      },
+      "sourceRange": {
+        "line": 6,
+        "column": 3,
+        "endLine": 9,
+        "endColumn": 4,
+        "sha256": "75456cee325cec34f868616a93f82a219e553f664f9dee4dae508aff6b479fd2"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "file": "src/main/java/com/example/owner/Owner.java",
+      "line": 19,
+      "column": 31,
+      "endLine": 19,
+      "endColumn": 46,
+      "resolution": "unresolved",
+      "reason": "unsupported-callee"
+    },
+    {
+      "file": "src/main/java/com/example/owner/Owner.java",
+      "line": 19,
+      "column": 31,
+      "endLine": 19,
+      "endColumn": 65,
+      "resolution": "unresolved",
+      "reason": "unsupported-callee"
+    },
+    {
+      "file": "src/main/java/com/example/owner/Owner.java",
+      "line": 19,
+      "column": 54,
+      "endLine": 19,
+      "endColumn": 64,
+      "resolution": "unresolved",
+      "reason": "unsupported-callee"
+    },
+    {
+      "file": "src/main/java/com/example/owner/Owner.java",
+      "line": 19,
+      "column": 70,
+      "endLine": 19,
+      "endColumn": 81,
+      "resolution": "unresolved",
+      "reason": "unsupported-callee"
+    },
+    {
+      "file": "src/main/java/com/example/owner/Owner.java",
+      "line": 23,
+      "column": 5,
+      "endLine": 23,
+      "endColumn": 18,
+      "resolution": "unresolved",
+      "reason": "unsupported-callee"
+    },
+    {
+      "file": "src/main/java/com/example/owner/PetValidator.java",
+      "line": 9,
+      "column": 12,
+      "endLine": 9,
+      "endColumn": 44,
+      "resolution": "unresolved",
+      "reason": "unsupported-callee"
+    },
+    {
+      "file": "src/test/java/com/example/owner/OwnerTest.java",
+      "line": 8,
+      "column": 5,
+      "endLine": 8,
+      "endColumn": 34,
+      "resolution": "unresolved",
+      "reason": "unsupported-callee"
+    }
+  ],
+  "unresolved": {
+    "external": 5,
+    "outside": 0,
+    "unknown": 6,
+    "opaque": 0
+  }
+}

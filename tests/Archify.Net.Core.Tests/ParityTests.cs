@@ -410,12 +410,11 @@ public class ParityTests
 
     // PORT-021: inputs that reach v3.3.5 branches no example reaches (tools/v335-seeds). Only the diagram's <svg> element is
     // compared; the page around it is the template the other rows of the type already pin.
-    // PORT-033 (Martin, 2026-12-17, 1 (a)): two C3 rows are stated deviations (docs/deviations.md, word breaks and time zones)
-    // until their cards land; whoever builds WB-001 or TZ-001 takes its row out of this set.
+    // PORT-033 (Martin, 2026-12-17, 1 (a)): a C3 row is a stated deviation (docs/deviations.md, word breaks) until its card lands;
+    // whoever builds WB-001 takes it out of this set.
     public static readonly HashSet<string> HostDeviationSvgs =
     [
         "tests/goldens/v335-svg/han-note.sequence.svg",              // WB-001 (CARD-3587): ICU dictionary word breaks
-        "tests/goldens/v335-svg/showcase-offset-seconds.timeline.svg", // TZ-001 (CARD-2172): zone history (Monrovia LMT seconds)
     ];
 
     public static IEnumerable<object[]> V335SvgTargets() =>

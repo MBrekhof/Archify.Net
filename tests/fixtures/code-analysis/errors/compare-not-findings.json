@@ -1,0 +1,36 @@
+{
+  "tree": "py-basic",
+  "files": {
+    "f.json": "{\n  \"hello\": 1\n}\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--compare",
+        "f.json",
+        "--json"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/input-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"<WORK>\\\\f.json is not a findings.json document.\",\n      \"subject\": {\n        \"option\": \"--compare\",\n        \"file\": \"<WORK>\\\\f.json\"\n      },\n      \"evidence\": {\n        \"errors\": [\n          {\n            \"path\": \"/\",\n            \"message\": \"must have required property 'schema_version'\",\n            \"params\": {\n              \"missingProperty\": \"schema_version\"\n            }\n          },\n          {\n            \"path\": \"/\",\n            \"message\": \"must have required property 'repository'\",\n            \"params\": {\n              \"missingProperty\": \"repository\"\n            }\n          },\n          {\n            \"path\": \"/\",\n            \"message\": \"must have required property 'rules'\",\n            \"params\": {\n              \"missingProperty\": \"rules\"\n            }\n          },\n          {\n            \"path\": \"/\",\n            \"message\": \"must have required property 'summary'\",\n            \"params\": {\n              \"missingProperty\": \"summary\"\n            }\n          },\n          {\n            \"path\": \"/\",\n            \"message\": \"must have required property 'diagnostics'\",\n            \"params\": {\n              \"missingProperty\": \"diagnostics\"\n            }\n          },\n          {\n            \"path\": \"/\",\n            \"message\": \"must NOT have additional properties\",\n            \"params\": {\n              \"additionalProperty\": \"hello\"\n            }\n          }\n        ]\n      },\n      \"supportedFixes\": [\n        \"pass the findings.json written by an earlier analysis run\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--compare",
+        "f.json"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 2,
+      "stdout": "",
+      "stderr": "[cli/input-invalid] <WORK>\\f.json is not a findings.json document.\n",
+      "written": {}
+    }
+  ]
+}

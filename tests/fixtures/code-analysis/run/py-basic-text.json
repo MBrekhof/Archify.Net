@@ -1,0 +1,18 @@
+{
+  "tree": "py-basic",
+  "files": {},
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 1,
+      "stdout": "Code analysis: attention — 4 findings (0 error, 2 warning, 2 info open; 0 accepted)\n  Python · 8 files · rules: coupling/import-cycle, coupling/cycle, coupling/hub, coupling/concentration, coupling/internal-leak, complexity/function\n  Graph/rule scope: 6 source files analyzed, 1 excluded by role (1 test)\n  Not analyzed, parse failed: broken.py\nStart here: 3 ranked leads. Each is static evidence, not a proven defect; read the cited source first.\n  1. warning coupling/cycle  app/core.py:2  [COUP-8e312f91f1af]\n  2. info    coupling/internal-leak  app/util/text.py:8  [COUP-9f6119331902]\n  3. info    coupling/internal-leak  app/core.py:2  [COUP-e1a4df6c9433]\n  Drill down (cmd.exe): Re-run with --out <dir> to drill down with the task command.\nFAILED: 2 open findings at or above warning:\n  warning coupling/cycle  app/core.py:2  [COUP-8e312f91f1af]\n  warning coupling/import-cycle  app/core.py:2  [COUP-53ed5bf110d1]\n  First run, or a rule became stricter? To record what exists now and fail only on new findings, run once and commit the file:\nnode <SKILL>\\bin\\archify.mjs code-analysis check <WORK>\\repo --baseline analysis-baseline.json --update-baseline --reason \"existing findings recorded when adopting Code Analysis\"\n  Then pass --baseline analysis-baseline.json on every run. Accepted errors stay listed as still to fix.\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

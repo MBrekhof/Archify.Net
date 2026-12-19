@@ -1,0 +1,23 @@
+{
+  "tree": "py-basic",
+  "files": {
+    "config.json": "{\n  \"rules\": {\n    \"coupling\": {\n      \"hub\": {\n        \"fanIn\": -1\n      }\n    }\n  }\n}\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"config/threshold-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Hub thresholds must be nonnegative integers.\",\n      \"subject\": {\n        \"option\": \"rules.coupling.hub.fanIn\"\n      },\n      \"evidence\": {\n        \"value\": -1\n      },\n      \"supportedFixes\": [\n        \"enter a nonnegative integer\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "tree": "py-basic",
+  "files": {
+    "config.json": "{ nope\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--config",
+        "config.json",
+        "--json"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/config-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"config.json is not valid JSON.\",\n      \"subject\": {\n        \"option\": \"--config\"\n      },\n      \"evidence\": {\n        \"path\": \"config.json\",\n        \"reason\": \"Expected property name or '}' in JSON at position 2 (line 1 column 3)\"\n      },\n      \"supportedFixes\": [\n        \"fix the JSON syntax\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    },
+    {
+      "args": [
+        "check",
+        "repo",
+        "--config",
+        "config.json"
+      ],
+      "facts": null,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "[cli/config-invalid] config.json is not valid JSON.\n",
+      "written": {}
+    }
+  ]
+}

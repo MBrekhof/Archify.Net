@@ -46,10 +46,25 @@ SOFTWARE.
 `src/Archify.Net.Core/Js/JsMath.cs` ports V8 13.6.233.17's `src/base/ieee754.cc`, which is adapted from Sun's fdlibm.
 The file's header keeps the Sun Microsystems notice and the V8 BSD-style notice.
 
+## CodeQL line fingerprints and the SARIF schema (Code Analysis)
+
+`src/Archify.Net.CodeAnalysis/External/LineFingerprints.cs` is the C# port of a line hash adapted from
+https://github.com/github/codeql-action (`src/fingerprints.ts`, revision `592d162b`), Copyright (c) 2020 GitHub, under the
+MIT License; the permission notice printed in full under Pele above applies to it word for word. The same project embeds
+the unmodified OASIS SARIF 2.1.0 schema, described in Archify's notices below under "Code Analysis external diagnostics".
+Both license files are in `upstream/modules/code-analysis/import/vendor/` in the repository.
+
+## three.js (Code Analysis Atlas 3D)
+
+`Archify.Net.CodeAnalysis` embeds the unmodified minified build of three.js r128 and writes it into analysis pages that have
+an architecture diagram. It is described in Archify's notices below under "Code Analysis Atlas 3D". Copyright 2010-2021
+three.js authors, under the MIT License; the permission notice printed in full under Pele above applies to it word for word.
+The license file is `upstream/modules/code-analysis/overlay/vendor/THREE-LICENSE.txt` in the repository.
+
 ## Archify's third-party notices
 
-The text below is Archify v3.3.5's `THIRD_PARTY_NOTICES.md`, unchanged. Its sections on the Story HTML parser and on
-Code Analysis describe components that Archify.Net does not include.
+The text below is Archify v3.3.5's `THIRD_PARTY_NOTICES.md`, unchanged. Its section on the Story HTML parser describes a
+component that Archify.Net does not include.
 
 --------------------------------------------------------------------------------
 

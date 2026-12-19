@@ -1,0 +1,23 @@
+{
+  "tree": "py-basic",
+  "files": {
+    "b.json": "{\n  \"schema_version\": 1,\n  \"accepted\": [\n    {\n      \"id\": \"x\"\n    }\n  ]\n}\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--baseline",
+        "b.json",
+        "--json"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"baseline/invalid\",\n      \"severity\": \"error\",\n      \"message\": \"The baseline <WORK>\\\\b.json does not match baseline.schema.json.\",\n      \"subject\": {\n        \"file\": \"<WORK>\\\\b.json\"\n      },\n      \"evidence\": {\n        \"errors\": [\n          {\n            \"path\": \"/accepted/0\",\n            \"message\": \"must have required property 'code'\",\n            \"params\": {\n              \"missingProperty\": \"code\"\n            }\n          },\n          {\n            \"path\": \"/accepted/0\",\n            \"message\": \"must have required property 'reason'\",\n            \"params\": {\n              \"missingProperty\": \"reason\"\n            }\n          },\n          {\n            \"path\": \"/accepted/0/id\",\n            \"message\": \"must match pattern \\\"^[A-Z]{2,4}-[0-9a-f]{12}$\\\"\",\n            \"params\": {\n              \"pattern\": \"^[A-Z]{2,4}-[0-9a-f]{12}$\"\n            }\n          }\n        ]\n      },\n      \"supportedFixes\": [\n        \"fix the listed fields\",\n        \"regenerate it with `archify code-analysis check --update-baseline`\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

@@ -127,6 +127,90 @@
     {
       "id": "america/new_york",
       "valid": true
+    },
+    {
+      "id": "CET",
+      "valid": true
+    },
+    {
+      "id": "EET",
+      "valid": true
+    },
+    {
+      "id": "MET",
+      "valid": true
+    },
+    {
+      "id": "WET",
+      "valid": true
+    },
+    {
+      "id": "America/Ciudad_Juarez",
+      "valid": true
+    },
+    {
+      "id": "Antarctica/Troll",
+      "valid": true
+    },
+    {
+      "id": "SystemV/AST4",
+      "valid": true
+    },
+    {
+      "id": "SystemV/AST4ADT",
+      "valid": true
+    },
+    {
+      "id": "SystemV/CST6",
+      "valid": true
+    },
+    {
+      "id": "SystemV/CST6CDT",
+      "valid": true
+    },
+    {
+      "id": "SystemV/EST5",
+      "valid": true
+    },
+    {
+      "id": "SystemV/EST5EDT",
+      "valid": true
+    },
+    {
+      "id": "SystemV/HST10",
+      "valid": true
+    },
+    {
+      "id": "SystemV/MST7",
+      "valid": true
+    },
+    {
+      "id": "SystemV/MST7MDT",
+      "valid": true
+    },
+    {
+      "id": "SystemV/PST8",
+      "valid": true
+    },
+    {
+      "id": "SystemV/PST8PDT",
+      "valid": true
+    },
+    {
+      "id": "SystemV/YST9",
+      "valid": true
+    },
+    {
+      "id": "SystemV/YST9YDT",
+      "valid": true
+    },
+    {
+      "id": "Factory",
+      "valid": false
+    },
+    {
+      "id": "Etc/Unknown",
+      "valid": false
     }
   ],
   "wall": [
@@ -365,6 +449,45 @@
       }
     },
     {
+      "zone": "UTC",
+      "ms": -2208988800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1900",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "UTC",
+      "ms": 63590400000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "07",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "UTC",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "12",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
       "zone": "Asia/Shanghai",
       "ms": 1772953199000,
       "guaranteed": true,
@@ -510,7 +633,7 @@
     {
       "zone": "Asia/Shanghai",
       "ms": 0,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "1970",
         "mo": "01",
@@ -523,7 +646,7 @@
     {
       "zone": "Asia/Shanghai",
       "ms": -1000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "1970",
         "mo": "01",
@@ -536,7 +659,7 @@
     {
       "zone": "Asia/Shanghai",
       "ms": -62135596800000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "1",
         "mo": "01",
@@ -549,7 +672,7 @@
     {
       "zone": "Asia/Shanghai",
       "ms": -59042995200000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "99",
         "mo": "01",
@@ -562,7 +685,7 @@
     {
       "zone": "Asia/Shanghai",
       "ms": -62167219200000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "0",
         "mo": "01",
@@ -594,6 +717,45 @@
         "mo": "01",
         "d": "01",
         "h": "08",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Asia/Shanghai",
+      "ms": -2208988800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1900",
+        "mo": "01",
+        "d": "01",
+        "h": "08",
+        "mi": "05",
+        "s": "43"
+      }
+    },
+    {
+      "zone": "Asia/Shanghai",
+      "ms": 63590400000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "07",
+        "h": "08",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Asia/Shanghai",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "20",
         "mi": "00",
         "s": "00"
       }
@@ -770,7 +932,7 @@
     {
       "zone": "America/New_York",
       "ms": -62135596800000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "0",
         "mo": "12",
@@ -783,7 +945,7 @@
     {
       "zone": "America/New_York",
       "ms": -59042995200000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "98",
         "mo": "12",
@@ -796,7 +958,7 @@
     {
       "zone": "America/New_York",
       "ms": -62167219200000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "-1",
         "mo": "12",
@@ -828,6 +990,45 @@
         "mo": "12",
         "d": "31",
         "h": "19",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/New_York",
+      "ms": -2208988800000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1899",
+        "mo": "12",
+        "d": "31",
+        "h": "19",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/New_York",
+      "ms": 63590400000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "06",
+        "h": "19",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/New_York",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "08",
         "mi": "00",
         "s": "00"
       }
@@ -1004,7 +1205,7 @@
     {
       "zone": "Europe/Berlin",
       "ms": -62135596800000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "1",
         "mo": "01",
@@ -1017,7 +1218,7 @@
     {
       "zone": "Europe/Berlin",
       "ms": -59042995200000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "99",
         "mo": "01",
@@ -1030,7 +1231,7 @@
     {
       "zone": "Europe/Berlin",
       "ms": -62167219200000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "0",
         "mo": "01",
@@ -1062,6 +1263,45 @@
         "mo": "01",
         "d": "01",
         "h": "01",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Europe/Berlin",
+      "ms": -2208988800000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1900",
+        "mo": "01",
+        "d": "01",
+        "h": "01",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Europe/Berlin",
+      "ms": 63590400000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "07",
+        "h": "01",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Europe/Berlin",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "14",
         "mi": "00",
         "s": "00"
       }
@@ -1238,7 +1478,7 @@
     {
       "zone": "Asia/Kolkata",
       "ms": -62135596800000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "1",
         "mo": "01",
@@ -1251,7 +1491,7 @@
     {
       "zone": "Asia/Kolkata",
       "ms": -59042995200000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "99",
         "mo": "01",
@@ -1264,7 +1504,7 @@
     {
       "zone": "Asia/Kolkata",
       "ms": -62167219200000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "0",
         "mo": "01",
@@ -1296,6 +1536,45 @@
         "mo": "01",
         "d": "01",
         "h": "05",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Asia/Kolkata",
+      "ms": -2208988800000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1900",
+        "mo": "01",
+        "d": "01",
+        "h": "05",
+        "mi": "21",
+        "s": "10"
+      }
+    },
+    {
+      "zone": "Asia/Kolkata",
+      "ms": 63590400000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "07",
+        "h": "05",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Asia/Kolkata",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "17",
         "mi": "30",
         "s": "00"
       }
@@ -1472,7 +1751,7 @@
     {
       "zone": "Pacific/Chatham",
       "ms": -62135596800000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "1",
         "mo": "01",
@@ -1485,7 +1764,7 @@
     {
       "zone": "Pacific/Chatham",
       "ms": -59042995200000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "99",
         "mo": "01",
@@ -1498,7 +1777,7 @@
     {
       "zone": "Pacific/Chatham",
       "ms": -62167219200000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "0",
         "mo": "01",
@@ -1530,6 +1809,45 @@
         "mo": "01",
         "d": "01",
         "h": "13",
+        "mi": "45",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Pacific/Chatham",
+      "ms": -2208988800000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1900",
+        "mo": "01",
+        "d": "01",
+        "h": "12",
+        "mi": "15",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Pacific/Chatham",
+      "ms": 63590400000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "07",
+        "h": "12",
+        "mi": "45",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Pacific/Chatham",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "16",
+        "h": "00",
         "mi": "45",
         "s": "00"
       }
@@ -1706,7 +2024,7 @@
     {
       "zone": "Australia/Lord_Howe",
       "ms": -62135596800000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "1",
         "mo": "01",
@@ -1719,7 +2037,7 @@
     {
       "zone": "Australia/Lord_Howe",
       "ms": -59042995200000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "99",
         "mo": "01",
@@ -1732,7 +2050,7 @@
     {
       "zone": "Australia/Lord_Howe",
       "ms": -62167219200000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "0",
         "mo": "01",
@@ -1765,6 +2083,45 @@
         "d": "01",
         "h": "11",
         "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Australia/Lord_Howe",
+      "ms": -2208988800000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1900",
+        "mo": "01",
+        "d": "01",
+        "h": "10",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Australia/Lord_Howe",
+      "ms": 63590400000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "07",
+        "h": "10",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Australia/Lord_Howe",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "22",
+        "mi": "30",
         "s": "00"
       }
     },
@@ -1998,6 +2355,45 @@
         "mo": "01",
         "d": "01",
         "h": "08",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "+08:00",
+      "ms": -2208988800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1900",
+        "mo": "01",
+        "d": "01",
+        "h": "08",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "+08:00",
+      "ms": 63590400000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "07",
+        "h": "08",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "+08:00",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "20",
         "mi": "00",
         "s": "00"
       }
@@ -2237,6 +2633,45 @@
       }
     },
     {
+      "zone": "-05:30",
+      "ms": -2208988800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1899",
+        "mo": "12",
+        "d": "31",
+        "h": "18",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "-05:30",
+      "ms": 63590400000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "06",
+        "h": "18",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "-05:30",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "06",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
       "zone": "+0800",
       "ms": 1772953199000,
       "guaranteed": true,
@@ -2471,6 +2906,45 @@
       }
     },
     {
+      "zone": "+0800",
+      "ms": -2208988800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1900",
+        "mo": "01",
+        "d": "01",
+        "h": "08",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "+0800",
+      "ms": 63590400000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "07",
+        "h": "08",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "+0800",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "20",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
       "zone": "+08",
       "ms": 1772953199000,
       "guaranteed": true,
@@ -2700,6 +3174,45 @@
         "mo": "01",
         "d": "01",
         "h": "08",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "+08",
+      "ms": -2208988800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1900",
+        "mo": "01",
+        "d": "01",
+        "h": "08",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "+08",
+      "ms": 63590400000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "07",
+        "h": "08",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "+08",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "20",
         "mi": "00",
         "s": "00"
       }
@@ -2876,7 +3389,7 @@
     {
       "zone": "Australia/Sydney",
       "ms": -62135596800000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "1",
         "mo": "01",
@@ -2889,7 +3402,7 @@
     {
       "zone": "Australia/Sydney",
       "ms": -59042995200000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "99",
         "mo": "01",
@@ -2902,7 +3415,7 @@
     {
       "zone": "Australia/Sydney",
       "ms": -62167219200000,
-      "guaranteed": false,
+      "guaranteed": true,
       "parts": {
         "y": "0",
         "mo": "01",
@@ -2934,6 +3447,2229 @@
         "mo": "01",
         "d": "01",
         "h": "11",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Australia/Sydney",
+      "ms": -2208988800000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1900",
+        "mo": "01",
+        "d": "01",
+        "h": "10",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Australia/Sydney",
+      "ms": 63590400000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "07",
+        "h": "11",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Australia/Sydney",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "22",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 1772953199000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "07",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 1772953200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "08",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 1772953200750,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "08",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 1793512799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "06",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 1793512800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "07",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 1793514600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "07",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 1790820000000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "10",
+        "d": "01",
+        "h": "04",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 1791129600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "10",
+        "d": "04",
+        "h": "18",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 1775356200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "04",
+        "d": "05",
+        "h": "04",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 1767225600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "01",
+        "d": "01",
+        "h": "01",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 1798761599000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2027",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 0,
+      "guaranteed": false,
+      "parts": {
+        "y": "1970",
+        "mo": "01",
+        "d": "01",
+        "h": "01",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": -1000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1970",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": -62135596800000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "17",
+        "s": "30"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": -59042995200000,
+      "guaranteed": false,
+      "parts": {
+        "y": "99",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "17",
+        "s": "30"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": -62167219200000,
+      "guaranteed": false,
+      "parts": {
+        "y": "0",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "17",
+        "s": "30"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 253402300799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "10000",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 253402300800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "10000",
+        "mo": "01",
+        "d": "01",
+        "h": "01",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": -2208988800000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1900",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 63590400000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "07",
+        "h": "01",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "CET",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "14",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 1772953199000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "07",
+        "h": "23",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 1772953200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 1772953200750,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 1793512799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "10",
+        "d": "31",
+        "h": "23",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 1793512800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 1793514600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "00",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 1790820000000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "09",
+        "d": "30",
+        "h": "20",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 1791129600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "10",
+        "d": "04",
+        "h": "10",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 1775356200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "04",
+        "d": "04",
+        "h": "20",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 1767225600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2025",
+        "mo": "12",
+        "d": "31",
+        "h": "17",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 1798761599000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "12",
+        "d": "31",
+        "h": "16",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 0,
+      "guaranteed": true,
+      "parts": {
+        "y": "1969",
+        "mo": "12",
+        "d": "31",
+        "h": "18",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": -1000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1969",
+        "mo": "12",
+        "d": "31",
+        "h": "17",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": -62135596800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "0",
+        "mo": "12",
+        "d": "31",
+        "h": "16",
+        "mi": "54",
+        "s": "04"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": -59042995200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "98",
+        "mo": "12",
+        "d": "31",
+        "h": "16",
+        "mi": "54",
+        "s": "04"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": -62167219200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "-1",
+        "mo": "12",
+        "d": "31",
+        "h": "16",
+        "mi": "54",
+        "s": "04"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 253402300799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "9999",
+        "mo": "12",
+        "d": "31",
+        "h": "16",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 253402300800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "9999",
+        "mo": "12",
+        "d": "31",
+        "h": "17",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": -2208988800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1899",
+        "mo": "12",
+        "d": "31",
+        "h": "16",
+        "mi": "54",
+        "s": "04"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 63590400000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "06",
+        "h": "18",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Ciudad_Juarez",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "06",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 1772953199000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "06",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 1772953200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "07",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 1772953200750,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "07",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 1793512799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "05",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 1793512800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "06",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 1793514600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "06",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 1790820000000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "10",
+        "d": "01",
+        "h": "04",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 1791129600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "10",
+        "d": "04",
+        "h": "18",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 1775356200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "04",
+        "d": "05",
+        "h": "04",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 1767225600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 1798761599000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "12",
+        "d": "31",
+        "h": "23",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 0,
+      "guaranteed": true,
+      "parts": {
+        "y": "1970",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": -1000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1969",
+        "mo": "12",
+        "d": "31",
+        "h": "23",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": -62135596800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": -59042995200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "99",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": -62167219200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "0",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 253402300799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "9999",
+        "mo": "12",
+        "d": "31",
+        "h": "23",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 253402300800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "10000",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": -2208988800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1900",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 63590400000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "07",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Antarctica/Troll",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "14",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 1772953199000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "01",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 1772953200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "02",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 1772953200750,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "02",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 1793512799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "00",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 1793512800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "01",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 1793514600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "01",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 1790820000000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "09",
+        "d": "30",
+        "h": "22",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 1791129600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "10",
+        "d": "04",
+        "h": "12",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 1775356200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "04",
+        "d": "04",
+        "h": "21",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 1767225600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2025",
+        "mo": "12",
+        "d": "31",
+        "h": "19",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 1798761599000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "12",
+        "d": "31",
+        "h": "18",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 0,
+      "guaranteed": true,
+      "parts": {
+        "y": "1969",
+        "mo": "12",
+        "d": "31",
+        "h": "19",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": -1000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1969",
+        "mo": "12",
+        "d": "31",
+        "h": "18",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": -62135596800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "0",
+        "mo": "12",
+        "d": "31",
+        "h": "19",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": -59042995200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "98",
+        "mo": "12",
+        "d": "31",
+        "h": "19",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": -62167219200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "-1",
+        "mo": "12",
+        "d": "31",
+        "h": "19",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 253402300799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "9999",
+        "mo": "12",
+        "d": "31",
+        "h": "18",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 253402300800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "9999",
+        "mo": "12",
+        "d": "31",
+        "h": "19",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": -2208988800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1899",
+        "mo": "12",
+        "d": "31",
+        "h": "19",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 63590400000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "06",
+        "h": "19",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "SystemV/EST5EDT",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "08",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 1772953199000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "06",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 1772953200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "07",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 1772953200750,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "07",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 1793512799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "05",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 1793512800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "06",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 1793514600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "06",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 1790820000000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "10",
+        "d": "01",
+        "h": "02",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 1791129600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "10",
+        "d": "04",
+        "h": "16",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 1775356200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "04",
+        "d": "05",
+        "h": "02",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 1767225600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 1798761599000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "12",
+        "d": "31",
+        "h": "23",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 0,
+      "guaranteed": true,
+      "parts": {
+        "y": "1969",
+        "mo": "12",
+        "d": "31",
+        "h": "23",
+        "mi": "15",
+        "s": "30"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": -1000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1969",
+        "mo": "12",
+        "d": "31",
+        "h": "23",
+        "mi": "15",
+        "s": "29"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": -62135596800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "0",
+        "mo": "12",
+        "d": "31",
+        "h": "23",
+        "mi": "16",
+        "s": "52"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": -59042995200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "98",
+        "mo": "12",
+        "d": "31",
+        "h": "23",
+        "mi": "16",
+        "s": "52"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": -62167219200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "-1",
+        "mo": "12",
+        "d": "31",
+        "h": "23",
+        "mi": "16",
+        "s": "52"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 253402300799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "9999",
+        "mo": "12",
+        "d": "31",
+        "h": "23",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 253402300800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "10000",
+        "mo": "01",
+        "d": "01",
+        "h": "00",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": -2208988800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1899",
+        "mo": "12",
+        "d": "31",
+        "h": "23",
+        "mi": "16",
+        "s": "52"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 63590400000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "06",
+        "h": "23",
+        "mi": "15",
+        "s": "30"
+      }
+    },
+    {
+      "zone": "Africa/Monrovia",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "12",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 1772953199000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "08",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 1772953200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "09",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 1772953200750,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "09",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 1793512799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "07",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 1793512800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "08",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 1793514600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "08",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 1790820000000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "10",
+        "d": "01",
+        "h": "05",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 1791129600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "10",
+        "d": "04",
+        "h": "19",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 1775356200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "04",
+        "d": "05",
+        "h": "04",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 1767225600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "01",
+        "d": "01",
+        "h": "02",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 1798761599000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2027",
+        "mo": "01",
+        "d": "01",
+        "h": "01",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 0,
+      "guaranteed": false,
+      "parts": {
+        "y": "1970",
+        "mo": "01",
+        "d": "01",
+        "h": "02",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": -1000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1970",
+        "mo": "01",
+        "d": "01",
+        "h": "01",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": -62135596800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "1",
+        "mo": "01",
+        "d": "01",
+        "h": "02",
+        "mi": "05",
+        "s": "09"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": -59042995200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "99",
+        "mo": "01",
+        "d": "01",
+        "h": "02",
+        "mi": "05",
+        "s": "09"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": -62167219200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "0",
+        "mo": "01",
+        "d": "01",
+        "h": "02",
+        "mi": "05",
+        "s": "09"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 253402300799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "10000",
+        "mo": "01",
+        "d": "01",
+        "h": "01",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 253402300800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "10000",
+        "mo": "01",
+        "d": "01",
+        "h": "02",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": -2208988800000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1900",
+        "mo": "01",
+        "d": "01",
+        "h": "02",
+        "mi": "05",
+        "s": "09"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 63590400000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "07",
+        "h": "02",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "Africa/Cairo",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "15",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 1772953199000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "04",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 1772953200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "05",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 1772953200750,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "05",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 1793512799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "03",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 1793512800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "04",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 1793514600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "04",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 1790820000000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "10",
+        "d": "01",
+        "h": "01",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 1791129600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "10",
+        "d": "04",
+        "h": "15",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 1775356200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "04",
+        "d": "05",
+        "h": "01",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 1767225600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2025",
+        "mo": "12",
+        "d": "31",
+        "h": "22",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 1798761599000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "12",
+        "d": "31",
+        "h": "21",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 0,
+      "guaranteed": false,
+      "parts": {
+        "y": "1969",
+        "mo": "12",
+        "d": "31",
+        "h": "21",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": -1000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1969",
+        "mo": "12",
+        "d": "31",
+        "h": "20",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": -62135596800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "0",
+        "mo": "12",
+        "d": "31",
+        "h": "20",
+        "mi": "33",
+        "s": "04"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": -59042995200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "98",
+        "mo": "12",
+        "d": "31",
+        "h": "20",
+        "mi": "33",
+        "s": "04"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": -62167219200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "-1",
+        "mo": "12",
+        "d": "31",
+        "h": "20",
+        "mi": "33",
+        "s": "04"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 253402300799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "9999",
+        "mo": "12",
+        "d": "31",
+        "h": "21",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 253402300800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "9999",
+        "mo": "12",
+        "d": "31",
+        "h": "22",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": -2208988800000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1899",
+        "mo": "12",
+        "d": "31",
+        "h": "20",
+        "mi": "33",
+        "s": "04"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 63590400000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "06",
+        "h": "21",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Nuuk",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "11",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 1772953199000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "03",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 1772953200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "04",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 1772953200750,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "03",
+        "d": "08",
+        "h": "04",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 1793512799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "02",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 1793512800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "03",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 1793514600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "11",
+        "d": "01",
+        "h": "03",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 1790820000000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "09",
+        "d": "30",
+        "h": "23",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 1791129600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "10",
+        "d": "04",
+        "h": "13",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 1775356200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "04",
+        "d": "04",
+        "h": "23",
+        "mi": "30",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 1767225600000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2025",
+        "mo": "12",
+        "d": "31",
+        "h": "21",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 1798761599000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "12",
+        "d": "31",
+        "h": "20",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 0,
+      "guaranteed": false,
+      "parts": {
+        "y": "1969",
+        "mo": "12",
+        "d": "31",
+        "h": "20",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": -1000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1969",
+        "mo": "12",
+        "d": "31",
+        "h": "19",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": -62135596800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "0",
+        "mo": "12",
+        "d": "31",
+        "h": "20",
+        "mi": "09",
+        "s": "20"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": -59042995200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "98",
+        "mo": "12",
+        "d": "31",
+        "h": "20",
+        "mi": "09",
+        "s": "20"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": -62167219200000,
+      "guaranteed": true,
+      "parts": {
+        "y": "-1",
+        "mo": "12",
+        "d": "31",
+        "h": "20",
+        "mi": "09",
+        "s": "20"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 253402300799000,
+      "guaranteed": true,
+      "parts": {
+        "y": "9999",
+        "mo": "12",
+        "d": "31",
+        "h": "20",
+        "mi": "59",
+        "s": "59"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 253402300800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "9999",
+        "mo": "12",
+        "d": "31",
+        "h": "21",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": -2208988800000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1899",
+        "mo": "12",
+        "d": "31",
+        "h": "20",
+        "mi": "09",
+        "s": "20"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 63590400000,
+      "guaranteed": false,
+      "parts": {
+        "y": "1972",
+        "mo": "01",
+        "d": "06",
+        "h": "20",
+        "mi": "00",
+        "s": "00"
+      }
+    },
+    {
+      "zone": "America/Asuncion",
+      "ms": 1784116800000,
+      "guaranteed": true,
+      "parts": {
+        "y": "2026",
+        "mo": "07",
+        "d": "15",
+        "h": "09",
         "mi": "00",
         "s": "00"
       }

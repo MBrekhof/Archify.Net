@@ -1,0 +1,21 @@
+{
+  "tree": "py-basic",
+  "files": {},
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--compare",
+        "nope.json",
+        "--json"
+      ],
+      "facts": "c71090bacd4a3706",
+      "exit": 2,
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/input-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Not a file: nope.json\",\n      \"subject\": {\n        \"option\": \"--compare\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"pass the findings.json of an earlier run\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}

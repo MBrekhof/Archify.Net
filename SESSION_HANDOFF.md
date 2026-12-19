@@ -9,6 +9,104 @@ Updated 2026-11-26: PERF-003 (`7fd83fe`, `d603770`) and UPSTREAM-002 (`349c5a7`)
 Updated 2026-12-17: **the re-pin to upstream archify v3.3.5 is closed** (PORT-014, PORT-020 to PORT-034; C15 is
 PORT-033) and `repin-335` is merged into `master`.
 
+Updated 2026-12-17 (later): **PORT-017 is planned as a chain** on branch `code-analysis` (cut from `master` `12be031`).
+
+Updated 2026-12-18: **PORT-040 (C1) is built, reviewed and pushed** on `code-analysis` (`3d0d7e7`); card in Review.
+
+Updated 2026-12-19: **PORT-041 (C2) is built, reviewed and pushed** on `code-analysis` (`f665b91`).
+
+Updated 2026-12-19 (later): **TZ-001** (`07a8dc3`) and **DIST-001** (`7fbe936`) are built and pushed, also on `code-analysis`.
+
+Updated 2026-12-19 (evening): **PORT-042 (C3, `prepare` and the analysis page)** is built, reviewed and pushed on `code-analysis`.
+
+Updated 2026-12-19 (night): **PORT-043 (C4, C# repositories)** is built, reviewed and pushed on `code-analysis`.
+
+Updated 2026-12-19 (night): **PORT-044 (C5) closes the Code Analysis chain**; `code-analysis` is merged into `master`.
+
+## Next
+
+- No card is in Doing. Open after the chain: PORT-037 (`start`, `serve`), PORT-038 (`task`, with the `csharp-*` and `limsbasic-*` call
+  facts), PORT-039 (drift), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
+- The Browser category last ran on 2026-12-18; it runs when Martin asks.
+- Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19).
+
+## State: PORT-043, Code Analysis C4 (2026-12-19)
+
+- `code-analysis check` and `prepare` read a C# repository without `--facts`: `src/Archify.Net.CodeAnalysis/Extract/CSharpAdapter.cs`
+  (selection, roles, one Roslyn compilation, type dependencies) and `CSharpFunctions.cs` (function records). No oracle: hand-checked
+  trees in `CodeAnalysisCSharpTests`, and a cross-check with mcpRoslyn (`docs/status.md`).
+- `calls` is empty; PORT-038 fills it (`csharp-*` resolutions in the schema patch). No per-project compilation: names declared in two
+  projects count as `unknown` (at most 10 per repository in five real ones).
+- Roslyn adds about 10 MB to both published programs; `SatelliteResourceLanguages` is `en` in `Directory.Build.props`.
+
+## State: PORT-042, Code Analysis C3 (2026-12-19)
+
+- `archify code-analysis prepare <root> --facts … --out <dir> [--ir …]` writes `<dir>/analysis/repo.analysis.html`.
+  `src/Archify.Net.CodeAnalysis/Page/`: `Prepare.cs` (the command), `Overlay.cs` (payloads and injection), `Atlas.cs`, `AiTask.cs`
+  (task texts), `Verification.cs` (history and owner), `SourceChanges.cs` (git), `Shell.cs` (standalone page). Upstream's browser
+  files are embedded from `upstream/modules/code-analysis/overlay/`; the capture tool copies them with three edits (`CLIENT_EDITS`).
+- Goldens: group `prepare` (33 cases); seeds in `tools/code-analysis-page-seeds.mjs`. 102 cases and 251 runs in total.
+- `AiTask.cs` is the base for PORT-038 (`task`), which still needs `assertFactsMatch`, the verification commands and the
+  `limsbasic-*`/`csharp-*` call resolutions. `resume.command` names `archify start`, which PORT-037 brings.
+- A multi-line string in a `.cs` file that is printed needs `.ReplaceLineEndings("\n")`: `.gitattributes` checks them out as CRLF.
+
+## State: TZ-001 and DIST-001 (2026-12-19)
+
+- TZ-001, option (b): `Js.NamedOffsetMs` (`src/Archify.Net.Core/Js/JsTime.cs`) asks `TimeZoneInfo`, and Windows' `icu.dll` for
+  ids it cannot resolve and for dates before `HistoryStart`, the start of the history `TimeZoneInfo` has. Against Node over 434
+  ids and 351,045 instants: wrong rows 192,814 before, 49,446 after; from 2020 on 2,385 before, 787 after. Using ICU for
+  everything before 2023 would leave 6,795 (783 from 2020 on), but goes beyond option (b); it is Martin's to choose.
+- `time-zones.json` is written by the full `node tools/capture-fixtures.mjs`, not by `--shared-only`.
+- DIST-001: `powershell -ExecutionPolicy Bypass -File tools\pack-handover.ps1` builds `dist\archify-net-win-x64.zip` (75 MB,
+  gitignored). Its README is `tools/handover/README.txt`. Tested unpacked in a folder with a space, without .NET on PATH, with
+  and without Chromium; not tested in Claude Desktop or on another PC. Not sent or published anywhere.
+
+## State: PORT-041, Code Analysis C2 (2026-12-19)
+
+- `config.external` imports SARIF 2.1.0, ESLint, Ruff and GitHub review reports: `src/Archify.Net.CodeAnalysis/External/`
+  (`ExternalImport.cs`, `Sarif.cs`, `LintReports.cs`, `SourceText.cs`, `FileUrl.cs`, `LineFingerprints.cs`), merged into the
+  findings by `Evaluate.AddExternal`. `SchemaValidator` knows `id` and three formats (`SchemaFormats.cs`).
+- Goldens: group `external` (16 cases) and `units.json`; seeds in `tools/code-analysis-external-seeds.mjs`. The stage theories
+  skip the group (`CodeAnalysisGoldens.CaseNames(external: true)` is for the replay only).
+- `limsbasic-*` call resolutions are **not** in: they come with PORT-038. Until then a LimsBasic writer emits `"calls": []`
+  and puts dependencies in `imports` (for ARCH-001 on the LimsBasic board).
+- Changing `THIRD_PARTY_NOTICES.md`, `NOTICE` or a license means rendering the four `showcase/explainer` pages again
+  (`archify render explainer <name>.archify.md <name>.html` in that folder); a Core test compares them.
+- Decisions of Martin, 2026-12-19: TZ-001 option (b); DIST-001 as a win-x64 zip (MCP server, skill folder, CLI); UPSTREAM-018/019
+  not filed yet. The sections below predate this.
+
+## State: PORT-040, Code Analysis C1 (2026-12-18)
+
+- `archify code-analysis check` runs in the port with `--facts <raw-facts.json>` as its only input (no extractors yet).
+  Project `src/Archify.Net.CodeAnalysis`: `Check.cs` (bin/check.mjs), `Output.cs` (lock + atomic publish), `ModuleGraph.cs`,
+  `Evaluate.cs` + `Rules/`, `Review.cs`, `Overview.cs` + `Alignment.cs`, `Semantics.cs`, `Schemas.cs`, `Config.cs`.
+  CLI glue: `src/Archify.Net.Cli/Commands/CodeAnalysisCommand.cs`.
+- Commits: `253ebde`, `9348eaf` (foundation), stage branches `2ec784e` graph, `74c87f2` overlay, `7cb8d70` rules,
+  `3f7a7b6` review (merged by `7cab304`, `4f34785`, `2b8ec44`, `34ac774`), glue `55097d8`, review fixes `3d0d7e7`.
+- Goldens: `tests/fixtures/code-analysis` (53 cases, minted by `node tools/capture-code-analysis-fixtures.mjs`; a re-mint
+  was byte-identical). `CodeAnalysisReplayTests` replays every case through `Cli.Run` (77 command steps, 72 written
+  files, byte compare). Test totals after the docs commit (Browser included): Core 7272, Cli 1323 (167 code-analysis),
+  Mcp 17, 0 failed. Docs: README "Code Analysis", `docs/status.md`, `docs/deviations.md` "Code Analysis (PORT-040)",
+  `upstream/UPSTREAM.md`, the plan's Outcome.
+- The top-level usage keeps upstream's `code-analysis check` line with `[--facts raw-facts.json]`; `UsageEdit` in
+  `CliTestHost.cs` drops the other nine code-analysis lines.
+- Refusals unique to the port: no `--facts` → `extract/adapter-unavailable`; `--language` ≠ facts → `cli/usage`;
+  `duplicates.enabled` → `duplicates/not-ported` (PORT-045, CARD-3617); `external` → `external/not-ported` (PORT-041);
+  other subcommands print the card that ports them.
+- Reviews: `docs/reviews/2026-12-17-PORT-040/` (plan round 1, implementation round 2). Leftovers below the realistic bar:
+  PORT-046 (CARD-3618).
+
+## State: Code Analysis chain (PORT-017, planned 2026-12-17)
+
+- Chain plan: `docs/superpowers/plans/2026-12-17-port017-code-analysis.md` (Martin's nine decisions, the "decided without
+  asking" list, the chain table). Plan review round 1 (Vibe) and its decisions: `docs/reviews/2026-12-17-PORT-017/`.
+- Chain cards, in order: C1 PORT-040 (CARD-3605, engine and `check`, `--facts`) → C2 PORT-041 (CARD-3606, external
+  imports/SARIF) → C3 PORT-042 (CARD-3607, `prepare` and the page) ; C4 PORT-043 (CARD-3608, Roslyn C# adapter) after
+  C1; C5 PORT-044 (CARD-3609, docs and merge) last. Each card writes its own plan and gets its own review rounds.
+- Split out: PORT-037 (`start`), PORT-038 (`task`/`--question`), PORT-039 (drift), PR impact on PORT-019. LimsBasic side:
+  ARCH-001 (CARD-3600) on the LimsBasic board, waits on C2.
+- C1 must also mint the duplicate-code rule card (decision 9).
+
 ## State: re-pin to v3.3.5 (closed 2026-12-17)
 
 - Pinned at tag `v3.3.5` (`9045d283`); `C:\projects\archify` is checked out detached there. Chain plan:
@@ -16,9 +114,8 @@ PORT-033) and `repin-335` is merged into `master`.
   its reviews in `docs/reviews/` (`summary.md`, one row per card). Martin's decisions are on PORT-014 and in the plans.
 - Not ported, each on its card: Code Analysis and `start` (PORT-017), stories (PORT-018), PR review packs (PORT-019),
   `export-svg` (PORT-036); the list of rare-input leftovers is "Not ported" in `docs/deviations.md`.
-- Two v3.3.5 seed rows are exempted by name (`ParityTests.HostDeviationSvgs`, Martin 2026-12-17): `v335-han-note` (WB-001,
-  CARD-3587, option (a) decided, not built) and `v335-showcase-offset-seconds` (TZ-001, still open). Whoever builds either
-  takes its row back in.
+- One v3.3.5 seed row is exempted by name (`ParityTests.HostDeviationSvgs`, Martin 2026-12-17): `v335-han-note` (WB-001,
+  CARD-3587, option (a) decided, not built). Whoever builds it takes the row back in.
 - Test totals at the close (`dotnet test`, Browser included): Core 7272, Cli 1156, Mcp 17, 0 failed.
 - Seams the test assemblies switch on in `UpstreamDefaults.cs`: `TemplateWriter.FeedbackLinksWhenAbsent` (the port's public
   default is no feedback footer, decision 8) and `SoftwareNotices.Override` (the port's pages carry the repo-root notices,
@@ -32,7 +129,7 @@ PORT-033) and `repin-335` is merged into `master`.
 - Agent worktrees: the Agent tool's `isolation: "worktree"` cuts from `master`; make worktrees by hand
   (`git worktree add -b <b> .claude/worktrees/<b> <branch>`). Background agents stall silently on their own background
   runs: tell them to run tests in the foreground, and run the stall check (memory `background-agent-stall-watch`).
-- Open with Martin: TZ-001 (decides the Monrovia row too); UPSTREAM-018/019 ("not now", one issue for both when he says
+- Open with Martin: UPSTREAM-018/019 ("not now", one issue for both when he says
   so); PORT-035 stays parked; packed tools / package releases are not refreshed (needs his go).
 
 Standing rules for this repo since 2026-12-16: **no Fable final review** (token budget) and **pragmatic mode**:
@@ -165,9 +262,9 @@ viewer stays JavaScript and is embedded verbatim. Correctness bar: rendered HTML
 
 ## Next
 
-1. DIST-001 (CARD-3304): a binaries-only hand-over package of the MCP server for use from Claude. It carries four open
-   questions for Martin (ship the skill, include the CLI, which Claude client, which runtimes).
-2. WB-001 (CARD-3587): ICU `ubrk` word breaks on Windows (decided (a)); takes `v335-han-note` back into the parity theory.
+0. PORT-042 (C3, CARD-3607, `prepare` and the page) or PORT-043 (C4, CARD-3608, Roslyn C# adapter); each writes its card
+   plan and gets a plan round. Work stays on `code-analysis`.
+1. WB-001 (CARD-3587): ICU `ubrk` word breaks on Windows (decided (a)); takes `v335-han-note` back into the parity theory.
 
 ## State at end of phase 6
 
@@ -274,8 +371,7 @@ of `ArchifyNet.Render`:
   `https://bücher..example/o/r`, `https://xn--bcher-kva..example/o/r`.
 - Evidence tests: the `subdirectory-root` receipt is Windows-only (path separator).
 
-Zone acceptance differs by host as well: ids the OS ICU list or `TimeZoneInfo` cannot resolve are rejected
-(card TZ-001), and Windows without ICU accepts only UTC and fixed offsets (card TZ-002). Since GLOB-001 (`9f70132`), a host with
+Zone acceptance differs by host as well: ids the OS ICU list does not have are rejected, and Windows without ICU accepts only UTC and fixed offsets (card TZ-002). Since GLOB-001 (`9f70132`), a host with
 `InvariantGlobalization` on works. Its only difference: the three localeCompare tie-breaks sort ordinally.
 
 ## Carried into later phases
@@ -324,16 +420,7 @@ The open cards on the board (project 46) beyond the PORT-008/009/012 chain above
   - UPSTREAM-001: four upstream examples fail upstream's own gates. Report it upstream, or fix our copies of the examples?
   - PERF-002: an optional GitRunner timeout. It would be a new deviation from upstream, so it needs a decision on the
     diagnostic code.
-  - TZ-001: the 19 ids V8 accepts and the port rejects. A survey found that ICU `ucal_*` P/Invoke against Windows' `icu.dll` would fix
-    them plus LMT and history. But Windows' ICU zone data is frozen at tzdata 2022g, so Africa/Cairo 2023+, America/Nuuk 2024+ and
-    America/Asuncion 2025+ would go wrong, while Chihuahua, Ojinaga and Casablanca would go right. Options on the card:
-    - (a) ICU on Windows;
-    - (b) hybrid;
-    - (c) keep as a stated deviation.
-
-    Linux keeps `TimeZoneInfo` either way. Survey:
-    `.superpowers/sdd/2026-10-15-cleanup-batch2/survey-tz.md`.
-- **Parked:** TZ-002 (pre-1903 Windows / Server 2019 only; TZ-001's ICU route would cover `UseNls`). Revisit when a user
+- **Parked:** TZ-002 (pre-1903 Windows / Server 2019 only). Revisit when a user
   runs such a host.
 - **Done in cleanup batch 1** (plan `docs/superpowers/plans/2026-10-15-cleanup-batch1.md`, all four reviewed by agy):
   - GLOB-001 `9f70132`;

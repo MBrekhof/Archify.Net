@@ -1,0 +1,22 @@
+{
+  "tree": "py-rules",
+  "files": {
+    "config.json": "{\n  \"rules\": {\n    \"coupling\": {\n      \"hub\": {\n        \"fanIn\": 3,\n        \"fanOut\": 3\n      },\n      \"concentration\": {\n        \"minModules\": 2,\n        \"fileLines\": 100,\n        \"reachShare\": 0.3,\n        \"sizeShare\": 0.3\n      },\n      \"internalLeak\": {\n        \"minFiles\": 2\n      }\n    }\n  }\n}\n"
+  },
+  "setup": [],
+  "steps": [
+    {
+      "args": [
+        "check",
+        "repo",
+        "--config",
+        "config.json"
+      ],
+      "facts": "dfb13e2e0e7e3e36",
+      "exit": 1,
+      "stdout": "Code analysis: attention — 18 findings (4 error, 10 warning, 4 info open; 0 accepted)\n  Python · 17 files · rules: coupling/import-cycle, coupling/cycle, coupling/hub, coupling/concentration, coupling/internal-leak, complexity/function\nStart here: 3 ranked leads. Each is static evidence, not a proven defect; read the cited source first.\n  1. error   coupling/cycle  jobs/tasks.py:2  [COUP-35d855f7faae]\n  2. error   coupling/import-cycle  core/base.py:1  [COUP-5866c7f384bb]\n  3. warning coupling/concentration  module store  [COUP-8a308cbcc375]\n  Architecture signals (outside top leads):\n    - warning coupling/concentration  module svc  [COUP-a030939d2390]\n    - warning coupling/hub  module svc  [COUP-d294f1648bca]\n    - warning coupling/import-cycle  lazy/first.py:2  [COUP-61345e8d1905]\n    - info    coupling/internal-leak  cli/main.py:2  [COUP-970186a3dc44]\n    - warning coupling/concentration  module util  [COUP-61d704953398]\n  Drill down (cmd.exe): Re-run with --out <dir> to drill down with the task command.\nFAILED: 14 open findings at or above warning:\n  warning coupling/concentration  big/bulk.py  [COUP-e073e25f00cf]\n  warning coupling/concentration  module big  [COUP-27f97f66cd8b]\n  warning coupling/concentration  module core  [COUP-776b10809989]\n  warning coupling/concentration  module jobs  [COUP-dbffebfee44d]\n  warning coupling/concentration  module store  [COUP-8a308cbcc375]\n  warning coupling/concentration  module svc  [COUP-a030939d2390]\n  warning coupling/concentration  module util  [COUP-61d704953398]\n  warning coupling/concentration  module web  [COUP-f2a6ad8b26f7]\n  error   coupling/cycle  core/base.py:1  [COUP-71560fa39fe1]\n  error   coupling/cycle  jobs/tasks.py:2  [COUP-35d855f7faae]\n  warning coupling/hub  module svc  [COUP-d294f1648bca]\n  error   coupling/import-cycle  core/base.py:1  [COUP-5866c7f384bb]\n  error   coupling/import-cycle  jobs/tasks.py:1  [COUP-fe82f781d09f]\n  warning coupling/import-cycle  lazy/first.py:2  [COUP-61345e8d1905]\n  First run, or a rule became stricter? To record what exists now and fail only on new findings, run once and commit the file:\nnode <SKILL>\\bin\\archify.mjs code-analysis check <WORK>\\repo --config config.json --baseline analysis-baseline.json --update-baseline --reason \"existing findings recorded when adopting Code Analysis\"\n  Then pass --baseline analysis-baseline.json on every run. Accepted errors stay listed as still to fix.\n",
+      "stderr": "",
+      "written": {}
+    }
+  ]
+}
