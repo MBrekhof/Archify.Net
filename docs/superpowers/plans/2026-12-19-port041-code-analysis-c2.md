@@ -30,9 +30,9 @@ Out: `import-review` (GitHub network collector; refused with PORT-019, as today)
 
 ## Decided without asking (Claude, open to veto)
 
-1. **No `limsbasic-*` call resolutions in this card.** The C1 plan put them here. Nothing in `check` reads `calls`; their
-   first reader is Atlas (PORT-042). This overrides C1's placement. Until PORT-042 a LimsBasic writer emits `"calls": []`
-   (the schema requires the key) and puts its dependencies in `imports`; a `limsbasic-*` resolution is refused by the
+1. **No `declared-*` call resolutions in this card.** The C1 plan put them here. Nothing in `check` reads `calls`; their
+   first reader is Atlas (PORT-042). This overrides C1's placement. Until PORT-042 a writer of a declared language emits `"calls": []`
+   (the schema requires the key) and puts its dependencies in `imports`; a `declared-*` resolution is refused by the
    schema until then. ARCH-001 is not blocked by this.
 2. **`format` in `SchemaValidator`** only knows the three formats of the SARIF schema (`uri`, `uri-reference`,
    `date-time`); any other name throws at `Register`, so a schema that needs one cannot pass unnoticed. No schema registered
@@ -115,7 +115,7 @@ the import itself (`findings.externalEvidence`).
 | `eslint-shapes` | `json-with-metadata`, `fatal`, null rule, suggestions, fix, duplicates, suppressed, stale embedded `source` |
 | `ruff-shapes` | null severity, `invalid-syntax`, notebook cell, code-point columns, cp1252 file, producer paths (`C:\…`, `/ci/…`) with and without `pathMappings`, `pathBase` |
 | `sarif-rich` | several runs, same-identity runs, `uriBaseId` chains, artifact index, artifact text and hash, `%20`, templates with arguments, rule by index/guid/hierarchy/extension, ambiguous extensions, suppressions, `kind: pass`, partial and full fingerprints, related locations, logical-only location, offset-only region, failed invocation, notifications, omitted results, external property files, and the unresolved variants: bad artifact index, unknown rule GUID, unknown message template, a relative URI with `?` or `#`, an `https:` base |
-| `sarif-lims` | a LimsBasic-shaped report: one run, driver with rules, relative URIs, `%SRCROOT%` without a base |
+| `sarif-analyzer` | a small language's own analyzer report: one run, driver with rules, relative URIs, `%SRCROOT%` without a base |
 | `github-review` | array and object form, author filter, replies, outdated comment, a comment without a path, and (with `git`) a comment at the current head |
 | `errors` | every `external/config-invalid` message, unreadable/not-JSON report and manifest, a directory as report, tool mismatch, zero SARIF runs, each `external/report-invalid` message, a SARIF document with more than 20 schema errors that reach every keyword of the schema (`type`, `enum`, `required`, `additionalProperties`, `minimum`, `maximum`, `minItems`, `uniqueItems`, `pattern`, `format`, `anyOf`, `oneOf`) |
 
@@ -149,5 +149,5 @@ Built as planned in `f665b91`. Every `external` replay case passed on its first 
 URL against a drive-letter base. Review round 2 found one case (an empty SARIF rule id), fixed before the commit.
 
 Different from the plan: `RealPath` is local to `SourceText.cs` (decision 4); the CodeQL notice refers to the MIT text printed
-under Pele instead of repeating it; `sarif-rich` cannot be baselined (its evidence is unverifiable on purpose), so `sarif-lims`
+under Pele instead of repeating it; `sarif-rich` cannot be baselined (its evidence is unverifiable on purpose), so `sarif-analyzer`
 carries the accept-and-change steps.

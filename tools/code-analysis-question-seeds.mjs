@@ -10,7 +10,7 @@ const pick = (code, as = 'F', from = 'out/findings.json') => ({ pickFinding: { f
 const upstreamFile = (rel) => fs.readFileSync(`C:/projects/archify/archify/modules/code-analysis/test/fixtures/py-tasks/${rel}`, 'utf8');
 const write = (file, text) => ({ write: { file, text } });
 
-// --- upstream's question reader, admitting the port's two languages -------------------------------------------------------------
+// --- upstream's question reader, admitting C# and declared languages ------------------------------------------------------------
 // Edits of the capture's temporary copy: [file, text, replacement]; each text occurs once. The C# side is Question.cs.
 const CSHARP_LIMITS = [
   'Records are the method invocations contained in the selected source range, including lambdas and local functions; they are not necessarily direct or executed calls of the selected function. Constructors, operators, property accessors and methods passed without calling them are not recorded.',
@@ -18,24 +18,25 @@ const CSHARP_LIMITS = [
   'Each factIndex identifies the unchanged record in raw-facts.calls of this snapshot. Coordinates are one-based UTF-16 columns with an exclusive end. Use targetNavigation.location only when its status is valid; it verifies the captured target text, not a new binding.',
   'At most 40 records are included in source order; total/included/omitted describe only the selected range.',
 ];
-const LIMS_LIMITS = [
-  'Records are the subroutine calls contained in the selected source range, as the facts file lists them; whether a call runs is not known.',
-  'limsbasic-subroutine and limsbasic-background-subroutine name a routine called by a literal name. A routine name held in a variable stays unresolved (limsbasic-variable-dispatch), and so does a routine outside the captured files (limsbasic-routine-not-captured).',
+const DECLARED_LIMITS = [
+  'Records are the calls contained in the selected source range, as the facts file lists them; whether a call runs is not known.',
+  'The producer of the facts file (provenance.adapter) named the targets; nothing here checked the binding. declared-target names the called function, declared-background-target one that the caller does not wait for. A call whose target is only known at run time stays unresolved (declared-dynamic-target), and so does one to a function outside the captured files (declared-target-not-captured).',
   ...CSHARP_LIMITS.slice(2),
 ];
+const DECLARED = (id) => `(${id} && !['ts', 'py', 'java', 'go', 'rust', 'c', 'cpp', 'csharp'].includes(${id}))`;   // Languages.IsDeclared
 export const QUESTION_EDITS = [
   ['lib/explain.mjs', "fileURLToPath(new URL('../docs/FUNCTION-ANALYSIS.md', import.meta.url))", "'references/function-analysis.md'"],
   ['lib/explain.mjs', "const jsEntry = /\\.(?:[mc]?[jt]s|[jt]sx)$/.test(entry || '') && !/\\.d\\.(?:ts|mts|cts)$/.test(entry);", "const jsEntry = /\\.cs$/.test(entry || '');"],
-  ['lib/explain.mjs', "&& ((language === 'py' &&", "&& (language === 'limsbasic' || (language === 'py' && false &&"],
-  ['lib/explain.mjs', "'pass a captured JS/TS, Python, Java, Go, Rust, C or C++ source file and its matching analysis directory'", "'pass a C# source file, or a file captured in the LimsBasic facts of the analysis directory'"],
+  ['lib/explain.mjs', "&& ((language === 'py' &&", `&& (${DECLARED('language')} || (language === 'py' && false &&`],
+  ['lib/explain.mjs', "'pass a captured JS/TS, Python, Java, Go, Rust, C or C++ source file and its matching analysis directory'", "'pass a C# source file, or a captured file of a language that only the facts file declares'"],
   ['lib/explain.mjs', '(!cppContext || i.contexts?.includes(cppContext))).map(', '(!cppContext || i.contexts?.includes(cppContext))).filter((i, n, all) => all.findIndex((o) => o.specifier === i.specifier && o.to === i.to) === n).map('],
   ['lib/explain.mjs', "'Python import edges identify files, not imported object identity. Java type/import dependencies do not identify runtime providers or dispatch.'",
-    "'C# imports are type references, each type listed once at its first line; types reached only through var or new(), and those in Razor, XAML and NuGet packages, are not seen. LimsBasic imports are the routines a file names.'"],
+    "'C# imports are type references, each type listed once at its first line; types reached only through var or new(), and those in Razor, XAML and NuGet packages, are not seen. The imports of any other language are the dependencies the producer of the facts file recorded.'"],
   ['lib/question-calls.mjs', 'const capturedRangeModel = pythonModel', `const csharpModel = facts?.repository?.language === 'csharp' && /^roslyn@/.test(facts?.repository?.adapter || '') && facts?.callModel === 'csharp-source-v1';
-  const limsModel = facts?.repository?.language === 'limsbasic' && facts?.callModel === 'limsbasic-routine-v1';
-  const capturedRangeModel = csharpModel || limsModel || pythonModel`],
-  ['lib/question-calls.mjs', "const bindingCoverage = cppModel ?", "const bindingCoverage = csharpModel ? 'roslyn-static-method-bindings-without-restore' : limsModel ? 'subroutine-calls-by-literal-name' : cppModel ?"],
-  ['lib/question-calls.mjs', 'const unavailable = (reason)', `result.limitations = facts?.repository?.language === 'limsbasic' ? ${JSON.stringify(LIMS_LIMITS)} : ${JSON.stringify(CSHARP_LIMITS)};\n  const unavailable = (reason)`],
+  const declaredModel = ${DECLARED('facts?.repository?.language')} && facts?.callModel === 'declared-calls-v1';
+  const capturedRangeModel = csharpModel || declaredModel || pythonModel`],
+  ['lib/question-calls.mjs', "const bindingCoverage = cppModel ?", "const bindingCoverage = csharpModel ? 'roslyn-static-method-bindings-without-restore' : declaredModel ? 'declared-by-the-facts-file' : cppModel ?"],
+  ['lib/question-calls.mjs', 'const unavailable = (reason)', `result.limitations = ${DECLARED('facts?.repository?.language')} ? ${JSON.stringify(DECLARED_LIMITS)} : ${JSON.stringify(CSHARP_LIMITS)};\n  const unavailable = (reason)`],
   ['lib/question-calls.mjs', "record.fact.resolution === 'java-compiler-source-method'", "record.fact.resolution === 'csharp-bodyless-method'"],
   ['lib/question-incoming.mjs', 'Interface/trait declarations do not determine a concrete runtime implementation.', 'Callers that go through an interface or a base class are not listed for the implementing method: ask about the file of that interface or base class as well.'],
 ];
@@ -51,29 +52,30 @@ export const CS_TREE = {
   'app/Broken.cs': 'namespace App;\n\npublic class Broken\n{\n    public void Run( { new Store().Save("d"); }\n}\n',
   'docs/notes.md': '# notes\n',
 };
-export const LIMS_TREE = {
-  'subroutines/ORDER_CREATE.bas': "sampleId = Subroutine(\"SAMPLE_LOGIN\", orderId)\r\nresult = BackgroundSubroutine(\"ORDER_MAIL\", orderId)\r\nSubroutine(nextRoutine, orderId)\r\nSubroutine(\"NOT_EXPORTED\")\r\n",
-  'subroutines/SAMPLE_LOGIN.bas': "Subroutine(\"ORDER_MAIL\", \"login\")\r\nReturn 1\r\n",
-  'subroutines/ORDER_MAIL.bas': 'Return 0\r\n',
+// StepScript is made up: a file is one function, "run" waits for another file, "start" does not.
+export const DECLARED_TREE = {
+  'steps/build.step': 'run compile\r\nstart notify\r\nrun $next\r\nrun publish\r\n',
+  'steps/compile.step': 'start notify\r\nstop 1\r\n',
+  'steps/notify.step': 'stop 0\r\n',
 };
-// What the C# adapter wrote for CS_TREE (tools/code-analysis-question-facts.json), and the facts ARCH-001 would write for LIMS_TREE.
+// What the C# adapter wrote for CS_TREE (tools/code-analysis-question-facts.json), and what a producer would write for DECLARED_TREE.
 const CS_FACTS = fs.readFileSync(new URL('./code-analysis-question-facts.json', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
-const LIMS_FACTS = (() => {
-  const files = Object.entries(LIMS_TREE);
+const DECLARED_FACTS = (() => {
+  const files = Object.entries(DECLARED_TREE);
   const point = (text, offset) => { const before = text.slice(0, offset).split('\r\n'); return { line: before.length, column: before.at(-1).length + 1 }; };
   const span = (text, start, end) => { const a = point(text, start), b = point(text, end); return { line: a.line, column: a.column, endLine: b.line, endColumn: b.column }; };
-  const name = (file) => file.replace(/^.*\/|\.bas$/g, '');
+  const name = (file) => file.replace(/^.*\/|\.step$/g, '');
   const calls = [], imports = [];
-  for (const [file, text] of files) for (const match of text.matchAll(/(Background)?Subroutine\((?:"([A-Z_]+)")?[^)]*\)/g)) {
+  for (const [file, text] of files) for (const match of text.matchAll(/(?:run|(start)) (?:([a-z]+)|\$[a-z]+)/g)) {
     const target = files.find(([other]) => name(other) === match[2])?.[0];
-    calls.push({ file, ...span(text, match.index, match.index + match[0].length), resolution: !target ? 'unresolved' : match[1] ? 'limsbasic-background-subroutine' : 'limsbasic-subroutine',
-      ...(target ? { target: { file: target, name: match[2], line: 1, column: 1 } } : { reason: match[2] ? 'limsbasic-routine-not-captured' : 'limsbasic-variable-dispatch' }),
+    calls.push({ file, ...span(text, match.index, match.index + match[0].length), resolution: !target ? 'unresolved' : match[1] ? 'declared-background-target' : 'declared-target',
+      ...(target ? { target: { file: target, name: match[2], line: 1, column: 1 } } : { reason: match[2] ? 'declared-target-not-captured' : 'declared-dynamic-target' }),
       directCaller: { file, name: name(file), qualname: name(file), kind: 'function', line: 1, column: 1 } });
-    imports.push({ from: file, specifier: match[2] ?? 'nextRoutine', kind: 'static', line: point(text, match.index).line, resolved: Boolean(target), ...(target ? { to: target } : {}) });
+    imports.push({ from: file, specifier: match[2] ?? '$next', kind: 'static', line: point(text, match.index).line, resolved: Boolean(target), ...(target ? { to: target } : {}) });
   }
   const facts = {
-    schema_version: 1, callModel: 'limsbasic-routine-v1',
-    repository: { revision: null, baseRevision: null, sourceKind: 'working-tree', root: '.', url: null, language: 'limsbasic', adapter: 'limsbasic@1', adapterRevision: 1 },
+    schema_version: 1, callModel: 'declared-calls-v1',
+    repository: { revision: null, baseRevision: null, sourceKind: 'working-tree', root: '.', url: null, language: 'StepScript', adapter: 'stepscript@1', adapterRevision: 1 },
     files: files.map(([path, sourceText]) => ({ path, sourceText, loc: sourceText.split('\r\n').length - 1, role: 'source' })),
     packageMarkers: [], imports, symbols: [],
     functions: files.map(([file, text]) => ({ file, name: name(file), qualname: name(file), line: 1, endLine: point(text, text.length - 2).line, complexity: 1, nesting: 0, deepestLine: 1,
@@ -85,7 +87,7 @@ const LIMS_FACTS = (() => {
 })();
 
 const CS = { tree: 'cs-question', files: { 'an/raw-facts.json': CS_FACTS } };
-const LIMS = { tree: 'lims-question', files: { 'an/raw-facts.json': LIMS_FACTS, ...Object.fromEntries(Object.entries(LIMS_TREE).map(([rel, text]) => [`repo/${rel}`, text])) } };   // CRLF, written by the case
+const STEPS = { tree: 'declared-question', files: { 'an/raw-facts.json': DECLARED_FACTS, ...Object.fromEntries(Object.entries(DECLARED_TREE).map(([rel, text]) => [`repo/${rel}`, text])) } };   // CRLF, written by the case
 const ask = (entry, ...more) => run('task', 'an', '--question', 'What happens here?', '--entry', entry, '--root', 'repo', '--format', 'json', ...more);
 
 export const QUESTION_CASES = {
@@ -102,7 +104,7 @@ export const QUESTION_CASES = {
   'no-facts': { tree: 'cs-question', steps: [run('task', '--question', 'Why?', '--entry', 'app/Store.cs', '--root', 'repo', '--function', 'Save', '--format', 'json'), run('task', 'nowhere', '--question', 'Why?', '--entry', 'app/Store.cs', '--root', 'repo', '--json')] },
   'not-captured': { ...CS, steps: [write('repo/app/New.cs', 'class New { }\n'), ask('app/New.cs')] },
   'unknown-model': { ...CS, steps: [{ set: { file: 'an/raw-facts.json', path: '/callModel', value: 'csharp-source-v9' } }, ask('app/Store.cs', '--function', 'Save')] },
-  'limsbasic': { ...LIMS, steps: [ask('subroutines/ORDER_CREATE.bas', '--function', 'ORDER_CREATE'), ask('subroutines/ORDER_MAIL.bas', '--function', 'ORDER_MAIL'), ask('subroutines/SAMPLE_LOGIN.bas')] },
+  'declared': { ...STEPS, steps: [ask('steps/build.step', '--function', 'build'), ask('steps/notify.step', '--function', 'notify'), ask('steps/compile.step')] },
   'errors': { ...CS, steps: [
     run('task', 'an', '--question', ' ', '--entry', 'app/Store.cs', '--root', 'repo', '--json'), ask('docs/notes.md', '--json'), ask('app/Gone.cs', '--json'), ask('../out.cs', '--json'),
     write('an/raw-facts.json', '{"files": []}\n'), ask('app/Store.cs', '--json'), write('an/raw-facts.json', '{ nope\n'), ask('app/Store.cs', '--json'),

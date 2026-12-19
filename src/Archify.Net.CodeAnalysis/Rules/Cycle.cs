@@ -21,9 +21,6 @@ public static class Cycle
     static bool IsEager(JsonObject e) => R.Has(e["kinds"], "eager") ? e["kinds"].Num("eager") > 0
         : !new[] { "lazy", "typeOnly", "conditional" }.Any(flag => e["kinds"].Num(flag) > 0);
 
-    // PORT-017 decision 8: C# and LimsBasic module cycles are structural, like Java's, under their own display name.
-    static readonly Dictionary<string, string> Structural = new() { ["java"] = "Java", ["rust"] = "Rust", ["csharp"] = "C#", ["limsbasic"] = "LimsBasic" };
-
     public static List<JsonObject> Run(JsonObject graph, JsonObject? facts)
     {
         var language = graph["repository"].Str("language");
@@ -70,7 +67,9 @@ public static class Cycle
     // run() below the C/C++ branch, with the (possibly scoped) language and edges.
     static List<JsonObject> Scoped(JsonObject graph, string? language, List<JsonObject> graphEdges)
     {
-        var java = language is not null && Structural.ContainsKey(language);
+        // PORT-017 decision 8: the module cycles of C# and of declared languages (PORT-048) are structural, like Java's, under their own name.
+        var structural = Languages.StructuralName(language);
+        var java = structural is not null;
         var rust = language == "rust";
         var modules = graph["modules"].AsArrayOrEmpty().Cast<JsonObject>().ToList();
         var ids = R.Sorted(modules.Select(m => m.Str("id")!));
@@ -102,7 +101,7 @@ public static class Cycle
             {
                 ["code"] = Code, ["dimension"] = Dimension, ["severity"] = level, ["confidence"] = Confidence,
                 ["message"] = java
-                    ? $"{scc.Count} modules form a structural {Structural[language!]} dependency cycle: {route}. {(rust ? "Source references do not establish runtime import order or partial initialization." : "Directory grouping does not establish file cycles or class initialization behavior.")}"
+                    ? $"{scc.Count} modules form a structural {structural} dependency cycle: {route}. {(rust ? "Source references do not establish runtime import order or partial initialization." : "Directory grouping does not establish file cycles or class initialization behavior.")}"
                     : eagerSurvives
                     ? $"{scc.Count} modules depend on each other at package level: {route}. See coupling/import-cycle for whether any file actually cycles."
                     : $"{scc.Count} modules form a package-level dependency component containing deferred, conditional, or type-only edges: {route}. This grouping does not establish initialization behavior; it may also contain module-scope subcycles.",

@@ -45,7 +45,7 @@ static partial class AiTask
     // Excerpt sizes; the hashed range is never truncated.
     const int Context = 2, FunctionFull = 60, FunctionHead = 6, FunctionAround = 10, MaxLocations = 12;
 
-    // Languages whose file cycles are structural, read like upstream's Java branches. C# and LimsBasic are the port's (PORT-042 decision 8).
+    // Languages whose file cycles are structural, read like upstream's Java branches. C# is the port's (PORT-042 decision 8), and so is the text for declared languages (PORT-048).
     static readonly Dictionary<string, (string Impact, string[] Preserve)> StructuralCycle = new()
     {
         ["rust"] = ("These Rust files have mutual compile-time source references. Review coupling without inferring runtime import order or partial initialization.",
@@ -54,9 +54,11 @@ static partial class AiTask
             ["Public Java type names, packages and APIs used by callers.", "Class initialization behavior and observable side effects."]),
         ["csharp"] = ("These C# files depend on each other structurally. This can couple changes and tests; type initialization order and runtime failure were not assessed.",
             ["Public C# type names, namespaces and APIs used by callers.", "Type initialization behavior and observable side effects."]),
-        ["limsbasic"] = ("These LimsBasic files depend on each other structurally. This can couple changes and tests; runtime failure was not assessed.",
-            ["LimsBasic routine names and parameters used by callers.", "Observable side effects."]),
     };
+    static (string Impact, string[] Preserve)? StructuralCycleOf(string? language) =>
+        Languages.IsDeclared(language) ? ($"These {language} files depend on each other structurally. This can couple changes and tests; runtime failure was not assessed.",
+            [$"{language} names and parameters used by callers.", "Observable side effects."])
+        : StructuralCycle.TryGetValue(language ?? "", out var texts) ? texts : null;
 
     static readonly Dictionary<string, string> Impact = new()
     {
@@ -250,7 +252,8 @@ static partial class AiTask
         toConfirm.AddRange(external.Where(d => LocationsOf(d).All(loc => loc.Str("role") == "related"))
             .Select(d => $"{S(d["id"])} has no primary source location; confirm its file and modification scope before changing code."));
 
-        bool Structural(JsonObject d) => d.Str("code") == "coupling/import-cycle" && StructuralCycle.ContainsKey(language ?? "");
+        var structuralCycle = StructuralCycleOf(language);
+        bool Structural(JsonObject d) => d.Str("code") == "coupling/import-cycle" && structuralCycle is not null;
         var taskSource = SourceOf(findings, facts, analysisSha256);
         if (external.Count > 0) taskSource["external"] = Copies(externalSources);
         var reanalyze = new JsonObject
@@ -285,7 +288,7 @@ static partial class AiTask
             ["findingId"] = Copy(d["id"]),
             ["statement"] = d["external"].Truthy()
                 ? $"This is a claim reported by {S(d["external"]!["tool"])}{(d["external"]!["ruleId"].Truthy() ? $" ({S(d["external"]!["ruleId"])})" : "")}; its runtime or maintenance impact has not been independently established. Review the current code and intended behaviour."
-                : Structural(d) ? StructuralCycle[language!].Impact : Impact.GetValueOrDefault(d.Str("code")!, "See the finding message."),
+                : Structural(d) ? structuralCycle!.Value.Impact : Impact.GetValueOrDefault(d.Str("code")!, "See the finding message."),
         })]);
         task["suggestions"] = new JsonArray([.. selected.SelectMany(d => d["supportedFixes"].AsArrayOrEmpty().Select(text => (JsonNode?)new JsonObject { ["findingId"] = Copy(d["id"]), ["text"] = Copy(text) }))]);
         task["scope"] = new JsonObject
@@ -299,7 +302,7 @@ static partial class AiTask
         };
         task["preserve"] = Ca.Strings(selected.SelectMany(d => d["external"].Truthy()
             ? ["Existing behaviour and business constraints of the cited code.", "The external tool configuration and scan scope; do not disable a rule or narrow its coverage just to remove the reported result."]
-            : Structural(d) ? StructuralCycle[language!].Preserve : Preserve(d)).Distinct());
+            : Structural(d) ? structuralCycle!.Value.Preserve : Preserve(d)).Distinct());
         task["acceptance"] = Ca.Strings([
             .. selected.SelectMany(d => d["external"].Truthy()
                 ? [d.Str("dimension") == "external-review"

@@ -27,13 +27,23 @@ Updated 2026-12-19 (late night): **PORT-038 (`task`, questions about a function,
 
 Updated 2026-12-19 (last): **PORT-037 (`archify start`, the live Code Analysis page)** is built, reviewed and merged.
 
+Updated 2026-12-19 (after PORT-037): **PORT-048 (any language a facts file declares)** is built, reviewed and merged.
+
 ## Next
 
-- **PORT-048 (CARD-3642) is next** (Martin, 2026-12-19): any language that a facts file declares, by a generic rule. The card holds the plan;
-  read it before adding text about languages to this repository.
-- No card is in Doing. Open after the chain: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
+- No card is chosen; Martin picks. Read CARD-3642 before adding text about languages to this repository.
+- Open: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
-- Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19).
+- Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), and UPSTREAM-020 (to reproduce first).
+
+## State: PORT-048, declared languages (2026-12-19)
+
+- `src/Archify.Net.CodeAnalysis/Languages.cs` decides what a declared language is; the page script and upstream's question reader have the
+  same test in `CLIENT_EDITS` and `QUESTION_EDITS`. A limitation text in `Question.cs` and its twin there change together.
+- A producer follows `docs/deviations.md`, "More languages"; `tests/fixtures/code-analysis/question/declared.json` holds a small valid
+  facts file (`an/raw-facts.json` in it).
+- `tools/code-analysis-schema-patch.json` has two operations, `set` and `append`.
+- A full mint of the code-analysis fixtures takes about 6 minutes; `--copy` alone takes seconds.
 
 ## State: PORT-037, the live page (2026-12-19)
 
@@ -50,9 +60,6 @@ Updated 2026-12-19 (last): **PORT-037 (`archify start`, the live Code Analysis p
 - Seeds: `tools/code-analysis-question-seeds.mjs`. `QUESTION_EDITS` are the edits to the temporary upstream copy; a limitation text in
   `Question.cs` and its twin there must change together. The question cases read `tools/code-analysis-question-facts.json`, which is
   the output of the port's own `code-analysis check --out` on the tree `CS_TREE`: write it again when the C# extractor changes.
-- LimsBasic (ARCH-001, CARD-3600) can write `callModel: limsbasic-routine-v1` with `limsbasic-subroutine`,
-  `limsbasic-background-subroutine`, `limsbasic-variable-dispatch` and `limsbasic-routine-not-captured`; the fixture
-  `question/limsbasic.json` holds a small valid facts file.
 - `JsMathTests.ToNumber_radix_literals_are_linear` measures time and can fail when all suites run at once; it passes alone.
 
 ## State: PORT-043, Code Analysis C4 (2026-12-19)
@@ -72,7 +79,7 @@ Updated 2026-12-19 (last): **PORT-037 (`archify start`, the live Code Analysis p
   files are embedded from `upstream/modules/code-analysis/overlay/`; the capture tool copies them with three edits (`CLIENT_EDITS`).
 - Goldens: group `prepare` (33 cases); seeds in `tools/code-analysis-page-seeds.mjs`. 102 cases and 251 runs in total.
 - `AiTask.cs` is the base for PORT-038 (`task`), which still needs `assertFactsMatch`, the verification commands and the
-  `limsbasic-*`/`csharp-*` call resolutions. `resume.command` names `archify start`, which PORT-037 brings.
+  `declared-*`/`csharp-*` call resolutions. `resume.command` names `archify start`, which PORT-037 brings.
 - A multi-line string in a `.cs` file that is printed needs `.ReplaceLineEndings("\n")`: `.gitattributes` checks them out as CRLF.
 
 ## State: TZ-001 and DIST-001 (2026-12-19)
@@ -93,8 +100,6 @@ Updated 2026-12-19 (last): **PORT-037 (`archify start`, the live Code Analysis p
   findings by `Evaluate.AddExternal`. `SchemaValidator` knows `id` and three formats (`SchemaFormats.cs`).
 - Goldens: group `external` (16 cases) and `units.json`; seeds in `tools/code-analysis-external-seeds.mjs`. The stage theories
   skip the group (`CodeAnalysisGoldens.CaseNames(external: true)` is for the replay only).
-- `limsbasic-*` call resolutions are **not** in: they come with PORT-038. Until then a LimsBasic writer emits `"calls": []`
-  and puts dependencies in `imports` (for ARCH-001 on the LimsBasic board).
 - Changing `THIRD_PARTY_NOTICES.md`, `NOTICE` or a license means rendering the four `showcase/explainer` pages again
   (`archify render explainer <name>.archify.md <name>.html` in that folder); a Core test compares them.
 - Decisions of Martin, 2026-12-19: TZ-001 option (b); DIST-001 as a win-x64 zip (MCP server, skill folder, CLI); UPSTREAM-018/019
@@ -128,8 +133,8 @@ Updated 2026-12-19 (last): **PORT-037 (`archify start`, the live Code Analysis p
 - Chain cards, in order: C1 PORT-040 (CARD-3605, engine and `check`, `--facts`) → C2 PORT-041 (CARD-3606, external
   imports/SARIF) → C3 PORT-042 (CARD-3607, `prepare` and the page) ; C4 PORT-043 (CARD-3608, Roslyn C# adapter) after
   C1; C5 PORT-044 (CARD-3609, docs and merge) last. Each card writes its own plan and gets its own review rounds.
-- Split out: PORT-037 (`start`), PORT-038 (`task`/`--question`), PORT-039 (drift), PR impact on PORT-019. LimsBasic side:
-  ARCH-001 (CARD-3600) on the LimsBasic board, waits on C2.
+- Split out: PORT-037 (`start`), PORT-038 (`task`/`--question`), PORT-039 (drift), PR impact on PORT-019. A producer of
+  another language's facts has its own card on its own board.
 - C1 must also mint the duplicate-code rule card (decision 9).
 
 ## State: re-pin to v3.3.5 (closed 2026-12-17)

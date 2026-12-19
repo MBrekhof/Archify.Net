@@ -38,8 +38,8 @@ host side are not needed: they serve `/task`, `/review`, `task` and `verify-chan
   `overlay/vendor/three.min.js`, `THREE-LICENSE.txt`. `drift.*` is not copied (PORT-039).
 - Extracted: `overlay/messages.zh-CN.json` (`messagesFor('zh-CN')`), and `overlay/prelude.js`, the three assignments inject.mjs
   builds with `Function.prototype.toString` (translator, task id, verification evaluator).
-- Recorded text edits to `overlay.js`, for the port's own languages: the names `C#` and `LimsBasic` in `LANGS`, and the two
-  `=== 'java'` wordings (source dependency, dependency record) also for `csharp` and `limsbasic`. Each edit asserts that its
+- Recorded text edits to `overlay.js`, for the port's own languages: the name `C#` and the language's own id in `LANGS`, and the two
+  `=== 'java'` wordings (source dependency, dependency record) also for `csharp` and declared languages. Each edit asserts that its
   anchor occurs once.
 - three.js is MIT: its licence goes into the port's notices (PORT-034 mechanism).
 
@@ -59,8 +59,8 @@ host side are not needed: they serve `/task`, `/review`, `task` and `verify-chan
    second gets no identity.
 7. **`repo.analysis.html` and its JSON siblings are written straight into the staging directory.** Upstream's temporary file and
    rename protect the server's in-place update (PORT-037).
-8. **C# and LimsBasic take Java's branches** in the task texts and in the structural-cycle indicator, with their own name.
-9. **`limsbasic-*` call resolutions move to PORT-038.** PORT-041 had moved them here, but nothing in `prepare` reads `calls`;
+8. **C# and declared languages take Java's branches** in the task texts and in the structural-cycle indicator, with their own name.
+9. **`declared-*` call resolutions move to PORT-038.** PORT-041 had moved them here, but nothing in `prepare` reads `calls`;
    the first reader is the `task --question` mode.
 
 ## Oracle

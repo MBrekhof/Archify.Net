@@ -203,7 +203,7 @@ The full suite (`dotnet test`) runs 8739 tests: 7274 in `Archify.Net.Core.Tests`
   mcpRoslyn's `find_references` (6, 4 and 5 files).
 - Run on five repositories of 121 to 1,026 C# files: 3 to 21 seconds, no parse errors, at most 10 references to a name of the
   tree left unresolved (against 877 to 18,249 resolved).
-- `internal-leak` is off for `csharp` and `limsbasic`.
+- `internal-leak` is off for `csharp` and declared languages.
 - Test totals without the Browser category: Core 7274, Cli 1314, Mcp 14, 0 failed.
 - Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-043/`).
 
@@ -221,7 +221,7 @@ The full suite (`dotnet test`) runs 8739 tests: 7274 in `Archify.Net.Core.Tests`
   every method (`Extract/CSharpCalls.cs`). Plan: `docs/superpowers/plans/2026-12-19-port038-task-question.md`; limits:
   `docs/deviations.md`, "Code Analysis (PORT-040)".
 - Parity: 36 new cases (groups `task`, `question`, `change`), 138 cases and 400 command runs in total. Questions run through upstream's
-  own code with a short list of edits that admit C# and LimsBasic. The C# bindings are hand-checked in `CodeAnalysisCSharpTests`.
+  own code with a short list of edits that admit C# and declared languages. The C# bindings are hand-checked in `CodeAnalysisCSharpTests`.
 - Cross-check: the callers of `GitRunner.Run`, `SourceText.RealPath` and `Ca.FactsSnapshotId` in this repository are exactly those of
   mcpRoslyn's `find_callers` (14, 11 and 3 calls).
 - Run on five repositories of 121 to 1,026 C# files: 4 to 31 seconds (3 to 21 before the calls), facts files of 4 to 52 MB, 4,098 to
@@ -242,3 +242,15 @@ The full suite (`dotnet test`) runs 8739 tests: 7274 in `Archify.Net.Core.Tests`
 - Run on this repository (31 seconds, a page of 16.8 MB) and on XafHeadless (5 seconds). A killed server does not block the next run.
 - Not run on Linux or macOS.
 - Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-037/`).
+
+## PORT-048 — Code Analysis: any language a facts file declares
+
+- A facts file may name any language. One rule (`Languages.cs`) covers every id outside upstream's seven and `csharp`: structural cycles,
+  no import-time claims, its id as its name, and questions about calls (`declared-calls-v1`). Plan:
+  `docs/superpowers/plans/2026-12-19-port048-declared-languages.md`; for producers: `docs/deviations.md`, "More languages".
+- The page no longer calls the dependencies of other languages "Java" (UPSTREAM-020).
+- Parity: every case minted again; the question cases run through upstream's own code with the edits of `QUESTION_EDITS`. The case
+  `question/declared` uses a made-up language.
+- Browser: the page of a declared language, dark and light, and the four tests of the live page. The rest of the category did not run.
+- Test totals without the Browser category: Core 7274, Cli 1385, Mcp 14, 0 failed.
+- Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-048/`).

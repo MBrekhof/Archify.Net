@@ -230,11 +230,11 @@ public static partial class Alignment
         Js.SortDefault(partners);
         var worst = Worst([.. fileCycles, .. cycles]);
         var cycleStatus = worst is not null ? Colour(worst) : fileChecked || moduleChecked ? "green" : "neutral";
-        // PORT-042 decision 8: C# and LimsBasic cycles under their own name, where upstream knows Rust and Java.
+        // PORT-042 decision 8: C# and declared languages (PORT-048) under their own name, where upstream knows Rust and Java.
         var (name, note) = language switch
         {
             "rust" => ("Rust", "runtime loading order not implied"), "csharp" => ("C#", "type initialization not assessed"),
-            "limsbasic" => ("LimsBasic", "runtime loading not assessed"), _ => ("Java", "class initialization not assessed"),
+            _ when Languages.IsDeclared(language) => (language!, "runtime loading not assessed"), _ => ("Java", "class initialization not assessed"),
         };
         Item("cycle", "Circular dependency", cycleStatus,
             eager.Count > 0 ? $"module-scope import cycle ({Files(eager)} files); load-time behavior unverified"

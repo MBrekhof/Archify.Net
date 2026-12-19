@@ -79,7 +79,7 @@ to the repository. `adapter` is `roslyn@<version>`, `adapterRevision` 1. `snapsh
 ## Decided without asking
 
 1. **`calls` stays empty** and no `csharp-*` resolutions are added to the schema. The card lists them, but nothing in `check` or
-   `prepare` reads `calls`; the first reader is `task --question` (PORT-038). Same decision as for `limsbasic-*` in PORT-042.
+   `prepare` reads `calls`; the first reader is `task --question` (PORT-038). Same decision as for `declared-*` in PORT-042.
 2. **`.csproj` files are no module boundary.** Modules group by directory depth (chain plan). A boundary would fold a project with
    folders into one module, and project references cannot form a cycle anyway; folders can.
 3. **`bin` and `obj` are always excluded**, also with a custom `exclude`.

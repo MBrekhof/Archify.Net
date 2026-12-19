@@ -48,23 +48,25 @@ static partial class Semantics
     static string? S(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
     static string StringifyList(params JsonNode?[] items) => Js.Stringify(new JsonArray([.. items.Select(i => i?.DeepClone())]));
 
+    const string Declared = "declared";
     static readonly Dictionary<string, (string prefix, int latest)> CallModels = new()
     {
         ["py"] = ("python-lexical", 2), ["java"] = ("java-static-lexical", 6), ["go"] = ("go-source-direct", 4),
         ["rust"] = ("rust-source-direct", 15), ["c"] = ("cpp-source-direct", 1), ["cpp"] = ("cpp-source-direct", 1),
-        ["csharp"] = ("csharp-source", 1), ["limsbasic"] = ("limsbasic-routine", 1),   // the port's own (PORT-038)
+        ["csharp"] = ("csharp-source", 1),     // the port's own (PORT-038)
+        [Declared] = ("declared-calls", 1),    // every language the facts file declares (PORT-048)
     };
 
-    sealed record Model(int Py, int Java, int Go, int Rust, int C, int Cpp, int CSharp, int LimsBasic)
+    sealed record Model(int Py, int Java, int Go, int Rust, int C, int Cpp, int CSharp, int DeclaredCalls)
     {
-        public int Of(string language) => language switch { "py" => Py, "java" => Java, "go" => Go, "rust" => Rust, "c" => C, "cpp" => Cpp, "csharp" => CSharp, "limsbasic" => LimsBasic, _ => 0 };
-        public bool Any => Py != 0 || Java != 0 || Go != 0 || Rust != 0 || C != 0 || Cpp != 0 || CSharp != 0 || LimsBasic != 0;
+        public int Of(string language) => language switch { "py" => Py, "java" => Java, "go" => Go, "rust" => Rust, "c" => C, "cpp" => Cpp, "csharp" => CSharp, Declared => DeclaredCalls, _ => 0 };
+        public bool Any => Py != 0 || Java != 0 || Go != 0 || Rust != 0 || C != 0 || Cpp != 0 || CSharp != 0 || DeclaredCalls != 0;
     }
 
     static Model CallModelVersions(JsonObject data)
     {
-        var versions = new Dictionary<string, int> { ["py"] = 0, ["java"] = 0, ["go"] = 0, ["rust"] = 0, ["c"] = 0, ["cpp"] = 0, ["csharp"] = 0, ["limsbasic"] = 0 };
-        var language = data["repository"].Str("language");
+        var versions = new Dictionary<string, int> { ["py"] = 0, ["java"] = 0, ["go"] = 0, ["rust"] = 0, ["c"] = 0, ["cpp"] = 0, ["csharp"] = 0, [Declared] = 0 };
+        var language = data["repository"].Str("language") is var id && Languages.IsDeclared(id) ? Declared : id;
         var callModel = data.Str("callModel");
         if (language is not null && CallModels.TryGetValue(language, out var model))
         {
@@ -74,7 +76,7 @@ static partial class Semantics
             if (language == "py" && callModel == "python-source-v2") versions["py"] = 4;
             if (language == "py" && callModel == "python-source-v3") versions["py"] = 5;
         }
-        return new(versions["py"], versions["java"], versions["go"], versions["rust"], versions["c"], versions["cpp"], versions["csharp"], versions["limsbasic"]);
+        return new(versions["py"], versions["java"], versions["go"], versions["rust"], versions["c"], versions["cpp"], versions["csharp"], versions[Declared]);
     }
 
     static readonly Dictionary<string, (string language, int version, string message)> ResolutionModels = new()
@@ -94,8 +96,8 @@ static partial class Semantics
         ["cpp-direct-source"] = ("cpp", 1, "requires the C/C++ source-direct model"),
         ["csharp-source-method"] = ("csharp", 1, "requires the C# source model"),
         ["csharp-bodyless-method"] = ("csharp", 1, "requires the C# source model"),
-        ["limsbasic-subroutine"] = ("limsbasic", 1, "requires the LimsBasic routine model"),
-        ["limsbasic-background-subroutine"] = ("limsbasic", 1, "requires the LimsBasic routine model"),
+        ["declared-target"] = (Declared, 1, "requires the declared-calls-v1 call model and a language the facts file declares"),
+        ["declared-background-target"] = (Declared, 1, "requires the declared-calls-v1 call model and a language the facts file declares"),
     };
 
     static void RawFactsErrors(JsonObject data, Report report)
@@ -401,7 +403,7 @@ static partial class Semantics
         {
             (Report, Files, Model, sourceTexts, Metadata, TraitDeclarations) = (report, files, model, texts, metadata, traitDeclarations);
             // Each producer counts lines by its own language's line terminators.
-            lineBreak = model.Go != 0 || model.Rust != 0 ? GoBreak() : model.Py != 0 || model.CSharp != 0 || model.LimsBasic != 0 ? PyBreak() : OtherBreak();
+            lineBreak = model.Go != 0 || model.Rust != 0 ? GoBreak() : model.Py != 0 || model.CSharp != 0 || model.DeclaredCalls != 0 ? PyBreak() : OtherBreak();
             BrokenFiles = data["parse_errors"].AsArrayOrEmpty().Select(error => Key(error!["path"])).ToHashSet();
             foreach (var edge in data["imports"].AsArrayOrEmpty())
                 if (edge!["resolved"].Truthy() && edge.Str("kind") == "static" && !edge["typeOnly"].Truthy())

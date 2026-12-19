@@ -39,18 +39,21 @@ public class CodeAnalysisRulesTests
         Assert.Equal("""{"setting":"duplicates.enabled"}""", Js.Stringify(invalid.Diagnostics[0]!["subject"]));
     }
 
-    // PORT-017 decision 8: C# raw facts take Java's structural cycle branch, under their own display name.
-    [Fact]
-    public void Csharp_import_cycles_are_structural_with_a_csharp_message()
+    // PORT-017 decision 8, PORT-048: C# and declared languages take Java's structural cycle branch, under their own display name.
+    [Theory, InlineData("csharp", "C#"), InlineData("COBOL", "COBOL")]
+    public void Cycles_are_structural_under_the_languages_own_name(string language, string name)
     {
         var step = CodeAnalysisGoldens.Steps("rules/java-cycle-out").First(s => s.Golden("module-graph") is not null);
         var graph = DiagramLoader.ParseNode(step.Golden("module-graph")!)!.AsObject();
         var facts = step.Facts();
-        facts["repository"]!["language"] = "csharp";
-        graph["repository"]!["language"] = "csharp";
+        facts["repository"]!["language"] = language;
+        graph["repository"]!["language"] = language;
         var finding = Assert.Single(ImportCycle.Run(graph, facts));
         Assert.Equal("warning", finding.Str("severity"));
-        Assert.Contains("C# files form a structural dependency cycle", finding.Str("message"));
-        Assert.All(Cycle.Run(graph, facts), f => Assert.Contains("structural C# dependency cycle", f.Str("message")));
+        Assert.Contains($"{name} files form a structural dependency cycle", finding.Str("message"));
+        var modules = Cycle.Run(graph, facts);
+        Assert.NotEmpty(modules);
+        Assert.All(modules, f => Assert.Contains($"structural {name} dependency cycle", f.Str("message")));
+        Assert.False(InternalLeak.Enabled(step.Config(), facts));
     }
 }

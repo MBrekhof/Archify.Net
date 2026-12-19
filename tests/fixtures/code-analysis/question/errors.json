@@ -39,7 +39,7 @@
       ],
       "facts": null,
       "exit": 2,
-      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"task\",\n  \"diagnostics\": [\n    {\n      \"code\": \"task/entry-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Question mode needs a supported implementation file captured by matching raw facts.\",\n      \"subject\": {\n        \"entry\": \"docs/notes.md\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"pass a C# source file, or a file captured in the LimsBasic facts of the analysis directory\"\n      ]\n    }\n  ]\n}\n",
+      "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"task\",\n  \"diagnostics\": [\n    {\n      \"code\": \"task/entry-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Question mode needs a supported implementation file captured by matching raw facts.\",\n      \"subject\": {\n        \"entry\": \"docs/notes.md\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"pass a C# source file, or a captured file of a language that only the facts file declares\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
       "written": {}
     },

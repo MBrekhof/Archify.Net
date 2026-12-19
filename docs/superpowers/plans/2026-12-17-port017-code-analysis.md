@@ -2,7 +2,7 @@
 
 **Goal:** `archify code-analysis check` and `archify code-analysis prepare` in the port, byte-identical to upstream archify
 **v3.3.5** (`9045d283`) wherever upstream has the same input. Two additions that upstream does not have: a **C# language
-adapter** (Roslyn) and a **facts input** through which another tool (first: LimsBasic) hands in a ready `raw-facts.json`.
+adapter** (Roslyn) and a **facts input** through which another tool hands in a ready `raw-facts.json`.
 Card PORT-017 (CARD-3566) holds Martin's decisions of 2026-12-17, restated below.
 
 **This is not one card.** The in-scope upstream code is about 7,500 lines of Node logic, plus 5,600 lines of page
@@ -21,15 +21,15 @@ makes claims about existing code, one implementation round, realistic-input find
 2. C# adapter: captured `.cs` sources plus one in-process `CSharpCompilation` with framework reference assemblies. No
    restore, no `MSBuildWorkspace` (upstream never runs project build logic). NuGet types stay unresolved evidence.
    mcpRoslyn (`C:\Projects\mcpRoslyn`) is a code donor and a cross-check oracle, not a runtime dependency.
-3. The LimsBasic adapter lives in LimsBasic and writes `raw-facts.json`; the port reads it (facts input). Archify.Net
-   never references `LimsBasic.Core`. LimsBasic side: ARCH-001 (CARD-3600) on the LimsBasic board.
-4. LimsBasic lint findings travel as SARIF through upstream's SARIF import.
-5. Order: C# first, then LimsBasic.
+3. Another language's adapter lives with its own project and writes `raw-facts.json`; the port reads it (facts input). Archify.Net
+   never references that project's code. Producer's side: a card on the producer's own board.
+4. Another analyzer's findings travel as SARIF through upstream's SARIF import.
+5. Order: C# first, then the facts of another language.
 6. First cut = `check` and `prepare` only. Split out: `start` server PORT-037 (CARD-3601), `task`/`--question` PORT-038
    (CARD-3602), drift review PORT-039 (CARD-3603), Code Analysis PR impact onto PORT-019 (CARD-3568).
 7. None of upstream's seven language adapters is ported now; each gets its own card when someone needs it.
-8. The port extends `raw-facts.schema.json`: languages `csharp` and `limsbasic`, call resolutions `csharp-*` and
-   `limsbasic-*`. A stated deviation; ARCH-001 writes to the extended schema.
+8. The port extends `raw-facts.schema.json`: `csharp` and declared languages, call resolutions `csharp-*` and
+   `declared-*`. A stated deviation; ARCH-001 writes to the extended schema.
 9. The duplicate-code rule (`redundancy/duplicate-block`, external `jscpd`) is left out: `duplicates.enabled: true` is
    refused with a clear diagnostic, and the rule gets its own card (minted in C1).
 
@@ -56,12 +56,12 @@ makes claims about existing code, one implementation round, realistic-input find
   fixtures (`test/fixtures/py-basic`, `java-basic`, `ts-basic`, `py-tasks`, `mixed`) and on seeds, and stores the fixture
   tree, every output file and stdout/exit. The C# test runs `check`/`prepare` on the same tree with `--facts` pointing at
   the Node `raw-facts.json`, and compares every output byte for byte. Node's extractors never run in a C# test.
-- **C# and LimsBasic take Java's structural branches.** Upstream switches on the language in the graph and the rules:
+- **C# and declared languages take Java's structural branches.** Upstream switches on the language in the graph and the rules:
   `graphs/module.mjs:19` (`countEager` off for java/rust/c/cpp) together with the same list in `validateFacts`
   (`lib/analysis.mjs:172`; the two must agree or every run fails `input/facts-incompatible`, round 1 finding 2),
   `evaluate/rules/coupling/import-cycle.mjs:58-69` and
   `cycle.mjs:65` (structural cycle, no partial-initialization claim), `internal-leak.mjs:39`. For `csharp` and
-  `limsbasic` the port takes the Java branch in each, with the language's own name in the message text ("C# files form
+  declared languages the port takes the Java branch in each, with the language's own name in the message text ("C# files form
   a structural dependency cycle"). Java's package grouping (`module.mjs:27`) does not apply; they group by directory
   depth. A stated deviation (only reachable with the new languages).
 - **Atlas naming of anonymous JS/TS function expressions** (`overlay/atlas.mjs:38`, upstream's bundled TypeScript
@@ -108,13 +108,13 @@ makes claims about existing code, one implementation round, realistic-input find
 
 | Card | Scope | Oracle |
 |---|---|---|
-| C1 PORT-040 (CARD-3605) | Project, upstream copy, config load/merge, schema validation opened to named schemas, `stableJson`/`factsSnapshotId`, `--facts`, module graph, every rule except duplicates (refused, card minted), baseline/compare/`--new-only`/accept/revoke, `overview`, `check` with all options, text and `--json`, the five outputs and the output lock, the language-branch rule for `csharp`/`limsbasic` | Node `check` on upstream fixtures and seeds |
-| C2 PORT-041 (CARD-3606) | `external` config, SARIF/ESLint/Ruff/GitHub-review import, SARIF draft-04 validation, external evidence in findings | Node `check` with `external` sources (SARIF seeds include a LimsBasic-shaped report) |
+| C1 PORT-040 (CARD-3605) | Project, upstream copy, config load/merge, schema validation opened to named schemas, `stableJson`/`factsSnapshotId`, `--facts`, module graph, every rule except duplicates (refused, card minted), baseline/compare/`--new-only`/accept/revoke, `overview`, `check` with all options, text and `--json`, the five outputs and the output lock, the language-branch rule for `csharp`/declared-language | Node `check` on upstream fixtures and seeds |
+| C2 PORT-041 (CARD-3606) | `external` config, SARIF/ESLint/Ruff/GitHub-review import, SARIF draft-04 validation, external evidence in findings | Node `check` with `external` sources (SARIF seeds include a small language's own analyzer report) |
 | C3 PORT-042 (CARD-3607) | `prepare` in-process, standalone page and `--ir` page through the port's `Deliver`, overlay, Atlas, 3D, i18n, source changes, task/verification payloads, `analysis.previous/`, client assets verbatim | Node `prepare` HTML and JSON outputs, byte for byte |
 | C4 PORT-043 (CARD-3608) | Roslyn C# adapter, extended schema values, include and test-role globs for `.cs` | no Node oracle: hand-checked fixtures plus mcpRoslyn cross-check on a sample repo; the facts must pass the extended schema |
 | C5 PORT-044 (CARD-3609) | Docs: `docs/deviations.md` (the module's "Not ported" row at :426 narrowed; new stated deviations), `upstream/UPSTREAM.md:31`, `skill/archify/SKILL.md:133`, `docs/status.md:149`, the `Cli.cs:8` usage comment, README; merge | full suite green |
 
-Dependencies on the board: C1 → C2 → C3 → C5, C1 → C4 → C5. PORT-037/038/039 depend on C3; ARCH-001 (LimsBasic)
+Dependencies on the board: C1 → C2 → C3 → C5, C1 → C4 → C5. PORT-037/038/039 depend on C3; the producer's card
 depends on C2.
 
 ## Cross-cutting rules for every chain card
@@ -148,7 +148,7 @@ depends on C2.
   ARCH-001), 4 (C2), 5 (C4 before ARCH-001), 6 (C1, C3; PORT-037/038/039/019), 7 (no adapter card), 8 (C1 schema patch,
   C4), 9 (C1 refusal and card).
 - Byte-identity claims rest on a Node oracle in C1–C3; C4 has none and says so.
-- The facts input is both a user feature (LimsBasic) and the test seam; overwriting `snapshotId` keeps the two from
+- The facts input is both a user feature (another language) and the test seam; overwriting `snapshotId` keeps the two from
   diverging (a Node-minted `raw-facts.json` already carries the value the port computes; C1 asserts that equality on
   every golden as a check of `Js.Stringify`).
 - Open for each card's own plan: the exact capture seeds, the output-lock port (`lib/output.mjs`), the SARIF draft-04
@@ -157,5 +157,5 @@ depends on C2.
 ## Outcome (2026-12-19)
 
 C1 to C5 are built: PORT-040, PORT-041, PORT-042, PORT-043 and PORT-044. `check` and `prepare` run on C# repositories directly and on
-other languages through `--facts`. Changed on the way: `internal-leak` is off for `csharp` and `limsbasic` (decision 8 had it on), and the
-`limsbasic-*` and `csharp-*` call resolutions moved to PORT-038, their first reader. Open: PORT-037, PORT-038, PORT-039, PORT-045, PORT-046.
+other languages through `--facts`. Changed on the way: `internal-leak` is off for `csharp` and declared languages (decision 8 had it on), and the
+`declared-*` and `csharp-*` call resolutions moved to PORT-038, their first reader. Open: PORT-037, PORT-038, PORT-039, PORT-045, PORT-046.

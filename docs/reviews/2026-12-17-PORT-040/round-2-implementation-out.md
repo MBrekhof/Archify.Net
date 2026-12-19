@@ -22,9 +22,9 @@ Line-by-line: claim/reclaim/busy/recovery-required/rollback logic, move order (b
 
 Order of checks identical: parse-level usage errors in the same sequence → `--revoke` → `--ir`/`--map` (incl. schema via `sourceReferencesOnly`) → `--compare` existence → root checks → config → facts → schema → language-match → otherLanguages → graph → evaluate → `--accept` → `--update-baseline` → finish. Receipt key order matches (`Ca.Receipt` = `{schemaVersion, status, …extra}`, `Core.cs:31-37`), including conditional `duplicates`/`diagram`/`note`/`adopt` positions, `gate.failing` item order, `investigation` lead/signal `task` appending, `coverage` conditional keys, `countExcludedRoles` ordinal sort. Gate logic (`--fail-on`/`never`, `--new-only` with the no-comparison note, `isOpen`, `since === 'new'`) matches. `--accept`/`--revoke`/`--update-baseline` receipts match including kept/added/dropped. One real divergence: **Finding 1 below** (`Resolve`).
 
-## Q5 — csharp/limsbasic (decision 8)
+## Q5 — csharp/declared-language (decision 8)
 
-Consistent everywhere the decision requires: `ModuleGraph.cs:20` `NoEagerLanguages` (java/rust/c/cpp + csharp/limsbasic) is used identically by `BuildModuleGraph` and `ValidateFacts` (:470); `ImportCycle.cs:26` and `Cycle.cs:25` `Structural` maps give them Java's structural branch under their own display name with Java's tail sentence; `InternalLeak.cs:25` excludes exactly java/c/cpp — same as upstream `internal-leak.mjs:39`, so csharp/limsbasic stay enabled there too; `Check.cs:368-369` labels C#/LimsBasic. No branch treats them unlike Java. VERIFIED.
+Consistent everywhere the decision requires: `ModuleGraph.cs:20` `NoEagerLanguages` (java/rust/c/cpp + csharp/declared-language) is used identically by `BuildModuleGraph` and `ValidateFacts` (:470); `ImportCycle.cs:26` and `Cycle.cs:25` `Structural` maps give them Java's structural branch under their own display name with Java's tail sentence; `InternalLeak.cs:25` excludes exactly java/c/cpp — same as upstream `internal-leak.mjs:39`, so csharp/declared-language stay enabled there too; `Check.cs:368-369` labels C#/declared-language. No branch treats them unlike Java. VERIFIED.
 
 ## Q6 — `Review.SaveBaseline`/`LoadBaseline`
 

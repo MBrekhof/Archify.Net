@@ -40,7 +40,7 @@ Round 1 (plan): `docs/reviews/2026-12-19-PORT-041/round-1-plan-out.md` and `roun
 
 ## Accepted for now, do not report (unless this change makes one worse; then say how)
 
-- Upstream's extractors are not ported; `--facts` is the only input (chain plan). The `limsbasic-*` call resolutions come with
+- Upstream's extractors are not ported; `--facts` is the only input (chain plan). The `declared-*` call resolutions come with
   PORT-042 (plan, decided 1). `import-review` is PORT-019.
 - Integer-like object keys keep document order (V8 puts them first).
 - .NET exception text where Node prints its own for I/O errors other than a missing file, and for invalid JSON.
