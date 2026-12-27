@@ -9,7 +9,7 @@ namespace Archify.Net.Mcp;
 public static class ArchifyMcpServer
 {
     public const string ServerName = "archify-mcp";
-    /// <summary>The semver of Directory.Build.props; the SDK appends the commit: <c>1.1.0+archify.3.3.5.(sha)</c>.</summary>
+    /// <summary>The semver of Directory.Build.props; the SDK appends the commit: <c>1.2.0+archify.3.3.5.(sha)</c>.</summary>
     public static readonly string ServerVersion =
         typeof(ArchifyMcpServer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
 

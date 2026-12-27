@@ -33,9 +33,12 @@ Updated 2026-12-19 (after PORT-048): **DIST-003 (semantic version)** is built, r
 
 Updated 2026-12-27: **MCP-002 (`archify_get_template`, inline diagrams)** is built, reviewed and merged.
 
+Updated 2026-12-27 (after MCP-002): **DIST-004 (version 1.2.0)**: the version is raised and the zip and tool packages are rebuilt.
+
 ## Next
 
-- The hand-over zip in `dist\` was rebuilt on 2026-12-27 with MCP-002. Sending it to the coworkers and a release are up to Martin.
+- The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
+- 1.2.0 has no tag yet: that waits for Martin. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
 - Upstream released v3.4.0 on 2026-12-19 (341 commits after v3.3.5; layout and routing changed for most types). No re-pin is planned.
 - No card is chosen; Martin picks. Read CARD-3642 before adding text about languages to this repository.
 - Open: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.

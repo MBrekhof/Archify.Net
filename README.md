@@ -401,8 +401,8 @@ a few facts fail elsewhere by design (see the time-zone deviations in [`docs/dev
 
 ## Versions and releases
 
-Archify.Net has its own [semantic version](https://semver.org), and upstream's version is its build metadata: `1.1.0+archify.3.3.5`
-is Archify.Net 1.1.0, a port of archify 3.3.5. Both are set in `Directory.Build.props`; the build appends the commit. Metadata does not
+Archify.Net has its own [semantic version](https://semver.org), and upstream's version is its build metadata: `1.2.0+archify.3.3.5`
+is Archify.Net 1.2.0, a port of archify 3.3.5. Both are set in `Directory.Build.props`; the build appends the commit. Metadata does not
 count when versions are compared, so every release needs a new `X.Y.Z`:
 
 | Raise | When |
