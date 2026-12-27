@@ -12,6 +12,7 @@ public sealed partial class SkillPackageTests
     private static readonly string[] ExpectedTools =
     [
         "archify_finalize",
+        "archify_get_template",
         "archify_guide",
         "archify_patch",
         "archify_render",

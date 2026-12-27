@@ -1,4 +1,6 @@
 using System.Reflection;
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.AI;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 
@@ -13,9 +15,25 @@ public static class ArchifyMcpServer
 
     public const string Instructions =
         "Archify MCP server for recommending, validating, rendering, and finalizing interactive HTML diagrams. " +
-        "Use archify_guide to recommend a diagram type for a plain-language scenario, archify_validate to validate " +
-        "or inspect layout geometry, archify_render to render standalone HTML, and archify_finalize to run the full " +
-        "delivery, artifact check, and headless browser verification gates.";
+        "Use archify_guide to recommend a diagram type for a plain-language scenario, archify_get_template for a valid " +
+        "starting document of that type, archify_validate to validate or inspect layout geometry, archify_render to render " +
+        "standalone HTML, and archify_finalize to run the full delivery, artifact check, and headless browser verification " +
+        "gates. Pass a document as a JSON object in diagram (an explainer as markdown), or as a file path in input.";
+
+    // A JsonNode parameter (diagram) gets no type of its own. Declared as an object, clients send an object and not text.
+    private static readonly McpServerToolCreateOptions ToolOptions = new()
+    {
+        SchemaCreateOptions = new AIJsonSchemaCreateOptions
+        {
+            TransformSchemaNode = (context, node) =>
+            {
+                if (context.TypeInfo.Type != typeof(JsonNode)) return node;
+                var schema = node as JsonObject ?? [];
+                schema["type"] = new JsonArray("object", "null");
+                return schema;
+            },
+        },
+    };
 
     public static McpServerOptions CreateOptions(ArchifyTools tools)
     {
@@ -27,7 +45,7 @@ public static class ArchifyMcpServer
         {
             if (method.GetCustomAttribute<McpServerToolAttribute>() is not null)
             {
-                toolCollection.Add(McpServerTool.Create(method, tools));
+                toolCollection.Add(McpServerTool.Create(method, tools, ToolOptions));
             }
         }
 

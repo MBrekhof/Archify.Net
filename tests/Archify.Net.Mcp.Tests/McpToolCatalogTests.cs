@@ -10,6 +10,7 @@ public sealed class McpToolCatalogTests
     private static readonly string[] ExpectedTools =
     [
         "archify_finalize",
+        "archify_get_template",
         "archify_guide",
         "archify_patch",
         "archify_render",
@@ -17,7 +18,7 @@ public sealed class McpToolCatalogTests
     ];
 
     [Fact]
-    public async Task ListToolsAsync_ExposesExactFiveToolsWithDescriptionsAndSchemas()
+    public async Task ListToolsAsync_ExposesExactlyTheExpectedToolsWithDescriptionsAndSchemas()
     {
         await using var host = await McpTestHost.StartAsync();
         var tools = await host.Client.ListToolsAsync();
@@ -218,7 +219,7 @@ public sealed class McpToolCatalogTests
             await Assert.ThrowsAnyAsync<OperationCanceledException>(
                 () => tools.RenderAsync("architecture", "in.json", cancellationToken: cancelledCts.Token));
             await Assert.ThrowsAnyAsync<OperationCanceledException>(
-                () => tools.FinalizeAsync("architecture", "in.json", "out.html", cancellationToken: cancelledCts.Token));
+                () => tools.FinalizeAsync("architecture", "out.html", "in.json", cancellationToken: cancelledCts.Token));
             await Assert.ThrowsAnyAsync<OperationCanceledException>(
                 () => tools.PatchAsync("a.html", "panel", "r.md", "out.html", cancellationToken: cancelledCts.Token));
         }

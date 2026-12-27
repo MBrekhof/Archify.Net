@@ -610,3 +610,15 @@ Byte identity holds on the 138 replayed cases (`CodeAnalysisReplayTests`).
   - A baseline save resolves a symlink only at the last path component.
 - *Tested on Windows only:* the Linux branch of the `--out` lock (process identity from `/proc`). It is ported, but no test
   runs it.
+
+## MCP server (MCP-002)
+
+Upstream v3.3.5 has no MCP server; the whole server is the port's own. Two parts have a counterpart in the server on upstream's `dev`
+branch (seen 2026-12-27, unreleased) and differ from it:
+
+- *`archify_get_template`* is not a port of upstream's `guide --draft`, which first appears in v3.4.0. The documents are the v3.3.5
+  examples without their presentation fields and pinned geometry (`Templates.cs`); the tips and the text budgets are written for them.
+  A re-pin to v3.4.0 or later should port the draft guide instead.
+- *Inline documents* (`diagram`, `markdown`) are written to a temporary folder for the run, as upstream does. The port also replaces that
+  path by `(inline)` in the reply. The receipts beside the page, and an explainer page, keep the temporary path. Inline Markdown
+  cannot embed local files, and neither can a later `archify_patch` of its page.

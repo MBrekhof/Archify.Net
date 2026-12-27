@@ -254,3 +254,12 @@ The full suite (`dotnet test`) runs 8739 tests: 7274 in `Archify.Net.Core.Tests`
 - Browser: the page of a declared language, dark and light, and the four tests of the live page. The rest of the category did not run.
 - Test totals without the Browser category: Core 7274, Cli 1385, Mcp 14, 0 failed.
 - Reviews: Mistral Vibe, a plan round and an implementation round (`docs/reviews/2026-12-19-PORT-048/`).
+
+## MCP-002 — `archify_get_template` and inline documents
+
+- `archify_get_template` returns a valid starting document per diagram type, and `archify_validate`, `archify_render` and
+  `archify_finalize` take the document in the call. Plan: `docs/superpowers/plans/2026-12-27-mcp002-template-and-inline.md`.
+- All ten templates pass showcase validation and the Chromium gate; with every text at its budget, in ASCII and in Chinese, they
+  pass showcase validation.
+- Tests: Mcp 69 (13 of them in Chromium), 0 failed. Core and Cli did not change and were not run.
+- Reviews: Gemini, a plan round and an implementation round (`docs/reviews/2026-12-27-MCP-002/`).

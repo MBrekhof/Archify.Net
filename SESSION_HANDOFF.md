@@ -31,12 +31,22 @@ Updated 2026-12-19 (after PORT-037): **PORT-048 (any language a facts file decla
 
 Updated 2026-12-19 (after PORT-048): **DIST-003 (semantic version)** is built, reviewed and merged.
 
+Updated 2026-12-27: **MCP-002 (`archify_get_template`, inline diagrams)** is built, reviewed and merged.
+
 ## Next
 
+- The hand-over zip in `dist\` was rebuilt on 2026-12-27 with MCP-002. Sending it to the coworkers and a release are up to Martin.
+- Upstream released v3.4.0 on 2026-12-19 (341 commits after v3.3.5; layout and routing changed for most types). No re-pin is planned.
 - No card is chosen; Martin picks. Read CARD-3642 before adding text about languages to this repository.
 - Open: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), and UPSTREAM-020 (to reproduce first).
+
+## State: MCP-002 (2026-12-27)
+
+- `src/Archify.Net.Mcp/Templates.cs` holds the examples, text budgets and tips. After a change there, run `McpTemplateAndInlineTests`
+  with the Browser category: it checks every template and every budget.
+- A re-pin to v3.4.0 or later should replace `Templates.cs` by a port of upstream's `guide --draft`.
 
 ## State: DIST-003, versions (2026-12-19)
 
