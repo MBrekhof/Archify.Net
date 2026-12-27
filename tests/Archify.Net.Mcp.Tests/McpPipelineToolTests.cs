@@ -343,7 +343,7 @@ public sealed class McpPipelineToolTests
 
         await using var client = await McpClient.CreateAsync(transport);
         var tools = await client.ListToolsAsync();
-        Assert.Equal(5, tools.Count);
+        Assert.Equal(6, tools.Count);
 
         var guide = await client.CallToolAsync("archify_guide", new Dictionary<string, object?>
         {
@@ -397,7 +397,7 @@ public sealed class McpPipelineToolTests
             Assert.True(File.Exists(Path.Combine(tempDir, "out.html")));
 
             var toolsAfter = await client.ListToolsAsync();
-            Assert.Equal(5, toolsAfter.Count);
+            Assert.Equal(6, toolsAfter.Count);
         }
         finally
         {

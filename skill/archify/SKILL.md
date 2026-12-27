@@ -137,7 +137,7 @@ Native diagrams also need the `archify` CLI or the `archify-mcp` server: this pa
 - `browser-check` and `finalize` use Playwright's Chromium (install it with `archify install-browser`); `ARCHIFY_CHROME`, Edge discovery and the `__COMPAT_LAYER` note in the delivery contract do not apply.
 - `deliver --open` reports that opening is unsupported. Open the HTML file yourself if the user asks.
 - There is no update check: no `update` block in a receipt and no update notice.
-- Every other command named in the references maps to `archify <command>`. The MCP server exposes `archify_guide`, `archify_validate`, `archify_render`, `archify_finalize` and `archify_patch`. Commands with no tool, such as standalone `deliver`, `check`, `browser-check` and `visual-check`, run as CLI commands.
+- Every other command named in the references maps to `archify <command>`. The MCP server exposes `archify_guide`, `archify_get_template`, `archify_validate`, `archify_render`, `archify_finalize` and `archify_patch`. `archify_get_template` serves clients without this skill; with it, use the Type router. Keep passing the candidate file in `input`: a document passed in `diagram` or `markdown` leaves no file to repair. Commands with no tool, such as standalone `deliver`, `check`, `browser-check` and `visual-check`, run as CLI commands.
 - `patch explainer` maps to `archify patch` or `archify_patch`.
 - Explainer pages carry a different gzip byte stream (.NET's GZip level 6) for their embedded diagram payloads than upstream's Node zlib. It is invisible to a reader: the pages inflate to the same bytes.
 

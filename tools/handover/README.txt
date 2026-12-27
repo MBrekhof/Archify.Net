@@ -39,7 +39,7 @@ Copy the instructions:
 
     xcopy /E /I /Y C:\Tools\Archify.Net\skill\archify "%USERPROFILE%\.claude\skills\archify"
 
-Start Claude Code again and type /mcp: "archify" is listed as connected, with five tools.
+Start Claude Code again and type /mcp: "archify" is listed as connected, with six tools.
 
 
 3b. Claude Desktop
@@ -57,7 +57,8 @@ backslashes are doubled on purpose:
     }
 
 If the file already has an "mcpServers" section, add only the "archify" part to it. Quit Claude Desktop completely (also from the
-icon near the clock) and start it again.
+icon near the clock) and start it again. Claude Desktop needs no copy of the instructions: the server hands out a starting example
+for every kind of diagram.
 
 
 4. Try it

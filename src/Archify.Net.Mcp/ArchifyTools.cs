@@ -1,7 +1,10 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Archify.Net.Cli;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -9,8 +12,17 @@ using ModelContextProtocol.Server;
 namespace Archify.Net.Mcp;
 
 [McpServerToolType]
-public sealed class ArchifyTools : IDisposable
+public sealed partial class ArchifyTools : IDisposable
 {
+    private const string DiagramDescription =
+        "The diagram itself as a JSON object, instead of a file in input. Call archify_get_template first for a valid start.";
+    private const string MarkdownDescription =
+        "The explainer draft itself as Markdown text, instead of a file in input (type 'explainer' only). It has no folder, so it cannot embed local images, data or diagram files, and neither can a later archify_patch of the page; use input for those.";
+    private const string InputDescription =
+        "Path to the input JSON specification file, or the explainer draft (.md or .json) (resolved relative to cwd when not absolute). Give exactly one of input, diagram and markdown.";
+
+    private static readonly JsonSerializerOptions Relaxed = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly string _defaultCwd;
     private readonly CliServices _services;
@@ -24,6 +36,9 @@ public sealed class ArchifyTools : IDisposable
     }
 
     public string DefaultCwd => _defaultCwd;
+
+    // A test looks for leftovers here; the machine's temp folder also holds those of other running servers.
+    internal string TempRoot { get; set; } = Path.GetTempPath();
 
     [McpServerTool(
         Name = "archify_guide",
@@ -57,6 +72,45 @@ public sealed class ArchifyTools : IDisposable
     }
 
     [McpServerTool(
+        Name = "archify_get_template",
+        Title = "Get Archify Diagram Template",
+        ReadOnly = true,
+        Idempotent = true,
+        Destructive = false,
+        OpenWorld = false)]
+    [Description("Return a valid starting JSON document for a diagram type, with text length budgets, authoring tips and the next calls. Call this before writing diagram JSON.")]
+    public CallToolResult GetTemplate(
+        [Description("Diagram type: architecture, workflow, sequence, dataflow, lifecycle, erd, tree, class, timeline or waterfall.")]
+        string type,
+        [Description("'minimal' (default) or 'full', which adds the JSON schema with every field and legal value.")]
+        string? detail = null)
+    {
+        var name = type?.Trim() ?? string.Empty;
+        if (!Templates.Types.Contains(name))
+        {
+            return CreateErrorResult(BuildErrorJson(
+                "template/type",
+                name == "explainer"
+                    ? "An explainer is a Markdown page and has no template. Templates exist for the diagram types."
+                    : $"There is no template for type \"{name}\".",
+                ("type", name),
+                $"use one of: {string.Join(", ", Templates.Types)}"));
+        }
+
+        var level = string.IsNullOrWhiteSpace(detail) ? "minimal" : detail.Trim();
+        if (level is not ("minimal" or "full"))
+        {
+            return CreateErrorResult(BuildErrorJson("template/detail", $"Unknown detail \"{level}\".", ("detail", level), "use minimal or full"));
+        }
+
+        return new CallToolResult
+        {
+            IsError = false,
+            Content = [new TextContentBlock { Text = Templates.Reply(name, level == "full").ToJsonString(Relaxed) }],
+        };
+    }
+
+    [McpServerTool(
         Name = "archify_validate",
         Title = "Validate Archify Specification",
         ReadOnly = true,
@@ -67,8 +121,12 @@ public sealed class ArchifyTools : IDisposable
     public Task<CallToolResult> ValidateAsync(
         [Description("Diagram type: architecture, workflow, sequence, dataflow, lifecycle, erd, tree, class, timeline, waterfall, or explainer (a one-page answer from a .md or .json draft).")]
         string type,
-        [Description("Path to the input JSON specification file, or the explainer draft (.md or .json) (resolved relative to cwd when not absolute).")]
-        string input,
+        [Description(InputDescription)]
+        string? input = null,
+        [Description(DiagramDescription)]
+        JsonNode? diagram = null,
+        [Description(MarkdownDescription)]
+        string? markdown = null,
         [Description("When true, emit the resolved layout geometry report (--layout-json, every type except explainer) instead of the validation receipt.")]
         bool layoutJson = false,
         [Description("When true, add the layout geometry report to a passing validation receipt as its `layout` key (--with-layout). Not with layoutJson or explainer.")]
@@ -83,7 +141,7 @@ public sealed class ArchifyTools : IDisposable
         string? cwd = null,
         CancellationToken cancellationToken = default)
     {
-        var argv = new List<string> { "validate", type ?? string.Empty, input ?? string.Empty, "--json" };
+        var argv = new List<string> { "validate", type ?? string.Empty, InputSlot, "--json" };
         if (layoutJson)
         {
             argv.Add("--layout-json");
@@ -107,7 +165,7 @@ public sealed class ArchifyTools : IDisposable
         }
 
         AddWriting(argv, writing);
-        return ExecuteCliAsync(argv, cwd, cancellationToken);
+        return ExecuteWithInputAsync(argv, input, diagram, markdown, cwd, cancellationToken);
     }
 
     [McpServerTool(
@@ -121,8 +179,12 @@ public sealed class ArchifyTools : IDisposable
     public Task<CallToolResult> RenderAsync(
         [Description("Diagram type: architecture, workflow, sequence, dataflow, lifecycle, erd, tree, class, timeline, waterfall, or explainer (a one-page answer from a .md or .json draft).")]
         string type,
-        [Description("Path to the input JSON specification file, or the explainer draft (.md or .json) (resolved relative to cwd when not absolute).")]
-        string input,
+        [Description(InputDescription)]
+        string? input = null,
+        [Description(DiagramDescription)]
+        JsonNode? diagram = null,
+        [Description(MarkdownDescription)]
+        string? markdown = null,
         [Description("Optional output HTML file path. When omitted, uses meta.output from the JSON specification or <type>.html.")]
         string? output = null,
         [Description("Optional quality profile override: 'standard' or 'showcase'.")]
@@ -133,7 +195,7 @@ public sealed class ArchifyTools : IDisposable
         string? cwd = null,
         CancellationToken cancellationToken = default)
     {
-        var argv = new List<string> { "render", type ?? string.Empty, input ?? string.Empty };
+        var argv = new List<string> { "render", type ?? string.Empty, InputSlot };
         if (!string.IsNullOrWhiteSpace(output))
         {
             argv.Add(output.Trim());
@@ -151,7 +213,7 @@ public sealed class ArchifyTools : IDisposable
             argv.Add(repoRoot.Trim());
         }
 
-        return ExecuteCliAsync(argv, cwd, cancellationToken);
+        return ExecuteWithInputAsync(argv, input, diagram, markdown, cwd, cancellationToken);
     }
 
     [McpServerTool(
@@ -165,10 +227,14 @@ public sealed class ArchifyTools : IDisposable
     public Task<CallToolResult> FinalizeAsync(
         [Description("Diagram type: architecture, workflow, sequence, dataflow, lifecycle, erd, tree, class, timeline, waterfall, or explainer (a one-page answer from a .md or .json draft).")]
         string type,
-        [Description("Path to the input JSON specification file, or the explainer draft (.md or .json) (resolved relative to cwd when not absolute).")]
-        string input,
         [Description("Required output HTML file path (resolved relative to cwd when not absolute).")]
         string output,
+        [Description(InputDescription)]
+        string? input = null,
+        [Description(DiagramDescription)]
+        JsonNode? diagram = null,
+        [Description(MarkdownDescription)]
+        string? markdown = null,
         [Description("Optional path for the full finalize receipt JSON (--receipt).")]
         string? receipt = null,
         [Description("Optional directory for browser-check and finalize sidecars (--out-dir).")]
@@ -177,7 +243,7 @@ public sealed class ArchifyTools : IDisposable
         string? quality = null,
         [Description("Optional repository root path (--repo-root) for verifying source references.")]
         string? repoRoot = null,
-        [Description("Optional expected SHA-256 hex digest of the input candidate file (--candidate-sha256).")]
+        [Description("Optional expected SHA-256 hex digest of the input candidate file (--candidate-sha256). For a file in input; leave it out with diagram or markdown.")]
         string? candidateSha256 = null,
         [Description("Optional explainer writing-check mode: 'warn' (default), 'strict' or 'off'. Pass it only with type 'explainer': the other types refuse it (cli/unsupported-option).")]
         string? writing = null,
@@ -187,7 +253,7 @@ public sealed class ArchifyTools : IDisposable
         string? cwd = null,
         CancellationToken cancellationToken = default)
     {
-        var argv = new List<string> { "finalize", type ?? string.Empty, input ?? string.Empty, output ?? string.Empty, "--json" };
+        var argv = new List<string> { "finalize", type ?? string.Empty, InputSlot, output ?? string.Empty, "--json" };
         if (!string.IsNullOrWhiteSpace(receipt))
         {
             argv.Add("--receipt");
@@ -224,7 +290,7 @@ public sealed class ArchifyTools : IDisposable
             argv.Add("--browser-check");
         }
 
-        return ExecuteCliAsync(argv, cwd, cancellationToken);
+        return ExecuteWithInputAsync(argv, input, diagram, markdown, cwd, cancellationToken);
     }
 
     [McpServerTool(
@@ -280,6 +346,102 @@ public sealed class ArchifyTools : IDisposable
         }
     }
 
+    // argv position 2 of the three commands that read a document: replaced by the input path once it is known.
+    private const string InputSlot = "";
+
+    /// <summary>Runs a command on the one source the client gave. An inline document is written to a directory of its own for the
+    /// run; Scrub hides that path in the reply.</summary>
+    private async Task<CallToolResult> ExecuteWithInputAsync(
+        List<string> argv,
+        string? input,
+        JsonNode? diagram,
+        string? markdown,
+        string? cwd,
+        CancellationToken cancellationToken)
+    {
+        // Some clients send the object as text; it is then parsed here.
+        var diagramText = diagram is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+        string?[] given = [string.IsNullOrWhiteSpace(input) ? null : "input", diagram is null || diagramText?.Trim() == "" ? null : "diagram", string.IsNullOrWhiteSpace(markdown) ? null : "markdown"];
+        var sources = given.OfType<string>().ToArray();
+        if (sources.Length != 1)
+        {
+            return CreateErrorResult(BuildErrorJson(
+                "input/source",
+                sources.Length == 0 ? "No document was given." : $"More than one document was given: {string.Join(", ", sources)}.",
+                ("given", string.Join(", ", sources)),
+                "give exactly one of input (a file path), diagram (a JSON object) and markdown (an explainer draft)"));
+        }
+
+        if (sources[0] == "markdown" && argv[1] != "explainer")
+        {
+            return CreateErrorResult(BuildErrorJson(
+                "input/markdown-type",
+                $"markdown is for type \"explainer\" only, not \"{argv[1]}\".",
+                ("type", argv[1]),
+                "pass the diagram as a JSON object in diagram"));
+        }
+
+        if (sources[0] == "diagram")
+        {
+            var reason = "it is another kind of value";
+            try
+            {
+                diagram = diagramText is null ? diagram : JsonNode.Parse(diagramText);
+            }
+            catch (JsonException error)
+            {
+                diagram = null;
+                reason = error.Message;
+            }
+
+            if (diagram is not JsonObject)
+            {
+                return CreateErrorResult(BuildErrorJson(
+                    "input/diagram-json", $"diagram is not a JSON object: {reason}", ("type", argv[1]), "pass the diagram as a JSON object"));
+            }
+        }
+
+        if (sources[0] == "input")
+        {
+            argv[2] = input!;
+            return await ExecuteCliAsync(argv, cwd, cancellationToken).ConfigureAwait(false);
+        }
+
+        var directory = Path.Combine(TempRoot, $"archify-mcp-inline-{Guid.NewGuid():N}");
+        try
+        {
+            Directory.CreateDirectory(directory);
+            argv[2] = Path.Combine(directory, sources[0] == "markdown" ? "input.md" : "input.json");
+            // Compact, without a final newline: finalize's repair of source ranges rewrites only a file in upstream's own format, and a
+            // repair of this file would be lost.
+            await File.WriteAllTextAsync(argv[2], sources[0] == "markdown" ? markdown : diagram!.ToJsonString(Relaxed), cancellationToken).ConfigureAwait(false);
+            return await ExecuteCliAsync(argv, cwd, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                // A leftover in the temp folder must not replace the result.
+            }
+        }
+    }
+
+    // The path of an inline document in a reply: from its drive or temp root, with any number of backslashes per separator (a JSON
+    // string, or JSON quoted inside JSON) and in a short or long spelling. Also in the reply of a later archify_patch, whose page
+    // remembers its draft. A path starts after a delimiter, or after an escaped line break in a JSON string: the "s:/" of an earlier
+    // URL is no drive.
+    [GeneratedRegex(@"(?:(?:(?<![A-Za-z0-9_])|(?<=\\[nrt]))[A-Za-z]:[\\/][^"":\r\n]*?|(?:(?<![^\s""'=(,\[])|(?<=\\[nrt]))/(?:[^"":\s,]*/)?)archify-mcp-inline-[0-9a-f]{32}(?:[\\/]+input\.(?:json|md))?")]
+    private static partial Regex InlinePath();
+
+    internal static string Scrub(string text) =>
+        InlinePath().Replace(text, "(inline)")
+            // finalize's codeAnalysisOffer: the command works without the diagram, not with a path that is gone.
+            .Replace("\"--ir\",\"(inline)\",", string.Empty, StringComparison.Ordinal);
+
     internal async Task<CallToolResult> ExecuteCliAsync(
         IReadOnlyList<string> argv,
         string? cwd,
@@ -296,17 +458,17 @@ public sealed class ArchifyTools : IDisposable
             }
             catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
             {
-                return CreateErrorResult(BuildCwdErrorJson(cwd, ex.Message));
+                return CreateErrorResult(BuildErrorJson("input/cwd-invalid", ex.Message, ("cwd", cwd)));
             }
 
             if (File.Exists(effectiveCwd))
             {
-                return CreateErrorResult(BuildCwdErrorJson(cwd, $"Working directory is a file, not a directory: {effectiveCwd}"));
+                return CreateErrorResult(BuildErrorJson("input/cwd-invalid", $"Working directory is a file, not a directory: {effectiveCwd}", ("cwd", cwd)));
             }
 
             if (!Directory.Exists(effectiveCwd))
             {
-                return CreateErrorResult(BuildCwdErrorJson(cwd, $"Working directory does not exist: {effectiveCwd}"));
+                return CreateErrorResult(BuildErrorJson("input/cwd-invalid", $"Working directory does not exist: {effectiveCwd}", ("cwd", cwd)));
             }
         }
         else
@@ -330,8 +492,8 @@ public sealed class ArchifyTools : IDisposable
                 exitCode = await Task.Run(() => Archify.Net.Cli.Cli.Run(argsArray, io), cancellationToken).ConfigureAwait(false);
             }
 
-            var outText = stdoutBuilder.ToString().TrimEnd('\r', '\n');
-            var errText = stderrBuilder.ToString().TrimEnd('\r', '\n');
+            var outText = Scrub(stdoutBuilder.ToString().TrimEnd('\r', '\n'));
+            var errText = Scrub(stderrBuilder.ToString().TrimEnd('\r', '\n'));
 
             if (exitCode == 0)
             {
@@ -344,7 +506,7 @@ public sealed class ArchifyTools : IDisposable
 
             var errorPayload = !string.IsNullOrWhiteSpace(outText)
                 ? outText
-                : (!string.IsNullOrWhiteSpace(errText) ? errText : $"Command '{string.Join(' ', argv)}' exited with code {exitCode}.");
+                : (!string.IsNullOrWhiteSpace(errText) ? errText : Scrub($"Command '{string.Join(' ', argv)}' exited with code {exitCode}."));
 
             return CreateErrorResult(errorPayload);
         }
@@ -361,29 +523,18 @@ public sealed class ArchifyTools : IDisposable
             Content = [new TextContentBlock { Text = text }],
         };
 
-    private static string BuildCwdErrorJson(string rawCwd, string message)
+    private static string BuildErrorJson(string code, string message, (string Name, string Value) subject, params string[] supportedFixes)
     {
-        using var stream = new MemoryStream();
-        using (var writer = new Utf8JsonWriter(stream))
+        var diagnostic = new JsonObject
         {
-            writer.WriteStartObject();
-            writer.WriteBoolean("ok", false);
-            writer.WriteString("stage", "input");
-            writer.WriteString("error", message);
-            writer.WriteStartArray("diagnostics");
-            writer.WriteStartObject();
-            writer.WriteString("code", "input/cwd-invalid");
-            writer.WriteString("severity", "error");
-            writer.WriteStartObject("subject");
-            writer.WriteString("cwd", rawCwd);
-            writer.WriteEndObject();
-            writer.WriteString("message", message);
-            writer.WriteEndObject();
-            writer.WriteEndArray();
-            writer.WriteEndObject();
+            ["code"] = code, ["severity"] = "error", ["subject"] = new JsonObject { [subject.Name] = subject.Value }, ["message"] = message,
+        };
+        if (supportedFixes.Length > 0)
+        {
+            diagnostic["supportedFixes"] = new JsonArray([.. supportedFixes.Select(fix => (JsonNode)fix)]);
         }
 
-        return Encoding.UTF8.GetString(stream.ToArray());
+        return new JsonObject { ["ok"] = false, ["stage"] = "input", ["error"] = message, ["diagnostics"] = new JsonArray(diagnostic) }.ToJsonString(Relaxed);
     }
 
     public void Dispose()

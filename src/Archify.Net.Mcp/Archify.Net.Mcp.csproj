@@ -15,6 +15,9 @@
     <None Include="..\..\LICENSE;..\..\NOTICE;..\..\LICENSE-MIT;..\..\THIRD_PARTY_NOTICES.md" Pack="true" PackagePath="" Visible="false" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Archify.Net.Mcp.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="ModelContextProtocol" Version="2.2.0" />
   </ItemGroup>
   <ItemGroup>

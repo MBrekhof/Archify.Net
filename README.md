@@ -324,7 +324,11 @@ The deviations are in [`docs/deviations.md`](docs/deviations.md#code-analysis-po
 
 ## MCP server and skill
 
-`src/Archify.Net.Mcp` is the `archify-mcp` stdio MCP server (`ModelContextProtocol` 2.2.0). It dispatches its five tools in-process through `Archify.Net.Cli`.
+`src/Archify.Net.Mcp` is the `archify-mcp` stdio MCP server (`ModelContextProtocol` 2.2.0). It dispatches its tools in-process through `Archify.Net.Cli`.
+
+A client needs neither the skill nor a way to write files: `archify_get_template` returns a valid starting document for each of the
+ten diagram types, and `archify_validate`, `archify_render` and `archify_finalize` take the document itself in `diagram` (JSON) or
+`markdown` (an explainer) as well as a path in `input`. Exactly one of the three.
 
 Pack and install both dotnet tools (and the Chromium headless shell for `archify_finalize`):
 
@@ -364,9 +368,10 @@ Tools exposed by `archify-mcp`:
 | Tool | Parameters | Description |
 |---|---|---|
 | `archify_guide` | `query?`, `lang?` (`"en"` \| `"zh"`) | Recommend a diagram type and scenario recipe for a plain-language scenario or question, or list all scenario recipes when `query` is omitted. |
-| `archify_validate` | `type`, `input`, `layoutJson?`, `withLayout?`, `quality?`, `repoRoot?`, `writing?`, `cwd?` | Validate a JSON specification against schema, layout and composition rules, or emit the resolved layout geometry report (`--layout-json`) when `layoutJson` is `true`; `withLayout` adds that report to a passing receipt (`--with-layout`). |
-| `archify_render` | `type`, `input`, `output?`, `quality?`, `repoRoot?`, `cwd?` | Render a JSON specification directly to a standalone HTML file and return the resolved output HTML path written by the CLI. |
-| `archify_finalize` | `type`, `input`, `output`, `receipt?`, `outDir?`, `quality?`, `repoRoot?`, `candidateSha256?`, `writing?`, `browserCheck?`, `cwd?` | Run `validate`, `deliver`, strict `check` and headless Chromium `browser-check`, returning the compact JSON finalize receipt. For an `explainer`, the browser check runs only when `browserCheck` is `true`. |
+| `archify_get_template` | `type`, `detail?` (`"minimal"` \| `"full"`) | Return a valid starting document for a diagram type, with text length budgets, tips and the next calls; `"full"` adds the JSON schema. Not for `explainer`. |
+| `archify_validate` | `type`, `input?`, `diagram?`, `markdown?`, `layoutJson?`, `withLayout?`, `quality?`, `repoRoot?`, `writing?`, `cwd?` | Validate a JSON specification against schema, layout and composition rules, or emit the resolved layout geometry report (`--layout-json`) when `layoutJson` is `true`; `withLayout` adds that report to a passing receipt (`--with-layout`). |
+| `archify_render` | `type`, `input?`, `diagram?`, `markdown?`, `output?`, `quality?`, `repoRoot?`, `cwd?` | Render a JSON specification directly to a standalone HTML file and return the resolved output HTML path written by the CLI. |
+| `archify_finalize` | `type`, `output`, `input?`, `diagram?`, `markdown?`, `receipt?`, `outDir?`, `quality?`, `repoRoot?`, `candidateSha256?`, `writing?`, `browserCheck?`, `cwd?` | Run `validate`, `deliver`, strict `check` and headless Chromium `browser-check`, returning the compact JSON finalize receipt. For an `explainer`, the browser check runs only when `browserCheck` is `true`. |
 | `archify_patch` | `artifact`, `panelId`, `replacement`, `output`, `quality?`, `repoRoot?`, `writing?`, `cwd?` | Replace one panel of a delivered explainer page with a Markdown panel of the same stable id, and return the JSON patch receipt. |
 
 CLI exit code `0` maps to `IsError = false`; exit codes `1` and `2` map to `IsError = true` with the full JSON receipt or diagnostic text in the tool result content.
@@ -456,7 +461,7 @@ src/Archify.Net.Core/        the library
   Explainer/                 the explainer type: parser, validator, preparation, renderer, checker, panel patch, and the chart entry points
 src/Archify.Net.CodeAnalysis/ Code Analysis: config, module graph, rules, review and baseline, overview, diagram alignment, check, prepare, the page and the C# extractor
 src/Archify.Net.Cli/         the archify dotnet tool: dispatch, commands, delivery (lock, journal, sidecars), browser gates, finalize
-src/Archify.Net.Mcp/         the archify-mcp stdio MCP server (archify_guide, archify_validate, archify_render, archify_finalize, archify_patch)
+src/Archify.Net.Mcp/         the archify-mcp stdio MCP server (archify_guide, archify_get_template, archify_validate, archify_render, archify_finalize, archify_patch)
 skill/archify/               self-contained agent skill package (SKILL.md, references/, schemas/, examples/)
 tests/Archify.Net.Core.Tests xUnit suite
 tests/Archify.Net.Cli.Tests  xUnit suite for the CLI (fixtures in tests/fixtures/cli)
