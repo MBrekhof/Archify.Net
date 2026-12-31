@@ -35,12 +35,18 @@ Updated 2026-12-27: **MCP-002 (`archify_get_template`, inline diagrams)** is bui
 
 Updated 2026-12-27 (after MCP-002): **DIST-004 (version 1.2.0)**: the version is raised and the zip and tool packages are rebuilt.
 
+Updated 2026-12-31: **the re-pin to upstream v3.5.0 is planned (PORT-049)** on branch `repin-350`, cut from `master` `c9e55ae`. No code yet.
+
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- Upstream released v3.4.0 on 2026-12-19 (341 commits after v3.3.5; layout and routing changed for most types). No re-pin is planned.
-- No card is chosen; Martin picks. Read CARD-3642 before adding text about languages to this repository.
+- **PORT-050 (CARD-3793), the first card of the re-pin to v3.5.0, waits for Martin's go.** Its six tasks are in
+  `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`, with the chain of 21 cards (PORT-050 to PORT-070) and the decisions.
+  Work stays on `repin-350`; `master` stays at v3.3.5 until the chain closes. Reviews: Gemini (agy) (Martin, 2026-12-31).
+- The area surveys behind the plan are git-ignored, on this machine only: `.superpowers/sdd/2026-12-31-port049/`.
+- `C:\projects\archify` is still at v3.3.5; PORT-050 moves it. The untracked `excalidraw.log` there is not ours: leave it.
+- Read CARD-3642 before adding text about languages to this repository.
 - Open: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), and UPSTREAM-020 (to reproduce first).
@@ -49,7 +55,7 @@ Updated 2026-12-27 (after MCP-002): **DIST-004 (version 1.2.0)**: the version is
 
 - `src/Archify.Net.Mcp/Templates.cs` holds the examples, text budgets and tips. After a change there, run `McpTemplateAndInlineTests`
   with the Browser category: it checks every template and every budget.
-- A re-pin to v3.4.0 or later should replace `Templates.cs` by a port of upstream's `guide --draft`.
+- PORT-065 replaces `Templates.cs` by a port of upstream's `guide --draft`.
 
 ## State: DIST-003, versions (2026-12-19)
 
