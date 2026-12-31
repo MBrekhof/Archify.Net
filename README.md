@@ -203,9 +203,12 @@ var result = ArchifyNet.Render(DiagramType.Architecture, diagram, new RenderOpti
 
 - The diagram needs `meta.repository` (`url` and a 40-hex `revision`, optionally `provider` and `link_mode`) and
   `sources` on its nodes.
-- `git` must be on PATH. The port runs it as a child process, as upstream does. `Render` with `RepoRoot` runs git
-  synchronously with no timeout (as upstream), so it can block if git stalls (for example a repo on a stalled network
-  share), and each git call holds dedicated threads (not thread-pool threads) while it runs.
+- `git` must be on PATH, in an absolute entry: a `git` in the current directory is never run. The port runs it as a child
+  process, as upstream does. `Render` with `RepoRoot` runs git synchronously: a git call that stalls (for example a repo on
+  a stalled network share) is killed after 60 seconds, and each call holds dedicated threads (not thread-pool threads)
+  while it runs.
+- No inherited `GIT_*` variable reaches git, so a git hook's `GIT_DIR` cannot redirect it. A `safe.directory` passed only
+  through `GIT_CONFIG_*` variables therefore has no effect; put it in the user's git configuration.
 - Before rendering, the load gates verify the clone against the diagram: the origin remote identifies the same repository
   as `meta.repository.url`, the revision exists in the clone, and every cited file and line range exists at that revision.
   A failure comes back as a `repository-evidence/*` diagnostic with upstream's code and message.

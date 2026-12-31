@@ -1,0 +1,407 @@
+{
+  "ok": true,
+  "artifact": {
+    "sha256": "675fa84d1d05c13e8902faee143f76007ef4f6b5ff5658a3af8bd47f7914b031",
+    "bytes": 12455
+  },
+  "checks": [
+    {
+      "name": "single_svg",
+      "ok": true,
+      "details": [
+        "found 1 <svg> block(s)"
+      ]
+    },
+    {
+      "name": "finite_svg",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "orthogonal_arrows",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "label_route_clearance",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "relationship_crossings",
+      "ok": true,
+      "details": [
+        "[composition/proper-crossing] standard relationship \"c0\" -> \"d0\" crosses relationship \"a0\" -> \"b0\" at [150, 70]",
+        "[composition/proper-crossing] standard relationship \"c1\" -> \"d1\" crosses relationship \"a1\" -> \"b1\" at [150, 180]",
+        "[composition/proper-crossing] standard relationship \"c2\" -> \"d2\" crosses relationship \"a2\" -> \"b2\" at [150, 290]",
+        "[composition/proper-crossing] standard relationship \"c3\" -> \"d3\" crosses relationship \"a3\" -> \"b3\" at [150, 400]",
+        "[composition/proper-crossing] standard relationship \"c4\" -> \"d4\" crosses relationship \"a4\" -> \"b4\" at [150, 510]",
+        "[composition/proper-crossing] standard relationship \"c5\" -> \"d5\" crosses relationship \"a5\" -> \"b5\" at [150, 620]",
+        "[composition/proper-crossing] standard relationship \"c6\" -> \"d6\" crosses relationship \"a6\" -> \"b6\" at [150, 730]",
+        "[composition/proper-crossing] standard relationship \"c7\" -> \"d7\" crosses relationship \"a7\" -> \"b7\" at [150, 840]",
+        "[composition/proper-crossing] standard relationship \"c8\" -> \"d8\" crosses relationship \"a8\" -> \"b8\" at [150, 950]"
+      ]
+    },
+    {
+      "name": "relationship_corridors",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "container_border_runs",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "route_rhythm",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "legend_clearance",
+      "ok": true,
+      "details": [
+        "no legend marker found"
+      ]
+    }
+  ],
+  "composition": {
+    "schemaVersion": 1,
+    "profile": "standard",
+    "status": "pass",
+    "summary": {
+      "errors": 0,
+      "warnings": 10
+    },
+    "metrics": {
+      "properCrossings": 9,
+      "resolvedCrossovers": 3,
+      "ambiguousCorridors": 0,
+      "arrowheadCollisions": 0,
+      "containerBorderRuns": 0,
+      "labelRouteClearanceIssues": 0,
+      "labelCanvasOverflowIssues": 0,
+      "minLabelRouteClearance": null,
+      "desktopReadabilityIssues": 0,
+      "viewportHeightIssues": 1,
+      "minProjectedNodeTextPx": null,
+      "maxBends": 0,
+      "routesOverSuggestedBends": 0,
+      "maxStretch": 1,
+      "routesOverSuggestedStretch": 0,
+      "minSegmentPx": 80,
+      "minInteriorSegmentPx": null,
+      "shortSegmentCount": 0,
+      "shortEndpointSegmentCount": 0,
+      "shortInteriorSegmentCount": 0,
+      "microSegmentCount": 0
+    },
+    "suggestedLimits": {
+      "bendsPerRelationship": 2,
+      "stretch": 1.35,
+      "segmentPx": 16,
+      "microSegmentPx": 8
+    },
+    "routeReview": {
+      "crossings": [
+        {
+          "left": {
+            "from": "c9",
+            "to": "d9",
+            "label": "",
+            "collectionIndex": 18,
+            "artifactIndex": 19
+          },
+          "right": {
+            "from": "a9",
+            "to": "b9",
+            "label": "",
+            "collectionIndex": 19,
+            "artifactIndex": 20
+          },
+          "point": [
+            150,
+            1060
+          ]
+        },
+        {
+          "left": {
+            "from": "c10",
+            "to": "d10",
+            "label": "",
+            "collectionIndex": 20,
+            "artifactIndex": 21
+          },
+          "right": {
+            "from": "a10",
+            "to": "b10",
+            "label": "",
+            "collectionIndex": 21,
+            "artifactIndex": 22
+          },
+          "point": [
+            150,
+            1170
+          ]
+        },
+        {
+          "left": {
+            "from": "c11",
+            "to": "d11",
+            "label": "",
+            "collectionIndex": 22,
+            "artifactIndex": 23
+          },
+          "right": {
+            "from": "a11",
+            "to": "b11",
+            "label": "",
+            "collectionIndex": 23,
+            "artifactIndex": 24
+          },
+          "point": [
+            150,
+            1280
+          ]
+        }
+      ],
+      "detours": []
+    },
+    "leadingSpace": {
+      "measured": false,
+      "reviewSuggested": false
+    },
+    "desktopReadability": {
+      "budgetBasis": "legacy-930",
+      "readerContract": null,
+      "availableDiagramWidth": 930,
+      "actualBudgetPx": 930,
+      "limit": "legacy",
+      "requestedTargetPx": null,
+      "requestedTargetMet": null,
+      "hardFloorPx": 6,
+      "hardFloorMet": null,
+      "minimumOwner": null,
+      "minimumSourceTextPx": null,
+      "minimumProjectedTextPx": null,
+      "semanticTextCount": 0
+    },
+    "issues": [
+      {
+        "severity": "warning",
+        "code": "composition/proper-crossing",
+        "relationship": {
+          "from": "c0",
+          "to": "d0",
+          "label": "",
+          "collectionIndex": 0,
+          "artifactIndex": 1
+        },
+        "otherRelationship": {
+          "from": "a0",
+          "to": "b0",
+          "label": "",
+          "collectionIndex": 1,
+          "artifactIndex": 2
+        },
+        "point": [
+          150,
+          70
+        ]
+      },
+      {
+        "severity": "warning",
+        "code": "composition/proper-crossing",
+        "relationship": {
+          "from": "c1",
+          "to": "d1",
+          "label": "",
+          "collectionIndex": 2,
+          "artifactIndex": 3
+        },
+        "otherRelationship": {
+          "from": "a1",
+          "to": "b1",
+          "label": "",
+          "collectionIndex": 3,
+          "artifactIndex": 4
+        },
+        "point": [
+          150,
+          180
+        ]
+      },
+      {
+        "severity": "warning",
+        "code": "composition/proper-crossing",
+        "relationship": {
+          "from": "c2",
+          "to": "d2",
+          "label": "",
+          "collectionIndex": 4,
+          "artifactIndex": 5
+        },
+        "otherRelationship": {
+          "from": "a2",
+          "to": "b2",
+          "label": "",
+          "collectionIndex": 5,
+          "artifactIndex": 6
+        },
+        "point": [
+          150,
+          290
+        ]
+      },
+      {
+        "severity": "warning",
+        "code": "composition/proper-crossing",
+        "relationship": {
+          "from": "c3",
+          "to": "d3",
+          "label": "",
+          "collectionIndex": 6,
+          "artifactIndex": 7
+        },
+        "otherRelationship": {
+          "from": "a3",
+          "to": "b3",
+          "label": "",
+          "collectionIndex": 7,
+          "artifactIndex": 8
+        },
+        "point": [
+          150,
+          400
+        ]
+      },
+      {
+        "severity": "warning",
+        "code": "composition/proper-crossing",
+        "relationship": {
+          "from": "c4",
+          "to": "d4",
+          "label": "",
+          "collectionIndex": 8,
+          "artifactIndex": 9
+        },
+        "otherRelationship": {
+          "from": "a4",
+          "to": "b4",
+          "label": "",
+          "collectionIndex": 9,
+          "artifactIndex": 10
+        },
+        "point": [
+          150,
+          510
+        ]
+      },
+      {
+        "severity": "warning",
+        "code": "composition/proper-crossing",
+        "relationship": {
+          "from": "c5",
+          "to": "d5",
+          "label": "",
+          "collectionIndex": 10,
+          "artifactIndex": 11
+        },
+        "otherRelationship": {
+          "from": "a5",
+          "to": "b5",
+          "label": "",
+          "collectionIndex": 11,
+          "artifactIndex": 12
+        },
+        "point": [
+          150,
+          620
+        ]
+      },
+      {
+        "severity": "warning",
+        "code": "composition/proper-crossing",
+        "relationship": {
+          "from": "c6",
+          "to": "d6",
+          "label": "",
+          "collectionIndex": 12,
+          "artifactIndex": 13
+        },
+        "otherRelationship": {
+          "from": "a6",
+          "to": "b6",
+          "label": "",
+          "collectionIndex": 13,
+          "artifactIndex": 14
+        },
+        "point": [
+          150,
+          730
+        ]
+      },
+      {
+        "severity": "warning",
+        "code": "composition/proper-crossing",
+        "relationship": {
+          "from": "c7",
+          "to": "d7",
+          "label": "",
+          "collectionIndex": 14,
+          "artifactIndex": 15
+        },
+        "otherRelationship": {
+          "from": "a7",
+          "to": "b7",
+          "label": "",
+          "collectionIndex": 15,
+          "artifactIndex": 16
+        },
+        "point": [
+          150,
+          840
+        ]
+      },
+      {
+        "severity": "warning",
+        "code": "composition/proper-crossing",
+        "relationship": {
+          "from": "c8",
+          "to": "d8",
+          "label": "",
+          "collectionIndex": 16,
+          "artifactIndex": 17
+        },
+        "otherRelationship": {
+          "from": "a8",
+          "to": "b8",
+          "label": "",
+          "collectionIndex": 17,
+          "artifactIndex": 18
+        },
+        "point": [
+          150,
+          950
+        ]
+      },
+      {
+        "severity": "warning",
+        "code": "composition/viewport-height",
+        "readerFit": null,
+        "viewBoxWidth": 400,
+        "viewBoxHeight": 1400,
+        "viewportWidth": 1440,
+        "viewportHeight": 900,
+        "ratio": 0.29,
+        "wideRatio": 1.55,
+        "svgWidthPx": 1346,
+        "svgHeightPx": 4711,
+        "fixedChromePx": 126,
+        "pageHeightPx": 4837,
+        "overflowPx": 3937,
+        "detail": "[composition/viewport-height] Preserve every node, relationship, and label. This 400x1400 canvas (ratio 0.29) declares no intrinsic-height fit and is below the 1.55 wide ratio, so the desktop Reader can neither narrow it nor accept vertical scroll: it renders 4711px tall at the full 1346px width and the page reaches 4837px before cards against 900px, a certain visual-check failure. Either compact vertical spacing so meta.viewBox height is at most 258 at this width, or spread content sideways so the width is at least 2170 at this height; for architecture and readable-v2 workflow, omitting meta.viewBox lets the renderer size the canvas and declare the fit."
+      }
+    ]
+  }
+}

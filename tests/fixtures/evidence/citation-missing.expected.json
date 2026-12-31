@@ -1,0 +1,47 @@
+{
+  "diagnostics": [
+    {
+      "code": "repository-evidence/file-missing",
+      "severity": "error",
+      "message": "/connections/0/citations/0/path does not identify a file or directory at revision 77eb757055fa2c17900278114600cfe23c3957d1.",
+      "subject": {
+        "surface": "repository-evidence",
+        "path": "/connections/0/citations/0/path",
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 0,
+        "edgeId": "e"
+      },
+      "evidence": {
+        "sourcePath": "src/nope.js",
+        "revision": "77eb757055fa2c17900278114600cfe23c3957d1"
+      },
+      "supportedFixes": [
+        "use a file or directory path that exists at the pinned revision"
+      ]
+    },
+    {
+      "code": "repository-evidence/line-out-of-range",
+      "severity": "error",
+      "message": "/connections/0/citations/1 requests line 7, but src/store.js has 1 lines at revision 77eb757055fa2c17900278114600cfe23c3957d1.",
+      "subject": {
+        "surface": "repository-evidence",
+        "path": "/connections/0/citations/1",
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 0,
+        "edgeId": "e"
+      },
+      "evidence": {
+        "sourcePath": "src/store.js",
+        "line": 7,
+        "requestedLine": 7,
+        "lineCount": 1,
+        "revision": "77eb757055fa2c17900278114600cfe23c3957d1"
+      },
+      "supportedFixes": [
+        "reread src/store.js (1 lines) and cite the lines that show the fact"
+      ]
+    }
+  ]
+}

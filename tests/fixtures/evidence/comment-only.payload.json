@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "verified": true,
+  "repository": {
+    "url": "https://github.com/example/evidence-repo",
+    "revision": "f0378e6ad075285431c28533334fb7ae0bcb46e0",
+    "shortRevision": "f0378e6",
+    "label": "example/evidence-repo",
+    "href": "https://github.com/example/evidence-repo/tree/f0378e6ad075285431c28533334fb7ae0bcb46e0"
+  },
+  "referenceCount": 3,
+  "nodes": {
+    "users": [
+      {
+        "path": "src/commented.js",
+        "line": 1,
+        "endLine": 3,
+        "href": "https://github.com/example/evidence-repo/blob/f0378e6ad075285431c28533334fb7ae0bcb46e0/src/commented.js#L1-L3"
+      },
+      {
+        "path": "src/commented.js",
+        "line": 2,
+        "href": "https://github.com/example/evidence-repo/blob/f0378e6ad075285431c28533334fb7ae0bcb46e0/src/commented.js#L2"
+      }
+    ],
+    "auth": [
+      {
+        "path": "src/commented.js",
+        "line": 1,
+        "endLine": 4,
+        "href": "https://github.com/example/evidence-repo/blob/f0378e6ad075285431c28533334fb7ae0bcb46e0/src/commented.js#L1-L4"
+      }
+    ]
+  }
+}

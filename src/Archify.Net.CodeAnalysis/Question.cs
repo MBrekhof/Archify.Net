@@ -144,7 +144,7 @@ static class Question
 
     static void FillGit(JsonObject scope, string root)
     {
-        static string? Git(string cwd, params string[] args) => new GitRunner().Run(cwd, args, 16 * 1024 * 1024) is { Error: null, Status: 0 } run ? run.Text : null;
+        static string? Git(string cwd, params string[] args) => new GitRunner { Timeout = TimeSpan.FromSeconds(2) }.Run(cwd, args, 16 * 1024 * 1024) is { Error: null, Status: 0 } run ? run.Text : null;
         var top = Js.Trim(Git(root, "rev-parse", "--show-toplevel") ?? "");
         if (top.Length == 0 || SourceText.RealPath(top) is not { } repoRoot) { scope["reason"] = "Git repository root unavailable (no repository, Git unavailable, or query failed)."; return; }
         var relative = Path.GetRelativePath(repoRoot, SourceText.RealPath(root) ?? root).Replace('\\', '/');

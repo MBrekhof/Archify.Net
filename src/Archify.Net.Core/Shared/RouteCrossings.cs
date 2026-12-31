@@ -17,7 +17,7 @@ public sealed record CrossingPath(List<CrossingSegment> Segments, double[] Bound
 // A pinned label and the drawn paths around it, keyed by route (hasNewPinnedLabelCompetitor, pinnedLabelFitsNewRoute).
 public sealed record PinnedLabelScene<TRoute>(Rect Rect, double Distance, JsMap<TRoute, CrossingPath> Paths) where TRoute : notnull;
 
-// route-crossings.mjs at v3.3.5. Tests visible path commands, including the quadratic arcs used for corner rounding.
+// route-crossings.mjs at v3.5.0. Tests visible path commands, including the quadratic arcs used for corner rounding.
 // A junction between commands is interior to the path.
 public static class RouteCrossings
 {
@@ -184,6 +184,74 @@ public static class RouteCrossings
         var first = Subtract(control, start);
         var last = Subtract(end, control);
         return (new(2 * first.X, 2 * first.Y), Subtract(last, first));
+    }
+
+    // How often a drawn path passes from one side of a rounded frame to the other.
+    public static int CountRoundedRectCrossings(CrossingPath path, Rect frame, double radius = 0)
+    {
+        var (x, y, width, height) = (frame.X, frame.Y, frame.Width, frame.Height);
+        double[] rect = [x, y, x + width, y + height];
+        if (width <= 0 || height <= 0 || !Overlaps(path.Bounds, rect)) return 0;
+        // SVG copies rx to the missing ry, then clamps each to its own axis.
+        var (rx, ry) = (Math.Min(radius, width / 2), Math.Min(radius, height / 2));
+        var (left, right, top, bottom) = (x + rx, rect[2] - rx, y + ry, rect[3] - ry);
+        (Pt Center, double[] Quadrant)[] corners = rx > 0 && ry > 0 ?
+        [
+            (new(left, top), [x, y, left, top]), (new(right, top), [right, y, rect[2], top]),
+            (new(left, bottom), [x, bottom, left, rect[3]]), (new(right, bottom), [right, bottom, rect[2], rect[3]]),
+        ] : [];
+        int SideAt(Pt p)
+        {
+            var edge = Math.Min(Math.Min(p.X - x, p.Y - y), Math.Min(rect[2] - p.X, rect[3] - p.Y));
+            if (edge < -Epsilon) return -1;
+            // Use the flat-edge distance between the corners.
+            if (corners.Length > 0 && (p.X < left || p.X > right) && (p.Y < top || p.Y > bottom))
+            {
+                var dx = Math.Max(left - p.X, p.X - right) / rx;
+                var dy = Math.Max(top - p.Y, p.Y - bottom) / ry;
+                var distance = dx * dx + dy * dy;
+                if (distance > 1 + RoundOff) return -1;
+                if (distance >= 1 - RoundOff) return 0;
+            }
+            return edge > Epsilon ? 1 : 0;
+        }
+        static double Dot(Pt a, Pt b) => a.X * b.X + a.Y * b.Y;
+        var count = 0;
+        var previous = 0;   // undefined upstream
+        foreach (var segment in path.Segments)
+        {
+            var cuts = new List<double> { 0, 1 };
+            if (Overlaps(segment.Box, rect))
+            {
+                var (linear, quadratic) = segment.Control is { } control ? CurveTerms(segment.Start, control, segment.End)
+                    : (Subtract(segment.End, segment.Start), new Pt(0, 0));
+                void AddRoots(double[] terms) => cuts.AddRange(PolynomialRoots(terms, null).Select(root => root.T));
+                for (var index = 0; index < 4; index++)
+                {
+                    var axis = index % 2;
+                    AddRoots([Axis(segment.Start, axis) - rect[index], Axis(linear, axis), Axis(quadratic, axis)]);
+                }
+                foreach (var (center, quadrant) in corners)
+                {
+                    if (!Overlaps(segment.Box, quadrant)) continue;
+                    Pt Scaled(Pt p) => new(p.X / rx, p.Y / ry);
+                    var (a, b, c) = (Scaled(Subtract(segment.Start, center)), Scaled(linear), Scaled(quadratic));
+                    AddRoots([Dot(a, a) - 1, 2 * Dot(a, b), Dot(b, b) + 2 * Dot(a, c), 2 * Dot(b, c), Dot(c, c)]);
+                }
+                cuts.Sort();   // finite parameters in [0, 1], as in DrawnPathRectClearance
+            }
+            // Between roots the path stays on one side. Carry that side across
+            // command joins and ignore intervals that lie on the border.
+            for (var i = 1; i < cuts.Count; i++)
+            {
+                if (cuts[i] - cuts[i - 1] <= RoundOff) continue;
+                var side = SideAt(PointAt(segment, (cuts[i - 1] + cuts[i]) / 2));
+                if (side == 0) continue;
+                if (previous != 0 && previous != side) count++;
+                previous = side;
+            }
+        }
+        return count;
     }
 
     public static bool DrawnPathViolatesClearance(CrossingPath path, Rect rect, double clearance) =>

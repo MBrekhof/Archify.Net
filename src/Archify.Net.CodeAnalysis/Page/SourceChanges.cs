@@ -95,8 +95,7 @@ static partial class SourceChanges
     static void Compare(string root, JsonNode? repository, IReadOnlyDictionary<string, string> sources, Dictionary<string, Changes> result)
     {
         if (repository.Str("sourceKind") is not ("working-tree" or "git-tree") || repository.Str("baseRevision") is not { } baseRevision || !Revision().IsMatch(baseRevision)) return;
-        // ponytail: upstream also stops git after 10 seconds; GitRunner has no timeout.
-        var git = new GitRunner();
+        var git = new GitRunner { Timeout = TimeSpan.FromSeconds(10) };
         git.Environment["GIT_OPTIONAL_LOCKS"] = "0";
         var tree = git.Run(root, ["ls-tree", "-rz", "--full-tree", baseRevision], Limit);
         if (tree.Error is not null || tree.Status != 0) return;

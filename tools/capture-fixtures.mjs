@@ -608,6 +608,15 @@ const alData = {
     const { x, y, width, height } = alFrame;
     return [[[x, y], [x + width, y]], [[x + width, y], [x + width, y + height]], [[x + width, y + height], [x, y + height]], [[x, y + height], [x, y]]].map(([start, end]) => ({ start, end }));
   },
+  // PORT-052, v3.5.0. `blockedShafts: s`: every axis-aligned segment of a route as a rect s across. `preferredPositions`: two spots
+  // beside the label's own. `coversRouteStrokeForBand`: the named predicate, handed out once per row of the band.
+  blockedShafts: (size, scene) => new Map(scene.routes.map(({ relationIndex, points }) => [relationIndex, points.slice(1).flatMap((end, i) => {
+    const start = points[i];
+    if (start[0] !== end[0] && start[1] !== end[1]) return [];
+    return [{ x: Math.min(start[0], end[0]) - size / 2, y: Math.min(start[1], end[1]) - size / 2, width: Math.abs(end[0] - start[0]) + size, height: Math.abs(end[1] - start[1]) + size }];
+  })])),
+  preferredPositions: () => (label) => { alNote(18, label); return label.relationIndex % 3 === 2 ? undefined : [[label.lx, label.ly - 24], [label.lx + 45, label.ly]]; },
+  coversRouteStrokeForBand: (name) => (band, relationIndex) => { alNote(24 + relationIndex, band); return (rect) => { alNote(25, rect); return alPredicates[name](rect); }; },
 };
 const alVariants = [{}, { gridSweep: true }, { keepFallbackNearRoute: true }, { fallbackRing: false }, { maxOwnRouteDistance: 12 }, { placementBottom: 260 },
   { canMove: 'odd' }, { canMove: 'none' }, { allowsPlacement: 'lowHalf' }, { allowsPlacement: 'none' }, { requiresPlacement: 'all' }, { requiresPlacement: 'even', allowsPlacement: 'lowHalf' },
@@ -618,25 +627,51 @@ const alVariants = [{}, { gridSweep: true }, { keepFallbackNearRoute: true }, { 
   { repairOwnership: true, arrowheads: 1.5, clearanceBorders: 'frame' }, { searchBand: true }, { searchBand: true, arrowheads: 1.5, protectedEndpoints: 12 },
   { coversOwnShaft: 'shaft', preferShaftAttachment: true }, { coversRouteStroke: 'leftThird', searchBand: true },
   { arrowheads: 1.5, protectedEndpoints: 12, onlyProtectedEndpoints: true, ownershipMargin: 4, repairOwnership: true, searchBand: true, keepFallbackNearRoute: true,
-    coversRouteStroke: 'leftThird', preferShaftAttachment: true, coversOwnShaft: 'shaft', coversFrame: 'frameBand' }];
+    coversRouteStroke: 'leftThird', preferShaftAttachment: true, coversOwnShaft: 'shaft', coversFrame: 'frameBand' },
+  // PORT-052, v3.5.0: alone, then in the combinations the architecture and lifecycle renderers pass.
+  { preferredPositions: true, requiresPlacement: 'all' }, { preferClearOwnerSide: true, requiresPlacement: 'all' }, { blockedShafts: 4, searchBand: true, requiresPlacement: 'all', fallbackRing: false, maxOwnRouteDistance: 6 },
+  { coversOwnShaft: 'shaft', preferShaftAttachment: true, pureBandChecks: true, requiresPlacement: 'all' }, { coversOwnShaft: 'none', pureBandChecks: true, requiresPlacement: 'all' }, { coversOwnShaft: 'all', pureBandChecks: true, blockedShafts: 2, allowsPlacement: 'none' },
+  { searchBand: true, pureBandChecks: true, coversRouteStroke: 'leftThird', coversRouteStrokeForBand: 'leftThird', clearanceBorders: 'frame' },
+  { arrowheads: 1.5, protectedEndpoints: 12, ownershipMargin: 4, repairOwnership: true, searchBand: true, pureBandChecks: true, preferClearOwnerSide: true, preferredPositions: true, blockedShafts: 3,
+    coversRouteStroke: 'leftThird', coversRouteStrokeForBand: 'leftThird', preferShaftAttachment: true, coversOwnShaft: 'shaft', clearanceBorders: 'frame' }];
 // Every callback call goes into one running hash (which callback, then the rect it got), so the fixture pins the order of
 // the calls and the rect each one receives, not only the placement that results.
 let alLog = 0;
 const alNote = (id, rect) => { for (const value of [id, rect.x, rect.y, rect.width, rect.height]) alLog = (Math.imul(alLog, 31) + Math.round(value * 8)) | 0; };
 const alOptions = (variant, scene) => Object.fromEntries(Object.entries(variant).map(([key, value]) =>
   [key, alData[key] ? alData[key](value, scene) : typeof value === 'string' ? (rect) => { alNote(key.length, rect); return alPredicates[value](rect); } : value]));
-const alRow = (scene) => ({
-  calls: alVariants.map((variant) => { alLog = 0; al.placeAutomaticLabels({ ...scene, ...alOptions(variant, scene) }); return alLog; }),
-  scene,
-  results: alVariants.map((variant) => al.placeAutomaticLabels({ ...scene, ...alOptions(variant, scene) })
-    .map((rect, index) => ({ same: rect === scene.labels[index], x: rect.x, y: rect.y, lx: rect.lx ?? null, ly: rect.ly ?? null }))),
-});
+const alRow = (scene) => {
+  const calls = [];
+  const results = alVariants.map((variant) => {
+    alLog = 0;
+    const placed = al.placeAutomaticLabels({ ...scene, ...alOptions(variant, scene) });
+    calls.push(alLog);
+    return placed.map((rect, index) => ({ same: rect === scene.labels[index], x: rect.x, y: rect.y, lx: rect.lx ?? null, ly: rect.ly ?? null }));
+  });
+  return { calls, scene, results };
+};
 // The last 8 scenes carry labels without lx/ly: upstream then starts the fallback ring from a NaN anchor.
 const alRows = [...Array.from({ length: 48 }, alScene), ...Array.from({ length: 8 }, alScene).map((scene) => ({ ...scene, labels: scene.labels.map(({ lx, ly, ...label }) => label) }))].map(alRow);
+// PORT-052: captions wrapped onto two rows, whose anchor sits lower in the plate than the fixed 10.
+alRows.push(...alRows.slice(0, 10).map(({ scene }) => alRow({ ...scene, labels: scene.labels.map((label) => ({ ...label, height: 30, ly: label.y + 17.5 })) })));
 const alMoved = alVariants.map((_, v) => alRows.filter((row) => row.results[v].some((rect) => !rect.same)).length);
 const alDiffers = alVariants.map((_, v) => alRows.filter((row) => JSON.stringify(row.results[v]) !== JSON.stringify(row.results[0])).length);
 if (alMoved[0] < 20 || alMoved[7] !== 0 || alDiffers.slice(1).some((count) => count < 4)) throw new Error(`automatic-labels: thin coverage, moved ${alMoved}, differs ${alDiffers}`);
-if (!alRows.slice(48).some((row) => row.results[0].some((rect) => !rect.same))) throw new Error('automatic-labels: no label without lx/ly moved');
+if (!alRows.slice(48, 56).some((row) => row.results[0].some((rect) => !rect.same))) throw new Error('automatic-labels: no label without lx/ly moved');
+// A second route closer to the first free side of a label than its own route: the mirror position wins, unless it is blocked.
+const alMirror = (own, other, { width, height }, components = []) => {
+  const [lx, ly] = [(own[0][0] + own[1][0]) / 2, (own[0][1] + own[1][1]) / 2];
+  return alRow({ labels: [{ relation: {}, relationIndex: 0, label: 'r0', x: lx - width / 2, y: ly - 10, width, height, lx, ly }], routes: [{ relationIndex: 0, points: own }, { relationIndex: 1, points: other }], components, titles: [], viewBox: [600, 400] });
+};
+const [alDown, alAcross] = [[[300, 50], [300, 350]], [[100, 200], [500, 200]]];
+alRows.push(alMirror(alDown, [[229, 50], [229, 350]], { width: 60, height: 16 }), alMirror(alDown, [[229.5, 150], [229.5, 380]], { width: 60, height: 28 }), alMirror(alAcross, [[90, 175], [510, 175]], { width: 60, height: 10 }),
+  alMirror(alDown, [[229, 50], [229, 350]], { width: 60, height: 16 }, [{ x: 320, y: 60, width: 60, height: 280 }]), alMirror(alDown, [[229, 50], [229, 350], [371, 350], [371, 50]], { width: 60, height: 16 }));
+for (const option of ['preferClearOwnerSide', 'blockedShafts', 'preferredPositions']) {
+  const variant = alVariants.find((v) => v[option]), without = { ...variant, [option]: undefined };
+  const changed = alRows.filter(({ scene, results }) => JSON.stringify(results[alVariants.indexOf(variant)].map(({ x, y }) => [x, y]))
+    !== JSON.stringify(al.placeAutomaticLabels({ ...scene, ...alOptions(Object.fromEntries(Object.entries(without).filter(([, v]) => v !== undefined)), scene) }).map(({ x, y }) => [x, y]))).length;
+  if (changed < 3) throw new Error(`automatic-labels: ${option} changes only ${changed} rows`);
+}
 write('fixtures/js/automatic-labels.json', { variants: alVariants, fallbackDistance: al.fallbackLabelRouteDistance({ height: 16 }), rows: alRows });
 // V8's sort under a comparator that is no order: the tangent sort of route-crossings.mjs depends on the exact comparisons.
 const sortValues = [-1, -1, 0, 1, 1, NaN];
@@ -1415,6 +1450,8 @@ async function changeMarksGrid() {
 }
 // --- PORT-051: the shared drawing modules of v3.5.0. ---
 write('fixtures/js/drawing.json', await (await import('./drawing-rows.mjs')).drawingRows(imp));
+// --- PORT-052: the shared routing modules of v3.5.0. ---
+write('fixtures/js/routing.json', await (await import('./routing-rows.mjs')).routingRows(imp));
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);
@@ -2836,6 +2873,7 @@ write('fixtures/js/repository-location.json', {
 const EVIDENCE_HEAD = '77eb757055fa2c17900278114600cfe23c3957d1';   // EvidenceRepo.PinnedHead
 const EVIDENCE_TREE = '91bf2de4ad1e381173df42ef3f1909cf540bb7b8';   // HEAD's tree
 const EVIDENCE_BASE = 'c5d45c811c63b01d683d5ce709c6121fb1754993';   // branch `base`: an unrelated root that holds src/legacy.js
+const EVIDENCE_COMMENTS = 'f0378e6ad075285431c28533334fb7ae0bcb46e0';   // branch `comments` (comment-repo.fi)
 const gitEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.toUpperCase().startsWith('GIT_')));
 Object.assign(gitEnv, { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null' });
 const evidenceTemps = [];
@@ -2922,6 +2960,23 @@ const evidenceScenarios = [
     ['repository-evidence/object-unavailable', 'repository-evidence/line-out-of-range']],
   ['content-batch-fallback', 'architecture', GH_ORIGIN, 'truncated', evArch(GH, ROUTER_STORE), ['repository-evidence/file-unreadable']],
   ['content-batch-path-only', 'architecture', GH_ORIGIN, 'truncated', evArch(GH, [{ path: 'src/router.js' }]), 'payload'],
+  // PORT-052, v3.5.0: SSH remotes that become web links, edge citations, claims, backtick symbols, comment-only ranges.
+  ['ssh-remote-web', 'architecture', GH_ORIGIN, 'repo', evArch({ ...GH, url: GH_ORIGIN }, ROUTER_STORE), 'payload'],
+  ['ssh-url-gitlab-web', 'workflow', GITLAB_ORIGIN, 'repo', evOne('nodes', 'user', { ...GITLAB, url: 'ssh://git@gitlab.com/example/platform/evidence-repo.git' }, [{ path: 'src/中文 # router.js', line: 1 }]), 'payload'],
+  ['citations', 'architecture', GH_ORIGIN, 'repo', { ...evArch(GH, ROUTER_STORE), connections: [
+    { from: webAppIds[0], to: webAppIds[1], label: 'calls `route`', citations: [{ path: 'src/router.js', line: 1 }] },
+    { id: 'kept', from: webAppIds[1], to: webAppIds[0], detail: 'Fills the `store`.', citations: [{ path: 'src/store.js', line: 1, label: 'Store' }, { path: 'src' }] }] }, 'payload'],
+  ['citations-only', 'architecture', GH_ORIGIN, 'repo', { ...evArch(GH), connections: [{ from: webAppIds[0], to: webAppIds[1], citations: [{ path: 'src/router.js', line: 1 }] }] }, ['repository-evidence/source-required']],
+  ['citation-missing', 'architecture', GH_ORIGIN, 'repo', { ...evArch(GH, ROUTER_STORE), connections: [{ id: 'e', from: webAppIds[0], to: webAppIds[1], citations: [{ path: 'src/nope.js' }, { path: 'src/store.js', line: 7 }] }] },
+    ['repository-evidence/file-missing', 'repository-evidence/line-out-of-range']],
+  ['detail-symbols', 'architecture', GH_ORIGIN, 'repo', { meta: { repository: GH }, components: [
+    { id: webAppIds[0], label: 'Router', detail: '`route` returns `input.kind` from `src/router.js`.', sources: ROUTER_STORE }] }, 'payload'],
+  ['detail-uncited', 'architecture', GH_ORIGIN, 'repo', { meta: { repository: GH }, components: [
+    { id: webAppIds[0], label: 'The `rout` step', detail: '`route` fills `store` and `$gone`.', sources: [{ path: 'src/router.js', line: 1 }] }, { id: webAppIds[1], detail: '`Map`', sources: [{ path: 'src/store.js' }] }] },
+    ['repository-evidence/uncited-symbol', 'repository-evidence/uncited-symbol']],
+  ['detail-legacy-timeline', 'timeline', GH_ORIGIN, 'repo', { schema_version: 1, ...evOne('events', 'e1', GH, [{ path: 'src/store.js' }]), events: [{ id: 'e1', detail: '`gone`', sources: [{ path: 'src/store.js' }] }] }, 'payload'],
+  ['comment-only', 'architecture', GH_ORIGIN, 'comments', evArch({ ...GH, revision: EVIDENCE_COMMENTS }, [{ path: 'src/commented.js', line: 1, end_line: 3 }, { path: 'src/commented.js', line: 2 }], [{ path: 'src/commented.js', line: 1, end_line: 4 }]), 'payload'],
+  ['comment-only-then-missing', 'architecture', GH_ORIGIN, 'comments', evArch({ ...GH, revision: EVIDENCE_COMMENTS }, [{ path: 'src/commented.js', line: 1 }, { path: 'src/nope.js' }]), ['repository-evidence/file-missing']],
 ];
 // Per-file fallback roots (TEST-003, survey-test3 §4). fast-import wrote loose objects, so one object file can be damaged in place.
 const ROUTER_BLOB = '.git/objects/9e/396e4ede13a17cccc016bf524c97bd8e2efee4';
@@ -2951,9 +3006,11 @@ const evidenceJobs = evidenceScenarios.map(([, type, origin, rootKind, diagram])
   if (rootKind === 'src') fs.mkdirSync(path.join(repo, 'src'));
   if (rootKind === 'bad-type') badTypeRoot(repo);
   if (rootKind === 'truncated') truncatedRoot(repo);
+  if (rootKind === 'comments') execFileSync('git', ['-C', repo, 'fast-import', '--quiet'], { env: gitEnv, input: fs.readFileSync(out('fixtures/evidence/comment-repo.fi')) });
   const root = { repo, src: path.join(repo, 'src'), empty, partial, missing: `${repo}-missing`, '': '' }[rootKind] ?? repo;
   return { type, diagram, root, base: partial ?? empty ?? repo };
 });
+// PORT-052: `warnings` is the v3.5.0 receiver of the comment-only findings; the renderers record them after a clean verification.
 const evidenceChild = `
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -2961,8 +3018,10 @@ const up = process.argv[1];
 const { verifyRepositoryEvidence } = await import(pathToFileURL(up + '/renderers/shared/repository-evidence.mjs').href);
 const { withIsolatedDiagnosticRecording } = await import(pathToFileURL(up + '/renderers/shared/diagnostics.mjs').href);
 const results = JSON.parse(fs.readFileSync(0, 'utf8')).map(({ type, diagram, root }) => {
-  try { return { payload: withIsolatedDiagnosticRecording(() => verifyRepositoryEvidence(type, diagram, root)) }; }
-  catch (e) { if (!e.archifyDiagnostics) throw e; return { diagnostics: e.archifyDiagnostics }; }
+  const warnings = [];
+  const seen = () => (warnings.length ? { warnings } : {});
+  try { return { payload: withIsolatedDiagnosticRecording(() => verifyRepositoryEvidence(type, diagram, root, { warnings })), ...seen() }; }
+  catch (e) { if (!e.archifyDiagnostics) throw e; return { diagnostics: e.archifyDiagnostics, ...seen() }; }
 });
 process.stdout.write(JSON.stringify(results));`;
 const evidenceResults = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', evidenceChild, UP],
@@ -2979,6 +3038,8 @@ evidenceScenarios.forEach(([name, , , , , expected], i) => {
   if (allStrings(result).some((s) => tmpSpellings.some((t) => s.toLowerCase().includes(t)))) throw new Error(`evidence ${name}: an absolute temp path survived tokenisation`);
   if (result.payload) write(`fixtures/evidence/${name}.payload.json`, result.payload);
   else write(`fixtures/evidence/${name}.expected.json`, { diagnostics: result.diagnostics });
+  if (Boolean(result.warnings) !== name.startsWith('comment-only')) throw new Error(`evidence ${name}: warnings ${JSON.stringify(result.warnings)}`);
+  if (result.warnings) write(`fixtures/evidence/${name}.warnings.json`, result.warnings);
 });
 write('fixtures/evidence/scenarios.json', evidenceScenarios.map(([name, type, origin, root, diagram]) => ({ name, type, origin, root, diagram })));
 // git-absent: github-web again, its child's PATH reduced to node's own directory (C#: a GitRunner pointed at a missing executable).

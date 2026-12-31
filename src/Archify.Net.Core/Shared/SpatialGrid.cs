@@ -20,6 +20,18 @@ public sealed class SpatialGrid<T> where T : class
 
     public static SpatialGrid<T> Create(double cellSize, double maxCells = DefaultMaxCells) => new(cellSize, maxCells);
 
+    // Index a drawing once. The caller still measures each nearby segment exactly.
+    public static SpatialGrid<T> IndexSegments(IEnumerable<T> segments, Func<T, Segment> segmentOf)
+    {
+        var grid = Create(120);
+        foreach (var item in segments)
+        {
+            var ((x1, y1), (x2, y2)) = segmentOf(item);
+            grid.Insert(new(Math.Min(x1, x2), Math.Max(x1, x2), Math.Min(y1, y2), Math.Max(y1, y2)), item);
+        }
+        return grid;
+    }
+
     readonly record struct Range(double X0, double X1, double Y0, double Y1);
 
     Range RangeOf(GridBox box) => new(

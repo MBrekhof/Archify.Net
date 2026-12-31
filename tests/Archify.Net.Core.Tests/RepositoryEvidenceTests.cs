@@ -49,18 +49,23 @@ public class RepositoryEvidenceTests
             if (kind == "partial") partial = EvidenceRepo.MakePartialClone(repo, scenario.Str("origin")!);
             if (kind == "bad-type") EvidenceRepo.MakeBadType(repo);
             if (kind == "truncated") EvidenceRepo.MakeTruncated(repo);
+            if (kind == "comments") EvidenceRepo.AddComments(repo);
             var root = kind switch
             {
-                "repo" or "bad-type" or "truncated" => repo, "src" => Directory.CreateDirectory(Path.Combine(repo, "src")).FullName, "empty" => empty,
+                "repo" or "bad-type" or "truncated" or "comments" => repo, "src" => Directory.CreateDirectory(Path.Combine(repo, "src")).FullName, "empty" => empty,
                 "partial" => partial, "missing" => repo + "-missing", "" => "", _ => throw new ArgumentException(kind),
             };
             var type = DiagramTypes.Parse(scenario.Str("type")!);
             var payloadFile = Fixtures.Fixture($"evidence/{name}.payload.json");
+            var warnings = new List<Diagnostic>();
             if (File.Exists(payloadFile))
-                Assert.Equal(Payload(name), Js.Stringify(RepositoryEvidence.Verify(type, Diagram(name), root, new DiagnosticSink())));
+                Assert.Equal(Payload(name), Js.Stringify(RepositoryEvidence.Verify(type, Diagram(name), root, new DiagnosticSink(), warnings: warnings)));
             else
                 ParityTests.AssertReceipt(Expected($"{name}.expected.json"),
-                    Failure(() => RepositoryEvidence.Verify(type, Diagram(name), root, new DiagnosticSink()), partial ?? empty ?? repo));
+                    Failure(() => RepositoryEvidence.Verify(type, Diagram(name), root, new DiagnosticSink(), warnings: warnings), partial ?? empty ?? repo));
+            var warningsFile = $"{name}.warnings.json";
+            if (File.Exists(Fixtures.Fixture($"evidence/{warningsFile}"))) ParityTests.AssertReceipt(new JsonObject { ["diagnostics"] = Expected(warningsFile) }, warnings);
+            else Assert.Empty(warnings);
         }
         finally { EvidenceRepo.Delete(repo); if (empty is not null) EvidenceRepo.Delete(empty); if (partial is not null) EvidenceRepo.Delete(partial); }
     }
@@ -169,6 +174,68 @@ public class RepositoryEvidenceTests
             Assert.DoesNotContain(true, onPool);
         }
         finally { GitRunner.OnHelperThread = null; EvidenceRepo.Delete(repo); }
+    }
+
+    // Upstream #2001: a run inside a git hook must not hand the hook's GIT_DIR and friends to the child, and git may never prompt.
+    // The alias prints the environment the child got; the probe variable stands for GIT_DIR, which would upset tests running beside this one.
+    [Fact] public void Git_gets_no_inherited_GIT_variable_and_never_prompts()
+    {
+        var (repo, _) = EvidenceRepo.Create(GithubOrigin);
+        Environment.SetEnvironmentVariable("git_archify_probe", "inherited");
+        try
+        {
+            var environment = new GitRunner().Run(repo, ["-c", "alias.showenv=!env", "showenv"], 1024 * 1024).Text;
+            Assert.DoesNotContain("archify_probe", environment, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("GIT_TERMINAL_PROMPT=0\n", environment);
+            Assert.Contains("GIT_NO_LAZY_FETCH=1\n", environment);
+        }
+        finally { Environment.SetEnvironmentVariable("git_archify_probe", null); EvidenceRepo.Delete(repo); }
+    }
+
+    // A bare name would start `git.exe` from the current directory first; relative and empty PATH entries lead there too.
+    [Fact] public void Git_is_only_taken_from_an_absolute_PATH_entry()
+    {
+        // Below the current directory: a temp directory on another drive has no relative path.
+        var planted = Directory.CreateDirectory(Path.Combine(Environment.CurrentDirectory, $"planted-{Guid.NewGuid():N}")).FullName;
+        var installed = Directory.CreateTempSubdirectory("archify-evidence-").FullName;
+        try
+        {
+            var file = OperatingSystem.IsWindows() ? "git.exe" : "git";
+            foreach (var directory in new[] { planted, installed })
+            {
+                File.WriteAllText(Path.Combine(directory, file), "");
+                if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(Path.Combine(directory, file), UnixFileMode.UserRead | UnixFileMode.UserExecute);
+            }
+            var relative = Path.GetRelativePath(Environment.CurrentDirectory, planted);
+            Assert.False(Path.IsPathFullyQualified(relative));
+            Assert.True(File.Exists(Path.Combine(relative, file)));
+            Assert.Equal(Path.Combine(installed, file), GitRunner.OnPath("git", string.Join(Path.PathSeparator, "", ".", relative, Path.Combine(installed, "missing"), $"\"{installed}\"")));
+            Assert.Null(GitRunner.OnPath("git", string.Join(Path.PathSeparator, ".", relative)));
+            Assert.Null(GitRunner.OnPath("git", null));
+        }
+        finally { Directory.Delete(planted, true); Directory.Delete(installed, true); }
+    }
+
+    // spawnSync's `timeout: 60_000` with Node's error text; the child and what it started are killed, or the read would last 30 s.
+    [Fact] public void A_stalled_git_is_killed_and_reported_as_a_timeout()
+    {
+        var (repo, _) = EvidenceRepo.Create(GithubOrigin);
+        try
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var result = new GitRunner { Timeout = TimeSpan.FromSeconds(1) }.Run(repo, ["-c", "alias.stall=!sleep 30", "stall"], 1024);
+            Assert.Equal("spawnSync git ETIMEDOUT", result.Error);
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"took {watch.Elapsed}");
+            Assert.Equal(TimeSpan.FromSeconds(60), new GitRunner().Timeout);
+
+            // The subshell that started this sleep is gone, so killing git's process tree misses it, and it keeps stdout and stderr open.
+            // It leaves the repository first: a directory in use cannot be deleted on Windows.
+            watch.Restart();
+            result = new GitRunner { Timeout = TimeSpan.FromSeconds(1) }.Run(repo, ["-c", "alias.orphan=!cd / && (sleep 30 &) && :", "orphan"], 1024);
+            Assert.Equal("spawnSync git ETIMEDOUT", result.Error);
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"an orphan held the pipes for {watch.Elapsed}");
+        }
+        finally { EvidenceRepo.Delete(repo); }
     }
 
     // T/repository-evidence-replacement.test.mjs: --no-replace-objects reads the pinned commit, not its replacement.

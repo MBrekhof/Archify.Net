@@ -7,9 +7,10 @@ using System.Text.RegularExpressions;
 namespace Archify.Net;
 
 /// <summary>
-/// <c>parseRepositoryRemote</c>'s result. <see cref="PathKind"/> is <c>identity[2]</c>, carried as its own field.
+/// <c>parseRepositoryRemote</c>'s result. <see cref="PathKind"/> is <c>identity[2]</c>, carried as its own field. <see cref="WebUrl"/> is the
+/// forge's web address: a known provider on its standard endpoint, over https or on a public forge; else null.
 /// </summary>
-internal sealed record ParsedRemote(string Identity, string Url, string? Provider, string Protocol, string Path, string Endpoint, string PathKind);
+internal sealed record ParsedRemote(string Identity, string Url, string? WebUrl, string? Provider, string Protocol, string Path, string Endpoint, string PathKind);
 
 /// <summary>
 /// Port of renderers/shared/repository-location.mjs: repository identity and forge links, pure (no I/O, no remote contact).
@@ -62,10 +63,13 @@ internal static class RepositoryLocation
         var endpoint = forge is not null && ((protocol == "https:" && port == "443") || (protocol == "ssh:" && port == "22")) ? "standard" : protocol + port;
         var pathKind = forge is not null ? "repository" : scp.Success && !scpAbsolute ? "relative" : "absolute";
         var identityPath = forge is "github" or "gitlab" ? Js.ToLowerCase(repositoryPath) : repositoryPath;
+        var encodedPath = string.Join('/', segments.Select(Js.EncodeUriComponent));
         var canonicalUrl = scp.Success ? $"git@{hostname}:{(scpAbsolute ? "/" : "")}{repositoryPath}"
-            : $"{protocol}//{(protocol == "ssh:" ? "git@" : "")}{url.Host}/{string.Join('/', segments.Select(Js.EncodeUriComponent))}";
+            : $"{protocol}//{(protocol == "ssh:" ? "git@" : "")}{url.Host}/{encodedPath}";
         var identity = "[" + string.Join(',', new[] { hostname, endpoint, pathKind, identityPath }.Select(Js.Quote)) + "]";
-        return new ParsedRemote(identity, canonicalUrl, forge, protocol, repositoryPath, endpoint, pathKind);
+        // SSH names a web address only on the public forges: a self-managed host may serve its pages elsewhere.
+        var webUrl = forge is not null && endpoint == "standard" && (protocol == "https:" || ProviderHost(hostname) is not null) ? $"https://{hostname}/{encodedPath}" : null;
+        return new ParsedRemote(identity, canonicalUrl, webUrl, forge, protocol, repositoryPath, endpoint, pathKind);
     }
     // /\.git$/i for github, /\.git$/ otherwise (:34).
     static bool EndsWithDotGit(string s, bool ignoreCase) =>

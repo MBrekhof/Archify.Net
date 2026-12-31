@@ -9,7 +9,7 @@ public class RepositoryLocationTests
     static int? Int(JsonNode? n) => n?.GetValue<int>();
 
     static string Show(ParsedRemote? r) => r is null ? "null"
-        : Js.Stringify(new JsonObject { ["identity"] = r.Identity, ["url"] = r.Url, ["provider"] = r.Provider, ["protocol"] = r.Protocol,
+        : Js.Stringify(new JsonObject { ["identity"] = r.Identity, ["url"] = r.Url, ["webUrl"] = r.WebUrl, ["provider"] = r.Provider, ["protocol"] = r.Protocol,
             ["path"] = r.Path, ["endpoint"] = r.Endpoint, ["pathKind"] = r.PathKind });
 
     public static IEnumerable<object[]> ParseRows() => Fx["parse"]!.AsArray().Select((r, i) => new object[] { i, r!["value"]!.GetValue<string>() });

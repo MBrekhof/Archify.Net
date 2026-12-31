@@ -42,12 +42,15 @@ Updated 2026-12-31 (later): **PORT-050 (C1: the oracle is at v3.5.0)** is built,
 Updated 2026-12-31 (last): **PORT-051 (C2: shared drawing)** is built, reviewed and pushed on `repin-350`; WB-001 (dictionary word breaks)
 is built with it.
 
+Updated 2026-12-31 (after PORT-051): **PORT-052 (C3: shared routing, checker, evidence)** is built, reviewed and pushed on `repin-350`.
+
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-052 (C3: shared routing, checker, evidence) is next**, on `repin-350`; Martin's go-signal in a new session starts it. It writes its
-  own card plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
+- **PORT-053 (C4: timeline, waterfall, tree) is next**, on `repin-350`; its card plan is
+  `docs/superpowers/plans/2026-12-31-port053-timeline-waterfall-tree-350.md`. After C3 the cards C4, C5, C6, C7, C13, C14, C17 and C19 do
+  not depend on each other. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
   `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`. `master` stays at v3.3.5 until the chain closes.
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
 - The area surveys behind the plan are git-ignored, on this machine only: `.superpowers/sdd/2026-12-31-port049/`.
@@ -56,6 +59,17 @@ is built with it.
 - Open: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), and UPSTREAM-020 (to reproduce first).
+
+## State: PORT-052 (2026-12-31)
+
+- **The branch is red by design: 1,609 of 9,197 tests** (without the Browser category). No test that was green turned red.
+- `SideChannels`, `StackedRoutes`, `CompositionChoice` and the new options of `PlaceAutomaticLabels` have no caller in `src` yet; the renderer cards
+  switch to them. `SharedRoutingTests` compares them with Node (`tools/routing-rows.mjs`, `fixtures/js/routing.json`).
+- Git starts only from an absolute PATH entry, with every inherited `GIT_*` variable dropped, and is stopped after 60 s (10 s and 2 s in Code
+  Analysis). PERF-002 (an optional timeout) is superseded by this.
+- `tests/fixtures/evidence/comment-repo.fi` adds the branch `comments` to the evidence repository; its HEAD is pinned in
+  `tools/capture-fixtures.mjs` (`EVIDENCE_COMMENTS`).
+- Not filed upstream: `spawnSync('git')` on Windows runs a `git.exe` from the current directory.
 
 ## State: PORT-051 (2026-12-31)
 

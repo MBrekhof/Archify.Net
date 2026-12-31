@@ -47,6 +47,7 @@ public sealed partial class LayoutReport(JsonObject report)
     public static JsonObject BoundaryBox(JsonObject boundary, Rect frame)
     {
         var box = new JsonObject();
+        if (boundary["id"] is { } id) box["id"] = id.DeepClone();
         if (boundary["kind"] is { } kind) box["kind"] = kind.DeepClone();
         if (boundary["label"] is { } label) box["label"] = label.DeepClone();
         box["x"] = Js.Round(frame.X);
@@ -74,8 +75,8 @@ public sealed partial class LayoutReport(JsonObject report)
         return path;
     }
 
-    // layoutReportFromSvg (layout-report.mjs:73-147): the report read back from the rendered SVG, for dataflow, lifecycle and
-    // sequence. Every node reports the box of its first drawn rect, every edge the points its route publishes.
+    // layoutReportFromSvg: the report read back from the rendered SVG, for dataflow, lifecycle and
+    // sequence. Every node reports its shape bounds, every edge the points its route publishes.
     public static JsonObject FromSvg(string svg, string diagramType)
     {
         var viewBoxMatch = SvgViewBox().Match(svg);
@@ -86,71 +87,63 @@ public sealed partial class LayoutReport(JsonObject report)
             var group = TagAttributes(match.Groups[1].Value);
             var id = DecodeEntities(group["data-node-id"]);
             if (!seenNodes.Add(id)) continue;
-            var rectTag = FirstRect().Match(match.Groups[2].Value);
-            var rect = rectTag.Success ? TagAttributes(rectTag.Value) : [];
-            var box = new[] { "x", "y", "width", "height" }.Select(key => rect.TryGetValue(key, out var v) ? Js.ToNumber(v) : double.NaN).ToArray();
             var node = new JsonObject
             {
                 ["id"] = id,
                 ["label"] = DecodeEntities(group.TryGetValue("data-node-label", out var label) && label.Length > 0 ? label : id),
             };
             if (group.TryGetValue("data-node-kind", out var kind) && kind.Length > 0) node["kind"] = DecodeEntities(kind);
-            if (box.All(double.IsFinite)) { node["x"] = box[0]; node["y"] = box[1]; node["width"] = box[2]; node["height"] = box[3]; }
+            if (NodeBounds(match.Groups[2].Value) is { } box) { node["x"] = box.X; node["y"] = box.Y; node["width"] = box.Width; node["height"] = box.Height; }
             nodes.Add(node);
         }
         var edges = new JsonArray();
-        var seenEdges = new HashSet<string>(StringComparer.Ordinal);
-        var groups = new List<Dictionary<string, string>?>();
+        var byId = new Dictionary<string, JsonObject>(StringComparer.Ordinal);   // lookup only
+        var groups = new List<(string From, string To, string? Id, string? Key, string? Label)?>();
         foreach (Match match in GOrPathTag().Matches(svg))
         {
-            var closing = match.Groups[1].Value.Length > 0;
-            var attributes = match.Groups[3].Value;
-            if (match.Groups[2].Value.Equals("g", StringComparison.OrdinalIgnoreCase))
+            var isGroup = match.Groups[2].Value.Equals("g", StringComparison.OrdinalIgnoreCase);
+            if (match.Groups[1].Value.Length > 0)
             {
-                if (closing) { if (groups.Count > 0) groups.RemoveAt(groups.Count - 1); }
-                else if (!SelfClosing().IsMatch(match.Value))
-                {
-                    var values = TagAttributes(attributes);
-                    groups.Add(values.ContainsKey("data-edge-from") && values.ContainsKey("data-edge-to") ? values : null);
-                }
+                if (isGroup && groups.Count > 0) groups.RemoveAt(groups.Count - 1);
                 continue;
             }
-            if (closing) continue;
-            var path = TagAttributes(attributes);
-            if (!path.TryGetValue("data-composition-points", out var route)) continue;
-            var from = Get(path, "data-edge-from") ?? Get(path, "data-composition-edge-from");
-            var to = Get(path, "data-edge-to") ?? Get(path, "data-composition-edge-to");
-            Dictionary<string, string>? parentEdge = null;
-            for (var index = groups.Count - 1; index >= 0; index--)
+            var values = TagAttributes(match.Groups[3].Value);
+            var from = Get(values, "data-edge-from") ?? Get(values, "data-composition-edge-from");
+            var to = Get(values, "data-edge-to") ?? Get(values, "data-composition-edge-to");
+            var id = Get(values, "data-edge-id") ?? Get(values, "data-composition-edge-id");
+            var edgeLabel = Get(values, "data-edge-label");
+            if (isGroup)
             {
-                var group = groups[index];
-                if (group is not null && (from is null || from == group["data-edge-from"]) && (to is null || to == group["data-edge-to"]))
+                if (!SelfClosing().IsMatch(match.Value)) groups.Add(from is not null && to is not null ? (from, to, id, Get(values, "data-edge-key"), edgeLabel) : null);
+            }
+            else
+            {
+                for (var index = groups.Count - 1; index >= 0; index--)
                 {
-                    parentEdge = group;
+                    if (groups[index] is not { } parent || (from is not null && from != parent.From) || (to is not null && to != parent.To)) continue;
+                    from ??= parent.From;
+                    to ??= parent.To;
+                    id ??= parent.Id ?? Get(values, "data-edge-key") ?? parent.Key;
+                    edgeLabel ??= parent.Label;
                     break;
                 }
             }
-            from ??= Get(parentEdge, "data-edge-from");
-            to ??= Get(parentEdge, "data-edge-to");
             if (from is null || to is null) continue;
-            var pathId = Get(path, "data-edge-id") ?? Get(path, "data-composition-edge-id");
-            var edgeKey = pathId ?? Get(path, "data-edge-key") ?? Get(parentEdge, "data-edge-id") ?? Get(parentEdge, "data-edge-key") ?? $"{from}~{to}";
-            if (!seenEdges.Add(edgeKey)) continue;
-            var edgeLabel = Get(path, "data-edge-label") ?? Get(parentEdge, "data-edge-label");
-            var edge = new JsonObject
-            {
-                ["id"] = DecodeEntities(pathId ?? Get(parentEdge, "data-edge-id") ?? edgeKey),
-                ["from"] = DecodeEntities(from),
-                ["to"] = DecodeEntities(to),
-            };
+            var route = Get(values, "data-composition-points");
+            if (route is null && edgeLabel is null) continue;
+            // A separate label group can precede or follow the routed path.
+            id ??= Get(values, "data-edge-key") ?? $"{from}~{to}";
+            if (!byId.TryGetValue(id, out var edge))
+                byId[id] = edge = new JsonObject { ["id"] = DecodeEntities(id), ["from"] = DecodeEntities(from), ["to"] = DecodeEntities(to) };
             if (edgeLabel is not null) edge["label"] = DecodeEntities(edgeLabel);
+            if (route is null || edge.ContainsKey("points")) continue;
             edge["points"] = new JsonArray([.. route.Split(';').Where(point => point.Length > 0)
                 .Select(point => (JsonNode?)new JsonArray([.. point.Split(',').Select(n => (JsonNode?)JsonValue.Create(Js.ToNumber(n)))]))]);
             edges.Add(edge);
         }
         var report = new JsonObject { ["ok"] = true, ["diagram_type"] = diagramType, ["contract"] = $"archify-{diagramType}-layout-v1" };
         if (viewBoxMatch.Success)
-            report["viewBox"] = new JsonArray([.. Whitespace().Split(viewBoxMatch.Groups[1].Value.Trim()).Skip(2).Select(n => (JsonNode?)JsonValue.Create(Js.ToNumber(n)))]);
+            report["viewBox"] = new JsonArray([.. Separators().Split(viewBoxMatch.Groups[1].Value.Trim()).Skip(2).Select(n => (JsonNode?)JsonValue.Create(Js.ToNumber(n)))]);
         report["nodes"] = nodes;
         report["edges"] = edges;
         return report;
@@ -168,6 +161,26 @@ public sealed partial class LayoutReport(JsonObject report)
         report["diagnostics"] = new JsonArray([.. diagnostics.Select(d => (JsonNode?)d.ToJson())]);
         report["contract"] = contract;
         return new(false, report, message, diagnostics);
+    }
+
+    // svgNodeBounds: the first rect, else the first circle, else the first polygon.
+    static Rect? NodeBounds(string body)
+    {
+        double[]? Numbers(Regex shape, params string[] keys)
+        {
+            if (shape.Match(body) is not { Success: true } tag) return null;
+            var values = TagAttributes(tag.Value);
+            var numbers = keys.Select(key => values.TryGetValue(key, out var v) ? Js.ToNumber(v) : double.NaN).ToArray();
+            return numbers.All(double.IsFinite) ? numbers : null;
+        }
+        if (Numbers(FirstRect(), "x", "y", "width", "height") is { } rect) return new(rect[0], rect[1], rect[2], rect[3]);
+        if (Numbers(FirstCircle(), "cx", "cy", "r") is { } circle) return new(circle[0] - circle[2], circle[1] - circle[2], 2 * circle[2], 2 * circle[2]);
+        if (FirstPolygon().Match(body) is not { Success: true } polygon || Get(TagAttributes(polygon.Value), "points") is not { } list) return null;
+        var points = Separators().Split(Js.Trim(list)).Select(Js.ToNumber).ToList();
+        if (points.Count % 2 != 0 || !points.All(double.IsFinite)) return null;
+        var (xs, ys) = (points.Where((_, index) => index % 2 == 0).ToList(), points.Where((_, index) => index % 2 == 1).ToList());
+        var (x, y) = (xs.Min(), ys.Min());
+        return new(x, y, Math.Max(1, xs.Max() - x), Math.Max(1, ys.Max() - y));
     }
 
     static string? Get(Dictionary<string, string>? values, string key) => values is not null && values.TryGetValue(key, out var value) ? value : null;
@@ -189,5 +202,7 @@ public sealed partial class LayoutReport(JsonObject report)
     [GeneratedRegex(@"<(/?)(g|path)\b([^>]*)>", RegexOptions.IgnoreCase)] private static partial Regex GOrPathTag();
     [GeneratedRegex(@"/\s*>$")] private static partial Regex SelfClosing();
     [GeneratedRegex(@"([a-zA-Z_:][-a-zA-Z0-9_:.]*)=""([^""]*)""")] private static partial Regex Attribute();
-    [GeneratedRegex(@"\s+")] private static partial Regex Whitespace();
+    [GeneratedRegex(@"<circle\b[^>]*>")] private static partial Regex FirstCircle();
+    [GeneratedRegex(@"<polygon\b[^>]*>")] private static partial Regex FirstPolygon();
+    [GeneratedRegex(@"[\s,]+")] private static partial Regex Separators();
 }

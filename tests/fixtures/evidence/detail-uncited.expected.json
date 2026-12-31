@@ -1,0 +1,36 @@
+{
+  "diagnostics": [
+    {
+      "code": "repository-evidence/uncited-symbol",
+      "severity": "error",
+      "message": "The label and detail claim symbols absent from the cited lines: rout, store, $gone.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "components",
+        "nodeId": "users",
+        "componentId": "users",
+        "path": "/components/0/sources"
+      },
+      "evidence": {},
+      "supportedFixes": [
+        "Cite the pinned line ranges containing each backtick-quoted symbol."
+      ]
+    },
+    {
+      "code": "repository-evidence/uncited-symbol",
+      "severity": "error",
+      "message": "The label and detail claim symbols absent from the cited lines: Map.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "components",
+        "nodeId": "auth",
+        "componentId": "auth",
+        "path": "/components/1/sources"
+      },
+      "evidence": {},
+      "supportedFixes": [
+        "Cite the pinned line ranges containing each backtick-quoted symbol."
+      ]
+    }
+  ]
+}

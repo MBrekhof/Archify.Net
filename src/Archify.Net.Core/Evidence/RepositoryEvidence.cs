@@ -5,7 +5,8 @@ using System.Text.RegularExpressions;
 namespace Archify.Net;
 
 /// <summary>
-/// Port of renderers/shared/repository-evidence.mjs: verifies <c>meta.repository</c> and node <c>sources</c> against a local clone
+/// Port of renderers/shared/repository-evidence.mjs: verifies <c>meta.repository</c>, node <c>sources</c> and relationship
+/// <c>citations</c> against a local clone
 /// and returns the <c>sourceEvidence</c> payload the template embeds.
 /// </summary>
 /// <remarks>
@@ -23,6 +24,8 @@ internal static class RepositoryEvidence
     static readonly Regex GitlabWebPath = new(@"^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)+\z", Es);
     static readonly Regex WebPath = new(@"^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\z", Es);
     static readonly Regex TreeObject = new(@"^\d+ (?:blob|tree) [a-f0-9]+\z", Es);
+    static readonly Regex LineBreak = new(@"\r\n?|\n", Es);
+    static readonly Regex Backticked = new("`([^`]+)`", Es);
     static readonly Regex LabelPrefix = new(@"^(?:https?:\/\/|ssh:\/\/git@|git@)", Es);
 
     sealed record Blob(bool Missing, string? Type, double Size, string? Content);
@@ -128,36 +131,168 @@ internal static class RepositoryEvidence
 
     static string SourceObject(string revision, string sourcePath) => $"{revision}:{(sourcePath == "." ? "" : sourcePath)}";
 
-    // split(/\r\n|\n|\r/).length, minus one when the content ends with a break.
-    static int SourceLineCount(string content)
+    static string[] SourceLines(string content)
     {
-        if (content.Length == 0) return 0;
-        var lines = 1;
-        for (var i = 0; i < content.Length; i++)
-        {
-            if (content[i] == '\r' && i + 1 < content.Length && content[i + 1] == '\n') i++;
-            if (content[i] is '\r' or '\n') lines++;
-        }
-        return lines - (content[^1] is '\r' or '\n' ? 1 : 0);
+        var lines = LineBreak.Split(content);
+        return lines[^1].Length == 0 ? lines[..^1] : lines;
     }
 
-    // EVIDENCE_NODE_COLLECTIONS (:129-140) is cli.mjs's semantic collection table for all ten types.
-    static bool HasRepositoryEvidence(DiagramType type, JsonObject diagram) =>
-        diagram.Obj("meta")?["repository"].Truthy() == true
-        || diagram[type.SemanticCollection()].AsArrayOrEmpty().Any(node => node.Arr("sources") is { Count: > 0 });
+    // ---- comment-only citations -------------------------------------------------------------------------------------
+    sealed record CommentSyntax(string[] Line, string? Open, string? Close, bool Strings = true);
 
-    public static JsonObject? Verify(DiagramType type, JsonObject diagram, string? repoRoot, DiagnosticSink sink, GitRunner? git = null)
+    static readonly (Regex Pattern, CommentSyntax Syntax)[] CommentSyntaxes =
+    [
+        (JsRegex.Rx(@"\.(?:[cm]?[jt]sx?|rs|go|c|h|cc|cpp|cxx|hpp|java|cs|kt|kts|swift|php|scala|dart|groovy|zig|proto|scss|less)$", true), new(["//"], "/*", "*/")),
+        (JsRegex.Rx(@"\.css$", true), new([], "/*", "*/")),
+        (JsRegex.Rx(@"\.(?:py|pyi|sh|bash|zsh|rb|pl|pm|r|ex|exs|ya?ml|toml|dockerfile|mk|cmake)$", true), new(["#"], null, null)),
+        (JsRegex.Rx(@"^(?:Dockerfile(?:\.[^/]+)?|Makefile|GNUmakefile)$", true), new(["#"], null, null)),
+        (JsRegex.Rx(@"\.sql$", true), new(["--"], "/*", "*/")),
+        (JsRegex.Rx(@"\.(?:lua|hs)$", true), new(["--"], null, null)),
+        (JsRegex.Rx(@"\.(?:html?|xml|svg|vue|svelte)$", true), new([], "<!--", "-->", false)),
+    ];
+    static readonly Regex RustFile = JsRegex.Rx(@"\.rs$", true);
+    static readonly Regex JavaScriptFile = JsRegex.Rx(@"\.[cm]?[jt]sx?$", true);
+
+    // LastCode[n]: the last line up to line n that holds code; null for a format without an entry above.
+    sealed record LineIndex(string[] Lines, int[]? LastCode)
     {
-        if (!HasRepositoryEvidence(type, diagram)) return null;
+        public bool CommentOnly(double start, double end) => LastCode is not null && start >= 1 && end >= start && end < LastCode.Length && LastCode[(int)end] < start;
+    }
+
+    static bool IsWord(char c) => char.IsAsciiLetterOrDigit(c) || c is '_' or '$';   // [\w$]
+    static bool StartsAt(string line, string? token, int at) => token is not null && string.CompareOrdinal(line, at, token, 0, token.Length) == 0;
+
+    // indexLines: one pass per pinned file. A range contains no code when the last code line at its end precedes its start.
+    static LineIndex IndexLines(string sourcePath, string content, bool classify)
+    {
+        var lines = SourceLines(content);
+        var name = sourcePath[(sourcePath.LastIndexOf('/') + 1)..];
+        var syntax = classify ? CommentSyntaxes.FirstOrDefault(entry => entry.Pattern.IsMatch(name)).Syntax : null;
+        if (syntax is null) return new(lines, null);
+        var (rust, javascript) = (RustFile.IsMatch(name), JavaScriptFile.IsMatch(name));
+        var lastCode = new int[lines.Length + 1];
+        var depth = 0;
+        char? quote = null;
+        for (var index = 0; index < lines.Length; index++)
+        {
+            var line = lines[index];
+            var code = quote is not null;
+            var canStartRegex = true;
+            for (var i = 0; i < line.Length;)
+            {
+                var ch = line[i];
+                if (depth > 0)
+                {
+                    if (StartsAt(line, syntax.Close, i)) { depth--; i += syntax.Close!.Length; }
+                    else if (rust && StartsAt(line, syntax.Open, i)) { depth++; i += syntax.Open!.Length; }
+                    else i++;
+                    continue;
+                }
+                if (quote is not null)
+                {
+                    if (ch == quote) quote = null;
+                    i += ch == '\\' ? 2 : 1;
+                    canStartRegex = false;
+                    continue;
+                }
+                if (Js.IsSpace(ch)) { i++; continue; }
+                if (StartsAt(line, syntax.Open, i)) { depth++; i += syntax.Open!.Length; continue; }
+                if (syntax.Line.Any(prefix => StartsAt(line, prefix, i))) break;
+                code = true;
+                var singleQuote = ch == '\'' && (!rust || line.ElementAtOrDefault(i + 2) == '\'' || line.ElementAtOrDefault(i + 1) == '\\');
+                if (syntax.Strings && (ch is '"' or '`' || singleQuote)) quote = ch;
+                else if (javascript)
+                {
+                    // Skip escaped slashes and character classes in regex literals.
+                    // A division operator must leave following comments visible.
+                    if (ch == '/' && canStartRegex)
+                    {
+                        var inClass = false;
+                        for (var j = i + 1; j < line.Length; j++)
+                        {
+                            if (line[j] == '\\') j++;
+                            else if (line[j] == '[') inClass = true;
+                            else if (line[j] == ']') inClass = false;
+                            else if (line[j] == '/' && !inClass) { i = j; break; }
+                        }
+                        canStartRegex = false;
+                    }
+                    else if (char.IsAsciiLetter(ch) || ch is '_' or '$')
+                    {
+                        var start = i;
+                        while (i + 1 < line.Length && IsWord(line[i + 1])) i++;
+                        canStartRegex = line[start..(i + 1)] is "return" or "throw" or "case" or "yield" or "await" or "typeof" or "void" or "delete" or "new" or "in" or "of";
+                    }
+                    else canStartRegex = "({[,:;=!?&|+*%~^<>/-".Contains(ch);
+                }
+                i++;
+            }
+            if (quote != '`' || !javascript) quote = null;
+            lastCode[index + 1] = code ? index + 1 : lastCode[index];
+        }
+        return new(lines, lastCode);
+    }
+
+    internal static bool IsCommentOrBlankRange(string sourcePath, string content, double start, double end) => IndexLines(sourcePath, content, true).CommentOnly(start, end);
+
+    static Diagnostic CommentOnlyWarning(string at, JsonObject subject, JsonObject source, string revision)
+    {
+        var (line, endLine) = (source["line"]!.D(), source["endLine"]?.D());
+        var span = endLine is { } end && end != line ? $"{Js.Num(line)}-{Js.Num(end)}" : Js.Num(line);
+        var path = source.Str("path");
+        var evidence = new JsonObject { ["sourcePath"] = path, ["line"] = source["line"]!.DeepClone() };
+        if (endLine is not null) evidence["endLine"] = source["endLine"]!.DeepClone();
+        evidence["revision"] = revision;
+        var full = new JsonObject { ["surface"] = "repository-evidence" };
+        foreach (var (key, value) in subject) full[key] = value?.DeepClone();
+        return new("repository-evidence/comment-only-citation", Severity.Warning,
+            $"{at} cites only comments or blank lines ({path}:{span}); cite executable code or a live call site for behavior claims.",
+            full, evidence, ["expand or move the cited range to include executable code or the live call site"], null);
+    }
+
+    // /(?<![\w$])<symbol>(?![\w$])/ over the cited lines.
+    static bool Names(string excerpt, string symbol)
+    {
+        for (var at = excerpt.IndexOf(symbol, StringComparison.Ordinal); at >= 0; at = excerpt.IndexOf(symbol, at + 1, StringComparison.Ordinal))
+            if ((at == 0 || !IsWord(excerpt[at - 1])) && (at + symbol.Length == excerpt.Length || !IsWord(excerpt[at + symbol.Length]))) return true;
+        return false;
+    }
+
+    sealed record Entry(JsonObject Node, int Index, string Collection, string Field, JsonArray Sources)
+    {
+        public bool Citations => Field == "citations";
+    }
+
+    // evidenceEntries: the `sources` of nodes, then the `citations` of relationships.
+    static List<Entry> EvidenceEntries(DiagramType type, JsonObject diagram)
+    {
+        var entries = new List<Entry>();
+        foreach (var (collection, field) in new[] { (type.SemanticCollection(), "sources"), (type.RelationshipCollection(), "citations") })
+        {
+            if (collection is null) continue;
+            var index = -1;
+            foreach (var item in diagram[collection].AsArrayOrEmpty())
+            {
+                index++;
+                if (item is JsonObject node && node.Arr(field) is { Count: > 0 } sources) entries.Add(new(node, index, collection, field, sources));
+            }
+        }
+        return entries;
+    }
+
+    /// <param name="warnings">Receives the comment-only citations; null skips that check.</param>
+    public static JsonObject? Verify(DiagramType type, JsonObject diagram, string? repoRoot, DiagnosticSink sink, GitRunner? git = null, List<Diagnostic>? warnings = null)
+    {
+        var entries = EvidenceEntries(type, diagram);
+        if (entries.Count == 0 && diagram.Obj("meta")?["repository"].Truthy() != true) return null;
         git ??= new GitRunner();
         var collection = type.SemanticCollection();
-        var authoredNodes = diagram[collection].AsArrayOrEmpty().ToList();
 
         var repository = diagram.Obj("meta")?.Obj("repository");
         if (repository is null)
             throw EvidenceFailure(sink, "repository-evidence/repository-required", "Repository evidence requires /meta/repository.",
                 new JsonObject { ["path"] = "/meta/repository", ["diagramType"] = type.Name(), ["collection"] = collection },
-                supportedFixes: [$"add the pinned repository metadata or remove /{collection} sources"]);
+                supportedFixes: ["add the pinned repository metadata or remove unpinned sources and citations"]);
         if (!FullSha.IsMatch(repository["revision"].Truthy() ? Js.PrimitiveString(repository["revision"]) : ""))
             throw EvidenceFailure(sink, "repository-evidence/revision-invalid", "/meta/repository/revision must be a full 40-character commit SHA.",
                 new JsonObject { ["path"] = "/meta/repository/revision" }, new JsonObject { ["revision"] = repository["revision"]?.DeepClone() },
@@ -185,8 +320,10 @@ internal static class RepositoryEvidence
                 supportedFixes: ["use the matching provider or omit provider and select link_mode: local-only"]);
         // GitLab projects may sit in nested groups; GitHub and Gitee are owner/repository.
         var webPath = location.Provider == "gitlab" ? GitlabWebPath : WebPath;
-        if (linkMode == "web" && (location.Provider is null || location.Protocol != "https:" || location.Endpoint != "standard" || !webPath.IsMatch(location.Path)))
-            throw EvidenceFailure(sink, "repository-evidence/links-unsupported", "Web source links require a canonical GitHub, Gitee, or GitLab HTTPS repository URL.",
+        var webUrl = webPath.IsMatch(location.Path) ? location.WebUrl : null;
+        if (linkMode == "web" && webUrl is null)
+            throw EvidenceFailure(sink, "repository-evidence/links-unsupported",
+                "Web source links require a supported HTTPS URL or standard SSH on github.com, gitee.com or gitlab.com.",
                 new JsonObject { ["path"] = "/meta/repository/url" },
                 supportedFixes: ["use a canonical GitHub, Gitee, or GitLab HTTPS URL; declare provider: gitlab for a self-managed GitLab host",
                     "select link_mode: local-only to retain local verification without web links"]);
@@ -230,7 +367,7 @@ internal static class RepositoryEvidence
             throw EvidenceFailure(sink, "repository-evidence/revision-unavailable", $"Evidence revision {revision} is not available in the local repository.",
                 new JsonObject { ["repoRoot"] = realRoot }, new JsonObject { ["revision"] = revision },
                 ["fetch the pinned commit or pin an available full commit SHA"]);
-        // Removed nodes describe code that no longer exists at `revision`; their
+        // Removed nodes and relationships describe code that no longer exists at `revision`; their
         // citations are checked against the declared merge-base instead.
         string? baseRevision = null;
         if (repository.ContainsKey("base_revision"))   // !== undefined
@@ -246,7 +383,7 @@ internal static class RepositoryEvidence
                     new JsonObject { ["repoRoot"] = realRoot }, new JsonObject { ["baseRevision"] = baseRevision },
                     ["fetch the merge-base commit or pin an available full commit SHA"]);
         }
-        string NodeRevision(JsonNode? node) => node?["change"] is JsonValue change && change.TryGetValue<string>(out var state) && state == "removed"
+        string ElementRevision(JsonObject node) => node["change"] is JsonValue change && change.TryGetValue<string>(out var state) && state == "removed"
             && baseRevision is not null ? baseRevision : revision;
 
         if (Js.Trim(commit.Text) != "commit")
@@ -258,32 +395,48 @@ internal static class RepositoryEvidence
         // check still runs in source order in the verification loop below, so a
         // citation the batch cannot answer for never reorders the diagnostics.
         var citedObjects = new JsMap<string, bool>();
-        for (var nodeIndex = 0; nodeIndex < authoredNodes.Count; nodeIndex++)
+        foreach (var entry in entries)
         {
-            if (authoredNodes[nodeIndex].Arr("sources") is not { Count: > 0 } sources) continue;
+            var sources = entry.Sources;
             for (var sourceIndex = 0; sourceIndex < sources.Count; sourceIndex++)
             {
-                var at = $"/{collection}/{Js.Num(nodeIndex)}/sources/{Js.Num(sourceIndex)}";
+                var at = $"/{entry.Collection}/{Js.Num(entry.Index)}/{entry.Field}/{Js.Num(sourceIndex)}";
                 string sourcePath;
                 try { sourcePath = sink.WithRecordingSuppressed(() => VerifiedSourcePath(sink, sources[sourceIndex]?["path"], $"{at}/path")); }
                 catch (ArchifyDiagnosticException) { continue; }
-                var obj = SourceObject(NodeRevision(authoredNodes[nodeIndex]), sourcePath);
+                var obj = SourceObject(ElementRevision(entry.Node), sourcePath);
                 citedObjects.Set(obj, citedObjects.Get(obj) || sources[sourceIndex]?["line"].Truthy() == true);
             }
         }
         var prefetchedBlobs = PrefetchBlobs(git, realRoot, citedObjects);
+        // Removed elements can cite the same path at a different revision.
+        var lineIndexes = new Dictionary<string, LineIndex>(StringComparer.Ordinal);   // lookup only
 
         var nodes = new JsonObject();
+        var claims = new JsonArray();
+        // Timeline and Waterfall v1 already used detail for free-form prose.
+        var legacyDetail = type is DiagramType.Timeline or DiagramType.Waterfall && diagram["schema_version"] is JsonValue version
+            && version.GetValueKind() == System.Text.Json.JsonValueKind.Number && version.D() == 1;
         var sourceDiagnostics = new List<Diagnostic>();
         var referenceCount = 0;
-        for (var nodeIndex = 0; nodeIndex < authoredNodes.Count; nodeIndex++)
+        foreach (var entry in entries)
         {
-            var node = authoredNodes[nodeIndex];
-            if (node.Arr("sources") is not { Count: > 0 } sources) continue;
-            // `componentId` shipped with the architecture-only path; keep it beside the
-            // type-neutral `nodeId` so existing agent handling stays valid.
-            var nodeSubject = new JsonObject { ["diagramType"] = type.Name(), ["collection"] = collection, ["nodeId"] = node!["id"]?.DeepClone() };
-            if (collection == "components") nodeSubject["componentId"] = node["id"]?.DeepClone();
+            var (node, sources) = (entry.Node, entry.Sources);
+            var nodeSubject = new JsonObject { ["diagramType"] = type.Name(), ["collection"] = entry.Collection };
+            if (entry.Citations)
+            {
+                nodeSubject["index"] = entry.Index;
+                if (node["id"].Truthy()) nodeSubject["edgeId"] = node["id"]!.DeepClone();
+            }
+            else
+            {
+                // `componentId` shipped with the architecture-only path; keep it beside the
+                // type-neutral `nodeId` so existing agent handling stays valid.
+                nodeSubject["nodeId"] = node["id"]?.DeepClone();
+                if (collection == "components") nodeSubject["componentId"] = node["id"]?.DeepClone();
+            }
+            var text = ElementDetails.ClaimText(node);
+            var symbols = node["detail"].Truthy() && !legacyDetail ? Backticked.Matches(text).Select(match => match.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList() : [];
             JsonObject Subject(string path)
             {
                 var subject = new JsonObject { ["path"] = path };
@@ -291,11 +444,11 @@ internal static class RepositoryEvidence
                 return subject;
             }
             var verified = new JsonArray();
-            var nodeRevision = NodeRevision(node);
+            var nodeRevision = ElementRevision(node);
             for (var sourceIndex = 0; sourceIndex < sources.Count; sourceIndex++)
             {
                 var authored = sources[sourceIndex];
-                var at = $"/{collection}/{Js.Num(nodeIndex)}/sources/{Js.Num(sourceIndex)}";
+                var at = $"/{entry.Collection}/{Js.Num(entry.Index)}/{entry.Field}/{Js.Num(sourceIndex)}";
                 var where = $"{at}/path";
                 try
                 {
@@ -327,10 +480,10 @@ internal static class RepositoryEvidence
                         // A promisor blob can exist in the pinned tree without being stored
                         // locally. Do not tell the caller to change a correct source path.
                         var tree = RunGit(git, sink, realRoot, "ls-tree", "-z", nodeRevision, "--", sourcePath);
-                        var knownObject = tree.Status == 0 && tree.Text.Split('\0').Any(entry =>
+                        var knownObject = tree.Status == 0 && tree.Text.Split('\0').Any(row =>
                         {
-                            var separator = entry.IndexOf('\t');
-                            return entry[(separator + 1)..] == sourcePath && TreeObject.IsMatch(separator < 0 ? entry[..^1] : entry[..separator]);
+                            var separator = row.IndexOf('\t');
+                            return row[(separator + 1)..] == sourcePath && TreeObject.IsMatch(separator < 0 ? row[..^1] : row[..separator]);
                         });
                         if (knownObject)
                             throw EvidenceFailure(sink, "repository-evidence/object-unavailable",
@@ -343,16 +496,20 @@ internal static class RepositoryEvidence
                     }
                     if (line is not null)
                     {
-                        var content = prefetched?.Content;
-                        if (content is null)
+                        if (!lineIndexes.TryGetValue(obj, out var index))
                         {
-                            var shown = RunGit(git, sink, realRoot, "show", obj);
-                            if (shown.Status != 0)
-                                throw EvidenceFailure(sink, "repository-evidence/file-unreadable", $"{where} could not be read at revision {nodeRevision}.", Subject(where),
-                                    new JsonObject { ["sourcePath"] = sourcePath, ["revision"] = nodeRevision }, ["verify the pinned blob is readable in the local checkout"]);
-                            content = shown.Text;
+                            var content = prefetched?.Content;
+                            if (content is null)
+                            {
+                                var shown = RunGit(git, sink, realRoot, "show", "--no-textconv", obj);
+                                if (shown.Status != 0)
+                                    throw EvidenceFailure(sink, "repository-evidence/file-unreadable", $"{where} could not be read at revision {nodeRevision}.", Subject(where),
+                                        new JsonObject { ["sourcePath"] = sourcePath, ["revision"] = nodeRevision }, ["verify the pinned blob is readable in the local checkout"]);
+                                content = shown.Text;
+                            }
+                            lineIndexes[obj] = index = IndexLines(sourcePath, content, warnings is not null);
                         }
-                        var lineCount = SourceLineCount(content);
+                        var lineCount = index.Lines.Length;
                         var requestedLine = endLine ?? line.Value;   // source.endLine || source.line
                         if (requestedLine > lineCount)
                         {
@@ -368,13 +525,20 @@ internal static class RepositoryEvidence
                                     ? $"set end_line to {Js.Num(lineCount)}, the last line of {sourcePath}"
                                     : $"reread {sourcePath} ({Js.Num(lineCount)} lines) and cite the lines that show the fact"]);
                         }
+                        if (warnings is not null && index.CommentOnly(line.Value, requestedLine)) warnings.Add(CommentOnlyWarning(at, Subject(at), source, nodeRevision));
+                        if (symbols.Count > 0)
+                        {
+                            var excerpt = string.Join('\n', index.Lines[((int)line.Value - 1)..(int)requestedLine]);
+                            symbols.RemoveAll(symbol => Names(excerpt, symbol));
+                        }
                     }
+                    symbols.Remove(sourcePath);
                     // A directory proves only the pinned tree path exists. Do not expand
                     // its descendants or imply that every file under it was inspected.
                     if (objectType == "tree") source["kind"] = "directory";
                     if (nodeRevision != revision) source["revision"] = nodeRevision;
                     if (linkMode == "web")
-                        source["href"] = RepositoryLocation.SourceHref(location.Provider, location.Url, nodeRevision, sourcePath, (int?)line, (int?)endLine,
+                        source["href"] = RepositoryLocation.SourceHref(location.Provider, webUrl!, nodeRevision, sourcePath, (int?)line, (int?)endLine,
                             objectType == "tree");
                     verified.Add(source);
                     referenceCount += 1;
@@ -390,25 +554,41 @@ internal static class RepositoryEvidence
                         throw sink.ThrowDiagnosticError(sourceDiagnostics[0].Message, sourceDiagnostics);
                 }
             }
-            nodes[node.Str("id") ?? "undefined"] = verified;
+            if (symbols.Count > 0 && verified.Count == sources.Count)
+            {
+                var subject = nodeSubject.DeepClone().AsObject();
+                subject["path"] = $"/{entry.Collection}/{Js.Num(entry.Index)}/{entry.Field}";
+                sourceDiagnostics.Add(new("repository-evidence/uncited-symbol", Severity.Error,
+                    $"The label and detail claim symbols absent from the cited lines: {string.Join(", ", symbols)}.", subject, [],
+                    ["Cite the pinned line ranges containing each backtick-quoted symbol."], null));
+            }
+            if (!entry.Citations) nodes[node.Str("id") ?? "undefined"] = verified;
+            if (node["detail"].Truthy() || entry.Citations)
+            {
+                var claim = new JsonObject { ["path"] = $"/{entry.Collection}/{Js.Num(entry.Index)}", ["text"] = text, ["sources"] = verified.DeepClone() };
+                if (entry.Citations) claim["edgeKey"] = Js.Num(entry.Index);
+                claims.Add(claim);
+            }
         }
         if (sourceDiagnostics.Count > 0) throw sink.ThrowDiagnosticError(sourceDiagnostics[0].Message, sourceDiagnostics);
-        if (referenceCount == 0)
+        if (nodes.Count == 0)
             throw EvidenceFailure(sink, "repository-evidence/source-required", $"/meta/repository requires at least one /{collection} source reference.",
                 new JsonObject { ["path"] = "/meta/repository", ["diagramType"] = type.Name(), ["collection"] = collection },
                 supportedFixes: [$"add at least one verified /{collection} source or remove repository metadata"]);
 
         var repositoryPayload = new JsonObject
         {
-            ["url"] = location.Url, ["revision"] = revision, ["shortRevision"] = revision[..7],
+            ["url"] = linkMode == "web" ? webUrl : location.Url, ["revision"] = revision, ["shortRevision"] = revision[..7],
         };
         if (baseRevision is not null) { repositoryPayload["baseRevision"] = baseRevision; repositoryPayload["shortBaseRevision"] = baseRevision[..7]; }
-        repositoryPayload["label"] = location.Provider == "github" ? location.Path : LabelPrefix.Replace(location.Url, "", 1);
-        if (linkMode == "web") repositoryPayload["href"] = RepositoryLocation.TreeHref(location.Provider, location.Url, revision);
+        repositoryPayload["label"] = location.Provider == "github" ? location.Path : LabelPrefix.Replace(linkMode == "web" ? webUrl! : location.Url, "", 1);
+        if (linkMode == "web") repositoryPayload["href"] = RepositoryLocation.TreeHref(location.Provider, webUrl!, revision);
         else repositoryPayload["linkMode"] = linkMode;
-        return new JsonObject
+        var payload = new JsonObject
         {
             ["schemaVersion"] = 1, ["verified"] = true, ["repository"] = repositoryPayload, ["referenceCount"] = referenceCount, ["nodes"] = nodes,
         };
+        if (claims.Count > 0) payload["claims"] = claims;
+        return payload;
     }
 }

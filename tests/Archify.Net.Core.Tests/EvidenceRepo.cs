@@ -34,6 +34,9 @@ internal static class EvidenceRepo
         return root;
     }
 
+    // PORT-052: an unrelated root commit on branch `comments` whose one file opens with comments.
+    public static void AddComments(string root) => Git(root, File.ReadAllBytes(Fixtures.Fixture("evidence/comment-repo.fi")), "fast-import", "--quiet");
+
     // Per-file fallback roots (TEST-003): fast-import wrote loose objects, so the router blob can be damaged in place.
     const string RouterBlob = ".git/objects/9e/396e4ede13a17cccc016bf524c97bd8e2efee4";
     public const string RouterBlobId = "9e396e4ede13a17cccc016bf524c97bd8e2efee4";

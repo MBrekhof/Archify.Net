@@ -127,7 +127,9 @@ public static class DiagramLoader
         ValidateCrossCollectionContracts(type, diagram, sink);
         ValidateReturnLink(type, diagram, sink);
         EngineeringProfiles.Validate(type, diagram, sink);
-        ctx.SourceEvidence = RepositoryEvidence.Verify(type, diagram, ctx.Options.RepoRoot, sink, ctx.Git);   // ARCHIFY_REPO_ROOT
+        var sourceWarnings = new List<Diagnostic>();
+        ctx.SourceEvidence = RepositoryEvidence.Verify(type, diagram, ctx.Options.RepoRoot, sink, ctx.Git, sourceWarnings);   // ARCHIFY_REPO_ROOT
+        foreach (var warning in sourceWarnings) sink.Record(warning);
     }
 
     // cli.mjs:32-42. Upstream also prints each warning on stderr outside JSON mode; a library only records them.

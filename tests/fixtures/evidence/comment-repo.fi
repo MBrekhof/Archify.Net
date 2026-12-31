@@ -1,0 +1,12 @@
+commit refs/heads/comments
+author Archify Fixture <fixture@example.invalid> 1767225600 +0000
+committer Archify Fixture <fixture@example.invalid> 1767225600 +0000
+data 16
+comment fixture
+M 100644 inline src/commented.js
+data 72
+// Routes one request.
+
+/* No code here. */
+export const routed = true;
+

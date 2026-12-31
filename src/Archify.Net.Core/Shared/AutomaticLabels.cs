@@ -1,6 +1,6 @@
 namespace Archify.Net;
 
-// automatic-labels.mjs at v3.3.5, whole: the architecture-only options came with PORT-022.
+// automatic-labels.mjs at v3.5.0, whole.
 public sealed record LabelRoute(int RelationIndex, IReadOnlyList<Pt> Points);
 
 // One `arrowheads` entry: `{ relationIndex, marker }` (routeArrowheads in architecture-composition.mjs); the marker may be null.
@@ -30,7 +30,9 @@ public static class AutomaticLabels
         JsMap<int, IReadOnlyList<Rect>>? protectedEndpoints = null, bool onlyProtectedEndpoints = false, IReadOnlyList<LabelArrowhead>? arrowheads = null,
         IReadOnlyList<Segment>? clearanceBorders = null, double ownershipMargin = 0, bool repairOwnership = false, bool searchBand = false,
         Func<LabelRect, bool>? coversRouteStroke = null, Func<LabelRect, bool>? coversOwnShaft = null, Func<LabelRect, bool>? coversFrame = null,
-        bool preferShaftAttachment = false)
+        bool preferShaftAttachment = false, Func<Rect, int?, Func<LabelRect, bool>>? coversRouteStrokeForBand = null,
+        JsMap<int, IReadOnlyList<Rect>>? blockedShafts = null, bool pureBandChecks = false, bool preferClearOwnerSide = false,
+        Func<LabelRect, IReadOnlyList<Pt>?>? preferredPositions = null)
     {
         var bottom = placementBottom ?? viewBox[1];
         arrowheads ??= [];
@@ -50,20 +52,13 @@ public static class AutomaticLabels
             && rect.X + rect.Width <= viewBox[0] && rect.Y + rect.Height <= viewBox[1];
         // The mask test asked every segment about every candidate position. Segments
         // go into a uniform grid once, and a candidate only asks the cells it covers.
-        const double SegmentCell = 120;
-        var segmentGrid = SpatialGrid<RouteSegment>.Create(SegmentCell);
-        foreach (var segment in segments)
-        {
-            var (sx, sy) = segment.Start;
-            var (ex, ey) = segment.End;
-            segmentGrid.Insert(new(Math.Min(sx, ex), Math.Max(sx, ex), Math.Min(sy, ey), Math.Max(sy, ey)), segment);
-        }
+        var segmentGrid = SpatialGrid<RouteSegment>.IndexSegments(segments, segment => segment.Seg);
         List<RouteSegment> SegmentsNear(Rect rect, double margin) => segmentGrid.Query(new(
             rect.X - margin, rect.X + rect.Width + margin,
             rect.Y - margin, rect.Y + rect.Height + margin));
-        bool MasksRoute(LabelRect rect)
+        bool MasksRoute(LabelRect rect, List<RouteSegment>? candidates = null)
         {
-            foreach (var segment in SegmentsNear(rect, 4))
+            foreach (var segment in candidates ?? SegmentsNear(rect, 4))
             {
                 if (segment.RelationIndex == rect.RelationIndex) continue;
                 if ((Geometry.SegmentRectClearanceWithin(segment.Seg, rect, 4) ?? 0) + 0.0001 < 4) return true;   // `null + 0.0001`
@@ -74,9 +69,9 @@ public static class AutomaticLabels
         bool CoversEndpoint(LabelRect rect) =>
             (rect.RelationIndex is { } key && protectedEndpoints?.Get(key) is { } zones && zones.Any(zone => Geometry.RectsOverlap(rect, zone)))
             || arrowheads.Any(entry => Arrowhead.MaskCoversArrowhead(rect, entry.Marker));
-        bool TouchesBorder(LabelRect rect) =>
+        bool TouchesBorder(LabelRect rect, IReadOnlyList<Segment>? borders = null) =>
             (coversFrame?.Invoke(rect) ?? false)
-            || clearanceBorders.Any(part => (Geometry.SegmentRectClearanceWithin(part, rect, 2) ?? 0) < 2 - 0.0001);
+            || (borders ?? clearanceBorders).Any(part => (Geometry.SegmentRectClearanceWithin(part, rect, 2) ?? 0) < 2 - 0.0001);
         // ponytail: a HashSet, not a JsSet: only `.has` reads it, so order is moot, and it takes the undefined key.
         var mustKeepOwner = labels.Where(label => TouchesBorder(label) || arrowheads.Any(entry =>
             entry.RelationIndex != label.RelationIndex && Arrowhead.MaskCoversArrowhead(label, entry.Marker))).Select(label => label.RelationIndex).ToHashSet();
@@ -105,6 +100,12 @@ public static class AutomaticLabels
             }
             return distance;
         }
+        bool CloserToOtherRoute(LabelRect rect, List<RouteSegment> ownSegments)
+        {
+            var ownGap = DistanceToOwner(rect, ownSegments);
+            return SegmentsNear(rect, ownGap).Any(segment => segment.RelationIndex != rect.RelationIndex
+                && (Geometry.SegmentRectClearanceWithin(segment.Seg, rect, ownGap) ?? 0) < ownGap);
+        }
         double CardDistance(LabelRect rect, double limit)
         {
             var distance = limit;
@@ -121,16 +122,18 @@ public static class AutomaticLabels
             && !obstacles.Any(obstacle => Geometry.RectsOverlap(rect, obstacle, 2))
             && !OverlapsLabel(rect, index, 2) && !CoversEndpoint(rect);
         bool Cheap(LabelRect rect, int index) => CheapBounds(rect, index) && (allowsPlacement?.Invoke(rect) ?? true);
-        bool Deep(LabelRect rect) =>
-            !MasksRoute(rect) && !(coversRouteStroke?.Invoke(rect) ?? false) && !TouchesBorder(rect) && KeepsOwner(rect)
+        bool Deep(LabelRect rect, List<RouteSegment>? maskCandidates = null, IReadOnlyList<Segment>? borderCandidates = null, Func<LabelRect, bool>? strokeCheck = null) =>
+            !MasksRoute(rect, maskCandidates) && !((strokeCheck ?? coversRouteStroke)?.Invoke(rect) ?? false) && !TouchesBorder(rect, borderCandidates) && KeepsOwner(rect)
             && (!double.IsFinite(maxOwnRouteDistance) || segments.Any(segment =>
                 segment.RelationIndex == rect.RelationIndex
                 && (Geometry.SegmentRectClearanceWithin(segment.Seg, rect, maxOwnRouteDistance) ?? 0) <= maxOwnRouteDistance));
         bool Clear(LabelRect rect, int index) => Cheap(rect, index) && Deep(rect);
+        // Wrapped captions keep their editing anchor midway between baselines.
+        static double Ascent(LabelRect label) => label.Ly is { } ly && double.IsFinite(ly) ? ly - label.Y : 10;
         static LabelRect RectAt(LabelRect label, double lx, double ly)
         {
             var copy = label.Clone();
-            copy.Lx = lx; copy.Ly = ly; copy.X = lx - label.Width / 2; copy.Y = ly - 10;
+            copy.Lx = lx; copy.Ly = ly; copy.X = lx - label.Width / 2; copy.Y = ly - Ascent(label);
             return copy;
         }
         // Fixed fractions can miss a narrow free slot. Try the ends of the free
@@ -185,9 +188,9 @@ public static class AutomaticLabels
                 Js.Sort(ordered, (left, right) => Math.Abs(left - Get(labelRect, axis)) - Math.Abs(right - Get(labelRect, axis)));
                 foreach (var position in ordered)
                 {
-                    // { ...label, [axis]: position, [across]: offset } → rectAt(label, rect.x + width / 2, rect.y + 10)
+                    // { ...label, [axis]: position, [across]: offset } → rectAt(label, rect.x + width / 2, rect.y + ascent)
                     var (rx, ry) = horizontal ? (position, offset) : (offset, position);
-                    results.Add(RectAt(label, rx + label.Width / 2, ry + 10));
+                    results.Add(RectAt(label, rx + label.Width / 2, ry + Ascent(label)));
                 }
             }
             return results;
@@ -241,13 +244,17 @@ public static class AutomaticLabels
             // Permit a shaft interruption only if the current label has a hard
             // collision. A candidate that leaves the shaft clear always wins.
             var bestMasksShaft = coversOwnShaft is null || NeedsPlacement(label, index);
-            bool Accept(LabelRect rect, RouteSegment segment, bool rowClear = false)
+            bool Accept(LabelRect rect, RouteSegment segment, bool rowClear = false, List<RouteSegment>? rowMaskSegments = null,
+                IReadOnlyList<Segment>? rowBorders = null, Func<LabelRect, bool>? rowCoversStroke = null)
             {
+                bool OutOfReach() => (Geometry.SegmentRectClearanceWithin(segment.Seg, rect, reach) ?? 0) > reach;
                 if (!(allowsPlacement?.Invoke(rect) ?? true)) return false;
                 if (coversOwnShaft is null)
                 {
                     if ((!rowClear && !CheapBounds(rect, index))
-                        || !Deep(rect) || (Geometry.SegmentRectClearanceWithin(segment.Seg, rect, reach) ?? 0) > reach) return false;
+                        || (pureBandChecks && OutOfReach())
+                        || !Deep(rect, rowMaskSegments, rowBorders, rowCoversStroke)
+                        || (!pureBandChecks && OutOfReach())) return false;
                     best = rect.Clone();
                     return true;
                 }
@@ -256,13 +263,16 @@ public static class AutomaticLabels
                 var distance = dx * dx + dy * dy;
                 if (!bestMasksShaft && bestCardGap == 0 && bestGap == 0 && distance >= bestDistance) return false;
                 var gap = preferShaftAttachment ? DistanceToOwner(rect, ownSegments) : 0;
+                if (!bestMasksShaft && bestCardGap == 0 && gap > bestGap) return false;
                 var cardGap = preferShaftAttachment ? Math.Max(0, gap - CardDistance(rect, gap)) : 0;
                 var order = JsOr(JsOr(cardGap - bestCardGap, gap - bestGap), distance - bestDistance);
                 if (!bestMasksShaft && order >= 0) return false;
                 if (!rowClear && !CheapBounds(rect, index)) return false;
                 var masksShaft = coversOwnShaft(rect);
                 if ((masksShaft && !bestMasksShaft) || (masksShaft == bestMasksShaft && order >= 0)
-                    || !Deep(rect) || (Geometry.SegmentRectClearanceWithin(segment.Seg, rect, reach) ?? 0) > reach) return false;
+                    || (pureBandChecks && OutOfReach())
+                    || !Deep(rect, rowMaskSegments, rowBorders, rowCoversStroke)
+                    || (!pureBandChecks && OutOfReach())) return false;
                 best = rect.Clone();
                 bestDistance = distance;
                 bestGap = gap;
@@ -271,7 +281,12 @@ public static class AutomaticLabels
                 return false;
             }
             var blockers = obstacles.Concat(placed.Where((_, i) => i != index).Select(other => (Rect)other)).ToList();
-            IReadOnlyList<Rect> zones = label.RelationIndex is { } key && protectedEndpoints?.Get(key) is { } own ? own : [];
+            // In side-only placement, crossing a straight part of the drawn
+            // shaft always fails the exact stroke test. Use just its centerline
+            // here. The full stroke and rounded corners are still checked below.
+            IReadOnlyList<Rect> Of(JsMap<int, IReadOnlyList<Rect>>? map) => label.RelationIndex is { } key && map?.Get(key) is { } own ? own : [];
+            List<Rect> zones = [.. Of(protectedEndpoints), .. Of(blockedShafts)];
+            var labelAscent = Ascent(label);
             var perSegment = Math.Max(1, Math.Floor(24_000.0 / ownSegments.Count));
             foreach (var segment in ownSegments)
             {
@@ -294,7 +309,7 @@ public static class AutomaticLabels
                         if (remainingBandProbes == 0) return best;
                         remainingBandProbes -= 1;
                         var rect = RectAt(label, start.X + position * ux - offset * uy,
-                            start.Y + position * uy + offset * ux - halfHeight + 10);
+                            start.Y + position * uy + offset * ux - halfHeight + labelAscent);
                         if (Accept(rect, segment)) return best;
                     }
                     continue;
@@ -316,19 +331,49 @@ public static class AutomaticLabels
                 // Round the far edge outward so building the band cannot lose an overlap
                 // at the last station. The sample checks use the exact plate dimensions.
                 var bandSpan = high - low + span + 2 * NumberEpsilon * (high + span);
+                // With an unmasked winner and no attachment penalty, squared
+                // distance is the last tie-breaker. The perpendicular component
+                // alone can rule out a row. Charge every station even on a miss:
+                // subsequent segments and labels share the same probe allowance.
+                var straight = preferShaftAttachment && ownSegments.Count == 1
+                    && Math.Abs(Coord(end, axis) - Coord(start, axis)) >= 1 && thickness >= 1 && span >= 1;
+                var (anchorAlong, anchorAcross) = horizontal ? (anchorX, anchorY) : (anchorY, anchorX);
                 foreach (var offset in offsets)
                 {
+                    var across = offset + thickness / 2 - anchorAcross;
+                    var acrossSquared = across * across;
+                    // On a single straight shaft the perpendicular gap is also a
+                    // lower bound on the attachment distance. Stay outside the
+                    // segment intersection tolerance and keep equality for ties.
+                    var line = Coord(start, cross);
+                    var gap = straight ? Math.Max(offset - line, line - (offset + thickness)) : 0;
+                    if (pureBandChecks && !bestMasksShaft && bestCardGap == 0
+                        && ((bestGap == 0 && acrossSquared >= bestDistance) || gap > Math.Max(1, bestGap)))
+                    {
+                        remainingBandProbes -= Math.Min(remainingBandProbes, run.Count);
+                        if (remainingBandProbes == 0) return best;
+                        continue;
+                    }
                     var band = horizontal
                         ? new Rect(low, offset, bandSpan, thickness)
                         : new Rect(offset, low, thickness, bandSpan);
                     var markers = arrowheads.Where(entry => entry.Marker is not null && Geometry.RectsOverlap(band, entry.Marker.Bounds)).ToList();
                     var nearZones = zones.Where(zone => Geometry.RectsOverlap(band, zone)).ToList();
                     var nearby = blockers.Where(obstacle => Geometry.RectsOverlap(band, obstacle, 2)).ToList();
+                    var bandMaskSegments = SegmentsNear(band, 4).Where(other => other.RelationIndex != label.RelationIndex
+                        && (Geometry.SegmentRectClearanceWithin(other.Seg, band, 4) ?? 0) + 0.0001 < 4).ToList();
+                    var bandBorders = clearanceBorders.Where(part => (Geometry.SegmentRectClearanceWithin(part, band, 2) ?? 0) < 2 - 0.0001).ToList();
+                    var bandCoversStroke = coversRouteStrokeForBand?.Invoke(band, label.RelationIndex);   // null: coversRouteStroke
                     var sample = label.Clone();
                     foreach (var position in run)
                     {
                         if (remainingBandProbes == 0) return best;
                         remainingBandProbes -= 1;
+                        if (pureBandChecks && !bestMasksShaft && bestGap == 0 && bestCardGap == 0)
+                        {
+                            var along = position + span / 2 - anchorAlong;
+                            if (along * along + acrossSquared >= bestDistance) continue;
+                        }
                         sample.X = horizontal ? position : offset;
                         sample.Y = horizontal ? offset : position;
                         if (!Inside(sample) || sample.Y + sample.Height > bottom) continue;
@@ -336,8 +381,8 @@ public static class AutomaticLabels
                         if (nearZones.Any(zone => Geometry.RectsOverlap(sample, zone))) continue;
                         if (markers.Any(entry => Arrowhead.MaskCoversArrowhead(sample, entry.Marker))) continue;
                         sample.Lx = sample.X + label.Width / 2;
-                        sample.Ly = sample.Y + 10;
-                        if (Accept(sample, segment, true))
+                        sample.Ly = sample.Y + labelAscent;
+                        if (Accept(sample, segment, true, bandMaskSegments, bandBorders, bandCoversStroke))
                         {
                             return RectAt(label, best!.Lx!.Value, best.Ly!.Value);
                         }
@@ -467,7 +512,6 @@ public static class AutomaticLabels
             return withOrder.Select(e => new Pt(e.Lx, e.Ly)).ToList();
         }
 
-        static bool Pinned(LabelRect label) => new[] { "labelAt", "labelDx", "labelDy", "labelSegment" }.Any(key => label.Relation.ContainsKey(key));
         bool NeedsPlacement(LabelRect label, int index) => (requiresPlacement?.Invoke(label) ?? false)
             || CoversEndpoint(label) || TouchesBorder(label) || (coversRouteStroke?.Invoke(label) ?? false)
             || (repairOwnership && !KeepsOwner(label)) || (!onlyProtectedEndpoints && (!Inside(label)
@@ -497,6 +541,13 @@ public static class AutomaticLabels
                         }
                     }
                 }
+                return;
+            }
+            foreach (var point in preferredPositions?.Invoke(label) ?? [])
+            {
+                var candidate = RectAt(label, point.X, point.Y);
+                if (!Clear(candidate, index)) continue;
+                placed[index] = candidate;
                 return;
             }
             if (preferRouteMidpoint)
@@ -597,6 +648,19 @@ public static class AutomaticLabels
                 var replacement = candidates.Select(p => RectAt(label, p.X, p.Y)).FirstOrDefault(rect => Clear(rect, index));
                 if (replacement is not null)
                 {
+                    // Only break a tie between existing mirror positions on this segment.
+                    // Horizontal baseline offsets need not be symmetric for a tall plate.
+                    var chosen = replacement;
+                    var owned = preferClearOwnerSide ? segments.Where(other => other.RelationIndex == label.RelationIndex).ToList() : [];
+                    if (preferClearOwnerSide && CloserToOtherRoute(chosen, owned))
+                    {
+                        // The chosen position is never its own mirror: a mirror lies on the other side of the line, or on the line itself.
+                        var first = candidates.FindIndex(p => p.X == chosen.Lx && p.Y == chosen.Ly);
+                        var opposite = candidates.Where((_, i) => i != first).Select(p => RectAt(label, p.X, p.Y)).FirstOrDefault(rect => a.X == b.X
+                            ? rect.Ly == chosen.Ly && Math.Abs(rect.Lx!.Value + chosen.Lx!.Value - 2 * a.X) < 0.0001
+                            : rect.Lx == chosen.Lx && Math.Abs(rect.Y + chosen.Y + rect.Height - 2 * a.Y) < 0.0001);
+                        if (opposite is not null && Clear(opposite, index) && !CloserToOtherRoute(opposite, owned)) replacement = opposite;
+                    }
                     placed[index] = replacement;
                     break;
                 }
@@ -649,7 +713,8 @@ public static class AutomaticLabels
                     (Geometry.SegmentRectClearanceWithin(segment.Seg, rect, fallbackDistance) ?? 0) <= fallbackDistance)));
             if (fallback is not null) placed[index] = fallback;
         }
-        var pending = Enumerable.Range(0, placed.Count).Where(index => !Pinned(placed[index]) && (canMove?.Invoke(placed[index]) ?? true)).ToList();
+        var misses = pureBandChecks && preferRouteMidpoint ? new Dictionary<int, int>() : null;   // lookup only
+        var pending = Enumerable.Range(0, placed.Count).Where(index => !Geometry.HasAuthoredLabelPlacement(placed[index].Relation) && (canMove?.Invoke(placed[index]) ?? true)).ToList();
         // A later label can vacate the only slot available to an earlier one.
         // Retry only unresolved labels after a move; accepted placements clear all
         // current labels and fixed geometry, so each success retires one label.
@@ -660,8 +725,22 @@ public static class AutomaticLabels
             foreach (var index in pending)
             {
                 var before = placed[index];
+                // A failed midpoint search is deterministic until another label
+                // moves. A shorter remaining budget can only visit a prefix of the
+                // same failed probes. Debit that prefix on every retry.
+                if (misses is not null && misses.TryGetValue(index, out var miss))
+                {
+                    remainingBandProbes -= Math.Min(remainingBandProbes, miss);
+                    continue;
+                }
+                var available = remainingBandProbes;
                 PlaceLabel(index, gridSweep && pass == 0);
-                moved |= !ReferenceEquals(placed[index], before);
+                if (!ReferenceEquals(placed[index], before))
+                {
+                    misses?.Clear();
+                    moved = true;
+                }
+                else if (misses is not null && available > remainingBandProbes) misses[index] = available - remainingBandProbes;
             }
             if (!moved) break;
             pending = pending.Where(index => NeedsPlacement(placed[index], index) || (coversOwnShaft?.Invoke(placed[index]) ?? false)).ToList();

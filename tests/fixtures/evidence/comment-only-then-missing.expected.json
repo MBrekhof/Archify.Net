@@ -1,0 +1,24 @@
+{
+  "diagnostics": [
+    {
+      "code": "repository-evidence/file-missing",
+      "severity": "error",
+      "message": "/components/0/sources/1/path does not identify a file or directory at revision f0378e6ad075285431c28533334fb7ae0bcb46e0.",
+      "subject": {
+        "surface": "repository-evidence",
+        "path": "/components/0/sources/1/path",
+        "diagramType": "architecture",
+        "collection": "components",
+        "nodeId": "users",
+        "componentId": "users"
+      },
+      "evidence": {
+        "sourcePath": "src/nope.js",
+        "revision": "f0378e6ad075285431c28533334fb7ae0bcb46e0"
+      },
+      "supportedFixes": [
+        "use a file or directory path that exists at the pinned revision"
+      ]
+    }
+  ]
+}

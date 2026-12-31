@@ -58,7 +58,8 @@ public static class ArchifyNet
     /// <c>root-unreadable</c> names the whole requested root where Node names the first missing path component; the root is resolved only
     /// through its final link (reached through a junctioned or symlinked parent, <c>repoRoot</c> in subjects and the paths in the
     /// "not a Git repository" and <c>root-not-top-level</c> messages differ from Node's, the verdict is the same); <c>Render</c> with
-    /// <c>RepoRoot</c> runs git synchronously with no timeout, as upstream; and five non-ASCII hosts WHATWG URL accepts are rejected because
+    /// <c>RepoRoot</c> runs git synchronously, at most 60 seconds per call, as upstream, but passes no inherited <c>GIT_*</c> variable and takes
+    /// git only from an absolute PATH entry; and five non-ASCII hosts WHATWG URL accepts are rejected because
     /// <c>IdnMapping</c> enforces the hyphen, label-length and non-empty-label rules, by input: <c>https://-bücher.example/x/y</c>,
     /// <c>https://bücher-.example/x/y</c>, <c>https://ü</c> + 70 <c>a</c> + <c>.example/x/y</c> (a 71-character label),
     /// <c>https://bücher..example/o/r</c> and <c>https://xn--bcher-kva..example/o/r</c>.

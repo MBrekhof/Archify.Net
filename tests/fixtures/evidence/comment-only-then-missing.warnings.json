@@ -1,0 +1,23 @@
+[
+  {
+    "code": "repository-evidence/comment-only-citation",
+    "severity": "warning",
+    "message": "/components/0/sources/0 cites only comments or blank lines (src/commented.js:1); cite executable code or a live call site for behavior claims.",
+    "subject": {
+      "surface": "repository-evidence",
+      "path": "/components/0/sources/0",
+      "diagramType": "architecture",
+      "collection": "components",
+      "nodeId": "users",
+      "componentId": "users"
+    },
+    "evidence": {
+      "sourcePath": "src/commented.js",
+      "line": 1,
+      "revision": "f0378e6ad075285431c28533334fb7ae0bcb46e0"
+    },
+    "supportedFixes": [
+      "expand or move the cited range to include executable code or the live call site"
+    ]
+  }
+]

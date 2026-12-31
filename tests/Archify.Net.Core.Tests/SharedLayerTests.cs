@@ -637,6 +637,22 @@ public class SharedLayerTests
                     foreach (var r in routes)
                         protectedEndpoints.Set(r.RelationIndex, [.. new[] { r.Points[0], r.Points[^1] }.Select(p => new Rect(p.X - size / 2, p.Y - size / 2, size, size))]);
                 }
+                JsMap<int, IReadOnlyList<Rect>>? blockedShafts = null;
+                if ((double?)o["blockedShafts"] is { } across)
+                {
+                    blockedShafts = new();
+                    foreach (var r in routes)
+                        blockedShafts.Set(r.RelationIndex, [.. r.Points.Zip(r.Points.Skip(1)).Where(s => s.First.X == s.Second.X || s.First.Y == s.Second.Y).Select(s => new Rect(
+                            Math.Min(s.First.X, s.Second.X) - across / 2, Math.Min(s.First.Y, s.Second.Y) - across / 2, Math.Abs(s.Second.X - s.First.X) + across, Math.Abs(s.Second.Y - s.First.Y) + across))]);
+                }
+                void NoteRect(double id, Rect rect) { Note(id); Note(rect.X); Note(rect.Y); Note(rect.Width); Note(rect.Height); }
+                Func<Rect, int?, Func<LabelRect, bool>>? strokeForBand = Predicate(o["coversRouteStrokeForBand"]) is { } covers
+                    ? (band, relationIndex) => { NoteRect(24 + relationIndex!.Value, band); return rect => { NoteRect(25, rect); return covers(rect); }; } : null;
+                Func<LabelRect, IReadOnlyList<Pt>?>? preferredPositions = (bool?)o["preferredPositions"] == true ? label =>
+                {
+                    NoteRect(18, label);
+                    return label.RelationIndex % 3 == 2 ? null : [new(label.Lx ?? double.NaN, (label.Ly ?? double.NaN) - 24), new((label.Lx ?? double.NaN) + 45, label.Ly ?? double.NaN)];
+                } : null;
                 log = 0;
                 var placed = AutomaticLabels.PlaceAutomaticLabels(labels, routes, components, titles, viewBox, (double?)o["placementBottom"],
                     (bool?)o["fallbackRing"] ?? true, (bool?)o["keepFallbackNearRoute"] ?? false, (bool?)o["gridSweep"] ?? false,
@@ -645,7 +661,7 @@ public class SharedLayerTests
                     (string?)o["clearanceBorders"] == "frame" ? frameBorders : null, (double?)o["ownershipMargin"] ?? 0,
                     (bool?)o["repairOwnership"] ?? false, (bool?)o["searchBand"] ?? false,
                     Logged("coversRouteStroke", o["coversRouteStroke"]), Logged("coversOwnShaft", o["coversOwnShaft"]), Logged("coversFrame", o["coversFrame"]),
-                    (bool?)o["preferShaftAttachment"] ?? false);
+                    (bool?)o["preferShaftAttachment"] ?? false, strokeForBand, blockedShafts, (bool?)o["pureBandChecks"] ?? false, (bool?)o["preferClearOwnerSide"] ?? false, preferredPositions);
                 Assert.True((int)row["calls"]![v]! == log, $"row {rowIndex} variant {o.ToJsonString()}: callback calls differ");
                 var got = new JsonArray([.. placed.Select((rect, index) => (JsonNode)new JsonObject
                     { ["same"] = ReferenceEquals(rect, labels[index]), ["x"] = rect.X, ["y"] = rect.Y, ["lx"] = rect.Lx, ["ly"] = rect.Ly })]);

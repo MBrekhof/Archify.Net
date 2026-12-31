@@ -444,7 +444,7 @@ internal static class JsMath
     ];
     static readonly double Huge = W(0x7E37E43C, 0x8800759C); // 1.0e300
 
-    static double Atan(double x)
+    public static double Atan(double x)
     {
         double w, s1, s2, z;
         int ix, hx, id;
@@ -628,7 +628,7 @@ internal static class JsMath
         Lg7 = W(0x3FC2F112, 0xDF3E5244),
         Third = W(0x3FD55555, 0x55555555); // the C literal 0.33333333333333333
 
-    static double Log(double x)
+    public static double Log(double x)
     {
         double hfsq, f, s, z, R, w, t1, t2, dk;
         int k, hx, i, j;

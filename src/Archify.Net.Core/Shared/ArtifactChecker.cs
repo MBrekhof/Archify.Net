@@ -231,7 +231,7 @@ public sealed class ArtifactChecker
         var architecture = A(svgAttrs, "data-diagram-type") == "architecture" || A(svgAttrs, "data-reader-primary-text") == "14";
         // Dataflow exports identify their SVG with the stream choreography marker.
         var dataflow = A(svgAttrs, "data-motion-choreography") == "stream";
-        var arrows = CollectArrows(beforeLegend, workflowV2, architecture, dataflow);
+        var arrows = CollectArrows(beforeLegend, workflowV2, architecture, dataflow, T(A(svgAttrs, "data-sequence-column-fit")));
         var diagonal = arrows.SelectMany(arrow => DiagonalStraightSegments(arrow).Select(segmentIndex => (Arrow: arrow, SegmentIndex: segmentIndex))).ToList();
         AddCheck("orthogonal_arrows", diagonal.Count == 0, diagonal.Select(d =>
             $"{d.Arrow.Kind} {Js.Num(d.Arrow.Index)} segment {Js.Num(d.SegmentIndex + 1)}: expected an orthogonal segment or an explicitly authored direct straight route; {d.Arrow.Raw}"));
@@ -271,8 +271,7 @@ public sealed class ArtifactChecker
         var sequenceNoteBorders = CollectSequenceNoteBorders(svgAttrs, beforeLegend, legendFragment, compositionFrames, arrows);
         double labelClearanceThreshold = qualityProfile == "showcase" ? 4 : 2;
         var allRoutes = arrows.Select(arrow => new Entry(arrow, arrow.Index, arrow.RoutePoints)).ToList();
-        var labelRouteMeasurements = SubpathLabelClearance(allRoutes, relationshipLabels, double.MaxValue);
-        var labelRouteClearance = SubpathLabelClearance(allRoutes, relationshipLabels, labelClearanceThreshold);
+        var (minLabelRouteClearance, labelRouteClearance) = SubpathLabelClearance(allRoutes, relationshipLabels, labelClearanceThreshold);
         // The renderers bound their own label rects, but `check` also re-measures an artifact it did not produce; see
         // collectLabelCanvasOverflow in shared/geometry.mjs.
         var labelCanvasOverflow = Geometry.CollectLabelCanvasOverflow(relationshipLabels, ViewBoxRect(svgAttrs));
@@ -314,7 +313,7 @@ public sealed class ArtifactChecker
         metrics["containerBorderRuns"] = containerBorderRuns.Count;
         metrics["labelRouteClearanceIssues"] = labelRouteClearance.Count;
         metrics["labelCanvasOverflowIssues"] = labelCanvasOverflow.Count;
-        metrics["minLabelRouteClearance"] = Geometry.MinimumLabelRouteClearance(labelRouteMeasurements);
+        metrics["minLabelRouteClearance"] = minLabelRouteClearance;
         metrics["desktopReadabilityIssues"] = desktopReadabilityIssue is not null ? 1 : 0;
         metrics["viewportHeightIssues"] = viewportHeightIssue is not null ? 1 : 0;
         metrics["minProjectedNodeTextPx"] = readabilityEvidence["minimumProjectedTextPx"]?.DeepClone();
@@ -400,7 +399,7 @@ public sealed class ArtifactChecker
                 ["labelRect"] = RoundedRect(hit.Rect),
                 ["clearance"] = Round1(hit.Clearance),
                 ["intersectionLength"] = Round1(Js.Or(hit.IntersectionLength, 0)),
-                ["threshold"] = hit.Threshold,
+                ["threshold"] = labelClearanceThreshold,
                 ["from"] = PtR1Json(hit.Start),
                 ["to"] = PtR1Json(hit.End),
             });
@@ -545,7 +544,7 @@ public sealed class ArtifactChecker
         composition["issues"] = issues;
 
         AddCheck("label_route_clearance", !labelClearanceIsError || labelRouteClearance.Count == 0, labelRouteClearance.Select(hit =>
-            $"[composition/label-route-clearance] {qualityProfile} label \"{ClearanceLabelText(hit)}\" on {RelationshipName(Of(hit.LabelRelation))} is {Js.Num(Round1(hit.Clearance))}px from {RelationshipName(Of(hit.OtherRelation))} segment {Js.Num(hit.SegmentIndex)} [{FormatPoint(hit.Start)}] -> [{FormatPoint(hit.End)}]{(hit.IntersectionLength > 0 ? $" with {Js.Num(Round1(hit.IntersectionLength.Value))}px hidden by the mask" : "")} (minimum {Js.Num(hit.Threshold)}px) — use renderer-supported label controls (message y for sequence; otherwise labelAt, labelDx, labelDy, or labelSegment), or adjust the other relationship route/via/channel."));
+            $"[composition/label-route-clearance] {qualityProfile} label \"{ClearanceLabelText(hit)}\" on {RelationshipName(Of(hit.LabelRelation))} is {Js.Num(Round1(hit.Clearance))}px from {RelationshipName(Of(hit.OtherRelation))} segment {Js.Num(hit.SegmentIndex)} [{FormatPoint(hit.Start)}] -> [{FormatPoint(hit.End)}]{(hit.IntersectionLength > 0 ? $" with {Js.Num(Round1(hit.IntersectionLength.Value))}px hidden by the mask" : "")} (minimum {Js.Num(labelClearanceThreshold)}px) — use renderer-supported label controls (message y for sequence; otherwise labelAt, labelDx, labelDy, or labelSegment), or adjust the other relationship route/via/channel."));
         AddCheck("relationship_crossings", !crossingAnalysis.Exhausted && (!crossingIsError || relationshipCrossings.Count == 0),
         [
             .. relationshipCrossings.Select(hit =>
@@ -579,7 +578,7 @@ public sealed class ArtifactChecker
 
     // ---- arrows -----------------------------------------------------------------------------------------------------
     // check-render-output.mjs:703-794.
-    List<Arrow> CollectArrows(string fragment, bool useActualPoints, bool architecture, bool dataflow)
+    List<Arrow> CollectArrows(string fragment, bool useActualPoints, bool architecture, bool dataflow, bool sequence)
     {
         var arrows = new List<Arrow>();
         if (!MarkerEndText.IsMatch(fragment)) return arrows;
@@ -588,7 +587,7 @@ public sealed class ArtifactChecker
         (string Name, Attrs? UnderlayAttrs)? previousTag = null;
         var previousTagEnd = 0;
 
-        foreach (var (tag, viewport, _) in SvgTagsWithViewports(fragment))
+        foreach (var (tag, viewport, parent) in SvgTagsWithViewports(fragment))
         {
             var name = TagName(tag);
             if (Closing(tag) || name is not ("path" or "line")) continue;
@@ -616,6 +615,7 @@ public sealed class ArtifactChecker
                 && A(precedingUnderlay, "fill") == "none"
                 && A(precedingUnderlay, "stroke") == "var(--mask)"
                 && A(precedingUnderlay, "pointer-events") == "none"
+                && !ExplicitlyHiddenHalo(precedingUnderlay)
                 && double.IsFinite(routeStrokeWidth)
                 && double.IsFinite(underlayStrokeWidth)
                 && underlayStrokeWidth >= routeStrokeWidth + 3;
@@ -672,12 +672,25 @@ public sealed class ArtifactChecker
             arrow.From = Or(A(attrs, "data-edge-from"), A(attrs, "data-composition-edge-from"));
             arrow.To = Or(A(attrs, "data-edge-to"), A(attrs, "data-composition-edge-to"));
             arrow.Id = Or(A(attrs, "data-edge-id"), A(attrs, "data-composition-edge-id"));
-            arrow.Key = A(attrs, "data-edge-key");
+            // Sequence paths inherit the message key from their enclosing group.
+            arrow.Key = A(attrs, "data-edge-key") ?? (sequence && parent?.Name == "g" ? A(ParseHtmlSvgAttrs(parent.Tag), "data-edge-key") : null);
             arrow.Label = A(attrs, "data-edge-label");
             arrowOf[arrow.Rel] = arrow;
             arrows.Add(arrow);
         }
         return arrows;
+    }
+
+    static readonly Regex OpacityNumber = Rx(@"^([+-]?(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?)%?$", true);
+
+    // Only the underlay's own explicit presentation attributes. A hidden mask cannot separate the crossing; this is not a CSS
+    // cascade analysis.
+    static bool ExplicitlyHiddenHalo(Attrs underlay)
+    {
+        string Keyword(string name) => Js.ToLowerCase(Js.Trim(DecodeNumericReferences(A(underlay, name) ?? "")));
+        bool ZeroOpacity(string name) => OpacityNumber.Match(DecodeNumericReferences(A(underlay, name) ?? "").Trim(' ', '\t', '\r', '\n', '\f')) is { Success: true } match
+            && Js.ToNumber(match.Groups[1].Value) is <= 0;
+        return Keyword("display") == "none" || Keyword("visibility") is "hidden" or "collapse" || ZeroOpacity("opacity") || ZeroOpacity("stroke-opacity");
     }
 
     // check-render-output.mjs:796-824: a label nearer another relationship's drawn route than its own (architecture).
@@ -906,34 +919,52 @@ public sealed class ArtifactChecker
         return hits;
     }
 
-    static List<LabelClearanceHit> SubpathLabelClearance(List<Entry> routedRelations, List<LabelRect> labels, double threshold)
+    // indexedLabelClearance + subpathLabelClearance: the smallest distance of any label to a foreign route, and the hits under the threshold.
+    // ponytail: one measure without a limit. Upstream grows a search radius from 32 so that its spatial index can skip distant routes; the
+    // minimum and the hits under the threshold are the same. Port the radius if a check of a large page is ever slow here.
+    (double? Minimum, List<LabelClearanceHit> Issues) SubpathLabelClearance(List<Entry> routedRelations, List<LabelRect> labels, double threshold)
     {
+        if (labels.Count == 0 || routedRelations.Count < 2) return (null, []);
+        // Match CollectLabelRouteClearance's tolerance before rounding for display.
+        bool Violates(LabelClearanceHit hit) => hit.Clearance + 0.0001 < threshold;
         if (routedRelations.All(entry => entry.Relation.RouteSubpaths.Count <= 1))
-            return Geometry.CollectLabelRouteClearance(labels, routedRelations.Select(ToRouted).ToList(), threshold);
-        // The shared helper deduplicates by relationship identity. Measure each piece independently, then preserve one
-        // nearest hit per label/relationship pair.
-        var hits = new List<LabelClearanceHit>();
+        {
+            var whole = Geometry.CollectLabelRouteClearance(labels, routedRelations.Select(ToRouted).ToList(), double.MaxValue);
+            return (Geometry.MinimumLabelRouteClearance(whole), [.. whole.Where(Violates)]);
+        }
+        // Deduplicate whole relationships first. Numeric piece keys are distinct from SVG string keys, and each original
+        // relation index excludes its own label.
+        var pieces = new List<Part>();
         var seen = new HashSet<string>(StringComparer.Ordinal);   // lookup only
         foreach (var entry in routedRelations)
         {
             var relation = entry.Relation;
             var identity = relation.Key is not null ? $"key:{relation.Key}"
                 : T(relation.Id) ? $"id:{relation.From ?? ""}\0{relation.To ?? ""}\0{relation.Id}" : $"index:{Js.Num(entry.RelationIndex)}";
-            if (seen.Contains(identity) || RouteParts(entry).Count == 0) continue;
+            var parts = RouteParts(entry);
+            if (seen.Contains(identity) || parts.Count == 0) continue;
             seen.Add(identity);
-            var nearest = new JsMap<int, LabelClearanceHit>();
-            foreach (var part in RouteParts(entry))
-            {
-                foreach (var hit in Geometry.CollectLabelRouteClearance(labels, [ToRouted(part)], threshold))
-                {
-                    var current = nearest.Get(hit.LabelRelationIndex);
-                    if (current is null || hit.Clearance < current.Clearance)
-                        nearest.Set(hit.LabelRelationIndex, hit with { SegmentIndex = hit.SegmentIndex + part.SegmentOffset });
-                }
-            }
-            hits.AddRange(nearest.Values);
+            pieces.AddRange(parts);
         }
-        return hits;
+        Part Piece(LabelClearanceHit hit) => pieces[hit.OtherRelation!["key"]!.GetValue<int>()];
+        var hits = Geometry.CollectLabelRouteClearance(labels,
+            pieces.Select((part, key) => new RoutedRelation(part.Points, new JsonObject { ["key"] = key }, part.RelationIndex)).ToList(), double.MaxValue)
+            .Where(hit =>
+            {
+                // A duplicate drawing can own the label under a different artifact index.
+                var (label, owner) = (Of(hit.LabelRelation), Piece(hit).Relation);
+                if (label.Key is not null && owner.Key is not null) return label.Key != owner.Key;
+                return !(T(label.Id) && label.Id == owner.Id && label.From == owner.From && label.To == owner.To);
+            }).ToList();
+        // Keep the first violating piece's position even if a later one is closer.
+        var nearest = new JsMap<(int, int), LabelClearanceHit>();
+        foreach (var hit in hits.Where(Violates).OrderBy(hit => hit.OtherRelation!["key"]!.GetValue<int>()))   // stable
+        {
+            var (part, pair) = (Piece(hit), (hit.OtherRelationIndex, hit.LabelRelationIndex));
+            if (nearest.Get(pair) is { } current && hit.Clearance >= current.Clearance) continue;
+            nearest.Set(pair, hit with { OtherRelation = part.Relation.Rel, SegmentIndex = hit.SegmentIndex + part.SegmentOffset });
+        }
+        return (Geometry.MinimumLabelRouteClearance(hits), [.. nearest.Values]);
     }
 
     List<LabelRect> CollectRelationshipLabelMasks(string fragment, List<Arrow> arrows)
@@ -1008,6 +1039,7 @@ public sealed class ArtifactChecker
                     : (Arrow: arrow, Segments: arrow.Segments))
             .Where(relationship => relationship.Segments.Count > 0).ToList();
         var crossings = new List<Crossing>();
+        var bounds = relationships.Select(relationship => CrossingBounds(relationship.Arrow, relationship.Segments, architecture)).ToList();
         var attemptedPairs = 0;
         var attemptedSegmentPairs = 0;
         for (var leftIndex = 0; leftIndex < relationships.Count; leftIndex += 1)
@@ -1024,6 +1056,7 @@ public sealed class ArtifactChecker
                     && !architecture
                     && !(left.Arrow.IndependentPorts && right.Arrow.IndependentPorts)
                     && !(left.Arrow.AutomaticWorkflowRoute && right.Arrow.AutomaticWorkflowRoute)) continue;
+                if (Disjoint(bounds[leftIndex], bounds[rightIndex])) continue;
                 if (attemptedPairs >= pairLimit) return new(crossings, attemptedPairs, attemptedSegmentPairs, true, "relationship-pairs");
                 attemptedPairs += 1;
                 Pt? point = null;
@@ -1060,7 +1093,7 @@ public sealed class ArtifactChecker
                     {
                         if (attemptedSegmentPairs >= segmentPairLimit) return new(crossings, attemptedPairs, attemptedSegmentPairs, true, "segment-pairs");
                         attemptedSegmentPairs += 1;
-                        point = ProperSegmentIntersection(leftSegment.Start, leftSegment.End, rightSegment.Start, rightSegment.End);
+                        point = Geometry.ProperSegmentIntersection(leftSegment.Start, leftSegment.End, rightSegment.Start, rightSegment.End);
                         if (point is not null) break;
                     }
                     if (point is not null) break;
@@ -1070,6 +1103,32 @@ public sealed class ArtifactChecker
         }
         return new(crossings, attemptedPairs, attemptedSegmentPairs, false, null);
     }
+
+    // The same geometry as the narrow phase. Visible quadratic bounds include control points; legacy straight routes use
+    // their actual segments.
+    static double[] CrossingBounds(Arrow route, List<Segment> segments, bool visible)
+    {
+        const double epsilon = 1e-9;
+        double[] bounds = [double.PositiveInfinity, double.PositiveInfinity, double.NegativeInfinity, double.NegativeInfinity];
+        void Include(double x, double y)
+        {
+            bounds[0] = Math.Min(bounds[0], x - epsilon);
+            bounds[1] = Math.Min(bounds[1], y - epsilon);
+            bounds[2] = Math.Max(bounds[2], x + epsilon);
+            bounds[3] = Math.Max(bounds[3], y + epsilon);
+        }
+        if (visible)
+        {
+            foreach (var path in route.VisiblePaths!) { Include(path.Bounds[0], path.Bounds[1]); Include(path.Bounds[2], path.Bounds[3]); }
+        }
+        else
+        {
+            foreach (var (start, end) in segments) { Include(start.X, start.Y); Include(end.X, end.Y); }
+        }
+        return bounds;
+    }
+
+    static bool Disjoint(double[] a, double[] b) => a[2] < b[0] || b[2] < a[0] || a[3] < b[1] || b[3] < a[1];
 
     static string CrossingBudgetDetail(CrossingAnalysis analysis, int pairLimit, int segmentPairLimit)
     {
@@ -1437,6 +1496,8 @@ public sealed class ArtifactChecker
         var legendGroup = legendFragment is null ? null : LegendGroup.Match(legendFragment) is { Success: true } g ? g : null;
         var legendTitle = legendGroup is null ? null : TextOpenTag.Match(legendGroup.Groups[1].Value) is { Success: true } t ? t : null;
         var legendTitleY = legendTitle is not null ? NumberAttr(ParseAttrs(legendTitle.Value), "y") : double.NaN;
+        var arrowsByKey = new Dictionary<string, Arrow>(StringComparer.Ordinal);   // lookup only
+        foreach (var arrow in arrows) if (arrow.Key is not null) arrowsByKey[arrow.Key] = arrow;
         var issues = new List<JsonNode?>();
         var stack = new List<Attrs>();
         foreach (Match tag in SvgTagToken.Matches(fragment))
@@ -1461,8 +1522,7 @@ public sealed class ArtifactChecker
                 || T(A(attrs, "transform")) || T(A(attrs, "rotate")) || T(A(attrs, "dx")) || T(A(attrs, "dy"))) continue;
             var index = Js.ToNumber(A(owner, "data-edge-key")!);
             if (!IsSafeInteger(index) || index < 0) continue;
-            var arrow = index < arrows.Count ? arrows[(int)index] : null;
-            var arrowY = arrow is not null && arrow.RoutePoints.Count > 0 ? arrow.RoutePoints[0].Y : double.NaN;
+            var arrowY = arrowsByKey.TryGetValue(A(owner, "data-edge-key")!, out var arrow) && arrow.RoutePoints.Count > 0 ? arrow.RoutePoints[0].Y : double.NaN;
             if (!double.IsFinite(arrowY)) continue;
             var end = fragment.IndexOf("</text>", tag.Index + tag.Length, StringComparison.Ordinal);
             if (end < 0) continue;
@@ -1556,7 +1616,7 @@ public sealed class ArtifactChecker
         foreach (Match match in TextElement.Matches(fragment))
         {
             var attrs = ParseAttrs(match.Groups[1].Value);
-            var box = TextBox(attrs, Js.Trim(StripTags(match.Groups[2].Value)), LegendTextWidth);
+            var box = TextBox(attrs, Js.Trim(StripTags(match.Groups[2].Value)));
             if (box is not null) boxes.Add(box);
         }
         return boxes;
@@ -1572,23 +1632,21 @@ public sealed class ArtifactChecker
         return collisions;
     }
 
-    // The footprint a legend entry reserves is the renderer's own: textUnits() at TEXT_ADVANCE_EM
-    // (renderers/shared/legend.mjs). The default estimate below stays as it is for the readability projection, which is
-    // deliberately conservative.
-    static double LegendTextWidth(string text, double fontSize)
+    // Legend and sequence evidence use the same text units and advance as renderers/shared/legend.mjs, including full-width
+    // characters and emoji.
+    static double EstimatedTextWidth(string text, double fontSize)
     {
         const double TextAdvanceEm = 0.62;
         return Math.Max(fontSize, Utils.TextUnits(text) * fontSize * TextAdvanceEm);
     }
 
-    static TextBoxRect? TextBox(Attrs attrs, string text, Func<string, double, double>? measure = null)
+    static TextBoxRect? TextBox(Attrs attrs, string text)
     {
-        measure ??= EstimatedTextWidth;
         var x = NumberAttr(attrs, "x");
         var y = NumberAttr(attrs, "y");
         var fontSize = Js.ParseFloat(Or(A(attrs, "font-size"), "10")!);
         if (!double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(fontSize)) return null;
-        var width = measure(text, fontSize);
+        var width = EstimatedTextWidth(text, fontSize);
         var anchor = Or(A(attrs, "text-anchor"), "start");
         var x1 = x;
         if (anchor == "middle") x1 = x - width / 2;
@@ -1718,38 +1776,6 @@ public sealed class ArtifactChecker
         evidence["semanticTextCount"] = entries.Count;
         return (evidence, worst is not null && hardFloorMet == false ? worst : null);
     }
-
-    static double EstimatedTextWidth(string text, double fontSize)
-    {
-        double units = 0;
-        // `for (const char of text)`: code points; charCodeAt(0) of a pair is its high surrogate (> 255).
-        for (var i = 0; i < text.Length; i++)
-        {
-            units += text[i] > 255 ? 1.8 : 0.62;
-            if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1])) i++;
-        }
-        return Math.Max(fontSize, units * fontSize);
-    }
-
-    static Pt? ProperSegmentIntersection(Pt a, Pt b, Pt c, Pt d)
-    {
-        var abC = CrossProduct(a, b, c);
-        var abD = CrossProduct(a, b, d);
-        var cdA = CrossProduct(c, d, a);
-        var cdB = CrossProduct(c, d, b);
-        const double epsilon = 1e-9;
-        static bool Opposite(double left, double right) => (left > epsilon && right < -epsilon) || (left < -epsilon && right > epsilon);
-        if (!Opposite(abC, abD) || !Opposite(cdA, cdB)) return null;
-        var denominator = (a.X - b.X) * (c.Y - d.Y) - (a.Y - b.Y) * (c.X - d.X);
-        if (Math.Abs(denominator) < epsilon) return null;
-        var ab = a.X * b.Y - a.Y * b.X;
-        var cd = c.X * d.Y - c.Y * d.X;
-        return new Pt(
-            (ab * (c.X - d.X) - (a.X - b.X) * cd) / denominator,
-            (ab * (c.Y - d.Y) - (a.Y - b.Y) * cd) / denominator);
-    }
-
-    static double CrossProduct(Pt a, Pt b, Pt c) => (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
 
     static bool SegmentIntersectsBox(Segment segment, TextBoxRect box)
     {
