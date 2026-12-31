@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      720,
+      480
+    ]
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "type": "external",
+      "label": "Queue",
+      "change": "removed"
+    },
+    {
+      "id": "p1",
+      "type": "frontend",
+      "label": "Build"
+    },
+    {
+      "id": "p2",
+      "type": "database",
+      "label": "Queue",
+      "change": "modified"
+    }
+  ],
+  "messages": [
+    {
+      "from": "p0",
+      "to": "p0",
+      "y": 193,
+      "label": "check publish fetch profile"
+    },
+    {
+      "from": "p0",
+      "to": "p0",
+      "y": 233,
+      "label": "ok fetch profile publish authorize payment"
+    },
+    {
+      "from": "p0",
+      "to": "p0",
+      "y": 247,
+      "label": "retry"
+    },
+    {
+      "from": "p0",
+      "to": "p1",
+      "y": 270,
+      "label": "ok",
+      "note": "check publish publish check notify"
+    },
+    {
+      "from": "p0",
+      "to": "p1",
+      "y": 310,
+      "label": "check"
+    }
+  ],
+  "segments": [
+    {
+      "from": 148,
+      "to": 273,
+      "label": "publish fetch profile"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "p2",
+      "from": 246,
+      "to": 268
+    },
+    {
+      "participant": "p1",
+      "from": 241,
+      "to": 292
+    }
+  ]
+}

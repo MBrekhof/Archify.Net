@@ -563,5 +563,1542 @@
     }
    ]
   }
+ },
+ {
+  "type": "sequence",
+  "name": "phase-edge-advice",
+  "source": "edit of a document of upstream's test suite; a border on an arrow whose move is only advised when titles, regions and headers stay as they are",
+  "reach": "sequence/self-message-space",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Scene repair",
+    "output": "diagram.html",
+    "column_fit": "fixed",
+    "quality_profile": "showcase"
+   },
+   "participants": [
+    {
+     "id": "api",
+     "type": "backend",
+     "label": "Résumé API"
+    },
+    {
+     "id": "db",
+     "type": "database",
+     "label": "DB"
+    }
+   ],
+   "messages": [
+    {
+     "id": "request",
+     "label": "Query",
+     "y": 190,
+     "from": "api",
+     "to": "db"
+    },
+    {
+     "from": "api",
+     "to": "api",
+     "y": 193,
+     "label": "cache miss"
+    },
+    {
+     "from": "db",
+     "to": "db",
+     "y": 193,
+     "label": "支付确认，请稍候"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "slate",
+     "title": "Résumé API",
+     "items": [
+      "保留完整的請求內容與稽核條件，供日後重新對帳並核對服務紀錄。"
+     ]
+    }
+   ],
+   "segments": [
+    {
+     "from": 233,
+     "to": 322,
+     "label": "POST /v1/uploads/{id}/complete"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "flexible-canvas-schedule",
+  "source": "random search; the combined repair that drops a too tall viewBox and moves the rows, with 8px between phases",
+  "reach": "sequence/segment-message-border-run",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+     720,
+     480
+    ]
+   },
+   "participants": [
+    {
+     "id": "p0",
+     "type": "database",
+     "label": "Queue"
+    },
+    {
+     "id": "p1",
+     "type": "database",
+     "label": "API",
+     "brand": "docker"
+    },
+    {
+     "id": "p2",
+     "type": "backend",
+     "label": "Queue"
+    },
+    {
+     "id": "p3",
+     "type": "database",
+     "label": "Build"
+    },
+    {
+     "id": "p4",
+     "type": "database",
+     "label": "Orders"
+    }
+   ],
+   "messages": [
+    {
+     "from": "p3",
+     "to": "p1",
+     "y": 216,
+     "label": "ok",
+     "note": "publish check cache validate"
+    },
+    {
+     "from": "p1",
+     "to": "p2",
+     "y": 270,
+     "label": "ok"
+    },
+    {
+     "from": "p4",
+     "to": "p2",
+     "y": 324,
+     "label": "ok retry ok",
+     "note": "fetch profile publish"
+    }
+   ],
+   "segments": [
+    {
+     "from": 153,
+     "to": 219,
+     "label": "retry"
+    },
+    {
+     "from": 227,
+     "to": 336,
+     "label": "store event load"
+    }
+   ],
+   "activations": [
+    {
+     "participant": "p3",
+     "from": 321,
+     "to": 332
+    },
+    {
+     "participant": "p3",
+     "from": 265,
+     "to": 321
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "label-beside-bars",
+  "source": "random search; labels that slide beside activation bars; the bars do not fit within the budget (firstFit)",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase"
+   },
+   "participants": [
+    {
+     "id": "p0",
+     "type": "external",
+     "label": "API",
+     "sublabel": "load validate"
+    },
+    {
+     "id": "p1",
+     "type": "external",
+     "label": "Orders"
+    },
+    {
+     "id": "p2",
+     "type": "database",
+     "label": "Queue",
+     "sublabel": "fetch profile"
+    },
+    {
+     "id": "p3",
+     "type": "database",
+     "label": "Queue",
+     "change": "added"
+    },
+    {
+     "id": "p4",
+     "type": "database",
+     "label": "API",
+     "sublabel": "load cache"
+    },
+    {
+     "id": "p5",
+     "type": "frontend",
+     "label": "Orders"
+    },
+    {
+     "id": "p6",
+     "type": "external",
+     "label": "Queue",
+     "sublabel": "notify"
+    },
+    {
+     "id": "p7",
+     "type": "database",
+     "label": "Build"
+    },
+    {
+     "id": "p8",
+     "type": "frontend",
+     "label": "Build"
+    }
+   ],
+   "messages": [
+    {
+     "from": "p1",
+     "to": "p1",
+     "y": 172,
+     "label": "validate"
+    },
+    {
+     "from": "p4",
+     "to": "p5",
+     "y": 201,
+     "label": "fetch profile",
+     "note": "check"
+    },
+    {
+     "from": "p5",
+     "to": "p6",
+     "y": 255,
+     "label": "store event publish"
+    },
+    {
+     "from": "p4",
+     "to": "p5",
+     "y": 313,
+     "label": "retry validate",
+     "variant": "dashed"
+    }
+   ],
+   "segments": [
+    {
+     "from": 150,
+     "to": 341,
+     "label": "load"
+    }
+   ],
+   "activations": [
+    {
+     "participant": "p1",
+     "from": 153,
+     "to": 175
+    },
+    {
+     "participant": "p4",
+     "from": 183,
+     "to": 209
+    },
+    {
+     "participant": "p5",
+     "from": 201,
+     "to": 238
+    },
+    {
+     "participant": "p5",
+     "from": 243,
+     "to": 275
+    },
+    {
+     "participant": "p6",
+     "from": 244,
+     "to": 269
+    },
+    {
+     "participant": "p5",
+     "from": 313,
+     "to": 353
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "title-swap",
+  "source": "edit of a document of upstream's test suite; overlapping phases: one title swaps its slot, one shares the strip",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "History phases",
+    "output": "phase.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+     920,
+     760
+    ]
+   },
+   "participants": [
+    {
+     "id": "build",
+     "type": "backend",
+     "label": "build"
+    },
+    {
+     "id": "snapshot",
+     "type": "backend",
+     "label": "snapshot"
+    },
+    {
+     "id": "page",
+     "type": "backend",
+     "label": "page"
+    },
+    {
+     "id": "browser",
+     "type": "backend",
+     "label": "browser"
+    },
+    {
+     "id": "reader",
+     "type": "backend",
+     "label": "reader"
+    }
+   ],
+   "messages": [
+    {
+     "from": "build",
+     "to": "snapshot",
+     "y": 175,
+     "label": "ping",
+     "note": "keep this annotation"
+    }
+   ],
+   "segments": [
+    {
+     "from": 208,
+     "to": 307,
+     "label": "Setup"
+    },
+    {
+     "from": 316,
+     "to": 340,
+     "label": "Sync"
+    },
+    {
+     "from": 317,
+     "to": 429,
+     "label": "Transfer"
+    },
+    {
+     "from": 344,
+     "to": 410,
+     "label": "Finish"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "note-side-of-border",
+  "source": "random search; a border that may not cross a note; the 28px between rows",
+  "reach": "sequence/self-message-space",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+     720,
+     480
+    ]
+   },
+   "participants": [
+    {
+     "id": "p0",
+     "type": "external",
+     "label": "Queue",
+     "change": "removed"
+    },
+    {
+     "id": "p1",
+     "type": "frontend",
+     "label": "Build"
+    },
+    {
+     "id": "p2",
+     "type": "database",
+     "label": "Queue",
+     "change": "modified"
+    }
+   ],
+   "messages": [
+    {
+     "from": "p0",
+     "to": "p0",
+     "y": 193,
+     "label": "check publish fetch profile"
+    },
+    {
+     "from": "p0",
+     "to": "p0",
+     "y": 233,
+     "label": "ok fetch profile publish authorize payment"
+    },
+    {
+     "from": "p0",
+     "to": "p0",
+     "y": 247,
+     "label": "retry"
+    },
+    {
+     "from": "p0",
+     "to": "p1",
+     "y": 270,
+     "label": "ok",
+     "note": "check publish publish check notify"
+    },
+    {
+     "from": "p0",
+     "to": "p1",
+     "y": 310,
+     "label": "check"
+    }
+   ],
+   "segments": [
+    {
+     "from": 148,
+     "to": 273,
+     "label": "publish fetch profile"
+    }
+   ],
+   "activations": [
+    {
+     "participant": "p2",
+     "from": 246,
+     "to": 268
+    },
+    {
+     "participant": "p1",
+     "from": 241,
+     "to": 292
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "wider-canvas",
+  "source": "random search; many participants without notes: the canvas grows to the 10px budget, brand rail included",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase"
+   },
+   "participants": [
+    {
+     "id": "p0",
+     "type": "external",
+     "label": "ok notify",
+     "brand": "docker"
+    },
+    {
+     "id": "p1",
+     "type": "external",
+     "label": "cache"
+    },
+    {
+     "id": "p2",
+     "type": "external",
+     "label": "notify"
+    },
+    {
+     "id": "p3",
+     "type": "external",
+     "label": "notify"
+    },
+    {
+     "id": "p4",
+     "type": "frontend",
+     "label": "cache",
+     "sublabel": "notify"
+    },
+    {
+     "id": "p5",
+     "type": "external",
+     "label": "store eve",
+     "brand": "redis"
+    },
+    {
+     "id": "p6",
+     "type": "backend",
+     "label": "publish",
+     "change": "modified"
+    },
+    {
+     "id": "p7",
+     "type": "database",
+     "label": "retry"
+    },
+    {
+     "id": "p8",
+     "type": "database",
+     "label": "commit order"
+    },
+    {
+     "id": "p9",
+     "type": "external",
+     "label": "ok",
+     "sublabel": "check",
+     "change": "modified"
+    },
+    {
+     "id": "p10",
+     "type": "frontend",
+     "label": "check publish"
+    }
+   ],
+   "messages": [
+    {
+     "from": "p1",
+     "to": "p2",
+     "y": 198,
+     "label": "retry"
+    },
+    {
+     "from": "p4",
+     "to": "p3",
+     "y": 244,
+     "label": "authorize payment cache"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "self-call-below-canvas",
+  "source": "random search; Standard: a self-message and its note below the canvas, with a legend",
+  "reach": "sequence/timeline-height",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "standard",
+    "viewBox": [
+     1080,
+     567
+    ]
+   },
+   "participants": [
+    {
+     "id": "p0",
+     "type": "external",
+     "label": "DB"
+    },
+    {
+     "id": "p1",
+     "type": "external",
+     "label": "Web"
+    },
+    {
+     "id": "p2",
+     "type": "backend",
+     "label": "Orders",
+     "brand": "redis"
+    },
+    {
+     "id": "p3",
+     "type": "frontend",
+     "label": "API"
+    }
+   ],
+   "messages": [
+    {
+     "from": "p3",
+     "to": "p3",
+     "y": 215,
+     "label": "store event",
+     "note": "notify"
+    },
+    {
+     "from": "p2",
+     "to": "p2",
+     "y": 276,
+     "label": "fetch profile"
+    },
+    {
+     "from": "p0",
+     "to": "p1",
+     "y": 334,
+     "label": "store event"
+    },
+    {
+     "from": "p2",
+     "to": "p2",
+     "y": 417,
+     "label": "check"
+    },
+    {
+     "from": "p1",
+     "to": "p3",
+     "y": 498,
+     "label": "authorize payment"
+    },
+    {
+     "from": "p3",
+     "to": "p3",
+     "y": 544,
+     "label": "notify",
+     "change": "modified"
+    },
+    {
+     "from": "p3",
+     "to": "p1",
+     "y": 569,
+     "label": "ok",
+     "note": "validate"
+    }
+   ],
+   "segments": [
+    {
+     "from": 152,
+     "to": 284,
+     "label": "check retry"
+    },
+    {
+     "from": 285,
+     "to": 365,
+     "label": "notify"
+    },
+    {
+     "from": 369,
+     "to": 442,
+     "label": "load"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "second-evaluation",
+  "source": "random search; a scene widened for bars that fails and is evaluated again without them (clearBars: false)",
+  "reach": "composition/container-border-run",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase"
+   },
+   "participants": [
+    {
+     "id": "p0",
+     "type": "external",
+     "label": "Orders"
+    },
+    {
+     "id": "p1",
+     "type": "database",
+     "label": "Queue"
+    },
+    {
+     "id": "p2",
+     "type": "backend",
+     "label": "Queue",
+     "sublabel": "publish"
+    }
+   ],
+   "messages": [
+    {
+     "from": "p2",
+     "to": "p1",
+     "y": 175,
+     "label": "load notify retry"
+    },
+    {
+     "from": "p1",
+     "to": "p1",
+     "y": 175,
+     "label": "ok",
+     "note": "load ok retry notify publish ok"
+    },
+    {
+     "from": "p1",
+     "to": "p2",
+     "y": 175,
+     "label": "cache",
+     "variant": "return"
+    },
+    {
+     "from": "p0",
+     "to": "p1",
+     "y": 204,
+     "label": "authorize payment validate fetch profile"
+    },
+    {
+     "from": "p1",
+     "to": "p1",
+     "y": 215,
+     "label": "ok",
+     "note": "retry"
+    }
+   ],
+   "segments": [
+    {
+     "from": 204,
+     "to": 258,
+     "label": "validate notify"
+    }
+   ],
+   "activations": [
+    {
+     "participant": "p0",
+     "from": 137,
+     "to": 163
+    },
+    {
+     "participant": "p0",
+     "from": 161,
+     "to": 187
+    },
+    {
+     "participant": "p1",
+     "from": 146,
+     "to": 195
+    },
+    {
+     "participant": "p2",
+     "from": 137,
+     "to": 205
+    },
+    {
+     "participant": "p2",
+     "from": 213,
+     "to": 228
+    },
+    {
+     "participant": "p2",
+     "from": 204,
+     "to": 248
+    },
+    {
+     "participant": "p2",
+     "from": 207,
+     "to": 254
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "bars-widen-canvas",
+  "source": "edit of a document of upstream's test suite; three participants: a label between two bars widens the canvas",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Note wrap",
+    "output": "note.html",
+    "quality_profile": "showcase",
+    "column_fit": "spread"
+   },
+   "participants": [
+    {
+     "id": "client",
+     "type": "backend",
+     "label": "CLIENT"
+    },
+    {
+     "id": "api",
+     "type": "backend",
+     "label": "API"
+    },
+    {
+     "id": "db",
+     "type": "backend",
+     "label": "DB"
+    }
+   ],
+   "messages": [
+    {
+     "from": "client",
+     "to": "api",
+     "y": 200,
+     "label": "Request",
+     "note": "Confirm the snapshot before writing a new version. Retry only once."
+    },
+    {
+     "from": "api",
+     "to": "client",
+     "y": 258,
+     "label": "confirm the new document version",
+     "variant": "return"
+    }
+   ],
+   "activations": [
+    {
+     "participant": "client",
+     "from": 190,
+     "to": 320
+    },
+    {
+     "participant": "api",
+     "from": 174,
+     "to": 241
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "legend-crowding",
+  "source": "edit of a document of upstream's test suite; a move that is not advised because it would push the authored legend out",
+  "reach": "sequence/participant-sublabel-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+     480,
+     480
+    ],
+    "legend": {
+     "entries": {
+      "default": {
+       "label": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+      }
+     }
+    }
+   },
+   "participants": [
+    {
+     "id": "api",
+     "label": "API",
+     "type": "backend",
+     "sublabel": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+    },
+    {
+     "id": "db",
+     "label": "Store",
+     "type": "database",
+     "sublabel": "read user profile"
+    }
+   ],
+   "messages": [
+    {
+     "from": "api",
+     "to": "db",
+     "label": "Query",
+     "y": 311,
+     "note": "Read the matching records. Read the matching records. Read the matching records. Read the matching records. "
+    },
+    {
+     "from": "db",
+     "to": "db",
+     "y": 322,
+     "label": "cache miss"
+    },
+    {
+     "from": "db",
+     "to": "api",
+     "label": "Rows",
+     "y": 343,
+     "note": "retry with backoff"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "self-call-canvas-height",
+  "source": "edit of a document of upstream's test suite; a self-message at the end of an automatic canvas; its height problem gets the canvas repair",
+  "reach": "sequence/self-message-timeline",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Internal processing",
+    "output": "self.html",
+    "viewBox": [
+     1000,
+     711
+    ],
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "participants": [
+    {
+     "id": "left",
+     "type": "backend",
+     "label": "LEFT"
+    },
+    {
+     "id": "middle",
+     "type": "backend",
+     "label": "MIDDLE"
+    },
+    {
+     "id": "right",
+     "type": "backend",
+     "label": "RIGHT"
+    }
+   ],
+   "messages": [
+    {
+     "from": "middle",
+     "to": "middle",
+     "y": 605,
+     "label": "late",
+     "variant": "security"
+    }
+   ],
+   "activations": [
+    {
+     "participant": "middle",
+     "from": 358,
+     "to": 468
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "border-splits-loop",
+  "source": "upstream test suite; a border move that would split a self-message loop",
+  "reach": "sequence/segment-message-border-run",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Internal processing",
+    "output": "self.html",
+    "quality_profile": "showcase"
+   },
+   "participants": [
+    {
+     "id": "left",
+     "type": "backend",
+     "label": "LEFT"
+    },
+    {
+     "id": "middle",
+     "type": "backend",
+     "label": "MIDDLE"
+    },
+    {
+     "id": "right",
+     "type": "backend",
+     "label": "RIGHT"
+    }
+   ],
+   "messages": [
+    {
+     "from": "left",
+     "to": "left",
+     "y": 200,
+     "label": "refresh"
+    },
+    {
+     "from": "right",
+     "to": "right",
+     "y": 247,
+     "label": "flush"
+    }
+   ],
+   "segments": [
+    {
+     "from": 245,
+     "to": 400,
+     "label": "Phase"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "schedule-phase-gap",
+  "source": "edit of a document of upstream's test suite; the schedule keeps 8px between rows of different phases",
+  "reach": "composition/container-border-run",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "participants": [
+    {
+     "id": "a",
+     "label": "a",
+     "type": "backend"
+    },
+    {
+     "id": "b",
+     "label": "b",
+     "type": "backend"
+    },
+    {
+     "id": "c",
+     "label": "c",
+     "type": "backend"
+    },
+    {
+     "id": "d",
+     "label": "d",
+     "type": "backend"
+    }
+   ],
+   "messages": [
+    {
+     "from": "a",
+     "to": "b",
+     "label": "Request",
+     "y": 200
+    },
+    {
+     "from": "c",
+     "to": "d",
+     "label": "Fetch",
+     "y": 204
+    }
+   ],
+   "segments": [
+    {
+     "label": "Phase",
+     "from": 150,
+     "to": 200,
+     "change": "removed"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "loop-width",
+  "source": "edit of a document of upstream's test suite; a self-message label that decides the canvas width; a move past the next row is not advised",
+  "reach": "sequence/self-message-overlap",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Internal processing",
+    "output": "self.html",
+    "quality_profile": "showcase"
+   },
+   "participants": [
+    {
+     "id": "left",
+     "type": "backend",
+     "label": "LEFT"
+    },
+    {
+     "id": "middle",
+     "type": "backend",
+     "label": "MIDDLE"
+    },
+    {
+     "id": "right",
+     "type": "backend",
+     "label": "RIGHT"
+    }
+   ],
+   "messages": [
+    {
+     "id": "first",
+     "from": "left",
+     "to": "left",
+     "y": 200,
+     "label": "refresh"
+    },
+    {
+     "from": "left",
+     "to": "left",
+     "y": 211,
+     "label": "POST /v1/uploads/{id}/complete"
+    },
+    {
+     "id": "second",
+     "from": "left",
+     "to": "middle",
+     "y": 230,
+     "label": "retry"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "interleaved-return-legs",
+  "source": "edit of a document of upstream's test suite; a border that walks past several arrows, return legs included",
+  "reach": "sequence/message-spacing",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Internal processing",
+    "output": "self.html",
+    "quality_profile": "showcase"
+   },
+   "participants": [
+    {
+     "id": "left",
+     "type": "backend",
+     "label": "LEFT"
+    },
+    {
+     "id": "middle",
+     "type": "backend",
+     "label": "MIDDLE"
+    },
+    {
+     "id": "right",
+     "type": "backend",
+     "label": "RIGHT"
+    }
+   ],
+   "messages": [
+    {
+     "from": "left",
+     "to": "left",
+     "y": 200.5,
+     "label": "refresh"
+    },
+    {
+     "from": "right",
+     "to": "middle",
+     "y": 244.5,
+     "label": "check"
+    },
+    {
+     "from": "middle",
+     "to": "right",
+     "y": 250.75,
+     "label": "notify"
+    }
+   ],
+   "segments": [
+    {
+     "from": 150,
+     "to": 241.5,
+     "label": "First phase"
+    },
+    {
+     "from": 246.75,
+     "to": 400,
+     "label": "Next phase"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "title-hides-bar",
+  "source": "random search; a title swap that would hide an activation bar",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+     560,
+     676
+    ]
+   },
+   "participants": [
+    {
+     "id": "p0",
+     "type": "external",
+     "label": "API"
+    },
+    {
+     "id": "p1",
+     "type": "backend",
+     "label": "API",
+     "sublabel": "fetch profile"
+    },
+    {
+     "id": "p2",
+     "type": "backend",
+     "label": "DB"
+    }
+   ],
+   "messages": [
+    {
+     "from": "p2",
+     "to": "p2",
+     "y": 422,
+     "label": "commit order",
+     "change": "modified"
+    }
+   ],
+   "segments": [
+    {
+     "from": 286,
+     "to": 326,
+     "label": "retry"
+    },
+    {
+     "from": 325,
+     "to": 369,
+     "label": "retry notify ok"
+    },
+    {
+     "from": 359,
+     "to": 381,
+     "label": "commit order"
+    },
+    {
+     "from": 391,
+     "to": 438,
+     "label": "ok"
+    },
+    {
+     "from": 388,
+     "to": 441,
+     "label": "cache"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "border-note-text",
+  "source": "edit of a document of upstream's test suite; a border that already crosses the text of a note",
+  "reach": "sequence/message-spacing",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Independent requests",
+    "output": "schedule.html",
+    "quality_profile": "showcase"
+   },
+   "participants": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "type": "backend",
+     "label": "B"
+    },
+    {
+     "id": "c",
+     "type": "backend",
+     "label": "C"
+    },
+    {
+     "id": "d",
+     "type": "backend",
+     "label": "D",
+     "sublabel": "read user profile"
+    }
+   ],
+   "messages": [
+    {
+     "from": "a",
+     "to": "b",
+     "y": 200,
+     "label": "read user profile cache miss",
+     "note": "Keep this annotation"
+    },
+    {
+     "from": "b",
+     "to": "a",
+     "y": 213,
+     "label": "Response"
+    },
+    {
+     "from": "c",
+     "to": "d",
+     "y": 212,
+     "label": "Fetch"
+    },
+    {
+     "from": "a",
+     "to": "b",
+     "y": 250,
+     "label": "Confirm"
+    },
+    {
+     "from": "a",
+     "to": "b",
+     "y": 410,
+     "label": "Finish"
+    }
+   ],
+   "segments": [
+    {
+     "from": 140,
+     "to": 214,
+     "label": "Review"
+    }
+   ],
+   "activations": [
+    {
+     "participant": "a",
+     "from": 212,
+     "to": 250
+    },
+    {
+     "participant": "c",
+     "from": 159,
+     "to": 208
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "titles-after-move",
+  "source": "edit of a document of upstream's test suite; a message move that would push one phase title onto another",
+  "reach": "sequence/participant-sublabel-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "participants": [
+    {
+     "id": "db",
+     "label": "Store",
+     "type": "database"
+    },
+    {
+     "id": "api",
+     "label": "API",
+     "type": "backend"
+    },
+    {
+     "id": "client",
+     "label": "Client",
+     "type": "backend",
+     "sublabel": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+    }
+   ],
+   "messages": [
+    {
+     "from": "api",
+     "to": "db",
+     "label": "Query",
+     "y": 200,
+     "note": "Read the matching records. Read the matching records. Read the matching records. Read the matching records. Read the matching records. Read the matching records. "
+    },
+    {
+     "from": "db",
+     "to": "api",
+     "label": "Rows",
+     "y": 232
+    },
+    {
+     "from": "api",
+     "to": "client",
+     "label": "Reply",
+     "y": 296
+    }
+   ],
+   "segments": [
+    {
+     "label": "Start",
+     "from": 190,
+     "to": 196
+    },
+    {
+     "label": "Prepare the next phase",
+     "from": 278,
+     "to": 360,
+     "change": "added"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "typo-would-make-loop",
+  "source": "random search; a misspelled endpoint whose only correction would turn the message into a self-message",
+  "reach": "sequence/unknown-endpoint",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "standard"
+   },
+   "participants": [
+    {
+     "id": "auth",
+     "type": "frontend",
+     "label": "Build"
+    },
+    {
+     "id": "cart",
+     "type": "database",
+     "label": "Orders"
+    },
+    {
+     "id": "bank",
+     "type": "frontend",
+     "label": "Orders"
+    }
+   ],
+   "messages": [
+    {
+     "from": "auth",
+     "to": "cart",
+     "y": 176,
+     "label": "authorize payment",
+     "note": "store event",
+     "variant": "emphasis"
+    },
+    {
+     "from": "carj",
+     "to": "carj",
+     "y": 195,
+     "label": "cache"
+    },
+    {
+     "from": "cart",
+     "to": "carj",
+     "y": 270,
+     "label": "notify",
+     "variant": "return"
+    }
+   ],
+   "segments": [
+    {
+     "from": 130,
+     "to": 221,
+     "label": "check store event"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "compact-note-lines",
+  "source": "upstream test suite; a compact note whose short last line ends beside the next caption",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Note wrap",
+    "output": "note.html",
+    "quality_profile": "showcase",
+    "column_fit": "spread"
+   },
+   "participants": [
+    {
+     "id": "client",
+     "type": "backend",
+     "label": "CLIENT"
+    },
+    {
+     "id": "api",
+     "type": "backend",
+     "label": "API"
+    },
+    {
+     "id": "db",
+     "type": "backend",
+     "label": "DB"
+    }
+   ],
+   "messages": [
+    {
+     "from": "client",
+     "to": "api",
+     "y": 200,
+     "label": "Request",
+     "note": "Confirm the snapshot before writing a new version. Retry only once."
+    },
+    {
+     "from": "api",
+     "to": "client",
+     "y": 258,
+     "label": "done",
+     "variant": "return"
+    }
+   ],
+   "activations": [
+    {
+     "participant": "client",
+     "from": 190,
+     "to": 320
+    }
+   ]
+  }
  }
 ]

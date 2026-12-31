@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Independent requests",
+    "output": "schedule.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A"
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "B"
+    },
+    {
+      "id": "c",
+      "type": "backend",
+      "label": "C"
+    },
+    {
+      "id": "d",
+      "type": "backend",
+      "label": "D",
+      "sublabel": "read user profile"
+    }
+  ],
+  "messages": [
+    {
+      "from": "a",
+      "to": "b",
+      "y": 200,
+      "label": "read user profile cache miss",
+      "note": "Keep this annotation"
+    },
+    {
+      "from": "b",
+      "to": "a",
+      "y": 213,
+      "label": "Response"
+    },
+    {
+      "from": "c",
+      "to": "d",
+      "y": 212,
+      "label": "Fetch"
+    },
+    {
+      "from": "a",
+      "to": "b",
+      "y": 250,
+      "label": "Confirm"
+    },
+    {
+      "from": "a",
+      "to": "b",
+      "y": 410,
+      "label": "Finish"
+    }
+  ],
+  "segments": [
+    {
+      "from": 140,
+      "to": 214,
+      "label": "Review"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "a",
+      "from": 212,
+      "to": 250
+    },
+    {
+      "participant": "c",
+      "from": 159,
+      "to": 208
+    }
+  ]
+}

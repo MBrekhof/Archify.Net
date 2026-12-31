@@ -32,5 +32,7 @@ folder before the seeds are written to it.
   `architecture-channels.mjs#arrangeBanks`, the shared and stacked returns of `frame-attachment-lanes.mjs`,
   `frame-attachment-placement.mjs#placeIsolatedPeers`, `automatic-placement.mjs#sweepColumns`,
   `automatic-placement-candidates.mjs#strongestLayerOrder`.
+- Sequence, 20 conditions of `render-sequence.mjs` that change no known document, 15,000 random ones included; the port was read against upstream there.
+  Another 32 change some document, and three only a document from the PORT-054 review; those were compared with Node once and have no seed.
 - Reached at v3.3.5 by a seed in `tools/v335-seeds`, and by no known document since: a simplified class route that is accepted
   (`simplify-accepted`), spread dataflow rows that the check then refuses (`spread-rejected-verifier`).

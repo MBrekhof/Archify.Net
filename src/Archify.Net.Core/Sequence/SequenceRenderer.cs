@@ -5,37 +5,38 @@ using System.Text.RegularExpressions;
 namespace Archify.Net;
 
 // render-sequence.mjs. evaluateSequence's body becomes one Scene built per evaluation (the render, and every repair
-// probe); validateSequence() runs before renderSvg() as upstream's does.
+// probe); validateSequence() runs before renderSvg() as upstream's does. `wrap`, `reflow` and reflow.mjs run only with
+// ARCHIFY_AUTOMATIC_REFLOW=1 and are not ported.
 public sealed class SequenceRenderer : IDiagramRenderer
 {
-    // renderSequence (render-sequence.mjs:1621-1688), always with discoverFixes (the CLI default).
+    // renderSequence (render-sequence.mjs:2139-2217), always with discoverFixes (the CLI default).
     public (string Svg, JsonArray? Cards, LayoutReport? Layout) Render(RenderContext ctx)
     {
         var result = Evaluate(ctx, discoverFixes: true);
-        if (result.Error is null) return (result.Svg!, ctx.Diagram.Arr("cards"), new LayoutReport(LayoutReport.FromSvg(result.Svg!, "sequence")));   // :1906-1912
+        if (result.Error is null) return (result.Svg!, ctx.Diagram.Arr("cards"), new LayoutReport(LayoutReport.FromSvg(result.Svg!, "sequence")));
         DiscoverFixes(ctx, result);
         // evaluateSequence ran inside an isolated recording; the enriched diagnostics are recorded once, in `problems` order.
         throw ctx.Diagnostics.ThrowDiagnosticError(result.Error.Message, result.Error.Diagnostics);
     }
 
-    // evaluateSequence's result (render-sequence.mjs:1495-1511): `svg` on success, `error` on failure; the failure fields
+    // evaluateSequence's result (render-sequence.mjs:1964-1983): `svg` on success, `error` on failure; the failure fields
     // (proposeSchedule, layout, requiredHeight, …) are the Scene's.
     sealed record Evaluation(Scene Scene, string? Svg, ArchifyDiagnosticException? Error, bool HasVisibleLegend, string Legend)
     {
-        public bool ExpectsVisibleLegend => Scene.LegendEntries().Count > 0;
+        public bool ExpectsVisibleLegend => Scene.LegendEntries.Count > 0;
         public string RenderUncheckedSvg() => Scene.RenderSvg(Legend);
     }
 
-    // compileProbe's `{ renderSvg: () => svg, hasVisibleLegend }` (:1632-1636).
+    // compileProbe's `{ renderSvg: () => svg, hasVisibleLegend }` (:2161-2165).
     sealed record Compiled(string Svg, bool HasVisibleLegend) : IRepairCompiled
     {
         public string RenderSvg() => Svg;
     }
 
-    // evaluateSequence (render-sequence.mjs:32, :1494-1511).
-    static Evaluation Evaluate(RenderContext ctx, bool discoverFixes)
+    // evaluateSequence (render-sequence.mjs:36, :1963-1984).
+    static Evaluation Evaluate(RenderContext ctx, bool discoverFixes, bool clearBars = true)
     {
-        var scene = new Scene(ctx, discoverFixes);
+        var scene = new Scene(ctx, discoverFixes, clearBars);
         try
         {
             return ctx.Diagnostics.WithIsolatedRecording(() =>
@@ -47,6 +48,9 @@ public sealed class SequenceRenderer : IDiagramRenderer
         }
         catch (ArchifyDiagnosticException error) when (error.Diagnostics.Count > 0)
         {
+            // Keep the original schedule and diagnostics if an offset loses
+            // clearance from another label, note or phase title.
+            if (scene.AdjustedForBars) return Evaluate(ctx, discoverFixes, clearBars: false);
             // Measure visibility on the rejected layout without replacing its original diagnostics.
             var legend = scene.RenderLegend("hide");
             return new Evaluation(scene, null, error, Js.Trim(legend).Length > 0, legend);
@@ -71,7 +75,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
         diagnostic.SupportedFixes.AddRange(list);
     }
 
-    // renderSequence's discoverFixes branch (render-sequence.mjs:1629-1686).
+    // renderSequence's discoverFixes branch (render-sequence.mjs:2156-2215).
     static void DiscoverFixes(RenderContext ctx, Evaluation result)
     {
         var sequence = ctx.Diagram;
@@ -142,7 +146,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
         }
     }
 
-    // addPresentationRepair (render-sequence.mjs:1690-1738).
+    // addPresentationRepair (render-sequence.mjs:2219-2268).
     static bool AddPresentationRepair(JsonObject sequence, IReadOnlyList<Diagnostic> diagnostics, Evaluation result,
         ReferenceProbe verifyReference, ReferenceProbe verifyHeightRepair)
     {
@@ -155,7 +159,8 @@ public sealed class SequenceRenderer : IDiagramRenderer
 
         var errors = diagnostics.Where(diagnostic => diagnostic.Severity == Severity.Error).ToList();
         var heightProblems = errors.Where(diagnostic =>
-            diagnostic.Code is "sequence/timeline-height" or "sequence/note-canvas-limit" or "legend/vertical-overflow").ToList();
+            (diagnostic.Code == "sequence/self-message-timeline" && diagnostic.Evidence.ContainsKey("requiredViewBoxHeight"))
+            || diagnostic.Code is "sequence/timeline-height" or "sequence/note-canvas-limit" or "legend/vertical-overflow").ToList();
         var meta = sequence.Obj("meta");
         var viewBox = meta?["viewBox"] as JsonArray;
         if (viewBox is not null)
@@ -200,7 +205,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
                 [RepairChange.Replace("/meta/column_fit", "spread")], "If the authored column fit is flexible, ");
     }
 
-    // addReferenceRepairs (render-sequence.mjs:1740-1784).
+    // addReferenceRepairs (render-sequence.mjs:2270-2322).
     static void AddReferenceRepairs(JsonObject sequence, IReadOnlyList<Diagnostic> diagnostics, ReferenceProbe verifyReference)
     {
         if (!diagnostics.Any(diagnostic => diagnostic.Code is "sequence/unknown-endpoint" or "sequence/unknown-activation-participant")) return;
@@ -253,10 +258,20 @@ public sealed class SequenceRenderer : IDiagramRenderer
             }
         }
         ReferenceRepair.AddReferenceBundles(sequence, "participants", diagnostics, Reference, "participant", "verifiedParticipantId",
-            (changes, mutate) => verifyReference.Verify(changes, mutate));
+            (changes, mutate) => verifyReference.Verify(changes, mutate),
+            // Correct misspellings without changing an inter-participant message into a loop.
+            valid: (candidate, edits) => edits.All(edit =>
+            {
+                var parts = edit.Path.Split('/');
+                if (parts[1] != "messages") return true;
+                var index = (int)Js.ToNumber(parts[2]);
+                return !IsSelf(candidate["messages"]![index]!.AsObject()) || IsSelf(sequence["messages"]![index]!.AsObject());
+            }));
     }
 
-    // groupScheduleRows (render-sequence.mjs:1514-1534).
+    static bool IsSelf(JsonObject message) => message.Str("from") == message.Str("to");
+
+    // groupScheduleRows (render-sequence.mjs:1990-2010).
     static List<List<int>>? GroupScheduleRows(List<JsonObject> messages, Func<JsonObject, JsonObject, bool> canShareRow)
     {
         var rows = new List<List<int>>();
@@ -286,10 +301,10 @@ public sealed class SequenceRenderer : IDiagramRenderer
         return rows;
     }
 
-    // minimumRowGap (:1536).
+    // minimumRowGap (:2012).
     static double MinimumRowGap(double originalGap, double rowGap) => originalGap <= 0 ? 0 : Math.Min(originalGap, rowGap);
 
-    // noteSideOfBoundary (:1540).
+    // noteSideOfBoundary (:2016).
     static int NoteSideOfBoundary(Rect note, double boundary)
     {
         if (note.Y + note.Height <= boundary) return -1;
@@ -297,18 +312,56 @@ public sealed class SequenceRenderer : IDiagramRenderer
         return 0;
     }
 
+    const double SEGMENT_CLEARANCE = 4;
+
+    // Both endpoints belong to the phase.
+    static bool MessageBeforeEdge(double y, string edge, double border) => edge == "to" ? y <= border : y < border;
+
+    static (bool Above, double Value) ClearSegmentEdge(double y, string edge, double border, double? endY = null)
+    {
+        var above = MessageBeforeEdge(y, edge, border);
+        return (above, above ? (endY ?? y) + SEGMENT_CLEARANCE : y - SEGMENT_CLEARANCE);
+    }
+
+    static bool PreservesNoteSide(Rect note, double border, Rect movedNote, double movedBorder)
+    {
+        var side = NoteSideOfBoundary(note, border);
+        return side == 0 || side == NoteSideOfBoundary(movedNote, movedBorder);
+    }
+
+    static int RegionOrder(JsonObject region, double y) => y < (region.Num("from") ?? double.NaN) ? -1 : y > (region.Num("to") ?? double.NaN) ? 1 : 0;
+
+    // preservesMessageRegions (:2043)
+    static bool PreservesMessageRegions(JsonObject sequence, JsonObject message, JsonObject moved, Rect? note, Rect? movedNote, JsonObject candidate)
+    {
+        foreach (var collection in (string[])["segments", "activations"])
+        {
+            var originals = Objects(sequence[collection]);
+            for (var index = 0; index < originals.Count; index++)
+            {
+                var region = candidate[collection]![index]!.AsObject();
+                if (RegionOrder(originals[index], Y(message)) != RegionOrder(region, Y(moved))) return false;
+                if (collection != "segments" || note is not { } ownNote) continue;
+                foreach (var edge in (string[])["from", "to"])
+                    if (!PreservesNoteSide(ownNote, originals[index].Num(edge) ?? double.NaN, movedNote!.Value, region.Num(edge) ?? double.NaN)) return false;
+            }
+        }
+        return true;
+    }
+
     sealed class BoundaryRange
     {
         public double Min = double.NegativeInfinity, Max = double.PositiveInfinity, Y;
     }
 
-    // mapScheduleBoundaries (render-sequence.mjs:1546-1613).
-    static JsMap<double, BoundaryRange>? MapScheduleBoundaries(JsonObject sequence, List<double> ys, List<double> newY, List<Rect?> notes, bool showcase)
+    // mapScheduleBoundaries (render-sequence.mjs:2057-2131).
+    static JsMap<double, BoundaryRange>? MapScheduleBoundaries(JsonObject sequence, List<double> ys, List<double> newY, List<Rect?> notes, bool showcase,
+        List<Rect?>? originalNotes)
     {
         var boundaries = new JsMap<double, BoundaryRange>();
         foreach (var collection in (string[])["segments", "activations"])
         {
-            var clearance = showcase && collection == "segments" ? 4 : 0;
+            var clearance = showcase && collection == "segments" ? SEGMENT_CLEARANCE : 0;
             foreach (var region in sequence[collection].AsArrayOrEmpty())
             {
                 foreach (var side in (string[])["from", "to"])
@@ -320,13 +373,17 @@ public sealed class SequenceRenderer : IDiagramRenderer
                     {
                         var y = ys[i];
                         // Keep excluded messages strictly outside, allowing for authored subpixel gaps.
-                        var beforeBoundary = side == "to" ? y <= original : y < original;
+                        var beforeBoundary = MessageBeforeEdge(y, side, original);
                         var included = side == "to" ? beforeBoundary : !beforeBoundary;
                         var gap = clearance != 0 ? clearance : included ? 0 : Math.Min(1, Math.Abs(original - y));
                         if (beforeBoundary) range.Min = Math.Max(range.Min, newY[i] + gap);
                         else range.Max = Math.Min(range.Max, newY[i] - gap);
                         if (collection != "segments" || notes[i] is not { } note) continue;
-                        var noteSide = NoteSideOfBoundary(note, original - y);
+                        // A different canvas can change the line count. Determine membership
+                        // on the authored canvas and reserve space for the new line breaks.
+                        var noteSide = originalNotes is not null
+                            ? NoteSideOfBoundary(originalNotes[i]!.Value, original)
+                            : NoteSideOfBoundary(note, original - y);
                         if (noteSide < 0) range.Min = Math.Max(range.Min, newY[i] + note.Y + note.Height);
                         if (noteSide > 0) range.Max = Math.Min(range.Max, newY[i] + note.Y);
                     }
@@ -335,7 +392,10 @@ public sealed class SequenceRenderer : IDiagramRenderer
         }
         var ordered = boundaries.Entries.ToList();
         Js.Sort(ordered, (a, b) => a.Key - b.Key);
-        var steps = ordered.Select((entry, i) => i == 0 ? 1 : Math.Min(1, entry.Key - ordered[i - 1].Key)).ToList();
+        // When reflowing onto a flexible canvas, keep a visible gap between
+        // phases instead of squeezing the two borders onto adjacent pixels.
+        var separation = originalNotes is not null ? 2 * SEGMENT_CLEARANCE : 1;
+        var steps = ordered.Select((entry, i) => i == 0 ? 1 : Math.Min(separation, entry.Key - ordered[i - 1].Key)).ToList();
         for (var i = ordered.Count - 1; i >= 0; i--)
         {
             var range = ordered[i].Value;
@@ -358,7 +418,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
                 var rightShift = newY[right] - ys[right];
                 shift = leftShift + (rightShift - leftShift) * (original - ys[left]) / (ys[right] - ys[left]);
             }
-            var y = shift == 0 && original > lower && original >= range.Min && original <= range.Max
+            var y = shift == 0 && original >= lower + steps[i] && original >= range.Min && original <= range.Max
                 ? original : Math.Max(Math.Max(lower + steps[i], range.Min), Math.Min(range.Max, Js.Round(original + shift)));
             if (y <= lower || y > range.Max) return null;
             range.Y = lower = y;
@@ -380,7 +440,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
         return boundaries;
     }
 
-    // addVerifiedSchedule (render-sequence.mjs:1786-1895).
+    // addVerifiedSchedule (render-sequence.mjs:2324-2453).
     static void AddVerifiedSchedule(RenderContext ctx, IReadOnlyList<Diagnostic> diagnostics, Evaluation result, string? qualityProfile)
     {
         var sequence = ctx.Diagram;
@@ -394,38 +454,13 @@ public sealed class SequenceRenderer : IDiagramRenderer
             $"{border.Obj("subject").Str("path") ?? "undefined"}:{border.Obj("evidence").Obj("segment").Str("path") ?? "undefined"}";
         static JsonObject CheckArtifact(RenderContext diagramCtx, string svg) => ArtifactChecker.Check(HtmlFor(diagramCtx, svg));
 
-        bool PreservesRegions(JsonObject candidate, List<Rect?> candidateNotes)
-        {
-            static int RegionOrder(JsonObject region, double y) => y < (region.Num("from") ?? double.NaN) ? -1 : y > (region.Num("to") ?? double.NaN) ? 1 : 0;
-            var candidateMessages = Objects(candidate["messages"]);
-            foreach (var collection in (string[])["segments", "activations"])
-            {
-                var originals = Objects(sequence[collection]);
-                for (var index = 0; index < originals.Count; index++)
-                {
-                    var original = originals[index];
-                    var moved = candidate[collection]![index]!.AsObject();
-                    for (var i = 0; i < messages.Count; i++)
-                    {
-                        if (RegionOrder(original, Y(messages[i])) != RegionOrder(moved, Y(candidateMessages[i]))) return false;
-                        if (collection != "segments" || originalNotes.ElementAtOrDefault(i) is not { } originalNote) continue;
-                        foreach (var edge in (string[])["from", "to"])
-                        {
-                            var originalSide = NoteSideOfBoundary(originalNote, original.Num(edge) ?? double.NaN);
-                            if (originalSide != 0 && originalSide != NoteSideOfBoundary(candidateNotes[i]!.Value, moved.Num(edge) ?? double.NaN)) return false;
-                        }
-                    }
-                }
-            }
-            return true;
-        }
-
         (bool Ok, bool HeightLimited) Verify(JsonObject candidate)
         {
             var candidateMessages = Objects(candidate["messages"]);
             for (var i = 1; i < candidateMessages.Count; i++)
             {
-                if (!(Y(candidateMessages[i - 1]) <= Y(candidateMessages[i]))) return default;
+                var gap = Y(candidateMessages[i]) - Y(candidateMessages[i - 1]);
+                if (gap < 0 || (gap == 0 && Y(messages[i - 1]) < Y(messages[i]))) return default;
             }
             var candidateCtx = ctx.ForCandidate(candidate);
             var evaluated = Evaluate(candidateCtx, discoverFixes: false);
@@ -450,7 +485,10 @@ public sealed class SequenceRenderer : IDiagramRenderer
                         return (false, true);
                 }
             }
-            if (!PreservesRegions(candidate, segments.Count > 0 ? evaluated.Scene.GetNoteRects() : [])) return default;
+            if (segments.Where((_, i) => scene.HitsNewHeader(i, evaluated.Scene.SegmentLabelAt(i))).Any()) return default;
+            var candidateNotes = segments.Count > 0 ? evaluated.Scene.GetNoteRects() : [];
+            if (messages.Where((message, i) => !PreservesMessageRegions(sequence, message, candidateMessages[i],
+                originalNotes.ElementAtOrDefault(i), candidateNotes.ElementAtOrDefault(i), candidate)).Any()) return default;
             var checkedReport = CheckArtifact(candidateCtx, evaluated.Svg);
             var composition = checkedReport.Obj("composition");
             if (!checkedReport["ok"].Truthy() || composition.Arr("issues").AsArrayOrEmpty().Any()) return default;
@@ -504,6 +542,49 @@ public sealed class SequenceRenderer : IDiagramRenderer
         }
         if (verifiedSingleEdit || rows is null) return;
 
+        var primary = diagnostics[0];
+        void RecordRepair(IReadOnlyList<RepairChange> repair) => primary.Evidence["verifiedRepair"] = new JsonObject
+        {
+            ["kind"] = "optional-vertical-schedule",
+            ["scope"] = "complete-sequence-compile",
+            ["changes"] = RepairChange.ToJson(repair),
+        };
+
+        // Only a complete one-edge repair can replace the joint schedule.
+        if (diagnostics.FirstOrDefault(diagnostic => diagnostic.Code == "sequence/segment-message-border-run" && diagnostic.SupportedFixes.Count > 0) is { } border)
+        {
+            var edge = border.Evidence.Str("edge")!;
+            var value = ClearSegmentEdge(border.Evidence.Num("messageY")!.Value, edge, border.Evidence.Num("borderY")!.Value).Value;
+            var candidate = ctx.Brands.CloneDiagramWithBrandMarks(ctx.Type, sequence);
+            candidate["segments"]![(int)border.Subject.Num("index")!.Value]![edge] = value;
+            if (Verify(candidate).Ok)
+            {
+                RecordRepair([RepairChange.Replace(border.Path!, value)]);
+                return;
+            }
+        }
+
+        // No vertical edit alone can fix a canvas that already exceeds the Reader.
+        // Only offer a combined change after checking it against the original scene.
+        if (qualityProfile == "showcase" && sequence.Obj("meta")?["viewBox"] is JsonArray { Count: > 1 } viewBox
+            && ReferenceRepair.CanProbeSceneRepairs(sequence, discoverFixes: true)
+            && diagnostics.All(diagnostic => !string.IsNullOrEmpty(diagnostic.Path))
+            && DesktopReadability.PredictedFixedWidthOverflow(NumberOf(viewBox[0]), NumberOf(viewBox[1])) is not null)
+        {
+            var auto = ctx.Brands.CloneDiagramWithBrandMarks(ctx.Type, sequence);
+            auto["meta"]!.AsObject().Remove("viewBox");
+            var measured = Evaluate(ctx.ForCandidate(auto), discoverFixes: false);
+            if (measured.Error?.Diagnostics.Any(diagnostic => !VerticalProblems.Contains(diagnostic.Code)) == true) return;
+            (JsonObject Candidate, List<RepairChange> Changes)? trial = measured.Svg is not null ? (auto, [])
+                : measured.Scene.ProposeSchedule(rows, preferredRowGap, originalNotes);
+            if (trial is { } combined && Verify(combined.Candidate).Ok)
+            {
+                ReferenceRepair.AddVerifiedSceneRepair(sequence, diagnostics, "optional-auto-canvas-schedule",
+                    [RepairChange.Remove("/meta/viewBox"), .. combined.Changes], "If the canvas and vertical positions are flexible, ");
+            }
+            return;
+        }
+
         var proposal = scene.ProposeSchedule(rows, preferredRowGap);
         if (proposal is null) return;
         var verifiedResult = Verify(proposal.Value.Candidate);
@@ -515,13 +596,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
         }
         if (!verifiedResult.Ok) return;
         var changes = proposal.Value.Changes;
-        var primary = diagnostics[0];
-        primary.Evidence["verifiedRepair"] = new JsonObject
-        {
-            ["kind"] = "optional-vertical-schedule",
-            ["scope"] = "complete-sequence-compile",
-            ["changes"] = RepairChange.ToJson(changes),
-        };
+        RecordRepair(changes);
         var instructions = changes.Count <= 8
             ? $"set {string.Join(", ", changes.Select(change => $"{change.Path} to {Js.PrimitiveString(change.Value)}"))} together"
             : "run validate sequence <input> --json and apply all changes in evidence.verifiedRepair together";
@@ -541,6 +616,21 @@ public sealed class SequenceRenderer : IDiagramRenderer
     {
         public const double SublabelPreferred = 7;
         public const double SublabelMinimum = 6;
+    }
+
+    const double COLUMN_GUTTER = 16;
+    // The Reader's target size for secondary text, and the preferred sublabel size of an automatic showcase canvas.
+    const double DETAIL_SIZE = 10;
+    const double ACTIVATION_HALF_WIDTH = 5;
+    const double BAR_CLEARANCE = 2;
+
+    static class SelfMessageLayout
+    {
+        public const double MinimumWidth = 56;
+        public const double LabelPadding = 15;
+        public const double Height = 42;
+        public const double CanvasMargin = 40;
+        public const double LifelineClearance = 18;
     }
 
     // The legend sits below the timeline content: the last message and its note,
@@ -563,8 +653,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
     // messages it cleared at 7px in showcase. Otherwise all notes stay at 7px.
     const double NOTE_FONT_SIZE = 8.5;
     const double NOTE_FALLBACK_FONT_SIZE = 7;
-    // The line advance and first baseline keep their original values, so a note's
-    // vertical footprint (message.y + 22 per line set) never changes with its size.
+    // Preserve the usual baseline and leading for any note that already fits.
     const double NOTE_LINE_HEIGHT = NOTE_FALLBACK_FONT_SIZE + 4;
     const double NOTE_BASELINE_OFFSET = 18;
     // The first line keeps its original position: 12px past the arrow start,
@@ -580,18 +669,18 @@ public sealed class SequenceRenderer : IDiagramRenderer
     // /^[、。，；：！？）】》」』]+$/u
     const string NOTE_CLOSING_PUNCTUATION = "、。，；：！？）】》」』";
 
-    // LEGEND_CATALOG (render-sequence.mjs:25-37) minus the per-render label; the swatch fields the shared LegendEntry
+    // LEGEND_CATALOG (render-sequence.mjs:42-54) minus the per-render label; the swatch fields the shared LegendEntry
     // does not carry are looked up by kind in RenderLegend.
     static readonly (string Kind, string ClassName, string Marker, double? StrokeWidth, string? Dash)[] LegendCatalog =
     [
         ("emphasis", "a-emphasis", "arrowhead-emphasis", 1.8, null),
-        ("return", "a-default", "arrowhead", null, "3,5"),
+        ("return", "a-default", "arrowhead", null, "4,4"),
         ("security", "a-security", "arrowhead-security", null, null),
         ("dashed", "a-dashed", "arrowhead-dashed", null, null),
         ("default", "a-default", "arrowhead", null, null),
     ];
 
-    // `{ ...participant, index, cx, x, y, width, height, cy }` (render-sequence.mjs:350-362).
+    // `{ ...participant, index, cx, x, y, width, height, cy }` (render-sequence.mjs:699-711).
     sealed class Participant
     {
         public required JsonObject Source { get; init; }
@@ -607,21 +696,42 @@ public sealed class SequenceRenderer : IDiagramRenderer
 
     sealed class NoteLayout
     {
-        public double X, Baseline, FontSize, Width, Top, Bottom;
+        public double X, TextX, Baseline, FontSize, Width, Top, Bottom, LineHeight;
+        public string? Anchor;
+        public bool Compact;
         public required List<string> Lines;
+        public required List<double> LineWidths;
     }
 
-    // segmentLabelPlacement's `{ label, badgePos, badge, rects }` (render-sequence.mjs:533-543): a change-marked segment adds
+    // noteGeometry's `{ x, right, maxWidth, rightAligned }` (:457).
+    readonly record struct NoteSlot(double X, double Right, double MaxWidth, bool RightAligned);
+
+    // messageGeometry (:713): a self-message leaves and returns on the same side of its lifeline.
+    sealed record MessageShape(bool Self, int Direction, double Start, double End, double Outer, double Center, List<Pt> Points);
+
+    // timelineLabelWidths (:167): HalfWidth for a message between two participants, LoopWidth for a self-message.
+    sealed record TimelineLabels(List<(double Column, double HalfWidth, double? LoopWidth)> Messages, double MinimumSegmentWidth, double MinimumGap);
+
+    // segmentLabelPlacement's `{ label, badgePos, badge, rects }` (render-sequence.mjs:851-861): a change-marked segment adds
     // its badge as a second rect.
     sealed record SegmentPlacement(Rect Label, Pt? BadgePos = null, Rect? Badge = null)
     {
-        public IEnumerable<Rect> Rects => Badge is { } badge ? [Label, badge] : [Label];
-        // segmentLabelOverlaps (:545)
+        public IReadOnlyList<Rect> Rects { get; } = Badge is { } badge ? [Label, badge] : [Label];
+        // segmentLabelOverlaps (:863)
         public bool Overlaps(Rect rect, double gap) => Rects.Any(box => Geometry.RectsOverlap(box, rect, gap));
         public double Right => Rects.Max(rect => rect.X + rect.Width);
     }
 
-    // A message occupant has its Message; a participant header occupant (:517-519) has its Participant name instead.
+    // frameScene (:835): the titles of one set of frames among one set of messages. A repair probe builds its own.
+    sealed record TitleScene(List<Occupant> Occupants, List<JsonObject> Frames)
+    {
+        public JsMap<JsonObject, SegmentPlacement> Placements { get; } = new();
+    }
+
+    // `Title` is the placement a rect belongs to: placeInsideSegment compares rects by identity (:922).
+    readonly record struct Obstacle(Rect Rect, SegmentPlacement? Title = null);
+
+    // A message occupant has its Message; a participant header occupant (:821-823) has its Participant name instead.
     sealed record Occupant(string Kind, string Path, JsonObject? Message, Rect Rect, string? Participant = null);
     sealed record Blocker(JsonObject Message, int Index, string Kind, Rect Rect);
 
@@ -637,20 +747,29 @@ public sealed class SequenceRenderer : IDiagramRenderer
         readonly List<JsonObject> segments;
         readonly List<JsonObject> activations;
         readonly ChangeReview changeReview;
+        readonly List<LegendEntry> legendEntries;
+        readonly bool hasSelfMessages;
         readonly double readableCanvasWidth;
         readonly double? automaticWidth;
         readonly double canvasWidth;
         readonly string columnFit;
         readonly int participantCount;
         readonly bool readableMessages;
-        readonly bool readableAutomaticSublabel;
+        readonly bool automaticShowcase;
+        readonly bool avoidBars;
         readonly double noteFontSize;
         readonly double timelineRequiredHeight;
-        readonly JsMap<JsonObject, SegmentPlacement> legacySegmentLabels = new();
-        readonly JsMap<JsonObject, SegmentPlacement> segmentLabels = new();
-        List<Rect>? headers;
-        List<Occupant>? headerOccupants;
-        List<Occupant>? cachedOccupants;
+        readonly double automaticHeight;
+        readonly double legendWidth;
+        readonly double legendMinWidth;
+        readonly double legendSpace;
+        readonly double legendHeight;
+        readonly double noteFloor;
+        readonly List<Rect> activationBars;
+        readonly List<Occupant> headerOccupants;
+        readonly List<Rect> headers;
+        readonly TitleScene? originalScene;
+        List<double>? sortedArrowYs;
         readonly double readableSublabelMinimum;
         readonly double readableSublabelPreferred;
         readonly double participantW;
@@ -664,7 +783,10 @@ public sealed class SequenceRenderer : IDiagramRenderer
         readonly double messageUnitWidth;
         readonly double lifelineBottom;
         readonly double legendY;
-        readonly double labelH;
+        readonly double messageMaskHeight;
+        // Leave the bottom of the opaque mask clear of the arrowhead. Collision
+        // checks against other messages still reserve four more pixels.
+        double MessageLabelHeight => messageMaskHeight + 4;
         readonly string participantBoxWidthNote;
         readonly JsMap<string, Participant> participants = new();
         readonly List<Box> participantBoxes;
@@ -676,20 +798,24 @@ public sealed class SequenceRenderer : IDiagramRenderer
         const double ParticipantH = 60;
         const double ParticipantLabelY = 29;
         const double ParticipantSingleLabelY = 34;
-        const double ParticipantSublabelY = 43;
+        double ParticipantSublabelY => automaticShowcase ? 45 : 43;
         public const double LifelineTop = 142;
 
-        // evaluateSequence's `discoverFixes`: the note-overlap fix (:1007) and the segment clear-start search (:1109).
+        // evaluateSequence's `discoverFixes`: the searches for a verified edit.
         readonly bool discoverFixes;
         // Set by validateSequence wherever a problem needs a taller canvas.
         public bool ExceedsTimelineHeight { get; private set; }
+        // Set when a label slid beside an activation bar, or the canvas widened for one, also while a repair is probed.
+        public bool AdjustedForBars { get; private set; }
         public JsMap<string, List<double>> SegmentClearCandidates { get; } = new();
         public string? QualityProfile => gateProfile;
         public IReadOnlyList<double> ViewBox => viewBox;
         public double LifelineBottom => lifelineBottom;
-        // The failure result's `requiredHeight` (:1508).
-        public double RequiredHeight => Math.Ceiling(Math.Max(Math.Max(SEQUENCE_MIN_AUTO_HEIGHT, timelineRequiredHeight), LegendRequiredHeight(viewBox[0])));
-        // getNoteRects (:1494)
+        // The failure result's `requiredHeight` (:1980).
+        public double RequiredHeight => Math.Ceiling(automaticHeight);
+        public IReadOnlyList<LegendEntry> LegendEntries => legendEntries;
+        public SegmentPlacement SegmentLabelAt(int index) => SegmentLabelBox(segments[index]);
+        // getNoteRects (:1963)
         public List<Rect?> GetNoteRects() => messages.Select(NoteRect).ToList();
 
         static string N(double v) => Js.Num(v);
@@ -715,7 +841,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
         };
         static List<JsonObject> Objects(JsonNode? array) => array.AsArrayOrEmpty().Select(node => (JsonObject)node!).ToList();
 
-        public Scene(RenderContext ctx, bool discoverFixes)
+        public Scene(RenderContext ctx, bool discoverFixes, bool clearBars)
         {
             this.ctx = ctx;
             this.discoverFixes = discoverFixes;
@@ -728,25 +854,30 @@ public sealed class SequenceRenderer : IDiagramRenderer
             segments = Objects(sequence["segments"]);
             activations = Objects(sequence["activations"]);
             changeReview = ChangeMarks.ChangeReviewFor(participantList, messages, segments.Select(SegmentFrame));
+            legendEntries = ResolveLegendEntries();
+            hasSelfMessages = messages.Any(IsSelf);
 
             participantCount = Math.Max(1, participantList.Count);
             for (var index = 0; index < participantList.Count; index++) participantIndexById.Set(participantList[index].Str("id") ?? "undefined", index);
             columnFit = Truthy(meta.Str("column_fit")) ? meta.Str("column_fit")! : "spread";
             // Showcase is the fast-authoring default; standard retains legacy label geometry.
-            // `qualityProfile` is `process.env.ARCHIFY_QUALITY_PROFILE || meta.quality_profile` (render-sequence.mjs:1904): gateProfile.
+            // `qualityProfile` is `process.env.ARCHIFY_QUALITY_PROFILE || meta.quality_profile` (render-sequence.mjs:2464): gateProfile.
             readableMessages = gateProfile == "showcase";
             messageFontSize = readableMessages ? 11 : 9;
             messageUnitWidth = readableMessages ? 6.6 : 5.2;
-            labelH = readableMessages ? 18 : 16;
+            messageMaskHeight = readableMessages ? 14 : 12;
             readableCanvasWidth = Math.Floor(DesktopReadability.DESKTOP_READER_DIAGRAM_WIDTH * ParticipantTextFit.SublabelPreferred / DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX);
-            readableAutomaticSublabel = readableMessages && !meta["viewBox"].Truthy() && columnFit == "spread";
+            automaticShowcase = readableMessages && !meta["viewBox"].Truthy() && columnFit == "spread";
+            avoidBars = clearBars && automaticShowcase && activations.Count > 0;
             automaticWidth = meta["viewBox"].Truthy() ? null : AutomaticCanvasWidth();
 
             // Notes wrap inside the final column gaps; their wrapped height feeds the
             // automatic height. Authored canvases and fixed columns keep their geometry.
             canvasWidth = meta.Arr("viewBox") is { Count: > 0 } authoredBox ? authoredBox[0]!.D() : automaticWidth ?? double.NaN;
             readableSublabelMinimum = SublabelMinimumAt(canvasWidth);
-            readableSublabelPreferred = Math.Max(ParticipantTextFit.SublabelPreferred, readableSublabelMinimum);
+            // Use the Reader's target size in the card when it fits. Otherwise the
+            // Reader would enlarge the entire timeline just to lift a small subtitle.
+            readableSublabelPreferred = Math.Max(readableSublabelMinimum, automaticShowcase ? DETAIL_SIZE : ParticipantTextFit.SublabelPreferred);
 
             const double preferredSideMargin = 62;
             var spreadGeometry = ParticipantSpreadGeometry(canvasWidth);
@@ -759,19 +890,23 @@ public sealed class SequenceRenderer : IDiagramRenderer
             colGap = columnFit == "spread" && participantCount > 1 ? spreadGeometry.Gap : 108;
             leftX = columnFit == "spread" ? sideMargin + participantW / 2 : sideMargin;
 
+            activationBars = activations.Select(ActivationRect).OfType<Rect>().ToList();
             noteFontSize = SelectNoteFontSize();
 
             contentBottom = 0;
-            foreach (var message in messages)
-                contentBottom = Math.Max(contentBottom, Note(message) is not null ? NoteLayoutFor(message)?.Bottom ?? Y(message) + 22 : Y(message) + 6);
+            foreach (var message in messages) contentBottom = Math.Max(contentBottom, MessageBottom(message));
             foreach (var activation in activations)
                 if (IndexOf(activation.Str("participant")) is not null && To(activation) > From(activation)) contentBottom = Math.Max(contentBottom, To(activation));
             foreach (var segment in segments) contentBottom = Math.Max(contentBottom, To(segment));
+            legendWidth = canvasWidth - 80;
+            var footprint = Legend.LegendFootprint(legendEntries, legendWidth);
+            legendMinWidth = footprint.MinWidth;
+            legendSpace = legendEntries.Count > 0 ? LEGEND_CONTENT_GAP + LEGEND_BLOCK_HEIGHT + footprint.ExtraHeight : 0;
+            legendHeight = LegendRequiredHeight(contentBottom);
             // Timeline clearance is independent of legend visibility. Messages need 18px
             // before the lifeline bottom; notes, activations and frames need their footer.
-            timelineRequiredHeight = Js.MaxOf(messages.Select(message => Y(message) + 18 + 65), contentBottom + 65);
-            // `legendRequiredHeight(automaticWidth)` with automaticWidth null: `null - 80` is -80.
-            var automaticHeight = Math.Max(Math.Max(SEQUENCE_MIN_AUTO_HEIGHT, timelineRequiredHeight), LegendRequiredHeight(automaticWidth ?? 0));
+            timelineRequiredHeight = Js.MaxOf(messages.Select(message => RouteBottom(message) + 18 + 65), contentBottom + 65);
+            automaticHeight = Math.Max(Math.Max(SEQUENCE_MIN_AUTO_HEIGHT, timelineRequiredHeight), legendHeight);
             viewBox = meta["viewBox"].Truthy()
                 ? [meta["viewBox"]![0]!.D(), meta["viewBox"]![1]!.D()]
                 : [automaticWidth!.Value, automaticHeight];
@@ -780,6 +915,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
 
             lifelineBottom = viewBox[1] - 65;
             legendY = viewBox[1] - 54;
+            noteFloor = lifelineBottom + 20;
 
             participantBoxWidthNote = automaticWidth is not null
                 ? $"participant boxes are {N(participantW)}px: the automatic {N(viewBox[0])}px canvas cannot widen further without its 7px sublabels falling below the desktop reading minimum, so keep meta.viewBox omitted"
@@ -806,6 +942,11 @@ public sealed class SequenceRenderer : IDiagramRenderer
             }
             participantBoxes = participants.Values.Select(p => new Box { Id = p.Id, X = p.X, Y = p.Y, Width = p.Width, Height = p.Height, Source = p.Source, Brand = p.Brand }).ToList();
 
+            headerOccupants = participants.Entries.Select(entry => new Occupant("participant header",
+                $"/participants/{N(entry.Value.Index)}", null, entry.Value, participantList[entry.Value.Index].Str("label") ?? entry.Key)).ToList();
+            headers = headerOccupants.Select(occupant => occupant.Rect).ToList();
+            originalScene = segments.Count > 0 ? SegmentLabelScene(messages) : null;
+
             compositionFrames = segments.Select((segment, index) => new Frame(48, From(segment), viewBox[0] - 96, To(segment) - From(segment),
                 Radius: 10, Kind: "segment", Label: segment.Str("label"), Id: JsonValue.Create((double)index))).ToList();
         }
@@ -821,7 +962,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
         }
 
         // ---- Legend ------------------------------------------------------------------
-        public List<LegendEntry> LegendEntries()
+        List<LegendEntry> ResolveLegendEntries()
         {
             var catalog = LegendCatalog.Select(entry => new LegendEntry(entry.Kind, ctx.Locale.Translate(locale, $"legend.sequence.{entry.Kind}"),
                 Interactive: false, SwatchWidth: 34, SwatchGap: 9, ClassName: entry.ClassName, Marker: entry.Marker, Dash: entry.Dash)).ToList();
@@ -833,31 +974,39 @@ public sealed class SequenceRenderer : IDiagramRenderer
             ];
         }
 
-        double LegendRequiredHeight(double width)
+        double LegendRequiredHeight(double bottom) => legendSpace != 0 ? Math.Ceiling(bottom + legendSpace) : 0;
+
+        bool LegendOverflowsVertically(double bottom)
         {
-            var entries = LegendEntries();
-            if (entries.Count == 0) return 0;
-            return Math.Ceiling(contentBottom + LEGEND_CONTENT_GAP + LEGEND_BLOCK_HEIGHT
-                + Legend.LegendFootprint(entries, width - 80).ExtraHeight);
+            if (legendEntries.Count == 0) return false;
+            // An oversized label prevents measurement at any y. Still reserve its rows.
+            if (legendMinWidth > legendWidth) return LegendRequiredHeight(bottom) > viewBox[1];
+            return Legend.MeasureLegend(ctx.Diagnostics, legendEntries, LegendLayoutFor("hide", bottom)) is null;
         }
+
+        // Unchanged rows and frames may already exceed the authored canvas.
+        bool CrowdsLegendFurther(double bottom) =>
+            bottom > contentBottom && (readableMessages || meta.ContainsKey("legend")) && LegendOverflowsVertically(bottom);
 
         // ---- Canvas width ------------------------------------------------------------
         // A renderer-sized spread canvas widens until every participant label fits,
         // but never past the width where 7px sublabels would project below the
         // desktop reading minimum; an inherently crowded row still fails below.
         double SpreadParticipantWidth(double canvas) => Math.Max(86,
-            Math.Min(190, Js.Round((canvas - 124) / Math.Max(1, participantList.Count)) - 24));
+            Math.Min(190, Js.Round((canvas - 124) / participantCount) - 24));
+
+        double RowWidth(double width) => 80 + participantCount * width + (participantCount - 1) * COLUMN_GUTTER;
 
         (double Width, double Margin, double Gap) SpreadColumnGeometry(double canvas, double? widthOverride = null)
         {
             var width = widthOverride ?? SpreadParticipantWidth(canvas);
-            var count = Math.Max(1, participantList.Count);
-            var span = count * width + (count - 1) * 16;
+            var span = participantCount * width + (participantCount - 1) * COLUMN_GUTTER;
             var margin = Math.Max(40, Math.Min(62, canvas - 40 - span));
-            return (width, margin, count > 1 ? Math.Max(width + 16, (canvas - 40 - margin - width) / (count - 1)) : 108);
+            return (width, margin, participantCount > 1
+                ? Math.Max(width + COLUMN_GUTTER, (canvas - 40 - margin - width) / (participantCount - 1)) : 108);
         }
 
-        double SublabelMinimumAt(double canvas) => readableAutomaticSublabel
+        double SublabelMinimumAt(double canvas) => automaticShowcase
             ? Math.Max(ParticipantTextFit.SublabelMinimum, Math.Ceiling(DesktopReadability.MinimumReadableSourceTextPx(canvas) * 10) / 10)
             : ParticipantTextFit.SublabelMinimum;
 
@@ -865,28 +1014,58 @@ public sealed class SequenceRenderer : IDiagramRenderer
             Math.Max(34, Utils.TextUnits(message.Str("label")) * messageUnitWidth + 12) + ChangeMarks.ChangeEdgeLabelExtraWidth(message);
         static double SegmentLabelWidth(JsonObject segment) => Math.Max(42, Utils.TextUnits(segment.Str("label")) * 5.2 + 14);
 
-        (List<(double Column, double HalfWidth)> Messages, double MinimumSegmentWidth) TimelineLabelWidths()
+        double MaskTop(JsonObject message) => Y(message) - 20;
+        bool SpansMask(JsonObject message, double start, double end) => start < Y(message) - 20 + messageMaskHeight && end > MaskTop(message);
+
+        // ---- Self-messages -----------------------------------------------------------
+        int SelfMessageDirection(double index) => participantCount > 1 && index == participantCount - 1 ? -1 : 1;
+        static double SelfMessageWidth(double labelWidth) => Math.Max(SelfMessageLayout.MinimumWidth, labelWidth + SelfMessageLayout.LabelPadding);
+
+        MessageShape SelfMessageGeometry(JsonObject message, double cx, int index)
         {
-            var labels = new List<(double Column, double HalfWidth)>();
-            foreach (var message in messages)
-            {
-                var from = IndexOf(message.Str("from"));
-                var to = IndexOf(message.Str("to"));
-                if (from is null || to is null || from == to) continue;
-                labels.Add(((from.Value + to.Value) / 2.0, MessageLabelWidth(message) / 2));
-            }
-            return (labels, Js.MaxOf(segments.Select(segment => 56 + SegmentLabelWidth(segment) + 48), 0));
+            var direction = SelfMessageDirection(index);
+            var start = cx + direction * 7;
+            var outer = cx + direction * SelfMessageWidth(MessageLabelWidth(message));
+            var y = Y(message);
+            return new(true, direction, start, start, outer, (start + outer) / 2,
+                [new(start, y), new(outer, y), new(outer, y + SelfMessageLayout.Height), new(start, y + SelfMessageLayout.Height)]);
         }
 
-        bool TimelineLabelsFit(double canvas, (List<(double Column, double HalfWidth)> Messages, double MinimumSegmentWidth) labels,
-            (double Width, double Margin, double Gap)? geometry = null)
+        static double SelfMessageBoundary(double? neighbourCx, int direction, double width) => direction > 0
+            ? (neighbourCx ?? width - SelfMessageLayout.CanvasMargin) - SelfMessageLayout.LifelineClearance
+            : (neighbourCx ?? SelfMessageLayout.CanvasMargin) + SelfMessageLayout.LifelineClearance;
+
+        TimelineLabels TimelineLabelWidths()
+        {
+            var minimumGap = 0.0;
+            var labels = new List<(double Column, double HalfWidth, double? LoopWidth)>();
+            foreach (var message in messages)
+            {
+                if (IndexOf(message.Str("from")) is not { } from || IndexOf(message.Str("to")) is not { } to) continue;
+                var labelWidth = MessageLabelWidth(message);
+                // A mask trapped between two active neighbours cannot slide away.
+                // Only these rows can ask the automatic canvas for more room.
+                if (avoidBars && Math.Abs(from - to) == 1 && new[] { message.Str("from"), message.Str("to") }.All(id =>
+                    activations.Any(bar => bar.Str("participant") == id && SpansMask(message, From(bar), To(bar)))))
+                    minimumGap = Math.Max(minimumGap, labelWidth + 2 * ACTIVATION_HALF_WIDTH);
+                labels.Add(from == to ? (from, 0, SelfMessageWidth(labelWidth)) : ((from + to) / 2.0, labelWidth / 2, null));
+            }
+            return new(labels, Js.MaxOf(segments.Select(segment => 56 + SegmentLabelWidth(segment) + 48), 0), minimumGap);
+        }
+
+        bool TimelineLabelsFit(double canvas, TimelineLabels labels, (double Width, double Margin, double Gap)? geometry = null)
         {
             var (width, margin, gap) = geometry ?? ParticipantSpreadGeometry(canvas);
             if (labels.MinimumSegmentWidth > canvas) return false;
+            double CenterAt(double index) => margin + width / 2 + index * gap;
             return labels.Messages.All(label =>
             {
-                var center = margin + width / 2 + label.Column * gap;
-                return center - label.HalfWidth >= 0 && center + label.HalfWidth <= canvas;
+                var center = CenterAt(label.Column);
+                if (label.LoopWidth is not { } loopWidth) return center - label.HalfWidth >= 0 && center + label.HalfWidth <= canvas;
+                var direction = SelfMessageDirection(label.Column);
+                var neighbour = label.Column + direction;
+                var boundary = SelfMessageBoundary(neighbour >= 0 && neighbour < participantList.Count ? CenterAt(neighbour) : null, direction, canvas);
+                return loopWidth <= direction * (boundary - center) + 0.0001;
             });
         }
 
@@ -908,8 +1087,9 @@ public sealed class SequenceRenderer : IDiagramRenderer
                     foreach (var candidate in (double[])[560, 640, 720, 800, 920])
                     {
                         var box = SpreadParticipantWidth(candidate);
-                        var span = participantCount * box + (participantCount - 1) * 16;
-                        if (ParticipantsFit(box) && candidate - 80 >= span && TimelineLabelsFit(candidate, labels)) return candidate;
+                        if (!ParticipantsFit(box) || candidate < RowWidth(box) || !TimelineLabelsFit(candidate, labels)) continue;
+                        participantWidth = candidate;
+                        break;
                     }
                 }
             }
@@ -921,7 +1101,18 @@ public sealed class SequenceRenderer : IDiagramRenderer
                 participantWidth = Math.Min(readableCanvasWidth, Math.Max(920, Math.Ceiling((Math.Min(190, needed) + 25) * participantCount + 124)));
             }
             var nominal = ParticipantSpreadGeometry(participantWidth);
-            if (HeaderRowFits(participantWidth, nominal) && TimelineLabelsFit(participantWidth, labels, nominal)) return participantWidth;
+            // Remember the first legal width. If the bars cannot be separated
+            // within the Reader budget, retain that width and the original masks.
+            double? firstFit = null;
+            bool FitsGap(double width, double gap)
+            {
+                firstFit ??= width;
+                if (gap < labels.MinimumGap + (width == firstFit ? 0 : 2 * BAR_CLEARANCE)) return false;
+                AdjustedForBars = width != firstFit;
+                return true;
+            }
+            if (HeaderRowFits(participantWidth, nominal) && TimelineLabelsFit(participantWidth, labels, nominal)
+                && FitsGap(participantWidth, nominal.Gap)) return participantWidth;
 
             // Check integer candidates within the existing readable budget. A wide
             // timeline label alone must never make a previously fitting header fail.
@@ -933,13 +1124,38 @@ public sealed class SequenceRenderer : IDiagramRenderer
                 if (TimelineLabelsFit(candidate, labels, geometry)
                     && ParticipantsFit(geometry.Width, SublabelMinimumAt(candidate))
                     && !participantList.Any(participant => BrandMarks.BrandTopRailProblem(ctx.Brands.BrandMarkFor(participant),
-                        participant.Str("id") ?? "undefined", participant.Str("label"), geometry.Width, 8, "Participant") is not null)) return candidate;
+                        participant.Str("id") ?? "undefined", participant.Str("label"), geometry.Width, 8, "Participant") is not null)
+                    && FitsGap(candidate, geometry.Gap)) return candidate;
+            }
+            if (firstFit is { } legal) return legal;
+            // Some rows cannot fit even minimum-size cards at the usual 7px
+            // sublabel budget. Grow the type with the canvas, keeping secondary
+            // text below the 11px heading size. Notes still need the original
+            // budget because they may use 7px text in a narrow lifeline gap.
+            if (automaticShowcase && RowWidth(86) > readableCanvasWidth && !messages.Any(message => Note(message) is not null))
+            {
+                var limit = Math.Floor(DesktopReadability.DESKTOP_READER_DIAGRAM_WIDTH * 10 / DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX);
+                for (var width = 86.0; RowWidth(width) <= limit; width += 1)
+                {
+                    var candidate = RowWidth(width);
+                    var minimum = SublabelMinimumAt(candidate);
+                    if (ParticipantsFit(width, minimum)
+                        && participantList.All(participant =>
+                        {
+                            var brand = ctx.Brands.BrandMarkFor(participant);
+                            return TextFit.FittedNodeFontSize(participant.Str("label"), BrandMarks.BrandLabelFitWidth(brand, width), 11, 8) >= minimum
+                                && BrandMarks.BrandTopRailProblem(brand, participant.Str("id") ?? "undefined", participant.Str("label"), width, 8, "Participant") is null;
+                        })
+                        && TimelineLabelsFit(candidate, labels, SpreadColumnGeometry(candidate, width))) return candidate;
+                }
             }
             return participantWidth;
         }
 
         (double Width, double Margin, double Gap) ParticipantSpreadGeometry(double canvas)
         {
+            var capacity = Math.Floor(Math.Min(190, (canvas - 80 - (participantCount - 1) * COLUMN_GUTTER) / participantCount));
+            if (automaticShowcase && canvas > readableCanvasWidth) return SpreadColumnGeometry(canvas, capacity);
             var nominal = SpreadColumnGeometry(canvas);
             // Preserve every already-fitting row and all authored/fixed geometry. Only
             // a failed primary label opens this bounded use of spare horizontal room.
@@ -949,7 +1165,6 @@ public sealed class SequenceRenderer : IDiagramRenderer
                 Utils.TextUnits(participant.Str("label")) * 6.8 - 6,
                 Truthy(participant.Str("sublabel")) ? TextFit.MinimumNodeTextWidth(participant.Str("sublabel"), SublabelMinimumAt(canvas))
                     + nominal.Width - TextFit.AvailableNodeTextWidth(nominal.Width) : 0)), nominal.Width));
-            var capacity = Math.Floor(Math.Min(190, (canvas - 80 - (participantCount - 1) * 16) / participantCount));
             // The measured map does not exist yet: resolve the mark from the authored participant.
             if (required > capacity || participantList.Any(participant => BrandMarks.BrandTopRailProblem(ctx.Brands.BrandMarkFor(participant),
                 participant.Str("id") ?? "undefined", participant.Str("label"), required, 8, "Participant") is not null)) return nominal;
@@ -1060,34 +1275,73 @@ public sealed class SequenceRenderer : IDiagramRenderer
         static Rect? RectOf(NoteLayout? note) => note is null ? (Rect?)null : new Rect(note.X, note.Top, note.Width, note.Bottom - note.Top);
         Rect? NoteRect(JsonObject message) => RectOf(NoteLayoutFor(message));
 
-        (double X, double MaxWidth)? NoteGeometry(JsonObject message)
+        NoteSlot? NoteGeometry(JsonObject message)
         {
-            var fromIndex = IndexOf(message.Str("from"));
-            var toIndex = IndexOf(message.Str("to"));
-            if (Note(message) is null || !HasY(message) || fromIndex is not { } from || toIndex is not { } to || from == to) return null;
-            var gap = NoteGapIndex(from, to);
+            if (Note(message) is null || MessageGeometry(message) is not { } geometry) return null;
+            var (from, to) = (IndexOf(message.Str("from"))!.Value, IndexOf(message.Str("to"))!.Value);
+            var gap = geometry.Self ? (geometry.Direction > 0 ? from : from - 1) : NoteGapIndex(from, to);
             var x = ParticipantX(gap) + NOTE_ARROW_INSET + NOTE_TEXT_INSET;
-            return (x, Math.Max(1, ParticipantX(gap + 1) - NOTE_LIFELINE_CLEARANCE - x));
+            var right = gap + 1 < participantCount
+                ? ParticipantX(gap + 1) - NOTE_LIFELINE_CLEARANCE
+                : canvasWidth - SelfMessageLayout.CanvasMargin;
+            return new(x, right, Math.Max(1, right - x), geometry.Self && geometry.Direction < 0);
         }
 
         static List<string> NoteLines(string text, double maxWidth, double fontSize) =>
             NoteTextWidth(text, fontSize) <= maxWidth ? [text] : WrapNoteText(text, maxWidth, fontSize);
 
-        static NoteLayout MeasureNote(JsonObject message, (double X, double MaxWidth) geometry, double fontSize)
+        static NoteLayout MeasureNote(JsonObject message, NoteSlot geometry, double fontSize, bool compact = false)
         {
             var lines = NoteLines(Note(message)!, geometry.MaxWidth, fontSize);
-            var baseline = Y(message) + NOTE_BASELINE_OFFSET;
+            var baseline = RouteBottom(message) + (compact ? Math.Ceiling(fontSize * 1.2) + 4 : NOTE_BASELINE_OFFSET);
+            // Chrome's fallback fonts can occupy nearly 12px at 8.5px. Reclaim
+            // outer padding, never the space between the lines.
+            var lineHeight = compact ? Math.Ceiling(fontSize * 1.5) : NOTE_LINE_HEIGHT;
+            var lineWidths = lines.Select(line => NoteTextWidth(line, fontSize)).ToList();
+            var width = Js.MaxOf(lineWidths);
             return new NoteLayout
             {
-                X = geometry.X,
+                X = geometry.RightAligned ? geometry.Right - width : geometry.X,
+                TextX = geometry.RightAligned ? geometry.Right : geometry.X,
+                Anchor = geometry.RightAligned ? "end" : null,
                 Baseline = baseline,
                 Lines = lines,
+                LineWidths = lineWidths,
                 FontSize = fontSize,
-                Width = Js.MaxOf(lines.Select(line => NoteTextWidth(line, fontSize))),
+                Width = width,
                 // Include fallback-font ascent in the same bounds used for title clearance.
                 Top = baseline - fontSize * 1.2,
-                Bottom = Y(message) + 22 + (lines.Count - 1) * NOTE_LINE_HEIGHT,
+                Compact = compact,
+                LineHeight = lineHeight,
+                Bottom = baseline + 4 + (lines.Count - 1) * lineHeight,
             };
+        }
+
+        // A short last line can finish beside the next caption. Only a reflowed
+        // note needs a per-line test. Use the same ascent, descent and clearance
+        // as for its original enclosing rectangle.
+        static bool NoteHits(NoteLayout note, Rect rect)
+        {
+            if (!Geometry.RectsOverlap(RectOf(note)!.Value, rect, 2)) return false;
+            if (!note.Compact) return true;
+            return note.LineWidths.Where((width, i) => Geometry.RectsOverlap(new Rect(
+                note.Anchor is not null ? note.TextX - width : note.TextX, note.Top + i * note.LineHeight,
+                width, note.Bottom - note.Top - (note.Lines.Count - 1) * note.LineHeight), rect, 2)).Any();
+        }
+
+        static bool SimultaneousSelfCalls(JsonObject first, JsonObject second) =>
+            !ReferenceEquals(first, second) && Y(first) == Y(second) && IsSelf(first) && IsSelf(second);
+
+        // Both loops return at the same y and use the same line advance. Compare
+        // corresponding rows so a wide line cannot occupy another row's space.
+        static bool SimultaneousNotesOverlap(NoteLayout? note, NoteLayout? other)
+        {
+            if (note is null || other is null) return false;
+            static Rect Row(NoteLayout layout, int index) => new(
+                layout.Anchor == "end" ? layout.TextX - layout.LineWidths[index] : layout.TextX,
+                layout.Baseline + index * layout.LineHeight, layout.LineWidths[index], layout.LineHeight);
+            return Enumerable.Range(0, Math.Min(note.LineWidths.Count, other.LineWidths.Count))
+                .Any(index => Geometry.RectsOverlap(Row(note, index), Row(other, index), 2));
         }
 
         (string Kind, Rect? Rect)[] NoteObstacles(JsonObject message, Rect? note) =>
@@ -1105,9 +1359,16 @@ public sealed class SequenceRenderer : IDiagramRenderer
             foreach (var (message, note) in preferred.Entries)
             {
                 var larger = RectOf(note)!.Value;
-                var smaller = RectOf(fallback.Get(message))!.Value;
+                var smallerNote = fallback.Get(message);
+                var smaller = RectOf(smallerNote)!.Value;
                 foreach (var other in obstacles)
                 {
+                    if (SimultaneousSelfCalls(message, other.Message))
+                    {
+                        if (SimultaneousNotesOverlap(note, preferred.Get(other.Message))
+                            && !SimultaneousNotesOverlap(smallerNote, fallback.Get(other.Message))) return true;
+                        continue;
+                    }
                     if (!HasY(other.Message) || Y(other.Message) <= Y(message)) continue;
                     for (var index = 0; index < other.Preferred.Length; index++)
                     {
@@ -1142,67 +1403,164 @@ public sealed class SequenceRenderer : IDiagramRenderer
         {
             if (noteLayouts.Has(message)) return noteLayouts.Get(message);
             var result = NoteGeometry(message) is { } geometry ? MeasureNote(message, geometry, noteFontSize) : null;
+            // Only reposition a multiline note that reaches a later arrow or caption.
+            // The spare left inset gives the text the same lifeline clearance on both
+            // sides. Keep its font, its own gap and every authored timeline position.
+            // Opposite loops compare matching rows. Keep their shared baseline and advance.
+            if (result is not null && readableMessages && result.Lines.Count > 1
+                && !messages.Any(other => Note(other) is not null && SimultaneousSelfCalls(message, other)))
+            {
+                bool Crowded(NoteLayout note) => messages.Any(other => Y(other) > Y(message) && Y(other) < note.Bottom + 22
+                    && NoteObstacles(other, null).Any(entry => entry.Rect is { } box && NoteHits(note, box)));
+                if (Crowded(result))
+                {
+                    const double extra = NOTE_ARROW_INSET + NOTE_TEXT_INSET - NOTE_LIFELINE_CLEARANCE;
+                    var slot = NoteGeometry(message)!.Value;
+                    var compact = MeasureNote(message, slot with { X = slot.X - extra, MaxWidth = slot.MaxWidth + extra }, noteFontSize, compact: true);
+                    if (!Crowded(compact)) result = compact;
+                }
+            }
             noteLayouts.Set(message, result);
             return result;
         }
 
+        double MessageBottom(JsonObject message) =>
+            Note(message) is not null ? NoteLayoutFor(message)?.Bottom ?? RouteBottom(message) + 22 : RouteBottom(message) + 6;
+
         // ---- Message geometry --------------------------------------------------------
-        (double Start, double End, double Center)? MessageGeometry(JsonObject message)
+        Rect? ActivationRect(JsonObject activation) => IndexOf(activation.Str("participant")) is { } index
+            ? new Rect(ParticipantX(index) - ACTIVATION_HALF_WIDTH, From(activation), 2 * ACTIVATION_HALF_WIDTH, To(activation) - From(activation))
+            : (Rect?)null;
+
+        MessageShape? MessageGeometry(JsonObject message)
         {
-            var fromIndex = IndexOf(message.Str("from"));
-            var toIndex = IndexOf(message.Str("to"));
-            if (fromIndex is null || toIndex is null || !HasY(message)) return null;
-            var from = ParticipantX(fromIndex.Value);
-            var to = ParticipantX(toIndex.Value);
+            if (IndexOf(message.Str("from")) is not { } fromIndex || IndexOf(message.Str("to")) is not { } toIndex || !HasY(message)) return null;
+            var from = ParticipantX(fromIndex);
+            var to = ParticipantX(toIndex);
+            if (IsSelf(message)) return SelfMessageGeometry(message, from, fromIndex);
             var direction = to > from ? 1 : -1;
             var start = from + direction * 7;
             var end = to - direction * 7;
-            return (start, end, (start + end) / 2);
+            return new(false, direction, start, end, double.NaN, (start + end) / 2, [new(start, Y(message)), new(end, Y(message))]);
+        }
+
+        static double RouteBottom(JsonObject message) => Y(message) + (IsSelf(message) ? SelfMessageLayout.Height : 0);
+        static double[] MessageArrowYs(JsonObject message) => IsSelf(message) ? [Y(message), RouteBottom(message)] : [Y(message)];
+
+        (bool Above, double Value) ClearMessageEdge(JsonObject message, string edge, double border)
+        {
+            var (above, value) = ClearSegmentEdge(Y(message), edge, border, RouteBottom(message));
+            if (!discoverFixes || !hasSelfMessages) return (above, value);
+            // Return legs can interleave with later starts. Walk once in the repair
+            // direction, then let SegmentEdgeFitsAt verify the final phase membership.
+            if (sortedArrowYs is null)
+            {
+                sortedArrowYs = messages.SelectMany(MessageArrowYs).Where(double.IsFinite).ToList();
+                Js.Sort(sortedArrowYs, (a, b) => a - b);
+            }
+            var step = above ? 1 : -1;
+            for (var i = above ? 0 : sortedArrowYs.Count - 1; i >= 0 && i < sortedArrowYs.Count; i += step)
+            {
+                var arrow = sortedArrowYs[i];
+                if (PhaseBorderCrowdsArrow(value, arrow)) value = arrow + step * SEGMENT_CLEARANCE;
+            }
+            return (above, value);
+        }
+
+        // A repair may reunite a loop, but must not introduce a new split.
+        static bool SplitsLoop(JsonObject message, string edge, double border) =>
+            IsSelf(message) && MessageBeforeEdge(Y(message), edge, border) && !MessageBeforeEdge(RouteBottom(message), edge, border);
+
+        // Compare the same bounds that repair uses, including fractional coordinates.
+        static bool PhaseBorderCrowdsArrow(double border, double arrowY) => border > arrowY - SEGMENT_CLEARANCE && border < arrowY + SEGMENT_CLEARANCE;
+
+        double MessageMaximumY(JsonObject message) => lifelineBottom - (IsSelf(message) ? SelfMessageLayout.Height + 4 : 18);
+
+        (double Left, double Right) MessageSpan(JsonObject message)
+        {
+            if (MessageGeometry(message) is { Self: true } geometry)
+                return (Math.Min(geometry.Start, geometry.Outer), Math.Max(geometry.Start, geometry.Outer));
+            var from = IndexOf(message.Str("from")) is { } fromIndex ? ParticipantX(fromIndex) : double.NaN;
+            var to = IndexOf(message.Str("to")) is { } toIndex ? ParticipantX(toIndex) : double.NaN;
+            return (Math.Min(from, to), Math.Max(from, to));
         }
 
         LabelRect? MessageLabelBox(JsonObject message, int? relationIndex = null)
         {
             if (MessageGeometry(message) is not { } geometry) return null;
             var width = MessageLabelWidth(message);
-            return new LabelRect
+            var box = new LabelRect
             {
                 Relation = message,
                 RelationIndex = relationIndex,
                 Label = message.Str("label"),
                 X = geometry.Center - width / 2,
-                Y = Y(message) - 20,
+                Y = MaskTop(message),
                 Width = width,
-                Height = labelH,
+                Height = MessageLabelHeight,
             };
+            if (!avoidBars || geometry.Self) return box;
+
+            // Keep the centre on the arrow. Prefer the nearest clear side of a bar,
+            // including its opening call unless an already active bar takes priority.
+            var active = activationBars.Where(bar => SpansMask(message, bar.Y, bar.Y + bar.Height)).ToList();
+            bool Hits(double x, Rect bar) => x < bar.X + bar.Width && x + width > bar.X;
+            var blockers = active.Any(bar => Hits(box.X, bar))
+                ? active : [.. active, .. activationBars.Where(bar => bar.Y == Y(message))];
+            if (!blockers.Any(bar => Hits(box.X, bar))) return box;
+            var slots = blockers.SelectMany(bar => new[] { bar.X - BAR_CLEARANCE - width, bar.X + bar.Width + BAR_CLEARANCE }).ToList();
+            Js.Sort(slots, (a, b) => Math.Abs(a - box.X) - Math.Abs(b - box.X));
+            foreach (var x in slots)
+            {
+                var center = x + width / 2;
+                if (x < 0 || x + width > canvasWidth || center < Math.Min(geometry.Start, geometry.End)
+                    || center > Math.Max(geometry.Start, geometry.End)) continue;
+                if (blockers.Any(bar => Hits(x, bar))) continue;
+                AdjustedForBars = true;
+                box.X = x;
+                return box;
+            }
+            return box;
         }
 
         Rect? MessageRouteBox(JsonObject message)
         {
             if (MessageGeometry(message) is not { } geometry) return null;
-            return new Rect(Math.Min(geometry.Start, geometry.End), Y(message) - 2, Math.Abs(geometry.End - geometry.Start), 4);
+            var left = Js.MinOf(geometry.Points.Select(point => point.X));
+            var right = Js.MaxOf(geometry.Points.Select(point => point.X));
+            return new Rect(left - (geometry.Self ? 2 : 0), Y(message) - 2, right - left + (geometry.Self ? 4 : 0), RouteBottom(message) - Y(message) + 4);
         }
 
         Rect? LabelRectOf(JsonObject message) => MessageLabelBox(message) is { } box ? (Rect?)(Rect)box : null;
         List<Rect> MessageRects(JsonObject message) => new Rect?[] { LabelRectOf(message), MessageRouteBox(message), NoteRect(message) }.OfType<Rect>().ToList();
 
-        List<Occupant> HeaderOccupants => headerOccupants ??= participants.Entries.Select(entry => new Occupant("participant header",
-            $"/participants/{N(entry.Value.Index)}", null, entry.Value, participantList[entry.Value.Index].Str("label") ?? entry.Key)).ToList();
-        List<Rect> Headers => headers ??= HeaderOccupants.Select(occupant => occupant.Rect).ToList();
-
+        // ---- Phase titles ------------------------------------------------------------
         // Message labels, routes and notes a segment label must not cover, with the
         // source path of each so a failure can name what it hides.
-        List<Occupant> SegmentLabelOccupants()
+        TitleScene SegmentLabelScene(List<JsonObject> sceneMessages)
         {
-            if (cachedOccupants is not null) return cachedOccupants;
             var occupants = new List<Occupant>();
-            for (var messageIndex = 0; messageIndex < messages.Count; messageIndex++)
+            for (var messageIndex = 0; messageIndex < sceneMessages.Count; messageIndex++)
             {
-                var message = messages[messageIndex];
+                var message = sceneMessages[messageIndex];
                 if (LabelRectOf(message) is { } label) occupants.Add(new("message label", $"/messages/{N(messageIndex)}/label", message, label));
                 if (MessageRouteBox(message) is { } route) occupants.Add(new("message route", $"/messages/{N(messageIndex)}/y", message, route));
                 if (NoteRect(message) is { } note) occupants.Add(new("note", $"/messages/{N(messageIndex)}/note", message, note));
             }
-            return cachedOccupants = occupants;
+            return FrameScene(occupants, segments);
+        }
+
+        TitleScene FrameScene(List<Occupant> occupants, List<JsonObject> frames)
+        {
+            var scene = new TitleScene(occupants, frames);
+            // Resolve message-driven moves before adjusting adjacent titles.
+            foreach (var frame in frames) scene.Placements.Set(frame, PlaceLegacySegmentLabel(frame, frame, scene));
+            // Let later phases vacate the strip above them before earlier phases
+            // try to use it. Keep the authored frame order for drawing.
+            var descending = frames.ToList();
+            Js.Sort(descending, (a, b) => From(b) - From(a));
+            foreach (var frame in descending) scene.Placements.Set(frame, PlaceSegmentLabel(frame, frame, scene));
+            return scene;
         }
 
         SegmentPlacement SegmentLabelPlacement(JsonObject segment, Rect label)
@@ -1215,69 +1573,117 @@ public sealed class SequenceRenderer : IDiagramRenderer
             return new(label, badgePos, new Rect(badgePos.X - 9, badgePos.Y - 6.5, 18, 13));
         }
 
-        SegmentPlacement LegacySegmentLabelBox(JsonObject segment)
+        static bool BehindHeaders(Rect label) => TopY + ParticipantH - label.Y > label.Height / 2;
+        static bool MostlyInFrame(Rect label, JsonObject frame) =>
+            Math.Min(label.Y + label.Height, To(frame)) - Math.Max(label.Y, From(frame)) > label.Height / 2;
+
+        SegmentPlacement NominalSegmentLabel(JsonObject segment) =>
+            SegmentLabelPlacement(segment, new Rect(56, From(segment) - 22, SegmentLabelWidth(segment), 18));
+
+        List<Obstacle> TitleObstacles(TitleScene scene, JsonObject sourceSegment, Func<JsonObject, SegmentPlacement>? placementFor = null)
         {
-            if (legacySegmentLabels.Get(segment) is { } cached) return cached;
-            var placement = PlaceLegacySegmentLabel(segment);
-            legacySegmentLabels.Set(segment, placement);
-            return placement;
+            placementFor ??= other => SegmentLabelBox(other, scene);
+            return
+            [
+                .. scene.Occupants.Select(occupant => new Obstacle(occupant.Rect)),
+                .. headers.Select(header => new Obstacle(header)),
+                .. scene.Frames.Where(other => !ReferenceEquals(other, sourceSegment)).SelectMany(other =>
+                {
+                    var placement = placementFor(other);
+                    return placement.Rects.Select(rect => new Obstacle(rect, placement));
+                }),
+            ];
         }
 
-        SegmentPlacement PlaceLegacySegmentLabel(JsonObject segment, JsonObject? source = null)
+        SegmentPlacement PlaceLegacySegmentLabel(JsonObject segment, JsonObject sourceSegment, TitleScene scene)
         {
-            var sourceSegment = source ?? segment;
-            var labelW = SegmentLabelWidth(segment);
-            var occupied = SegmentLabelOccupants();
-            var label = new Rect(56, From(segment) - 22, labelW, 18);
-            var placement = SegmentLabelPlacement(segment, label);
+            var placement = NominalSegmentLabel(segment);
             for (var attempt = 0; attempt < 4; attempt += 1)
             {
-                if (!occupied.Any(occupant => placement.Overlaps(occupant.Rect, 2))) break;
-                label = label with { Y = label.Y - 22 };
-                placement = SegmentLabelPlacement(segment, label);
+                if (!scene.Occupants.Any(occupant => placement.Overlaps(occupant.Rect, 2))) break;
+                placement = SegmentLabelPlacement(segment, placement.Label with { Y = placement.Label.Y - 22 });
             }
-            if (!SegmentLabelMisplaced(label, segment, sourceSegment)) return placement;
-            // Abutting segments can leave no room on the border: the badge climbed
-            // behind the participant headers or into the previous segment, where it
-            // names the wrong phase. Its own frame's top-left corner, clear of messages,
-            // names the right one.
-            // Another segment's title normally sits on that segment's own top border,
-            // so its strip is taken too.
-            var otherTitles = segments.Where(other => !ReferenceEquals(other, sourceSegment))
-                .SelectMany(other => SegmentLabelPlacement(other, new Rect(56, From(other) - 22, SegmentLabelWidth(other), 18)).Rects);
-            var obstacles = occupied.Select(occupant => occupant.Rect).Concat(otherTitles).Concat(Headers).ToList();
+            var label = placement.Label;
+            var climbedIntoFrame = label.Y < From(segment) - 22
+                && scene.Frames.Any(other => !ReferenceEquals(other, sourceSegment) && MostlyInFrame(label, other));
+            if (!BehindHeaders(label) && !climbedIntoFrame) return placement;
+            // The first pass reserves nominal title strips while resolving upward moves.
+            return PlaceInsideSegment(segment, placement, TitleObstacles(scene, sourceSegment, NominalSegmentLabel));
+        }
+
+        IEnumerable<SegmentPlacement> InteriorTitleSlots(JsonObject segment, SegmentPlacement fallback)
+        {
             for (var attempt = 0; attempt < 4; attempt += 1)
             {
-                var inside = new Rect(56, From(segment) + 4 + attempt * 22, labelW, 18);
+                var inside = fallback.Label with { Y = From(segment) + 4 + attempt * 22 };
                 if (inside.Y + inside.Height > To(segment) - 2) break;
-                var candidate = SegmentLabelPlacement(segment, inside);
-                if (!SegmentLabelMisplaced(inside, segment, sourceSegment)
-                    && !obstacles.Any(rect => candidate.Overlaps(rect, 2))) return candidate;
+                if (!BehindHeaders(inside)) yield return SegmentLabelPlacement(segment, inside);
             }
-            return placement;
         }
 
-        SegmentPlacement SegmentLabelBox(JsonObject segment)
+        SegmentPlacement PlaceInsideSegment(JsonObject segment, SegmentPlacement fallback, List<Obstacle> obstacles, TitleScene? scene = null)
         {
-            if (segmentLabels.Get(segment) is { } cached) return cached;
-            var placement = PlaceSegmentLabel(segment);
-            segmentLabels.Set(segment, placement);
-            return placement;
+            var blocked = new List<SegmentPlacement>();
+            foreach (var candidate in InteriorTitleSlots(segment, fallback))
+            {
+                if (!obstacles.Any(obstacle => candidate.Overlaps(obstacle.Rect, 2))) return candidate;
+                blocked.Add(candidate);
+            }
+            if (scene is null) return fallback;
+            bool SafeTitle(JsonObject frame, SegmentPlacement placement) =>
+                !activationBars.Any(rect => placement.Overlaps(rect, 2))
+                && !scene.Frames.Any(child => From(child) > From(frame) && To(child) < To(frame) && MostlyInFrame(placement.Label, child));
+            // Exhaust free slots first. Only move an overlapping phase's interior
+            // title if both placements fit with every other reservation intact.
+            foreach (var candidate in blocked)
+            {
+                var conflicts = obstacles.Where(obstacle => candidate.Overlaps(obstacle.Rect, 2)).ToList();
+                var other = scene.Frames.FirstOrDefault(frame =>
+                {
+                    if (ReferenceEquals(frame, segment) || From(frame) < From(segment) || From(frame) >= To(segment)) return false;
+                    var placement = SegmentLabelBox(frame, scene);
+                    return placement.Label.Y >= From(frame) && conflicts.All(conflict => ReferenceEquals(conflict.Title, placement));
+                });
+                if (other is null) continue;
+                var reserved = SegmentLabelBox(other, scene);
+                var remaining = TitleObstacles(scene, other, frame => ReferenceEquals(frame, segment) ? candidate : SegmentLabelBox(frame, scene));
+                var slots = InteriorTitleSlots(other, reserved).Where(slot => !remaining.Any(obstacle => slot.Overlaps(obstacle.Rect, 2))).ToList();
+                if (slots.Count == 0) continue;
+                if (slots.FirstOrDefault(slot => SafeTitle(other, slot)) is { } moved && SafeTitle(segment, candidate))
+                {
+                    scene.Placements.Set(other, moved);
+                    return candidate;
+                }
+                // If the swap would hide a bar or misidentify a phase, share the
+                // strip horizontally without displacing the other title.
+                if (SafeTitle(other, reserved) && ClearHorizontalSlot(segment, candidate.Label, obstacles) is { } shifted && SafeTitle(segment, shifted))
+                    return shifted;
+            }
+            return fallback;
         }
 
-        SegmentPlacement PlaceSegmentLabel(JsonObject segment, JsonObject? source = null)
+        SegmentPlacement SegmentLabelBox(JsonObject segment, TitleScene? scene = null) => (scene ?? originalScene)!.Placements.Get(segment)!;
+
+        SegmentPlacement PlaceSegmentLabel(JsonObject segment, JsonObject sourceSegment, TitleScene scene)
         {
-            var sourceSegment = source ?? segment;
-            var legacy = ReferenceEquals(sourceSegment, segment) ? LegacySegmentLabelBox(segment) : PlaceLegacySegmentLabel(segment, sourceSegment);
+            var own = ReferenceEquals(sourceSegment, segment);
+            var legacy = own ? SegmentLabelBox(segment, scene) : PlaceLegacySegmentLabel(segment, sourceSegment, scene);
             var label = legacy.Label;
-            var coveredHeaders = Headers.Where(header => legacy.Overlaps(header, 0)).ToList();
+            // A nominal title can name the preceding phase across a narrow gap.
+            // Overlapping frames alone don't qualify a nested title for this move.
+            if (label.Y == From(segment) - 22 && scene.Frames.Any(other => !ReferenceEquals(other, sourceSegment)
+                && To(other) <= From(segment) && MostlyInFrame(label, other)))
+            {
+                // Probing a proposed start must not move titles in the original scene.
+                return PlaceInsideSegment(segment, legacy, TitleObstacles(scene, sourceSegment), own ? scene : null);
+            }
+            var coveredHeaders = headers.Where(header => legacy.Overlaps(header, 0)).ToList();
             if (coveredHeaders.Count == 0 || label.Y + label.Height > From(segment)) return legacy;
 
-            var others = segments.Where(other => !ReferenceEquals(other, sourceSegment)).ToList();
             // Only the unique first, non-overlapping phase gets this local adjustment.
             // Nested phases keep their authored bounds and the existing title policy.
-            if (others.Any(other => From(other) <= From(segment)
-                || (From(other) < To(segment) && To(other) > From(segment)))) return legacy;
+            if (scene.Frames.Any(other => !ReferenceEquals(other, sourceSegment) && (From(other) <= From(segment)
+                || (From(other) < To(segment) && To(other) > From(segment))))) return legacy;
 
             var candidate = label with { Y = Js.MaxOf(coveredHeaders.Select(header => header.Y + header.Height)) + 2 };
             var bottom = candidate.Y + candidate.Height;
@@ -1285,23 +1691,15 @@ public sealed class SequenceRenderer : IDiagramRenderer
             // moving it deep into the phase would name the wrong part of the timeline.
             if (candidate.Y > From(segment) || bottom < From(segment) || bottom > To(segment) - 2) return legacy;
 
-            var obstacles = new List<Rect>();
-            obstacles.AddRange(SegmentLabelOccupants().Select(occupant => occupant.Rect));
-            obstacles.AddRange(Headers);
-            // Use actual legacy placements: another title may have climbed above its
-            // nominal slot. Using legacy placements keeps this non-recursive.
-            obstacles.AddRange(others.SelectMany(other => LegacySegmentLabelBox(other).Rects));
+            var obstacles = TitleObstacles(scene, sourceSegment);
             var placement = SegmentLabelPlacement(segment, candidate);
-            if (!obstacles.Any(rect => placement.Overlaps(rect, 2))) return placement;
+            if (!obstacles.Any(obstacle => placement.Overlaps(obstacle.Rect, 2))) return placement;
+            return ClearHorizontalSlot(segment, candidate, obstacles) ?? legacy;
+        }
 
-            // Only this blocked header-clear strip gains a horizontal fallback. Keep
-            // successful legacy placements intact, including their activation policy.
-            var fallbackObstacles = new List<Rect>(obstacles);
-            foreach (var activation in activations)
-            {
-                if (Get(activation.Str("participant")) is not { } participant) continue;
-                fallbackObstacles.Add(new Rect(participant.Cx - 5, From(activation), 10, To(activation) - From(activation)));
-            }
+        SegmentPlacement? ClearHorizontalSlot(JsonObject segment, Rect candidate, List<Obstacle> obstacles)
+        {
+            List<Rect> fallbackObstacles = [.. obstacles.Select(obstacle => obstacle.Rect), .. activationBars];
             // Every free interval on this strip starts at the left frame inset or just
             // beyond an obstacle. Scan those finite boundaries instead of pixel steps.
             var boundarySet = new JsSet<double>();
@@ -1317,7 +1715,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
                 var shifted = SegmentLabelPlacement(segment, candidate with { X = x });
                 if (!fallbackObstacles.Any(rect => shifted.Overlaps(rect, 2))) return shifted;
             }
-            return legacy;
+            return null;
         }
 
         // Whether moving one message to `y` keeps it readable: inside the timeline,
@@ -1325,58 +1723,128 @@ public sealed class SequenceRenderer : IDiagramRenderer
         // label, route and note. Used to offer only repairs that hold.
         bool MessageFitsAt(int messageIndex, double y)
         {
+            // Single-message advice bypasses the schedule verifier, so it cannot make
+            // an already inverted sequence usable.
+            if (messages.Where((other, index) => index > 0 && Y(other) < Y(messages[index - 1])).Any()) return false;
             if (y < LifelineTop + 18) return false;
-            // An automatic canvas recalculates its height after this edit; an authored
-            // canvas must still fit the suggested position without a second repair.
-            if (meta["viewBox"].Truthy() && y > lifelineBottom - 18) return false;
-            (double Left, double Right) Span(JsonObject message)
+            var message = messages[messageIndex];
+            var simultaneous = messages.Where(other => Y(other) == Y(message)).ToList();
+            if (simultaneous.Count > 1)
             {
-                var from = Get(message.Str("from"))?.Cx ?? double.NaN;
-                var to = Get(message.Str("to"))?.Cx ?? double.NaN;
-                return (Math.Min(from, to), Math.Max(from, to));
+                // Colliding arrows can be separate rows even at the same authored y.
+                if (simultaneous.Any(other => MessageGeometry(other) is null)) return false;
+                var rows = GroupScheduleRows(simultaneous, CanShareScheduleRow);
+                if (rows?.Any(row => row.Count == 1 && ReferenceEquals(simultaneous[row[0]], message)) != true) return false;
             }
-            var moved = messages[messageIndex].DeepClone().AsObject();
+            var moved = message.DeepClone().AsObject();
             moved["y"] = y;
-            var (left, right) = Span(moved);
+            if (meta["viewBox"] is JsonArray)
+            {
+                if (y > MessageMaximumY(message) || ((readableMessages || IsSelf(message)) && NoteLayoutFor(moved)?.Bottom > noteFloor)) return false;
+                if (CrowdsLegendFurther(MessageBottom(moved))) return false;
+            }
+            if (!PreservesMessageRegions(sequence, message, moved, NoteRect(message), NoteRect(moved), sequence)) return false;
+            var (left, right) = MessageSpan(moved);
             var movedRects = MessageRects(moved);
+            foreach (var segment in segments)
+            {
+                foreach (var edge in (string[])["from", "to"])
+                {
+                    var border = segment.Num(edge) ?? double.NaN;
+                    if (MessageArrowYs(moved).Any(arrow => PhaseBorderCrowdsArrow(border, arrow))) return false;
+                    if (SplitsLoop(moved, edge, border) && !SplitsLoop(message, edge, border)) return false;
+                }
+            }
             for (var otherIndex = 0; otherIndex < messages.Count; otherIndex++)
             {
                 var other = messages[otherIndex];
                 if (otherIndex == messageIndex || !HasY(other)) continue;
-                var (otherLeft, otherRight) = Span(other);
-                if (Math.Abs(Y(other) - y) < 28 && left < otherRight && otherLeft < right) return false;
+                // The input is ordered, so declaration order also breaks ties between rows.
+                if (otherIndex < messageIndex ? y <= Y(other) : y >= Y(other)) return false;
+                var (otherLeft, otherRight) = MessageSpan(other);
+                var separation = y >= Y(other) ? y - RouteBottom(other) : Y(other) - RouteBottom(moved);
+                if (separation < 28 && left < otherRight && otherLeft < right) return false;
                 var otherRects = MessageRects(other);
                 if (movedRects.Any(rect => otherRects.Any(otherRect => Geometry.RectsOverlap(rect, otherRect, 2)))) return false;
+            }
+            if (segments.Count == 0) return true;
+
+            return SegmentTitlesFit(SegmentLabelScene([.. messages.Select((other, i) => i == messageIndex ? moved : other)]), movedRects);
+        }
+
+        bool SegmentEdgeFitsAt(int index, string edge, double value)
+        {
+            var segment = segments[index];
+            var moved = segment.DeepClone().AsObject();
+            moved[edge] = value;
+            var authored = segment.Num(edge) ?? double.NaN;
+            if (From(moved) < TopY || From(moved) >= To(moved)) return false;
+            if (edge == "to" && meta["viewBox"] is JsonArray && (To(moved) > noteFloor || CrowdsLegendFurther(To(moved)))) return false;
+            // Keep the same boundary order as MapScheduleBoundaries. Shared edges move together.
+            if (segments.Concat(activations).Any(other => !ReferenceEquals(other, segment) && ((double[])[From(other), To(other)]).Any(boundary =>
+                double.IsFinite(boundary) && authored.CompareTo(boundary) != value.CompareTo(boundary)))) return false;
+            foreach (var message in messages)
+            {
+                if (MessageArrowYs(message).Any(y => PhaseBorderCrowdsArrow(value, y))) return false;
+                if (RegionOrder(segment, Y(message)) != RegionOrder(moved, Y(message))) return false;
+                if (SplitsLoop(message, edge, value) && !SplitsLoop(message, edge, authored)) return false;
+                if (NoteRect(message) is not { } note) continue;
+                if (!PreservesNoteSide(note, authored, note, value)) return false;
+                // A border inside the reserved padding may still clear the rendered text.
+                // Match collectSequenceNoteBorders and textBox for this stationary note.
+                if (edge == "to" && Y(message) >= From(segment))
+                {
+                    var layout = NoteLayoutFor(message)!;
+                    var bottom = layout.Baseline + (layout.Lines.Count - 1) * layout.LineHeight + layout.FontSize * 0.25;
+                    bool Crosses(double y) => Y(message) < y && layout.Baseline - layout.FontSize < y && bottom > y + 0.5;
+                    if (Crosses(value) && !Crosses(To(segment))) return false;
+                }
+            }
+            // Either edge can change an inside title slot, including a neighbour's.
+            return SegmentTitlesFit(FrameScene(originalScene!.Occupants, [.. segments.Select((frame, i) => i == index ? moved : frame)]), []);
+        }
+
+        public bool HitsNewHeader(int index, SegmentPlacement placement)
+        {
+            var original = SegmentLabelBox(segments[index]);
+            return placement.Rects.Where((box, i) => headers.Any(header =>
+                Geometry.RectsOverlap(box, header, 0) && !Geometry.RectsOverlap(original.Rects[i], header, 0))).Any();
+        }
+
+        bool SegmentTitlesFit(TitleScene scene, List<Rect> movedRects)
+        {
+            for (var index = 0; index < scene.Frames.Count; index++)
+            {
+                var segment = scene.Frames[index];
+                var placement = SegmentLabelBox(segment, scene);
+                var original = SegmentLabelBox(segments[index]);
+                if (placement.Rects.Select((rect, i) => rect.X == original.Rects[i].X && rect.Y == original.Rects[i].Y).All(same => same))
+                {
+                    if (movedRects.Any(rect => placement.Overlaps(rect, 2))) return false;
+                    continue;
+                }
+                // Check both earlier and later titles whenever this edit displaced one.
+                if (placement.Right > viewBox[0] - 48) return false;
+                if (HitsNewHeader(index, placement) || SegmentLabelBlocker(placement, scene) is not null) return false;
+                if (scene.Frames.Any(other => !ReferenceEquals(other, segment)
+                    && SegmentLabelBox(other, scene).Rects.Any(rect => placement.Overlaps(rect, 0)))) return false;
             }
             return true;
         }
 
         // The first occupant the segment label (or in standard, only its change pill)
         // still covers after its upward steps.
-        Occupant? SegmentLabelBlocker(JsonObject segment, bool? checkTitle = null, JsonObject? source = null)
+        Occupant? SegmentLabelBlocker(SegmentPlacement placement, TitleScene? scene = null)
         {
-            var sourceSegment = source ?? segment;
-            var placement = ReferenceEquals(sourceSegment, segment) ? SegmentLabelBox(segment) : PlaceSegmentLabel(segment, sourceSegment);
-            List<Rect> boxes = (checkTitle ?? readableMessages) ? [.. placement.Rects] : placement.Badge is { } pill ? [pill] : [];
+            IReadOnlyList<Rect> boxes = readableMessages ? placement.Rects : placement.Badge is { } pill ? [pill] : [];
             if (boxes.Count == 0) return null;
-            return SegmentLabelOccupants().FirstOrDefault(occupant => boxes.Any(box => Geometry.RectsOverlap(box, occupant.Rect, 2)))
-                ?? (placement.Badge is { } badge ? HeaderOccupants.FirstOrDefault(occupant => Geometry.RectsOverlap(badge, occupant.Rect, 0)) : null);
-        }
-
-        // A badge on its frame's top border is the intended title. It stops naming
-        // that frame once it hides mostly behind the participant headers, or once
-        // message labels pushed it up into another segment.
-        bool SegmentLabelMisplaced(Rect label, JsonObject segment, JsonObject sourceSegment)
-        {
-            var half = label.Height / 2;
-            if (TopY + ParticipantH - label.Y > half) return true;
-            if (label.Y >= From(segment) - 22) return false;
-            return segments.Any(other => !ReferenceEquals(other, sourceSegment)
-                && Math.Min(label.Y + label.Height, To(other)) - Math.Max(label.Y, From(other)) > half);
+            return (scene ?? originalScene)!.Occupants.FirstOrDefault(occupant => boxes.Any(box => Geometry.RectsOverlap(box, occupant.Rect, 2)))
+                ?? (placement.Badge is { } badge ? headerOccupants.FirstOrDefault(occupant => Geometry.RectsOverlap(badge, occupant.Rect, 0)) : null);
         }
 
         List<Pt> MessagePath(JsonObject message) =>
-            Has(message.Str("from")) && Has(message.Str("to"))
+            MessageGeometry(message) is { Self: true } geometry ? geometry.Points
+            : Has(message.Str("from")) && Has(message.Str("to"))
                 ? [new Pt(Get(message.Str("from"))!.Cx, Y(message)), new Pt(Get(message.Str("to"))!.Cx, Y(message))]
                 : [];
 
@@ -1443,7 +1911,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
                     var minimumW = TextFit.MinimumNodeTextWidth(participant.Sublabel, readableSublabelMinimum);
                     if (minimumW > availableTextW)
                     {
-                        var minimumDescription = readableAutomaticSublabel
+                        var minimumDescription = automaticShowcase
                             ? $"{N(readableSublabelMinimum)}px minimum that stays readable on this {N(viewBox[0])}px canvas"
                             : $"{N(readableSublabelMinimum)}px legible minimum";
                         var message = $"Sublabel \"{participant.Sublabel}\" needs ~{N(Math.Ceiling(minimumW))}px at the {minimumDescription}, but participant \"{participant.Id}\" provides {N(availableTextW)}px — shorten the sublabel ({participantBoxWidthNote}).";
@@ -1460,7 +1928,6 @@ public sealed class SequenceRenderer : IDiagramRenderer
                 }
             }
 
-            int OrderOf(string? id) => IndexOf(id) ?? 0;
             for (var messageIndex = 0; messageIndex < messages.Count; messageIndex++)
             {
                 var message = messages[messageIndex];
@@ -1479,46 +1946,49 @@ public sealed class SequenceRenderer : IDiagramRenderer
                     problems.Add(problem);
                 }
                 if (!HasY(message)) problems.Add($"Message \"{S(label)}\" must provide a numeric y.");
-                if (Y(message) < LifelineTop + 18 || Y(message) > lifelineBottom - 18)
+                var self = IsSelf(message);
+                var maximumY = MessageMaximumY(message);
+                JsonObject LoopSubject(string field)
                 {
-                    var problem = $"Message \"{S(label)}\" sits outside the readable timeline — keep y between {N(LifelineTop + 18)} and {N(lifelineBottom - 18)}.";
-                    if (Y(message) > lifelineBottom - 18)
-                    {
-                        ExceedsTimelineHeight = true;
-                        ReportHeight(problem);
-                    }
-                    else problems.Add(problem);
+                    var subject = new JsonObject { ["diagramType"] = "sequence", ["path"] = $"/messages/{N(messageIndex)}/{field}" };
+                    if (message["from"] is { } from) subject["from"] = from.DeepClone();
+                    if (message["to"] is { } to) subject["to"] = to.DeepClone();
+                    return subject;
                 }
-                if (Has(message.Str("from")) && Has(message.Str("to")))
+                if (Y(message) < LifelineTop + 18 || Y(message) > maximumY)
                 {
-                    if (message.Str("from") == message.Str("to"))
+                    var problem = $"Message \"{S(label)}\" sits outside the readable timeline — keep y between {N(LifelineTop + 18)} and {N(maximumY)}{(self ? " so its self-call loop stays inside the lifeline" : "")}.";
+                    var below = Y(message) > maximumY;
+                    if (below) ExceedsTimelineHeight = true;
+                    if (self)
                     {
-                        var problem = $"Message \"{S(label)}\" is a self-message on participant \"{message.Str("from")}\"; this Sequence renderer supports only messages between distinct participants. Participant spacing cannot repair it. Preserve the internal step's meaning and order in a supported representation such as a note on a real message or a card; do not invent a participant.";
-                        var subject = new JsonObject { ["diagramType"] = "sequence" };
-                        if (message["label"] is { } labelNode) subject["message"] = labelNode.DeepClone();
-                        subject["collection"] = "messages";
-                        subject["index"] = messageIndex;
-                        subject["path"] = $"/messages/{N(messageIndex)}";
-                        if (message["id"].Truthy()) subject["id"] = message["id"]!.DeepClone();
-                        subject["from"] = message["from"]!.DeepClone();
-                        subject["to"] = message["to"]!.DeepClone();
-                        subject["fromPath"] = $"/messages/{N(messageIndex)}/from";
-                        subject["toPath"] = $"/messages/{N(messageIndex)}/to";
+                        var requiredHeight = Math.Ceiling(Math.Max(Math.Max(RouteBottom(message) + 69, (NoteLayoutFor(message)?.Bottom ?? 0) + 45), legendHeight));
                         var evidence = new JsonObject
                         {
-                            ["participant"] = message["from"]!.DeepClone(),
-                            ["participantPath"] = $"/participants/{N(OrderOf(message.Str("from")))}",
+                            ["y"] = message["y"]!.DeepClone(), ["minimumY"] = LifelineTop + 18, ["maximumY"] = maximumY, ["loopHeight"] = SelfMessageLayout.Height,
                         };
-                        if (message["y"] is { } yNode) evidence["y"] = yNode.DeepClone();
-                        evidence["supportedMessageGeometry"] = "horizontal-between-distinct-participants";
-                        diagnostics.Add(new("sequence/self-message-unsupported", Severity.Error, problem, subject, evidence, [], null));
-                        problems.Add(problem);
+                        if (below) evidence["requiredViewBoxHeight"] = requiredHeight;
+                        Report(problem, "sequence/self-message-timeline", LoopSubject("y"), evidence,
+                            below && discoverFixes ? [$"set /meta/viewBox/1 to {N(requiredHeight)}"] : []);
                     }
-                    else
-                    {
-                        var distance = Math.Abs(Get(message.Str("to"))!.Cx - Get(message.Str("from"))!.Cx);
-                        if (distance < 60) problems.Add($"Message \"{S(label)}\" spans {N(Js.Round(distance))}px (minimum 60px) — give its participants more column distance.");
-                    }
+                    else if (below) ReportHeight(problem);
+                    else problems.Add(problem);
+                }
+                if (!Has(message.Str("from")) || !Has(message.Str("to"))) continue;
+                if (self)
+                {
+                    if (MessageGeometry(message) is not { } geometry) continue;
+                    var neighbour = participantList.ElementAtOrDefault(IndexOf(message.Str("from"))!.Value + geometry.Direction);
+                    var boundary = SelfMessageBoundary(neighbour is not null ? Get(neighbour.Str("id") ?? "undefined")!.Cx : null, geometry.Direction, viewBox[0]);
+                    if (geometry.Direction * (geometry.Outer - boundary) > 0.0001)
+                        Report($"Self-message \"{S(label)}\" does not fit beside participant \"{message.Str("from")}\" — increase meta.viewBox[0], use meta.column_fit \"spread\", or shorten the label while preserving its meaning.",
+                            "sequence/self-message-space", LoopSubject("label"),
+                            new JsonObject { ["outerX"] = geometry.Outer, ["boundaryX"] = boundary, ["direction"] = geometry.Direction, ["labelWidth"] = MessageLabelWidth(message) });
+                }
+                else
+                {
+                    var distance = Math.Abs(Get(message.Str("to"))!.Cx - Get(message.Str("from"))!.Cx);
+                    if (distance < 60) problems.Add($"Message \"{S(label)}\" spans {N(Js.Round(distance))}px (minimum 60px) — give its participants more column distance.");
                 }
             }
 
@@ -1546,23 +2016,41 @@ public sealed class SequenceRenderer : IDiagramRenderer
 
             // Vertical crowding only matters when the arrows share horizontal space;
             // disjoint arrows may legitimately run in parallel rows.
-            var placed = messages
-                .Select((m, index) => (Message: m, Index: index))
-                .Where(entry => Has(entry.Message.Str("from")) && Has(entry.Message.Str("to")))
-                .Select(entry => (entry.Index, Label: entry.Message.Str("label"), Y: Y(entry.Message),
-                    X1: Math.Min(Get(entry.Message.Str("from"))!.Cx, Get(entry.Message.Str("to"))!.Cx),
-                    X2: Math.Max(Get(entry.Message.Str("from"))!.Cx, Get(entry.Message.Str("to"))!.Cx)))
+            var placed = messages.Select((message, index) => (Message: message, Index: index))
+                .Where(entry => MessageGeometry(entry.Message) is not null)
+                .Select(entry => (entry.Message, entry.Index, Span: MessageSpan(entry.Message), Bottom: RouteBottom(entry.Message)))
                 .ToList();
-            Js.Sort(placed, (a, b) => a.Y - b.Y);
+            Js.Sort(placed, (a, b) => Y(a.Message) - Y(b.Message));
             for (var i = 0; i < placed.Count; i += 1)
             {
-                for (var j = i + 1; j < placed.Count && placed[j].Y - placed[i].Y < 28; j += 1)
+                var earlier = placed[i];
+                var earlierLabel = earlier.Message.Str("label");
+                for (var j = i + 1; j < placed.Count && Y(placed[j].Message) - earlier.Bottom < 28; j += 1)
                 {
-                    if (placed[i].X1 < placed[j].X2 && placed[j].X1 < placed[i].X2)
-                        Report($"Messages \"{S(placed[i].Label)}\" and \"{S(placed[j].Label)}\" are less than 28px apart and share horizontal space — spread their y values.",
-                            "sequence/message-spacing",
-                            new JsonObject { ["diagramType"] = "sequence", ["path"] = $"/messages/{N(placed[j].Index)}/y" },
-                            new JsonObject { ["otherMessageIndex"] = placed[i].Index, ["minimumClearancePx"] = 28 });
+                    var (message, index, span, _) = placed[j];
+                    if (earlier.Span.Left >= span.Right || span.Left >= earlier.Span.Right) continue;
+                    var path = $"/messages/{N(index)}/y";
+                    var subject = new JsonObject { ["diagramType"] = "sequence", ["path"] = path };
+                    if (IsSelf(earlier.Message) || IsSelf(message))
+                    {
+                        var requiredY = earlier.Bottom + 28;
+                        subject["from"] = message["from"]!.DeepClone();
+                        subject["to"] = message["to"]!.DeepClone();
+                        var evidence = new JsonObject();
+                        if (earlier.Message["label"] is { } labelNode) evidence["earlierMessage"] = labelNode.DeepClone();
+                        evidence["routeBottomY"] = earlier.Bottom;
+                        evidence["y"] = message["y"]!.DeepClone();
+                        evidence["requiredY"] = requiredY;
+                        Report($"Messages \"{S(earlierLabel)}\" and \"{S(message.Str("label"))}\" crowd a self-call loop — leave at least 28px after the earlier route ends at y={N(earlier.Bottom)}, including room for the next label.",
+                            "sequence/self-message-overlap", subject, evidence,
+                            discoverFixes && MessageFitsAt(index, requiredY) ? [$"set {path} to {N(requiredY)}"] : []);
+                    }
+                    else
+                    {
+                        Report($"Messages \"{S(earlierLabel)}\" and \"{S(message.Str("label"))}\" are less than 28px apart and share horizontal space — spread their y values.",
+                            "sequence/message-spacing", subject,
+                            new JsonObject { ["otherMessageIndex"] = earlier.Index, ["minimumClearancePx"] = 28 });
+                    }
                 }
             }
 
@@ -1589,14 +2077,14 @@ public sealed class SequenceRenderer : IDiagramRenderer
 
             // A wrapped note keeps every character (#676), so a note that still reaches a
             // later message or the canvas bottom needs the diagram changed; authored y
-            // values and viewBox stay as written. Showcase only, so standard keeps
-            // accepting existing diagrams.
-            if (readableMessages)
+            // values and viewBox stay as written. Standard also checks the canvas
+            // limit for self-calls since their notes begin below the return leg.
+            if (readableMessages || hasSelfMessages)
             {
-                var noteFloor = lifelineBottom + 20;
                 for (var messageIndex = 0; messageIndex < messages.Count; messageIndex++)
                 {
                     var message = messages[messageIndex];
+                    if (!readableMessages && !IsSelf(message)) continue;
                     var note = NoteLayoutFor(message);
                     if (note is null) continue;
                     var label = message.Str("label");
@@ -1610,7 +2098,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
                     {
                         ExceedsTimelineHeight = true;
                         // A visible legend needs its own room below the note as well.
-                        var requiredHeight = Math.Max(Math.Ceiling(viewBox[1] + note.Bottom - noteFloor), LegendRequiredHeight(viewBox[0]));
+                        var requiredHeight = Math.Max(Math.Ceiling(viewBox[1] + note.Bottom - noteFloor), legendHeight);
                         var fix = meta["viewBox"].Truthy()
                             ? $"set /meta/viewBox/1 to {N(requiredHeight)}"
                             : $"set /meta/viewBox to [{N(viewBox[0])}, {N(requiredHeight)}]";
@@ -1623,38 +2111,42 @@ public sealed class SequenceRenderer : IDiagramRenderer
                             },
                             [fix]);
                     }
+                    if (!readableMessages) continue;
                     var blockers = new List<Blocker>();
                     for (var otherIndex = 0; otherIndex < messages.Count; otherIndex++)
                     {
                         var other = messages[otherIndex];
-                        if (otherIndex == messageIndex || !HasY(other) || Y(other) <= Y(message)) continue;
-                        var hit = new (string Kind, Rect? Rect)[]
+                        // Keep a simultaneous pair together and report its overlap once.
+                        if (otherIndex > messageIndex && SimultaneousSelfCalls(message, other))
                         {
-                            ("message label", LabelRectOf(other)),
-                            ("message route", MessageRouteBox(other)),
-                            ("note", NoteRect(other)),
-                        }.FirstOrDefault(entry => entry.Rect is { } rect && Geometry.RectsOverlap(ownRect, rect, 2));
+                            if (SimultaneousNotesOverlap(note, NoteLayoutFor(other))) blockers.Add(new(other, otherIndex, "note", NoteRect(other)!.Value));
+                            continue;
+                        }
+                        if (!HasY(other) || Y(other) <= Y(message)) continue;
+                        var hit = NoteObstacles(other, NoteRect(other)).FirstOrDefault(entry => entry.Rect is { } rect && NoteHits(note, rect));
                         if (hit.Rect is { } hitRect) blockers.Add(new(other, otherIndex, hit.Kind, hitRect));
                     }
                     Js.Sort(blockers, (a, b) => Y(a.Message) - Y(b.Message));
                     if (blockers.Count == 0) continue;
                     var blocker = blockers[0];
-                    var requiredY = Math.Ceiling(note.Bottom + 22);
-                    var blockerPath = $"/messages/{N(blocker.Index)}/y";
+                    var simultaneous = Y(blocker.Message) == Y(message);
+                    var blockerPath = $"/messages/{N(blocker.Index)}/{(simultaneous ? "note" : "y")}";
                     var blockerLabel = blocker.Message.Str("label");
                     var blockerEvidence = new JsonObject { ["message"] = blocker.Message["label"]?.DeepClone(), ["path"] = blockerPath };
                     if (blocker.Message["y"] is { } blockerY) blockerEvidence["y"] = blockerY.DeepClone();
                     blockerEvidence["kind"] = blocker.Kind;
                     blockerEvidence["bounds"] = Bounds(blocker.Rect);
+                    var noteEvidence = new JsonObject { ["lines"] = note.Lines.Count, ["note"] = Bounds(ownRect), ["blocker"] = blockerEvidence };
+                    if (simultaneous)
+                    {
+                        Report($"Note on message \"{S(label)}\" overlaps the note on simultaneous message \"{S(blockerLabel)}\" — shorten a note or give both notes more horizontal room.",
+                            "sequence/note-overlap", subject, noteEvidence);
+                        continue;
+                    }
+                    var requiredY = Math.Ceiling(note.Bottom + 22);
+                    noteEvidence["requiredY"] = requiredY;
                     Report($"Note on message \"{S(label)}\" wraps to {lines} (down to y={N(bottom)}) and reaches message \"{S(blockerLabel)}\" at y={T(blocker.Message["y"])} — move \"{S(blockerLabel)}\" and later messages down so it sits at y={N(requiredY)} or below, or shorten the note.",
-                        "sequence/note-overlap", subject,
-                        new JsonObject
-                        {
-                            ["lines"] = note.Lines.Count,
-                            ["note"] = Bounds(ownRect),
-                            ["blocker"] = blockerEvidence,
-                            ["requiredY"] = requiredY,
-                        },
+                        "sequence/note-overlap", subject, noteEvidence,
                         discoverFixes && MessageFitsAt(blocker.Index, requiredY) ? [$"set {blockerPath} to {N(requiredY)}"] : []);
                 }
             }
@@ -1686,23 +2178,28 @@ public sealed class SequenceRenderer : IDiagramRenderer
                         for (var messageIndex = 0; messageIndex < messages.Count; messageIndex++)
                         {
                             var message = messages[messageIndex];
-                            if (!HasY(message) || !(Math.Abs(border - Y(message)) < 4)) continue;
-                            var messageY = Y(message);
-                            var problem = $"Segment \"{S(label)}\" {(edge == "from" ? "top" : "bottom")} edge at y {T(segment[edge])} runs along message \"{S(message.Str("label"))}\" (arrow at y {T(message["y"])}) — move the edge to at least {N(messageY + 4)} to leave the message above it, or to at most {N(messageY - 4)} to leave it below.";
-                            problems.Add(problem);
+                            if (!HasY(message)) continue;
+                            var crowded = MessageArrowYs(message).Where(y => PhaseBorderCrowdsArrow(border, y)).ToList();
+                            if (crowded.Count == 0) continue;
+                            var arrowY = crowded[0];
+                            var path = $"/segments/{N(segmentIndex)}/{edge}";
+                            var (above, value) = ClearMessageEdge(message, edge, border);
+                            var move = discoverFixes && SegmentEdgeFitsAt(segmentIndex, edge, value)
+                                ? $"to {N(value)} to leave the message {(above ? "above" : "below")} it" : null;
+                            var advice = move is not null ? $"move the edge {move}"
+                                : "adjust message spacing and phase boundaries together to preserve phase membership and clear the arrows";
                             var evidence = new JsonObject();
                             if (segment["label"] is { } segmentLabel) evidence["segmentLabel"] = segmentLabel.DeepClone();
                             evidence["edge"] = edge;
                             evidence["borderY"] = segment[edge]!.DeepClone();
                             evidence["messageIndex"] = messageIndex;
                             if (message["label"] is { } messageLabel) evidence["messageLabel"] = messageLabel.DeepClone();
-                            evidence["messageY"] = message["y"]!.DeepClone();
-                            evidence["minimumClearancePx"] = 4;
-                            diagnostics.Add(new("sequence/segment-message-border-run", Severity.Error, problem,
-                                new JsonObject { ["diagramType"] = "sequence", ["collection"] = "segments", ["index"] = segmentIndex, ["path"] = $"/segments/{N(segmentIndex)}/{edge}" },
-                                evidence,
-                                [$"set /segments/{N(segmentIndex)}/{edge} to at least {N(messageY + 4)} to leave the message above it", $"set /segments/{N(segmentIndex)}/{edge} to at most {N(messageY - 4)} to leave the message below it"],
-                                null));
+                            evidence["messageY"] = arrowY;
+                            evidence["minimumClearancePx"] = SEGMENT_CLEARANCE;
+                            Report($"Segment \"{S(label)}\" {(edge == "from" ? "top" : "bottom")} edge at y {T(segment[edge])} runs along message \"{S(message.Str("label"))}\" (arrow at y {N(arrowY)}) — {advice}.",
+                                "sequence/segment-message-border-run",
+                                new JsonObject { ["diagramType"] = "sequence", ["collection"] = "segments", ["index"] = segmentIndex, ["path"] = path },
+                                evidence, move is not null ? [$"set {path} {move}"] : []);
                         }
                     }
                 }
@@ -1735,7 +2232,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
                         new JsonObject
                         {
                             ["diagramType"] = "sequence", ["collection"] = "segments", ["index"] = segmentIndex,
-                            ["segment"] = segment["label"]?.DeepClone(), ["path"] = ownPath,
+                            ["segment"] = segment["label"]?.DeepClone(), ["path"] = ownPath, ["otherPath"] = otherPath,
                         },
                         new JsonObject
                         {
@@ -1764,7 +2261,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
                 }
                 // Segment labels are drawn above messages and notes and step up to stay
                 // clear of them. Showcase checks all titles; change pills also need clearance.
-                var covered = readableMessages || badge is not null ? SegmentLabelBlocker(segment) : null;
+                var covered = SegmentLabelBlocker(placement);
                 if (covered is not null)
                 {
                     // Offer candidate starts whose label and badge land clear inside the segment.
@@ -1775,11 +2272,12 @@ public sealed class SequenceRenderer : IDiagramRenderer
                         {
                             if (candidate < TopY || candidate >= To(segment)) continue;
                             if (!messages.All(m => !HasY(m) || Y(m) == From(segment) || (Y(m) < From(segment)) == (Y(m) < candidate))) continue;
-                            if (readableMessages && messages.Any(m => HasY(m) && Math.Abs(candidate - Y(m)) < 4)) continue;
+                            if (hasSelfMessages && messages.Any(m => SplitsLoop(m, "from", candidate) && !SplitsLoop(m, "from", From(segment)))) continue;
+                            if (readableMessages && messages.Any(m => HasY(m) && MessageArrowYs(m).Any(y => PhaseBorderCrowdsArrow(candidate, y)))) continue;
                             var moved = segment.DeepClone().AsObject();
                             moved["from"] = candidate;
-                            if (SegmentLabelBlocker(moved, readableMessages, segment) is not null) continue;
-                            var movedPlacement = PlaceSegmentLabel(moved, segment);
+                            var movedPlacement = PlaceSegmentLabel(moved, segment, originalScene!);
+                            if (SegmentLabelBlocker(movedPlacement) is not null) continue;
                             if (movedPlacement.Right > viewBox[0] - 48) continue;
                             if (segments.Where((_, index) => index != segmentIndex)
                                 .Any(other => SegmentLabelBox(other).Rects.Any(rect => movedPlacement.Overlaps(rect, 0)))) continue;
@@ -1880,9 +2378,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
 
             // Showcase must not silently drop the implicit legend because late content
             // leaves no room for it; give the exact canvas height instead.
-            var legendHeight = LegendRequiredHeight(viewBox[0]);
-            if (readableMessages && !meta.ContainsKey("legend")
-                && legendHeight > viewBox[1] && Legend.MeasureLegend(sink, LegendEntries(), LegendLayoutFor()) is null)
+            if (readableMessages && !meta.ContainsKey("legend") && legendHeight > viewBox[1] && LegendOverflowsVertically(contentBottom))
             {
                 ExceedsTimelineHeight = true;
                 ReportHeight($"Sequence content ends at y={N(contentBottom)}, leaving no room for the legend below it — set meta.viewBox[1] to at least {N(legendHeight)} or omit meta.viewBox so the canvas grows.");
@@ -1897,13 +2393,14 @@ public sealed class SequenceRenderer : IDiagramRenderer
         }
 
         // ---- Schedule repair ---------------------------------------------------------
-        // canShareScheduleRow (render-sequence.mjs:1211-1214). Only called on messages whose geometry resolves.
+        // canShareScheduleRow (render-sequence.mjs:1661-1664). Only called on messages whose geometry resolves.
         public bool CanShareScheduleRow(JsonObject a, JsonObject b) =>
             !Geometry.RectsOverlap(MessageRouteBox(a)!.Value, MessageRouteBox(b)!.Value)
             && !Geometry.RectsOverlap(LabelRectOf(a)!.Value, LabelRectOf(b)!.Value);
 
-        // proposeSchedule (render-sequence.mjs:1216-1301): new y values row by row, then the region boundaries mapped onto them.
-        public (JsonObject Candidate, List<RepairChange> Changes)? ProposeSchedule(List<List<int>> rows, double rowGap)
+        // proposeSchedule (render-sequence.mjs:1666-1758): new y values row by row, then the region boundaries mapped onto them.
+        // `originalNotes`: the notes on the authored canvas, when this scene is its renderer-sized twin.
+        public (JsonObject Candidate, List<RepairChange> Changes)? ProposeSchedule(List<List<int>> rows, double rowGap, List<Rect?>? originalNotes = null)
         {
             var ys = messages.Select(Y).ToList();
             var newY = ys.ToList();
@@ -1959,7 +2456,13 @@ public sealed class SequenceRenderer : IDiagramRenderer
                 if (scheduled.Count > 0)
                 {
                     var previous = scheduled[^1];
-                    y = Math.Max(y, newY[previous] + MinimumRowGap(originalY - ys[previous], rowGap));
+                    var gap = MinimumRowGap(originalY - ys[previous], rowGap);
+                    y = Math.Max(y, newY[previous] + gap);
+                    // Disjoint arrows can sit closer than a frame separating their phases.
+                    if (readableMessages && segments.Any(segment => RegionOrder(segment, ys[previous]) != RegionOrder(segment, originalY)))
+                        y = Math.Max(y, newY[previous] + 2 * SEGMENT_CLEARANCE);
+                    // A subpixel gap can round to zero at the new, larger coordinate.
+                    if (gap > 0 && y == newY[previous]) y += rowGap;
                 }
                 foreach (var j in row)
                 {
@@ -1981,7 +2484,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
             }
 
             var boundaries = MapScheduleBoundaries(sequence, [.. scheduled.Select(i => ys[i])], [.. scheduled.Select(i => newY[i])],
-                [.. scheduled.Select(i => obstacles[i][2])], readableMessages);
+                [.. scheduled.Select(i => obstacles[i][2])], readableMessages, originalNotes);
             if (boundaries is null) return null;
             var changes = new List<RepairChange>();
             var candidate = ctx.Brands.CloneDiagramWithBrandMarks(ctx.Type, sequence);
@@ -2036,20 +2539,26 @@ public sealed class SequenceRenderer : IDiagramRenderer
             if (BrandMarks.BrandMetadataFor(participant.Brand) is { } brandMetadata)
                 foreach (var (key, value) in brandMetadata) passport[key] = value?.DeepClone();
             var drilldownMark = drilldowns.Count > 0 ? $"\n          {SvgAttrs.RenderDrilldownMark(participant.X, TopY, participantW, ParticipantH)}" : "";
+            const double tileInset = 5;
+            const double tileSize = 12;
+            var tileOrigin = Js.Round((tileInset + tileSize / 6) * 100) / 100;
+            var sigil = Utils.RenderSemanticSigil(type, Js.Round((participant.X + tileOrigin) * 100) / 100, Js.Round((TopY + tileOrigin) * 100) / 100,
+                icon: participant.Source.Str("icon"), badgeSize: tileSize);
             Rect?[] avoid =
             [
+                sigil.Length > 0 ? new Rect(participant.X + tileInset, TopY + tileInset, tileSize, tileSize) : (Rect?)null,
                 ChangeMarks.CentredTextBox(participant.Cx, labelY, labelFontSize, participant.Label),
                 hasSub ? (Rect?)ChangeMarks.CentredTextBox(participant.Cx, sublabelY, sublabelFontSize, participant.Sublabel) : null,
             ];
-            var badgePos = ChangeMarks.NodeChangeBadgePos(new Rect(participant.X, TopY, participantW, ParticipantH), rx: 6,
+            var badgePos = ChangeMarks.NodeChangeBadgePos(new Rect(participant.X, TopY, participantW, ParticipantH), rx: 8,
                 rightInset: brand.Length > 0 ? 26 : 0, avoid: avoid);
             var changeBadge = ChangeMarks.RenderChangeBadge(source, badgePos.X, badgePos.Y);
             var badge = changeBadge.Length > 0 ? $"\n          {changeBadge}" : "";
-            return SvgAttrs.WrapSingleChildAnchor($"        <g {SvgAttrs.FocusNodeAttrs(participant.Id, label, passport, locale, ctx)}{ChangeMarks.ChangeNodeAttrs(changeReview, source)}>\n"
+            return SvgAttrs.WrapSingleChildAnchor($"        <g {SvgAttrs.FocusNodeAttrs(participant.Id, label, passport, locale, ctx)}{ChangeMarks.ChangeNodeAttrs(changeReview, source)} data-node-card=\"\">\n"
                 + $"          {SvgAttrs.FocusNodeTitle(label, passport)}\n"
-                + $"          <rect x=\"{N(participant.X)}\" y=\"{N(TopY)}\" width=\"{N(participantW)}\" height=\"{N(ParticipantH)}\" rx=\"6\" class=\"c-mask\"/>\n"
-                + $"          <rect x=\"{N(participant.X)}\" y=\"{N(TopY)}\" width=\"{N(participantW)}\" height=\"{N(ParticipantH)}\" rx=\"6\" class=\"{fill}\"{SvgAttrs.AnimateAttr(meta, "node", participant.Index)} stroke-width=\"1.5\"/>\n"
-                + $"          {Utils.RenderSemanticSigil(type, participant.X + 6, TopY + 6, icon: participant.Source.Str("icon"))}{(brand.Length > 0 ? $"\n          {brand}" : "")}\n"
+                + $"          <rect x=\"{N(participant.X)}\" y=\"{N(TopY)}\" width=\"{N(participantW)}\" height=\"{N(ParticipantH)}\" rx=\"8\" class=\"c-mask\"/>\n"
+                + $"          <rect x=\"{N(participant.X)}\" y=\"{N(TopY)}\" width=\"{N(participantW)}\" height=\"{N(ParticipantH)}\" rx=\"8\" class=\"{fill}\"{SvgAttrs.AnimateAttr(meta, "node", participant.Index)} stroke-width=\"1.5\"/>\n"
+                + $"          {sigil}{(brand.Length > 0 ? $"\n          {brand}" : "")}\n"
                 + $"          <text data-node-label=\"\"{(hasSub ? " data-detail-anchor=\"\"" : "")} x=\"{N(participant.Cx)}\" y=\"{N(labelY)}\" class=\"t-primary\" font-size=\"{N(labelFontSize)}\" font-weight=\"600\" text-anchor=\"middle\">{Utils.Esc(participant.Label)}</text>{sub}{drilldownMark}{badge}\n"
                 + "        </g>", drilldowns);
         }
@@ -2058,7 +2567,7 @@ public sealed class SequenceRenderer : IDiagramRenderer
         // timeline content, so stopping above its title still reaches every message.
         double LifelineEnd()
         {
-            var legend = Legend.MeasureLegend(ctx.Diagnostics, LegendEntries(), LegendLayoutFor());
+            var legend = Legend.MeasureLegend(ctx.Diagnostics, legendEntries, LegendLayoutFor());
             return legend?.TitleY is not { } titleY ? lifelineBottom : Math.Min(lifelineBottom, titleY - 22);
         }
 
@@ -2086,25 +2595,21 @@ public sealed class SequenceRenderer : IDiagramRenderer
             var fill = changeReview.Active ? "c-activation-review"
                 : Geometry.ComponentFill.TryGetValue(activation.Str("type") ?? "", out var activationFill) ? activationFill
                 : Geometry.ComponentFill.TryGetValue(participant.Type ?? "", out var participantFill) ? participantFill : "c-external";
-            var x = participant.Cx - 5;
-            var height = To(activation) - From(activation);
-            return $"        <rect x=\"{N(x)}\" y=\"{T(activation["from"])}\" width=\"10\" height=\"{N(height)}\" rx=\"3\" class=\"c-mask\"/>\n"
-                + $"        <rect x=\"{N(x)}\" y=\"{T(activation["from"])}\" width=\"10\" height=\"{N(height)}\" rx=\"3\" class=\"{fill}\" stroke-width=\"1\"/>";
+            var (x, _, width, height) = ActivationRect(activation)!.Value;
+            return $"        <rect x=\"{N(x)}\" y=\"{T(activation["from"])}\" width=\"{N(width)}\" height=\"{N(height)}\" rx=\"3\" class=\"c-mask\"/>\n"
+                + $"        <rect x=\"{N(x)}\" y=\"{T(activation["from"])}\" width=\"{N(width)}\" height=\"{N(height)}\" rx=\"3\" class=\"{fill}\" stroke-width=\"1\"/>";
         }
 
-        string MessageLabel(JsonObject message, double x1, double x2)
+        string MessageLabel(JsonObject message)
         {
-            var box = MessageLabelBox(message);
-            var center = box is not null ? box.X + box.Width / 2 : (x1 + x2) / 2;
-            var y = Y(message) - 10;
-            var labelW = box is not null ? box.Width : MessageLabelWidth(message);
+            var box = MessageLabelBox(message)!;
             // A colored line gets a label in the same color, as in the legend swatches.
             // Gray lines (default and return) keep the readable muted text color.
             var variant = message.Str("variant");
             var accent = variant is "emphasis" or "security" or "dashed" ? Geometry.EdgeLabelAccent(variant) : "t-muted";
             return "        <g data-detail=\"context\">\n"
-                + $"          <rect x=\"{N(center - labelW / 2)}\" y=\"{N(y - 10)}\" width=\"{N(labelW)}\" height=\"{N(labelH)}\" rx=\"3\" class=\"c-mask\"/>\n"
-                + $"          <text x=\"{N(center)}\" y=\"{N(y)}\" class=\"{accent}\" font-size=\"{N(messageFontSize)}\" text-anchor=\"middle\">{ChangeMarks.RenderChangeEdgePrefix(message)}{Utils.Esc(message.Str("label"))}</text>\n"
+                + $"          <rect x=\"{N(box.X)}\" y=\"{N(box.Y)}\" width=\"{N(box.Width)}\" height=\"{N(box.Height - 4)}\" rx=\"3\" class=\"c-mask\"/>\n"
+                + $"          <text x=\"{N(box.X + box.Width / 2)}\" y=\"{N(box.Y + 10)}\" class=\"{accent}\" font-size=\"{N(messageFontSize)}\" text-anchor=\"middle\">{ChangeMarks.RenderChangeEdgePrefix(message)}{Utils.Esc(message.Str("label"))}</text>\n"
                 + "        </g>";
         }
 
@@ -2125,60 +2630,61 @@ public sealed class SequenceRenderer : IDiagramRenderer
 
         string RenderMessage(JsonObject message, int index)
         {
-            var (start, end, _) = MessageGeometry(message)!.Value;
+            var points = MessageGeometry(message)!.Points;
             var variant = Truthy(message.Str("variant")) ? message.Str("variant")! : "default";
             var (cls, marker) = variant == "return" ? ("a-default", "arrowhead")
                 : Geometry.ArrowClassMap.TryGetValue(variant, out var arrow) ? arrow : Geometry.ArrowClassMap["default"];
             var strokeWidth = message.Str("variant") == "emphasis" ? 1.8 : 1.4;
-            var dash = message.Str("variant") == "return" ? " stroke-dasharray=\"3,5\"" : "";
+            var dash = variant == "return" ? " stroke-dasharray=\"4,4\"" : "";
+            var effectiveMarker = ChangeMarks.ChangeMarkerFor(message, marker, changeReview);
+            var startPort = variant == "return" ? "" : $" marker-start=\"url(#{ConnectorStyle.PortMarkerId(ConnectorStyle.MarkerTone(effectiveMarker))})\"";
             var noteBox = NoteLayoutFor(message);
             var noteContent = noteBox is { Lines.Count: > 1 }
-                ? string.Concat(noteBox.Lines.Select((line, lineIndex) => $"<tspan x=\"{N(noteBox.X)}\" dy=\"{N(lineIndex != 0 ? NOTE_LINE_HEIGHT : 0)}\">{Utils.Esc(line)}</tspan>"))
+                ? string.Concat(noteBox.Lines.Select((line, lineIndex) => $"<tspan x=\"{N(noteBox.TextX)}\" dy=\"{N(lineIndex != 0 ? noteBox.LineHeight : 0)}\">{Utils.Esc(line)}</tspan>"))
                 : Utils.Esc(Note(message));
             // Notes carry message conditions and already reserve timeline space. Keep
             // them readable at the default depth; Map still hides context without reflow.
             var note = noteBox is not null
-                ? $"\n        <text data-detail=\"context\" x=\"{N(noteBox.X)}\" y=\"{N(noteBox.Baseline)}\" class=\"t-muted\" font-size=\"{N(noteBox.FontSize)}\">{noteContent}</text>"
+                ? $"\n        <text data-detail=\"context\" x=\"{N(noteBox.TextX)}\" y=\"{N(noteBox.Baseline)}\" class=\"t-muted\" font-size=\"{N(noteBox.FontSize)}\"{(noteBox.Anchor is { } anchor ? $" text-anchor=\"{anchor}\"" : "")}>{noteContent}</text>"
                 : "";
-            var y = T(message["y"]);
             return $"        <g {SvgAttrs.FocusEdgeAttrs(S(message.Str("from")), S(message.Str("to")), message.Str("label"), N(index), message.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, message)}>\n"
-                + $"          <path data-composition-edge-from=\"{Utils.Esc(message.Str("from"))}\" data-composition-edge-to=\"{Utils.Esc(message.Str("to"))}\"{(message["id"].Truthy() ? $" data-composition-edge-id=\"{Utils.Esc(T(message["id"]))}\"" : "")} data-composition-points=\"{Geometry.RoutePointsValue([new Pt(start, Y(message)), new Pt(end, Y(message))])}\" d=\"M {N(start)} {y} L {N(end)} {y}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"{N(strokeWidth)}\"{dash} marker-end=\"url(#{ChangeMarks.ChangeMarkerFor(message, marker, changeReview)})\"/>\n"
-                + $"{MessageLabel(message, start, end)}{NoteBackdrop(message)}{note}\n"
+                + $"{MessageLabel(message)}\n"
+                + $"          <path data-composition-edge-from=\"{Utils.Esc(message.Str("from"))}\" data-composition-edge-to=\"{Utils.Esc(message.Str("to"))}\"{(message["id"].Truthy() ? $" data-composition-edge-id=\"{Utils.Esc(T(message["id"]))}\"" : "")} data-composition-points=\"{Geometry.RoutePointsValue(points)}\" d=\"{Geometry.PolylinePath(points)}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"{N(strokeWidth)}\" stroke-linecap=\"round\"{dash}{startPort} marker-end=\"url(#{effectiveMarker})\"/>{NoteBackdrop(message)}{note}\n"
                 + "        </g>";
         }
 
-        LegendLayout LegendLayoutFor(string? unfit = null) => new(
+        LegendLayout LegendLayoutFor(string? unfit = null, double? bottom = null) => new(
             X: 40,
             BaselineY: legendY,
-            Width: viewBox[0] - 80,
+            Width: legendWidth,
             // The same content-based budget as legendRequiredHeight(): a wrapped
             // legend may use any rows it needs as long as it stays below the content.
-            MinTitleY: Math.Max(LifelineTop, contentBottom + LEGEND_CONTENT_GAP),
+            MinTitleY: Math.Max(LifelineTop, (bottom ?? contentBottom) + LEGEND_CONTENT_GAP),
             Unfit: unfit ?? (!meta.ContainsKey("legend") ? "hide" : "error"),
             DiagramType: "sequence");
 
-        public string RenderLegend(string? unfit = null) => Legend.RenderLegend(ctx, LegendEntries(), LegendLayoutFor(unfit),
+        public string RenderLegend(string? unfit = null) => Legend.RenderLegend(ctx, legendEntries, LegendLayoutFor(unfit),
             renderSwatch: entry =>
             {
                 if (ChangeMarks.RenderChangeLegendSwatch(entry) is { } changeSwatch) return changeSwatch;
                 // strokeWidth survives reviewLegendEntries' spread, so it stays keyed by kind.
                 var strokeWidth = LegendCatalog.First(c => c.Kind == entry.Kind).StrokeWidth;
-                return $"<path d=\"M {N(entry.X)} {N(entry.Baseline - 3)} L {N(entry.X + 34)} {N(entry.Baseline - 3)}\" class=\"{entry.ClassName}\" stroke-width=\"{N(strokeWidth ?? 1.4)}\"{(!string.IsNullOrEmpty(entry.Dash) ? $" stroke-dasharray=\"{entry.Dash}\"" : "")} marker-end=\"url(#{entry.Marker})\"/>";
+                return $"<path d=\"M {N(entry.X)} {N(entry.Baseline - 3)} L {N(entry.X + 34)} {N(entry.Baseline - 3)}\" class=\"{entry.ClassName}\" stroke-width=\"{N(strokeWidth ?? 1.4)}\" stroke-linecap=\"round\"{(!string.IsNullOrEmpty(entry.Dash) ? $" stroke-dasharray=\"{entry.Dash}\"" : "")} marker-end=\"url(#{entry.Marker})\"/>";
             },
             locale: locale);
 
-        // renderSvg(legend): the caller resolves the legend first (render-sequence.mjs:1498-1499, :1504-1506).
+        // renderSvg(legend): the caller resolves the legend first (render-sequence.mjs:1966-1968, :1975-1978).
         public string RenderSvg(string legend)
         {
             var participantValues = participants.Values.ToList();
             // Same default-canvas contract as lifecycle: 920x760 is below the 1.55 wide
             // ratio, so without intrinsic-height the desktop Reader can neither narrow
             // nor scroll it and every default sequence fails the browser gate.
-            var readerFit = meta["viewBox"].Truthy() ? "" : " data-reader-fit=\"width-first\"";
+            var readerFit = meta["viewBox"].Truthy() ? "" : $" data-reader-fit=\"width-first\" data-reader-min-text=\"{N(DETAIL_SIZE)}\"";
             var sb = new StringBuilder();
             sb.Append($"      <svg viewBox=\"0 0 {N(viewBox[0])} {N(viewBox[1])}\" data-sequence-column-fit=\"{columnFit}\"{readerFit} {SvgAttrs.SvgRootAttrs(ctx)} data-motion-choreography=\"sequence\">\n");
             sb.Append(SvgAttrs.SvgAccessibleText(ctx, "sequence")).Append('\n');
-            sb.Append(Utils.RenderDefinitions(ChangeMarks.ChangeMarkerDefinitions(changeReview))).Append('\n');
+            sb.Append(Utils.RenderDefinitions(ChangeMarks.ChangeMarkerDefinitions(changeReview, connector: true), connector: true, fixedMarkerSize: (13, 9.1))).Append('\n');
             sb.Append('\n');
             sb.Append("        <!-- Background Grid -->\n");
             sb.Append("        <rect width=\"100%\" height=\"100%\" fill=\"url(#grid)\" />\n");

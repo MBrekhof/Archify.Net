@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Note wrap",
+    "output": "note.html",
+    "quality_profile": "showcase",
+    "column_fit": "spread"
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "backend",
+      "label": "CLIENT"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API"
+    },
+    {
+      "id": "db",
+      "type": "backend",
+      "label": "DB"
+    }
+  ],
+  "messages": [
+    {
+      "from": "client",
+      "to": "api",
+      "y": 200,
+      "label": "Request",
+      "note": "Confirm the snapshot before writing a new version. Retry only once."
+    },
+    {
+      "from": "api",
+      "to": "client",
+      "y": 258,
+      "label": "confirm the new document version",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "client",
+      "from": 190,
+      "to": 320
+    },
+    {
+      "participant": "api",
+      "from": 174,
+      "to": 241
+    }
+  ]
+}

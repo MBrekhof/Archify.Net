@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Scene repair",
+    "output": "diagram.html",
+    "column_fit": "fixed",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Résumé API"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "DB"
+    }
+  ],
+  "messages": [
+    {
+      "id": "request",
+      "label": "Query",
+      "y": 190,
+      "from": "api",
+      "to": "db"
+    },
+    {
+      "from": "api",
+      "to": "api",
+      "y": 193,
+      "label": "cache miss"
+    },
+    {
+      "from": "db",
+      "to": "db",
+      "y": 193,
+      "label": "支付确认，请稍候"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "slate",
+      "title": "Résumé API",
+      "items": [
+        "保留完整的請求內容與稽核條件，供日後重新對帳並核對服務紀錄。"
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 233,
+      "to": 322,
+      "label": "POST /v1/uploads/{id}/complete"
+    }
+  ]
+}

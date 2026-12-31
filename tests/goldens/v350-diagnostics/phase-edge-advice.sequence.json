@@ -1,0 +1,411 @@
+[
+  {
+    "code": "sequence/self-message-space",
+    "severity": "error",
+    "message": "Self-message \"cache miss\" does not fit beside participant \"api\" — increase meta.viewBox[0], use meta.column_fit \"spread\", or shorten the label while preserving its meaning.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/1/label",
+      "from": "api",
+      "to": "api"
+    },
+    "evidence": {
+      "outerX": 155,
+      "boundaryX": 152,
+      "direction": 1,
+      "labelWidth": 78
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-space",
+    "severity": "error",
+    "message": "Self-message \"支付确认，请稍候\" does not fit beside participant \"db\" — increase meta.viewBox[0], use meta.column_fit \"spread\", or shorten the label while preserving its meaning.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/label",
+      "from": "db",
+      "to": "db"
+    },
+    "evidence": {
+      "outerX": 37.400000000000006,
+      "boundaryX": 80,
+      "direction": -1,
+      "labelWidth": 117.6
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "composition/ambiguous-corridor",
+    "severity": "error",
+    "message": "[composition/ambiguous-corridor] showcase sequence messages[1] \"api\" -> \"api\" shares a 86px corridor with messages[2] \"db\" -> \"db\" at [69, 193] -> [155, 193] (segments 0 and 0; minimum 8px) — separate the message y values so unrelated messages do not visually merge.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 1,
+      "from": "api",
+      "to": "api"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 2,
+        "from": "db",
+        "to": "db"
+      },
+      "overlapLengthPx": 86,
+      "minimumPx": 8,
+      "from": [
+        69,
+        193
+      ],
+      "to": [
+        155,
+        193
+      ],
+      "segmentIndex": 0,
+      "otherSegmentIndex": 0
+    },
+    "supportedFixes": [
+      "separate the message y values so unrelated messages do not visually merge"
+    ]
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"Query\" and \"cache miss\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=190, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/1/y",
+      "from": "api",
+      "to": "api"
+    },
+    "evidence": {
+      "earlierMessage": "Query",
+      "routeBottomY": 190,
+      "y": 193,
+      "requiredY": 218
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"Query\" and \"支付确认，请稍候\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=190, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/y",
+      "from": "db",
+      "to": "db"
+    },
+    "evidence": {
+      "earlierMessage": "Query",
+      "routeBottomY": 190,
+      "y": 193,
+      "requiredY": 218
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"cache miss\" and \"支付确认，请稍候\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=235, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/y",
+      "from": "db",
+      "to": "db"
+    },
+    "evidence": {
+      "earlierMessage": "cache miss",
+      "routeBottomY": 235,
+      "y": 193,
+      "requiredY": 263
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/message-label-overlap",
+    "severity": "error",
+    "message": "Labels \"Query\" and \"cache miss\" overlap — spread their message y values or shorten the labels.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/1/y"
+    },
+    "evidence": {
+      "otherMessageIndex": 0
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/message-label-overlap",
+    "severity": "error",
+    "message": "Labels \"Query\" and \"支付确认，请稍候\" overlap — spread their message y values or shorten the labels.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/y"
+    },
+    "evidence": {
+      "otherMessageIndex": 0
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/message-label-overlap",
+    "severity": "error",
+    "message": "Labels \"cache miss\" and \"支付确认，请稍候\" overlap — spread their message y values or shorten the labels.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/y"
+    },
+    "evidence": {
+      "otherMessageIndex": 1
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"cache miss\" on messages[1] \"api\" -> \"api\" label \"cache miss\" is 0px from messages[0] id \"request\" \"api\" -> \"db\" label \"Query\" segment 0 [62, 190] -> [170, 190] (label rect [73, 173, 78, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 1,
+      "from": "api",
+      "to": "api"
+    },
+    "evidence": {
+      "label": "cache miss",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 0,
+        "id": "request",
+        "from": "api",
+        "to": "db"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "api",
+          "to": "api",
+          "y": 193,
+          "label": "cache miss"
+        },
+        "relationIndex": 1,
+        "label": "cache miss",
+        "x": 73,
+        "y": 173,
+        "width": 78,
+        "height": 18
+      },
+      "from": [
+        62,
+        190
+      ],
+      "to": [
+        170,
+        190
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"cache miss\" on messages[1] \"api\" -> \"api\" label \"cache miss\" is 2px from messages[2] \"db\" -> \"db\" label \"支付确认，请稍候\" segment 0 [163, 193] -> [37.4, 193] (label rect [73, 173, 78, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 1,
+      "from": "api",
+      "to": "api"
+    },
+    "evidence": {
+      "label": "cache miss",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 2,
+        "from": "db",
+        "to": "db"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 2,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "api",
+          "to": "api",
+          "y": 193,
+          "label": "cache miss"
+        },
+        "relationIndex": 1,
+        "label": "cache miss",
+        "x": 73,
+        "y": 173,
+        "width": 78,
+        "height": 18
+      },
+      "from": [
+        163,
+        193
+      ],
+      "to": [
+        37.400000000000006,
+        193
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"支付确认，请稍候\" on messages[2] \"db\" -> \"db\" label \"支付确认，请稍候\" is 0px from messages[0] id \"request\" \"api\" -> \"db\" label \"Query\" segment 0 [62, 190] -> [170, 190] (label rect [41, 173, 118, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 2,
+      "from": "db",
+      "to": "db"
+    },
+    "evidence": {
+      "label": "支付确认，请稍候",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 0,
+        "id": "request",
+        "from": "api",
+        "to": "db"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "db",
+          "to": "db",
+          "y": 193,
+          "label": "支付确认，请稍候"
+        },
+        "relationIndex": 2,
+        "label": "支付确认，请稍候",
+        "x": 41.400000000000006,
+        "y": 173,
+        "width": 117.6,
+        "height": 18
+      },
+      "from": [
+        62,
+        190
+      ],
+      "to": [
+        170,
+        190
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"支付确认，请稍候\" on messages[2] \"db\" -> \"db\" label \"支付确认，请稍候\" is 2px from messages[1] \"api\" -> \"api\" label \"cache miss\" segment 0 [69, 193] -> [155, 193] (label rect [41, 173, 118, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 2,
+      "from": "db",
+      "to": "db"
+    },
+    "evidence": {
+      "label": "支付确认，请稍候",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 1,
+        "from": "api",
+        "to": "api"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 2,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "db",
+          "to": "db",
+          "y": 193,
+          "label": "支付确认，请稍候"
+        },
+        "relationIndex": 2,
+        "label": "支付确认，请稍候",
+        "x": 41.400000000000006,
+        "y": 173,
+        "width": 117.6,
+        "height": 18
+      },
+      "from": [
+        69,
+        193
+      ],
+      "to": [
+        155,
+        193
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "sequence/segment-message-border-run",
+    "severity": "error",
+    "message": "Segment \"POST /v1/uploads/{id}/complete\" top edge at y 233 runs along message \"cache miss\" (arrow at y 235) — adjust message spacing and phase boundaries together to preserve phase membership and clear the arrows.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "segments",
+      "index": 0,
+      "path": "/segments/0/from"
+    },
+    "evidence": {
+      "segmentLabel": "POST /v1/uploads/{id}/complete",
+      "edge": "from",
+      "borderY": 233,
+      "messageIndex": 1,
+      "messageLabel": "cache miss",
+      "messageY": 235,
+      "minimumClearancePx": 4
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/segment-message-border-run",
+    "severity": "error",
+    "message": "Segment \"POST /v1/uploads/{id}/complete\" top edge at y 233 runs along message \"支付确认，请稍候\" (arrow at y 235) — adjust message spacing and phase boundaries together to preserve phase membership and clear the arrows.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "segments",
+      "index": 0,
+      "path": "/segments/0/from"
+    },
+    "evidence": {
+      "segmentLabel": "POST /v1/uploads/{id}/complete",
+      "edge": "from",
+      "borderY": 233,
+      "messageIndex": 2,
+      "messageLabel": "支付确认，请稍候",
+      "messageY": 235,
+      "minimumClearancePx": 4
+    },
+    "supportedFixes": []
+  }
+]

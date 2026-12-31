@@ -920,6 +920,104 @@
     "card": "v350 C5"
   },
   {
+    "name": "v350-phase-edge-advice.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-phase-edge-advice.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/phase-edge-advice.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-flexible-canvas-schedule.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-flexible-canvas-schedule.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/flexible-canvas-schedule.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-note-side-of-border.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-note-side-of-border.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/note-side-of-border.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-self-call-below-canvas.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-self-call-below-canvas.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/self-call-below-canvas.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-second-evaluation.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-second-evaluation.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/second-evaluation.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-legend-crowding.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-legend-crowding.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/legend-crowding.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-self-call-canvas-height.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-self-call-canvas-height.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/self-call-canvas-height.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-border-splits-loop.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-border-splits-loop.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/border-splits-loop.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-schedule-phase-gap.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-schedule-phase-gap.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/schedule-phase-gap.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-loop-width.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-loop-width.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/loop-width.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-interleaved-return-legs.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-interleaved-return-legs.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/interleaved-return-legs.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-border-note-text.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-border-note-text.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/border-note-text.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-titles-after-move.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-titles-after-move.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/titles-after-move.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-typo-would-make-loop.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-typo-would-make-loop.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/typo-would-make-loop.sequence.json",
+    "card": "v350 C5"
+  },
+  {
     "name": "v350-e3054e.lifecycle",
     "type": "lifecycle",
     "input": "tests/fixtures/diagrams/v350-e3054e.lifecycle.json",

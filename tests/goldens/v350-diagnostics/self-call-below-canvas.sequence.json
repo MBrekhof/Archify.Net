@@ -1,0 +1,63 @@
+[
+  {
+    "code": "sequence/timeline-height",
+    "severity": "error",
+    "message": "Message \"authorize payment\" sits outside the readable timeline — keep y between 160 and 484.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/meta/viewBox"
+    },
+    "evidence": {},
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-timeline",
+    "severity": "error",
+    "message": "Message \"notify\" sits outside the readable timeline — keep y between 160 and 456 so its self-call loop stays inside the lifeline.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/5/y",
+      "from": "p3",
+      "to": "p3"
+    },
+    "evidence": {
+      "y": 544,
+      "minimumY": 160,
+      "maximumY": 456,
+      "loopHeight": 42,
+      "requiredViewBoxHeight": 690
+    },
+    "supportedFixes": [
+      "set /meta/viewBox/1 to 690"
+    ]
+  },
+  {
+    "code": "sequence/timeline-height",
+    "severity": "error",
+    "message": "Message \"ok\" sits outside the readable timeline — keep y between 160 and 484.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/meta/viewBox"
+    },
+    "evidence": {},
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"notify\" and \"ok\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=586, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/6/y",
+      "from": "p3",
+      "to": "p1"
+    },
+    "evidence": {
+      "earlierMessage": "notify",
+      "routeBottomY": 586,
+      "y": 569,
+      "requiredY": 614
+    },
+    "supportedFixes": []
+  }
+]

@@ -1,0 +1,558 @@
+[
+  {
+    "code": "composition/container-border-run",
+    "severity": "error",
+    "message": "[composition/container-border-run] sequence messages[3] \"p0\" -> \"p1\" follows segment \"validate notify\" top border for 168.5px on segment 0 [122.5, 204] -> [291, 204] — move the message y so it crosses a segment boundary perpendicularly or stays clearly inside the segment.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 3,
+      "from": "p0",
+      "to": "p1"
+    },
+    "evidence": {
+      "frameKind": "segment",
+      "frameId": 0,
+      "frameLabel": "validate notify",
+      "side": "top",
+      "segmentIndex": 0,
+      "overlapLengthPx": 168.5,
+      "from": [
+        122.5,
+        204
+      ],
+      "to": [
+        291,
+        204
+      ]
+    },
+    "supportedFixes": [
+      "move the message y so it crosses a segment boundary perpendicularly or stays clearly inside the segment"
+    ]
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"load notify retry\" and \"ok\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=175, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/1/y",
+      "from": "p1",
+      "to": "p1"
+    },
+    "evidence": {
+      "earlierMessage": "load notify retry",
+      "routeBottomY": 175,
+      "y": 175,
+      "requiredY": 203
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/message-spacing",
+    "severity": "error",
+    "message": "Messages \"load notify retry\" and \"cache\" are less than 28px apart and share horizontal space — spread their y values.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/y"
+    },
+    "evidence": {
+      "otherMessageIndex": 0,
+      "minimumClearancePx": 28
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"ok\" and \"cache\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=217, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/y",
+      "from": "p1",
+      "to": "p2"
+    },
+    "evidence": {
+      "earlierMessage": "ok",
+      "routeBottomY": 217,
+      "y": 175,
+      "requiredY": 245
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"ok\" and \"ok\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=217, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/4/y",
+      "from": "p1",
+      "to": "p1"
+    },
+    "evidence": {
+      "earlierMessage": "ok",
+      "routeBottomY": 217,
+      "y": 215,
+      "requiredY": 245
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/message-label-overlap",
+    "severity": "error",
+    "message": "Labels \"load notify retry\" and \"ok\" overlap — spread their message y values or shorten the labels.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/1/y"
+    },
+    "evidence": {
+      "otherMessageIndex": 0
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/message-label-overlap",
+    "severity": "error",
+    "message": "Labels \"load notify retry\" and \"cache\" overlap — spread their message y values or shorten the labels.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/y"
+    },
+    "evidence": {
+      "otherMessageIndex": 0
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/message-label-overlap",
+    "severity": "error",
+    "message": "Labels \"authorize payment validate fetch profile\" and \"ok\" overlap — spread their message y values or shorten the labels.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/4/y"
+    },
+    "evidence": {
+      "otherMessageIndex": 3
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"load notify retry\" on messages[0] \"p2\" -> \"p1\" label \"load notify retry\" is 2px from messages[1] \"p1\" -> \"p1\" label \"ok\" segment 0 [298, 175] -> [347, 175] (label rect [313, 155, 124, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 0,
+      "from": "p2",
+      "to": "p1"
+    },
+    "evidence": {
+      "label": "load notify retry",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 1,
+        "from": "p1",
+        "to": "p1"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 2,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "p2",
+          "to": "p1",
+          "y": 175,
+          "label": "load notify retry"
+        },
+        "relationIndex": 0,
+        "label": "load notify retry",
+        "x": 313.15,
+        "y": 155,
+        "width": 124.19999999999999,
+        "height": 18
+      },
+      "from": [
+        298,
+        175
+      ],
+      "to": [
+        347,
+        175
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"load notify retry\" on messages[0] \"p2\" -> \"p1\" label \"load notify retry\" is 2px from messages[2] \"p1\" -> \"p2\" label \"cache\" segment 0 [291, 175] -> [459.5, 175] (label rect [313, 155, 124, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 0,
+      "from": "p2",
+      "to": "p1"
+    },
+    "evidence": {
+      "label": "load notify retry",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 2,
+        "from": "p1",
+        "to": "p2"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 2,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "p2",
+          "to": "p1",
+          "y": 175,
+          "label": "load notify retry"
+        },
+        "relationIndex": 0,
+        "label": "load notify retry",
+        "x": 313.15,
+        "y": 155,
+        "width": 124.19999999999999,
+        "height": 18
+      },
+      "from": [
+        291,
+        175
+      ],
+      "to": [
+        459.5,
+        175
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"ok\" on messages[1] \"p1\" -> \"p1\" label \"ok\" is 2px from messages[0] \"p2\" -> \"p1\" label \"load notify retry\" segment 0 [459.5, 175] -> [291, 175] (label rect [306, 155, 34, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 1,
+      "from": "p1",
+      "to": "p1"
+    },
+    "evidence": {
+      "label": "ok",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 0,
+        "from": "p2",
+        "to": "p1"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 2,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "p1",
+          "to": "p1",
+          "y": 175,
+          "label": "ok",
+          "note": "load ok retry notify publish ok"
+        },
+        "relationIndex": 1,
+        "label": "ok",
+        "x": 305.5,
+        "y": 155,
+        "width": 34,
+        "height": 18
+      },
+      "from": [
+        459.5,
+        175
+      ],
+      "to": [
+        291,
+        175
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"ok\" on messages[1] \"p1\" -> \"p1\" label \"ok\" is 2px from messages[2] \"p1\" -> \"p2\" label \"cache\" segment 0 [291, 175] -> [459.5, 175] (label rect [306, 155, 34, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 1,
+      "from": "p1",
+      "to": "p1"
+    },
+    "evidence": {
+      "label": "ok",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 2,
+        "from": "p1",
+        "to": "p2"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 2,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "p1",
+          "to": "p1",
+          "y": 175,
+          "label": "ok",
+          "note": "load ok retry notify publish ok"
+        },
+        "relationIndex": 1,
+        "label": "ok",
+        "x": 305.5,
+        "y": 155,
+        "width": 34,
+        "height": 18
+      },
+      "from": [
+        291,
+        175
+      ],
+      "to": [
+        459.5,
+        175
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"cache\" on messages[2] \"p1\" -> \"p2\" label \"cache\" is 2px from messages[0] \"p2\" -> \"p1\" label \"load notify retry\" segment 0 [459.5, 175] -> [291, 175] (label rect [353, 155, 45, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 2,
+      "from": "p1",
+      "to": "p2"
+    },
+    "evidence": {
+      "label": "cache",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 0,
+        "from": "p2",
+        "to": "p1"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 2,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "p1",
+          "to": "p2",
+          "y": 175,
+          "label": "cache",
+          "variant": "return"
+        },
+        "relationIndex": 2,
+        "label": "cache",
+        "x": 352.75,
+        "y": 155,
+        "width": 45,
+        "height": 18
+      },
+      "from": [
+        459.5,
+        175
+      ],
+      "to": [
+        291,
+        175
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"authorize payment validate fetch profile\" on messages[3] \"p0\" -> \"p1\" label \"authorize payment validate fetch profile\" is 2.3px from messages[1] \"p1\" -> \"p1\" label \"ok\" segment 1 [347, 175] -> [347, 217] (label rect [69, 184, 276, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 3,
+      "from": "p0",
+      "to": "p1"
+    },
+    "evidence": {
+      "label": "authorize payment validate fetch profile",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 1,
+        "from": "p1",
+        "to": "p1"
+      },
+      "segmentIndex": 1,
+      "clearancePx": 2.3,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "p0",
+          "to": "p1",
+          "y": 204,
+          "label": "authorize payment validate fetch profile"
+        },
+        "relationIndex": 3,
+        "label": "authorize payment validate fetch profile",
+        "x": 68.75,
+        "y": 184,
+        "width": 276,
+        "height": 18
+      },
+      "from": [
+        347,
+        175
+      ],
+      "to": [
+        347,
+        217
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "sequence/note-overlap",
+    "severity": "error",
+    "message": "Note on message \"ok\" wraps to 1 line (down to y=239) and reaches message \"ok\" at y=215 — move \"ok\" and later messages down so it sits at y=261 or below, or shorten the note.",
+    "subject": {
+      "diagramType": "sequence",
+      "message": "ok",
+      "path": "/messages/1/note",
+      "from": "p1",
+      "to": "p1"
+    },
+    "evidence": {
+      "lines": 1,
+      "note": {
+        "x": 310,
+        "y": 226.6,
+        "width": 130.2,
+        "height": 12.4
+      },
+      "blocker": {
+        "message": "ok",
+        "path": "/messages/4/y",
+        "y": 215,
+        "kind": "message route",
+        "bounds": {
+          "x": 296,
+          "y": 213,
+          "width": 53,
+          "height": 46
+        }
+      },
+      "requiredY": 261
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/segment-message-border-run",
+    "severity": "error",
+    "message": "Segment \"validate notify\" top edge at y 204 runs along message \"authorize payment validate fetch profile\" (arrow at y 204) — adjust message spacing and phase boundaries together to preserve phase membership and clear the arrows.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "segments",
+      "index": 0,
+      "path": "/segments/0/from"
+    },
+    "evidence": {
+      "segmentLabel": "validate notify",
+      "edge": "from",
+      "borderY": 204,
+      "messageIndex": 3,
+      "messageLabel": "authorize payment validate fetch profile",
+      "messageY": 204,
+      "minimumClearancePx": 4
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/segment-message-border-run",
+    "severity": "error",
+    "message": "Segment \"validate notify\" bottom edge at y 258 runs along message \"ok\" (arrow at y 257) — move the edge to 261 to leave the message above it.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "segments",
+      "index": 0,
+      "path": "/segments/0/to"
+    },
+    "evidence": {
+      "segmentLabel": "validate notify",
+      "edge": "to",
+      "borderY": 258,
+      "messageIndex": 4,
+      "messageLabel": "ok",
+      "messageY": 257,
+      "minimumClearancePx": 4
+    },
+    "supportedFixes": [
+      "set /segments/0/to to 261 to leave the message above it"
+    ]
+  },
+  {
+    "code": "sequence/activation-start",
+    "severity": "error",
+    "message": "Activation for \"p0\" starts at y=137, above the lifeline top y=142.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/activations/0/from"
+    },
+    "evidence": {
+      "participant": "p0",
+      "from": 137,
+      "to": 163,
+      "lifelineTop": 142
+    },
+    "supportedFixes": [
+      "Keep the activation start at or below y=142 on the lifeline."
+    ]
+  },
+  {
+    "code": "sequence/activation-start",
+    "severity": "error",
+    "message": "Activation for \"p2\" starts at y=137, above the lifeline top y=142.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/activations/3/from"
+    },
+    "evidence": {
+      "participant": "p2",
+      "from": 137,
+      "to": 205,
+      "lifelineTop": 142
+    },
+    "supportedFixes": [
+      "Keep the activation start at or below y=142 on the lifeline."
+    ]
+  }
+]

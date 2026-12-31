@@ -1,0 +1,144 @@
+[
+  {
+    "code": "sequence/message-spacing",
+    "severity": "error",
+    "message": "Messages \"check\" and \"notify\" are less than 28px apart and share horizontal space — spread their y values.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/y"
+    },
+    "evidence": {
+      "otherMessageIndex": 1,
+      "minimumClearancePx": 28
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/message-label-overlap",
+    "severity": "error",
+    "message": "Labels \"check\" and \"notify\" overlap — spread their message y values or shorten the labels.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/y"
+    },
+    "evidence": {
+      "otherMessageIndex": 1
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"notify\" on messages[2] \"middle\" -> \"right\" label \"notify\" is 0px from messages[1] \"right\" -> \"middle\" label \"check\" segment 0 [459.5, 244.5] -> [291, 244.5] (label rect [349, 231, 52, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 2,
+      "from": "middle",
+      "to": "right"
+    },
+    "evidence": {
+      "label": "notify",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 1,
+        "from": "right",
+        "to": "middle"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "middle",
+          "to": "right",
+          "y": 250.75,
+          "label": "notify"
+        },
+        "relationIndex": 2,
+        "label": "notify",
+        "x": 349.45,
+        "y": 230.75,
+        "width": 51.599999999999994,
+        "height": 18
+      },
+      "from": [
+        459.5,
+        244.5
+      ],
+      "to": [
+        291,
+        244.5
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "sequence/segment-message-border-run",
+    "severity": "error",
+    "message": "Segment \"First phase\" bottom edge at y 241.5 runs along message \"refresh\" (arrow at y 242.5) — adjust message spacing and phase boundaries together to preserve phase membership and clear the arrows.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "segments",
+      "index": 0,
+      "path": "/segments/0/to"
+    },
+    "evidence": {
+      "segmentLabel": "First phase",
+      "edge": "to",
+      "borderY": 241.5,
+      "messageIndex": 0,
+      "messageLabel": "refresh",
+      "messageY": 242.5,
+      "minimumClearancePx": 4
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/segment-message-border-run",
+    "severity": "error",
+    "message": "Segment \"First phase\" bottom edge at y 241.5 runs along message \"check\" (arrow at y 244.5) — move the edge to 238.5 to leave the message below it.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "segments",
+      "index": 0,
+      "path": "/segments/0/to"
+    },
+    "evidence": {
+      "segmentLabel": "First phase",
+      "edge": "to",
+      "borderY": 241.5,
+      "messageIndex": 1,
+      "messageLabel": "check",
+      "messageY": 244.5,
+      "minimumClearancePx": 4
+    },
+    "supportedFixes": [
+      "set /segments/0/to to 238.5 to leave the message below it"
+    ]
+  },
+  {
+    "code": "sequence/segment-message-border-run",
+    "severity": "error",
+    "message": "Segment \"Next phase\" top edge at y 246.75 runs along message \"check\" (arrow at y 244.5) — adjust message spacing and phase boundaries together to preserve phase membership and clear the arrows.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "segments",
+      "index": 1,
+      "path": "/segments/1/from"
+    },
+    "evidence": {
+      "segmentLabel": "Next phase",
+      "edge": "from",
+      "borderY": 246.75,
+      "messageIndex": 1,
+      "messageLabel": "check",
+      "messageY": 244.5,
+      "minimumClearancePx": 4
+    },
+    "supportedFixes": []
+  }
+]

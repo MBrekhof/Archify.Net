@@ -2387,6 +2387,48 @@
     "card": "v350 C5"
   },
   {
+    "name": "v350-label-beside-bars.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-label-beside-bars.sequence.json",
+    "svg": "tests/goldens/v350-svg/label-beside-bars.sequence.svg",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-title-swap.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-title-swap.sequence.json",
+    "svg": "tests/goldens/v350-svg/title-swap.sequence.svg",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-wider-canvas.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-wider-canvas.sequence.json",
+    "svg": "tests/goldens/v350-svg/wider-canvas.sequence.svg",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-bars-widen-canvas.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-bars-widen-canvas.sequence.json",
+    "svg": "tests/goldens/v350-svg/bars-widen-canvas.sequence.svg",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-title-hides-bar.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-title-hides-bar.sequence.json",
+    "svg": "tests/goldens/v350-svg/title-hides-bar.sequence.svg",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-compact-note-lines.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-compact-note-lines.sequence.json",
+    "svg": "tests/goldens/v350-svg/compact-note-lines.sequence.svg",
+    "card": "v350 C5"
+  },
+  {
     "name": "v350-9fda6b.lifecycle",
     "type": "lifecycle",
     "input": "tests/fixtures/diagrams/v350-9fda6b.lifecycle.json",

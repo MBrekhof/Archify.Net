@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "type": "external",
+      "label": "API",
+      "sublabel": "load validate"
+    },
+    {
+      "id": "p1",
+      "type": "external",
+      "label": "Orders"
+    },
+    {
+      "id": "p2",
+      "type": "database",
+      "label": "Queue",
+      "sublabel": "fetch profile"
+    },
+    {
+      "id": "p3",
+      "type": "database",
+      "label": "Queue",
+      "change": "added"
+    },
+    {
+      "id": "p4",
+      "type": "database",
+      "label": "API",
+      "sublabel": "load cache"
+    },
+    {
+      "id": "p5",
+      "type": "frontend",
+      "label": "Orders"
+    },
+    {
+      "id": "p6",
+      "type": "external",
+      "label": "Queue",
+      "sublabel": "notify"
+    },
+    {
+      "id": "p7",
+      "type": "database",
+      "label": "Build"
+    },
+    {
+      "id": "p8",
+      "type": "frontend",
+      "label": "Build"
+    }
+  ],
+  "messages": [
+    {
+      "from": "p1",
+      "to": "p1",
+      "y": 172,
+      "label": "validate"
+    },
+    {
+      "from": "p4",
+      "to": "p5",
+      "y": 201,
+      "label": "fetch profile",
+      "note": "check"
+    },
+    {
+      "from": "p5",
+      "to": "p6",
+      "y": 255,
+      "label": "store event publish"
+    },
+    {
+      "from": "p4",
+      "to": "p5",
+      "y": 313,
+      "label": "retry validate",
+      "variant": "dashed"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 341,
+      "label": "load"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "p1",
+      "from": 153,
+      "to": 175
+    },
+    {
+      "participant": "p4",
+      "from": 183,
+      "to": 209
+    },
+    {
+      "participant": "p5",
+      "from": 201,
+      "to": 238
+    },
+    {
+      "participant": "p5",
+      "from": 243,
+      "to": 275
+    },
+    {
+      "participant": "p6",
+      "from": 244,
+      "to": 269
+    },
+    {
+      "participant": "p5",
+      "from": 313,
+      "to": 353
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "type": "external",
+      "label": "ok notify",
+      "brand": "docker"
+    },
+    {
+      "id": "p1",
+      "type": "external",
+      "label": "cache"
+    },
+    {
+      "id": "p2",
+      "type": "external",
+      "label": "notify"
+    },
+    {
+      "id": "p3",
+      "type": "external",
+      "label": "notify"
+    },
+    {
+      "id": "p4",
+      "type": "frontend",
+      "label": "cache",
+      "sublabel": "notify"
+    },
+    {
+      "id": "p5",
+      "type": "external",
+      "label": "store eve",
+      "brand": "redis"
+    },
+    {
+      "id": "p6",
+      "type": "backend",
+      "label": "publish",
+      "change": "modified"
+    },
+    {
+      "id": "p7",
+      "type": "database",
+      "label": "retry"
+    },
+    {
+      "id": "p8",
+      "type": "database",
+      "label": "commit order"
+    },
+    {
+      "id": "p9",
+      "type": "external",
+      "label": "ok",
+      "sublabel": "check",
+      "change": "modified"
+    },
+    {
+      "id": "p10",
+      "type": "frontend",
+      "label": "check publish"
+    }
+  ],
+  "messages": [
+    {
+      "from": "p1",
+      "to": "p2",
+      "y": 198,
+      "label": "retry"
+    },
+    {
+      "from": "p4",
+      "to": "p3",
+      "y": 244,
+      "label": "authorize payment cache"
+    }
+  ]
+}

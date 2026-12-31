@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+      480,
+      480
+    ],
+    "legend": {
+      "entries": {
+        "default": {
+          "label": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+        }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "api",
+      "label": "API",
+      "type": "backend",
+      "sublabel": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+    },
+    {
+      "id": "db",
+      "label": "Store",
+      "type": "database",
+      "sublabel": "read user profile"
+    }
+  ],
+  "messages": [
+    {
+      "from": "api",
+      "to": "db",
+      "label": "Query",
+      "y": 311,
+      "note": "Read the matching records. Read the matching records. Read the matching records. Read the matching records. "
+    },
+    {
+      "from": "db",
+      "to": "db",
+      "y": 322,
+      "label": "cache miss"
+    },
+    {
+      "from": "db",
+      "to": "api",
+      "label": "Rows",
+      "y": 343,
+      "note": "retry with backoff"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      560,
+      676
+    ]
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "type": "external",
+      "label": "API"
+    },
+    {
+      "id": "p1",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "fetch profile"
+    },
+    {
+      "id": "p2",
+      "type": "backend",
+      "label": "DB"
+    }
+  ],
+  "messages": [
+    {
+      "from": "p2",
+      "to": "p2",
+      "y": 422,
+      "label": "commit order",
+      "change": "modified"
+    }
+  ],
+  "segments": [
+    {
+      "from": 286,
+      "to": 326,
+      "label": "retry"
+    },
+    {
+      "from": 325,
+      "to": 369,
+      "label": "retry notify ok"
+    },
+    {
+      "from": 359,
+      "to": 381,
+      "label": "commit order"
+    },
+    {
+      "from": 391,
+      "to": 438,
+      "label": "ok"
+    },
+    {
+      "from": 388,
+      "to": 441,
+      "label": "cache"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+[
+  {
+    "code": "sequence/unknown-endpoint",
+    "severity": "error",
+    "message": "Message \"cache\" references unknown source \"carj\".",
+    "subject": {
+      "diagramType": "sequence",
+      "message": "cache",
+      "path": "/messages/1/from",
+      "from": "carj",
+      "to": "carj"
+    },
+    "evidence": {
+      "endpoint": "source",
+      "unknownNodeId": "carj",
+      "availableNodeIds": [
+        "auth",
+        "cart",
+        "bank"
+      ],
+      "candidates": [
+        "cart"
+      ]
+    },
+    "supportedFixes": [
+      "Check the source for the intended source and validate the diagram after correcting the reference."
+    ]
+  },
+  {
+    "code": "sequence/unknown-endpoint",
+    "severity": "error",
+    "message": "Message \"cache\" references unknown target \"carj\".",
+    "subject": {
+      "diagramType": "sequence",
+      "message": "cache",
+      "path": "/messages/1/to",
+      "from": "carj",
+      "to": "carj"
+    },
+    "evidence": {
+      "endpoint": "target",
+      "unknownNodeId": "carj",
+      "availableNodeIds": [
+        "auth",
+        "cart",
+        "bank"
+      ],
+      "candidates": [
+        "cart"
+      ]
+    },
+    "supportedFixes": [
+      "Check the source for the intended target and validate the diagram after correcting the reference."
+    ]
+  },
+  {
+    "code": "sequence/unknown-endpoint",
+    "severity": "error",
+    "message": "Message \"notify\" references unknown target \"carj\".",
+    "subject": {
+      "diagramType": "sequence",
+      "message": "notify",
+      "path": "/messages/2/to",
+      "from": "cart",
+      "to": "carj"
+    },
+    "evidence": {
+      "endpoint": "target",
+      "unknownNodeId": "carj",
+      "availableNodeIds": [
+        "auth",
+        "bank"
+      ],
+      "candidates": [
+        "auth",
+        "bank"
+      ]
+    },
+    "supportedFixes": [
+      "Check the source for the intended target and validate the diagram after correcting the reference."
+    ]
+  }
+]

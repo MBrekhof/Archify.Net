@@ -1,0 +1,58 @@
+[
+  {
+    "code": "sequence/participant-sublabel-overflow",
+    "severity": "error",
+    "message": "Sublabel \"WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW\" needs ~216px at the 6px minimum that stays readable on this 920px canvas, but participant \"client\" provides 182px — shorten the sublabel (participant boxes are 190px: the automatic 920px canvas cannot widen further without its 7px sublabels falling below the desktop reading minimum, so keep meta.viewBox omitted).",
+    "subject": {
+      "diagramType": "sequence",
+      "nodeId": "client",
+      "path": "/participants/2/sublabel"
+    },
+    "evidence": {
+      "viewBoxWidth": 920,
+      "participantWidth": 190,
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "requiredWidth": 216,
+      "availableWidth": 182,
+      "minimumFontPx": 6
+    },
+    "supportedFixes": [
+      "shorten the participant sublabel while preserving its role or protocol; move supplementary detail into a card"
+    ]
+  },
+  {
+    "code": "sequence/note-overlap",
+    "severity": "error",
+    "message": "Note on message \"Query\" wraps to 3 lines (down to y=244) and reaches message \"Rows\" at y=232 — move \"Rows\" and later messages down so it sits at y=266 or below, or shorten the note.",
+    "subject": {
+      "diagramType": "sequence",
+      "message": "Query",
+      "path": "/messages/0/note",
+      "from": "api",
+      "to": "db"
+    },
+    "evidence": {
+      "lines": 3,
+      "note": {
+        "x": 176,
+        "y": 207.8,
+        "width": 270.3,
+        "height": 36.2
+      },
+      "blocker": {
+        "message": "Rows",
+        "path": "/messages/1/y",
+        "y": 232,
+        "kind": "message label",
+        "bounds": {
+          "x": 294.8,
+          "y": 212,
+          "width": 38.4,
+          "height": 18
+        }
+      },
+      "requiredY": 266
+    },
+    "supportedFixes": []
+  }
+]

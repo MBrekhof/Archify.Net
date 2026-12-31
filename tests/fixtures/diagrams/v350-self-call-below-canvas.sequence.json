@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "standard",
+    "viewBox": [
+      1080,
+      567
+    ]
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "type": "external",
+      "label": "DB"
+    },
+    {
+      "id": "p1",
+      "type": "external",
+      "label": "Web"
+    },
+    {
+      "id": "p2",
+      "type": "backend",
+      "label": "Orders",
+      "brand": "redis"
+    },
+    {
+      "id": "p3",
+      "type": "frontend",
+      "label": "API"
+    }
+  ],
+  "messages": [
+    {
+      "from": "p3",
+      "to": "p3",
+      "y": 215,
+      "label": "store event",
+      "note": "notify"
+    },
+    {
+      "from": "p2",
+      "to": "p2",
+      "y": 276,
+      "label": "fetch profile"
+    },
+    {
+      "from": "p0",
+      "to": "p1",
+      "y": 334,
+      "label": "store event"
+    },
+    {
+      "from": "p2",
+      "to": "p2",
+      "y": 417,
+      "label": "check"
+    },
+    {
+      "from": "p1",
+      "to": "p3",
+      "y": 498,
+      "label": "authorize payment"
+    },
+    {
+      "from": "p3",
+      "to": "p3",
+      "y": 544,
+      "label": "notify",
+      "change": "modified"
+    },
+    {
+      "from": "p3",
+      "to": "p1",
+      "y": 569,
+      "label": "ok",
+      "note": "validate"
+    }
+  ],
+  "segments": [
+    {
+      "from": 152,
+      "to": 284,
+      "label": "check retry"
+    },
+    {
+      "from": 285,
+      "to": 365,
+      "label": "notify"
+    },
+    {
+      "from": 369,
+      "to": 442,
+      "label": "load"
+    }
+  ]
+}

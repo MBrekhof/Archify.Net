@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      720,
+      480
+    ]
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "type": "database",
+      "label": "Queue"
+    },
+    {
+      "id": "p1",
+      "type": "database",
+      "label": "API",
+      "brand": "docker"
+    },
+    {
+      "id": "p2",
+      "type": "backend",
+      "label": "Queue"
+    },
+    {
+      "id": "p3",
+      "type": "database",
+      "label": "Build"
+    },
+    {
+      "id": "p4",
+      "type": "database",
+      "label": "Orders"
+    }
+  ],
+  "messages": [
+    {
+      "from": "p3",
+      "to": "p1",
+      "y": 216,
+      "label": "ok",
+      "note": "publish check cache validate"
+    },
+    {
+      "from": "p1",
+      "to": "p2",
+      "y": 270,
+      "label": "ok"
+    },
+    {
+      "from": "p4",
+      "to": "p2",
+      "y": 324,
+      "label": "ok retry ok",
+      "note": "fetch profile publish"
+    }
+  ],
+  "segments": [
+    {
+      "from": 153,
+      "to": 219,
+      "label": "retry"
+    },
+    {
+      "from": 227,
+      "to": 336,
+      "label": "store event load"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "p3",
+      "from": 321,
+      "to": 332
+    },
+    {
+      "participant": "p3",
+      "from": 265,
+      "to": 321
+    }
+  ]
+}

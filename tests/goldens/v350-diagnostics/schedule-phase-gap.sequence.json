@@ -1,0 +1,71 @@
+[
+  {
+    "code": "composition/container-border-run",
+    "severity": "error",
+    "message": "[composition/container-border-run] sequence messages[0] \"a\" -> \"b\" follows segment \"Phase\" bottom border for 214.3px on segment 0 [149.5, 200] -> [363.8, 200] — move the message y so it crosses a segment boundary perpendicularly or stays clearly inside the segment.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 0,
+      "from": "a",
+      "to": "b"
+    },
+    "evidence": {
+      "frameKind": "segment",
+      "frameId": 0,
+      "frameLabel": "Phase",
+      "side": "bottom",
+      "segmentIndex": 0,
+      "overlapLengthPx": 214.3,
+      "from": [
+        149.5,
+        200
+      ],
+      "to": [
+        363.83333333333337,
+        200
+      ],
+      "verifiedRepair": {
+        "kind": "optional-vertical-schedule",
+        "scope": "complete-sequence-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/messages/1/y",
+            "value": 208
+          },
+          {
+            "op": "replace",
+            "path": "/segments/0/to",
+            "value": 204
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "if message and region y coordinates are flexible, set /messages/1/y to 208, /segments/0/to to 204 together to clear the crowding and preserve region membership",
+      "move the message y so it crosses a segment boundary perpendicularly or stays clearly inside the segment"
+    ]
+  },
+  {
+    "code": "sequence/segment-message-border-run",
+    "severity": "error",
+    "message": "Segment \"Phase\" bottom edge at y 200 runs along message \"Request\" (arrow at y 200) — adjust message spacing and phase boundaries together to preserve phase membership and clear the arrows.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "segments",
+      "index": 0,
+      "path": "/segments/0/to"
+    },
+    "evidence": {
+      "segmentLabel": "Phase",
+      "edge": "to",
+      "borderY": 200,
+      "messageIndex": 0,
+      "messageLabel": "Request",
+      "messageY": 200,
+      "minimumClearancePx": 4
+    },
+    "supportedFixes": []
+  }
+]

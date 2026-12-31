@@ -1,0 +1,174 @@
+[
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"refresh\" and \"POST /v1/uploads/{id}/complete\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=242, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/1/y",
+      "from": "left",
+      "to": "left"
+    },
+    "evidence": {
+      "earlierMessage": "refresh",
+      "routeBottomY": 242,
+      "y": 211,
+      "requiredY": 270
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"refresh\" and \"retry\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=242, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/y",
+      "from": "left",
+      "to": "middle"
+    },
+    "evidence": {
+      "earlierMessage": "refresh",
+      "routeBottomY": 242,
+      "y": 230,
+      "requiredY": 270
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"POST /v1/uploads/{id}/complete\" and \"retry\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=253, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/y",
+      "from": "left",
+      "to": "middle"
+    },
+    "evidence": {
+      "earlierMessage": "POST /v1/uploads/{id}/complete",
+      "routeBottomY": 253,
+      "y": 230,
+      "requiredY": 281
+    },
+    "supportedFixes": [
+      "set /messages/2/y to 281"
+    ]
+  },
+  {
+    "code": "sequence/message-label-overlap",
+    "severity": "error",
+    "message": "Labels \"refresh\" and \"POST /v1/uploads/{id}/complete\" overlap — spread their message y values or shorten the labels.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/1/y"
+    },
+    "evidence": {
+      "otherMessageIndex": 0
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"POST /v1/uploads/{id}/complete\" on messages[1] \"left\" -> \"left\" label \"POST /v1/uploads/{id}/complete\" is 0px from messages[0] id \"first\" \"left\" -> \"left\" label \"refresh\" segment 0 [164, 200] -> [230.2, 200] (label rect [168, 191, 210, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 1,
+      "from": "left",
+      "to": "left"
+    },
+    "evidence": {
+      "label": "POST /v1/uploads/{id}/complete",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 0,
+        "id": "first",
+        "from": "left",
+        "to": "left"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "left",
+          "to": "left",
+          "y": 211,
+          "label": "POST /v1/uploads/{id}/complete"
+        },
+        "relationIndex": 1,
+        "label": "POST /v1/uploads/{id}/complete",
+        "x": 168,
+        "y": 191,
+        "width": 210,
+        "height": 18
+      },
+      "from": [
+        164,
+        200
+      ],
+      "to": [
+        230.2,
+        200
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"retry\" on messages[2] id \"second\" \"left\" -> \"middle\" label \"retry\" is 0px from messages[1] \"left\" -> \"left\" label \"POST /v1/uploads/{id}/complete\" segment 0 [164, 211] -> [382, 211] (label rect [262, 210, 45, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 2,
+      "id": "second",
+      "from": "left",
+      "to": "middle"
+    },
+    "evidence": {
+      "label": "retry",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 1,
+        "from": "left",
+        "to": "left"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "id": "second",
+          "from": "left",
+          "to": "middle",
+          "y": 230,
+          "label": "retry"
+        },
+        "relationIndex": 2,
+        "label": "retry",
+        "x": 261.5,
+        "y": 210,
+        "width": 45,
+        "height": 18
+      },
+      "from": [
+        164,
+        211
+      ],
+      "to": [
+        382,
+        211
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  }
+]

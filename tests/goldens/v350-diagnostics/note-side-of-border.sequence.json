@@ -1,0 +1,388 @@
+[
+  {
+    "code": "sequence/self-message-space",
+    "severity": "error",
+    "message": "Self-message \"check publish fetch profile\" does not fit beside participant \"p0\" — increase meta.viewBox[0], use meta.column_fit \"spread\", or shorten the label while preserving its meaning.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/0/label",
+      "from": "p0",
+      "to": "p0"
+    },
+    "evidence": {
+      "outerX": 354.7,
+      "boundaryX": 353,
+      "direction": 1,
+      "labelWidth": 190.2
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-space",
+    "severity": "error",
+    "message": "Self-message \"ok fetch profile publish authorize payment\" does not fit beside participant \"p0\" — increase meta.viewBox[0], use meta.column_fit \"spread\", or shorten the label while preserving its meaning.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/1/label",
+      "from": "p0",
+      "to": "p0"
+    },
+    "evidence": {
+      "outerX": 453.7,
+      "boundaryX": 353,
+      "direction": 1,
+      "labelWidth": 289.2
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"check publish fetch profile\" and \"ok fetch profile publish authorize payment\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=235, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/1/y",
+      "from": "p0",
+      "to": "p0"
+    },
+    "evidence": {
+      "earlierMessage": "check publish fetch profile",
+      "routeBottomY": 235,
+      "y": 233,
+      "requiredY": 263
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"check publish fetch profile\" and \"retry\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=235, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/y",
+      "from": "p0",
+      "to": "p0"
+    },
+    "evidence": {
+      "earlierMessage": "check publish fetch profile",
+      "routeBottomY": 235,
+      "y": 247,
+      "requiredY": 263
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"ok fetch profile publish authorize payment\" and \"retry\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=275, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/y",
+      "from": "p0",
+      "to": "p0"
+    },
+    "evidence": {
+      "earlierMessage": "ok fetch profile publish authorize payment",
+      "routeBottomY": 275,
+      "y": 247,
+      "requiredY": 303
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"ok fetch profile publish authorize payment\" and \"ok\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=275, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/3/y",
+      "from": "p0",
+      "to": "p1"
+    },
+    "evidence": {
+      "earlierMessage": "ok fetch profile publish authorize payment",
+      "routeBottomY": 275,
+      "y": 270,
+      "requiredY": 303
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"retry\" and \"ok\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=289, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/3/y",
+      "from": "p0",
+      "to": "p1"
+    },
+    "evidence": {
+      "earlierMessage": "retry",
+      "routeBottomY": 289,
+      "y": 270,
+      "requiredY": 317
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"retry\" and \"check\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=289, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/4/y",
+      "from": "p0",
+      "to": "p1"
+    },
+    "evidence": {
+      "earlierMessage": "retry",
+      "routeBottomY": 289,
+      "y": 310,
+      "requiredY": 317
+    },
+    "supportedFixes": [
+      "set /messages/4/y to 317"
+    ]
+  },
+  {
+    "code": "sequence/message-label-overlap",
+    "severity": "error",
+    "message": "Labels \"ok fetch profile publish authorize payment\" and \"retry\" overlap — spread their message y values or shorten the labels.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/y"
+    },
+    "evidence": {
+      "otherMessageIndex": 1
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"ok fetch profile publish authorize payment\" on messages[1] \"p0\" -> \"p0\" label \"ok fetch profile publish authorize payment\" is 0px from messages[0] \"p0\" -> \"p0\" label \"check publish fetch profile\" segment 1 [354.7, 193] -> [354.7, 235] (label rect [161, 213, 289, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 1,
+      "from": "p0",
+      "to": "p0"
+    },
+    "evidence": {
+      "label": "ok fetch profile publish authorize payment",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 0,
+        "from": "p0",
+        "to": "p0"
+      },
+      "segmentIndex": 1,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "p0",
+          "to": "p0",
+          "y": 233,
+          "label": "ok fetch profile publish authorize payment"
+        },
+        "relationIndex": 1,
+        "label": "ok fetch profile publish authorize payment",
+        "x": 160.50000000000003,
+        "y": 213,
+        "width": 289.2,
+        "height": 18
+      },
+      "from": [
+        354.7,
+        193
+      ],
+      "to": [
+        354.7,
+        235
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"retry\" on messages[2] \"p0\" -> \"p0\" label \"retry\" is 0px from messages[0] \"p0\" -> \"p0\" label \"check publish fetch profile\" segment 2 [354.7, 235] -> [156.5, 235] (label rect [161, 227, 45, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 2,
+      "from": "p0",
+      "to": "p0"
+    },
+    "evidence": {
+      "label": "retry",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 0,
+        "from": "p0",
+        "to": "p0"
+      },
+      "segmentIndex": 2,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "p0",
+          "to": "p0",
+          "y": 247,
+          "label": "retry"
+        },
+        "relationIndex": 2,
+        "label": "retry",
+        "x": 160.5,
+        "y": 227,
+        "width": 45,
+        "height": 18
+      },
+      "from": [
+        354.7,
+        235
+      ],
+      "to": [
+        156.5,
+        235
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"retry\" on messages[2] \"p0\" -> \"p0\" label \"retry\" is 0px from messages[1] \"p0\" -> \"p0\" label \"ok fetch profile publish authorize payment\" segment 0 [156.5, 233] -> [453.7, 233] (label rect [161, 227, 45, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 2,
+      "from": "p0",
+      "to": "p0"
+    },
+    "evidence": {
+      "label": "retry",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 1,
+        "from": "p0",
+        "to": "p0"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "p0",
+          "to": "p0",
+          "y": 247,
+          "label": "retry"
+        },
+        "relationIndex": 2,
+        "label": "retry",
+        "x": 160.5,
+        "y": 227,
+        "width": 45,
+        "height": 18
+      },
+      "from": [
+        156.5,
+        233
+      ],
+      "to": [
+        453.7,
+        233
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "sequence/note-overlap",
+    "severity": "error",
+    "message": "Note on message \"ok\" wraps to 1 line (down to y=292) and reaches message \"check\" at y=310 — move \"check\" and later messages down so it sits at y=314 or below, or shorten the note.",
+    "subject": {
+      "diagramType": "sequence",
+      "message": "ok",
+      "path": "/messages/3/note",
+      "from": "p0",
+      "to": "p1"
+    },
+    "evidence": {
+      "lines": 1,
+      "note": {
+        "x": 168.5,
+        "y": 277.8,
+        "width": 173.4,
+        "height": 14.2
+      },
+      "blocker": {
+        "message": "check",
+        "path": "/messages/4/y",
+        "y": 310,
+        "kind": "message label",
+        "bounds": {
+          "x": 237.8,
+          "y": 290,
+          "width": 45,
+          "height": 18
+        }
+      },
+      "requiredY": 314
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/segment-message-border-run",
+    "severity": "error",
+    "message": "Segment \"publish fetch profile\" bottom edge at y 273 runs along message \"ok fetch profile publish authorize payment\" (arrow at y 275) — adjust message spacing and phase boundaries together to preserve phase membership and clear the arrows.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "segments",
+      "index": 0,
+      "path": "/segments/0/to"
+    },
+    "evidence": {
+      "segmentLabel": "publish fetch profile",
+      "edge": "to",
+      "borderY": 273,
+      "messageIndex": 1,
+      "messageLabel": "ok fetch profile publish authorize payment",
+      "messageY": 275,
+      "minimumClearancePx": 4
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/segment-message-border-run",
+    "severity": "error",
+    "message": "Segment \"publish fetch profile\" bottom edge at y 273 runs along message \"ok\" (arrow at y 270) — adjust message spacing and phase boundaries together to preserve phase membership and clear the arrows.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "segments",
+      "index": 0,
+      "path": "/segments/0/to"
+    },
+    "evidence": {
+      "segmentLabel": "publish fetch profile",
+      "edge": "to",
+      "borderY": 273,
+      "messageIndex": 3,
+      "messageLabel": "ok",
+      "messageY": 270,
+      "minimumClearancePx": 4
+    },
+    "supportedFixes": []
+  }
+]

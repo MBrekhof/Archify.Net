@@ -1,0 +1,59 @@
+[
+  {
+    "code": "sequence/participant-sublabel-overflow",
+    "severity": "error",
+    "message": "Sublabel \"WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW\" needs ~216px at the 6px legible minimum, but participant \"api\" provides 146px — shorten the sublabel (participant boxes are 154px for this viewBox width and 2 participants).",
+    "subject": {
+      "diagramType": "sequence",
+      "nodeId": "api",
+      "path": "/participants/0/sublabel"
+    },
+    "evidence": {
+      "viewBoxWidth": 480,
+      "participantWidth": 154,
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "requiredWidth": 216,
+      "availableWidth": 146,
+      "minimumFontPx": 6
+    },
+    "supportedFixes": [
+      "shorten the participant sublabel while preserving its role or protocol; move supplementary detail into a card"
+    ]
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"Query\" and \"cache miss\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=311, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/1/y",
+      "from": "db",
+      "to": "db"
+    },
+    "evidence": {
+      "earlierMessage": "Query",
+      "routeBottomY": 311,
+      "y": 322,
+      "requiredY": 339
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/self-message-overlap",
+    "severity": "error",
+    "message": "Messages \"cache miss\" and \"Rows\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=364, including room for the next label.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/2/y",
+      "from": "db",
+      "to": "api"
+    },
+    "evidence": {
+      "earlierMessage": "cache miss",
+      "routeBottomY": 364,
+      "y": 343,
+      "requiredY": 392
+    },
+    "supportedFixes": []
+  }
+]

@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "type": "external",
+      "label": "Orders"
+    },
+    {
+      "id": "p1",
+      "type": "database",
+      "label": "Queue"
+    },
+    {
+      "id": "p2",
+      "type": "backend",
+      "label": "Queue",
+      "sublabel": "publish"
+    }
+  ],
+  "messages": [
+    {
+      "from": "p2",
+      "to": "p1",
+      "y": 175,
+      "label": "load notify retry"
+    },
+    {
+      "from": "p1",
+      "to": "p1",
+      "y": 175,
+      "label": "ok",
+      "note": "load ok retry notify publish ok"
+    },
+    {
+      "from": "p1",
+      "to": "p2",
+      "y": 175,
+      "label": "cache",
+      "variant": "return"
+    },
+    {
+      "from": "p0",
+      "to": "p1",
+      "y": 204,
+      "label": "authorize payment validate fetch profile"
+    },
+    {
+      "from": "p1",
+      "to": "p1",
+      "y": 215,
+      "label": "ok",
+      "note": "retry"
+    }
+  ],
+  "segments": [
+    {
+      "from": 204,
+      "to": 258,
+      "label": "validate notify"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "p0",
+      "from": 137,
+      "to": 163
+    },
+    {
+      "participant": "p0",
+      "from": 161,
+      "to": 187
+    },
+    {
+      "participant": "p1",
+      "from": 146,
+      "to": 195
+    },
+    {
+      "participant": "p2",
+      "from": 137,
+      "to": 205
+    },
+    {
+      "participant": "p2",
+      "from": 213,
+      "to": 228
+    },
+    {
+      "participant": "p2",
+      "from": 204,
+      "to": 248
+    },
+    {
+      "participant": "p2",
+      "from": 207,
+      "to": 254
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "standard"
+  },
+  "participants": [
+    {
+      "id": "auth",
+      "type": "frontend",
+      "label": "Build"
+    },
+    {
+      "id": "cart",
+      "type": "database",
+      "label": "Orders"
+    },
+    {
+      "id": "bank",
+      "type": "frontend",
+      "label": "Orders"
+    }
+  ],
+  "messages": [
+    {
+      "from": "auth",
+      "to": "cart",
+      "y": 176,
+      "label": "authorize payment",
+      "note": "store event",
+      "variant": "emphasis"
+    },
+    {
+      "from": "carj",
+      "to": "carj",
+      "y": 195,
+      "label": "cache"
+    },
+    {
+      "from": "cart",
+      "to": "carj",
+      "y": 270,
+      "label": "notify",
+      "variant": "return"
+    }
+  ],
+  "segments": [
+    {
+      "from": 130,
+      "to": 221,
+      "label": "check store event"
+    }
+  ]
+}

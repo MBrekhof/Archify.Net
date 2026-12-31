@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "a",
+      "label": "a",
+      "type": "backend"
+    },
+    {
+      "id": "b",
+      "label": "b",
+      "type": "backend"
+    },
+    {
+      "id": "c",
+      "label": "c",
+      "type": "backend"
+    },
+    {
+      "id": "d",
+      "label": "d",
+      "type": "backend"
+    }
+  ],
+  "messages": [
+    {
+      "from": "a",
+      "to": "b",
+      "label": "Request",
+      "y": 200
+    },
+    {
+      "from": "c",
+      "to": "d",
+      "label": "Fetch",
+      "y": 204
+    }
+  ],
+  "segments": [
+    {
+      "label": "Phase",
+      "from": 150,
+      "to": 200,
+      "change": "removed"
+    }
+  ]
+}

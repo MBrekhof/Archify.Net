@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Internal processing",
+    "output": "self.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "left",
+      "type": "backend",
+      "label": "LEFT"
+    },
+    {
+      "id": "middle",
+      "type": "backend",
+      "label": "MIDDLE"
+    },
+    {
+      "id": "right",
+      "type": "backend",
+      "label": "RIGHT"
+    }
+  ],
+  "messages": [
+    {
+      "id": "first",
+      "from": "left",
+      "to": "left",
+      "y": 200,
+      "label": "refresh"
+    },
+    {
+      "from": "left",
+      "to": "left",
+      "y": 211,
+      "label": "POST /v1/uploads/{id}/complete"
+    },
+    {
+      "id": "second",
+      "from": "left",
+      "to": "middle",
+      "y": 230,
+      "label": "retry"
+    }
+  ]
+}

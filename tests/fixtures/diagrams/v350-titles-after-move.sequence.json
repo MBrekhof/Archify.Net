@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "db",
+      "label": "Store",
+      "type": "database"
+    },
+    {
+      "id": "api",
+      "label": "API",
+      "type": "backend"
+    },
+    {
+      "id": "client",
+      "label": "Client",
+      "type": "backend",
+      "sublabel": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+    }
+  ],
+  "messages": [
+    {
+      "from": "api",
+      "to": "db",
+      "label": "Query",
+      "y": 200,
+      "note": "Read the matching records. Read the matching records. Read the matching records. Read the matching records. Read the matching records. Read the matching records. "
+    },
+    {
+      "from": "db",
+      "to": "api",
+      "label": "Rows",
+      "y": 232
+    },
+    {
+      "from": "api",
+      "to": "client",
+      "label": "Reply",
+      "y": 296
+    }
+  ],
+  "segments": [
+    {
+      "label": "Start",
+      "from": 190,
+      "to": 196
+    },
+    {
+      "label": "Prepare the next phase",
+      "from": 278,
+      "to": 360,
+      "change": "added"
+    }
+  ]
+}

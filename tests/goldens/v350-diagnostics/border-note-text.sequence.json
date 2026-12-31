@@ -1,0 +1,158 @@
+[
+  {
+    "code": "sequence/message-spacing",
+    "severity": "error",
+    "message": "Messages \"read user profile cache miss\" and \"Response\" are less than 28px apart and share horizontal space — spread their y values.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/1/y"
+    },
+    "evidence": {
+      "otherMessageIndex": 0,
+      "minimumClearancePx": 28
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/message-label-overlap",
+    "severity": "error",
+    "message": "Labels \"read user profile cache miss\" and \"Response\" overlap — spread their message y values or shorten the labels.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/1/y"
+    },
+    "evidence": {
+      "otherMessageIndex": 0
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase sequence label \"Response\" on messages[1] \"b\" -> \"a\" label \"Response\" is 0px from messages[0] \"a\" -> \"b\" label \"read user profile cache miss\" segment 0 [149.5, 200] -> [363.8, 200] (label rect [224, 193, 65, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 1,
+      "from": "b",
+      "to": "a"
+    },
+    "evidence": {
+      "label": "Response",
+      "otherRelationship": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 0,
+        "from": "a",
+        "to": "b"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "b",
+          "to": "a",
+          "y": 213,
+          "label": "Response"
+        },
+        "relationIndex": 1,
+        "label": "Response",
+        "x": 224.26666666666668,
+        "y": 193,
+        "width": 64.8,
+        "height": 18
+      },
+      "from": [
+        149.5,
+        200
+      ],
+      "to": [
+        363.83333333333337,
+        200
+      ]
+    },
+    "supportedFixes": [
+      "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+    ]
+  },
+  {
+    "code": "sequence/note-overlap",
+    "severity": "error",
+    "message": "Note on message \"read user profile cache miss\" wraps to 1 line (down to y=222) and reaches message \"Response\" at y=213 — move \"Response\" and later messages down so it sits at y=244 or below, or shorten the note.",
+    "subject": {
+      "diagramType": "sequence",
+      "message": "read user profile cache miss",
+      "path": "/messages/0/note",
+      "from": "a",
+      "to": "b"
+    },
+    "evidence": {
+      "lines": 1,
+      "note": {
+        "x": 168.5,
+        "y": 207.8,
+        "width": 102,
+        "height": 14.2
+      },
+      "blocker": {
+        "message": "Response",
+        "path": "/messages/1/y",
+        "y": 213,
+        "kind": "message label",
+        "bounds": {
+          "x": 224.3,
+          "y": 193,
+          "width": 64.8,
+          "height": 18
+        }
+      },
+      "requiredY": 244
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "sequence/segment-message-border-run",
+    "severity": "error",
+    "message": "Segment \"Review\" bottom edge at y 214 runs along message \"Response\" (arrow at y 213) — move the edge to 217 to leave the message above it.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "segments",
+      "index": 0,
+      "path": "/segments/0/to"
+    },
+    "evidence": {
+      "segmentLabel": "Review",
+      "edge": "to",
+      "borderY": 214,
+      "messageIndex": 1,
+      "messageLabel": "Response",
+      "messageY": 213,
+      "minimumClearancePx": 4
+    },
+    "supportedFixes": [
+      "set /segments/0/to to 217 to leave the message above it"
+    ]
+  },
+  {
+    "code": "sequence/segment-message-border-run",
+    "severity": "error",
+    "message": "Segment \"Review\" bottom edge at y 214 runs along message \"Fetch\" (arrow at y 212) — adjust message spacing and phase boundaries together to preserve phase membership and clear the arrows.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "segments",
+      "index": 0,
+      "path": "/segments/0/to"
+    },
+    "evidence": {
+      "segmentLabel": "Review",
+      "edge": "to",
+      "borderY": 214,
+      "messageIndex": 2,
+      "messageLabel": "Fetch",
+      "messageY": 212,
+      "minimumClearancePx": 4
+    },
+    "supportedFixes": []
+  }
+]
