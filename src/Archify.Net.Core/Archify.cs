@@ -86,7 +86,8 @@ public static class ArchifyNet
             feedbackLinks: TemplateWriter.FeedbackLinks(meta["feedback_links"]),
             // cli.mjs:247-248. Upstream collects only when the renderer passes `diagram`; the types that do not have no
             // `explanation` or `payload` in their schema, so collecting for every type gives the same page.
-            explanations: DiagramLoader.CollectExplanations(ctx.Type, root), payloads: DiagramLoader.CollectPayloads(ctx.Type, root));
+            explanations: DiagramLoader.CollectExplanations(ctx.Type, root), payloads: DiagramLoader.CollectPayloads(ctx.Type, root),
+            returnLink: DiagramLoader.ReturnLinkOf(meta));
     }
 
     /// <summary><c>validate &lt;type&gt; &lt;input&gt; --layout-json</c>: the same gates as <see cref="Render"/>, then the layout

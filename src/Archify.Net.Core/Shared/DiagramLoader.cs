@@ -115,7 +115,7 @@ public static class DiagramLoader
 
     static bool IsNumber(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.Number;
 
-    // cli.mjs:79-85, the validation gates of loadDiagram in upstream's order. Throws ArchifyDiagnosticException.
+    // cli.mjs:58-66, the validation gates of loadDiagram in upstream's order. Throws ArchifyDiagnosticException.
     public static void Load(DiagramType type, JsonObject diagram, RenderContext ctx)
     {
         var sink = ctx.Diagnostics;
@@ -125,6 +125,7 @@ public static class DiagramLoader
         SchemaValidator.Validate(type, diagram, sink);
         ApplyLocaleTranslations(type, diagram, ctx);
         ValidateCrossCollectionContracts(type, diagram, sink);
+        ValidateReturnLink(type, diagram, sink);
         EngineeringProfiles.Validate(type, diagram, sink);
         ctx.SourceEvidence = RepositoryEvidence.Verify(type, diagram, ctx.Options.RepoRoot, sink, ctx.Git);   // ARCHIFY_REPO_ROOT
     }
@@ -204,6 +205,26 @@ public static class DiagramLoader
             throw sink.ThrowDiagnosticProblems("Payload identity validation failed", details.Select(d => d.Message), "payload/missing-id",
                 new JsonObject { ["diagramType"] = type.Name(), ["collection"] = collection }, details);
     }
+
+    // diagram-semantics.mjs:135-152. The schema pattern has passed: the href is an http(s) URL or a relative path. Against a
+    // fixed https base a relative path always parses, so only an http(s) authority can be one no browser opens.
+    static void ValidateReturnLink(DiagramType type, JsonObject diagram, DiagnosticSink sink)
+    {
+        if ((diagram["meta"] as JsonObject)?.Obj("return")?.Str("href") is not { } href
+            || !(href.StartsWith("http:", StringComparison.OrdinalIgnoreCase) || href.StartsWith("https:", StringComparison.OrdinalIgnoreCase))
+            || RepositoryLocation.HttpUrl(href) is not null) return;
+        const string path = "/meta/return/href", message = path + " is not a URL a browser can open";
+        JsonObject Subject() => new() { ["diagramType"] = type.Name(), ["path"] = path };
+        throw sink.ThrowDiagnosticProblems("Return link validation failed", [message], "return/invalid-href", Subject(),
+            [new("return/invalid-href", Severity.Error, message, Subject(), new JsonObject { ["href"] = href },
+                ["use an http(s) URL with a valid host and port, or a relative path"], null)]);
+    }
+
+    // normalizeReturnLink (:154-161). Its shape test repeats the schema's, which every render has passed. A blank label would
+    // leave the button without a name (the schema refuses one too).
+    internal static ReturnLink? ReturnLinkOf(JsonObject meta) =>
+        meta.Obj("return") is { } link && link.Str("href") is { } href
+            ? new(href, link.Str("label") is { } label && Js.Trim(label).Length > 0 ? label : null) : null;
 
     // diagram-semantics.mjs:7-16. Authored `explanation` prose is passport-only reader context: it never enters the SVG and
     // rides in one JSON block keyed by node id.

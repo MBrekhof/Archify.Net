@@ -101,6 +101,18 @@ internal static class RepositoryLocation
         public string Host => Port.Length > 0 ? Hostname + ":" + Port : Hostname;
     }
 
+    // `new URL(value)` for an http: or https: value without C0 controls, spaces or DEL; null when it fails. A special URL's path,
+    // query and fragment never fail to parse, so only the authority is parsed; slashes and backslashes after the scheme are
+    // skipped as the special-authority-ignore-slashes state does.
+    internal static Url? HttpUrl(string value)
+    {
+        var colon = value.IndexOf(':');
+        if (colon < 0 || !(value[..colon].Equals("http", StringComparison.OrdinalIgnoreCase) || value[..colon].Equals("https", StringComparison.OrdinalIgnoreCase))) return null;
+        var rest = value[(colon + 1)..].TrimStart('/', '\\');
+        var end = rest.IndexOfAny(['/', '\\', '?', '#']);
+        return Authority(value[..colon], end < 0 ? rest : rest[..end]);
+    }
+
     // Authority state, host state and port state for `<scheme>://<authority>/`. Username and password are kept raw: the caller only
     // compares the username with "git" and tests both for emptiness, and percent-encoding preserves both answers.
     internal static Url? Authority(string scheme, string authority)

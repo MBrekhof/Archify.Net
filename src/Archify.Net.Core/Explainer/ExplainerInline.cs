@@ -49,18 +49,10 @@ internal static class ExplainerInline
     }
 
     // `new URL(value)` succeeds, the protocol is http: or https:, there is no username or password, and the value holds no
-    // C0 control, space or DEL (inline.mjs:11, validate.mjs:111). A special URL's path, query and fragment never fail to
-    // parse, so only the authority is parsed (RepositoryLocation.Authority, WHATWG); slashes and backslashes after the
-    // scheme are skipped as the special-authority-ignore-slashes state does.
-    internal static bool CredentialFreeHttpUrl(string value)
-    {
-        if (value.Any(c => c <= ' ' || c == '\u007f')) return false;
-        var colon = value.IndexOf(':');
-        if (colon < 0 || !(value[..colon].Equals("http", StringComparison.OrdinalIgnoreCase) || value[..colon].Equals("https", StringComparison.OrdinalIgnoreCase))) return false;
-        var rest = value[(colon + 1)..].TrimStart('/', '\\');
-        var end = rest.IndexOfAny(['/', '\\', '?', '#']);
-        return RepositoryLocation.Authority(value[..colon], end < 0 ? rest : rest[..end]) is { } url && url.Username.Length == 0 && url.Password.Length == 0;
-    }
+    // C0 control, space or DEL (inline.mjs:11, validate.mjs:111).
+    internal static bool CredentialFreeHttpUrl(string value) =>
+        !value.Any(c => c <= ' ' || c == '\u007f')
+        && RepositoryLocation.HttpUrl(value) is { } url && url.Username.Length == 0 && url.Password.Length == 0;
 
     static readonly Regex Http = new("^[Hh][Tt][Tt][Pp][Ss]?://");
 

@@ -28,7 +28,7 @@ static class DoctorCommand
         ["explainer/reader.css", "explainer/reader.js", "explainer-gate/measure-native-previews.js", "explainer-gate/measure-public-html.js",
          "explainer-gate/showcase-reading-contract.js"];
 
-    static readonly string[] Locales = ["manifest", "en", "es", "ko", "zh-CN", "zh-TW", "ar", "ru", "th"];
+    static readonly string[] Locales = ["manifest", "en", "es", "ko", "zh-CN", "zh-TW", "ar", "ru", "th", "ja", "pt-BR"];
 
     // commandDoctor (A:5873-6052) under Q3: the .NET runtime, the embedded resources, git on PATH and Playwright's Chromium, in
     // upstream's line format and exit contract. A missing resource counts as a missing file, a failed probe as a failed runtime check.

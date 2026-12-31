@@ -3,7 +3,10 @@ using System.Text.RegularExpressions;
 
 namespace Archify.Net;
 
-// utils.mjs:130-200 applyTemplate.
+// meta.return after normalizeReturnLink: a null Label means the locale's viewer.common.close.
+public sealed record ReturnLink(string Href, string? Label);
+
+// utils.mjs:190-296 applyTemplate.
 public static class TemplateWriter
 {
     const RegexOptions Ecma = RegexOptions.ECMAScript | RegexOptions.CultureInvariant;
@@ -15,6 +18,8 @@ public static class TemplateWriter
     // The `gm` flags (utils.mjs:132-133 at v3.3.5); the same ^ caveat as SubtitleSlotRe below.
     static readonly Regex FeedbackSectionRe = new("^ *<!-- ARCHIFY:FEEDBACK_START -->\\r?\\n([\\s\\S]*?)^ *<!-- ARCHIFY:FEEDBACK_END -->\\r?\\n", Ecma | RegexOptions.Multiline);
     static readonly Regex DiagnosisSectionRe = new("^ *<!-- ARCHIFY:DIAGNOSIS_START -->\\r?\\n([\\s\\S]*?)^ *<!-- ARCHIFY:DIAGNOSIS_END -->\\r?\\n", Ecma | RegexOptions.Multiline);
+    const string ReturnSectionStart = "<!-- ARCHIFY:RETURN_START -->", ReturnHref = "[RETURN HREF]", ReturnLabel = "[RETURN LABEL]";
+    static readonly Regex ReturnSectionRe = new("^ *<!-- ARCHIFY:RETURN_START -->\\r?\\n([\\s\\S]*?)^ *<!-- ARCHIFY:RETURN_END -->\\r?\\n", Ecma | RegexOptions.Multiline);
     const string SourceEvidencePlaceholder = "    <!-- ARCHIFY:SOURCE_EVIDENCE_DATA -->";
     const string I18nPlaceholder = "    <!-- ARCHIFY:I18N_DATA -->";
     const string ExplanationsPlaceholder = "    <!-- ARCHIFY:EXPLANATIONS_DATA -->";
@@ -42,7 +47,7 @@ public static class TemplateWriter
 
     public static string Apply(string template, string title, string? subtitle, string svg, string cards, string? locale,
         string visualPreset, JsonNode? sourceEvidence, LocaleCatalog catalog, bool diagramButton = false, bool feedbackLinks = true,
-        JsonObject? explanations = null, JsonObject? payloads = null)
+        JsonObject? explanations = null, JsonObject? payloads = null, ReturnLink? returnLink = null)
     {
         if (!SvgSlotRe.IsMatch(template)) throw new InvalidOperationException("applyTemplate: template missing ARCHIFY:SVG_SLOT sentinel");
         if (!CardsSlotRe.IsMatch(template)) throw new InvalidOperationException("applyTemplate: template missing ARCHIFY:CARDS_SLOT sentinel");
@@ -66,6 +71,11 @@ public static class TemplateWriter
         var hasPayloads = payloads is { Count: > 0 };
         if (hasPayloads && !template.Contains(PayloadsPlaceholder, StringComparison.Ordinal))
             throw new InvalidOperationException($"applyTemplate: relationship payloads require placeholder {Js.Quote(PayloadsPlaceholder)}");
+        // The close control is opt-in like the authored blocks above: a custom
+        // template without a complete section must fail rather than drop it silently.
+        if (returnLink is not null && ReturnSectionRe.Match(template).Value is var section
+            && !(section.Contains(ReturnHref, StringComparison.Ordinal) && section.Contains(ReturnLabel, StringComparison.Ordinal)))
+            throw new InvalidOperationException($"applyTemplate: meta.return requires a complete {Js.Quote(ReturnSectionStart)} section with {ReturnHref} and {ReturnLabel}");
         // Function replacers: a literal `$&`, `$'`, `$\`` or `$$` in titles, labels,
         // or rendered SVG must not be interpreted as a replacement pattern.
         var sourceEvidenceJson = SerializeScriptJson(sourceEvidence);
@@ -74,7 +84,17 @@ public static class TemplateWriter
         var renderedSubtitle = subtitle is not null && Js.Trim(subtitle).Length > 0 ? $"<p class=\"subtitle\">{Js.EscapeHtml(subtitle)}</p>" : "";
         var i18nData = $"    <script id=\"archify-i18n-data\" type=\"application/json\">{i18nJson}</script>";
         var sections = DiagnosisSectionRe.Replace(template, m => diagramButton ? m.Groups[1].Value : "");
-        var html = catalog.LocalizeTemplate(FeedbackSectionRe.Replace(sections, m => feedbackLinks ? m.Groups[1].Value : ""), resolvedLocale);
+        sections = FeedbackSectionRe.Replace(sections, m => feedbackLinks ? m.Groups[1].Value : "");
+        // Without an authored label, the default stays a catalog message for LocalizeTemplate.
+        sections = ReturnSectionRe.Replace(sections, m => returnLink is null ? ""
+            : returnLink.Label is not null ? m.Groups[1].Value : Js.ReplaceFirst(m.Groups[1].Value, ReturnLabel, _ => "{{i18n:viewer.common.close}}"));
+        var html = catalog.LocalizeTemplate(sections, resolvedLocale);
+        // Authored values enter after localization so their text is never read as a catalog token.
+        if (returnLink is not null)
+        {
+            html = html.Replace(ReturnHref, Js.EscapeHtml(returnLink.Href), StringComparison.Ordinal);
+            if (returnLink.Label is not null) html = Js.ReplaceFirst(html, ReturnLabel, _ => Js.EscapeHtml(returnLink.Label));
+        }
         html = Js.ReplaceFirst(html, I18nPlaceholder, _ => i18nData);
         html = Js.ReplaceFirst(html, TemplatePlaceholders[0], _ => $"<html lang=\"{Js.EscapeHtml(resolvedLocale)}\" data-theme=\"dark\" data-preset=\"{Js.EscapeHtml(visualPreset)}\">");
         html = Js.ReplaceFirst(html, TemplatePlaceholders[1], _ => $"<title>{Js.EscapeHtml(catalog.Translate(resolvedLocale, "page.title", new Dictionary<string, string> { ["title"] = title }))}</title>");
