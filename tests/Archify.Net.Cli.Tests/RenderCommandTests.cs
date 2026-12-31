@@ -51,7 +51,7 @@ public class RenderCommandTests
         var (exit, stdout, stderr) = CliTestHost.Run(fixture.Args, fixture.Files, inspect: work =>
         {
             var names = Directory.GetFiles(Path.Join(work, "examples")).Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
-            Assert.Equal(20, names.Count);   // render-examples.mjs TARGETS at v3.3.5
+            Assert.Equal(20, names.Count);   // render-examples.mjs TARGETS at v3.5.0
             foreach (var file in names) AssertSameBytes(Upstream + file, Path.Join(work, "examples", file!));
             Assert.Equal(["examples"], Directory.GetFileSystemEntries(work).Select(Path.GetFileName));
         });

@@ -1424,6 +1424,12 @@ const targets = [
   ['architecture', path.join(EX, 'checkout-platform.base.architecture.json'), 'checkout-platform.base-rendered.html'],
   ['architecture', path.join(EX, 'checkout-platform.head.architecture.json'), 'checkout-platform.head-rendered.html'],
   ['architecture', out('fixtures/diagrams/web-app.no-profile.architecture.json'), 'web-app.no-profile-rendered.html'],
+  // new at v3.5.0
+  ['architecture', path.join(EX, 'deployment-auto.architecture.json'), 'deployment-auto-rendered.html'],
+  ['architecture', path.join(EX, 'deployment-grid.architecture.json'), 'deployment-grid-rendered.html'],
+  ['architecture', path.join(EX, 'web-app-auto.architecture.json'), 'web-app-auto-rendered.html'],
+  ['architecture', path.join(EX, 'web-app-grid.architecture.json'), 'web-app-grid-rendered.html'],
+  ['workflow', path.join(EX, 'tool-approval.workflow.json'), 'tool-approval-rendered.html'],
 ];
 // --- Intl.Segmenter (sequence notes): graphemes for every script, words for Han tokens. `han` marks the parity-exempt rows. ---
 const graphemeSeg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });

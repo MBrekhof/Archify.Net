@@ -488,7 +488,7 @@ public partial class ExplainerParityTests
         var table = new List<(string Zh, string En)>
         {
             ("跳至正文", "Skip to content"), ("主题", "Theme"), ("典型值说明", "Typical value notes"), ("上限", "Limit"), ("超限", "Over limit by"),
-            ("有利", "Favorable"), ("有代价", "Tradeoff"), ("不利", "Unfavorable"), ("原行", "Old"), ("新行", "New"), ("改动", "Change"), ("代码改动", "Code changes"),
+            ("有利", "Favorable"), ("有代价", "Tradeoff"), ("不利", "Unfavorable"), ("原行", "Old"), ("新行", "New"), ("改动", "Change"), ("代码改动", "Code changes"), ("查看追问", "View follow-ups"),
         };
         void Zip(JsonNode? zh, JsonNode? en)
         {

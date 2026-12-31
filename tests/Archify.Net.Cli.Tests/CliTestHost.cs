@@ -172,11 +172,11 @@ public static class CliTestHost
 // Q3: upstream's usage() -> the port's, in raw text and in JSON-escaped text (cli/usage receipts). Applied to every fixture.
 public static class UsageEdit
 {
-    // The unported commands and how many usage lines each has at v3.3.5 (bin/cli/runtime.mjs COMMAND_USAGE). export-svg leaves
-    // this list with card C11.
+    // The unported commands and how many usage lines each has at v3.5.0 (bin/cli/runtime.mjs COMMAND_USAGE; PORT-049 decisions 3 and 4).
     static readonly (string Command, int Lines)[] Out =
     [
-        ("code-analysis", 4), ("story", 7), ("compare", 1), ("preview", 1), ("export-svg", 1), ("pr", 4), ("migrate", 1), ("brands", 2),
+        ("code-analysis", 4), ("story", 9), ("compare", 1), ("preview", 1), ("export-svg", 1), ("pr", 4), ("migrate", 1), ("brands", 2),
+        ("changes", 1), ("draft", 3), ("build", 2), ("export-excalidraw", 2), ("inspect", 2),
     ];
 
     // usage() as Node printed it: the help fixture minus console.log's "\n".
@@ -186,7 +186,7 @@ public static class UsageEdit
     // The unported commands' lines go, each command checked on its own; install-browser follows doctor. PORT-040 keeps
     // code-analysis check and PORT-042 prepare, with the facts input (decision 5); PORT-037 start, also with it; PORT-038 task, without --base-root, and verify-change.
     static string[] CodeAnalysis => ["  archify code-analysis prepare <repo-root> ", "  archify code-analysis check <repo-root> ", "  archify start <repo-root> "];
-    static string[] Kept => [.. CodeAnalysis, "  archify code-analysis verify-change ", "  archify code-analysis task "];
+    static string[] Kept => [.. CodeAnalysis, "  archify code-analysis verify-change ", "  archify code-analysis task ", "  archify inspect architecture "];
     static string Edit(string usage)
     {
         var lines = usage.Split('\n').ToList();
@@ -199,8 +199,14 @@ public static class UsageEdit
         foreach (var (command, count) in Out)
             if (lines.RemoveAll(l => l.StartsWith($"  archify {command} ", StringComparison.Ordinal) && !Kept.Any(kept => l.StartsWith(kept, StringComparison.Ordinal))) != count)
                 throw new InvalidOperationException($"help/help no longer has upstream's usage() lines for {command}.");
-        var question = lines.FindIndex(l => l.Contains(" --question <text> ", StringComparison.Ordinal));
-        lines[question] = lines[question].Replace(" [--base-root <base>]", "").Replace(" [--config file]", "");
+        // task has no --base-root, upstream's mcp command is the port's own server, and repository drafts are not ported.
+        string[] gone = ["  archify mcp", "  Repository draft and inspect --question accept the ten native diagram types."];
+        if (lines.RemoveAll(l => gone.Contains(l) || l.StartsWith("  archify code-analysis task --question <text> --entry <file> --base-root ", StringComparison.Ordinal)) != 3)
+            throw new InvalidOperationException("help/help no longer has upstream's usage() lines for mcp, repository drafts or task --base-root.");
+        const string baseRoot = " --base-root captures both roots afresh.";
+        var note = lines.FindIndex(l => l.Contains(baseRoot, StringComparison.Ordinal));
+        if (note < 0) throw new InvalidOperationException("help/help no longer has upstream's --base-root note.");
+        lines[note] = lines[note].Replace(baseRoot, "");
         var doctor = lines.IndexOf("  archify doctor");
         if (doctor < 0) throw new InvalidOperationException("help/help no longer has upstream's usage() shape.");
         lines.Insert(doctor + 1, "  archify install-browser");

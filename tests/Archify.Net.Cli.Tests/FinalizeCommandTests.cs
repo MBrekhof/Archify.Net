@@ -205,6 +205,11 @@ public sealed partial class FinalizeCommandTests(ITestOutputHelper output)
         ["orders.erd.json"] = "upstream/examples/erd-orders-rendered.html",
         ["subscription-billing.erd.json"] = "upstream/examples/subscription-billing-rendered.html",
         // v3.3.5
+        ["deployment-auto.architecture.json"] = "tests/goldens/deployment-auto-rendered.html",
+        ["deployment-grid.architecture.json"] = "tests/goldens/deployment-grid-rendered.html",
+        ["web-app-auto.architecture.json"] = "tests/goldens/web-app-auto-rendered.html",
+        ["web-app-grid.architecture.json"] = "tests/goldens/web-app-grid-rendered.html",
+        ["tool-approval.workflow.json"] = "tests/goldens/tool-approval-rendered.html",
         ["checkout-ledger.architecture.json"] = "tests/goldens/checkout-ledger.architecture-rendered.html",
         ["checkout-ledger.erd.json"] = "tests/goldens/checkout-ledger.erd-rendered.html",
         ["checkout-ledger.sequence.json"] = "tests/goldens/checkout-ledger.sequence-rendered.html",
@@ -218,7 +223,7 @@ public sealed partial class FinalizeCommandTests(ITestOutputHelper output)
     [Fact]
     public void Showcase_finalize_delivers_each_examples_parity_golden()
     {
-        Assert.Equal(33, Outcomes.Count / 2);
+        Assert.Equal(38, Outcomes.Count / 2);
         foreach (var outcome in Outcomes.Where(o => (string?)o!["quality"] == "showcase"))
         {
             var example = outcome!["example"]!.GetValue<string>();

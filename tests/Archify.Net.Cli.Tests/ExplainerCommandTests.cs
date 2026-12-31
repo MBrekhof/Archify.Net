@@ -50,17 +50,19 @@ public partial class ExplainerCommandTests
         Assert.Equal(fixture.Page, page);
     }
 
-    // UPSTREAM-DEVIATION render-uncaught (Review Focus 1): render explainer has no diagnostic boundary for an error without
-    // diagnostics, so Node prints the PeleError's raw stack. The port prints its message; exit 1 and stdout empty either way.
+    // UPSTREAM-DEVIATION render-uncaught (Review Focus 1): render explainer has no message of its own for an error without
+    // diagnostics, so Node prints the PeleError with its stack (v3.5.0: one stack, no crash banner). The port prints the message;
+    // exit 1 and stdout empty either way.
     [Fact]
     public void Render_front_matter_error_is_the_stated_deviation()
     {
         var fixture = Load("explainer/render-front-matter");
         var (exit, stdout, stderr, entries, _, _) = Run(fixture);
-        var nodeMessage = fixture.Cli.Stderr.Split("\r\n").Single(line => line.Contains("[PeleError]: ", StringComparison.Ordinal));
+        const string prefix = "PeleError: ";
+        var nodeMessage = fixture.Cli.Stderr.Split('\n').Single(line => line.StartsWith(prefix, StringComparison.Ordinal));
         Assert.Equal((1, ""), (exit, stdout));
         Assert.Equal(fixture.Entries, entries);
-        Assert.Equal(nodeMessage[(nodeMessage.IndexOf("[PeleError]: ", StringComparison.Ordinal) + "[PeleError]: ".Length)..] + "\n", stderr);
+        Assert.Equal(nodeMessage[prefix.Length..] + "\n", stderr);
         Assert.Equal("Front matter is not valid YAML. YAML: unexpected end of the stream within a flow collection\n", stderr);
     }
 
@@ -187,7 +189,7 @@ public partial class ExplainerCommandTests
     public void Doctor_reports_the_explainer_lines()
     {
         var node = Load("explainer/doctor").Cli.Stdout;
-        Assert.Contains("[ok] explainer renderer, schema, and example\n[ok] Explainer runtime and reader assets\n", node);
+        Assert.Contains("[ok] explainer renderer, schema, and example\n[ok] Draft guide dependencies (10 native types)\n[ok] Explainer runtime and reader assets\n", node);
         // git and Chromium injected as present (the real resource lookup stays), so the fact holds on a machine without either
         var (exit, stdout, _) = CliTestHost.Run(["doctor"], services: CliServices.Default with { GitOnPath = () => true, HeadlessShell = () => "x" });
         Assert.Equal(0, exit);

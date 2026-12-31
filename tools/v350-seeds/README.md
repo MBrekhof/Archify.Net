@@ -13,6 +13,9 @@ rendered under V8 function coverage. A greedy pick then took the fewest document
 older fixtures do not, plus the first input for each diagnostic code they never produce. The retry seeds in C13 and C14 come from a random search. `source` names the functions.
 The capture checks `reach`, not the coverage: repeat the measurement at the next re-pin.
 
+**After adding a dataflow seed, run the capture twice.** The label-routing recorder (`joint-label-routing.json`) reads the inputs
+folder before the seeds are written to it.
+
 **Not covered**: no document reaches these.
 
 - Only with `ARCHIFY_AUTOMATIC_REFLOW=1`, which the port leaves out (PORT-049 decision 7): `lifecycle/serpentine.mjs`,

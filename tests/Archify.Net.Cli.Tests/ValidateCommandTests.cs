@@ -103,7 +103,7 @@ public class ValidateCommandTests
         Assert.Equal(0, exit);
         var arguments = JsonNode.Parse(stdout)!["nextAction"]!["arguments"]!.AsArray().Select(Str);
         Assert.Equal(["workflow", "<WORK>\\agent-tool-call.workflow.json", "<output.html>", "--quality", "standard", "--repo-root", "<WORK>",
-            "--candidate-sha256", "d67965d50872c97e4ff3476271e645bf19fab6b3ab44e111bdb44b063e3aa36f", "--json"], arguments);
+            "--candidate-sha256", "404f5f538c23e5b9a50c8d62f101eebda953e7a16cae6b88e26206e8e525960e", "--json"], arguments);
     }
 
     static string? Str(JsonNode? node) => node?.GetValue<string>();

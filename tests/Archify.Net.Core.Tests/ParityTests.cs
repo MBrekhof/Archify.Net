@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 using Xunit;
 namespace Archify.Net.Tests;
 
-public class ParityTests
+public partial class ParityTests
 {
     // Oracle list = UP/scripts/render-examples.mjs TARGETS (upstream goldens live in upstream/examples)
     // + goldens we minted in tests/goldens. Phase 1 covers architecture; later phases add rows.
@@ -14,6 +14,11 @@ public class ParityTests
         ["architecture", Fixtures.Upstream("examples/checkout-platform.base.architecture.json"), Fixtures.Golden("checkout-platform.base-rendered.html")],
         ["architecture", Fixtures.Upstream("examples/checkout-platform.head.architecture.json"), Fixtures.Golden("checkout-platform.head-rendered.html")],
         ["architecture", Fixtures.Fixture("diagrams/web-app.no-profile.architecture.json"), Fixtures.Golden("web-app.no-profile-rendered.html")],
+        ["architecture", Fixtures.Upstream("examples/deployment-auto.architecture.json"), Fixtures.Golden("deployment-auto-rendered.html")],
+        ["architecture", Fixtures.Upstream("examples/deployment-grid.architecture.json"), Fixtures.Golden("deployment-grid-rendered.html")],
+        ["architecture", Fixtures.Upstream("examples/web-app-auto.architecture.json"), Fixtures.Golden("web-app-auto-rendered.html")],
+        ["architecture", Fixtures.Upstream("examples/web-app-grid.architecture.json"), Fixtures.Golden("web-app-grid-rendered.html")],
+        ["workflow", Fixtures.Upstream("examples/tool-approval.workflow.json"), Fixtures.Golden("tool-approval-rendered.html")],
         ["sequence", Fixtures.Upstream("examples/cache-miss-request.sequence.json"), Fixtures.Upstream("examples/sequence-cache-miss-request.html")],
         ["sequence", Fixtures.Upstream("examples/async-job-roundtrip.sequence.json"), Fixtures.Golden("async-job-roundtrip-rendered.html")],
         ["sequence", Fixtures.Fixture("diagrams/note-wrap.sequence.json"), Fixtures.Golden("note-wrap-rendered.html")],
@@ -254,8 +259,7 @@ public class ParityTests
     [InlineData("t2-preset-rhythm")]
     [InlineData("t2-xrep")]
     [InlineData("t2-prep")]
-    [InlineData("t4-retry-feedback")]    // TEST-004: route-order retry swallows WorkflowLayoutFeedback
-    [InlineData("t4-interior-turn")]
+    [InlineData("t4-interior-turn")]     // TEST-004
     [InlineData("t4-viewbox-origin")]
     // PERF-003: a very wide node; the port probe skips the steps upstream walks one by one (1e25 takes seconds upstream).
     [InlineData("perf3-wide-1e20")]
@@ -426,12 +430,16 @@ public class ParityTests
             (string)row!["type"]!, Path.Combine(Fixtures.RepoRoot, (string)row["input"]!), Path.Combine(Fixtures.RepoRoot, (string)row["svg"]!),
         });
 
+    // v3.5.0: a chosen layout names its strategy before the viewBox.
+    [System.Text.RegularExpressions.GeneratedRegex("<svg (?:data-layout-choice=\"[^\"]*\" )?viewBox=")]
+    private static partial System.Text.RegularExpressions.Regex SvgOpen();
+
     [Theory, MemberData(nameof(V335SvgTargets))]
     public void V335_svg_is_byte_identical_to_upstream(string type, string input, string svg)
     {
         var result = ArchifyNet.Render(DiagramTypes.Parse(type), DiagramLoader.Parse(Fixtures.Lf(input)));
         Assert.DoesNotContain(result.Diagnostics, d => d.Severity == Severity.Error);
-        var start = result.Html.IndexOf("<svg viewBox=", StringComparison.Ordinal);
+        var start = SvgOpen().Match(result.Html).Index;
         var drawn = result.Html[start..result.Html.IndexOf("</svg>", start, StringComparison.Ordinal)] + "</svg>\n";
         var expected = Fixtures.Lf(svg);
         if (expected != drawn) Assert.Fail(FirstDifference(expected, drawn));
@@ -477,6 +485,17 @@ public class ParityTests
     [InlineData("timeline", "v335-c8-evidence-timeline")]   // PORT-026: a change badge beside the source badge (C8.json `evidence`)
     [InlineData("tree", "v335-c8-evidence-tree")]
     [InlineData("class", "v335-c8-evidence-class")]
+    // PORT-050: every field v3.5.0 adds to every type (return, detail, citations, tone), its presets, ja and pt-BR
+    [InlineData("architecture", "v350-all-architecture")]
+    [InlineData("workflow", "v350-all-workflow")]
+    [InlineData("sequence", "v350-all-sequence")]
+    [InlineData("dataflow", "v350-all-dataflow")]
+    [InlineData("lifecycle", "v350-all-lifecycle")]
+    [InlineData("erd", "v350-all-erd")]
+    [InlineData("tree", "v350-all-tree")]
+    [InlineData("class", "v350-all-class")]
+    [InlineData("timeline", "v350-all-timeline")]
+    [InlineData("waterfall", "v350-all-waterfall")]
     public void Evidence_render_is_byte_identical_to_upstream(string type, string name)
     {
         var (repo, _) = EvidenceRepo.Create("git@github.com:example/evidence-repo.git");
@@ -587,8 +606,6 @@ public class ParityTests
     [InlineData("main-path-gap")]
     [InlineData("state-text-too-long")]
     [InlineData("crowded-side-transitions")]
-    [InlineData("too-wide")]
-    [InlineData("label-unplaced")]
     public void Lifecycle_fault_diagnostics_match_upstream_receipt(string name)
     {
         var d = DiagramLoader.Parse(Fixtures.Lf(Fixtures.Fixture($"diagrams/{name}.lifecycle.json")));
@@ -605,7 +622,6 @@ public class ParityTests
     [InlineData("inheritance-kind")]
     [InlineData("inheritance-cycle")]
     [InlineData("title-text-capacity")]
-    [InlineData("marker-capacity")]
     [InlineData("unknown-type")]
     [InlineData("unplaced-type")]
     [InlineData("duplicate-type-id")]

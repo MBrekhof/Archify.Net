@@ -49,6 +49,8 @@ public class CliSeamTests
     [InlineData("checkout-platform.base.architecture")] [InlineData("checkout-platform.head.architecture")]
     [InlineData("agent-tool-call.workflow")] [InlineData("holiday-planning.workflow")] [InlineData("incident-response.workflow")]
     [InlineData("release-delivery.workflow")]
+    [InlineData("deployment-auto.architecture")] [InlineData("deployment-grid.architecture")] [InlineData("web-app-auto.architecture")]
+    [InlineData("web-app-grid.architecture")] [InlineData("tool-approval.workflow")]
     [InlineData("architecture-validate-failure-json")] [InlineData("workflow-unmeasured-failure-json")] [InlineData("workflow-measured-failure-json")]
     public void Layout_report_equals_validate_layout_json(string name)
     {
@@ -108,7 +110,7 @@ public class CliSeamTests
     public void Examples_and_recipes_are_embedded()
     {
         var examples = Directory.GetFiles(Fixtures.Upstream("examples"), "*.json");
-        Assert.Equal(34, examples.Length);   // 33 native diagrams (v3.3.5) and delivery.explainer.json (PORT-009)
+        Assert.Equal(39, examples.Length);   // 38 native diagrams (v3.5.0) and delivery.explainer.json (PORT-009)
         foreach (var path in examples) Assert.Equal(Fixtures.Lf(path), Resources.Example(Path.GetFileName(path)));
         Assert.Equal(Fixtures.Lf(Fixtures.Upstream("recipes/scenarios.json")), Resources.Text("recipes/scenarios.json"));
     }
