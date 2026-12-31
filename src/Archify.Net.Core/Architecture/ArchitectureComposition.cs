@@ -22,19 +22,10 @@ public sealed record ArchScene(List<SceneRoute> Routes, List<LabelRect> Labels, 
     JsMap<string, Box> Boxes, JsMap<int, IReadOnlyList<Rect>> ProtectedEndpoints, List<LabelArrowhead> Arrowheads,
     RouterOptions? RoutingOptions = null);
 
-// One text row of a component card (componentTextRows): x and y are relative to the card.
-public sealed record ComponentTextRow(string Key, string? Text, double Y, double Font, double Minimum, double X = 0, double Width = 0);
-public sealed record ComponentTextLayout(JsMap<string, ComponentTextRow> Rows, bool Fits, bool Compact = false)
-{
-    public ComponentTextRow Title => Rows.Get("title")!;
-    public ComponentTextRow? Sublabel => Rows.Get("sublabel");
-    public ComponentTextRow? Tag => Rows.Get("tag");
-}
-
 // A straight shaft a label may sit beside (labelShaftSlots).
 sealed record ShaftSlot(Pt Start, Pt End, int Axis, double Low, double High);
 
-// architecture-composition.mjs at v3.3.5. The measures only the automatic passes read (spacingDebt .. betterScore,
+// architecture-composition.mjs at v3.5.0. The measures only the automatic passes read (spacingDebt .. betterScore,
 // measureCandidateScene, pinnedLabelsPreserved) and drawnLabelProblems are in ArchitectureMeasures.cs.
 public sealed partial class ArchitectureCompiler
 {
@@ -53,10 +44,11 @@ public sealed partial class ArchitectureCompiler
 
     // /^[ -~·←↑→↓、。！？：；「」，“”\p{Unified_Ideograph}ぁ-ゖァ-ヺ가-힣]+$/u. `.test(undefined)` tests
     // "undefined", which matches.
-    static bool ScalableComponentText(string? text) => CjkText(text ?? "undefined", withSemicolon: true);
+    static bool ScalableComponentText(string? text) => ScalableText(text ?? "undefined", forConnection: false);
 
-    // The same class without `；`: connectionLabelTextFit's East Asian test.
-    static bool CjkText(string text, bool withSemicolon)
+    // Keep the extra punctuation local to edge labels (scalableConnectionText adds \p{P}, the CJK symbols and the fullwidth
+    // forms). Component text also determines automatic card widths and can change the entire layout.
+    static bool ScalableText(string text, bool forConnection)
     {
         if (text.Length == 0) return false;
         foreach (var rune in text.EnumerateRunes())
@@ -65,7 +57,8 @@ public sealed partial class ArchitectureCompiler
             var ok = cp is >= 0x20 and <= 0x7E or 0xB7 or >= 0x2190 and <= 0x2193 or 0x3001 or 0x3002 or 0xFF01 or 0xFF1F or 0xFF1A
                 or 0x300C or 0x300D or 0xFF0C or 0x201C or 0x201D
                 or >= 0x3041 and <= 0x3096 or >= 0x30A1 and <= 0x30FA or >= 0xAC00 and <= 0xD7A3
-                || (withSemicolon && cp == 0xFF1B) || Js.IsUnifiedIdeograph(cp);
+                or 0xFF1B || Js.IsUnifiedIdeograph(cp)
+                || (forConnection && (cp is >= 0x3000 and <= 0x303F or >= 0xFF01 and <= 0xFF60 or >= 0xFFE0 and <= 0xFFE6 || Js.IsPunctuation(cp)));
             if (!ok) return false;
         }
         return true;
@@ -108,7 +101,7 @@ public sealed partial class ArchitectureCompiler
         // Preserve the marker's aspect ratio. Reserve 60% of the drawn approach
         // for the shaft and limit the full triangle to 24 × 16.8 SVG units.
         if (lastLeg == 0 || double.IsNaN(lastLeg) || lastLeg - 8 >= 25 * maxScale) return maxScale;
-        var last = Geometry.RoundedPathSegments(points, 8).FindLast(segment => segment.Start.X != segment.End.X || segment.Start.Y != segment.End.Y)!;
+        var last = ConnectorStyle.ConnectorPathSegments(points).FindLast(segment => segment.Start.X != segment.End.X || segment.Start.Y != segment.End.Y)!;
         return Math.Min(maxScale, Js.Hypot(last.End.X - last.Start.X, last.End.Y - last.Start.Y) / 25);
     }
 
@@ -179,7 +172,7 @@ public sealed partial class ArchitectureCompiler
     static JsMap<int, CrossingPath> RoundedRoutePaths(IEnumerable<SceneRoute> routes)
     {
         var paths = new JsMap<int, CrossingPath>();
-        foreach (var route in routes) paths.Set(route.RelationIndex, RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(route.Points, 8)));
+        foreach (var route in routes) paths.Set(route.RelationIndex, RouteCrossings.PrepareCrossingPath(ConnectorStyle.ConnectorPathSegments(route.Points)));
         return paths;
     }
 
@@ -244,6 +237,36 @@ public sealed partial class ArchitectureCompiler
     static List<(ArchBoundary Frame, Box Box)> FrameEnclosures(JsMap<string, Box> boxes, IEnumerable<ArchBoundary> boundaries) =>
         boundaries.SelectMany(frame => boxes.Values.Where(box => !frame.Wraps.Contains(box.Id) && RectContains(frame, box)).Select(box => (frame, box))).ToList();
 
+    // One visible side of a card or a frame, and a route's run beside it (architectureOutlineRuns).
+    sealed record OutlineSide(Box? Card, ArchBoundary? Frame, BorderSegment Border);
+    sealed record RouteOutlineRun(SceneRoute Route, OutlineSide Outline, int SegmentIndex, double DistancePx, double OverlapLengthPx);
+
+    static IEnumerable<RouteOutlineRun> ArchitectureOutlineRuns(ArchScene scene, JsMap<int, CrossingPath> paths)
+    {
+        if (scene.Routes.Count == 0) yield break;
+        var frames = scene.Titles.Boundaries;
+        var outlines = SpatialGrid<OutlineSide>.IndexSegments(
+        [
+            .. scene.Boxes.Values.SelectMany(box => Geometry.FrameBorderSegments(new Frame(box.X, box.Y, box.Width, box.Height, NodeCard.Radius))
+                .Select(side => new OutlineSide(box, null, side))),
+            .. ForRouting(frames).SelectMany((frame, index) => Geometry.FrameBorderSegments(frame).Select(side => new OutlineSide(null, frames[index], side))),
+        ], side => new(side.Border.Start, side.Border.End));
+        foreach (var route in scene.Routes)
+        {
+            foreach (var run in RoutingGeometry.ParallelOutlineRuns(paths.Get(route.RelationIndex)!.Segments, route.Points, outlines,
+                side => new(side.Border.Start, side.Border.End), RoutingGeometry.OUTLINE_RUN_GAP, RoutingGeometry.OUTLINE_RUN_LENGTH))
+            {
+                if (run.Peer.Card is { } card)
+                {
+                    if ((run.Departure && card.Id == route.Relation.Str("from")) || (run.Arrival && card.Id == route.Relation.Str("to"))) continue;
+                    // Only the outside of each card edge is visible.
+                    if (run.Peer.Border.Side is "top" or "left" != run.Separation < 0) continue;
+                }
+                yield return new(route, run.Peer, run.SegmentIndex, Math.Abs(run.Separation), run.Overlap);
+            }
+        }
+    }
+
     static CrossingPath FrameOutline(Frame frame)
     {
         var edges = Geometry.FrameBorderSegments(frame);
@@ -264,10 +287,10 @@ public sealed partial class ArchitectureCompiler
         var minimumFont = double.PositiveInfinity;
         foreach (var box in scene.Boxes.Values)
         {
-            var rows = ComponentTextRows(box, Drilldowns(box));
+            var rows = ComponentTextRows(box).Rows;
             minimumFont = Math.Min(minimumFont, Math.Min(rows.Title.Font, rows.Sublabel?.Font ?? double.PositiveInfinity));
         }
-        foreach (var label in scene.Labels) minimumFont = Math.Min(minimumFont, ConnectionLabelTextFit(label.Relation, label.Width).FontSize);
+        foreach (var label in scene.Labels) minimumFont = Math.Min(minimumFont, ConnectionLabelTextFit(label.Relation, label.Width, label.Lines, label.Leading).FontSize);
         foreach (var boundary in scene.Titles.Boundaries) minimumFont = Math.Min(minimumFont, boundary.Title!.FontSize);
         return minimumFont;
     }
@@ -278,26 +301,28 @@ public sealed partial class ArchitectureCompiler
         var (width, height) = (scene.ViewBox[0], scene.ViewBox[1]);
         var minimumFont = MinimumArchitectureSourceTextPx(scene);
         var declared = DesktopReadability.DeclaredWideReadabilityBudget(width, height, minimumFont, requestedMinimumTextPx ?? double.NaN);
-        return declared?.HardFloorMet ?? (minimumFont >= DesktopReadability.MinimumReadableSourceTextPx(width));
+        return (declared?.ProjectedMinimumTextPx ?? DesktopReadability.ProjectedNodeTextPx(minimumFont, width)) >= DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX;
     }
 
-    static (double FontSize, string Fit) ConnectionLabelTextFit(JsonObject conn, double width)
+    static (double FontSize, string Fit) ConnectionLabelTextFit(JsonObject conn, double width, IReadOnlyList<string>? parts = null, double? leading = null,
+        bool spacious = false)
     {
+        if (parts is not null) return (leading is not null ? spacious && parts.Count == 1 ? 11.5 : 11 : 8, "");
         var label = conn.Str("label") ?? "";
         var mono = MonoLabel(label);
-        var availableWidth = width - 4 - ChangeMarks.ChangeEdgeLabelExtraWidth(conn);
-        const double preferredSize = 10;
+        var availableWidth = width - (spacious ? 8 : 4) - ChangeMarks.ChangeEdgeLabelExtraWidth(conn);
+        var preferredSize = spacious ? 11.5 : 10;
         // Fit the bundled monospace glyphs to the existing mask. Keep CJK glyphs at
         // their natural proportions and leave other fallback text at its old size.
         var fontSize = mono ? preferredSize : 8;
-        if (!mono && CjkText(label, withSemicolon: false))
+        if (!mono && ScalableText(label, forConnection: true))
         {
             // East Asian fallback glyphs typically use a full em. Leave extra room
             // for platform font differences and round the fitted size down.
             const int lastLatin1CodePoint = 0xff;
             double widthInEms = 0;
             foreach (var glyph in label.EnumerateRunes()) widthInEms += glyph.Value <= lastLatin1CodePoint ? 0.6 : 1.1;
-            fontSize = Math.Max(8, Math.Min(preferredSize, Math.Floor(10 * availableWidth / widthInEms) / 10));
+            fontSize = Math.Max(spacious ? 10.5 : 8, Math.Min(preferredSize, Math.Floor(10 * availableWidth / widthInEms) / 10));
         }
         var fit = mono && TextFit.MinimumNodeTextWidth(label, preferredSize) > availableWidth
             ? $" textLength=\"{Js.Num(availableWidth)}\" lengthAdjust=\"spacingAndGlyphs\""
@@ -305,101 +330,74 @@ public sealed partial class ArchitectureCompiler
         return (fontSize, fit);
     }
 
-    static double ComponentBrandY(double height) => Math.Min(6, Math.Max(0, (height - 16) / 2));
-
     static JsonArray Drilldowns(Box c) => SvgAttrs.ResolveNodeDrilldowns(c.Source["drilldowns"], c.Source["href"], c.Source["label"]);
 
-    // The normal card keeps its authored geometry and familiar baseline spacing.
-    static ComponentTextLayout ComponentTextRows(Box c, JsonArray drilldowns)
-    {
-        var sublabel = c.Source.Str("sublabel");
-        var tag = c.Source.Str("tag");
-        var label = c.Source.Str("label");
-        var hasSub = c.Source["sublabel"].Truthy();
-        var hasTag = c.Source["tag"].Truthy();
-        var bottom = c.Y + c.Height;
-        var labelY = hasSub ? c.Y + c.Height / 2 - 2 : c.Y + c.Height / 2 + 4;
-        var sublabelY = c.Y + c.Height / 2 + 14;
-        // Keep the larger sublabel's descenders above the tag or drilldown mark.
-        var sublabelLimit = bottom - (hasTag || drilldowns.Count > 0 ? 18 : 6);
-        var sublabelPreferred = hasSub && sublabelY + 3.5 <= sublabelLimit && ScalableComponentText(sublabel)
-            ? ComponentTextFit.SublabelScalable
-            : ComponentTextFit.SublabelPreferred;
-        var labelWidth = BrandMarks.BrandLabelFitWidth(c.Brand, c.Width);
-        var originalFontSize = TextFit.FittedNodeFontSize(label, labelWidth, 11, 8);
-        var titleRoom = labelY - c.Y >= 22 && (!hasTag || bottom - 8 - labelY >= 14)
-            && (drilldowns.Count == 0 || labelY + 4 <= bottom - 17);
-        // A title close to the top row needs clearance from the corner icons.
-        var titleWidth = labelY - c.Y < 38 ? Math.Min(labelWidth, c.Width - ComponentTextFit.TitleCornerClearance) : labelWidth;
-        var labelFontSize = titleRoom && ScalableComponentText(label)
-            ? Math.Max(originalFontSize, TextFit.FittedNodeFontSize(label, titleWidth, 14, 8))
-            : originalFontSize;
-        var rows = new List<ComponentTextRow> { new("title", label, labelY - c.Y, labelFontSize, 8) };
-        if (hasSub) rows.Add(new("sublabel", sublabel, sublabelY - c.Y,
-            TextFit.FittedNodeFontSize(sublabel, c.Width, sublabelPreferred, ComponentTextFit.SublabelMinimum), ComponentTextFit.SublabelMinimum));
-        if (hasTag) rows.Add(new("tag", tag, c.Height - 8,
-            TextFit.FittedNodeFontSize(tag, c.Width, ComponentTextFit.TagPreferred, ComponentTextFit.TagMinimum), ComponentTextFit.TagMinimum));
-        var normal = new JsMap<string, ComponentTextRow>();
-        foreach (var row in rows) normal.Set(row.Key, row with { X = c.Width / 2 });
-        var needsFit = rows.Select((row, index) =>
-        {
-            var top = row.Y - row.Font * 0.8;
-            var rowBottom = row.Y + row.Font * 0.15;
-            return top < 1 || rowBottom > c.Height - 1
-                || (index > 0 && top < rows[index - 1].Y + rows[index - 1].Font * 0.15);
-        }).Any(fails => fails);
-        if (!needsFit) return new(normal, true);
+    // `spaciousCard`: a card the adaptive grid sized itself.
+    bool SpaciousCard(Box c) => adaptiveGrid && !c.Source.ContainsKey("size");
 
-        // Fit a compact stack first, then put both secondary values on one row.
-        // Reserve each corner mark only on lines that pass through it.
-        var brandY = ComponentBrandY(c.Height);
-        foreach (var fonts in new[] { rows.Select(row => row.Font).ToList(), rows.Select(row => row.Minimum).ToList() })
+    CardLayout ComponentTextRows(Box c, JsonArray? drilldowns = null)
+    {
+        drilldowns ??= Drilldowns(c);
+        var spaciousTile = SpaciousCard(c);
+        var scalableSublabel = ScalableComponentText(c.Source.Str("sublabel") ?? "");
+        var sublabelPreferred = scalableSublabel ? spaciousTile ? 11.5 : ComponentTextFit.SublabelScalable : ComponentTextFit.SublabelPreferred;
+        var fonts = new CardFonts(LabelPreferred: ScalableComponentText(c.Source.Str("label")) ? 14 : 11, LabelMinimum: 8,
+            sublabelPreferred, ComponentTextFit.SublabelMinimum,
+            TagPreferred: c.Height >= 56 ? 10 : ComponentTextFit.TagPreferred, ComponentTextFit.TagMinimum);
+        CardLayout Fit(double? maxTileScale = null) =>
+            TextFit.NodeLabelLayout(c.Source, c.Width, c.Height, fonts, drilldowns: drilldowns, maxTileScale: maxTileScale, spaciousTile: spaciousTile);
+        var layout = Fit();
+        // Reclaim space from the decorative tile before compressing a fixed title.
+        if (layout.Rows.Title.Length is not null && c.Source.Str("icon") != "none")
         {
-            var entries = rows.Select((row, index) => row with { Font = fonts[index], Width = TextFit.MinimumNodeTextWidth(row.Text, fonts[index]) }).ToList();
-            var stacks = new List<List<List<ComponentTextRow>>> { entries.Select(row => new List<ComponentTextRow> { row }).ToList() };
-            if (entries.Count == 3) stacks.Add([[entries[0]], entries.GetRange(1, 2)]);
-            foreach (var lines in stacks)
-            {
-                var lineFonts = lines.Select(line => line.Max(row => row.Font)).ToList();
-                double height = lines.Count - 1;
-                foreach (var font in lineFonts) height += font * 1.25;
-                if (height > c.Height - 4) continue;
-                var y = (c.Height - height) / 2;
-                var fitted = new JsMap<string, ComponentTextRow>();
-                for (var index = 0; index < lines.Count; index++)
-                {
-                    var line = lines[index];
-                    var font = lineFonts[index];
-                    var lineBottom = y + font * 1.25;
-                    bool Intersects(double top, double lowest) => y < lowest && lineBottom > top;
-                    var left = c.Source.Str("icon") != "none" && Intersects(4, 19) ? 20 : 4;
-                    var rightInset = Math.Max(Math.Max(4,
-                        labelWidth < c.Width && Intersects(brandY - 2, brandY + 18) ? 24 : 0),
-                        drilldowns.Count > 0 && Intersects(c.Height - ComponentTextFit.DrilldownInset, c.Height - 3) ? ComponentTextFit.DrilldownInset : 0);
-                    var right = c.Width - rightInset;
-                    var width = (line.Count - 1) * 6.0;
-                    foreach (var row in line) width += row.Width;
-                    if (width > right - left) break;
-                    var x = Math.Max(left, Math.Min(right - width, (c.Width - width) / 2));
-                    foreach (var row in line)
-                    {
-                        fitted.Set(row.Key, row with { X = x + row.Width / 2, Y = y + font });
-                        x += row.Width + 6;
-                    }
-                    y = lineBottom + 1;
-                }
-                if (fitted.Count < rows.Count) continue;
-                return new(fitted, true, true);
-            }
+            var need = TextFit.CardTextWidth(c.Source.Str("label") ?? "", fonts.LabelMinimum);
+            layout = Fit(Math.Max(0.4, (c.Width - layout.TopInset - need - 2) / 46));
         }
-        return new(normal, false);
+        var (rows, sigil, lines) = (layout.Rows, layout.Sigil, layout.Lines);
+        if (lines == 3 && rows.Tag!.Font >= 10) rows = rows with { Tag = rows.Tag with { Y = rows.Tag.Y + 1 } };
+        layout = layout with { Rows = rows };
+
+        var details = new[] { rows.Sublabel, rows.Tag }.OfType<CardRow>().ToList();
+        CardLayout Wrap(double titleTop, bool movesSigil)
+        {
+            if (details.Count == 0) return layout;
+            var row = details.Aggregate((a, b) => a.PreferredWidth / a.Limit > b.PreferredWidth / b.Limit ? a : b);
+            if (row.PreferredWidth <= row.Limit || row.PreferredWidth > 2 * row.Limit) return layout;
+            var isTag = ReferenceEquals(row, rows.Tag);
+            var font = isTag ? fonts.TagPreferred : sublabelPreferred;
+            var parts = WrappedLines.BalancedLines(row.Text, row.Limit, font);
+            if (parts.Count != 2) return layout;
+            var advance = parts.Max(part => TextFit.CardTextWidth(part, font));
+            if (advance > row.Limit) return layout;
+            var leading = Math.Ceiling(font * 1.2);
+            var shift = Math.Min(leading / 2, rows.Title.Y - Math.Min(titleTop, c.Height / 2 - 16));
+            var wrapped = row with { Parts = parts, Leading = leading, Font = font, Advance = advance, Length = null };
+            return layout with
+            {
+                Rows = rows with
+                {
+                    Title = rows.Title with { Y = rows.Title.Y - shift },
+                    Sublabel = !isTag ? wrapped : rows.Sublabel is { } sublabel ? sublabel with { Y = sublabel.Y - shift } : null,
+                    Tag = isTag ? wrapped : rows.Tag is { } tag ? tag with { Y = tag.Y + shift } : null,
+                },
+                Sigil = movesSigil ? sigil with { Y = sigil.Y - shift } : sigil,
+            };
+        }
+        // On spacious cards, wrap an unusually long subtitle inside the right text
+        // column while keeping the 36px icon tile vertically centered on the left.
+        if (spaciousTile && !sigil.TitleAnchor && c.Height >= 72) return Wrap(18, movesSigil: false);
+        // Spend the extra baseline on the row that would otherwise shrink most.
+        // Keep both lines clear of the title tile and inside the authored card,
+        // and leave at least 3px above the title badge where the height permits.
+        return !sigil.TitleAnchor || c.Height < (lines == 3 ? 60 : 52) ? layout : Wrap(16, movesSigil: true);
     }
 
     // ---- createArchitectureComposition ---------------------------------------------------------------------------------
     JsMap<string, double>? fixedConnectionMarkerScales;
 
-    // routeArrowheads (composition:446-462): the rendered scale also reads the fixed change/emphasis marker scales.
-    List<LabelArrowhead> RouteArrowheads(IEnumerable<SceneRoute> routes, bool useRenderedScale = false)
+    // routeArrowheads: the rendered scale also reads the fixed change/emphasis marker scales. `chevron` measures the drawn chevron
+    // instead of the wider planning envelope.
+    List<LabelArrowhead> RouteArrowheads(IEnumerable<SceneRoute> routes, bool useRenderedScale = false, bool chevron = false)
     {
         if (useRenderedScale) fixedConnectionMarkerScales ??= Arrowhead.FixedArrowheadScales(ChangeMarks.ChangeMarkerDefinitions(changeReview));
         return routes.Select(route =>
@@ -415,8 +413,9 @@ public sealed partial class ArchitectureCompiler
                     scale = marker is not null && fixedConnectionMarkerScales.Has(marker) ? fixedConnectionMarkerScales.Get(marker) : stroke;
                 }
             }
-            return new LabelArrowhead(route.RelationIndex,
-                Arrowhead.ArrowheadTriangle(route.Points[^1], DistinctNeighbor(route.Points, "end"), scale, Arrowhead.StandardArrowhead));
+            var (tip, before) = (route.Points[^1], DistinctNeighbor(route.Points, "end"));
+            return new LabelArrowhead(route.RelationIndex, chevron ? Arrowhead.ChevronArrowhead(tip, before, scale)
+                : Arrowhead.ArrowheadTriangle(tip, before, scale, Arrowhead.StandardArrowhead));
         }).ToList();
     }
 
@@ -486,17 +485,21 @@ public sealed partial class ArchitectureCompiler
         foreach (var route in routes)
         {
             if (!route.Relation["label"].Truthy()) continue;
-            var rect = RoutingGeometry.ConnectionLabelBoxAt(route.Relation, route.LabelAt ?? Geometry.LabelPoint(route.Relation, route.Points));
+            var rect = RoutingGeometry.ConnectionLabelBoxAt(route.Relation, route.LabelAt ?? Geometry.LabelPoint(route.Relation, route.Points), adaptiveGrid);
             rect.RelationIndex = route.RelationIndex;
             labels.Add(rect);
         }
+        List<LabelArrowhead> arrowheads = auto && !meta["viewBox"].Truthy() ? RouteArrowheads(routes) : [];
+        static List<ArrowheadMarker> Markers(List<LabelArrowhead> heads) => heads.Select(head => head.Marker).OfType<ArrowheadMarker>().ToList();
         var (titles, viewBox) = (fixedScene?.Titles, fixedScene?.ViewBox);
         if (titles is null || viewBox is null)
         {
             // Include route extents too. Fitting cards and labels alone can clip an
             // explicit via route even when every browser overflow check passes.
             List<Rect> geometry = [.. labels.Select(label => (Rect)label), .. routes.SelectMany(route => route.Points.Select(p => new Rect(p.X, p.Y, 0, 0)))];
-            titles ??= ResolveBoundaryTitles(new TitleScene(boxes, labels, routes.SelectMany(route => Geometry.PolylineSegments(route.Points)).ToList()),
+            titles ??= ResolveBoundaryTitles(new TitleScene(boxes, labels, routes.SelectMany(route => Geometry.PolylineSegments(route.Points)).ToList(),
+                FixedMarkers: !whollyInferred && qualityProfile == "showcase" && measuredBoundaries.Count > 0 ? Markers(RouteArrowheads(routes, true)) : null,
+                ArrowBounds: whollyInferred ? Markers(arrowheads).Select(marker => marker.Bounds).ToList() : null),
                 geometry, measuredBoundaries);
             viewBox ??= AuthoredViewBox() ?? AutoViewBoxFor(boxes, titles.Boundaries.Select(b => (Rect)b), geometry);
         }
@@ -505,8 +508,7 @@ public sealed partial class ArchitectureCompiler
         if (whollyInferred)
             foreach (var route in routes.Where(route => route.Relation["label"].Truthy() && HasAutomaticRouteGeometry(route.Relation)))
                 protectedEndpoints.Set(route.RelationIndex, EndpointLabelZones(route));
-        List<LabelArrowhead> arrowheads = auto && !meta["viewBox"].Truthy() ? RouteArrowheads(routes) : [];
-        var showcase = meta.Str("quality_profile") == "showcase";
+        var showcase = qualityProfile == "showcase";
         var hitEndpoint = !showcase && labels.Any(label =>
             protectedEndpoints.Get(label.RelationIndex!.Value)?.Any(zone => Geometry.RectsOverlap(label, zone)) == true
             || arrowheads.Any(arrowhead => Arrowhead.MaskCoversArrowhead(label, arrowhead.Marker)));
@@ -516,7 +518,8 @@ public sealed partial class ArchitectureCompiler
             labels: labels,
             routes: LabelRoutes(routes),
             protectedEndpoints: protectedEndpoints,
-            arrowheads: arrowheads,
+            // The wider planning envelope would push clear grid captions off their shafts.
+            arrowheads: showcase && adaptiveGrid && labels.Count > 0 ? RouteArrowheads(routes, true, chevron: true) : arrowheads,
             ownershipMargin: auto && !whollyInferred && !meta["viewBox"].Truthy() ? automaticLabelOwnershipMargin : 0,
             onlyProtectedEndpoints: !showcase,
             components: boxes.Values.ToList(),
@@ -543,12 +546,33 @@ public sealed partial class ArchitectureCompiler
         var frameOutlines = repairFixedCanvas ? ForRouting(scene.Titles.Boundaries).Select(FrameOutline).ToList() : [];
         var strokes = scene.Routes.Select(route =>
         {
-            var path = RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(route.Points, 8));
+            var path = RouteCrossings.PrepareCrossingPath(ConnectorStyle.ConnectorPathSegments(route.Points));
             return (Path: path, route.RelationIndex, Corners: path with { Segments = path.Segments.Where(segment => segment.Control is not null).ToList() },
                 HalfWidth: RoutingGeometry.RouteStrokeWidth(route.Relation) / 2);
         }).ToList();
         var strokesByIndex = new JsMap<int, (CrossingPath Path, int RelationIndex, CrossingPath Corners, double HalfWidth)>();
         if (repairFixedCanvas) foreach (var stroke in strokes) strokesByIndex.Set(stroke.RelationIndex, stroke);
+        bool StrokeCovers(LabelRect label, List<(CrossingPath Path, int RelationIndex, CrossingPath Corners, double HalfWidth)> list) => list.Any(stroke =>
+            RouteCrossings.DrawnPathRectClearance(!sideOnly && stroke.RelationIndex == label.RelationIndex ? stroke.Corners : stroke.Path, label, stroke.HalfWidth) < stroke.HalfWidth);
+        Func<LabelRect, bool> StrokeCoversForBand(Rect band, int? relationIndex)
+        {
+            var nearby = strokes.Where(stroke =>
+            {
+                var drawn = !sideOnly && stroke.RelationIndex == relationIndex ? stroke.Corners : stroke.Path;
+                return drawn.Segments.Count > 0 && RouteCrossings.DrawnPathRectClearance(drawn, band, stroke.HalfWidth + 1e-6) < stroke.HalfWidth + 1e-6;
+            }).ToList();
+            return nearby.Count > 0 ? label => StrokeCovers(label, nearby) : _ => false;
+        }
+        JsMap<int, IReadOnlyList<Rect>>? blockedShafts = null;
+        if (sideOnly && repairFixedCanvas && requiresSlot is null)
+        {
+            blockedShafts = new();
+            foreach (var stroke in strokes)
+                blockedShafts.Set(stroke.RelationIndex, stroke.HalfWidth > 0
+                    ? stroke.Path.Segments.Where(segment => segment.Control is null && (segment.Box[0] == segment.Box[2] || segment.Box[1] == segment.Box[3]))
+                        .Select(segment => new Rect(segment.Box[0], segment.Box[1], segment.Box[2] - segment.Box[0], segment.Box[3] - segment.Box[1])).ToList()
+                    : []);
+        }
         var allowsGapPlacement = FacingGapLabelPlacement(scene.Routes, scene.Labels, scene.Boxes);
         var labels = AutomaticLabels.PlaceAutomaticLabels(
             labels: scene.Labels,
@@ -573,15 +597,19 @@ public sealed partial class ArchitectureCompiler
             ownershipMargin: automaticLabelOwnershipMargin,
             repairOwnership: true,
             searchBand: true,
+            // These predicates only read the fixed scene and the current plate.
+            // Keep the full callback sequence for externally supplied slot tests.
+            pureBandChecks: requiresSlot is null,
             preferShaftAttachment: sideOnly,
+            blockedShafts: blockedShafts,
             keepFallbackNearRoute: true,
             // A wholly inferred scene can exhaust its provisional label slots.
             // Check its final masks against cards and corridors as well as ports.
             onlyProtectedEndpoints: !sideOnly && !whollyInferred,
             // A label can interrupt its own straight shaft where space is tight.
             // Keep its bends, and every part of every competing route, visible.
-            coversRouteStroke: label => strokes.Any(stroke =>
-                RouteCrossings.DrawnPathRectClearance(!sideOnly && stroke.RelationIndex == label.RelationIndex ? stroke.Corners : stroke.Path, label, stroke.HalfWidth) < stroke.HalfWidth),
+            coversRouteStroke: label => StrokeCovers(label, strokes),
+            coversRouteStrokeForBand: StrokeCoversForBand,
             components: scene.Boxes.Values.ToList(),
             titles: scene.Titles.Boundaries.Select(frame => (Rect)frame.Title!).ToList(),
             placementBottom: PlacementBottom(scene.ViewBox));
@@ -594,9 +622,10 @@ public sealed partial class ArchitectureCompiler
         double contentBottom = 0;
         foreach (var component in scene.Boxes.Values) contentBottom = Math.Max(contentBottom, component.Y + component.Height);
         foreach (var boundary in scene.Titles.Boundaries) contentBottom = Math.Max(contentBottom, boundary.Y + boundary.Height);
+        var inlineTitle = scene.Boxes.Values.Any(SpaciousCard);
         return new LegendLayout(
             X: Layout.Margin,
-            BaselineY: scene.ViewBox[1] - 16,
+            BaselineY: scene.ViewBox[1] - (inlineTitle ? 18 : 16),
             Width: scene.ViewBox[0] - Layout.Margin * 2,
             MinTitleY: contentBottom + 8,
             Obstacles: obstacles,
@@ -606,6 +635,7 @@ public sealed partial class ArchitectureCompiler
             FixedViewBox = AuthoredViewBox(),
             // `process.env.ARCHIFY_QUALITY_PROFILE || qualityProfile` inside measureLegend: the effective profile.
             QualityProfile = qualityProfile,
+            InlineTitle = inlineTitle ? ctx.Locale.Translate(locale, "legend.title") : null,
         };
     }
 

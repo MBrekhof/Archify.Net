@@ -1,0 +1,36 @@
+[
+  {
+    "code": "architecture/component-label-overflow",
+    "severity": "error",
+    "message": "Label \"Customer approval service\" (~157px required) is wider than component \"approval\" (80px) — shorten the label or widen size.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "approval",
+      "path": "/components/0/label"
+    },
+    "evidence": {
+      "text": "Customer approval service",
+      "estimatedWidthPx": 165,
+      "availableWidthPx": 80,
+      "verifiedRepair": {
+        "kind": "optional-component-size",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/0/size",
+            "value": [
+              166,
+              76
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored component sizes are flexible, apply these edits together: set /components/0/size to [166,76].",
+      "shorten component \"approval\" label \"Customer approval service\" while preserving its meaning",
+      "or widen component \"approval\" to at least 157px"
+    ]
+  }
+]

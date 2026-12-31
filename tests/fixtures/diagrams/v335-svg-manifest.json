@@ -2625,6 +2625,125 @@
     "card": "v350 C7"
   },
   {
+    "name": "v350-frame-exit.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-frame-exit.architecture.json",
+    "svg": "tests/goldens/v350-svg/frame-exit.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-three-row-shift.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-three-row-shift.architecture.json",
+    "svg": "tests/goldens/v350-svg/three-row-shift.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-straight-waypoints.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-straight-waypoints.architecture.json",
+    "svg": "tests/goldens/v350-svg/straight-waypoints.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-both-advisories.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-both-advisories.architecture.json",
+    "svg": "tests/goldens/v350-svg/both-advisories.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-facing-cuts.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-facing-cuts.architecture.json",
+    "svg": "tests/goldens/v350-svg/facing-cuts.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-bottom-rail.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-bottom-rail.architecture.json",
+    "svg": "tests/goldens/v350-svg/bottom-rail.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-second-pass.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-second-pass.architecture.json",
+    "svg": "tests/goldens/v350-svg/second-pass.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-wrap-height.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-wrap-height.architecture.json",
+    "svg": "tests/goldens/v350-svg/wrap-height.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-title-under-card.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-title-under-card.architecture.json",
+    "svg": "tests/goldens/v350-svg/title-under-card.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-facing-crowded.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-facing-crowded.architecture.json",
+    "svg": "tests/goldens/v350-svg/facing-crowded.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-jog-order.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-jog-order.architecture.json",
+    "svg": "tests/goldens/v350-svg/jog-order.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-title-below.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-title-below.architecture.json",
+    "svg": "tests/goldens/v350-svg/title-below.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-straighten-again.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-straighten-again.architecture.json",
+    "svg": "tests/goldens/v350-svg/straighten-again.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-frame-exit-short.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-frame-exit-short.architecture.json",
+    "svg": "tests/goldens/v350-svg/frame-exit-short.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-canvas-left.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-canvas-left.architecture.json",
+    "svg": "tests/goldens/v350-svg/canvas-left.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-corridors.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-corridors.architecture.json",
+    "svg": "tests/goldens/v350-svg/corridors.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-inside-edge.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-inside-edge.architecture.json",
+    "svg": "tests/goldens/v350-svg/inside-edge.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
     "name": "v350-deployment-grid.architecture",
     "type": "architecture",
     "input": "tests/fixtures/diagrams/v350-deployment-grid.architecture.json",

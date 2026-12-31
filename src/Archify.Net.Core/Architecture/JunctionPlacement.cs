@@ -7,7 +7,7 @@ internal sealed record JunctionProposal(JsMap<string, Box> Boxes, string Junctio
 // denseTerminalCandidates' `{ boxes, terminal?, compactedSink? }`.
 internal sealed record DenseTerminalProposal(JsMap<string, Box> Boxes, string? Terminal = null, bool CompactedSink = false);
 
-// junction-placement.mjs at v3.3.5: junctionCandidates and denseTerminalCandidates (with clearsFrames, compactSinkSlots,
+// junction-placement.mjs at v3.5.0: junctionCandidates and denseTerminalCandidates (with clearsFrames, compactSinkSlots,
 // transposeFrame). junctionBends, projectedPath and segments are in PlacementCandidates.Shared.cs; junction-placement's
 // `move(box, cx, cy)` is Position, its `length` is RoutingGeometry.RouteLength.
 public static partial class PlacementCandidates
@@ -63,8 +63,12 @@ public static partial class PlacementCandidates
                     foreach (var box in neighbors)
                     {
                         coordinates.Add(Center(box, axis));
-                        coordinates.Add(Center(box, axis) + 20);
-                        coordinates.Add(Center(box, axis) - 20);
+                        // To run a vertical shaft past a neighbor, the hub's outermost
+                        // usable port must reach beyond the neighbor's edge.
+                        var offset = axis != 0 ? 20 : Math.Max(20,
+                            (box.Width - hub.Width) / 2 + RoutingGeometry.AUTOMATIC_PORT_CORNER_GUTTER + RoutingGeometry.BYPASS_CLEARANCE);
+                        coordinates.Add(Center(box, axis) + offset);
+                        coordinates.Add(Center(box, axis) - offset);
                         foreach (var gap in axis != 0 ? new double[] { 40, 68 } : [92, labelGap])
                         {
                             coordinates.Add(Pos(box, axis) - gap - Size(hub, axis) / 2);

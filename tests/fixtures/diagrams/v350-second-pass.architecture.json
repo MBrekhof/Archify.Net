@@ -1,0 +1,321 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Aimed",
+    "output": "aimed.html"
+  },
+  "components": [
+    {
+      "id": "c00",
+      "type": "database",
+      "label": "C00",
+      "pos": [
+        60,
+        60
+      ],
+      "size": [
+        100,
+        53
+      ]
+    },
+    {
+      "id": "c01",
+      "type": "external",
+      "label": "C01",
+      "pos": [
+        250,
+        40
+      ],
+      "size": [
+        120,
+        63
+      ]
+    },
+    {
+      "id": "c02",
+      "type": "external",
+      "label": "C02",
+      "pos": [
+        460,
+        40
+      ],
+      "size": [
+        120,
+        59
+      ]
+    },
+    {
+      "id": "c10",
+      "type": "cloud",
+      "label": "C10",
+      "pos": [
+        60,
+        180
+      ],
+      "size": [
+        100,
+        57
+      ]
+    },
+    {
+      "id": "c11",
+      "type": "external",
+      "label": "C11",
+      "pos": [
+        250,
+        180
+      ],
+      "size": [
+        120,
+        57
+      ]
+    },
+    {
+      "id": "c12",
+      "type": "database",
+      "label": "C12",
+      "pos": [
+        440,
+        160
+      ],
+      "size": [
+        100,
+        49
+      ]
+    },
+    {
+      "id": "c13",
+      "type": "messagebus",
+      "label": "C13",
+      "pos": [
+        640,
+        160
+      ],
+      "size": [
+        120,
+        53
+      ]
+    },
+    {
+      "id": "c14",
+      "type": "security",
+      "label": "C14",
+      "pos": [
+        860,
+        160
+      ],
+      "size": [
+        110,
+        53
+      ]
+    },
+    {
+      "id": "c20",
+      "type": "messagebus",
+      "label": "C20",
+      "pos": [
+        60,
+        300
+      ],
+      "size": [
+        90,
+        62
+      ]
+    },
+    {
+      "id": "c21",
+      "type": "external",
+      "label": "C21",
+      "pos": [
+        240,
+        300
+      ],
+      "size": [
+        110,
+        50
+      ]
+    },
+    {
+      "id": "c22",
+      "type": "frontend",
+      "label": "C22",
+      "pos": [
+        450,
+        280
+      ],
+      "size": [
+        110,
+        59
+      ]
+    },
+    {
+      "id": "c23",
+      "type": "cloud",
+      "label": "C23",
+      "pos": [
+        660,
+        280
+      ],
+      "size": [
+        90,
+        63
+      ]
+    },
+    {
+      "id": "c24",
+      "type": "backend",
+      "label": "C24",
+      "pos": [
+        850,
+        280
+      ],
+      "size": [
+        90,
+        60
+      ]
+    },
+    {
+      "id": "c30",
+      "type": "messagebus",
+      "label": "C30",
+      "pos": [
+        60,
+        420
+      ],
+      "size": [
+        110,
+        61
+      ]
+    },
+    {
+      "id": "c31",
+      "type": "database",
+      "label": "C31",
+      "pos": [
+        250,
+        420
+      ],
+      "size": [
+        120,
+        53
+      ]
+    },
+    {
+      "id": "c32",
+      "type": "frontend",
+      "label": "C32",
+      "pos": [
+        460,
+        410
+      ],
+      "size": [
+        90,
+        48
+      ]
+    },
+    {
+      "id": "c33",
+      "type": "backend",
+      "label": "C33",
+      "pos": [
+        650,
+        420
+      ],
+      "size": [
+        110,
+        53
+      ]
+    },
+    {
+      "id": "c34",
+      "type": "cloud",
+      "label": "C34",
+      "pos": [
+        840,
+        410
+      ],
+      "size": [
+        110,
+        58
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "c32",
+      "to": "c13"
+    },
+    {
+      "from": "c23",
+      "to": "c22"
+    },
+    {
+      "from": "c20",
+      "to": "c14"
+    },
+    {
+      "from": "c01",
+      "to": "c21"
+    },
+    {
+      "from": "c24",
+      "to": "c02"
+    },
+    {
+      "from": "c13",
+      "to": "c31",
+      "label": "write"
+    },
+    {
+      "from": "c11",
+      "to": "c10",
+      "fromSide": "left"
+    },
+    {
+      "from": "c02",
+      "to": "c00"
+    },
+    {
+      "from": "c20",
+      "to": "c30"
+    },
+    {
+      "from": "c22",
+      "to": "c21",
+      "label": "sync"
+    },
+    {
+      "from": "c11",
+      "to": "c02"
+    },
+    {
+      "from": "c34",
+      "to": "c02"
+    },
+    {
+      "from": "c32",
+      "to": "c01",
+      "fromSide": "bottom"
+    },
+    {
+      "from": "c01",
+      "to": "c24",
+      "fromSide": "top"
+    },
+    {
+      "from": "c31",
+      "to": "c11",
+      "label": "write"
+    },
+    {
+      "from": "c24",
+      "to": "c01",
+      "label": "write"
+    },
+    {
+      "from": "c00",
+      "to": "c21"
+    }
+  ]
+}

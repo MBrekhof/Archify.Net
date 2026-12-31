@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "standard"
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "messagebus",
+      "label": "Billing Service",
+      "pos": [
+        60,
+        80
+      ],
+      "size": [
+        160,
+        60
+      ],
+      "sublabel": "X"
+    },
+    {
+      "id": "n01",
+      "type": "database",
+      "label": "支付网关",
+      "pos": [
+        420,
+        80
+      ],
+      "size": [
+        150,
+        60
+      ]
+    },
+    {
+      "id": "n10",
+      "type": "cloud",
+      "label": "Orders DB",
+      "pos": [
+        60,
+        260
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "n11",
+      "type": "messagebus",
+      "label": "Worker",
+      "pos": [
+        420,
+        260
+      ],
+      "size": [
+        180,
+        64
+      ],
+      "sublabel": "src/app/main.ts"
+    }
+  ],
+  "connections": [
+    {
+      "from": "n00",
+      "to": "n11",
+      "id": "e861",
+      "label": "cache miss"
+    },
+    {
+      "from": "n11",
+      "to": "n00",
+      "id": "e620",
+      "label": "支付确认，请稍候",
+      "emphasis": true
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "POST /v1/uploads X X all checks pass all checks pass",
+      "wraps": [
+        "n01",
+        "n11"
+      ]
+    }
+  ]
+}

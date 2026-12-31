@@ -4,14 +4,17 @@ namespace Archify.Net;
 
 // A close parallel run of two routes (routing-geometry.mjs parallelSegmentRuns / closeParallelRuns): `index` is the
 // segment of the first route, `across` the axis the two runs are separated on, `gap` the threshold closeParallelRuns used.
-public readonly record struct ParallelRun(int Index, int Across, double Separation, double Overlap, double Gap = 0);
+// `Peer` is the index of the second route's segment; `Side` the frame edge simplifyFinishedRoutes keeps a caption's room from.
+public readonly record struct ParallelRun(int Index, int Across, double Separation, double Overlap, int Peer, double Gap = 0, string? Side = null);
+// A drawn stretch that runs beside an outline (parallelOutlineRuns).
+public sealed record OutlineRun<T>(T Peer, double Separation, double Overlap, int SegmentIndex, bool Departure, bool Arrival);
 // A pinned label lying on one leg of a route (pinnedLabelLaneObstacles).
 public readonly record struct PinnedLaneObstacle(int Index, int Axis, double Low, double High, double Clearance);
 // facingSides / facingPortCorridor.
 public sealed record FacingSides(string FromSide, string ToSide, int Axis);
 public sealed record FacingCorridor(string FromSide, string ToSide, int Axis, double Low, double High, double Offset);
 
-// routing-geometry.mjs at v3.3.5.
+// routing-geometry.mjs at v3.5.0.
 public static class RoutingGeometry
 {
     public const double LABEL_CLEARANCE = 4;
@@ -19,6 +22,9 @@ public static class RoutingGeometry
     public const double READABLE_PORT_GAP = 22;
     public const double MIN_PARALLEL_DEPARTURE = 48;
     public const double READABLE_FRAME_GAP = 12;
+    public const double OUTLINE_RUN_GAP = 24;
+    public const double OUTLINE_RUN_LENGTH = 12;
+    public const double BYPASS_CLEARANCE = 16;
     public const double AUTOMATIC_PORT_CORNER_GUTTER = 16;
     const double PARALLEL_RUN_TOLERANCE_PX = 0.0001;
 
@@ -41,12 +47,23 @@ public static class RoutingGeometry
         return distance <= 20 && others.All(other => RouteLabelDistance(other, rect, distance) > distance);
     }
 
-    // `{ relation: conn, label: conn.label, ...connectionLabelBoxAt(conn, [lx, ly]) }`, the record createArchitectureRouter
-    // and the readability passes build around the box.
-    public static LabelRect ConnectionLabelBoxAt(JsonObject conn, Pt at)
+    // `{ relation: conn, label: conn.label, ...connectionLabelBoxAt(conn, [lx, ly], { spacious }) }`, the record
+    // createArchitectureRouter and the readability passes build around the box.
+    public static LabelRect ConnectionLabelBoxAt(JsonObject conn, Pt at, bool spacious = false)
     {
-        var width = Math.Max(30, Utils.TextUnits(conn.Str("label")) * 4.8 + 10) + ChangeMarks.ChangeEdgeLabelExtraWidth(conn);
-        return new LabelRect { Relation = conn, Label = conn.Str("label"), X = at.X - width / 2, Y = at.Y - 10, Width = width, Height = 14, Lx = at.X, Ly = at.Y };
+        var box = WrappedLines.EdgeCaptionBox(conn, at, spacious: spacious);
+        return new LabelRect
+        {
+            Relation = conn, Label = conn.Str("label"), X = box.Rect.X, Y = box.Rect.Y, Width = box.Rect.Width, Height = box.Rect.Height,
+            Lx = box.Lx, Ly = box.Ly, Lines = box.Parts, Leading = box.Leading, CaptionBox = true,
+        };
+    }
+
+    public static bool ClearsBypass(JsMap<string, Box> boxes, JsonObject conn, IReadOnlyList<Pt> points)
+    {
+        foreach (var box in boxes.Values)
+            if (box.Id != conn.Str("from") && box.Id != conn.Str("to") && RouteLabelDistance(points, box, BYPASS_CLEARANCE) < BYPASS_CLEARANCE) return false;
+        return true;
     }
 
     public static double HorizontalLabelClearance(JsonObject conn) =>
@@ -121,13 +138,47 @@ public static class RoutingGeometry
             var axis = start.Y == end.Y ? 0 : 1;
             var across = 1 - axis;
             if (Coord(start, across) != Coord(end, across)) continue;
+            var peer = -1;
             foreach (var (peerStart, peerEnd) in peerSegments)
             {
+                peer += 1;
                 var separation = Coord(start, across) - Coord(peerStart, across);
                 if (Coord(peerStart, across) != Coord(peerEnd, across) || Math.Abs(separation) >= gap) continue;
                 var overlap = Math.Min(Math.Max(Coord(start, axis), Coord(end, axis)), Math.Max(Coord(peerStart, axis), Coord(peerEnd, axis)))
                     - Math.Max(Math.Min(Coord(start, axis), Coord(end, axis)), Math.Min(Coord(peerStart, axis), Coord(peerEnd, axis)));
-                if (overlap > PARALLEL_RUN_TOLERANCE_PX) yield return new(index, across, separation, overlap);
+                if (overlap > PARALLEL_RUN_TOLERANCE_PX) yield return new(index, across, separation, overlap, peer);
+            }
+        }
+    }
+
+    // The drawing may split a straight run across authored waypoints. Join only
+    // forward continuations, keeping the original segment indices for the ports.
+    public static IEnumerable<OutlineRun<T>> ParallelOutlineRuns<T>(IReadOnlyList<CrossingSegment> segments, IReadOnlyList<Pt> points,
+        SpatialGrid<T> outlines, Func<T, Segment> segmentOf, double gap, double minOverlap) where T : class
+    {
+        var reach = gap + PARALLEL_RUN_TOLERANCE_PX;
+        for (var i = 0; i < segments.Count; i++)
+        {
+            var first = segments[i];
+            if (first.Control is not null) continue;
+            var last = first;
+            while (i + 1 < segments.Count && segments[i + 1].Control is null
+                && Geometry.SegmentsContinueForward(first.Start, last.End, segments[i + 1].Start, segments[i + 1].End)) last = segments[++i];
+            var ((x1, y1), (x2, y2)) = (first.Start, last.End);
+            if (x1 != x2 && y1 != y2) continue;
+            var nearby = outlines.Query(new(Math.Min(x1, x2) - reach, Math.Max(x1, x2) + reach, Math.Min(y1, y2) - reach, Math.Max(y1, y2) + reach));
+            foreach (var run in ParallelSegmentRuns([first.Start, last.End], nearby.Select(segmentOf), reach))
+            {
+                if (Math.Abs(run.Separation) <= PARALLEL_RUN_TOLERANCE_PX || run.Overlap <= minOverlap + PARALLEL_RUN_TOLERANCE_PX) continue;
+                // Report the first original leg with positive overlap in the direction of travel.
+                var axis = 1 - run.Across;
+                var direction = Math.Sign(Coord(last.End, axis) - Coord(first.Start, axis));
+                var (peerStart, peerEnd) = segmentOf(nearby[run.Peer]);
+                var entry = Math.Min(direction * Coord(peerStart, axis), direction * Coord(peerEnd, axis));
+                var segmentIndex = first.SourceSegment!.Value;
+                while (segmentIndex < last.SourceSegment!.Value && direction * Coord(points[segmentIndex + 1], axis) <= entry) segmentIndex++;
+                yield return new(nearby[run.Peer], run.Separation, run.Overlap, segmentIndex,
+                    first.SourceSegment == 0, last.SourceSegment == points.Count - 2);
             }
         }
     }

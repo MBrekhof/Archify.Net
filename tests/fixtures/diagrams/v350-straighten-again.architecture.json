@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto"
+    }
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "frontend",
+      "label": "Auth",
+      "pos": [
+        73,
+        73
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sublabel": "src/app/main.ts",
+      "tag": "X"
+    },
+    {
+      "id": "n01",
+      "type": "frontend",
+      "label": "Worker",
+      "pos": [
+        453,
+        79
+      ],
+      "size": [
+        190,
+        72
+      ]
+    },
+    {
+      "id": "n02",
+      "type": "cloud",
+      "label": "budget_exceeded SSE stream",
+      "pos": [
+        823,
+        68
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "n03",
+      "type": "database",
+      "label": "Fraud",
+      "pos": [
+        1222,
+        67
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sublabel": "支付确认，请稍候",
+      "brand": "docker"
+    }
+  ],
+  "connections": [
+    {
+      "from": "n01",
+      "to": "n02"
+    },
+    {
+      "from": "n03",
+      "to": "n02"
+    },
+    {
+      "from": "n00",
+      "to": "n01",
+      "label": "retry with backoff"
+    },
+    {
+      "from": "n00",
+      "to": "n01",
+      "label": "read",
+      "route": "auto"
+    }
+  ]
+}

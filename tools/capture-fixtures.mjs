@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
 import { registerHooks } from 'node:module';
@@ -762,7 +762,8 @@ const arRouterRows = async (inputs) => {
       const record = {
         components: out([...components.values()]), connections: conns.length,
         options: { frames: out(options.frames ?? []), fixedCanvas: Boolean(options.fixedCanvas), automaticPlacement: Boolean(options.automaticPlacement),
-          keys: Object.keys(options).sort() },
+          keys: Object.keys(options).sort(), readablePorts: Boolean(options.readablePorts), spreadLanes: Boolean(options.spreadLanes),
+          spaciousLabels: Boolean(options.spaciousLabels) },
         log,
       };
       routers.push(record);
@@ -779,10 +780,13 @@ const arRouterRows = async (inputs) => {
       for (const [name, fn] of Object.entries(router)) {
         if (typeof fn !== 'function') continue;
         router[name] = (...args) => {
-          const entry = { call: name, args: out(args) };
+          const considers = name === 'simplifyFinishedRoutes' && typeof args[4] === 'function';
+          const entry = { call: name, args: out(args), ...(considers ? { considers } : {}) };
           log.push(entry);
-          const wrapped = args.map((arg) => typeof arg !== 'function' ? arg
-            : name === 'repairFinishedRoutes' ? (changes) => answered('repair', changes.map(({ conn, routed, sides }) => [conn, routed.points, sides]), arg(changes))
+          const wrapped = args.map((arg, index) => typeof arg !== 'function' ? arg
+            : considers && index === 4 ? (candidate) => answered('shouldConsider', [candidate.conn, candidate.points], arg(candidate))
+            : name === 'repairFinishedRoutes' ? (changes) => answered('repair', changes.map(({ conn, routed, sides }) => [conn, routed.points,
+              { fromSide: sides.fromSide, toSide: sides.toSide }]), arg(changes))
             : (conn, routed, sides, ...rest) => answered(name, [conn, routed?.points, sides, ...rest], arg(conn, routed, sides, ...rest)));
           const result = fn(...wrapped);
           entry.result = name === 'pathFor' ? out(result?.points ?? null) : out(result ?? null);
@@ -4091,6 +4095,13 @@ write('fixtures/js/pele-tokens.json', {
     }
     throw new Error(`${input}: the CLI rendered it (${seed.source})`);
   };
+  // The warnings a renderer prints when it has written the file (architecture's route advisories).
+  const cliWarnings = (seed, input) => {
+    const r = spawnSync(process.execPath, [path.join(UP, `renderers/${seed.type}/render-${seed.type}.mjs`), path.join(ROOT, input), path.join(seedDir, 'page.html')],
+      { env: { ...cleanEnv, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' }, encoding: 'utf8' });
+    if (r.status !== 0 || !r.stderr) throw new Error(`${input}: refused, or no warning (${seed.source})`);
+    return JSON.parse(r.stderr).diagnostics;
+  };
   const { compileWorkflow: compileWorkflowC6 } = await imp('renderers/workflow/workflow-compiler.mjs');
   const { loadDiagramWithBrandMarks: loadWorkflowC6 } = await imp('renderers/shared/cli.mjs');
   const v335Seeds = [
@@ -4124,7 +4135,8 @@ write('fixtures/js/pele-tokens.json', {
       if (!seed.warns) continue;
     }
     let diagnostics;
-    if (seed.warns) {
+    if (seed.warns && seed.type !== 'workflow') diagnostics = cliWarnings(seed, input);
+    else if (seed.warns) {
       // Loaded with its brand marks and compiled as render-workflow.mjs:25 does, under the scrubbed environment.
       const { diagram: workflow } = await loadWorkflowC6({ rendererDir: path.join(UP, 'renderers/workflow'), diagramType: 'workflow', defaultExample: 'x.json',
         installProcessBoundary: false, argv: [process.execPath, 'render-workflow.mjs', path.join(ROOT, input), path.join(seedDir, 'page.html')] });

@@ -1,0 +1,31 @@
+[
+  {
+    "code": "architecture/outline-run",
+    "severity": "warning",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "from": "a",
+      "to": "b",
+      "path": "/connections/0"
+    },
+    "message": "The \"sync\" line runs 7 px from the top edge of \"M\" for 104 px.",
+    "evidence": {
+      "runs": [
+        {
+          "componentId": "m",
+          "side": "top",
+          "segmentIndex": 1,
+          "distancePx": 7,
+          "overlapLengthPx": 104
+        }
+      ],
+      "thresholdPx": 24,
+      "minimumOverlapPx": 12
+    },
+    "supportedFixes": [
+      "If the line is hard to follow, leave more space between the cards you can move."
+    ]
+  }
+]

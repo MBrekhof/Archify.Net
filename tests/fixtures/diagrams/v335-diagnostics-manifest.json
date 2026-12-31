@@ -1088,6 +1088,65 @@
     "card": "v350 C7"
   },
   {
+    "name": "v350-straight-waypoints.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-straight-waypoints.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/straight-waypoints.architecture.json",
+    "card": "v350 C7",
+    "ok": true
+  },
+  {
+    "name": "v350-both-advisories.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-both-advisories.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/both-advisories.architecture.json",
+    "card": "v350 C7",
+    "ok": true
+  },
+  {
+    "name": "v350-facing-z.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-facing-z.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/facing-z.architecture.json",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-capacity-title.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-capacity-title.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/capacity-title.architecture.json",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-no-icon.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-no-icon.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/no-icon.architecture.json",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-duplicate-id.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-duplicate-id.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/duplicate-id.architecture.json",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-inside-edge.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-inside-edge.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/inside-edge.architecture.json",
+    "card": "v350 C7",
+    "ok": true
+  },
+  {
+    "name": "v350-large-inset.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-large-inset.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/large-inset.architecture.json",
+    "card": "v350 C7"
+  },
+  {
     "name": "v350-f46f46.architecture",
     "type": "architecture",
     "input": "tests/fixtures/diagrams/v350-f46f46.architecture.json",

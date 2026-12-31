@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "components": [
+    {
+      "id": "approval",
+      "type": "backend",
+      "label": "Customer approval service",
+      "pos": [
+        70,
+        70
+      ],
+      "size": [
+        314,
+        60
+      ],
+      "sublabel": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+      "tag": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+    }
+  ],
+  "connections": [],
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html"
+  }
+}

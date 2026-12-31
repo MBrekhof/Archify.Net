@@ -1,0 +1,90 @@
+[
+  {
+    "code": "clean-flow/edge-through-node",
+    "severity": "error",
+    "message": "[clean-flow/edge-through-node] architecture connections[1] \"n01\" -> \"n30\" crosses component \"n11\" (unrelated to this relationship) on segment 0 [477, 131] -> [477, 368] (2px clearance) — if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 1,
+      "from": "n01",
+      "to": "n30"
+    },
+    "evidence": {
+      "obstacleKind": "component",
+      "obstacleId": "n11",
+      "segmentIndex": 0,
+      "from": [
+        477,
+        131
+      ],
+      "to": [
+        477,
+        367.5
+      ],
+      "clearancePx": 2
+    },
+    "supportedFixes": [
+      "if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component"
+    ]
+  },
+  {
+    "code": "clean-flow/edge-through-node",
+    "severity": "error",
+    "message": "[clean-flow/edge-through-node] architecture connections[1] \"n01\" -> \"n30\" crosses component \"n20\" (unrelated to this relationship) on segment 2 [137, 368] -> [137, 604] (2px clearance) — if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 1,
+      "from": "n01",
+      "to": "n30"
+    },
+    "evidence": {
+      "obstacleKind": "component",
+      "obstacleId": "n20",
+      "segmentIndex": 2,
+      "from": [
+        137,
+        367.5
+      ],
+      "to": [
+        137,
+        604
+      ],
+      "clearancePx": 2
+    },
+    "supportedFixes": [
+      "if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component"
+    ]
+  },
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase architecture connections[0] \"n30\" -> \"n00\" crosses connections[1] \"n01\" -> \"n30\" at [277, 367.5] (segments 2 and 1) — if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "from": "n30",
+      "to": "n00"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 1,
+        "from": "n01",
+        "to": "n30"
+      },
+      "point": [
+        277,
+        367.5
+      ],
+      "segmentIndex": 2,
+      "otherSegmentIndex": 1
+    },
+    "supportedFixes": [
+      "if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
+    ]
+  }
+]

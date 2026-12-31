@@ -3,7 +3,7 @@ using static Archify.Net.RoutingGeometry;
 
 namespace Archify.Net;
 
-// routing-readability.mjs at v3.3.5: improveReadability, a partial of Router so the closure's shared state is the router's.
+// routing-readability.mjs at v3.5.0: improveReadability, a partial of Router so the closure's shared state is the router's.
 // The repairAutomaticPorts passes (straightenParallelCorridors, the endpoint turn of improveComplexRoutes,
 // uncrossEndpointPorts, simplifyResidualRoutes, separateNearbyLanes, separateParallelRuns) only run for automatic layout.
 public sealed partial class Router
@@ -89,6 +89,24 @@ public sealed partial class Router
         foreach (var entry in resolvedRoutes) if (FollowsPreferredCorridor(entry)) typeOwned.Add(entry.Conn);
         // Every typeOwned test in the ported passes sits beside the authored-geometry pair (:57, :61, :259, :278, :349, :920, :965).
         bool Untouchable(JsonObject conn) => typeOwned.Has(conn) || HasAuthoredRouteGeometry(conn) || Geometry.HasAuthoredLabelPlacement(conn);
+        // The lanes one port spacing beside every port that another route already has on the given sides.
+        List<double> OccupiedCuts(JsonObject conn, Sides sides, IEnumerable<RouteEntry> others, int axis)
+        {
+            var cuts = new List<double>();
+            foreach (var other in others)
+            {
+                var otherSides = selectedSides.Get(other.Conn)!;
+                var spacing = PortSpacing(conn, other.Conn);
+                foreach (var (id, side, point) in new[] { (other.Conn.Str("from"), otherSides.FromSide, other.Points[0]),
+                    (other.Conn.Str("to"), otherSides.ToSide, other.Points[^1]) })
+                {
+                    if ((id != conn.Str("from") || side != sides.FromSide) && (id != conn.Str("to") || side != sides.ToSide)) continue;
+                    cuts.Add(Coord(point, axis) - spacing);
+                    cuts.Add(Coord(point, axis) + spacing);
+                }
+            }
+            return cuts;
+        }
         Func<JsonObject, Sides?> SidesWith(JsonObject conn, Sides sides) => relation => ReferenceEquals(relation, conn) ? sides : selectedSides.Get(relation);
 
         void ImproveReciprocalPairs()
@@ -123,13 +141,22 @@ public sealed partial class Router
                 var others = resolvedRoutes.Where(entry => !ReferenceEquals(entry, first) && !ReferenceEquals(entry, second)).ToList();
                 var firstGeometry = ConnectionGeometry(conn, firstSides);
                 var secondGeometry = ConnectionGeometry(second.Conn, secondSides);
-                if (firstGeometry.Crowded || secondGeometry.Crowded) continue;
+                if (!alignFacingCorridors && (firstGeometry.Crowded || secondGeometry.Crowded)) continue;
+                var (a, b) = (firstGeometry.From, firstGeometry.To);
+                var low = (axis == 1 ? Math.Max(a.Y, b.Y) : Math.Max(a.X, b.X)) + AUTOMATIC_PORT_CORNER_GUTTER;
+                var high = (axis == 1 ? Math.Min(a.Y + a.Height, b.Y + b.Height) : Math.Min(a.X + a.Width, b.X + b.Width)) - AUTOMATIC_PORT_CORNER_GUTTER;
+                var minPairGap = PortSpacing(conn, second.Conn) - 0.0001;
+                if (alignFacingCorridors && (high < low || high - low < minPairGap)) continue;
                 var previousLabels = reservedLabels;
                 var improved = false;
                 reservedLabels = reservedLabels.Where(entry => !ReferenceEquals(entry.Conn, conn) && !ReferenceEquals(entry.Conn, second.Conn)).ToList();
                 try
                 {
-                    List<double> Lanes(ConnGeometry geometry) => new[] { Coord(geometry.Start, axis), Coord(geometry.End, axis) }.Distinct().ToList();
+                    List<double> Lanes(JsonObject relation, ConnGeometry geometry, Sides sides) => (alignFacingCorridors
+                        ? new[] { Coord(geometry.Start, axis), Coord(geometry.End, axis), low, high, (low + high) / 2 }
+                            .Concat(OccupiedCuts(relation, sides, others, axis).Where(lane => lane >= low && lane <= high))
+                            .Select(value => Math.Min(high, Math.Max(low, value)))
+                        : [Coord(geometry.Start, axis), Coord(geometry.End, axis)]).Distinct().ToList();
                     RouteEntry Direct(JsonObject relation, ConnGeometry geometry, double lane) =>
                         new(relation, [WithCoordinate(geometry.Start, axis, lane), WithCoordinate(geometry.End, axis, lane)]);
                     Sides? PairSides(JsonObject relation) => ReferenceEquals(relation, conn) ? firstSides
@@ -137,10 +164,11 @@ public sealed partial class Router
                     (RouteEntry First, RouteEntry Second, LabelRect? FirstRect, LabelRect? SecondRect)? best = null;
                     var bestCost = ReadabilityCost(conn, first.Points, [.. others, second])
                         + ReadabilityCost(second.Conn, second.Points, [.. others, first]);
-                    foreach (var firstLane in Lanes(firstGeometry))
+                    foreach (var firstLane in Lanes(conn, firstGeometry, firstSides))
                     {
-                        foreach (var secondLane in Lanes(secondGeometry))
+                        foreach (var secondLane in Lanes(second.Conn, secondGeometry, secondSides))
                         {
+                            if (alignFacingCorridors && Math.Abs(firstLane - secondLane) < minPairGap) continue;
                             var firstRoute = Direct(conn, firstGeometry, firstLane);
                             var secondRoute = Direct(second.Conn, secondGeometry, secondLane);
                             RouteEntry[] candidates = [firstRoute, secondRoute];
@@ -151,7 +179,8 @@ public sealed partial class Router
                                 var geometry = ReferenceEquals(item.entry.Conn, conn) ? firstGeometry : secondGeometry;
                                 if (!Geometry.PortHasCornerClearance(geometry.From, geometry.FromSide, item.entry.Points[0])
                                     || !Geometry.PortHasCornerClearance(geometry.To, geometry.ToSide, item.entry.Points[^1])) return false;
-                                return RouteIsClear(item.entry.Conn, item.entry.Points, geometry, [.. others, candidates[1 - item.index]]);
+                                return RouteIsClear(item.entry.Conn, item.entry.Points, alignFacingCorridors ? geometry with { Crowded = false } : geometry,
+                                    [.. others, candidates[1 - item.index]]);
                             })) continue;
                             var routes = others.Select(entry => entry.Points).Concat(candidates.Select(entry => entry.Points)).ToList();
                             var firstRect = LabelRectFor(conn, firstRoute.Points, routes, reservedLabels.Select(entry => entry.Rect));
@@ -256,7 +285,7 @@ public sealed partial class Router
                         || CrossingCount(conn, lane.Points, neighbors) > 0) return false;
                     if (!conn["label"].Truthy()) return true;
                     var baseline = start.Y + (index == 0 ? -10 : index == lanes.Count - 1 ? 16 : 3);
-                    var rect = ConnectionLabelBoxAt(conn, new((start.X + end.X) / 2, baseline));
+                    var rect = ConnectionLabelBoxAt(conn, new((start.X + end.X) / 2, baseline), spaciousLabels);
                     if (components.Values.Any(component => Geometry.RectsOverlap(rect, component, 2))
                         || !LabelClears(rect, conn, routes, labels, LabelInBounds)) return false;
                     lane.LabelAt = new(rect.Lx!.Value, rect.Ly!.Value);
@@ -268,7 +297,7 @@ public sealed partial class Router
                 {
                     var lane = byConnection.Get(entry.Conn)!;
                     entry.Points = lane.Points;
-                    CachePath(lane.Conn, new RoutedPath(Geometry.RoundedPath(lane.Points, 8), lane.Points, lane.LabelAt), lane.Sides);
+                    CachePath(lane.Conn, Rounded(lane.Points, lane.LabelAt), lane.Sides);
                     jointlyImproved.Add(lane.Conn);
                 }
                 reservedLabels = labels;
@@ -345,7 +374,7 @@ public sealed partial class Router
                     {
                         if (!routed.Points.All(WithinScene) || !RouteIsClear(conn, routed.Points, geometry, others)) continue;
                         if (onlyCrossings && CrossingCount(conn, routed.Points, others) >= crossingsBefore) continue;
-                        var cost = ReadabilityCost(conn, routed.Points, others);
+                        var cost = ReadabilityCost(conn, routed.Points, others, bestCost);
                         if (cost < bestCost)
                         {
                             var ownLabels = reservedLabels.Where(label => !ReferenceEquals(label.Conn, conn)).ToList();
@@ -376,6 +405,15 @@ public sealed partial class Router
             // them can run straight through facing sides inside that overlap.
             // Authored sides must already face. Keep the other paths and slots
             // fixed while testing whether the labels fit with the straight lane.
+            // Repeat until a pass straightens nothing: an outer route straightened
+            // late in a pass can free the lane an inner route needs, so a single
+            // pass leaves inner routes bent when they were evaluated first.
+            for (var pass = 0; pass < resolvedRoutes.Count && StraightenOnce(); pass += 1) { }
+        }
+
+        bool StraightenOnce()
+        {
+            var straightened = false;
             foreach (var entry in resolvedRoutes)
             {
                 var conn = entry.Conn;
@@ -399,10 +437,23 @@ public sealed partial class Router
                 var others = resolvedRoutes.Where(other => !ReferenceEquals(other, entry)).ToList();
                 var otherLabels = reservedLabels.Where(label => !ReferenceEquals(label.Conn, conn)).ToList();
                 var crossingsBefore = CrossingCount(conn, entry.Points, others);
-                foreach (var lane in new[] { Coord(start, axis), Coord(end, axis), (Coord(start, axis) + Coord(end, axis)) / 2, (low + high) / 2 }.Select(Clamp).Distinct())
+                var mid = (low + high) / 2;
+                var facingZ = alignFacingCorridors && entry.Points.Count == 4
+                    && selectedSides.Get(conn) is { } currentSides && currentSides.FromSide == facing.FromSide && currentSides.ToSide == facing.ToSide;
+                var lanes = new List<double> { Coord(start, axis), Coord(end, axis), (Coord(start, axis) + Coord(end, axis)) / 2, mid };
+                if (facingZ)
+                {
+                    var cuts = OccupiedCuts(conn, sides, others, axis).Where(lane => lane > low && lane < high).ToList();
+                    Js.Sort(cuts, (a, b) => FirstNonZero(Math.Abs(a - mid) - Math.Abs(b - mid), a - b));
+                    lanes = [.. lanes, Coord(entry.Points[0], axis), Coord(entry.Points[^1], axis), low, high, .. cuts];
+                    geometry = geometry with { Crowded = false };
+                }
+                foreach (var lane in lanes.Select(Clamp).Distinct())
                 {
                     List<Pt> points = [WithCoordinate(start, axis, lane), WithCoordinate(end, axis, lane)];
                     if (!points.All(WithinScene)
+                        || !Geometry.PortHasCornerClearance(from, sides.FromSide, points[0])
+                        || !Geometry.PortHasCornerClearance(to, sides.ToSide, points[1])
                         || !EndpointSlotsClear([new RouteEntry(conn, points)], others, SidesWith(conn, sides))
                         || !RouteIsClear(conn, points, geometry, others)
                         || !RouteClearsReservedLabels(conn, points)
@@ -412,9 +463,11 @@ public sealed partial class Router
                     CachePath(conn, Rounded(points), sides);
                     entry.Points = points;
                     reservedLabels = [.. otherLabels, .. rect is null ? [] : new[] { new ReservedLabel(conn, rect) }];
+                    straightened = true;
                     break;
                 }
             }
+            return straightened;
         }
 
         void SimplifyResidualRoutes()
@@ -619,7 +672,7 @@ public sealed partial class Router
                     if (exhausted) break;
                 }
                 if (best is not { } chosen) continue;
-                var routed = new RoutedPath(Geometry.RoundedPath(chosen.Points, 8), chosen.Points, LabelAtOf(chosen.Rect));
+                var routed = Rounded(chosen.Points, LabelAtOf(chosen.Rect));
                 if (acceptSimplification is not null && connections.Any(connection => connection["label"].Truthy())
                     && !acceptSimplification(other => pathCache.Get(other), other => ReferenceEquals(other, conn) ? routed : pathCache.Get(other))) continue;
                 CachePath(conn, routed, chosen.Sides);
@@ -770,7 +823,7 @@ public sealed partial class Router
                         || others.Any(other => CrossingPoints(next, other) > CrossingPoints(points, other))) continue;
                     var rect = LabelRectFor(conn, next, [.. others.Select(other => other.Points), next], labels.Select(label => label.Rect));
                     if (!LabelClears(rect, conn, others, labels)) continue;
-                    var routed = new RoutedPath(Geometry.RoundedPath(next, 8), next, LabelAtOf(rect));
+                    var routed = Rounded(next, LabelAtOf(rect));
                     if (acceptSimplification is not null && !acceptSimplification(other => pathCache.Get(other),
                         other => ReferenceEquals(other, conn) ? routed : pathCache.Get(other))) continue;
                     entry.Points = next;
@@ -824,7 +877,7 @@ public sealed partial class Router
                 var moves = new List<(List<Pt> Points, Sides Sides)>();
                 List<ParallelRun> longest = [.. before.Runs, .. before.Borders];
                 Js.Sort(longest, (a, b) => b.Overlap - a.Overlap);
-                foreach (var (index, across, separation, _, gap) in longest.Take(maxRunsPerRoute))
+                foreach (var (index, across, separation, _, _, gap, _) in longest.Take(maxRunsPerRoute))
                 {
                     var peer = Coord(points[index], across) - separation;
                     foreach (var direction in separation < 0 ? new[] { -1, 1 } : new[] { 1, -1 })
@@ -879,7 +932,7 @@ public sealed partial class Router
                     var gain = before.Debt + before.Frame - after.Debt - after.Frame;
                     var rect = LabelRectFor(conn, next, [.. others.Select(other => other.Points), next], labels.Select(label => label.Rect));
                     var hint = LabelClears(rect, conn, others, labels) ? rect : null;
-                    feasible.Add((new RoutedPath(Geometry.RoundedPath(next, 8), next, LabelAtOf(hint)), sides, hint, gain, RouteLength(next)));
+                    feasible.Add((Rounded(next, LabelAtOf(hint)), sides, hint, gain, RouteLength(next)));
                 }
                 // Provisional labels can block the best lane on paper. Check the
                 // final composition, including label ownership, before committing.
@@ -969,7 +1022,7 @@ public sealed partial class Router
                             var rect = LabelRectFor(candidate.Conn, candidate.Points, routes.Select(route => route.Points), nextLabels.Select(label => label.Rect));
                             var hint = LabelClears(rect, candidate.Conn, routes, nextLabels) ? rect : null;
                             if (hint is not null) nextLabels.Add(new(candidate.Conn, hint));
-                            alternatives.Set(candidate.Conn, new RoutedPath(Geometry.RoundedPath(candidate.Points, 8), candidate.Points, LabelAtOf(hint)));
+                            alternatives.Set(candidate.Conn, Rounded(candidate.Points, LabelAtOf(hint)));
                         }
                         compositions -= 1;
                         if (acceptSimplification is not null && !acceptSimplification(conn => pathCache.Get(conn),
@@ -1025,8 +1078,9 @@ public sealed partial class Router
                         {
                             honourReservedLabels = true;
                         }
-                        var cost = ReadabilityCost(conn, routed.Points, others);
-                        if (cost >= bestCost || !clear || !routed.Points.All(WithinScene)
+                        if (!clear || !routed.Points.All(WithinScene)) continue;
+                        var cost = ReadabilityCost(conn, routed.Points, others, bestCost);
+                        if (cost >= bestCost
                             || CrossingCount(conn, routed.Points, others) > CrossingCount(conn, entry.Points, others)
                             || !EndpointSlotsClear([new RouteEntry(conn, routed.Points)], others, SidesWith(conn, sides))) continue;
                         var labels = RelocatedLabelsFor(conn, routed, others);
@@ -1075,11 +1129,11 @@ public sealed partial class Router
                         {
                             var corner = Horizontal(sides.FromSide) ? new Pt(end.X, start.Y) : new Pt(start.X, end.Y);
                             var points = Geometry.NormalizeRoutePoints([start, corner, end]);
-                            var cost = ReadabilityCost(conn, points, others);
-                            if (cost >= bestCost || points.Count != 3 || !points.All(WithinScene)
-                                || !EndpointSlotsClear([new RouteEntry(conn, points)], others, SidesWith(conn, sides))
+                            if (points.Count != 3 || !points.All(WithinScene)
                                 || !RouteIsClear(conn, points, geometry with { Start = start, End = end, Crowded = false }, others)
-                                || CrossingCount(conn, points, others) > crossingsBefore) continue;
+                                || !EndpointSlotsClear([new RouteEntry(conn, points)], others, SidesWith(conn, sides))) continue;
+                            var cost = ReadabilityCost(conn, points, others, bestCost);
+                            if (cost >= bestCost || CrossingCount(conn, points, others) > crossingsBefore) continue;
                             var rect = LabelRectFor(conn, points, [.. others.Select(other => other.Points), points], labels.Select(label => label.Rect));
                             if (!LabelClears(rect, conn, others, labels) || (rect is not null && OverlapsComponent(rect))) continue;
                             best = (Rounded(points), sides, rect);

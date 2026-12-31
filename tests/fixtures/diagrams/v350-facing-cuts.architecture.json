@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Aimed",
+    "output": "aimed.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "pos": [
+        60,
+        200
+      ],
+      "size": [
+        140,
+        140
+      ]
+    },
+    {
+      "id": "b",
+      "type": "external",
+      "label": "B",
+      "pos": [
+        370,
+        260
+      ],
+      "size": [
+        140,
+        110
+      ]
+    },
+    {
+      "id": "c",
+      "type": "messagebus",
+      "label": "C",
+      "pos": [
+        370,
+        450
+      ],
+      "size": [
+        140,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "b",
+      "to": "a"
+    },
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "a",
+      "label": "events"
+    },
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "a"
+    },
+    {
+      "from": "b",
+      "to": "c",
+      "label": "events"
+    }
+  ]
+}

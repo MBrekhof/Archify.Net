@@ -1343,5 +1343,3429 @@
     }
    ]
   }
+ },
+ {
+  "type": "architecture",
+  "name": "frame-exit",
+  "source": "random search; a labelled route leaves a frame with a wider gap beside its side; the simplification runs twice; a jog found beside the middle; crossings of reciprocal siblings",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html"
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "external",
+     "label": "Worker",
+     "pos": [
+      76,
+      69
+     ],
+     "size": [
+      170,
+      80
+     ],
+     "sublabel": "retry with backoff"
+    },
+    {
+     "id": "n01",
+     "type": "frontend",
+     "label": "Fraud",
+     "pos": [
+      367,
+      85
+     ],
+     "size": [
+      200,
+      56
+     ]
+    },
+    {
+     "id": "n02",
+     "type": "security",
+     "label": "Auth",
+     "pos": [
+      714,
+      99
+     ],
+     "size": [
+      180,
+      80
+     ],
+     "sublabel": "SSE stream"
+    },
+    {
+     "id": "n10",
+     "type": "database",
+     "label": "Web App",
+     "pos": [
+      59,
+      250
+     ],
+     "size": [
+      150,
+      64
+     ],
+     "sublabel": "(manual)",
+     "icon": "database"
+    },
+    {
+     "id": "n11",
+     "type": "cloud",
+     "label": "Queue",
+     "pos": [
+      400,
+      290
+     ],
+     "size": [
+      190,
+      56
+     ],
+     "sublabel": "budget_exceeded"
+    },
+    {
+     "id": "n12",
+     "type": "security",
+     "label": "Fraud",
+     "pos": [
+      738,
+      266
+     ],
+     "size": [
+      160,
+      64
+     ],
+     "sublabel": "支付确认，请稍候"
+    },
+    {
+     "id": "n20",
+     "type": "database",
+     "label": "Redis",
+     "pos": [
+      48,
+      484
+     ],
+     "size": [
+      180,
+      56
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "n02",
+     "to": "n01"
+    },
+    {
+     "from": "n11",
+     "to": "n00",
+     "label": "cache miss",
+     "width": 3
+    },
+    {
+     "from": "n02",
+     "to": "n01",
+     "label": "a/b.c",
+     "change": "modified"
+    },
+    {
+     "from": "n20",
+     "to": "n02",
+     "id": "e477",
+     "fromSide": "right"
+    },
+    {
+     "from": "n01",
+     "to": "n00",
+     "id": "e654",
+     "label": "X",
+     "change": "removed",
+     "route": "orthogonal-h"
+    },
+    {
+     "from": "n02",
+     "to": "n20",
+     "id": "e344",
+     "label": "デプロイ完了",
+     "variant": "default"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "AWS us-west-2",
+     "wraps": [
+      "n10",
+      "n11",
+      "n12"
+     ],
+     "id": "b2"
+    },
+    {
+     "kind": "region",
+     "label": "JWT X events retry with backoff",
+     "wraps": [
+      "n01",
+      "n11"
+     ],
+     "pad": 25
+    }
+   ],
+   "cards": [
+    {
+     "dot": "cyan",
+     "title": "Card",
+     "items": [
+      "retry with backoff X budget_exceeded"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "three-row-shift",
+  "source": "upstream test suite; three rows: a small tag stays, the sublabel moves up with the title",
+  "reach": "data-node-label",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "components": [
+    {
+     "id": "approval",
+     "type": "backend",
+     "label": "Customer approval service",
+     "pos": [
+      70,
+      70
+     ],
+     "size": [
+      314,
+      60
+     ],
+     "sublabel": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+     "tag": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+    }
+   ],
+   "connections": [],
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html"
+   }
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "straight-waypoints",
+  "source": "random search; one outline run across waypoints on a straight line",
+  "reach": "architecture/outline-run",
+  "warns": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Aimed",
+    "output": "aimed.html"
+   },
+   "components": [
+    {
+     "id": "a",
+     "type": "security",
+     "label": "A",
+     "pos": [
+      40,
+      200
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "b",
+     "type": "external",
+     "label": "B",
+     "pos": [
+      640,
+      200
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "m",
+     "type": "cloud",
+     "label": "M",
+     "pos": [
+      320,
+      237
+     ],
+     "size": [
+      120,
+      60
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "a",
+     "to": "b",
+     "fromSide": "right",
+     "toSide": "left",
+     "via": [
+      [
+       240,
+       230
+      ],
+      [
+       400,
+       230
+      ]
+     ],
+     "label": "sync"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "both-advisories",
+  "source": "random search; outline runs beside a card and a frame, and a pinned label away from its line",
+  "reach": "architecture/label-drift",
+  "warns": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Aimed",
+    "output": "aimed.html"
+   },
+   "components": [
+    {
+     "id": "a",
+     "type": "frontend",
+     "label": "A",
+     "pos": [
+      40,
+      200
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "b",
+     "type": "cloud",
+     "label": "B",
+     "pos": [
+      640,
+      200
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "m",
+     "type": "messagebus",
+     "label": "M",
+     "pos": [
+      440,
+      247
+     ],
+     "size": [
+      120,
+      60
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "a",
+     "to": "b",
+     "fromSide": "right",
+     "toSide": "left",
+     "via": [
+      [
+       380,
+       230
+      ],
+      [
+       410,
+       230
+      ]
+     ],
+     "label": "sync",
+     "labelDy": -29
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Zone",
+     "wraps": [
+      "m"
+     ],
+     "pad": 33
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "facing-cuts",
+  "source": "random search; facing cards: lanes cut by occupied ports; the first simplification repeats",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Aimed",
+    "output": "aimed.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "A",
+     "pos": [
+      60,
+      200
+     ],
+     "size": [
+      140,
+      140
+     ]
+    },
+    {
+     "id": "b",
+     "type": "external",
+     "label": "B",
+     "pos": [
+      370,
+      260
+     ],
+     "size": [
+      140,
+      110
+     ]
+    },
+    {
+     "id": "c",
+     "type": "messagebus",
+     "label": "C",
+     "pos": [
+      370,
+      450
+     ],
+     "size": [
+      140,
+      60
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "b",
+     "to": "a"
+    },
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "a",
+     "label": "events"
+    },
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "a"
+    },
+    {
+     "from": "b",
+     "to": "c",
+     "label": "events"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "facing-z",
+  "source": "random search; facing cards: a Z straightened to an end of the shared overlap",
+  "reach": "clean-flow/edge-through-node",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "backend",
+     "label": "Object Storage",
+     "pos": [
+      70,
+      68
+     ],
+     "size": [
+      180,
+      72
+     ],
+     "sublabel": "支付确认，请稍候",
+     "tag": "デプロイ完了"
+    },
+    {
+     "id": "n01",
+     "type": "external",
+     "label": "Redis",
+     "pos": [
+      382,
+      71
+     ],
+     "size": [
+      190,
+      60
+     ]
+    },
+    {
+     "id": "n10",
+     "type": "cloud",
+     "label": "Web App",
+     "pos": [
+      84,
+      255
+     ],
+     "size": [
+      190,
+      60
+     ],
+     "sublabel": "verify token",
+     "tag": "read"
+    },
+    {
+     "id": "n11",
+     "type": "cloud",
+     "label": "Redis",
+     "pos": [
+      395,
+      250
+     ],
+     "size": [
+      160,
+      56
+     ]
+    },
+    {
+     "id": "n20",
+     "type": "database",
+     "label": "API Gateway",
+     "pos": [
+      66,
+      456
+     ],
+     "size": [
+      160,
+      60
+     ],
+     "change": "modified"
+    },
+    {
+     "id": "n30",
+     "type": "cloud",
+     "label": "支付网关",
+     "pos": [
+      37,
+      604
+     ],
+     "size": [
+      200,
+      80
+     ],
+     "tag": "SSE stream"
+    },
+    {
+     "id": "n31",
+     "type": "messagebus",
+     "label": "CDN",
+     "pos": [
+      417,
+      641
+     ],
+     "size": [
+      200,
+      80
+     ],
+     "sublabel": "SSE stream"
+    }
+   ],
+   "connections": [
+    {
+     "from": "n30",
+     "to": "n00",
+     "label": "POST /v1/uploads"
+    },
+    {
+     "from": "n01",
+     "to": "n30",
+     "variant": "default",
+     "route": "orthogonal-v"
+    },
+    {
+     "from": "n30",
+     "to": "n20",
+     "label": "支付确认，请稍候"
+    },
+    {
+     "from": "n10",
+     "to": "n11"
+    },
+    {
+     "from": "n01",
+     "to": "n11"
+    },
+    {
+     "from": "n10",
+     "to": "n00",
+     "id": "e716",
+     "width": 2,
+     "toSide": "bottom"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "events",
+     "wraps": [
+      "n00",
+      "n01"
+     ],
+     "pad": 33
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "bottom-rail",
+  "source": "random search; a changed diagram: a frame title on the bottom rail, another on a free anchor",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "cloud",
+     "label": "API Gateway",
+     "pos": [
+      60,
+      80
+     ],
+     "size": [
+      150,
+      64
+     ],
+     "sublabel": "a/b.c",
+     "tag": "retry with backoff",
+     "tone": "emerald"
+    },
+    {
+     "id": "n01",
+     "type": "cloud",
+     "label": "Web App",
+     "pos": [
+      450,
+      80
+     ],
+     "size": [
+      200,
+      56
+     ],
+     "icon": "gateway"
+    },
+    {
+     "id": "n02",
+     "type": "frontend",
+     "label": "Queue",
+     "pos": [
+      840,
+      80
+     ],
+     "size": [
+      180,
+      80
+     ],
+     "sublabel": "cache miss",
+     "href": "child.html"
+    },
+    {
+     "id": "n04",
+     "type": "external",
+     "label": "API Gateway",
+     "pos": [
+      1620,
+      80
+     ],
+     "size": [
+      200,
+      72
+     ],
+     "icon": "person"
+    },
+    {
+     "id": "n10",
+     "type": "security",
+     "label": "支付网关",
+     "pos": [
+      60,
+      230
+     ],
+     "size": [
+      170,
+      72
+     ],
+     "sublabel": "cache miss",
+     "tag": "retry with backoff"
+    },
+    {
+     "id": "n11",
+     "type": "database",
+     "label": "Queue",
+     "pos": [
+      450,
+      230
+     ],
+     "size": [
+      190,
+      64
+     ],
+     "sublabel": "retry with backoff",
+     "href": "child.html"
+    },
+    {
+     "id": "n12",
+     "type": "database",
+     "label": "Web App",
+     "pos": [
+      840,
+      230
+     ],
+     "size": [
+      180,
+      60
+     ],
+     "tag": "X"
+    },
+    {
+     "id": "n13",
+     "type": "external",
+     "label": "Redis",
+     "pos": [
+      1230,
+      230
+     ],
+     "size": [
+      190,
+      64
+     ],
+     "tag": "verify token"
+    },
+    {
+     "id": "n14",
+     "type": "frontend",
+     "label": "Object Storage",
+     "pos": [
+      1620,
+      230
+     ],
+     "size": [
+      200,
+      64
+     ],
+     "sublabel": "デプロイ完了",
+     "icon": "database"
+    }
+   ],
+   "connections": [
+    {
+     "from": "n10",
+     "to": "n01",
+     "label": "events"
+    },
+    {
+     "from": "n00",
+     "to": "n02"
+    },
+    {
+     "from": "n12",
+     "to": "n11",
+     "label": "JWT",
+     "emphasis": true,
+     "labelSegment": 1
+    },
+    {
+     "from": "n14",
+     "to": "n10",
+     "id": "e320",
+     "label": "src/app/main.ts"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "AWS us-west-2",
+     "wraps": [
+      "n00",
+      "n01",
+      "n02",
+      "n10",
+      "n11",
+      "n12",
+      "n13"
+     ],
+     "change": "modified"
+    },
+    {
+     "kind": "region",
+     "label": "Kubernetes cluster",
+     "wraps": [
+      "n02",
+      "n12"
+     ],
+     "id": "b2"
+    },
+    {
+     "kind": "region",
+     "label": "Kubernetes cluster",
+     "wraps": [
+      "n00",
+      "n01",
+      "n02",
+      "n10",
+      "n11",
+      "n12",
+      "n13"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "second-pass",
+  "source": "random search; a repaired route lets the simplification run again; a label no longer blocks",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Aimed",
+    "output": "aimed.html"
+   },
+   "components": [
+    {
+     "id": "c00",
+     "type": "database",
+     "label": "C00",
+     "pos": [
+      60,
+      60
+     ],
+     "size": [
+      100,
+      53
+     ]
+    },
+    {
+     "id": "c01",
+     "type": "external",
+     "label": "C01",
+     "pos": [
+      250,
+      40
+     ],
+     "size": [
+      120,
+      63
+     ]
+    },
+    {
+     "id": "c02",
+     "type": "external",
+     "label": "C02",
+     "pos": [
+      460,
+      40
+     ],
+     "size": [
+      120,
+      59
+     ]
+    },
+    {
+     "id": "c10",
+     "type": "cloud",
+     "label": "C10",
+     "pos": [
+      60,
+      180
+     ],
+     "size": [
+      100,
+      57
+     ]
+    },
+    {
+     "id": "c11",
+     "type": "external",
+     "label": "C11",
+     "pos": [
+      250,
+      180
+     ],
+     "size": [
+      120,
+      57
+     ]
+    },
+    {
+     "id": "c12",
+     "type": "database",
+     "label": "C12",
+     "pos": [
+      440,
+      160
+     ],
+     "size": [
+      100,
+      49
+     ]
+    },
+    {
+     "id": "c13",
+     "type": "messagebus",
+     "label": "C13",
+     "pos": [
+      640,
+      160
+     ],
+     "size": [
+      120,
+      53
+     ]
+    },
+    {
+     "id": "c14",
+     "type": "security",
+     "label": "C14",
+     "pos": [
+      860,
+      160
+     ],
+     "size": [
+      110,
+      53
+     ]
+    },
+    {
+     "id": "c20",
+     "type": "messagebus",
+     "label": "C20",
+     "pos": [
+      60,
+      300
+     ],
+     "size": [
+      90,
+      62
+     ]
+    },
+    {
+     "id": "c21",
+     "type": "external",
+     "label": "C21",
+     "pos": [
+      240,
+      300
+     ],
+     "size": [
+      110,
+      50
+     ]
+    },
+    {
+     "id": "c22",
+     "type": "frontend",
+     "label": "C22",
+     "pos": [
+      450,
+      280
+     ],
+     "size": [
+      110,
+      59
+     ]
+    },
+    {
+     "id": "c23",
+     "type": "cloud",
+     "label": "C23",
+     "pos": [
+      660,
+      280
+     ],
+     "size": [
+      90,
+      63
+     ]
+    },
+    {
+     "id": "c24",
+     "type": "backend",
+     "label": "C24",
+     "pos": [
+      850,
+      280
+     ],
+     "size": [
+      90,
+      60
+     ]
+    },
+    {
+     "id": "c30",
+     "type": "messagebus",
+     "label": "C30",
+     "pos": [
+      60,
+      420
+     ],
+     "size": [
+      110,
+      61
+     ]
+    },
+    {
+     "id": "c31",
+     "type": "database",
+     "label": "C31",
+     "pos": [
+      250,
+      420
+     ],
+     "size": [
+      120,
+      53
+     ]
+    },
+    {
+     "id": "c32",
+     "type": "frontend",
+     "label": "C32",
+     "pos": [
+      460,
+      410
+     ],
+     "size": [
+      90,
+      48
+     ]
+    },
+    {
+     "id": "c33",
+     "type": "backend",
+     "label": "C33",
+     "pos": [
+      650,
+      420
+     ],
+     "size": [
+      110,
+      53
+     ]
+    },
+    {
+     "id": "c34",
+     "type": "cloud",
+     "label": "C34",
+     "pos": [
+      840,
+      410
+     ],
+     "size": [
+      110,
+      58
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "c32",
+     "to": "c13"
+    },
+    {
+     "from": "c23",
+     "to": "c22"
+    },
+    {
+     "from": "c20",
+     "to": "c14"
+    },
+    {
+     "from": "c01",
+     "to": "c21"
+    },
+    {
+     "from": "c24",
+     "to": "c02"
+    },
+    {
+     "from": "c13",
+     "to": "c31",
+     "label": "write"
+    },
+    {
+     "from": "c11",
+     "to": "c10",
+     "fromSide": "left"
+    },
+    {
+     "from": "c02",
+     "to": "c00"
+    },
+    {
+     "from": "c20",
+     "to": "c30"
+    },
+    {
+     "from": "c22",
+     "to": "c21",
+     "label": "sync"
+    },
+    {
+     "from": "c11",
+     "to": "c02"
+    },
+    {
+     "from": "c34",
+     "to": "c02"
+    },
+    {
+     "from": "c32",
+     "to": "c01",
+     "fromSide": "bottom"
+    },
+    {
+     "from": "c01",
+     "to": "c24",
+     "fromSide": "top"
+    },
+    {
+     "from": "c31",
+     "to": "c11",
+     "label": "write"
+    },
+    {
+     "from": "c24",
+     "to": "c01",
+     "label": "write"
+    },
+    {
+     "from": "c00",
+     "to": "c21"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "capacity-title",
+  "source": "upstream test suite; the capacity size of a card from its title",
+  "reach": "architecture/component-label-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "components": [
+    {
+     "id": "approval",
+     "type": "backend",
+     "label": "Customer approval service",
+     "pos": [
+      70,
+      70
+     ],
+     "size": [
+      80,
+      76
+     ]
+    }
+   ],
+   "connections": [],
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html"
+   }
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "wrap-height",
+  "source": "random search; three rows on a card under 60 px keep one line each",
+  "reach": "data-node-label",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Aimed",
+    "output": "aimed.html"
+   },
+   "components": [
+    {
+     "id": "w0",
+     "type": "frontend",
+     "label": "Ledger é",
+     "pos": [
+      60,
+      80
+     ],
+     "size": [
+      90,
+      56
+     ],
+     "sublabel": "reads the",
+     "tag": "orders orders"
+    }
+   ],
+   "connections": []
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "title-under-card",
+  "source": "random search; a frame at the canvas edge: its title goes below the cards that block it",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Aimed",
+    "output": "aimed.html"
+   },
+   "components": [
+    {
+     "id": "p",
+     "type": "cloud",
+     "label": "P",
+     "pos": [
+      20,
+      0
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "q",
+     "type": "database",
+     "label": "Q",
+     "pos": [
+      260,
+      60
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "r",
+     "type": "cloud",
+     "label": "R",
+     "pos": [
+      100,
+      90
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "t",
+     "type": "database",
+     "label": "T",
+     "pos": [
+      260,
+      160
+     ],
+     "size": [
+      140,
+      60
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "r",
+     "to": "p"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Public subnet us-east-1a",
+     "wraps": [
+      "p",
+      "q"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "facing-crowded",
+  "source": "random search; facing pairs with crowded ports",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Aimed",
+    "output": "aimed.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "a",
+     "type": "external",
+     "label": "A",
+     "pos": [
+      60,
+      200
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "b",
+     "type": "frontend",
+     "label": "B",
+     "pos": [
+      410,
+      210
+     ],
+     "size": [
+      140,
+      140
+     ]
+    },
+    {
+     "id": "e",
+     "type": "frontend",
+     "label": "E",
+     "pos": [
+      60,
+      70
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "f",
+     "type": "database",
+     "label": "F",
+     "pos": [
+      760,
+      170
+     ],
+     "size": [
+      140,
+      100
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "a",
+     "to": "f"
+    },
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "a",
+     "label": "ack"
+    },
+    {
+     "from": "a",
+     "to": "b"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "no-icon",
+  "source": "random search; a squeezed title without an icon keeps its size",
+  "reach": "architecture/component-label-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Aimed",
+    "output": "aimed.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "w0",
+     "type": "external",
+     "label": "Notification Worker",
+     "pos": [
+      60,
+      80
+     ],
+     "size": [
+      100,
+      54
+     ],
+     "sublabel": "and retries ledger primary",
+     "tag": "orders",
+     "icon": "none"
+    },
+    {
+     "id": "w1",
+     "type": "messagebus",
+     "label": "API",
+     "pos": [
+      320,
+      80
+     ],
+     "size": [
+      150,
+      54
+     ],
+     "sublabel": "internationalization",
+     "brand": "redis"
+    },
+    {
+     "id": "w2",
+     "type": "messagebus",
+     "label": "Checkout Service",
+     "pos": [
+      580,
+      80
+     ],
+     "size": [
+      200,
+      54
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "w0",
+     "to": "w1"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "jog-order",
+  "source": "random search; the jog beside the middle is tried on the far side first",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Aimed",
+    "output": "aimed.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "a",
+     "type": "security",
+     "label": "A",
+     "pos": [
+      200,
+      60
+     ],
+     "size": [
+      140,
+      80
+     ]
+    },
+    {
+     "id": "b",
+     "type": "security",
+     "label": "B",
+     "pos": [
+      270,
+      410
+     ],
+     "size": [
+      140,
+      130
+     ]
+    },
+    {
+     "id": "c",
+     "type": "messagebus",
+     "label": "C",
+     "pos": [
+      500,
+      410
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "f",
+     "type": "frontend",
+     "label": "F",
+     "pos": [
+      160,
+      760
+     ],
+     "size": [
+      140,
+      110
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "b",
+     "to": "a"
+    },
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "a"
+    },
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "f",
+     "to": "a"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "title-below",
+  "source": "random search; a frame title moved to the bottom of a frame at the canvas edge",
+  "reach": "data-node-label",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "standard"
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "database",
+     "label": "Fraud",
+     "pos": [
+      77,
+      57
+     ],
+     "size": [
+      200,
+      56
+     ],
+     "sublabel": "read",
+     "tone": "violet"
+    },
+    {
+     "id": "n01",
+     "type": "cloud",
+     "label": "Web App",
+     "pos": [
+      337,
+      104
+     ],
+     "size": [
+      150,
+      80
+     ]
+    },
+    {
+     "id": "n02",
+     "type": "frontend",
+     "label": "CDN",
+     "pos": [
+      665,
+      62
+     ],
+     "size": [
+      160,
+      80
+     ],
+     "sublabel": "a/b.c"
+    }
+   ],
+   "connections": [],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Kubernetes cluster",
+     "wraps": [
+      "n00",
+      "n01",
+      "n02"
+     ],
+     "pad": 20
+    },
+    {
+     "kind": "region",
+     "label": "sg-api :443",
+     "wraps": [
+      "n00",
+      "n01",
+      "n02"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "生产环境",
+     "wraps": [
+      "n00",
+      "n01",
+      "n02"
+     ],
+     "id": "b1"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "duplicate-id",
+  "source": "random search; two boundaries with one id",
+  "reach": "architecture/duplicate-boundary-id",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Aimed",
+    "output": "aimed.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "p",
+     "type": "external",
+     "label": "P",
+     "pos": [
+      10,
+      30
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "q",
+     "type": "external",
+     "label": "Q",
+     "pos": [
+      250,
+      70
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "r",
+     "type": "cloud",
+     "label": "R",
+     "pos": [
+      40,
+      150
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "t",
+     "type": "cloud",
+     "label": "T",
+     "pos": [
+      250,
+      190
+     ],
+     "size": [
+      140,
+      60
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "t",
+     "to": "q",
+     "toSide": "top"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Public subnet us-east-1a",
+     "wraps": [
+      "q"
+     ],
+     "pad": 12
+    },
+    {
+     "kind": "region",
+     "label": "Public subnet us-east-1a",
+     "wraps": [
+      "r",
+      "t"
+     ],
+     "id": "x"
+    },
+    {
+     "kind": "security-group",
+     "label": "Production deployment boundary with a long title",
+     "wraps": [
+      "p"
+     ],
+     "id": "x"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "straighten-again",
+  "source": "random search; the straightening repeats until nothing changes",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "showcase",
+    "legend": {
+     "mode": "auto"
+    }
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "frontend",
+     "label": "Auth",
+     "pos": [
+      73,
+      73
+     ],
+     "size": [
+      160,
+      64
+     ],
+     "sublabel": "src/app/main.ts",
+     "tag": "X"
+    },
+    {
+     "id": "n01",
+     "type": "frontend",
+     "label": "Worker",
+     "pos": [
+      453,
+      79
+     ],
+     "size": [
+      190,
+      72
+     ]
+    },
+    {
+     "id": "n02",
+     "type": "cloud",
+     "label": "budget_exceeded SSE stream",
+     "pos": [
+      823,
+      68
+     ],
+     "size": [
+      170,
+      60
+     ]
+    },
+    {
+     "id": "n03",
+     "type": "database",
+     "label": "Fraud",
+     "pos": [
+      1222,
+      67
+     ],
+     "size": [
+      160,
+      64
+     ],
+     "sublabel": "支付确认，请稍候",
+     "brand": "docker"
+    }
+   ],
+   "connections": [
+    {
+     "from": "n01",
+     "to": "n02"
+    },
+    {
+     "from": "n03",
+     "to": "n02"
+    },
+    {
+     "from": "n00",
+     "to": "n01",
+     "label": "retry with backoff"
+    },
+    {
+     "from": "n00",
+     "to": "n01",
+     "label": "read",
+     "route": "auto"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "frame-exit-short",
+  "source": "random search; a route that does not reach past the frame keeps the narrow gap",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "standard"
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "messagebus",
+     "label": "Billing Service",
+     "pos": [
+      60,
+      80
+     ],
+     "size": [
+      160,
+      60
+     ],
+     "sublabel": "X"
+    },
+    {
+     "id": "n01",
+     "type": "database",
+     "label": "支付网关",
+     "pos": [
+      420,
+      80
+     ],
+     "size": [
+      150,
+      60
+     ]
+    },
+    {
+     "id": "n10",
+     "type": "cloud",
+     "label": "Orders DB",
+     "pos": [
+      60,
+      260
+     ],
+     "size": [
+      180,
+      72
+     ]
+    },
+    {
+     "id": "n11",
+     "type": "messagebus",
+     "label": "Worker",
+     "pos": [
+      420,
+      260
+     ],
+     "size": [
+      180,
+      64
+     ],
+     "sublabel": "src/app/main.ts"
+    }
+   ],
+   "connections": [
+    {
+     "from": "n00",
+     "to": "n11",
+     "id": "e861",
+     "label": "cache miss"
+    },
+    {
+     "from": "n11",
+     "to": "n00",
+     "id": "e620",
+     "label": "支付确认，请稍候",
+     "emphasis": true
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "POST /v1/uploads X X all checks pass all checks pass",
+     "wraps": [
+      "n01",
+      "n11"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "canvas-left",
+  "source": "random search; a frame clamped to the left canvas edge",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "backend",
+     "label": "Queue",
+     "pos": [
+      41,
+      94
+     ],
+     "size": [
+      150,
+      80
+     ],
+     "sublabel": "X",
+     "tag": "events"
+    },
+    {
+     "id": "n01",
+     "type": "messagebus",
+     "label": "CDN",
+     "pos": [
+      341,
+      100
+     ],
+     "size": [
+      180,
+      56
+     ],
+     "sublabel": "cache miss",
+     "brand": "github"
+    },
+    {
+     "id": "n11",
+     "type": "security",
+     "label": "Orders DB",
+     "pos": [
+      354,
+      287
+     ],
+     "size": [
+      180,
+      72
+     ],
+     "sublabel": "SSE stream"
+    }
+   ],
+   "connections": [
+    {
+     "from": "n00",
+     "to": "n11",
+     "variant": "security"
+    },
+    {
+     "from": "n11",
+     "to": "n01"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Kubernetes cluster",
+     "wraps": [
+      "n00"
+     ],
+     "change": "added"
+    },
+    {
+     "kind": "region",
+     "label": "private subnet",
+     "wraps": [
+      "n00",
+      "n01"
+     ],
+     "pad": 44
+    },
+    {
+     "kind": "region",
+     "label": "生产环境",
+     "wraps": [
+      "n11"
+     ],
+     "id": "b1"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "corridors",
+  "source": "random search; 82 cards: the grid search in corridors, the wider one, the cards with a route first, and a corridor equal to the last",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Aimed",
+    "output": "aimed.html",
+    "quality_profile": "standard"
+   },
+   "components": [
+    {
+     "id": "h0x0",
+     "type": "cloud",
+     "label": "H0X0",
+     "pos": [
+      60,
+      60
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h0x2",
+     "type": "messagebus",
+     "label": "H0X2",
+     "pos": [
+      510,
+      60
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h0x3",
+     "type": "external",
+     "label": "H0X3",
+     "pos": [
+      730,
+      60
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h0x4",
+     "type": "messagebus",
+     "label": "H0X4",
+     "pos": [
+      940,
+      60
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h0x5",
+     "type": "database",
+     "label": "H0X5",
+     "pos": [
+      1170,
+      60
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h0x6",
+     "type": "backend",
+     "label": "H0X6",
+     "pos": [
+      1390,
+      60
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h0x7",
+     "type": "external",
+     "label": "H0X7",
+     "pos": [
+      1600,
+      60
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h0x8",
+     "type": "messagebus",
+     "label": "H0X8",
+     "pos": [
+      1820,
+      60
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "h0x9",
+     "type": "frontend",
+     "label": "H0X9",
+     "pos": [
+      2050,
+      60
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h1x0",
+     "type": "messagebus",
+     "label": "H1X0",
+     "pos": [
+      60,
+      182
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "h1x1",
+     "type": "cloud",
+     "label": "H1X1",
+     "pos": [
+      290,
+      182
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h1x2",
+     "type": "frontend",
+     "label": "H1X2",
+     "pos": [
+      510,
+      182
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h1x3",
+     "type": "external",
+     "label": "H1X3",
+     "pos": [
+      730,
+      182
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h1x4",
+     "type": "security",
+     "label": "H1X4",
+     "pos": [
+      940,
+      182
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h1x5",
+     "type": "security",
+     "label": "H1X5",
+     "pos": [
+      1180,
+      182
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "h1x6",
+     "type": "cloud",
+     "label": "H1X6",
+     "pos": [
+      1380,
+      182
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h1x7",
+     "type": "database",
+     "label": "H1X7",
+     "pos": [
+      1610,
+      182
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h1x8",
+     "type": "security",
+     "label": "H1X8",
+     "pos": [
+      1830,
+      182
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h1x9",
+     "type": "security",
+     "label": "H1X9",
+     "pos": [
+      2060,
+      182
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h2x0",
+     "type": "security",
+     "label": "H2X0",
+     "pos": [
+      60,
+      304
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "h2x1",
+     "type": "database",
+     "label": "H2X1",
+     "pos": [
+      300,
+      304
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "h2x2",
+     "type": "security",
+     "label": "H2X2",
+     "pos": [
+      520,
+      304
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h2x3",
+     "type": "external",
+     "label": "H2X3",
+     "pos": [
+      730,
+      304
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h2x5",
+     "type": "messagebus",
+     "label": "H2X5",
+     "pos": [
+      1180,
+      304
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h2x6",
+     "type": "cloud",
+     "label": "H2X6",
+     "pos": [
+      1380,
+      304
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h2x7",
+     "type": "backend",
+     "label": "H2X7",
+     "pos": [
+      1600,
+      304
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "h2x8",
+     "type": "messagebus",
+     "label": "H2X8",
+     "pos": [
+      1820,
+      304
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h2x9",
+     "type": "database",
+     "label": "H2X9",
+     "pos": [
+      2060,
+      304
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "h3x0",
+     "type": "frontend",
+     "label": "H3X0",
+     "pos": [
+      60,
+      426
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h3x1",
+     "type": "cloud",
+     "label": "H3X1",
+     "pos": [
+      290,
+      426
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h3x2",
+     "type": "security",
+     "label": "H3X2",
+     "pos": [
+      500,
+      426
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h3x3",
+     "type": "external",
+     "label": "H3X3",
+     "pos": [
+      730,
+      426
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h3x4",
+     "type": "external",
+     "label": "H3X4",
+     "pos": [
+      950,
+      426
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h3x5",
+     "type": "cloud",
+     "label": "H3X5",
+     "pos": [
+      1170,
+      426
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h3x6",
+     "type": "security",
+     "label": "H3X6",
+     "pos": [
+      1400,
+      426
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h3x8",
+     "type": "backend",
+     "label": "H3X8",
+     "pos": [
+      1830,
+      426
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "h3x9",
+     "type": "frontend",
+     "label": "H3X9",
+     "pos": [
+      2050,
+      426
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h4x0",
+     "type": "external",
+     "label": "H4X0",
+     "pos": [
+      80,
+      548
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h4x1",
+     "type": "backend",
+     "label": "H4X1",
+     "pos": [
+      290,
+      548
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h4x3",
+     "type": "backend",
+     "label": "H4X3",
+     "pos": [
+      730,
+      548
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h4x4",
+     "type": "cloud",
+     "label": "H4X4",
+     "pos": [
+      940,
+      548
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h4x5",
+     "type": "messagebus",
+     "label": "H4X5",
+     "pos": [
+      1160,
+      548
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h4x6",
+     "type": "external",
+     "label": "H4X6",
+     "pos": [
+      1400,
+      548
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h4x7",
+     "type": "backend",
+     "label": "H4X7",
+     "pos": [
+      1600,
+      548
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h4x8",
+     "type": "database",
+     "label": "H4X8",
+     "pos": [
+      1830,
+      548
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "h4x9",
+     "type": "security",
+     "label": "H4X9",
+     "pos": [
+      2040,
+      548
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h5x0",
+     "type": "messagebus",
+     "label": "H5X0",
+     "pos": [
+      60,
+      670
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h5x1",
+     "type": "database",
+     "label": "H5X1",
+     "pos": [
+      290,
+      670
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h5x2",
+     "type": "backend",
+     "label": "H5X2",
+     "pos": [
+      520,
+      670
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h5x3",
+     "type": "database",
+     "label": "H5X3",
+     "pos": [
+      740,
+      670
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h5x4",
+     "type": "messagebus",
+     "label": "H5X4",
+     "pos": [
+      940,
+      670
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h5x5",
+     "type": "database",
+     "label": "H5X5",
+     "pos": [
+      1170,
+      670
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h5x6",
+     "type": "messagebus",
+     "label": "H5X6",
+     "pos": [
+      1380,
+      670
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "h5x7",
+     "type": "backend",
+     "label": "H5X7",
+     "pos": [
+      1610,
+      670
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h5x8",
+     "type": "messagebus",
+     "label": "H5X8",
+     "pos": [
+      1820,
+      670
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "h5x9",
+     "type": "cloud",
+     "label": "H5X9",
+     "pos": [
+      2060,
+      670
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h6x0",
+     "type": "security",
+     "label": "H6X0",
+     "pos": [
+      80,
+      792
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "h6x2",
+     "type": "backend",
+     "label": "H6X2",
+     "pos": [
+      500,
+      792
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h6x4",
+     "type": "cloud",
+     "label": "H6X4",
+     "pos": [
+      950,
+      792
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h6x6",
+     "type": "backend",
+     "label": "H6X6",
+     "pos": [
+      1400,
+      792
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "h6x7",
+     "type": "external",
+     "label": "H6X7",
+     "pos": [
+      1600,
+      792
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h6x8",
+     "type": "cloud",
+     "label": "H6X8",
+     "pos": [
+      1840,
+      792
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h6x9",
+     "type": "security",
+     "label": "H6X9",
+     "pos": [
+      2060,
+      792
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h7x0",
+     "type": "cloud",
+     "label": "H7X0",
+     "pos": [
+      60,
+      914
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h7x1",
+     "type": "backend",
+     "label": "H7X1",
+     "pos": [
+      290,
+      914
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h7x2",
+     "type": "database",
+     "label": "H7X2",
+     "pos": [
+      520,
+      914
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h7x3",
+     "type": "backend",
+     "label": "H7X3",
+     "pos": [
+      720,
+      914
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h7x5",
+     "type": "external",
+     "label": "H7X5",
+     "pos": [
+      1160,
+      914
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "h7x6",
+     "type": "security",
+     "label": "H7X6",
+     "pos": [
+      1390,
+      914
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h7x7",
+     "type": "cloud",
+     "label": "H7X7",
+     "pos": [
+      1620,
+      914
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "h7x8",
+     "type": "messagebus",
+     "label": "H7X8",
+     "pos": [
+      1820,
+      914
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h7x9",
+     "type": "frontend",
+     "label": "H7X9",
+     "pos": [
+      2050,
+      914
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h8x0",
+     "type": "cloud",
+     "label": "H8X0",
+     "pos": [
+      60,
+      1036
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h8x1",
+     "type": "backend",
+     "label": "H8X1",
+     "pos": [
+      300,
+      1036
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h8x2",
+     "type": "database",
+     "label": "H8X2",
+     "pos": [
+      510,
+      1036
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h8x3",
+     "type": "messagebus",
+     "label": "H8X3",
+     "pos": [
+      740,
+      1036
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h8x4",
+     "type": "frontend",
+     "label": "H8X4",
+     "pos": [
+      950,
+      1036
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h8x5",
+     "type": "messagebus",
+     "label": "H8X5",
+     "pos": [
+      1170,
+      1036
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h8x6",
+     "type": "database",
+     "label": "H8X6",
+     "pos": [
+      1390,
+      1036
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "h8x7",
+     "type": "external",
+     "label": "H8X7",
+     "pos": [
+      1600,
+      1036
+     ],
+     "size": [
+      140,
+      60
+     ]
+    },
+    {
+     "id": "h8x8",
+     "type": "frontend",
+     "label": "H8X8",
+     "pos": [
+      1820,
+      1036
+     ],
+     "size": [
+      110,
+      60
+     ]
+    },
+    {
+     "id": "h8x9",
+     "type": "messagebus",
+     "label": "H8X9",
+     "pos": [
+      2050,
+      1036
+     ],
+     "size": [
+      110,
+      60
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "h0x0",
+     "to": "h0x3"
+    },
+    {
+     "from": "h0x2",
+     "to": "h0x5"
+    },
+    {
+     "from": "h0x4",
+     "to": "h0x7"
+    },
+    {
+     "from": "h0x6",
+     "to": "h0x7"
+    },
+    {
+     "from": "h0x8",
+     "to": "h0x9"
+    },
+    {
+     "from": "h1x0",
+     "to": "h1x2"
+    },
+    {
+     "from": "h1x1",
+     "to": "h1x2"
+    },
+    {
+     "from": "h1x2",
+     "to": "h1x5"
+    },
+    {
+     "from": "h1x3",
+     "to": "h1x6"
+    },
+    {
+     "from": "h1x4",
+     "to": "h1x7"
+    },
+    {
+     "from": "h1x5",
+     "to": "h1x8"
+    },
+    {
+     "from": "h1x6",
+     "to": "h1x7"
+    },
+    {
+     "from": "h1x7",
+     "to": "h1x8"
+    },
+    {
+     "from": "h1x8",
+     "to": "h2x0"
+    },
+    {
+     "from": "h2x0",
+     "to": "h2x3"
+    },
+    {
+     "from": "h2x2",
+     "to": "h2x6"
+    },
+    {
+     "from": "h2x3",
+     "to": "h2x7"
+    },
+    {
+     "from": "h2x5",
+     "to": "h2x7"
+    },
+    {
+     "from": "h2x6",
+     "to": "h2x7"
+    },
+    {
+     "from": "h2x7",
+     "to": "h2x8"
+    },
+    {
+     "from": "h2x9",
+     "to": "h3x2"
+    },
+    {
+     "from": "h3x1",
+     "to": "h3x3"
+    },
+    {
+     "from": "h3x2",
+     "to": "h3x5"
+    },
+    {
+     "from": "h3x4",
+     "to": "h3x5"
+    },
+    {
+     "from": "h3x5",
+     "to": "h3x8"
+    },
+    {
+     "from": "h3x6",
+     "to": "h3x8"
+    },
+    {
+     "from": "h3x9",
+     "to": "h4x3"
+    },
+    {
+     "from": "h4x1",
+     "to": "h4x5"
+    },
+    {
+     "from": "h4x3",
+     "to": "h4x6"
+    },
+    {
+     "from": "h4x5",
+     "to": "h4x7"
+    },
+    {
+     "from": "h4x7",
+     "to": "h5x0"
+    },
+    {
+     "from": "h4x8",
+     "to": "h5x0"
+    },
+    {
+     "from": "h4x9",
+     "to": "h5x2"
+    },
+    {
+     "from": "h5x0",
+     "to": "h5x2"
+    },
+    {
+     "from": "h5x2",
+     "to": "h5x4"
+    },
+    {
+     "from": "h5x3",
+     "to": "h5x5"
+    },
+    {
+     "from": "h5x4",
+     "to": "h5x6"
+    },
+    {
+     "from": "h5x6",
+     "to": "h5x7"
+    },
+    {
+     "from": "h5x7",
+     "to": "h5x8"
+    },
+    {
+     "from": "h5x8",
+     "to": "h6x2"
+    },
+    {
+     "from": "h5x9",
+     "to": "h6x2"
+    },
+    {
+     "from": "h6x0",
+     "to": "h6x6"
+    },
+    {
+     "from": "h6x4",
+     "to": "h6x7"
+    },
+    {
+     "from": "h6x6",
+     "to": "h6x7"
+    },
+    {
+     "from": "h6x7",
+     "to": "h6x9"
+    },
+    {
+     "from": "h6x9",
+     "to": "h7x0"
+    },
+    {
+     "from": "h7x1",
+     "to": "h7x3"
+    },
+    {
+     "from": "h7x2",
+     "to": "h7x6"
+    },
+    {
+     "from": "h7x3",
+     "to": "h7x7"
+    },
+    {
+     "from": "h7x5",
+     "to": "h7x7"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "inside-edge",
+  "source": "PORT-056 implementation review; a line beside the top of a thin card, not beside its bottom",
+  "reach": "architecture/outline-run",
+  "warns": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Thin card outline",
+    "output": "thin-card.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "A",
+     "pos": [
+      40,
+      67
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "b",
+     "type": "backend",
+     "label": "B",
+     "pos": [
+      360,
+      67
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "c",
+     "type": "backend",
+     "label": "C",
+     "pos": [
+      200,
+      100
+     ],
+     "size": [
+      120,
+      20
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "a",
+     "to": "b"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "large-inset",
+  "source": "PORT-056 implementation review; the minimum width of a card with a large title inset",
+  "reach": "architecture/component-label-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Large inset",
+    "output": "large-inset.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "MMMMMMMM",
+     "href": "x.html",
+     "pos": [
+      40,
+      40
+     ],
+     "size": [
+      100,
+      48
+     ]
+    }
+   ]
+  }
  }
 ]

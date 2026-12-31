@@ -157,7 +157,7 @@ public sealed partial class ArchitectureCompiler
         static JsMap<JsonObject, CrossingPath> Paths(ArchScene scene)
         {
             var paths = new JsMap<JsonObject, CrossingPath>();
-            foreach (var route in scene.Routes) paths.Set(route.Relation, RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(route.Points, 8)));
+            foreach (var route in scene.Routes) paths.Set(route.Relation, RouteCrossings.PrepareCrossingPath(ConnectorStyle.ConnectorPathSegments(route.Points)));
             return paths;
         }
         var oldPaths = Paths(before);

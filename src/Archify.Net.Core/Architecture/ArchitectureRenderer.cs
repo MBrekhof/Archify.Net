@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// render-architecture.mjs at v3.3.5: compile, then validateWithRepairs (ArchitectureRepairs). `--layout-json` becomes the
+// render-architecture.mjs at v3.5.0: compile, then validateWithRepairs (ArchitectureRepairs). `--layout-json` becomes the
 // LayoutReport on the result and writeDiagram's HTML is returned by the facade.
 public sealed class ArchitectureRenderer : IDiagramRenderer
 {
@@ -10,6 +10,8 @@ public sealed class ArchitectureRenderer : IDiagramRenderer
     {
         var compiled = new ArchitectureCompiler(ctx);
         var svg = ArchitectureRepairs.ValidateWithRepairs(ctx, compiled, layoutJsonMode: false)!;
+        // Upstream prints them when it writes the file: a refused or merely measured diagram has none.
+        foreach (var advisory in compiled.RouteAdvisories()) ctx.Diagnostics.Record(advisory);
         return (svg, ctx.Diagram.Arr("cards"), new LayoutReport(compiled.BuildLayoutReport()));
     }
 

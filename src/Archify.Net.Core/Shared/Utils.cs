@@ -150,6 +150,8 @@ public static class Utils
         var selected = icon ?? kind;
         var normalized = SigilShape.ContainsKey(selected) ? selected : "neutral";
         var resolvedTone = SigilTone.GetValueOrDefault(tone ?? kind) ?? "external";
+        // `badgeSize ?`: a tile rounded down to 0 draws the plain glyph.
+        if (badgeSize == 0) badgeSize = null;
         var scale = badgeSize is { } badge ? badge / SigilBadgeSize : size / 16;
         var tile = badgeSize is null ? "" : "<rect class=\"sigil-badge\" x=\"-4\" y=\"-4\" width=\"24\" height=\"24\" rx=\"6.5\"/>";
         return $"<g aria-hidden=\"true\" data-semantic-sigil=\"{Esc(normalized)}\" class=\"semantic-sigil s-{resolvedTone}\" transform=\"translate({Js.Num(x)} {Js.Num(y)}) scale({Js.Num(scale)})\">{tile}\n" +

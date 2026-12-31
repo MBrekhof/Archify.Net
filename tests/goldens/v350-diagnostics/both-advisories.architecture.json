@@ -1,0 +1,61 @@
+[
+  {
+    "code": "architecture/outline-run",
+    "severity": "warning",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "from": "a",
+      "to": "b",
+      "path": "/connections/0"
+    },
+    "message": "The \"sync\" line runs 16 px from the top edge of \"Zone\" for 170 px (closest of 2 runs).",
+    "evidence": {
+      "runs": [
+        {
+          "frameLabel": "Zone",
+          "frameKind": "security-group",
+          "frameIndex": 0,
+          "side": "top",
+          "segmentIndex": 2,
+          "distancePx": 16,
+          "overlapLengthPx": 170
+        },
+        {
+          "componentId": "m",
+          "side": "top",
+          "segmentIndex": 2,
+          "distancePx": 17,
+          "overlapLengthPx": 104
+        }
+      ],
+      "thresholdPx": 24,
+      "minimumOverlapPx": 12
+    },
+    "supportedFixes": [
+      "If the line is hard to follow, leave more space between the cards you can move."
+    ]
+  },
+  {
+    "code": "architecture/label-drift",
+    "severity": "warning",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "from": "a",
+      "to": "b",
+      "path": "/connections/0"
+    },
+    "message": "The \"sync\" label is 35 px from its line (\"A\" → \"B\").",
+    "evidence": {
+      "label": "sync",
+      "distancePx": 35,
+      "thresholdPx": 24
+    },
+    "supportedFixes": [
+      "If the label can move, adjust labelDy on connections[0]. Keep it clear of cards and other lines."
+    ]
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Large inset",
+    "output": "large-inset.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "MMMMMMMM",
+      "href": "x.html",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        100,
+        48
+      ]
+    }
+  ]
+}

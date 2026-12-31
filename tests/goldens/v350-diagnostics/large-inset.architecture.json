@@ -1,0 +1,36 @@
+[
+  {
+    "code": "architecture/component-label-overflow",
+    "severity": "error",
+    "message": "Label \"MMMMMMMM\" (~112px required) is wider than component \"a\" (100px) — shorten the label or widen size.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "a",
+      "path": "/components/0/label"
+    },
+    "evidence": {
+      "text": "MMMMMMMM",
+      "estimatedWidthPx": 64,
+      "availableWidthPx": 52,
+      "verifiedRepair": {
+        "kind": "optional-component-size",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/0/size",
+            "value": [
+              122,
+              48
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored component sizes are flexible, apply these edits together: set /components/0/size to [122,48].",
+      "shorten component \"a\" label \"MMMMMMMM\" while preserving its meaning",
+      "or widen component \"a\" to at least 112px"
+    ]
+  }
+]

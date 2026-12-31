@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "backend",
+      "label": "Queue",
+      "pos": [
+        41,
+        94
+      ],
+      "size": [
+        150,
+        80
+      ],
+      "sublabel": "X",
+      "tag": "events"
+    },
+    {
+      "id": "n01",
+      "type": "messagebus",
+      "label": "CDN",
+      "pos": [
+        341,
+        100
+      ],
+      "size": [
+        180,
+        56
+      ],
+      "sublabel": "cache miss",
+      "brand": "github"
+    },
+    {
+      "id": "n11",
+      "type": "security",
+      "label": "Orders DB",
+      "pos": [
+        354,
+        287
+      ],
+      "size": [
+        180,
+        72
+      ],
+      "sublabel": "SSE stream"
+    }
+  ],
+  "connections": [
+    {
+      "from": "n00",
+      "to": "n11",
+      "variant": "security"
+    },
+    {
+      "from": "n11",
+      "to": "n01"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Kubernetes cluster",
+      "wraps": [
+        "n00"
+      ],
+      "change": "added"
+    },
+    {
+      "kind": "region",
+      "label": "private subnet",
+      "wraps": [
+        "n00",
+        "n01"
+      ],
+      "pad": 44
+    },
+    {
+      "kind": "region",
+      "label": "生产环境",
+      "wraps": [
+        "n11"
+      ],
+      "id": "b1"
+    }
+  ]
+}

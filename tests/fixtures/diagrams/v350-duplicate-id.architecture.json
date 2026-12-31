@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Aimed",
+    "output": "aimed.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "p",
+      "type": "external",
+      "label": "P",
+      "pos": [
+        10,
+        30
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "q",
+      "type": "external",
+      "label": "Q",
+      "pos": [
+        250,
+        70
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "r",
+      "type": "cloud",
+      "label": "R",
+      "pos": [
+        40,
+        150
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "t",
+      "type": "cloud",
+      "label": "T",
+      "pos": [
+        250,
+        190
+      ],
+      "size": [
+        140,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "t",
+      "to": "q",
+      "toSide": "top"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Public subnet us-east-1a",
+      "wraps": [
+        "q"
+      ],
+      "pad": 12
+    },
+    {
+      "kind": "region",
+      "label": "Public subnet us-east-1a",
+      "wraps": [
+        "r",
+        "t"
+      ],
+      "id": "x"
+    },
+    {
+      "kind": "security-group",
+      "label": "Production deployment boundary with a long title",
+      "wraps": [
+        "p"
+      ],
+      "id": "x"
+    }
+  ]
+}

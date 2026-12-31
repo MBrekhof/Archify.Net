@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Aimed",
+    "output": "aimed.html"
+  },
+  "components": [
+    {
+      "id": "p",
+      "type": "cloud",
+      "label": "P",
+      "pos": [
+        20,
+        0
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "q",
+      "type": "database",
+      "label": "Q",
+      "pos": [
+        260,
+        60
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "r",
+      "type": "cloud",
+      "label": "R",
+      "pos": [
+        100,
+        90
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "t",
+      "type": "database",
+      "label": "T",
+      "pos": [
+        260,
+        160
+      ],
+      "size": [
+        140,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "r",
+      "to": "p"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Public subnet us-east-1a",
+      "wraps": [
+        "p",
+        "q"
+      ]
+    }
+  ]
+}

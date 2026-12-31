@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Aimed",
+    "output": "aimed.html"
+  },
+  "components": [
+    {
+      "id": "w0",
+      "type": "frontend",
+      "label": "Ledger é",
+      "pos": [
+        60,
+        80
+      ],
+      "size": [
+        90,
+        56
+      ],
+      "sublabel": "reads the",
+      "tag": "orders orders"
+    }
+  ],
+  "connections": []
+}

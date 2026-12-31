@@ -111,7 +111,7 @@ public sealed partial class ArchitectureCompiler
                     moves.Add(moved);
                 }
             }
-            moves.AddRange(PlacementCandidates.FrameLanePlacements(initial, connections, affected, BoundsFor).Take(4));
+            moves.AddRange(PlacementCandidates.FrameLanePlacements(initial, connections, affected, boxes => BoundsFor(boxes)).Take(4));
             foreach (var moved in moves)
             {
                 var proposal = RoutePlacementCandidate(RefitBoxesToMargin(moved, BoundsFor(moved).Select(boundary => (Rect)boundary)));
@@ -244,7 +244,7 @@ public sealed partial class ArchitectureCompiler
         foreach (var route in scene.Routes)
         {
             if (!HasAutomaticRouteGeometry(route.Relation)) continue;
-            var path = RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(route.Points, 8));
+            var path = RouteCrossings.PrepareCrossingPath(ConnectorStyle.ConnectorPathSegments(route.Points));
             var clearance = RoutingGeometry.PinnedLabelClearance(route.Relation);
             var blocked = pins.Where(pin => !ReferenceEquals(pin.Relation, route.Relation)
                 && RouteCrossings.DrawnPathViolatesClearance(path, pin, clearance)).ToList();
@@ -347,7 +347,7 @@ public sealed partial class ArchitectureCompiler
         var detachedPins = new HashSet<string>(pins.Where(pin =>
         {
             var points = initialRouter.PathFor(pin.Relation).Points;
-            return RouteCrossings.DrawnPathRectClearance(RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(points, 8)), pin, 20) > 20;
+            return RouteCrossings.DrawnPathRectClearance(RouteCrossings.PrepareCrossingPath(ConnectorStyle.ConnectorPathSegments(points)), pin, 20) > 20;
         }).Select(pin => Js.Num(pin.RelationIndex!.Value)), StringComparer.Ordinal);
         const int translationAttemptLimit = 8;
         foreach (var (dx, dy) in PinnedLabelTranslations(blockedRoutes))

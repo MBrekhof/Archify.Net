@@ -6,7 +6,7 @@ with Node and writes `tests/fixtures/diagrams/v350-<name>.<type>.json` plus its 
 The rows join `v335-svg-manifest.json` and `v335-diagnostics-manifest.json`; `ParityTests` reads both.
 
 One file per chain card of the PORT-049 plan: the card that turns the rows green (`C4` = PORT-053 … `C15` = PORT-064).
-A seed is `{type, name, source, reach, fails?, doc}`; `reach` is a regex on the SVG, or on a diagnostic code.
+A seed is `{type, name, source, reach, fails?, warns?, doc}` (`warns`: drawn, and its warnings are compared too); `reach` is a regex on the SVG, or on a diagnostic code.
 
 **How they were picked.** Every document upstream's own test suite hands to a renderer was collected (about 4,400) and
 rendered under V8 function coverage. A greedy pick then took the fewest documents that run every renderer function the
@@ -35,5 +35,7 @@ folder before the seeds are written to it.
 - Sequence, 20 conditions of `render-sequence.mjs` that change no known document, 15,000 random ones included; the port was read against upstream there.
   Another 32 change some document, and three only a document from the PORT-054 review; those were compared with Node once and have no seed.
 - Lifecycle, 12 conditions of `render-lifecycle.mjs`, read against upstream as well. Another 25 were compared with Node once and have no seed.
+- Architecture with authored positions, 24 of 95 switched conditions change no known document (7,900 compared with Node): most are early
+  returns that only save time; a few need `layout`. Read against upstream. Eight more were compared with Node once and have no seed.
 - Reached at v3.3.5 by a seed in `tools/v335-seeds`, and by no known document since: a simplified class route that is accepted
   (`simplify-accepted`), spread dataflow rows that the check then refuses (`spread-rejected-verifier`).

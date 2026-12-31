@@ -12,13 +12,23 @@ public sealed record RouteSource(Func<JsonObject, RoutedPath> PathFor, Func<Json
 // `{ next, candidate }`: a placed scene and the router that drew it.
 sealed record Placed(ArchScene Next, Router Candidate);
 
-// architecture-placement.mjs at v3.3.5: simplifyFinishedComposition. The other passes of createPlacementPasses are split
+// architecture-placement.mjs at v3.5.0: simplifyFinishedComposition. The other passes of createPlacementPasses are split
 // by owner: ArchitectureInitialPlacement.cs (chooseAutomaticPlacement, fixedCanvasComposition, repairFixedCanvasLabels,
 // refineStructuredPlacement, harmonizeColumnWidths), ArchitecturePasses.cs (the local refinement passes),
 // ArchitectureRouteRefinement.cs (architecture-route-refinement.mjs); evaluateCandidateScene and candidateLabelCheck are in
 // ArchitectureSceneEvaluation.cs. A pass not yet ported returns its input.
 public sealed partial class ArchitectureCompiler
 {
+    // A finished-route trial changes at most two relationships. If a third
+    // route still crosses an unrelated card, Clean Flow will reject every
+    // such trial before any of them can be installed.
+    static bool TooManyBlockedRoutes(ArchScene scene) => scene.Routes.Where(route =>
+    {
+        var segments = Geometry.PolylineSegments(route.Points);
+        return scene.Boxes.Values.Any(box => box.Id != route.Relation.Str("from") && box.Id != route.Relation.Str("to")
+            && segments.Any(segment => Geometry.SegmentIntersectsRect(segment, box, 2)));
+    }).Skip(2).Any();
+
     // `tryIncidentRepairs` (compiler:293 and evaluateCandidateScene pass it) skips the label and simplification trials and
     // asks repairFinishedRoutes for its incident repairs.
     ArchScene SimplifyFinishedComposition(ArchScene initial, Router sceneRouter, bool tryIncidentRepairs = false)
@@ -35,6 +45,7 @@ public sealed partial class ArchitectureCompiler
             : initial;
         // Route trials must pass scene validation and cannot move boxes or frame bounds.
         if (qualityProfile == "showcase" && FrameEnclosures(current.Boxes, current.Titles.Boundaries).Count > 0) return current;
+        if (largeScene && TooManyBlockedRoutes(current)) return current;
         JsMap<string, double>? beforeProblems = null;
         var borders = ForRouting(initial.Titles.Boundaries).SelectMany(frame => Geometry.FrameBorderSegments(frame)).ToList();
         List<CrossingPath>? outlines = null;
@@ -42,15 +53,20 @@ public sealed partial class ArchitectureCompiler
         static double LabelGap(SceneRoute route, Rect label) =>
             Geometry.SegmentRectClearanceWithin(new(route.Points[0], route.Points[1]), label, double.PositiveInfinity) ?? 0;
         var detached = new JsMap<JsonObject, LabelRect>();
+        // Validation rejects every label overlapping a card. Only labels on
+        // the proposed routes can move, and the cards stay fixed. The caller
+        // has already charged this trial to its composition budget.
+        var blockedLabels = current.Labels.Where(label => boxes.Any(box => Geometry.RectsOverlap(label, box, -2))).ToList();
 
         bool AcceptRoutes(IReadOnlyList<RouteChange> changes, bool clearsFrame = false, bool reattach = false)
         {
             var updates = new JsMap<JsonObject, RouteChange>();
             foreach (var change in changes) updates.Set(change.Conn, change);
+            if (blockedLabels.Any(label => !updates.Has(label.Relation))) return false;
             var routes = current.Routes.Select(route => updates.Has(route.Relation) ? route.Rerouted(updates.Get(route.Relation)!.Routed) : route).ToList();
             var changedRoutes = routes.Where(route => updates.Has(route.Relation)).ToList();
             var strokes = changedRoutes.Select(route => (
-                Path: RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(route.Points, 8)),
+                Path: RouteCrossings.PrepareCrossingPath(ConnectorStyle.ConnectorPathSegments(route.Points)),
                 HalfWidth: RoutingGeometry.RouteStrokeWidth(route.Relation) / 2)).ToList();
             bool CoversStroke(Rect rect) => strokes.Any(stroke => RouteCrossings.DrawnPathRectClearance(stroke.Path, rect, stroke.HalfWidth) < stroke.HalfWidth);
             var arrowheads = RouteArrowheads(routes);
@@ -65,7 +81,7 @@ public sealed partial class ArchitectureCompiler
                 {
                     var title = frame.Title!.Clone();
                     SlideTitleOffRoutes(frame, title, boundaries.Where(other => !ReferenceEquals(other, frame)).Select(other => other.Title!).ToList(),
-                        new TitleScene(current.Boxes, current.Labels, titleRouteSegments), allowBottomRail: true);
+                        new TitleScene(current.Boxes, current.Labels, titleRouteSegments, AllowBottomRail: true));
                     if (CoversStroke(title) || arrowheads.Any(arrowhead => Arrowhead.MaskCoversArrowhead(title, arrowhead.Marker))) return false;
                     var slid = frame.Clone();
                     slid.Title = title;
@@ -82,7 +98,7 @@ public sealed partial class ArchitectureCompiler
             var labels = current.Labels.Select(label =>
             {
                 if (!updates.Has(label.Relation)) return label;
-                var moved = RoutingGeometry.ConnectionLabelBoxAt(label.Relation, Geometry.LabelPoint(label.Relation, updates.Get(label.Relation)!.Routed.Points));
+                var moved = RoutingGeometry.ConnectionLabelBoxAt(label.Relation, Geometry.LabelPoint(label.Relation, updates.Get(label.Relation)!.Routed.Points), adaptiveGrid);
                 moved.RelationIndex = label.RelationIndex;
                 moved.Label = label.Label;
                 return moved;
@@ -112,6 +128,7 @@ public sealed partial class ArchitectureCompiler
                 other => updates.Get(other)?.Routed ?? sceneRouter.PathFor(other),
                 (other, end) => updates.Get(other)?.Sides.Of(end == "source" ? "fromSide" : "toSide") ?? sceneRouter.ConnectionEndpointSide(other, end));
             if (!ValidatesCandidateScene(candidate, proposedRouter)) return false;
+            blockedLabels.Clear();
             beforeProblems = afterProblems;
             current = candidate;
             return true;
@@ -120,7 +137,7 @@ public sealed partial class ArchitectureCompiler
         if (!tryIncidentRepairs)
         {
             sceneRouter.SimplifyFinishedRoutes(initial.ViewBox, borders, (conn, routed, sides, clearsFrame, _) =>
-                AcceptRoutes([new RouteChange(conn, sides, routed)], clearsFrame));
+                AcceptRoutes([new RouteChange(conn, sides, routed)], clearsFrame), repeat: !auto);
             var labelsByRelation = new JsMap<JsonObject, LabelRect>();
             foreach (var label in current.Labels) labelsByRelation.Set(label.Relation, label);
             foreach (var route in current.Routes)
@@ -145,7 +162,11 @@ public sealed partial class ArchitectureCompiler
                 foreach (var point in route.Points) bottom = Math.Max(bottom, point.Y);
             routeBounds[1] = Math.Min(routeBounds[1], bottom);
         }
-        sceneRouter.RepairFinishedRoutes(routeBounds, borders, changes => AcceptRoutes(changes), tryIncidentRepairs);
+        var repaired = sceneRouter.RepairFinishedRoutes(routeBounds, borders, changes => AcceptRoutes(changes), tryIncidentRepairs,
+            checkBypasses: tryIncidentRepairs && inferredStructure);
+        if (repaired == true && (!auto || tryIncidentRepairs))
+            sceneRouter.SimplifyFinishedRoutes(current.ViewBox, borders, (conn, routed, sides, clearsFrame, _) =>
+                AcceptRoutes([new RouteChange(conn, sides, routed)], clearsFrame), shouldConsider: (_, points) => points.Count >= 4, repeat: true);
         return current;
     }
 }

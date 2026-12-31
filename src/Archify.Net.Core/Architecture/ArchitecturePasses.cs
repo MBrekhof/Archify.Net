@@ -104,7 +104,7 @@ public sealed partial class ArchitectureCompiler
         double[] score = [pairs.Count, baseline.RoutesOverSuggestedBends, before.Length];
         var checkLabels = CandidateLabelCheck(initial, scene => LabelProblems(scene));
         // Keep a separate routing allowance for small framed scenes.
-        foreach (var boxes in PlacementCandidates.FrameLanePlacements(initial, connections, affected, BoundsFor).Take(frameLaneAttemptLimit))
+        foreach (var boxes in PlacementCandidates.FrameLanePlacements(initial, connections, affected, boxes => BoundsFor(boxes)).Take(frameLaneAttemptLimit))
         {
             routedFrameLaneCandidates += 1;
             var evaluation = EvaluateCandidateScene(boxes, checkLabels, repairFixedCanvas: false, checkEnclosures: true);

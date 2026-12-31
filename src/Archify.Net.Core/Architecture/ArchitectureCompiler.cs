@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// architecture-compiler.mjs at v3.3.5: compileArchitecture as one object per render. Upstream's factories
+// architecture-compiler.mjs at v3.5.0: compileArchitecture as one object per render. Upstream's factories
 // (createBoundaryLayout, createArchitectureComposition, createPlacementPasses, createRouteRefinements,
 // createArchitectureValidator, createArchitectureOutput) share the compiler's locals and its `state` through closures; here
 // they are partial files of this class and the locals are fields. The repair-only members (compiler:307-463) are the
@@ -22,7 +22,12 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     readonly bool whollyInferred;
     const double automaticLabelOwnershipMargin = 4;
     readonly bool requiresNestedBoundaryMembership;
-    readonly bool fitInferredBoundaryNesting;
+    // `Boolean(grid?.columns)`: false until the adaptive grid is ported (PORT-057).
+    readonly bool adaptiveGrid = false;
+    // Fixed canvases diagnose authored overflow. Fully automatic placement
+    // refits the cards as a group before routing. Otherwise keep the anchors
+    // and spend only the padding that fits above and to their left.
+    readonly bool fitCanvas;
     readonly bool enforcesBoundaryTitleComposition;
     // Change-marked reviews also keep routes off boundary titles (and their change
     // badge) even without a quality profile; unmarked diagrams keep legacy titles.
@@ -72,8 +77,7 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         qualityProfile = ctx.Options.Quality?.Name() ?? (string.IsNullOrEmpty(meta.Str("quality_profile")) ? null : meta.Str("quality_profile"));
         whollyInferred = auto && !meta["viewBox"].Truthy() && arch["components"].AsArrayOrEmpty().All(component => !((component as JsonObject)?["pos"]).Truthy());
         requiresNestedBoundaryMembership = meta.Str("engineering_profile") == "deployment-ownership";
-        fitInferredBoundaryNesting = auto && requiresNestedBoundaryMembership && !meta["viewBox"].Truthy()
-            && arch["components"].AsArrayOrEmpty().All(c => !((c as JsonObject)?["pos"]).Truthy());
+        fitCanvas = !meta["viewBox"].Truthy() && !whollyInferred;
         foreach (var node in arch["components"].AsArrayOrEmpty())
         {
             var c = (JsonObject)node!;
@@ -116,8 +120,8 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         changeReview = ChangeMarks.ChangeReviewFor(arch["components"].AsArrayOrEmpty(), arch["connections"].AsArrayOrEmpty(),
             arch["boundaries"].AsArrayOrEmpty());
         architectureLegendEntries = [
-            .. ChangeMarks.ReviewLegendEntries(changeReview, Legend.ResolveLegend(meta.Obj("legend"), legendCatalog,
-                components.Values.Select(component => component.Source.Str("type")).OfType<string>()), meta.Obj("legend"),
+            .. ChangeMarks.ReviewLegendEntries(changeReview, Legend.ResolveVisualLegend(meta.Obj("legend"), legendCatalog,
+                components.Values.Select(component => component.Source), Geometry.NodeVisualKind), meta.Obj("legend"),
                 legendCatalog.Select(entry => entry.Kind)),
             .. ChangeMarks.ChangeLegendEntries(changeReview, meta.Obj("legend"), ctx.Locale, locale),
         ];
@@ -185,7 +189,14 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         router = finishedRouter;
         foreach (var (id, box) in composition.Boxes.Entries) components.Set(id, box);
         viewBox = composition.ViewBox;
-        foreach (var rect in composition.Labels) labelBoxes.Set(rect.Relation, rect);
+        foreach (var rect in composition.Labels)
+        {
+            // A label repair places the mask using the single-line baseline. An
+            // edge with stacked text needs its middle baseline in the new mask,
+            // including in reports and the editor's anchor.
+            if (rect.Lines is not null) rect.Ly = rect.Y + rect.Height / 2 + 3;
+            labelBoxes.Set(rect.Relation, rect);
+        }
     }
 
     (double Width, double Height) AutomaticComponentSize(JsonObject c)
@@ -278,32 +289,23 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     internal ArchScene Composition => composition;
     internal string? QualityProfile => qualityProfile;
 
-    // componentCapacitySize (compiler:307-328): null where no height up to 60px fits the text at the proposed width.
-    internal double[]? ComponentCapacitySize(int index, bool heightOverflow)
+    // componentCapacitySize: the size at which the card's text fits, probed on a card wide enough to keep its rows unsqueezed.
+    internal double[] ComponentCapacitySize(int index, bool heightOverflow)
     {
         var authored = (JsonObject)arch["components"]![index]!;
         var component = composition.Boxes.Get(authored.Str("id") ?? "undefined")!;
         var size = authored.Arr("size")!;
         var (width, height) = (size[0]!.D(), size[1]!.D());
-        var label = component.Source.Str("label");
+        var probeWidth = Math.Max(256, width);
+        var probe = new Box { Id = component.Id, X = component.X, Y = component.Y, Width = probeWidth, Height = heightOverflow ? 60 : height, Source = component.Source, Brand = component.Brand };
+        var rows = ComponentTextRows(probe).Rows;
+        double Required(CardRow? row, double font) => row is null ? 0 : TextFit.CardTextWidth(row.Text, font) + probeWidth - row.Limit;
         var nextWidth = Math.Ceiling(new[]
         {
-            width,
-            Utils.TextUnits(label) * 6.6 - 8,
-            TextFit.MinimumNodeTextWidth(label, 8) + (width - BrandMarks.BrandLabelFitWidth(component.Brand, width)) + NodeTextFit.HorizontalPadding,
-            TextFit.MinimumNodeTextWidth(component.Source.Str("sublabel"), ComponentTextFit.SublabelMinimum) + NodeTextFit.HorizontalPadding,
-            TextFit.MinimumNodeTextWidth(component.Source.Str("tag"), ComponentTextFit.TagMinimum) + NodeTextFit.HorizontalPadding,
+            width, Utils.TextUnits(component.Source.Str("label")) * 6.6 - 8,
+            Required(rows.Title, 8), Required(rows.Sublabel, ComponentTextFit.SublabelMinimum), Required(rows.Tag, ComponentTextFit.TagMinimum),
         }.Max());
-        if (!heightOverflow) return [nextWidth, height];
-        var drilldowns = Drilldowns(component);
-        // Use the fitted row layout at the proposed width. The ordinary baselines
-        // fit vertically at 60px, including when all three text rows are present.
-        for (var nextHeight = Math.Ceiling(height); nextHeight <= Math.Max(60, Math.Ceiling(height)); nextHeight++)
-        {
-            var resized = new Box { Id = component.Id, X = component.X, Y = component.Y, Width = nextWidth, Height = nextHeight, Source = component.Source, Brand = component.Brand };
-            if (ComponentTextRows(resized, drilldowns).Fits) return [nextWidth, nextHeight];
-        }
-        return null;
+        return [nextWidth, heightOverflow ? Math.Max(height, 60) : height];
     }
 
     // hasValidFixedLegendLayout (compiler:330-335): throws the validation failure, as upstream does.
@@ -327,7 +329,7 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         if (label is null || !RectContains(canvas, label)) return null;
         var ownPoints = PathFor(relation).Points;
         if (ownPoints.Count < 2 || !ownPoints.All(p => Geometry.IsFinitePoint(p.X, p.Y))) return null;
-        var ownFinalPath = RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(ownPoints, 8));
+        var ownFinalPath = RouteCrossings.PrepareCrossingPath(ConnectorStyle.ConnectorPathSegments(ownPoints));
         var ownDistance = RouteCrossings.DrawnPathRectClearance(ownFinalPath, label, 20);
         if (!(ownDistance >= Math.Max(2, RoutingGeometry.RouteStrokeWidth(relation) / 2) && ownDistance <= 20)) return null;
         for (var i = 0; i < connections.Count; i++)
@@ -439,7 +441,7 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
             var route = composition.Routes.FirstOrDefault(entry => entry.RelationIndex == index);
             if (route is null) return false;
             var points = Geometry.NormalizeRoutePoints(route.Points);
-            var corners = RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(points, 8).Where(segment => segment.Control is not null));
+            var corners = RouteCrossings.PrepareCrossingPath(ConnectorStyle.ConnectorPathSegments(points).Where(segment => segment.Control is not null));
             if (corners.Segments.Count > 0 && RouteCrossings.DrawnPathRectClearance(corners, rect, halfStroke) < halfStroke) return true;
             for (var turnIndex = 0; turnIndex + 2 < points.Count; turnIndex++)
             {

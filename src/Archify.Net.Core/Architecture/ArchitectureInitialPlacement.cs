@@ -449,7 +449,7 @@ public sealed partial class ArchitectureCompiler
                 var labels = blocked ? before.Labels.Select((rect, i) =>
                 {
                     if (i != index) return rect;
-                    var moved = RoutingGeometry.ConnectionLabelBoxAt(label.Relation, Geometry.LabelPoint(label.Relation, next.Points));
+                    var moved = RoutingGeometry.ConnectionLabelBoxAt(label.Relation, Geometry.LabelPoint(label.Relation, next.Points), adaptiveGrid);
                     moved.RelationIndex = rect.RelationIndex;
                     moved.Label = rect.Label;
                     return moved;
@@ -458,7 +458,7 @@ public sealed partial class ArchitectureCompiler
                     blocked ? (Func<LabelRect, bool>)(rect => ReferenceEquals(rect.Relation, label.Relation)) : null, sideOnly: blocked,
                     requiresSlot: blocked ? requiresSlot : null);
                 var placed = candidate.Labels[index];
-                var path = RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(next.Points, 8));
+                var path = RouteCrossings.PrepareCrossingPath(ConnectorStyle.ConnectorPathSegments(next.Points));
                 var halfWidth = RoutingGeometry.RouteStrokeWidth(label.Relation) / 2;
                 if (ReferenceEquals(placed, label) || (requiresSlot is not null && !requiresSlot(placed))
                     || Arrowhead.MaskCoversArrowhead(placed, OwnMarker(candidate, placed))

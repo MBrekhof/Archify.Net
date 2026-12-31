@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Aimed",
+    "output": "aimed.html"
+  },
+  "components": [
+    {
+      "id": "a",
+      "type": "security",
+      "label": "A",
+      "pos": [
+        40,
+        200
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "b",
+      "type": "external",
+      "label": "B",
+      "pos": [
+        640,
+        200
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "m",
+      "type": "cloud",
+      "label": "M",
+      "pos": [
+        320,
+        237
+      ],
+      "size": [
+        120,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "a",
+      "to": "b",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          240,
+          230
+        ],
+        [
+          400,
+          230
+        ]
+      ],
+      "label": "sync"
+    }
+  ]
+}

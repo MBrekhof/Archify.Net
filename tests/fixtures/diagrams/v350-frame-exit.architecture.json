@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html"
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "external",
+      "label": "Worker",
+      "pos": [
+        76,
+        69
+      ],
+      "size": [
+        170,
+        80
+      ],
+      "sublabel": "retry with backoff"
+    },
+    {
+      "id": "n01",
+      "type": "frontend",
+      "label": "Fraud",
+      "pos": [
+        367,
+        85
+      ],
+      "size": [
+        200,
+        56
+      ]
+    },
+    {
+      "id": "n02",
+      "type": "security",
+      "label": "Auth",
+      "pos": [
+        714,
+        99
+      ],
+      "size": [
+        180,
+        80
+      ],
+      "sublabel": "SSE stream"
+    },
+    {
+      "id": "n10",
+      "type": "database",
+      "label": "Web App",
+      "pos": [
+        59,
+        250
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sublabel": "(manual)",
+      "icon": "database"
+    },
+    {
+      "id": "n11",
+      "type": "cloud",
+      "label": "Queue",
+      "pos": [
+        400,
+        290
+      ],
+      "size": [
+        190,
+        56
+      ],
+      "sublabel": "budget_exceeded"
+    },
+    {
+      "id": "n12",
+      "type": "security",
+      "label": "Fraud",
+      "pos": [
+        738,
+        266
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sublabel": "支付确认，请稍候"
+    },
+    {
+      "id": "n20",
+      "type": "database",
+      "label": "Redis",
+      "pos": [
+        48,
+        484
+      ],
+      "size": [
+        180,
+        56
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "n02",
+      "to": "n01"
+    },
+    {
+      "from": "n11",
+      "to": "n00",
+      "label": "cache miss",
+      "width": 3
+    },
+    {
+      "from": "n02",
+      "to": "n01",
+      "label": "a/b.c",
+      "change": "modified"
+    },
+    {
+      "from": "n20",
+      "to": "n02",
+      "id": "e477",
+      "fromSide": "right"
+    },
+    {
+      "from": "n01",
+      "to": "n00",
+      "id": "e654",
+      "label": "X",
+      "change": "removed",
+      "route": "orthogonal-h"
+    },
+    {
+      "from": "n02",
+      "to": "n20",
+      "id": "e344",
+      "label": "デプロイ完了",
+      "variant": "default"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "AWS us-west-2",
+      "wraps": [
+        "n10",
+        "n11",
+        "n12"
+      ],
+      "id": "b2"
+    },
+    {
+      "kind": "region",
+      "label": "JWT X events retry with backoff",
+      "wraps": [
+        "n01",
+        "n11"
+      ],
+      "pad": 25
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Card",
+      "items": [
+        "retry with backoff X budget_exceeded"
+      ]
+    }
+  ]
+}

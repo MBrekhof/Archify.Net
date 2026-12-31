@@ -65,7 +65,11 @@ public sealed class LabelRect
     public double? Ly { get; set; }
     // A dataflow plate wrapped onto two rows (label-capacity.mjs:35, :69); null renders `label` on one row. Clone() shares the
     // list like upstream's spread; nothing mutates it.
+    // The architecture caption box (edgeCaptionBox) sets it too, with the row distance of its spacious form in Leading.
     public IReadOnlyList<string>? Lines { get; set; }
+    public double? Leading { get; set; }
+    // Set by architecture's edgeCaptionBox: the record then has a `parts` key, null on a single row, that reaches the evidence.
+    public bool CaptionBox { get; init; }
     public LabelRect Clone() => (LabelRect)MemberwiseClone();
 }
 
@@ -696,7 +700,7 @@ public static class Geometry
         return segments;
     }
 
-    static bool SegmentsContinueForward(Pt firstStart, Pt firstEnd, Pt secondStart, Pt secondEnd)
+    internal static bool SegmentsContinueForward(Pt firstStart, Pt firstEnd, Pt secondStart, Pt secondEnd)
     {
         if (!(IsFinitePoint(firstStart) && IsFinitePoint(firstEnd) && IsFinitePoint(secondStart) && IsFinitePoint(secondEnd))) return false;
         const double epsilon = 0.0001;
@@ -1330,6 +1334,8 @@ public static class Geometry
         };
         if (label.Lx is { } lx) json["lx"] = lx;
         if (label.Ly is { } ly) json["ly"] = ly;
+        if (label.CaptionBox) json["parts"] = label.Lines is { } lines ? new JsonArray([.. lines.Select(line => (JsonNode?)line)]) : null;
+        if (label.CaptionBox && label.Leading is { } leading) json["leading"] = leading;
         return json;
     }
 

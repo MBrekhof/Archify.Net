@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "cloud",
+      "label": "API Gateway",
+      "pos": [
+        60,
+        80
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sublabel": "a/b.c",
+      "tag": "retry with backoff",
+      "tone": "emerald"
+    },
+    {
+      "id": "n01",
+      "type": "cloud",
+      "label": "Web App",
+      "pos": [
+        450,
+        80
+      ],
+      "size": [
+        200,
+        56
+      ],
+      "icon": "gateway"
+    },
+    {
+      "id": "n02",
+      "type": "frontend",
+      "label": "Queue",
+      "pos": [
+        840,
+        80
+      ],
+      "size": [
+        180,
+        80
+      ],
+      "sublabel": "cache miss",
+      "href": "child.html"
+    },
+    {
+      "id": "n04",
+      "type": "external",
+      "label": "API Gateway",
+      "pos": [
+        1620,
+        80
+      ],
+      "size": [
+        200,
+        72
+      ],
+      "icon": "person"
+    },
+    {
+      "id": "n10",
+      "type": "security",
+      "label": "支付网关",
+      "pos": [
+        60,
+        230
+      ],
+      "size": [
+        170,
+        72
+      ],
+      "sublabel": "cache miss",
+      "tag": "retry with backoff"
+    },
+    {
+      "id": "n11",
+      "type": "database",
+      "label": "Queue",
+      "pos": [
+        450,
+        230
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sublabel": "retry with backoff",
+      "href": "child.html"
+    },
+    {
+      "id": "n12",
+      "type": "database",
+      "label": "Web App",
+      "pos": [
+        840,
+        230
+      ],
+      "size": [
+        180,
+        60
+      ],
+      "tag": "X"
+    },
+    {
+      "id": "n13",
+      "type": "external",
+      "label": "Redis",
+      "pos": [
+        1230,
+        230
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "tag": "verify token"
+    },
+    {
+      "id": "n14",
+      "type": "frontend",
+      "label": "Object Storage",
+      "pos": [
+        1620,
+        230
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sublabel": "デプロイ完了",
+      "icon": "database"
+    }
+  ],
+  "connections": [
+    {
+      "from": "n10",
+      "to": "n01",
+      "label": "events"
+    },
+    {
+      "from": "n00",
+      "to": "n02"
+    },
+    {
+      "from": "n12",
+      "to": "n11",
+      "label": "JWT",
+      "emphasis": true,
+      "labelSegment": 1
+    },
+    {
+      "from": "n14",
+      "to": "n10",
+      "id": "e320",
+      "label": "src/app/main.ts"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "AWS us-west-2",
+      "wraps": [
+        "n00",
+        "n01",
+        "n02",
+        "n10",
+        "n11",
+        "n12",
+        "n13"
+      ],
+      "change": "modified"
+    },
+    {
+      "kind": "region",
+      "label": "Kubernetes cluster",
+      "wraps": [
+        "n02",
+        "n12"
+      ],
+      "id": "b2"
+    },
+    {
+      "kind": "region",
+      "label": "Kubernetes cluster",
+      "wraps": [
+        "n00",
+        "n01",
+        "n02",
+        "n10",
+        "n11",
+        "n12",
+        "n13"
+      ]
+    }
+  ]
+}

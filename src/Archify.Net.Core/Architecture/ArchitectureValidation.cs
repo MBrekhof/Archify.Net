@@ -5,7 +5,7 @@ namespace Archify.Net;
 // One proposed move of an overlapping pair (validation:304-305): `{ pos, relation, box }`.
 internal sealed record OverlapPlacement(Pt Pos, string Relation, Box Box);
 
-// architecture-validation.mjs at v3.3.5: validateScene with every gate's code, message, severity, subject, evidence and
+// architecture-validation.mjs at v3.5.0: validateScene with every gate's code, message, severity, subject, evidence and
 // supportedFixes, in upstream's emission order, with the repair probes behind `offerOverlapRepairs` (the box separation and
 // label-anchor searches, validation:245-400 and 776-849, with their `compileArchitecture(…, { discoverFixes: false })`
 // re-compile) and the `repairReferences` / `repairOverlaps` hooks of validateWithRepairs. Each probe sits inside a branch that
@@ -44,6 +44,86 @@ public sealed partial class ArchitectureCompiler
 
     static JsonObject Subject(string nodeId) => new() { ["diagramType"] = "architecture", ["nodeId"] = nodeId };
 
+    // Keep each warning on one line. The evidence retains the original text.
+    static string Caption(string? text) => Js.Stringify(Js.Trim(WhitespaceRun().Replace(text ?? "", " ")));
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"[\s\u0085\uFEFF]+")]   // .NET's \s lacks JavaScript's U+FEFF
+    private static partial System.Text.RegularExpressions.Regex WhitespaceRun();
+
+    // Rounding to the cutoff would make a warning look like a passing measurement.
+    static string Px(double value, double cutoff = 0)
+    {
+        var rounded = Js.ToNumber(Js.ToFixed(value, 1));
+        return Js.Num(rounded == cutoff ? Js.ToNumber(Js.ToFixed(value, 4)) : rounded);
+    }
+
+    // architectureRouteAdvisories: warnings about the scene that was drawn. Run only after selection; some layout and
+    // repair probes reject any diagnostic.
+    internal List<Diagnostic> RouteAdvisories()
+    {
+        const double proximity = 24;
+        var scene = composition;
+        var advisories = new List<Diagnostic>();
+        string Card(string? id) => Caption(id is not null && scene.Boxes.Get(id)?.Source.Str("label") is { Length: > 0 } label ? label : id);
+        string Endpoints(JsonObject edge) => $"{Card(edge.Str("from"))} → {Card(edge.Str("to"))}";
+        JsonObject Subject(SceneRoute route)
+        {
+            var subject = ConnectionSubject(route.Relation, route.RelationIndex);
+            subject["path"] = $"/connections/{Js.Num(route.RelationIndex)}";
+            return subject;
+        }
+        var paths = RoundedRoutePaths(scene.Routes);
+        foreach (var group in ArchitectureOutlineRuns(scene, paths).GroupBy(run => run.Route))
+        {
+            var (route, relation) = (group.Key, group.Key.Relation);
+            var name = relation["label"].Truthy() ? $"The {Caption(relation.Str("label"))} line" : $"The line {Endpoints(relation)}";
+            var runs = group.ToList();
+            Js.Sort(runs, (a, b) => a.DistancePx - b.DistancePx is var d && d != 0 ? d : b.OverlapLengthPx - a.OverlapLengthPx);
+            var nearest = runs[0];
+            var outline = nearest.Outline.Card is { } card ? Card(card.Id) : Caption(nearest.Outline.Frame!.Label);
+            advisories.Add(new("architecture/outline-run", Severity.Warning,
+                $"{name} runs {Px(nearest.DistancePx)} px from the {nearest.Outline.Border.Side} edge of {outline}"
+                    + $" for {Px(nearest.OverlapLengthPx, RoutingGeometry.OUTLINE_RUN_LENGTH)} px{(runs.Count > 1 ? $" (closest of {Js.Num(runs.Count)} runs)" : "")}.",
+                Subject(route),
+                new JsonObject
+                {
+                    ["runs"] = new JsonArray([.. runs.Select(run =>
+                    {
+                        var json = new JsonObject();
+                        if (run.Outline.Card is { } box) json["componentId"] = box.Id;
+                        else
+                        {
+                            CopyKey(json, "frameLabel", run.Outline.Frame!.Source, "label");
+                            CopyKey(json, "frameKind", run.Outline.Frame.Source, "kind");
+                            json["frameIndex"] = run.Outline.Frame.AuthoredIndex;
+                        }
+                        json["side"] = run.Outline.Border.Side;
+                        json["segmentIndex"] = run.SegmentIndex;
+                        json["distancePx"] = run.DistancePx;
+                        json["overlapLengthPx"] = run.OverlapLengthPx;
+                        return (JsonNode?)json;
+                    })]),
+                    ["thresholdPx"] = RoutingGeometry.OUTLINE_RUN_GAP, ["minimumOverlapPx"] = RoutingGeometry.OUTLINE_RUN_LENGTH,
+                },
+                ["If the line is hard to follow, leave more space between the cards you can move."], null));
+        }
+        foreach (var route in scene.Routes)
+        {
+            var label = scene.Labels.LastOrDefault(rect => rect.RelationIndex == route.RelationIndex);
+            if (label is null || !Geometry.HasAuthoredLabelPlacement(route.Relation)) continue;
+            var distance = RouteCrossings.DrawnPathRectClearance(paths.Get(route.RelationIndex)!, label);
+            if (!double.IsFinite(distance) || distance <= proximity + Geometry.NumericClearancePx) continue;
+            var controls = Geometry.LabelPlacementControls(route.Relation, route.Points);
+            var fix = controls.Count > 0 ? $"adjust {string.Join(" and ", controls)}" : "remove labelSegment to allow automatic placement";
+            advisories.Add(new("architecture/label-drift", Severity.Warning,
+                $"The {Caption(label.Label)} label is {Px(distance, proximity)} px from its line ({Endpoints(route.Relation)}).",
+                Subject(route),
+                new JsonObject { ["label"] = label.Label, ["distancePx"] = distance, ["thresholdPx"] = proximity },
+                [$"If the label can move, {fix} on connections[{Js.Num(route.RelationIndex)}]. Keep it clear of cards and other lines."], null));
+        }
+        return advisories;
+    }
+
     static JsonObject ConnectionSubject(JsonObject conn, int index)
     {
         var subject = new JsonObject { ["diagramType"] = "architecture", ["collection"] = "connections", ["index"] = index };
@@ -78,13 +158,14 @@ public sealed partial class ArchitectureCompiler
         RoutedPath PathOf(JsonObject conn) => CanRoute(conn) ? candidate.PathFor(conn) : new RoutedPath("undefined", []);
         List<Pt> PointsFor(JsonObject conn) => PathOf(conn).Points;
         var compositionFrames = boundaries.Select((boundary, index) => new Frame(boundary.X, boundary.Y, boundary.Width, boundary.Height,
-            Radius: boundary.Kind == "security-group" ? 8 : 12,
+            Radius: BoundaryRadius(boundary),
             Kind: Truthy(boundary.Kind) ? boundary.Kind : "boundary",
             Label: boundary.Label,
             Id: boundary.Source["id"].Truthy() ? boundary.Source["id"]!.DeepClone() : JsonValue.Create((double)index))).ToList();
         var problems = new List<string>();
         var diagnostics = new List<Diagnostic>();
         var quality = qualityProfile;
+        var showcase = quality == "showcase";
         if (scene.Titles.ReadabilityProblem is { } readabilityProblem) problems.Add(readabilityProblem);
         var authoredComponents = arch["components"].AsArrayOrEmpty().ToList();
         if (components.Count != authoredComponents.Count)
@@ -191,41 +272,43 @@ public sealed partial class ArchitectureCompiler
                 problems.Add(message);
             }
             var inferredSize = auto && !c.Source["size"].Truthy();
-            var estLabelW = inferredSize ? TextFit.MinimumNodeTextWidth(label, 8) : Utils.TextUnits(label) * 6.6;
-            var labelAvailableW = inferredSize ? TextFit.AvailableNodeTextWidth(BrandMarks.BrandLabelFitWidth(c.Brand, c.Width)) : c.Width + 8;
-            if (estLabelW > labelAvailableW)
+            // Standard fixed diagrams retain their authored width budgets. Showcase
+            // and automatic placement also check the actual inset of each row.
+            var card = showcase || auto ? ComponentTextRows(c) : null;
+            var labelAvailableW = card?.Rows.Title.Limit ?? c.Width;
+            var authoredLabelW = Utils.TextUnits(label) * 6.6;
+            var titleLines = card?.Rows.Title.Parts ?? [label ?? ""];
+            var estLabelW = card is not null ? titleLines.Max(line => TextFit.CardTextWidth(line, 8)) : authoredLabelW;
+            if ((card is not null && estLabelW > labelAvailableW) || (!inferredSize && authoredLabelW > c.Width + 8))
             {
-                var minimumExplicitWidth = Math.Ceiling(Math.Max(
-                    Utils.TextUnits(label) * 6.6 - 8,
-                    TextFit.MinimumNodeTextWidth(label, 8) + (c.Width - BrandMarks.BrandLabelFitWidth(c.Brand, c.Width)) + NodeTextFit.HorizontalPadding));
+                var minimumExplicitWidth = Math.Ceiling(Math.Max(authoredLabelW - 8, card is not null ? estLabelW + Math.Max(44, c.Width - labelAvailableW) : 0));
                 var message = inferredSize
                     ? $"Label \"{S(label)}\" needs ~{Js.Num(Math.Ceiling(estLabelW))}px at the 8px legible minimum, but component \"{c.Id}\" provides {Js.Num(labelAvailableW)}px — shorten the label or provide a wider size."
-                    : $"Label \"{S(label)}\" (~{Js.Num(Js.Round(estLabelW))}px) is wider than component \"{c.Id}\" ({Js.Num(c.Width)}px) — shorten the label or widen size.";
+                    : $"Label \"{S(label)}\" (~{Js.Num(minimumExplicitWidth)}px required) is wider than component \"{c.Id}\" ({Js.Num(c.Width)}px) — shorten the label or widen size.";
                 var evidence = new JsonObject();
                 CopyKey(evidence, "text", c.Source, "label");
                 if (inferredSize)
                 {
                     evidence["minimumFontPx"] = 8;
                     evidence["requiredWidthPx"] = Math.Ceiling(estLabelW);
-                    evidence["availableWidthPx"] = labelAvailableW;
                 }
                 else
                 {
                     evidence["estimatedWidthPx"] = Js.Round(estLabelW);
-                    evidence["availableWidthPx"] = c.Width;
                 }
+                evidence["availableWidthPx"] = labelAvailableW;
                 diagnostics.Add(new("architecture/component-label-overflow", Severity.Error, message, Subject(c.Id), evidence,
                 [
                     $"shorten component \"{c.Id}\" label \"{S(label)}\" while preserving its meaning",
                     inferredSize
                         ? $"or set component \"{c.Id}\" size to [{Js.Num(minimumExplicitWidth)}, {Js.Num(c.Height)}]"
-                        : $"or widen component \"{c.Id}\" to at least {Js.Num(Math.Ceiling(estLabelW - 8))}px",
+                        : $"or widen component \"{c.Id}\" to at least {Js.Num(minimumExplicitWidth)}px",
                 ], null));
                 problems.Add(message);
             }
-            var brandRailProblem = BrandMarks.BrandTopRailProblem(c.Brand, c.Id, label, c.Width, 8, "Component");
+            var brandRailProblem = titleLines.Select(line => BrandMarks.BrandTopRailProblem(c.Brand, c.Id, line, c.Width, 8, "Component")).FirstOrDefault(problem => problem is not null);
             if (brandRailProblem is not null) problems.Add(brandRailProblem);
-            if (quality == "showcase" && !ComponentTextRows(c, Drilldowns(c)).Fits)
+            if (showcase && !card!.Fits)
             {
                 var minimumHeight = Math.Max(Math.Ceiling(c.Height + 1), 60);
                 var message = $"Component \"{c.Id}\" cannot fit its text legibly in its {Js.Num(c.Width)} × {Js.Num(c.Height)}px card — increase its height to {Js.Num(minimumHeight)}px and leave room around its routes.";
@@ -234,21 +317,21 @@ public sealed partial class ArchitectureCompiler
                     new JsonObject { ["bounds"] = ComponentDiagnosticBox(c), ["recommendedHeightPx"] = minimumHeight },
                     [$"set component \"{c.Id}\" size to [{Js.Num(c.Width)}, {Js.Num(minimumHeight)}]"], null));
             }
-            // sublabel and tag render as single unwrapped <text> elements; shrink-to-fit
-            // handles the ordinary case, this rejects what it cannot rescue.
-            var availableTextW = TextFit.AvailableNodeTextWidth(c.Width);
-            foreach (var (field, value, minimum) in new[]
+            foreach (var (field, fieldKey, row, minimum) in new[]
             {
-                ("Sublabel", c.Source["sublabel"], ComponentTextFit.SublabelMinimum),
-                ("Tag", c.Source["tag"], ComponentTextFit.TagMinimum),
+                ("Sublabel", "sublabel", card?.Rows.Sublabel, ComponentTextFit.SublabelMinimum),
+                ("Tag", "tag", card?.Rows.Tag, ComponentTextFit.TagMinimum),
             })
             {
+                var value = c.Source[fieldKey];
                 if (!value.Truthy()) continue;
                 var text = value.Str0() ?? Js.PrimitiveString(value);
-                var minimumW = TextFit.MinimumNodeTextWidth(text, minimum);
+                var availableTextW = row?.Limit ?? TextFit.AvailableNodeTextWidth(c.Width);
+                var minimumW = row is not null
+                    ? (row.Parts ?? [text]).Max(line => TextFit.CardTextWidth(line, minimum))
+                    : TextFit.MinimumNodeTextWidth(text, minimum);
                 if (minimumW > availableTextW)
                 {
-                    var fieldKey = field.ToLowerInvariant();
                     var message = $"{field} \"{text}\" needs ~{Js.Num(Math.Ceiling(minimumW))}px at the {Js.Num(minimum)}px legible minimum, but component \"{c.Id}\" provides {Js.Num(availableTextW)}px — shorten the {fieldKey} or widen size.";
                     diagnostics.Add(new($"architecture/component-{fieldKey}-overflow", Severity.Error, message,
                         Subject(c.Id),
@@ -268,13 +351,12 @@ public sealed partial class ArchitectureCompiler
         var formattedBoxes = list.Select(c => Geometry.FormatRect(c)).ToList();
         var finiteComponentGeometry = list.All(box => Geometry.IsFinitePoint(box.X, box.Y, box.Width, box.Height));
         var routableConnections = connections.Where(CanRoute).ToList();
-        var checkReadability = quality == "showcase";
         double? requestedMinimumTextPx = meta["viewBox"].Truthy() ? null : ReaderMinimumTextPx;
         var reflowAutoPositions = auto && list.Any(box => !box.Source["pos"].Truthy());
         var legendMustFit = meta.ContainsKey("legend")
             || (offer && finiteComponentGeometry && architectureLegendEntries.Count > 0 && LegendFits(originalScene, PathOf));
         var needsScene = routableConnections.Count > 0 || arch["boundaries"].AsArrayOrEmpty().Any()
-            || legendMustFit || checkReadability || reflowAutoPositions;
+            || legendMustFit || showcase || reflowAutoPositions;
         var probeScene = list.Count <= SceneComponentsLimit && connections.Count <= SceneConnectionsLimit;
         var probeBoxSeparation = offer && finiteComponentGeometry
             && list.Count <= BoxSeparationComponentsLimit
@@ -377,14 +459,14 @@ public sealed partial class ArchitectureCompiler
                         var measuredBoundaries = BoundsFor(boxes);
                         var proposal = MakeRouter(boxes, measuredBoundaries);
                         var initial = ResolveConnectionComposition(boxes, proposal.PathFor, measuredBoundaries);
-                        var proposed = quality == "showcase"
+                        var proposed = showcase
                             ? SimplifyFinishedComposition(FinishAutomaticLabels(initial), proposal)
                             : initial;
-                        if (checkReadability && !MeetsDesktopTextFloor(proposed, requestedMinimumTextPx)) return false;
+                        if (showcase && !MeetsDesktopTextFloor(proposed, requestedMinimumTextPx)) return false;
                         var candidateCanvas = new Rect(0, 0, proposed.ViewBox[0], proposed.ViewBox[1]);
                         var candidateBoundaries = proposed.Titles.Boundaries;
                         if (candidateBoundaries.Any(boundary => !RectContains(candidateCanvas, boundary))
-                            || (quality == "showcase" && FrameEnclosures(boxes, candidateBoundaries).Count > 0)) return false;
+                            || (showcase && FrameEnclosures(boxes, candidateBoundaries).Count > 0)) return false;
                         var candidateComponents = boxes.Values.ToList();
                         var routesClear = routableConnections.All(conn =>
                         {
@@ -415,7 +497,7 @@ public sealed partial class ArchitectureCompiler
                             return RectContains(candidateCanvas, labelBox)
                                 && candidateComponents.All(comp => !Geometry.RectsOverlap(labelBox, comp, -2))
                                 && proposed.Titles.Boundaries.All(boundary => !Geometry.RectsOverlap(labelBox, boundary.Title!))
-                                && (quality != "showcase" || proposed.Routes.All(route =>
+                                && (!showcase || proposed.Routes.All(route =>
                                     ReferenceEquals(route.Relation, conn) || RoutingGeometry.RouteLabelDistance(route.Points, labelBox, 4) >= 4));
                         });
                         if (!labelsClear || proposed.Labels.Where((label, index) =>
@@ -471,11 +553,26 @@ public sealed partial class ArchitectureCompiler
             problems.Add(message);
         }
 
-        // Boundaries: every wrapped id must exist; the computed box must stay in view.
+        // Boundaries: every explicit id must be unique; every wrapped id must exist; the computed box must stay in view.
+        var seenBoundaryIds = new Dictionary<string, int>(StringComparer.Ordinal);
         var boundaryIndex = -1;
         foreach (var node in arch["boundaries"].AsArrayOrEmpty())
         {
             boundaryIndex++;
+            if (node is JsonObject authored && authored.ContainsKey("id"))
+            {
+                var boundaryId = Js.PrimitiveString(authored["id"]);
+                if (!seenBoundaryIds.TryAdd(boundaryId, boundaryIndex))
+                {
+                    var (firstPath, duplicatePath) = ($"/boundaries/{Js.Num(seenBoundaryIds[boundaryId])}/id", $"/boundaries/{Js.Num(boundaryIndex)}/id");
+                    var message = $"Boundary id \"{boundaryId}\" duplicates {firstPath}.";
+                    problems.Add(message);
+                    diagnostics.Add(new("architecture/duplicate-boundary-id", Severity.Error, message,
+                        new JsonObject { ["diagramType"] = "architecture", ["boundary"] = authored["id"]?.DeepClone(), ["path"] = duplicatePath },
+                        new JsonObject { ["id"] = authored["id"]?.DeepClone(), ["firstPath"] = firstPath, ["duplicatePath"] = duplicatePath },
+                        [$"Set {duplicatePath} to a unique boundary id."], null));
+                }
+            }
             var wrapIndex = -1;
             foreach (var id in node?["wraps"].AsArrayOrEmpty() ?? [])
             {
@@ -507,7 +604,13 @@ public sealed partial class ArchitectureCompiler
                     + $"{Js.Num(Js.ToNumber(Js.ToFixed(title.MinimumFontSize, 2)))}px desktop-readable source minimum, but its frame provides {Js.Num(Math.Floor(title.AvailableWidth))}px — "
                     + "shorten the boundary label, increase pad, or widen the wrapped component layout.");
             }
-            if (!RectContains(boundary, title))
+            var titleFitsFrame = title.StraddlesTop
+                ? title.X >= boundary.X - 1e-9
+                    && title.X + title.Width <= boundary.X + boundary.Width + 1e-9
+                    && title.Y >= boundary.Y - title.Height / 2 - 1e-9
+                    && title.Y + title.Height <= boundary.Y + boundary.Height + 1e-9
+                : RectContains(boundary, title);
+            if (!titleFitsFrame)
                 problems.Add($"Boundary label \"{S(boundary.Label)}\" extends outside its final frame — shorten the label or increase boundary pad.");
             if (!RectContains(viewBoxRect, title))
                 problems.Add($"Boundary label \"{S(boundary.Label)}\" extends outside the viewBox — move wrapped components away from the canvas edge, shorten the label, or increase the viewBox.");
@@ -621,7 +724,7 @@ public sealed partial class ArchitectureCompiler
         // and earlier valid inputs depend on that, so only full enclosure fails.
         // This new composition gate applies to showcase; standard keeps its existing
         // acceptance contract while authors can opt into the stricter check.
-        if (quality == "showcase")
+        if (showcase)
         {
             foreach (var (b, component) in FrameEnclosures(components, boundaries))
             {
@@ -671,7 +774,7 @@ public sealed partial class ArchitectureCompiler
             if (!CanRoute(conn)) continue;
             var routed = PathOf(conn);
             var outsidePoints = routed.Points.Where(p => p.X < 0 || p.Y < 0 || p.X > viewBox[0] || p.Y > viewBox[1]).ToList();
-            if (meta.Str("quality_profile") == "showcase" && outsidePoints.Count > 0)
+            if (showcase && outsidePoints.Count > 0)
             {
                 var message = $"Connection \"{(conn["id"].Truthy() ? Js.PrimitiveString(conn["id"]) : $"{S(conn.Str("from"))}->{S(conn.Str("to"))}")}\" extends outside the viewBox — move the measured outside route points inward or enlarge an authored viewBox for right/bottom overflow.";
                 diagnostics.Add(new("layout/route-out-of-bounds", Severity.Error, message,
@@ -710,7 +813,6 @@ public sealed partial class ArchitectureCompiler
         var relations = arch["connections"];
         string FromSideFor(JsonObject conn) => candidate.ConnectionEndpointSide(conn, "source");
         string ToSideFor(JsonObject conn) => candidate.ConnectionEndpointSide(conn, "target");
-        // The shared gates fall back to ARCHIFY_QUALITY_PROFILE (qualityProfileForGate): the effective profile.
         problems.AddRange(Geometry.CleanEndpointSideProblems(sink, relations, routedEndpointIds, PointsFor, "architecture", "connections",
             FromSideFor, ToSideFor,
             routeHint: "keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments"));
@@ -719,7 +821,7 @@ public sealed partial class ArchitectureCompiler
         problems.AddRange(Geometry.CleanCrossingProblems(sink, relations, routedEndpointIds, PointsFor, "architecture", "connections",
             profile: quality,
             includeSharedEndpoints: (_, _) => true,
-            visiblePathFor: (points, _) => RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(points, 8)),
+            visiblePathFor: (points, _) => RouteCrossings.PrepareCrossingPath(ConnectorStyle.ConnectorPathSegments(points)),
             visibleCrossingFor: (left, right) => RouteCrossings.VisibleCrossings((CrossingPath)left, (CrossingPath)right, 1).FirstOrDefault(),
             // Automatic architecture routes render with an opaque crossover halo.
             // That makes a proper X visually unambiguous while explicit authored
@@ -731,7 +833,7 @@ public sealed partial class ArchitectureCompiler
             includeSharedEndpoints: (left, right) => HasAutomaticRouteGeometry(left) && !left["labelAt"].Truthy()
                 && HasAutomaticRouteGeometry(right) && !right["labelAt"].Truthy(),
             routeHint: "adjust route/via or fromSide/toSide so distinct connections do not visually merge"));
-        if (quality == "showcase")
+        if (showcase)
         {
             var collisions = Geometry.CollectArrowheadCollisions(connections
                 .Where(conn => Has(components, conn.Str("from")) && Has(components, conn.Str("to")) && HasAutomaticRouteGeometry(conn) && !conn["labelAt"].Truthy())
@@ -761,11 +863,10 @@ public sealed partial class ArchitectureCompiler
         problems.AddRange(Geometry.CleanRouteRhythmProblems(sink, relations, routedEndpointIds, PointsFor, "architecture", "connections",
             quality,
             routeHint: "move route/via points into a wider corridor or move the component so every turn has room to read"));
-        // route-quality.mjs reads `profile` directly (no ARCHIFY_QUALITY_PROFILE fallback): meta only.
         problems.AddRange(RouteQuality.CleanRouteDetourProblems(sink, relations, components.Values.Select(c => (Rect)c),
             [.. components.Values.Select(c => (Rect)c), .. boundaries.Select(b => (Rect)b)],
             routedEndpointIds, PointsFor, FromSideFor, ToSideFor, "architecture", "connections",
-            meta.Str("quality_profile")));
+            quality));
         // Connection labels must not land on top of components.
         var labelRects = connectionLabels;
         var labelAtChangesScene = connections.Count > 1 || auto;
@@ -781,7 +882,7 @@ public sealed partial class ArchitectureCompiler
                 ? Math.Abs(points[1].X - points[0].X) : null;
             var requiredGap = Math.Ceiling(rect.Width + 16);
             var relation = rect.Relation;
-            if (meta.Str("quality_profile") == "showcase" && !labelPinned && blockedComponents.Count > 0
+            if (showcase && !labelPinned && blockedComponents.Count > 0
                 && shortHorizontalGap is { } gap && gap < requiredGap)
             {
                 var message = $"Label \"{S(rect.Label)}\" has only {Js.Num(Js.Round(gap))}px between \"{S(relation.Str("from"))}\" and \"{S(relation.Str("to"))}\"; it needs at least {Js.Num(requiredGap)}px to stay beside its route — increase that clear gap or place the connected nodes on another readable row, preserving the label.";
@@ -831,7 +932,7 @@ public sealed partial class ArchitectureCompiler
                         }
                     }
                 }
-                var ownPath = probeLabel ? RouteCrossings.PrepareCrossingPath(Geometry.RoundedPathSegments(points, 8)) : null;
+                var ownPath = probeLabel ? RouteCrossings.PrepareCrossingPath(ConnectorStyle.ConnectorPathSegments(points)) : null;
                 var minimumOwnClearance = Math.Max(2, RoutingGeometry.RouteStrokeWidth(relation) / 2);
                 bool LabelCandidateFits(LabelRect candidateRect)
                 {

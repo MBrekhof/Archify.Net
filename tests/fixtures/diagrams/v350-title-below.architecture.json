@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "standard"
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "database",
+      "label": "Fraud",
+      "pos": [
+        77,
+        57
+      ],
+      "size": [
+        200,
+        56
+      ],
+      "sublabel": "read",
+      "tone": "violet"
+    },
+    {
+      "id": "n01",
+      "type": "cloud",
+      "label": "Web App",
+      "pos": [
+        337,
+        104
+      ],
+      "size": [
+        150,
+        80
+      ]
+    },
+    {
+      "id": "n02",
+      "type": "frontend",
+      "label": "CDN",
+      "pos": [
+        665,
+        62
+      ],
+      "size": [
+        160,
+        80
+      ],
+      "sublabel": "a/b.c"
+    }
+  ],
+  "connections": [],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Kubernetes cluster",
+      "wraps": [
+        "n00",
+        "n01",
+        "n02"
+      ],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "sg-api :443",
+      "wraps": [
+        "n00",
+        "n01",
+        "n02"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "生产环境",
+      "wraps": [
+        "n00",
+        "n01",
+        "n02"
+      ],
+      "id": "b1"
+    }
+  ]
+}

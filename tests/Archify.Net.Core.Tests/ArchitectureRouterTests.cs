@@ -23,8 +23,8 @@ public class ArchitectureRouterTests
         var connections = row["connections"]!.AsArray().Select(node => (JsonObject)node!).ToList();
         var record = Assert.Single(row["routers"]!.AsArray())!;
         Assert.False(record["options"]!["automaticPlacement"]!.GetValue<bool>());
-        // Plan A4: the compiler passes no router option beyond these four without auto (the port's RouterOptions holds no other).
-        Assert.Equal(["acceptSimplification", "automaticPlacement", "fixedCanvas", "frames"],
+        // The compiler passes no router option beyond these without auto.
+        Assert.Equal(["acceptSimplification", "automaticPlacement", "fixedCanvas", "frames", "readablePorts", "spaciousLabels", "spreadLanes"],
             record["options"]!["keys"]!.AsArray().Select(key => key!.GetValue<string>()));
         var components = new JsMap<string, Box>();
         foreach (var node in record["components"]!.AsArray())
@@ -45,12 +45,8 @@ public class ArchitectureRouterTests
 
         JsonNode? Conn(JsonObject conn) => new JsonObject { ["conn"] = connections.FindIndex(c => ReferenceEquals(c, conn)) };
         JsonNode Points(IEnumerable<Pt> points) => new JsonArray([.. points.Select(point => (JsonNode?)new JsonArray(point.X, point.Y))]);
-        JsonNode SidesNode(Sides sides)
-        {
-            var node = new JsonObject { ["fromSide"] = sides.FromSide, ["toSide"] = sides.ToSide };
-            if (sides.DeviationCount is { } count) node["deviationCount"] = count;
-            return node;
-        }
+        JsonNode SidesNode(Sides sides) => new JsonObject { ["fromSide"] = sides.FromSide, ["toSide"] = sides.ToSide };
+        bool Option(string key) => record["options"]![key]!.GetValue<bool>();
         Router router = null!;
         // The compiler's own callback calls the router again (acceptRoutes reads pathFor and the endpoint sides). The capture
         // logs those calls before the callback's answer, so they are replayed first, from inside the callback.
@@ -66,7 +62,8 @@ public class ArchitectureRouterTests
             return entry["value"]!.GetValue<bool>();
         }
         router = Routing.CreateArchitectureRouter(components, connections, frames, record["options"]!["fixedCanvas"]!.GetValue<bool>(),
-            (_, after) => Answer("acceptSimplification", new JsonArray([.. connections.Select(conn => after(conn) is { } routed ? Points(routed.Points) : null)])));
+            (_, after) => Answer("acceptSimplification", new JsonArray([.. connections.Select(conn => after(conn) is { } routed ? Points(routed.Points) : null)])),
+            routingOptions: new RouterOptions(ReadablePorts: Option("readablePorts"), SpreadLanes: Option("spreadLanes"), SpaciousLabels: Option("spaciousLabels")));
 
         // The capture encodes non-finite numbers as `{number: "NaN"}`.
         double[] ViewBox(JsonNode node) => node.AsArray().Select(value => value is JsonObject boxed
@@ -116,16 +113,17 @@ public class ArchitectureRouterTests
                     router.SimplifyFinishedRoutes(ViewBox(args[0]!), Borders(args[1]!),
                         (conn, routed, sides, clearsFrame, isDetached) => Answer(name,
                             new JsonArray(Conn(conn), Points(routed.Points), SidesNode(sides), clearsFrame, isDetached)),
-                        detached);
+                        detached, entry["considers"] is null ? null : (conn, points) => Answer("shouldConsider", new JsonArray(Conn(conn), Points(points))),
+                        repeat: args.Count > 5 && args[5]!["repeat"]!.GetValue<bool>());
                     result = null;
                     break;
                 }
                 case "repairFinishedRoutes":
                     Assert.True(args.Count > 3 && args[3]!["tryIncidentRepairs"]?.GetValue<bool>() == false,
                         $"{input}: repairFinishedRoutes with incident repairs is C13 (PORT-031)");
-                    router.RepairFinishedRoutes(ViewBox(args[0]!), Borders(args[1]!), changes => Answer("repair",
-                        new JsonArray([.. changes.Select(change => (JsonNode?)new JsonArray(Conn(change.Conn), Points(change.Routed.Points), SidesNode(change.Sides)))])));
-                    result = null;
+                    result = router.RepairFinishedRoutes(ViewBox(args[0]!), Borders(args[1]!), changes => Answer("repair",
+                        new JsonArray([.. changes.Select(change => (JsonNode?)new JsonArray(Conn(change.Conn), Points(change.Routed.Points), SidesNode(change.Sides)))])),
+                        checkBypasses: args[3]!["checkBypasses"]!.GetValue<bool>());
                     break;
                 default:
                     throw new Xunit.Sdk.XunitException($"{input}: router method {name} is not ported");

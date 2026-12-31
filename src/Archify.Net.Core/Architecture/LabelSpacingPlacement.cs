@@ -5,7 +5,7 @@ namespace Archify.Net;
 // facingLabelSpacingCandidate's `{ moved, relations }`.
 internal sealed record FacingLabelSpacing(JsMap<string, Box> Moved, JsSet<JsonObject> Relations);
 
-// label-spacing-placement.mjs at v3.3.5: openBands, availableSlots, sideCardPortPreferences, facingLabelSpacingCandidate.
+// label-spacing-placement.mjs at v3.5.0: openBands, availableSlots, sideCardPortPreferences, facingLabelSpacingCandidate.
 // labelBesideStraightShaft is in PlacementCandidates.Shared.cs.
 public static partial class PlacementCandidates
 {
@@ -127,7 +127,7 @@ public static partial class PlacementCandidates
         {
             var relation = route.Relation;
             var label = byRelation.Get(relation);
-            if (label is null || LabelBesideStraightShaft(route, label)) continue;
+            if (label is null || (!horizontal && LabelBesideStraightShaft(route, label))) continue;
             var from = boxes.Get(relation.Str("from") ?? "undefined")!;
             var to = boxes.Get(relation.Str("to") ?? "undefined")!;
             var corridor = RoutingGeometry.FacingPortCorridor(from, to);

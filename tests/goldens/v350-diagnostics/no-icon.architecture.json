@@ -1,0 +1,58 @@
+[
+  {
+    "code": "architecture/component-label-overflow",
+    "severity": "error",
+    "message": "Label \"Notification Worker\" (~137px required) is wider than component \"w0\" (100px) — shorten the label or widen size.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "w0",
+      "path": "/components/0/label"
+    },
+    "evidence": {
+      "text": "Notification Worker",
+      "estimatedWidthPx": 93,
+      "availableWidthPx": 82,
+      "verifiedRepair": {
+        "kind": "optional-component-size",
+        "scope": "complete-architecture-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/components/0/size",
+            "value": [
+              118,
+              54
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored component sizes are flexible, apply these edits together: set /components/0/size to [118,54].",
+      "shorten component \"w0\" label \"Notification Worker\" while preserving its meaning",
+      "or widen component \"w0\" to at least 137px"
+    ]
+  },
+  {
+    "code": "architecture/component-sublabel-overflow",
+    "severity": "error",
+    "message": "Sublabel \"and retries ledger primary\" needs ~96px at the 6px legible minimum, but component \"w0\" provides 82px — shorten the sublabel or widen size.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "w0",
+      "path": "/components/0/sublabel"
+    },
+    "evidence": {
+      "text": "and retries ledger primary",
+      "minimumFontPx": 6,
+      "requiredWidthPx": 96,
+      "availableWidthPx": 82,
+      "verifiedRepairAt": "/components/0/label"
+    },
+    "supportedFixes": [
+      "If the authored component sizes are flexible, apply the verifiedRepair bundle on /components/0/label together.",
+      "shorten component \"w0\" sublabel \"and retries ledger primary\" while preserving its meaning",
+      "or widen component \"w0\" so the sublabel keeps at least 96px of text width at the 6px legible minimum"
+    ]
+  }
+]

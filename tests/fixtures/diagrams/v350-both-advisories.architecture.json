@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Aimed",
+    "output": "aimed.html"
+  },
+  "components": [
+    {
+      "id": "a",
+      "type": "frontend",
+      "label": "A",
+      "pos": [
+        40,
+        200
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "b",
+      "type": "cloud",
+      "label": "B",
+      "pos": [
+        640,
+        200
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "m",
+      "type": "messagebus",
+      "label": "M",
+      "pos": [
+        440,
+        247
+      ],
+      "size": [
+        120,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "a",
+      "to": "b",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          380,
+          230
+        ],
+        [
+          410,
+          230
+        ]
+      ],
+      "label": "sync",
+      "labelDy": -29
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Zone",
+      "wraps": [
+        "m"
+      ],
+      "pad": 33
+    }
+  ]
+}

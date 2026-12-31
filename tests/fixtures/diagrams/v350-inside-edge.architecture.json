@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Thin card outline",
+    "output": "thin-card.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "pos": [
+        40,
+        67
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "B",
+      "pos": [
+        360,
+        67
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "c",
+      "type": "backend",
+      "label": "C",
+      "pos": [
+        200,
+        100
+      ],
+      "size": [
+        120,
+        20
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "a",
+      "to": "b"
+    }
+  ]
+}

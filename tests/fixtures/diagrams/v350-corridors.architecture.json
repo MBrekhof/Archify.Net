@@ -1,0 +1,1279 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Aimed",
+    "output": "aimed.html",
+    "quality_profile": "standard"
+  },
+  "components": [
+    {
+      "id": "h0x0",
+      "type": "cloud",
+      "label": "H0X0",
+      "pos": [
+        60,
+        60
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h0x2",
+      "type": "messagebus",
+      "label": "H0X2",
+      "pos": [
+        510,
+        60
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h0x3",
+      "type": "external",
+      "label": "H0X3",
+      "pos": [
+        730,
+        60
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h0x4",
+      "type": "messagebus",
+      "label": "H0X4",
+      "pos": [
+        940,
+        60
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h0x5",
+      "type": "database",
+      "label": "H0X5",
+      "pos": [
+        1170,
+        60
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h0x6",
+      "type": "backend",
+      "label": "H0X6",
+      "pos": [
+        1390,
+        60
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h0x7",
+      "type": "external",
+      "label": "H0X7",
+      "pos": [
+        1600,
+        60
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h0x8",
+      "type": "messagebus",
+      "label": "H0X8",
+      "pos": [
+        1820,
+        60
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "h0x9",
+      "type": "frontend",
+      "label": "H0X9",
+      "pos": [
+        2050,
+        60
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h1x0",
+      "type": "messagebus",
+      "label": "H1X0",
+      "pos": [
+        60,
+        182
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "h1x1",
+      "type": "cloud",
+      "label": "H1X1",
+      "pos": [
+        290,
+        182
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h1x2",
+      "type": "frontend",
+      "label": "H1X2",
+      "pos": [
+        510,
+        182
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h1x3",
+      "type": "external",
+      "label": "H1X3",
+      "pos": [
+        730,
+        182
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h1x4",
+      "type": "security",
+      "label": "H1X4",
+      "pos": [
+        940,
+        182
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h1x5",
+      "type": "security",
+      "label": "H1X5",
+      "pos": [
+        1180,
+        182
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "h1x6",
+      "type": "cloud",
+      "label": "H1X6",
+      "pos": [
+        1380,
+        182
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h1x7",
+      "type": "database",
+      "label": "H1X7",
+      "pos": [
+        1610,
+        182
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h1x8",
+      "type": "security",
+      "label": "H1X8",
+      "pos": [
+        1830,
+        182
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h1x9",
+      "type": "security",
+      "label": "H1X9",
+      "pos": [
+        2060,
+        182
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h2x0",
+      "type": "security",
+      "label": "H2X0",
+      "pos": [
+        60,
+        304
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "h2x1",
+      "type": "database",
+      "label": "H2X1",
+      "pos": [
+        300,
+        304
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "h2x2",
+      "type": "security",
+      "label": "H2X2",
+      "pos": [
+        520,
+        304
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h2x3",
+      "type": "external",
+      "label": "H2X3",
+      "pos": [
+        730,
+        304
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h2x5",
+      "type": "messagebus",
+      "label": "H2X5",
+      "pos": [
+        1180,
+        304
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h2x6",
+      "type": "cloud",
+      "label": "H2X6",
+      "pos": [
+        1380,
+        304
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h2x7",
+      "type": "backend",
+      "label": "H2X7",
+      "pos": [
+        1600,
+        304
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "h2x8",
+      "type": "messagebus",
+      "label": "H2X8",
+      "pos": [
+        1820,
+        304
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h2x9",
+      "type": "database",
+      "label": "H2X9",
+      "pos": [
+        2060,
+        304
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "h3x0",
+      "type": "frontend",
+      "label": "H3X0",
+      "pos": [
+        60,
+        426
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h3x1",
+      "type": "cloud",
+      "label": "H3X1",
+      "pos": [
+        290,
+        426
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h3x2",
+      "type": "security",
+      "label": "H3X2",
+      "pos": [
+        500,
+        426
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h3x3",
+      "type": "external",
+      "label": "H3X3",
+      "pos": [
+        730,
+        426
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h3x4",
+      "type": "external",
+      "label": "H3X4",
+      "pos": [
+        950,
+        426
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h3x5",
+      "type": "cloud",
+      "label": "H3X5",
+      "pos": [
+        1170,
+        426
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h3x6",
+      "type": "security",
+      "label": "H3X6",
+      "pos": [
+        1400,
+        426
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h3x8",
+      "type": "backend",
+      "label": "H3X8",
+      "pos": [
+        1830,
+        426
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "h3x9",
+      "type": "frontend",
+      "label": "H3X9",
+      "pos": [
+        2050,
+        426
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h4x0",
+      "type": "external",
+      "label": "H4X0",
+      "pos": [
+        80,
+        548
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h4x1",
+      "type": "backend",
+      "label": "H4X1",
+      "pos": [
+        290,
+        548
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h4x3",
+      "type": "backend",
+      "label": "H4X3",
+      "pos": [
+        730,
+        548
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h4x4",
+      "type": "cloud",
+      "label": "H4X4",
+      "pos": [
+        940,
+        548
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h4x5",
+      "type": "messagebus",
+      "label": "H4X5",
+      "pos": [
+        1160,
+        548
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h4x6",
+      "type": "external",
+      "label": "H4X6",
+      "pos": [
+        1400,
+        548
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h4x7",
+      "type": "backend",
+      "label": "H4X7",
+      "pos": [
+        1600,
+        548
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h4x8",
+      "type": "database",
+      "label": "H4X8",
+      "pos": [
+        1830,
+        548
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "h4x9",
+      "type": "security",
+      "label": "H4X9",
+      "pos": [
+        2040,
+        548
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h5x0",
+      "type": "messagebus",
+      "label": "H5X0",
+      "pos": [
+        60,
+        670
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h5x1",
+      "type": "database",
+      "label": "H5X1",
+      "pos": [
+        290,
+        670
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h5x2",
+      "type": "backend",
+      "label": "H5X2",
+      "pos": [
+        520,
+        670
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h5x3",
+      "type": "database",
+      "label": "H5X3",
+      "pos": [
+        740,
+        670
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h5x4",
+      "type": "messagebus",
+      "label": "H5X4",
+      "pos": [
+        940,
+        670
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h5x5",
+      "type": "database",
+      "label": "H5X5",
+      "pos": [
+        1170,
+        670
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h5x6",
+      "type": "messagebus",
+      "label": "H5X6",
+      "pos": [
+        1380,
+        670
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "h5x7",
+      "type": "backend",
+      "label": "H5X7",
+      "pos": [
+        1610,
+        670
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h5x8",
+      "type": "messagebus",
+      "label": "H5X8",
+      "pos": [
+        1820,
+        670
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "h5x9",
+      "type": "cloud",
+      "label": "H5X9",
+      "pos": [
+        2060,
+        670
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h6x0",
+      "type": "security",
+      "label": "H6X0",
+      "pos": [
+        80,
+        792
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "h6x2",
+      "type": "backend",
+      "label": "H6X2",
+      "pos": [
+        500,
+        792
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h6x4",
+      "type": "cloud",
+      "label": "H6X4",
+      "pos": [
+        950,
+        792
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h6x6",
+      "type": "backend",
+      "label": "H6X6",
+      "pos": [
+        1400,
+        792
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "h6x7",
+      "type": "external",
+      "label": "H6X7",
+      "pos": [
+        1600,
+        792
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h6x8",
+      "type": "cloud",
+      "label": "H6X8",
+      "pos": [
+        1840,
+        792
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h6x9",
+      "type": "security",
+      "label": "H6X9",
+      "pos": [
+        2060,
+        792
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h7x0",
+      "type": "cloud",
+      "label": "H7X0",
+      "pos": [
+        60,
+        914
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h7x1",
+      "type": "backend",
+      "label": "H7X1",
+      "pos": [
+        290,
+        914
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h7x2",
+      "type": "database",
+      "label": "H7X2",
+      "pos": [
+        520,
+        914
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h7x3",
+      "type": "backend",
+      "label": "H7X3",
+      "pos": [
+        720,
+        914
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h7x5",
+      "type": "external",
+      "label": "H7X5",
+      "pos": [
+        1160,
+        914
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "h7x6",
+      "type": "security",
+      "label": "H7X6",
+      "pos": [
+        1390,
+        914
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h7x7",
+      "type": "cloud",
+      "label": "H7X7",
+      "pos": [
+        1620,
+        914
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "h7x8",
+      "type": "messagebus",
+      "label": "H7X8",
+      "pos": [
+        1820,
+        914
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h7x9",
+      "type": "frontend",
+      "label": "H7X9",
+      "pos": [
+        2050,
+        914
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h8x0",
+      "type": "cloud",
+      "label": "H8X0",
+      "pos": [
+        60,
+        1036
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h8x1",
+      "type": "backend",
+      "label": "H8X1",
+      "pos": [
+        300,
+        1036
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h8x2",
+      "type": "database",
+      "label": "H8X2",
+      "pos": [
+        510,
+        1036
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h8x3",
+      "type": "messagebus",
+      "label": "H8X3",
+      "pos": [
+        740,
+        1036
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h8x4",
+      "type": "frontend",
+      "label": "H8X4",
+      "pos": [
+        950,
+        1036
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h8x5",
+      "type": "messagebus",
+      "label": "H8X5",
+      "pos": [
+        1170,
+        1036
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h8x6",
+      "type": "database",
+      "label": "H8X6",
+      "pos": [
+        1390,
+        1036
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "h8x7",
+      "type": "external",
+      "label": "H8X7",
+      "pos": [
+        1600,
+        1036
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "h8x8",
+      "type": "frontend",
+      "label": "H8X8",
+      "pos": [
+        1820,
+        1036
+      ],
+      "size": [
+        110,
+        60
+      ]
+    },
+    {
+      "id": "h8x9",
+      "type": "messagebus",
+      "label": "H8X9",
+      "pos": [
+        2050,
+        1036
+      ],
+      "size": [
+        110,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "h0x0",
+      "to": "h0x3"
+    },
+    {
+      "from": "h0x2",
+      "to": "h0x5"
+    },
+    {
+      "from": "h0x4",
+      "to": "h0x7"
+    },
+    {
+      "from": "h0x6",
+      "to": "h0x7"
+    },
+    {
+      "from": "h0x8",
+      "to": "h0x9"
+    },
+    {
+      "from": "h1x0",
+      "to": "h1x2"
+    },
+    {
+      "from": "h1x1",
+      "to": "h1x2"
+    },
+    {
+      "from": "h1x2",
+      "to": "h1x5"
+    },
+    {
+      "from": "h1x3",
+      "to": "h1x6"
+    },
+    {
+      "from": "h1x4",
+      "to": "h1x7"
+    },
+    {
+      "from": "h1x5",
+      "to": "h1x8"
+    },
+    {
+      "from": "h1x6",
+      "to": "h1x7"
+    },
+    {
+      "from": "h1x7",
+      "to": "h1x8"
+    },
+    {
+      "from": "h1x8",
+      "to": "h2x0"
+    },
+    {
+      "from": "h2x0",
+      "to": "h2x3"
+    },
+    {
+      "from": "h2x2",
+      "to": "h2x6"
+    },
+    {
+      "from": "h2x3",
+      "to": "h2x7"
+    },
+    {
+      "from": "h2x5",
+      "to": "h2x7"
+    },
+    {
+      "from": "h2x6",
+      "to": "h2x7"
+    },
+    {
+      "from": "h2x7",
+      "to": "h2x8"
+    },
+    {
+      "from": "h2x9",
+      "to": "h3x2"
+    },
+    {
+      "from": "h3x1",
+      "to": "h3x3"
+    },
+    {
+      "from": "h3x2",
+      "to": "h3x5"
+    },
+    {
+      "from": "h3x4",
+      "to": "h3x5"
+    },
+    {
+      "from": "h3x5",
+      "to": "h3x8"
+    },
+    {
+      "from": "h3x6",
+      "to": "h3x8"
+    },
+    {
+      "from": "h3x9",
+      "to": "h4x3"
+    },
+    {
+      "from": "h4x1",
+      "to": "h4x5"
+    },
+    {
+      "from": "h4x3",
+      "to": "h4x6"
+    },
+    {
+      "from": "h4x5",
+      "to": "h4x7"
+    },
+    {
+      "from": "h4x7",
+      "to": "h5x0"
+    },
+    {
+      "from": "h4x8",
+      "to": "h5x0"
+    },
+    {
+      "from": "h4x9",
+      "to": "h5x2"
+    },
+    {
+      "from": "h5x0",
+      "to": "h5x2"
+    },
+    {
+      "from": "h5x2",
+      "to": "h5x4"
+    },
+    {
+      "from": "h5x3",
+      "to": "h5x5"
+    },
+    {
+      "from": "h5x4",
+      "to": "h5x6"
+    },
+    {
+      "from": "h5x6",
+      "to": "h5x7"
+    },
+    {
+      "from": "h5x7",
+      "to": "h5x8"
+    },
+    {
+      "from": "h5x8",
+      "to": "h6x2"
+    },
+    {
+      "from": "h5x9",
+      "to": "h6x2"
+    },
+    {
+      "from": "h6x0",
+      "to": "h6x6"
+    },
+    {
+      "from": "h6x4",
+      "to": "h6x7"
+    },
+    {
+      "from": "h6x6",
+      "to": "h6x7"
+    },
+    {
+      "from": "h6x7",
+      "to": "h6x9"
+    },
+    {
+      "from": "h6x9",
+      "to": "h7x0"
+    },
+    {
+      "from": "h7x1",
+      "to": "h7x3"
+    },
+    {
+      "from": "h7x2",
+      "to": "h7x6"
+    },
+    {
+      "from": "h7x3",
+      "to": "h7x7"
+    },
+    {
+      "from": "h7x5",
+      "to": "h7x7"
+    }
+  ]
+}

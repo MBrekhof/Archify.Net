@@ -1,0 +1,20 @@
+[
+  {
+    "code": "architecture/duplicate-boundary-id",
+    "severity": "error",
+    "message": "Boundary id \"x\" duplicates /boundaries/1/id.",
+    "subject": {
+      "diagramType": "architecture",
+      "boundary": "x",
+      "path": "/boundaries/2/id"
+    },
+    "evidence": {
+      "id": "x",
+      "firstPath": "/boundaries/1/id",
+      "duplicatePath": "/boundaries/2/id"
+    },
+    "supportedFixes": [
+      "Set /boundaries/2/id to a unique boundary id."
+    ]
+  }
+]

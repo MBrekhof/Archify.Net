@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// architecture-repairs.mjs at v3.3.5: validateWithRepairs. One instance per top-level render; its members are the closures
+// architecture-repairs.mjs at v3.5.0: validateWithRepairs. One instance per top-level render; its members are the closures
 // of upstream's function. A candidate compile is `compileArchitecture(diagram, { discoverFixes: false })`: a new compiler on
 // the candidate's context (RenderContext.ForCandidate). Upstream's `{ ...arch, … }` spreads share the authored objects; here
 // a candidate is a deep clone that keeps the resolved brand marks (CloneDiagramWithBrandMarks).

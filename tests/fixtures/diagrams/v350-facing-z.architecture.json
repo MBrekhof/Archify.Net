@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "backend",
+      "label": "Object Storage",
+      "pos": [
+        70,
+        68
+      ],
+      "size": [
+        180,
+        72
+      ],
+      "sublabel": "支付确认，请稍候",
+      "tag": "デプロイ完了"
+    },
+    {
+      "id": "n01",
+      "type": "external",
+      "label": "Redis",
+      "pos": [
+        382,
+        71
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "n10",
+      "type": "cloud",
+      "label": "Web App",
+      "pos": [
+        84,
+        255
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sublabel": "verify token",
+      "tag": "read"
+    },
+    {
+      "id": "n11",
+      "type": "cloud",
+      "label": "Redis",
+      "pos": [
+        395,
+        250
+      ],
+      "size": [
+        160,
+        56
+      ]
+    },
+    {
+      "id": "n20",
+      "type": "database",
+      "label": "API Gateway",
+      "pos": [
+        66,
+        456
+      ],
+      "size": [
+        160,
+        60
+      ],
+      "change": "modified"
+    },
+    {
+      "id": "n30",
+      "type": "cloud",
+      "label": "支付网关",
+      "pos": [
+        37,
+        604
+      ],
+      "size": [
+        200,
+        80
+      ],
+      "tag": "SSE stream"
+    },
+    {
+      "id": "n31",
+      "type": "messagebus",
+      "label": "CDN",
+      "pos": [
+        417,
+        641
+      ],
+      "size": [
+        200,
+        80
+      ],
+      "sublabel": "SSE stream"
+    }
+  ],
+  "connections": [
+    {
+      "from": "n30",
+      "to": "n00",
+      "label": "POST /v1/uploads"
+    },
+    {
+      "from": "n01",
+      "to": "n30",
+      "variant": "default",
+      "route": "orthogonal-v"
+    },
+    {
+      "from": "n30",
+      "to": "n20",
+      "label": "支付确认，请稍候"
+    },
+    {
+      "from": "n10",
+      "to": "n11"
+    },
+    {
+      "from": "n01",
+      "to": "n11"
+    },
+    {
+      "from": "n10",
+      "to": "n00",
+      "id": "e716",
+      "width": 2,
+      "toSide": "bottom"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "events",
+      "wraps": [
+        "n00",
+        "n01"
+      ],
+      "pad": 33
+    }
+  ]
+}
