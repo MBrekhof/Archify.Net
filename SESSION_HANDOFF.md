@@ -41,9 +41,11 @@ Updated 2026-12-31: **the re-pin to upstream v3.5.0 is planned (PORT-049)** on b
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-050 (CARD-3793), the first card of the re-pin to v3.5.0, waits for Martin's go.** Its six tasks are in
+- **PORT-050 (CARD-3793), the first card of the re-pin to v3.5.0, is next**; Martin's go-signal in a new session starts it. Claude
+  carries it out itself in one session, with a Gemini review of the diff at the end (Martin, 2026-12-31). Its six tasks are in
   `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`, with the chain of 21 cards (PORT-050 to PORT-070) and the decisions.
   Work stays on `repin-350`; `master` stays at v3.3.5 until the chain closes. Reviews: Gemini (agy) (Martin, 2026-12-31).
+- After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
 - The area surveys behind the plan are git-ignored, on this machine only: `.superpowers/sdd/2026-12-31-port049/`.
 - `C:\projects\archify` is still at v3.3.5; PORT-050 moves it. The untracked `excalidraw.log` there is not ours: leave it.
 - Read CARD-3642 before adding text about languages to this repository.
