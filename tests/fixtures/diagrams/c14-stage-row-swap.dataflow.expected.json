@@ -35,19 +35,19 @@
           "changes": [
             {
               "op": "replace",
-              "path": "/nodes/2/row",
+              "path": "/nodes/0/row",
               "value": 1
             },
             {
               "op": "replace",
-              "path": "/nodes/3/row",
+              "path": "/nodes/1/row",
               "value": 0
             }
           ]
         }
       },
       "supportedFixes": [
-        "If the authored rows are flexible, apply these edits together: set /nodes/2/row to 1, set /nodes/3/row to 0. Then run finalize for browser verification",
+        "If the authored rows are flexible, apply these edits together: set /nodes/0/row to 1, set /nodes/1/row to 0. Then run finalize for browser verification",
         "if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or channelX/channelY so the flows use separate stage corridors"
       ]
     }

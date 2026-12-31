@@ -17,7 +17,7 @@
       "message": "Declarative Shadow DOM is unsupported in explainers.",
       "subject": {
         "input": "<html>",
-        "line": 533,
+        "line": 641,
         "column": 3,
         "component": "document"
       },
@@ -35,7 +35,7 @@
       "message": "Declarative Shadow DOM is unsupported in explainers.",
       "subject": {
         "input": "<html>",
-        "line": 534,
+        "line": 642,
         "column": 11,
         "component": "document"
       },
@@ -63,7 +63,7 @@
         "message": "Declarative Shadow DOM is unsupported in explainers.",
         "subject": {
           "input": "<html>",
-          "line": 533,
+          "line": 641,
           "column": 3,
           "component": "document"
         },
@@ -81,7 +81,7 @@
         "message": "Declarative Shadow DOM is unsupported in explainers.",
         "subject": {
           "input": "<html>",
-          "line": 534,
+          "line": 642,
           "column": 11,
           "component": "document"
         },

@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "mainPath": [
+    "queued",
+    "live"
+  ],
+  "states": [
+    {
+      "id": "queued",
+      "type": "start",
+      "label": "queued"
+    },
+    {
+      "id": "live",
+      "type": "success",
+      "label": "live"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "queued",
+      "to": "live"
+    }
+  ],
+  "groups": [
+    {
+      "id": "intake",
+      "label": "Intake"
+    },
+    {
+      "id": "intake",
+      "label": "Intake again"
+    }
+  ],
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html"
+  }
+}

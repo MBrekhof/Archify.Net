@@ -1,0 +1,33 @@
+[
+  {
+    "code": "composition/container-border-run",
+    "severity": "error",
+    "message": "[composition/container-border-run] architecture connections[0] \"producer\" -> \"store\" follows region \"Stored data\" right border for 48px on segment 1 [304, 268] -> [304, 316] — if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connection crosses the boundary perpendicularly instead of following its border.",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 0,
+      "from": "producer",
+      "to": "store"
+    },
+    "evidence": {
+      "frameKind": "region",
+      "frameId": 0,
+      "frameLabel": "Stored data",
+      "side": "right",
+      "segmentIndex": 1,
+      "overlapLengthPx": 48,
+      "from": [
+        304,
+        268
+      ],
+      "to": [
+        304,
+        316
+      ]
+    },
+    "supportedFixes": [
+      "if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connection crosses the boundary perpendicularly instead of following its border"
+    ]
+  }
+]

@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Workflow layout validation failed:\n- [composition/proper-crossing] showcase workflow edges[8] id \"failed-retry\" \"failed\" -> \"retry\" crosses edges[10] id \"pending-deadline\" \"pending\" -> \"deadline\" at [618, 587] (segments 0 and 1) — adjust route/via, bias, or channel coordinates so the edges use separate lane corridors.",
+  "error": "Workflow layout validation failed:\n- [composition/proper-crossing] showcase workflow edges[8] id \"failed-retry\" \"failed\" -> \"retry\" crosses edges[10] id \"pending-deadline\" \"pending\" -> \"deadline\" at [618, 587] (segments 0 and 1) — order independent branches consistently across lanes so their edges do not cross.",
   "diagnostics": [
     {
       "code": "composition/proper-crossing",
       "severity": "error",
-      "message": "[composition/proper-crossing] showcase workflow edges[8] id \"failed-retry\" \"failed\" -> \"retry\" crosses edges[10] id \"pending-deadline\" \"pending\" -> \"deadline\" at [618, 587] (segments 0 and 1) — adjust route/via, bias, or channel coordinates so the edges use separate lane corridors.",
+      "message": "[composition/proper-crossing] showcase workflow edges[8] id \"failed-retry\" \"failed\" -> \"retry\" crosses edges[10] id \"pending-deadline\" \"pending\" -> \"deadline\" at [618, 587] (segments 0 and 1) — order independent branches consistently across lanes so their edges do not cross.",
       "subject": {
         "diagramType": "workflow",
         "collection": "edges",
@@ -130,7 +130,7 @@
       },
       "supportedFixes": [
         "if node columns and row offsets are flexible, apply the complete optional-node-placement changes in evidence.verifiedRepair together; this workflow then passes compilation with every node, relationship, lane, condition and mainPath preserved (browser verification and visual review still required)",
-        "adjust route/via, bias, or channel coordinates so the edges use separate lane corridors"
+        "order independent branches consistently across lanes so their edges do not cross"
       ]
     }
   ]

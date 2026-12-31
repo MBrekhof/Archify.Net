@@ -1,0 +1,194 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Approval",
+    "output": "approval.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "apply",
+      "label": "Apply"
+    },
+    {
+      "id": "failure",
+      "label": "Failure",
+      "variant": "exception"
+    },
+    {
+      "id": "undo",
+      "label": "Undo"
+    }
+  ],
+  "mainPath": [
+    "confirm",
+    "checks",
+    "paths",
+    "write",
+    "receipt",
+    "undoask",
+    "undoconfirm",
+    "undocheck",
+    "reverse",
+    "undone"
+  ],
+  "nodes": [
+    {
+      "id": "confirm",
+      "lane": "apply",
+      "col": 0,
+      "type": "backend",
+      "label": "confirm"
+    },
+    {
+      "id": "checks",
+      "lane": "apply",
+      "col": 1,
+      "type": "backend",
+      "label": "checks"
+    },
+    {
+      "id": "paths",
+      "lane": "apply",
+      "col": 2,
+      "type": "backend",
+      "label": "paths"
+    },
+    {
+      "id": "write",
+      "lane": "apply",
+      "col": 3,
+      "type": "backend",
+      "label": "write"
+    },
+    {
+      "id": "receipt",
+      "lane": "apply",
+      "col": 4,
+      "type": "backend",
+      "label": "receipt"
+    },
+    {
+      "id": "undoask",
+      "lane": "undo",
+      "col": 0,
+      "type": "backend",
+      "label": "undoask"
+    },
+    {
+      "id": "undoconfirm",
+      "lane": "undo",
+      "col": 1,
+      "type": "backend",
+      "label": "undoconfirm"
+    },
+    {
+      "id": "undocheck",
+      "lane": "undo",
+      "col": 2,
+      "type": "backend",
+      "label": "undocheck"
+    },
+    {
+      "id": "reverse",
+      "lane": "undo",
+      "col": 3,
+      "type": "backend",
+      "label": "reverse"
+    },
+    {
+      "id": "undone",
+      "lane": "undo",
+      "col": 4,
+      "type": "backend",
+      "label": "undone"
+    },
+    {
+      "id": "recover",
+      "lane": "undo",
+      "col": 5,
+      "type": "backend",
+      "label": "recover"
+    },
+    {
+      "id": "stop",
+      "label": "Stop",
+      "type": "backend",
+      "lane": "failure",
+      "col": 1
+    },
+    {
+      "id": "rollback",
+      "label": "Rollback",
+      "type": "backend",
+      "lane": "failure",
+      "col": 3
+    }
+  ],
+  "edges": [
+    {
+      "from": "confirm",
+      "to": "checks"
+    },
+    {
+      "from": "checks",
+      "to": "paths"
+    },
+    {
+      "from": "paths",
+      "to": "write"
+    },
+    {
+      "from": "write",
+      "to": "receipt"
+    },
+    {
+      "from": "receipt",
+      "to": "undoask"
+    },
+    {
+      "from": "undoask",
+      "to": "undoconfirm"
+    },
+    {
+      "from": "undoconfirm",
+      "to": "undocheck"
+    },
+    {
+      "from": "undocheck",
+      "to": "reverse"
+    },
+    {
+      "from": "reverse",
+      "to": "undone"
+    },
+    {
+      "from": "checks",
+      "to": "stop",
+      "label": "stale",
+      "role": "error"
+    },
+    {
+      "from": "paths",
+      "to": "stop",
+      "label": "conflict",
+      "role": "error"
+    },
+    {
+      "from": "write",
+      "to": "rollback",
+      "label": "failure",
+      "role": "error"
+    },
+    {
+      "from": "reverse",
+      "to": "recover",
+      "label": "conflict",
+      "role": "error"
+    }
+  ]
+}

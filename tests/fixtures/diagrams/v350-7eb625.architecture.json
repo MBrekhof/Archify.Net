@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Job processing",
+    "output": "jobs.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "input",
+      "type": "backend",
+      "label": "input",
+      "sublabel": "Service"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "api",
+      "sublabel": "Service"
+    },
+    {
+      "id": "job",
+      "type": "backend",
+      "label": "job",
+      "sublabel": "Service"
+    },
+    {
+      "id": "queue",
+      "type": "backend",
+      "label": "queue",
+      "sublabel": "Service"
+    },
+    {
+      "id": "db",
+      "type": "backend",
+      "label": "db",
+      "sublabel": "Service"
+    },
+    {
+      "id": "stub",
+      "type": "backend",
+      "label": "stub",
+      "sublabel": "Service"
+    }
+  ],
+  "connections": [
+    {
+      "from": "input",
+      "to": "api",
+      "label": "dispatch work"
+    },
+    {
+      "from": "api",
+      "to": "job",
+      "label": "return id"
+    },
+    {
+      "from": "api",
+      "to": "queue",
+      "label": "process job"
+    },
+    {
+      "from": "api",
+      "to": "db",
+      "label": "prepare retry"
+    },
+    {
+      "from": "api",
+      "to": "stub",
+      "label": "schedule refresh"
+    }
+  ],
+  "boundaries": []
+}

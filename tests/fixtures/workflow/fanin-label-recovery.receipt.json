@@ -23,45 +23,45 @@
       "id": "signal",
       "lane": "coordinator",
       "col": 4,
-      "x": 492,
+      "x": 478,
       "y": 206,
-      "width": 164,
+      "width": 192,
       "height": 52
     },
     {
       "id": "poll",
       "lane": "provider",
       "col": 2,
-      "x": 242,
+      "x": 240,
       "y": 436,
-      "width": 184,
+      "width": 188,
       "height": 52
     },
     {
       "id": "start",
       "lane": "provider",
       "col": 2,
-      "x": 242,
+      "x": 240,
       "y": 316,
-      "width": 184,
+      "width": 188,
       "height": 52
     },
     {
       "id": "decoded",
       "lane": "exceptions",
       "col": 2,
-      "x": 248,
+      "x": 244,
       "y": 553,
-      "width": 172,
+      "width": 180,
       "height": 52
     },
     {
       "id": "stopped",
       "lane": "exceptions",
       "col": 4,
-      "x": 502,
+      "x": 482,
       "y": 553,
-      "width": 144,
+      "width": 184,
       "height": 52
     }
   ],
@@ -87,7 +87,7 @@
       "to": "stopped",
       "points": [
         [
-          426,
+          428,
           462
         ],
         [
@@ -136,27 +136,27 @@
       "to": "stopped",
       "points": [
         [
-          426,
+          428,
           342
         ],
         [
-          483,
+          469,
           342
         ],
         [
-          483,
+          469,
           197
         ],
         [
-          665,
+          682,
           197
         ],
         [
-          665,
+          682,
           579
         ],
         [
-          646,
+          666,
           579
         ]
       ]
@@ -166,7 +166,7 @@
     {
       "edge": "poll-stopped",
       "label": "stall / hard deadline",
-      "x": 488,
+      "x": 489,
       "y": 452,
       "width": 110.8,
       "height": 14
@@ -182,7 +182,7 @@
     {
       "edge": "start-stopped",
       "label": "start deadline",
-      "x": 574,
+      "x": 575.5,
       "y": 187,
       "width": 77.2,
       "height": 14

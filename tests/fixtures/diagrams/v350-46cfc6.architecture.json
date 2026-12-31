@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Job processing",
+    "output": "jobs.html",
+    "quality_profile": "showcase",
+    "engineering_profile": "deployment-ownership"
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Customer",
+      "sublabel": "Browser session",
+      "tag": "User"
+    },
+    {
+      "id": "access",
+      "type": "frontend",
+      "label": "Public gateway",
+      "sublabel": "Regional HTTPS ingress",
+      "tag": "App"
+    },
+    {
+      "id": "agent",
+      "type": "backend",
+      "label": "Assistant",
+      "sublabel": "Internal ingress",
+      "tag": "App"
+    },
+    {
+      "id": "reader",
+      "type": "backend",
+      "label": "Catalog",
+      "sublabel": "Read-only internal API",
+      "tag": "App"
+    },
+    {
+      "id": "writer",
+      "type": "backend",
+      "label": "Catalog imports",
+      "sublabel": "Background ingestion worker",
+      "tag": "App"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Account database",
+      "sublabel": "Private network",
+      "tag": "Data"
+    },
+    {
+      "id": "index",
+      "type": "database",
+      "label": "Catalog search",
+      "sublabel": "Private endpoint",
+      "tag": "Data"
+    },
+    {
+      "id": "model",
+      "type": "cloud",
+      "label": "Model service",
+      "sublabel": "Private endpoint",
+      "tag": "AI"
+    },
+    {
+      "id": "images",
+      "type": "cloud",
+      "label": "Container images",
+      "sublabel": "Private image pulls",
+      "tag": "Platform"
+    },
+    {
+      "id": "secrets",
+      "type": "security",
+      "label": "Secret store",
+      "sublabel": "Private runtime secrets",
+      "tag": "Platform"
+    },
+    {
+      "id": "identity",
+      "type": "external",
+      "label": "Identity provider",
+      "sublabel": "OIDC applications",
+      "tag": "Identity"
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "access",
+      "label": "HTTPS"
+    },
+    {
+      "from": "access",
+      "to": "agent",
+      "label": "Internal HTTPS"
+    },
+    {
+      "from": "agent",
+      "to": "reader",
+      "label": "Lookup"
+    },
+    {
+      "from": "agent",
+      "to": "db",
+      "label": "SQL"
+    },
+    {
+      "from": "reader",
+      "to": "index",
+      "label": "Search"
+    },
+    {
+      "from": "writer",
+      "to": "index",
+      "label": "Index"
+    },
+    {
+      "from": "writer",
+      "to": "model",
+      "label": "Embed"
+    },
+    {
+      "from": "agent",
+      "to": "model",
+      "label": "Inference"
+    },
+    {
+      "from": "access",
+      "to": "identity",
+      "label": "Authenticate"
+    },
+    {
+      "from": "access",
+      "to": "images",
+      "label": "Pull images"
+    },
+    {
+      "from": "access",
+      "to": "secrets",
+      "label": "Secret references"
+    },
+    {
+      "from": "access",
+      "to": "writer",
+      "label": "Rebuild catalog"
+    },
+    {
+      "from": "reader",
+      "to": "model",
+      "label": "Query embedding"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Service region",
+      "wraps": [
+        "access",
+        "agent",
+        "reader",
+        "writer",
+        "db",
+        "index",
+        "model",
+        "images",
+        "secrets"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Catalog data",
+      "wraps": [
+        "db",
+        "index",
+        "model",
+        "images",
+        "secrets"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Catalog services",
+      "wraps": [
+        "agent",
+        "reader",
+        "writer"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "code": "clean-flow/edge-through-node",
+    "severity": "error",
+    "message": "[clean-flow/edge-through-node] class relationships[0] \"second\" -> \"sink\" crosses type \"first\" (unrelated to this relationship) on segment 0 [442, 74] -> [442, 247] (2px clearance) — if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the type.",
+    "subject": {
+      "diagramType": "class",
+      "collection": "relationships",
+      "index": 0,
+      "from": "second",
+      "to": "sink"
+    },
+    "evidence": {
+      "obstacleKind": "type",
+      "obstacleId": "first",
+      "segmentIndex": 0,
+      "from": [
+        442,
+        74
+      ],
+      "to": [
+        442,
+        247
+      ],
+      "clearancePx": 2
+    },
+    "supportedFixes": [
+      "if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the type"
+    ]
+  },
+  {
+    "code": "class/shared-grid-cell",
+    "severity": "error",
+    "message": "Types \"first\" and \"second\" share grid cell row 0 col 2. Choose an open cell and preserve the relationship layout.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/1/col",
+      "typeId": "second"
+    },
+    "evidence": {
+      "sharedCells": [
+        {
+          "row": 0,
+          "col": 2,
+          "occupiedBy": "first"
+        }
+      ],
+      "verifiedRepair": {
+        "kind": "optional-type-grid-cell",
+        "scope": "complete-class-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/types/1/col",
+            "value": 3
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored grid cell placement is flexible, apply these edits together: set /types/1/col to 3.",
+      "set /types/1/row to 0 and set /types/1/col to 3"
+    ]
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"first\" overlaps type \"second\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/1/row",
+      "typeId": "second"
+    },
+    "evidence": {
+      "blockedBy": "first",
+      "bounds": [
+        352,
+        40,
+        180,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  }
+]

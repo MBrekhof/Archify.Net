@@ -102,6 +102,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 1040,
@@ -126,7 +129,13 @@
             1,
             1
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 216,
           "colXs": [
@@ -177,6 +186,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 1040,
@@ -201,7 +213,13 @@
             1,
             1
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 216,
           "colXs": [
@@ -261,19 +279,19 @@
             ],
             [
               "backend",
-              "Agent logic"
+              "Logic"
             ],
             [
               "security",
-              "Policy"
+              "Gate / error"
             ],
             [
               "messagebus",
-              "Tool action"
+              "Event / action"
             ],
             [
               "database",
-              "Context / trace"
+              "Data / state"
             ],
             [
               "cloud",
@@ -496,11 +514,11 @@
         "phases": null,
         "groups": null,
         "widths": [
-          92,
-          92,
-          92,
-          92,
-          92
+          176,
+          176,
+          176,
+          176,
+          176
         ],
         "automatic": [
           null,
@@ -518,15 +536,18 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 746,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1022,
+          "laneH": 130,
           "laneHeights": [
-            106,
-            106
+            130,
+            130
           ],
-          "laneGap": 20,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -536,44 +557,59 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            367.2,
-            487.2,
-            607.2,
-            727.2
+            142,
+            413,
+            533,
+            695,
+            815,
+            960
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 802,
+          "defaultViewBoxWidth": 1078,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
+            "edge mid_to_national label mask",
             "edge to_mid_autumn label mask",
-            "node mid_autumn width 92px",
-            "node today width 92px",
-            "rank 0→1 direct clearance"
+            "edge to_year_end label mask",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node today width 176px",
+            "node year_end width 176px",
+            "rank 0→1 direct clearance",
+            "rank 1→3 direct clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node makeup_work height 82px",
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 766,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1022,
+          "laneH": 130,
           "laneHeights": [
-            106,
-            106
+            130,
+            130
           ],
-          "laneGap": 32,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -583,34 +619,44 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            367.2,
-            507.7,
-            627.7,
-            747.7
+            142,
+            413,
+            533,
+            695,
+            815,
+            960
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 822,
+          "defaultViewBoxWidth": 1078,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
+            "edge mid_to_national label mask",
             "edge to_mid_autumn label mask",
-            "edge x route",
-            "node mid_autumn width 92px",
-            "node today width 92px",
+            "edge to_year_end label mask",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node today width 176px",
+            "node year_end width 176px",
             "rank 0→1 direct clearance",
-            "rank 1→3 route clearance"
+            "rank 1→3 direct clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
             "edge y lane-gap route clearance",
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node makeup_work height 82px",
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         }
       },
@@ -630,78 +676,78 @@
               "时间节点"
             ]
           ],
-          "packingWidth": 762,
+          "packingWidth": 1022,
           "extraHeight": 0,
-          "minimumCanvasWidth": 802
+          "minimumCanvasWidth": 1078
         },
-        "autoHeight": 408,
+        "autoHeight": 372,
         "initialViewBox": [
-          802,
-          408
+          1078,
+          372
         ],
         "laneTops": [
-          52,
-          178
+          16,
+          182
         ],
         "laneHeights": [
-          106,
-          106
+          130,
+          130
         ],
-        "lastLaneBottom": 284,
-        "legendY": 328,
+        "lastLaneBottom": 312,
+        "legendY": 356,
         "nodes": [
           {
             "id": "today",
-            "x": 48,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 120,
+            "x": 54,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 142,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "mid_autumn",
-            "x": 201.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 247.2,
-            "cy": 120,
+            "x": 325,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 413,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "national_day",
-            "x": 441.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 487.2,
-            "cy": 120,
+            "x": 607,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 695,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "year_end",
-            "x": 681.2,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 727.2,
-            "cy": 120,
+            "x": 872,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 960,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "makeup_work",
-            "x": 441.2,
-            "y": 212,
-            "width": 92,
-            "height": 68,
-            "cx": 487.2,
-            "cy": 246,
+            "x": 607,
+            "y": 221,
+            "width": 176,
+            "height": 82,
+            "cx": 695,
+            "cy": 262,
             "context": "调休",
             "problems": []
           }
@@ -804,6 +850,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 712,
@@ -834,7 +883,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 216,
           "colXs": [
@@ -863,6 +918,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 763,
@@ -893,7 +951,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 216,
           "colXs": [
@@ -934,19 +998,19 @@
             ],
             [
               "backend",
-              "Agent logic"
+              "Logic"
             ],
             [
               "security",
-              "Policy"
+              "Gate / error"
             ],
             [
               "messagebus",
-              "Tool action"
+              "Event / action"
             ],
             [
               "database",
-              "Context / trace"
+              "Data / state"
             ],
             [
               "cloud",
@@ -1214,6 +1278,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 724,
@@ -1244,7 +1311,13 @@
             0,
             1
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 197.4,
           "colXs": [
@@ -1286,6 +1359,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 767,
@@ -1316,7 +1392,13 @@
             0,
             1
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 197.4,
           "colXs": [
@@ -1364,15 +1446,15 @@
             ],
             [
               "backend",
-              "Agent logic"
+              "Logic"
             ],
             [
               "security",
-              "Policy"
+              "Gate / error"
             ],
             [
               "messagebus",
-              "Tool action"
+              "Event / action"
             ],
             [
               "cloud",
@@ -1584,6 +1666,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 712,
@@ -1602,7 +1687,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 160.20000000000002,
           "colXs": [
@@ -1622,6 +1713,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 763,
@@ -1640,7 +1734,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 160.20000000000002,
           "colXs": [
@@ -1670,11 +1770,11 @@
           "entries": [
             [
               "backend",
-              "Agent logic"
+              "Logic"
             ],
             [
               "security",
-              "Policy"
+              "Gate / error"
             ]
           ],
           "packingWidth": 680,
@@ -1778,6 +1878,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 712,
@@ -1796,7 +1899,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -1816,6 +1925,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 763,
@@ -1834,7 +1946,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -1868,19 +1986,19 @@
             ],
             [
               "backend",
-              "Agent logic"
+              "Logic"
             ],
             [
               "security",
-              "Policy"
+              "Gate / error"
             ],
             [
               "messagebus",
-              "Tool action"
+              "Event / action"
             ],
             [
               "database",
-              "Context / trace"
+              "Data / state"
             ],
             [
               "cloud",
@@ -2053,6 +2171,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 712,
@@ -2077,7 +2198,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 147.8,
           "colXs": [
@@ -2097,6 +2224,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 763,
@@ -2121,7 +2251,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 147.8,
           "colXs": [
@@ -2308,20 +2444,20 @@
         ],
         "groups": null,
         "widths": [
-          92,
-          92,
-          92,
-          92,
-          92,
-          92,
-          92,
-          92,
-          104,
-          92,
-          92,
-          92,
-          92,
-          92
+          176,
+          176,
+          176,
+          176,
+          176,
+          176,
+          176,
+          176,
+          180,
+          176,
+          176,
+          180,
+          176,
+          176
         ],
         "automatic": [
           null,
@@ -2348,19 +2484,22 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 746,
-          "laneH": 106,
+          "laneY": 48,
+          "laneW": 1286,
+          "laneH": 124,
           "laneHeights": [
-            106,
-            106,
-            106,
-            106,
-            106
+            114,
+            114,
+            124,
+            124,
+            114
           ],
-          "laneGap": 20,
-          "laneTitleH": 30,
+          "laneGap": 34,
+          "laneTitleH": 28,
           "groupHeaderHeights": [
             0,
             0,
@@ -2375,59 +2514,79 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 172.6,
+          "laneLabelWidth": 193,
           "colXs": [
-            94,
-            214,
-            348,
-            472,
+            142,
+            342,
             596,
-            726
+            804,
+            1012,
+            1222
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 802,
+          "defaultViewBoxWidth": 1342,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
             "edge ingest-route label mask",
-            "node approve width 92px",
-            "node dispatch width 92px",
-            "node ingest width 92px",
-            "node loop width 92px",
-            "node native width 92px",
-            "node relay width 92px",
-            "node resultGate width 104px",
-            "node route width 92px",
-            "node stream width 92px",
-            "node toolGate width 92px",
-            "node turn width 92px",
+            "node approve width 176px",
+            "node dispatch width 176px",
+            "node exec width 180px",
+            "node ingest width 176px",
+            "node loop width 176px",
+            "node native width 176px",
+            "node relay width 176px",
+            "node resultGate width 180px",
+            "node route width 176px",
+            "node send width 176px",
+            "node stream width 176px",
+            "node toolGate width 176px",
+            "node turn width 176px",
+            "rank 0→1 craft column separation",
             "rank 1→2 direct clearance",
             "rank 2→3 node width clearance",
             "rank 3→4 node width clearance",
             "rank 4→5 node width clearance"
           ],
           "heightContributors": [
-            "node toolGate height 68px",
-            "node turn height 68px"
+            "node approve height 72px",
+            "node ingest height 72px",
+            "node loop height 72px",
+            "node native height 72px",
+            "node relay height 72px",
+            "node route height 72px",
+            "node send height 72px",
+            "node stream height 72px",
+            "node toolGate height 82px",
+            "node turn height 82px"
           ]
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 786,
-          "laneH": 106,
+          "laneY": 48,
+          "laneW": 1286,
+          "laneH": 124,
           "laneHeights": [
-            106,
-            106,
-            106,
-            106,
-            106
+            114,
+            114,
+            124,
+            124,
+            114
           ],
-          "laneGap": 32,
-          "laneTitleH": 30,
+          "laneGap": 34,
+          "laneTitleH": 28,
           "groupHeaderHeights": [
             0,
             0,
@@ -2442,41 +2601,60 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 172.6,
+          "laneLabelWidth": 193,
           "colXs": [
-            94,
-            244.25,
-            378.25,
-            511.25,
-            635.25,
-            765.25
+            142,
+            342,
+            596,
+            804,
+            1012,
+            1222
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 842,
+          "defaultViewBoxWidth": 1342,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
             "edge ingest-route label mask",
-            "node approve width 92px",
-            "node dispatch width 92px",
-            "node ingest width 92px",
-            "node resultGate width 104px",
-            "node route width 92px",
-            "node stream width 92px",
-            "node toolGate width 92px",
-            "node turn width 92px",
-            "rank 0→1 route clearance",
+            "node approve width 176px",
+            "node dispatch width 176px",
+            "node exec width 180px",
+            "node ingest width 176px",
+            "node loop width 176px",
+            "node native width 176px",
+            "node relay width 176px",
+            "node resultGate width 180px",
+            "node route width 176px",
+            "node send width 176px",
+            "node stream width 176px",
+            "node toolGate width 176px",
+            "node turn width 176px",
+            "rank 0→1 craft column separation",
             "rank 1→2 direct clearance",
-            "rank 2→3 route clearance",
+            "rank 2→3 node width clearance",
             "rank 3→4 node width clearance",
             "rank 4→5 node width clearance"
           ],
           "heightContributors": [
             "edge y lane-gap route clearance",
-            "node toolGate height 68px",
-            "node turn height 68px"
+            "node approve height 72px",
+            "node ingest height 72px",
+            "node loop height 72px",
+            "node native height 72px",
+            "node relay height 72px",
+            "node route height 72px",
+            "node send height 72px",
+            "node stream height 72px",
+            "node toolGate height 82px",
+            "node turn height 82px"
           ]
         }
       },
@@ -2489,190 +2667,190 @@
             ],
             [
               "backend",
-              "Agent 逻辑"
+              "处理逻辑"
             ],
             [
               "security",
-              "策略"
+              "校验 / 异常"
             ]
           ],
-          "packingWidth": 762,
+          "packingWidth": 1286,
           "extraHeight": 0,
-          "minimumCanvasWidth": 802
+          "minimumCanvasWidth": 1342
         },
-        "autoHeight": 786,
+        "autoHeight": 849,
         "initialViewBox": [
-          802,
-          786
+          1342,
+          849
         ],
         "laneTops": [
-          52,
-          178,
-          304,
-          430,
-          556
+          48,
+          211,
+          359,
+          517,
+          675
         ],
         "laneHeights": [
-          106,
-          106,
-          106,
-          106,
-          106
+          114,
+          114,
+          124,
+          124,
+          114
         ],
-        "lastLaneBottom": 662,
-        "legendY": 706,
+        "lastLaneBottom": 789,
+        "legendY": 833,
         "nodes": [
           {
             "id": "send",
-            "x": 48,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 120,
+            "x": 54,
+            "y": 83,
+            "width": 176,
+            "height": 72,
+            "cx": 142,
+            "cy": 119,
             "context": "客户端 · CLI / Web › 接收 + 输入策略",
             "problems": []
           },
           {
             "id": "stream",
-            "x": 426,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 472,
-            "cy": 120,
+            "x": 716,
+            "y": 83,
+            "width": 176,
+            "height": 72,
+            "cx": 804,
+            "cy": 119,
             "context": "客户端 · CLI / Web › 调度回合",
             "problems": []
           },
           {
             "id": "approve",
-            "x": 550,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 596,
-            "cy": 120,
+            "x": 924,
+            "y": 83,
+            "width": 176,
+            "height": 72,
+            "cx": 1012,
+            "cy": 119,
             "context": "客户端 · CLI / Web › 工具调用 + 策略",
             "problems": []
           },
           {
             "id": "ingest",
-            "x": 168,
-            "y": 220,
-            "width": 92,
-            "height": 52,
-            "cx": 214,
-            "cy": 246,
+            "x": 254,
+            "y": 246,
+            "width": 176,
+            "height": 72,
+            "cx": 342,
+            "cy": 282,
             "context": "Omnigent 服务器 › 接收 + 输入策略",
             "problems": []
           },
           {
             "id": "route",
-            "x": 302,
-            "y": 220,
-            "width": 92,
-            "height": 52,
-            "cx": 348,
-            "cy": 246,
+            "x": 508,
+            "y": 246,
+            "width": 176,
+            "height": 72,
+            "cx": 596,
+            "cy": 282,
             "context": "Omnigent 服务器 › 调度回合",
             "problems": []
           },
           {
             "id": "relay",
-            "x": 426,
-            "y": 220,
-            "width": 92,
-            "height": 52,
-            "cx": 472,
-            "cy": 246,
+            "x": 716,
+            "y": 246,
+            "width": 176,
+            "height": 72,
+            "cx": 804,
+            "cy": 282,
             "context": "Omnigent 服务器 › 调度回合",
             "problems": []
           },
           {
             "id": "inputDeny",
-            "x": 168,
-            "y": 346,
-            "width": 92,
-            "height": 52,
-            "cx": 214,
-            "cy": 372,
+            "x": 254,
+            "y": 399,
+            "width": 176,
+            "height": 72,
+            "cx": 342,
+            "cy": 435,
             "context": "策略关卡（服务器） › 接收 + 输入策略",
             "problems": []
           },
           {
             "id": "toolGate",
-            "x": 550,
-            "y": 338,
-            "width": 92,
-            "height": 68,
-            "cx": 596,
-            "cy": 372,
+            "x": 924,
+            "y": 394,
+            "width": 176,
+            "height": 82,
+            "cx": 1012,
+            "cy": 435,
             "context": "策略关卡（服务器） › 工具调用 + 策略",
             "problems": []
           },
           {
             "id": "resultGate",
-            "x": 674,
-            "y": 346,
-            "width": 104,
-            "height": 52,
-            "cx": 726,
-            "cy": 372,
+            "x": 1132,
+            "y": 399,
+            "width": 180,
+            "height": 72,
+            "cx": 1222,
+            "cy": 435,
             "context": "策略关卡（服务器） › 工具调用 + 策略",
             "problems": []
           },
           {
             "id": "turn",
-            "x": 426,
-            "y": 464,
-            "width": 92,
-            "height": 68,
-            "cx": 472,
-            "cy": 498,
+            "x": 716,
+            "y": 552,
+            "width": 176,
+            "height": 82,
+            "cx": 804,
+            "cy": 593,
             "context": "Runner · 主机进程 › 调度回合",
             "problems": []
           },
           {
             "id": "dispatch",
-            "x": 550,
-            "y": 472,
-            "width": 92,
-            "height": 52,
-            "cx": 596,
-            "cy": 498,
+            "x": 924,
+            "y": 557,
+            "width": 176,
+            "height": 72,
+            "cx": 1012,
+            "cy": 593,
             "context": "Runner · 主机进程 › 工具调用 + 策略",
             "problems": []
           },
           {
             "id": "exec",
-            "x": 680,
-            "y": 472,
-            "width": 92,
-            "height": 52,
-            "cx": 726,
-            "cy": 498,
+            "x": 1132,
+            "y": 557,
+            "width": 180,
+            "height": 72,
+            "cx": 1222,
+            "cy": 593,
             "context": "Runner · 主机进程 › 工具调用 + 策略",
             "problems": []
           },
           {
             "id": "native",
-            "x": 302,
-            "y": 598,
-            "width": 92,
-            "height": 52,
-            "cx": 348,
-            "cy": 624,
+            "x": 508,
+            "y": 710,
+            "width": 176,
+            "height": 72,
+            "cx": 596,
+            "cy": 746,
             "context": "Harness 运行时 › 调度回合",
             "problems": []
           },
           {
             "id": "loop",
-            "x": 426,
-            "y": 598,
-            "width": 92,
-            "height": 52,
-            "cx": 472,
-            "cy": 624,
+            "x": 716,
+            "y": 710,
+            "width": 176,
+            "height": 72,
+            "cx": 804,
+            "cy": 746,
             "context": "Harness 运行时 › 调度回合",
             "problems": []
           }
@@ -2762,6 +2940,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 712,
@@ -2783,7 +2964,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 253.20000000000002,
           "colXs": [
@@ -2807,6 +2994,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 763,
@@ -2828,7 +3018,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 253.20000000000002,
           "colXs": [
@@ -2861,11 +3057,11 @@
           "entries": [
             [
               "backend",
-              "Agent logic"
+              "Logic"
             ],
             [
               "security",
-              "Policy"
+              "Gate / error"
             ]
           ],
           "packingWidth": 728,
@@ -3027,6 +3223,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 752,
@@ -3054,7 +3253,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 278,
           "colXs": [
@@ -3081,6 +3286,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 803,
@@ -3108,7 +3316,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 278,
           "colXs": [
@@ -3144,15 +3358,15 @@
           "entries": [
             [
               "backend",
-              "Agent 逻辑"
+              "处理逻辑"
             ],
             [
               "security",
-              "策略"
+              "校验 / 异常"
             ],
             [
               "messagebus",
-              "工具操作"
+              "事件 / 操作"
             ]
           ],
           "packingWidth": 768,
@@ -3408,6 +3622,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 1097,
@@ -3438,7 +3655,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 216,
           "colXs": [
@@ -3487,6 +3710,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 1097,
@@ -3517,7 +3743,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 216,
           "colXs": [
@@ -3571,15 +3803,15 @@
           "entries": [
             [
               "backend",
-              "Agent 逻辑"
+              "处理逻辑"
             ],
             [
               "security",
-              "策略"
+              "校验 / 异常"
             ],
             [
               "messagebus",
-              "工具操作"
+              "事件 / 操作"
             ],
             [
               "external",
@@ -3895,6 +4127,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 882,
@@ -3916,7 +4151,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 154,
           "colXs": [
@@ -3951,6 +4192,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 912,
@@ -3972,7 +4216,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 154,
           "colXs": [
@@ -4013,11 +4263,11 @@
           "entries": [
             [
               "backend",
-              "Agent 逻辑"
+              "处理逻辑"
             ],
             [
               "security",
-              "策略"
+              "校验 / 异常"
             ],
             [
               "cloud",
@@ -4221,15 +4471,15 @@
         ],
         "groups": null,
         "widths": [
-          92,
-          92,
-          92,
-          92,
-          92,
-          92,
-          92,
-          92,
-          92
+          176,
+          176,
+          176,
+          176,
+          176,
+          176,
+          176,
+          176,
+          176
         ],
         "automatic": [
           null,
@@ -4251,16 +4501,19 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 893,
-          "laneH": 104,
+          "laneY": 48,
+          "laneW": 1543,
+          "laneH": 120,
           "laneHeights": [
-            104,
-            104,
-            104
+            120,
+            120,
+            120
           ],
-          "laneGap": 20,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -4272,97 +4525,135 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 185,
+          "laneLabelWidth": 213,
           "colXs": [
-            94,
-            271.2,
-            391.2,
-            544.4,
-            716.8,
-            874.8
+            142,
+            441,
+            641,
+            912,
+            1205,
+            1481
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 949,
+          "defaultViewBoxWidth": 1599,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
             "edge commit->project label mask",
             "edge request->admit label mask",
             "edge start->turn label mask",
             "edge turn->tool label mask",
-            "node admit width 92px",
-            "node commit width 92px",
-            "node project width 92px",
-            "node request width 92px",
-            "node start width 92px",
-            "node tool width 92px",
-            "node turn width 92px",
+            "node admit width 176px",
+            "node commit width 176px",
+            "node project width 176px",
+            "node request width 176px",
+            "node resume width 176px",
+            "node start width 176px",
+            "node tool width 176px",
+            "node turn width 176px",
             "rank 0→1 direct clearance",
-            "rank 2→3 direct clearance",
-            "rank 3→4 direct clearance",
-            "rank 4→5 direct clearance"
-          ],
-          "heightContributors": []
-        },
-        "feedback": {
-          "contract": "readable-v2",
-          "laneX": 40,
-          "laneY": 52,
-          "laneW": 893,
-          "laneH": 104,
-          "laneHeights": [
-            104,
-            104,
-            104
-          ],
-          "laneGap": 32,
-          "laneTitleH": 30,
-          "groupHeaderHeights": [
-            0,
-            0,
-            0
-          ],
-          "groupFooterHeights": [
-            0,
-            0,
-            0
-          ],
-          "nodeOffsets": null,
-          "compactLaneWidth": null,
-          "laneLabelWidth": 185,
-          "colXs": [
-            94,
-            271.2,
-            391.2,
-            544.4,
-            716.8,
-            874.8
-          ],
-          "nodeW": 92,
-          "nodeH": 52,
-          "defaultViewBoxWidth": 949,
-          "channelLabelEdgeKeys": [],
-          "widthContributors": [
-            "edge commit->project label mask",
-            "edge request->admit label mask",
-            "edge start->turn label mask",
-            "edge turn->tool label mask",
-            "node admit width 92px",
-            "node commit width 92px",
-            "node project width 92px",
-            "node request width 92px",
-            "node start width 92px",
-            "node tool width 92px",
-            "node turn width 92px",
-            "rank 0→1 direct clearance",
+            "rank 1→2 craft column separation",
             "rank 2→3 direct clearance",
             "rank 3→4 direct clearance",
             "rank 4→5 direct clearance"
           ],
           "heightContributors": [
-            "edge y lane-gap route clearance"
+            "node admit height 72px",
+            "node commit height 72px",
+            "node graph height 72px",
+            "node project height 72px",
+            "node request height 72px",
+            "node resume height 72px",
+            "node start height 72px",
+            "node tool height 72px",
+            "node turn height 72px"
+          ]
+        },
+        "feedback": {
+          "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
+          "laneX": 40,
+          "laneY": 48,
+          "laneW": 1543,
+          "laneH": 120,
+          "laneHeights": [
+            120,
+            120,
+            120
+          ],
+          "laneGap": 36,
+          "laneTitleH": 30,
+          "groupHeaderHeights": [
+            0,
+            0,
+            0
+          ],
+          "groupFooterHeights": [
+            0,
+            0,
+            0
+          ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
+          "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
+          "compactLaneWidth": null,
+          "laneLabelWidth": 213,
+          "colXs": [
+            142,
+            441,
+            641,
+            912,
+            1205,
+            1481
+          ],
+          "nodeW": 92,
+          "nodeH": 52,
+          "defaultViewBoxWidth": 1599,
+          "channelLabelEdgeKeys": [],
+          "widthContributors": [
+            "edge commit->project label mask",
+            "edge request->admit label mask",
+            "edge start->turn label mask",
+            "edge turn->tool label mask",
+            "node admit width 176px",
+            "node commit width 176px",
+            "node project width 176px",
+            "node request width 176px",
+            "node resume width 176px",
+            "node start width 176px",
+            "node tool width 176px",
+            "node turn width 176px",
+            "rank 0→1 direct clearance",
+            "rank 1→2 craft column separation",
+            "rank 2→3 direct clearance",
+            "rank 3→4 direct clearance",
+            "rank 4→5 direct clearance"
+          ],
+          "heightContributors": [
+            "edge y lane-gap route clearance",
+            "node admit height 72px",
+            "node commit height 72px",
+            "node graph height 72px",
+            "node project height 72px",
+            "node request height 72px",
+            "node resume height 72px",
+            "node start height 72px",
+            "node tool height 72px",
+            "node turn height 72px"
           ]
         }
       },
@@ -4375,139 +4666,139 @@
             ],
             [
               "backend",
-              "Agent 逻辑"
+              "处理逻辑"
             ],
             [
               "security",
-              "策略"
+              "校验 / 异常"
             ],
             [
               "messagebus",
-              "工具操作"
+              "事件 / 操作"
             ],
             [
               "database",
-              "上下文 / 追踪"
+              "数据 / 状态"
             ]
           ],
-          "packingWidth": 909,
+          "packingWidth": 1543,
           "extraHeight": 0,
-          "minimumCanvasWidth": 949
+          "minimumCanvasWidth": 1599
         },
-        "autoHeight": 528,
+        "autoHeight": 566,
         "initialViewBox": [
-          949,
-          528
+          1599,
+          566
         ],
         "laneTops": [
-          52,
-          176,
-          300
+          48,
+          217,
+          386
         ],
         "laneHeights": [
-          104,
-          104,
-          104
+          120,
+          120,
+          120
         ],
-        "lastLaneBottom": 404,
-        "legendY": 448,
+        "lastLaneBottom": 506,
+        "legendY": 550,
         "nodes": [
           {
             "id": "request",
-            "x": 48,
-            "y": 93,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 119,
+            "x": 54,
+            "y": 87,
+            "width": 176,
+            "height": 72,
+            "cx": 142,
+            "cy": 123,
             "context": "Runtime Host › 准入与路由",
             "problems": []
           },
           {
             "id": "admit",
-            "x": 225.2,
-            "y": 93,
-            "width": 92,
-            "height": 52,
-            "cx": 271.2,
-            "cy": 119,
+            "x": 353,
+            "y": 87,
+            "width": 176,
+            "height": 72,
+            "cx": 441,
+            "cy": 123,
             "context": "Runtime Host › 准入与路由",
             "problems": []
           },
           {
             "id": "graph",
-            "x": 498.4,
-            "y": 93,
-            "width": 92,
-            "height": 52,
-            "cx": 544.4,
-            "cy": 119,
+            "x": 824,
+            "y": 87,
+            "width": 176,
+            "height": 72,
+            "cx": 912,
+            "cy": 123,
             "context": "Runtime Host › Turn 执行",
             "problems": []
           },
           {
             "id": "start",
-            "x": 345.2,
-            "y": 217,
-            "width": 92,
-            "height": 52,
-            "cx": 391.2,
-            "cy": 243,
+            "x": 553,
+            "y": 256,
+            "width": 176,
+            "height": 72,
+            "cx": 641,
+            "cy": 292,
             "context": "Session + AgentRun › Turn 执行",
             "problems": []
           },
           {
             "id": "turn",
-            "x": 498.4,
-            "y": 217,
-            "width": 92,
-            "height": 52,
-            "cx": 544.4,
-            "cy": 243,
+            "x": 824,
+            "y": 256,
+            "width": 176,
+            "height": 72,
+            "cx": 912,
+            "cy": 292,
             "context": "Session + AgentRun › Turn 执行",
             "problems": []
           },
           {
             "id": "tool",
-            "x": 670.8,
-            "y": 217,
-            "width": 92,
-            "height": 52,
-            "cx": 716.8,
-            "cy": 243,
+            "x": 1117,
+            "y": 256,
+            "width": 176,
+            "height": 72,
+            "cx": 1205,
+            "cy": 292,
             "context": "Session + AgentRun › Turn 执行",
             "problems": []
           },
           {
             "id": "resume",
-            "x": 828.8,
-            "y": 217,
-            "width": 92,
-            "height": 52,
-            "cx": 874.8,
-            "cy": 243,
+            "x": 1393,
+            "y": 256,
+            "width": 176,
+            "height": 72,
+            "cx": 1481,
+            "cy": 292,
             "context": "Session + AgentRun › 持久化与投影",
             "problems": []
           },
           {
             "id": "commit",
-            "x": 670.8,
-            "y": 341,
-            "width": 92,
-            "height": 52,
-            "cx": 716.8,
-            "cy": 367,
+            "x": 1117,
+            "y": 425,
+            "width": 176,
+            "height": 72,
+            "cx": 1205,
+            "cy": 461,
             "context": "Events + Projections › Turn 执行",
             "problems": []
           },
           {
             "id": "project",
-            "x": 828.8,
-            "y": 341,
-            "width": 92,
-            "height": 52,
-            "cx": 874.8,
-            "cy": 367,
+            "x": 1393,
+            "y": 425,
+            "width": 176,
+            "height": 72,
+            "cx": 1481,
+            "cy": 461,
             "context": "Events + Projections › 持久化与投影",
             "problems": []
           }
@@ -4610,6 +4901,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 1101,
@@ -4637,7 +4931,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 185,
           "colXs": [
@@ -4670,6 +4970,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 1101,
@@ -4697,7 +5000,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 185,
           "colXs": [
@@ -4740,15 +5049,15 @@
             ],
             [
               "backend",
-              "Agent 逻辑"
+              "处理逻辑"
             ],
             [
               "security",
-              "策略"
+              "校验 / 异常"
             ],
             [
               "messagebus",
-              "工具操作"
+              "事件 / 操作"
             ],
             [
               "external",
@@ -4779,7 +5088,7 @@
           104
         ],
         "lastLaneBottom": 652,
-        "legendY": 696,
+        "legendY": 700,
         "nodes": [
           {
             "id": "submit",
@@ -4997,6 +5306,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 712,
@@ -5027,7 +5339,13 @@
             1,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 172.6,
           "colXs": [
@@ -5062,6 +5380,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 763,
@@ -5092,7 +5413,13 @@
             1,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 172.6,
           "colXs": [
@@ -5141,19 +5468,19 @@
             ],
             [
               "backend",
-              "Agent logic"
+              "Logic"
             ],
             [
               "security",
-              "Policy"
+              "Gate / error"
             ],
             [
               "messagebus",
-              "Tool action"
+              "Event / action"
             ],
             [
               "database",
-              "Context / trace"
+              "Data / state"
             ],
             [
               "cloud",
@@ -5394,16 +5721,16 @@
         "phases": null,
         "groups": null,
         "widths": [
-          92,
-          92,
-          92,
-          92,
-          92,
-          92,
-          92,
-          92,
-          112,
-          92
+          176,
+          176,
+          176,
+          176,
+          176,
+          176,
+          176,
+          176,
+          180,
+          176
         ],
         "automatic": [
           null,
@@ -5426,17 +5753,20 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 865,
-          "laneH": 104,
+          "laneY": 16,
+          "laneW": 1523,
+          "laneH": 120,
           "laneHeights": [
-            104,
-            104,
-            104,
-            104
+            120,
+            120,
+            120,
+            120
           ],
-          "laneGap": 20,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -5450,20 +5780,26 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 116.8,
+          "laneLabelWidth": 137,
           "colXs": [
-            94,
-            237.6,
-            400.4,
-            539.2,
-            697.6,
-            846.4000000000001
+            142,
+            402,
+            684,
+            938,
+            1205,
+            1461
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 921,
+          "defaultViewBoxWidth": 1579,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
             "edge e_call label mask",
@@ -5471,36 +5807,51 @@
             "edge e_record label mask",
             "edge e_req label mask",
             "edge e_route label mask",
-            "node blocked width 92px",
-            "node exec width 92px",
-            "node gate width 92px",
-            "node plan width 92px",
-            "node provider width 112px",
-            "node req width 92px",
-            "node route width 92px",
-            "node surface width 92px",
-            "node trace width 92px",
+            "node blocked width 176px",
+            "node exec width 176px",
+            "node gate width 176px",
+            "node plan width 176px",
+            "node provider width 180px",
+            "node reply width 176px",
+            "node req width 176px",
+            "node route width 176px",
+            "node surface width 176px",
+            "node trace width 176px",
             "rank 0→1 direct clearance",
             "rank 1→2 direct clearance",
             "rank 2→3 direct clearance",
             "rank 3→4 direct clearance",
             "rank 4→5 direct clearance"
           ],
-          "heightContributors": []
+          "heightContributors": [
+            "node blocked height 72px",
+            "node exec height 72px",
+            "node gate height 72px",
+            "node plan height 72px",
+            "node provider height 72px",
+            "node reply height 72px",
+            "node req height 72px",
+            "node route height 72px",
+            "node surface height 72px",
+            "node trace height 72px"
+          ]
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 872,
-          "laneH": 104,
+          "laneY": 16,
+          "laneW": 1523,
+          "laneH": 120,
           "laneHeights": [
-            104,
-            104,
-            104,
-            104
+            120,
+            120,
+            120,
+            120
           ],
-          "laneGap": 32,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -5514,41 +5865,61 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 116.8,
+          "laneLabelWidth": 137,
           "colXs": [
-            94,
-            244.25,
-            407.05,
-            545.85,
-            704.25,
-            853.05
+            142,
+            402,
+            684,
+            938,
+            1205,
+            1461
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 928,
+          "defaultViewBoxWidth": 1579,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
             "edge e_call label mask",
             "edge e_denied label mask",
             "edge e_record label mask",
+            "edge e_req label mask",
             "edge e_route label mask",
-            "node blocked width 92px",
-            "node exec width 92px",
-            "node gate width 92px",
-            "node plan width 92px",
-            "node provider width 112px",
-            "node route width 92px",
-            "node trace width 92px",
-            "rank 0→1 route clearance",
+            "node blocked width 176px",
+            "node exec width 176px",
+            "node gate width 176px",
+            "node plan width 176px",
+            "node provider width 180px",
+            "node reply width 176px",
+            "node req width 176px",
+            "node route width 176px",
+            "node surface width 176px",
+            "node trace width 176px",
+            "rank 0→1 direct clearance",
             "rank 1→2 direct clearance",
             "rank 2→3 direct clearance",
             "rank 3→4 direct clearance",
             "rank 4→5 direct clearance"
           ],
           "heightContributors": [
-            "edge y lane-gap route clearance"
+            "edge y lane-gap route clearance",
+            "node blocked height 72px",
+            "node exec height 72px",
+            "node gate height 72px",
+            "node plan height 72px",
+            "node provider height 72px",
+            "node reply height 72px",
+            "node req height 72px",
+            "node route height 72px",
+            "node surface height 72px",
+            "node trace height 72px"
           ]
         }
       },
@@ -5561,152 +5932,152 @@
             ],
             [
               "backend",
-              "Agent logic"
+              "Logic"
             ],
             [
               "security",
-              "Policy"
+              "Gate / error"
             ],
             [
               "database",
-              "Context / trace"
+              "Data / state"
             ],
             [
               "external",
               "External system"
             ]
           ],
-          "packingWidth": 881,
+          "packingWidth": 1523,
           "extraHeight": 0,
-          "minimumCanvasWidth": 921
+          "minimumCanvasWidth": 1579
         },
-        "autoHeight": 652,
+        "autoHeight": 664,
         "initialViewBox": [
-          921,
-          652
+          1579,
+          664
         ],
         "laneTops": [
-          52,
-          176,
-          300,
-          424
+          16,
+          172,
+          328,
+          484
         ],
         "laneHeights": [
-          104,
-          104,
-          104,
-          104
+          120,
+          120,
+          120,
+          120
         ],
-        "lastLaneBottom": 528,
-        "legendY": 572,
+        "lastLaneBottom": 604,
+        "legendY": 648,
         "nodes": [
           {
             "id": "req",
-            "x": 48,
-            "y": 93,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 119,
+            "x": 54,
+            "y": 55,
+            "width": 176,
+            "height": 72,
+            "cx": 142,
+            "cy": 91,
             "context": "User",
             "problems": []
           },
           {
             "id": "surface",
-            "x": 191.6,
-            "y": 93,
-            "width": 92,
-            "height": 52,
-            "cx": 237.6,
-            "cy": 119,
+            "x": 314,
+            "y": 55,
+            "width": 176,
+            "height": 72,
+            "cx": 402,
+            "cy": 91,
             "context": "User",
             "problems": []
           },
           {
             "id": "reply",
-            "x": 800.4000000000001,
-            "y": 93,
-            "width": 92,
-            "height": 52,
-            "cx": 846.4000000000001,
-            "cy": 119,
+            "x": 1373,
+            "y": 55,
+            "width": 176,
+            "height": 72,
+            "cx": 1461,
+            "cy": 91,
             "context": "User",
             "problems": []
           },
           {
             "id": "plan",
-            "x": 191.6,
-            "y": 217,
-            "width": 92,
-            "height": 52,
-            "cx": 237.6,
-            "cy": 243,
+            "x": 314,
+            "y": 211,
+            "width": 176,
+            "height": 72,
+            "cx": 402,
+            "cy": 247,
             "context": "Agent",
             "problems": []
           },
           {
             "id": "route",
-            "x": 354.4,
-            "y": 217,
-            "width": 92,
-            "height": 52,
-            "cx": 400.4,
-            "cy": 243,
+            "x": 596,
+            "y": 211,
+            "width": 176,
+            "height": 72,
+            "cx": 684,
+            "cy": 247,
             "context": "Agent",
             "problems": []
           },
           {
             "id": "gate",
-            "x": 354.4,
-            "y": 341,
-            "width": 92,
-            "height": 52,
-            "cx": 400.4,
-            "cy": 367,
+            "x": 596,
+            "y": 367,
+            "width": 176,
+            "height": 72,
+            "cx": 684,
+            "cy": 403,
             "context": "Approval",
             "problems": []
           },
           {
             "id": "blocked",
-            "x": 493.20000000000005,
-            "y": 341,
-            "width": 92,
-            "height": 52,
-            "cx": 539.2,
-            "cy": 367,
+            "x": 850,
+            "y": 367,
+            "width": 176,
+            "height": 72,
+            "cx": 938,
+            "cy": 403,
             "context": "Approval",
             "problems": []
           },
           {
             "id": "exec",
-            "x": 493.20000000000005,
-            "y": 465,
-            "width": 92,
-            "height": 52,
-            "cx": 539.2,
-            "cy": 491,
+            "x": 850,
+            "y": 523,
+            "width": 176,
+            "height": 72,
+            "cx": 938,
+            "cy": 559,
             "context": "Execution",
             "problems": []
           },
           {
             "id": "provider",
-            "x": 641.6,
-            "y": 465,
-            "width": 112,
-            "height": 52,
-            "cx": 697.6,
-            "cy": 491,
+            "x": 1115,
+            "y": 523,
+            "width": 180,
+            "height": 72,
+            "cx": 1205,
+            "cy": 559,
             "context": "Execution",
             "problems": []
           },
           {
             "id": "trace",
-            "x": 800.4000000000001,
-            "y": 465,
-            "width": 92,
-            "height": 52,
-            "cx": 846.4000000000001,
-            "cy": 491,
+            "x": 1373,
+            "y": 523,
+            "width": 176,
+            "height": 72,
+            "cx": 1461,
+            "cy": 559,
             "context": "Execution",
             "problems": []
           }
@@ -5785,6 +6156,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 716,
@@ -5815,7 +6189,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 296.6,
           "colXs": [
@@ -5841,6 +6221,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 763,
@@ -5871,7 +6254,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 296.6,
           "colXs": [
@@ -5902,11 +6291,11 @@
           "entries": [
             [
               "backend",
-              "Agent logic"
+              "Logic"
             ],
             [
               "database",
-              "Context / trace"
+              "Data / state"
             ]
           ],
           "packingWidth": 732,
@@ -6058,6 +6447,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 841,
@@ -6085,7 +6477,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 160.20000000000002,
           "colXs": [
@@ -6114,6 +6512,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 892,
@@ -6141,7 +6542,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 160.20000000000002,
           "colXs": [
@@ -6179,11 +6586,11 @@
           "entries": [
             [
               "backend",
-              "Agent 逻辑"
+              "处理逻辑"
             ],
             [
               "messagebus",
-              "工具操作"
+              "事件 / 操作"
             ]
           ],
           "packingWidth": 857,
@@ -6363,12 +6770,12 @@
         "phases": null,
         "groups": null,
         "widths": [
-          92,
-          92,
-          92,
-          92,
-          92,
-          92
+          180,
+          180,
+          180,
+          180,
+          180,
+          180
         ],
         "automatic": [
           null,
@@ -6387,17 +6794,20 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 712,
-          "laneH": 104,
+          "laneY": 16,
+          "laneW": 1104,
+          "laneH": 120,
           "laneHeights": [
-            104,
-            104,
-            104,
-            104
+            120,
+            120,
+            120,
+            120
           ],
-          "laneGap": 20,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -6411,37 +6821,59 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 116.8,
+          "laneLabelWidth": 137,
           "colXs": [
-            94,
-            214,
-            334,
-            454,
-            574,
-            694
+            144,
+            348,
+            552,
+            756,
+            960,
+            1080
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 768,
+          "defaultViewBoxWidth": 1160,
           "channelLabelEdgeKeys": [],
-          "widthContributors": [],
-          "heightContributors": []
+          "widthContributors": [
+            "node ask width 180px",
+            "rank 0→1 craft column separation",
+            "rank 1→2 craft column separation",
+            "rank 2→3 craft column separation",
+            "rank 3→4 craft column separation"
+          ],
+          "heightContributors": [
+            "node approve height 72px",
+            "node ask height 72px",
+            "node charge height 72px",
+            "node deny height 72px",
+            "node notify height 72px",
+            "node triage height 72px"
+          ]
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 763,
-          "laneH": 104,
+          "laneY": 16,
+          "laneW": 1104,
+          "laneH": 120,
           "laneHeights": [
-            104,
-            104,
-            104,
-            104
+            120,
+            120,
+            120,
+            120
           ],
-          "laneGap": 32,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -6455,28 +6887,42 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 116.8,
+          "laneLabelWidth": 137,
           "colXs": [
-            94,
-            244.25,
-            364.25,
-            504.75,
-            624.75,
-            744.75
+            144,
+            348,
+            552,
+            756,
+            960,
+            1080
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 819,
+          "defaultViewBoxWidth": 1160,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
-            "edge x route",
-            "rank 0→1 route clearance",
-            "rank 1→3 route clearance"
+            "node ask width 180px",
+            "rank 0→1 craft column separation",
+            "rank 1→2 craft column separation",
+            "rank 2→3 craft column separation",
+            "rank 3→4 craft column separation"
           ],
           "heightContributors": [
-            "edge y lane-gap route clearance"
+            "edge y lane-gap route clearance",
+            "node approve height 72px",
+            "node ask height 72px",
+            "node charge height 72px",
+            "node deny height 72px",
+            "node notify height 72px",
+            "node triage height 72px"
           ]
         }
       },
@@ -6489,104 +6935,104 @@
             ],
             [
               "backend",
-              "Agent logic"
+              "Logic"
             ],
             [
               "security",
-              "Policy"
+              "Gate / error"
             ],
             [
               "cloud",
               "Cloud service"
             ]
           ],
-          "packingWidth": 728,
+          "packingWidth": 1104,
           "extraHeight": 0,
-          "minimumCanvasWidth": 768
+          "minimumCanvasWidth": 1160
         },
-        "autoHeight": 652,
+        "autoHeight": 664,
         "initialViewBox": [
-          768,
-          652
+          1160,
+          664
         ],
         "laneTops": [
-          52,
-          176,
-          300,
-          424
+          16,
+          172,
+          328,
+          484
         ],
         "laneHeights": [
-          104,
-          104,
-          104,
-          104
+          120,
+          120,
+          120,
+          120
         ],
-        "lastLaneBottom": 528,
-        "legendY": 572,
+        "lastLaneBottom": 604,
+        "legendY": 648,
         "nodes": [
           {
             "id": "ask",
-            "x": 48,
-            "y": 93,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 119,
+            "x": 54,
+            "y": 55,
+            "width": 180,
+            "height": 72,
+            "cx": 144,
+            "cy": 91,
             "context": "Customer",
             "problems": []
           },
           {
             "id": "deny",
-            "x": 288,
-            "y": 93,
-            "width": 92,
-            "height": 52,
-            "cx": 334,
-            "cy": 119,
+            "x": 462,
+            "y": 55,
+            "width": 180,
+            "height": 72,
+            "cx": 552,
+            "cy": 91,
             "context": "Customer",
             "problems": []
           },
           {
             "id": "notify",
-            "x": 528,
-            "y": 93,
-            "width": 92,
-            "height": 52,
-            "cx": 574,
-            "cy": 119,
+            "x": 870,
+            "y": 55,
+            "width": 180,
+            "height": 72,
+            "cx": 960,
+            "cy": 91,
             "context": "Customer",
             "problems": []
           },
           {
             "id": "triage",
-            "x": 168,
-            "y": 217,
-            "width": 92,
-            "height": 52,
-            "cx": 214,
-            "cy": 243,
+            "x": 258,
+            "y": 211,
+            "width": 180,
+            "height": 72,
+            "cx": 348,
+            "cy": 247,
             "context": "Support",
             "problems": []
           },
           {
             "id": "approve",
-            "x": 288,
-            "y": 341,
-            "width": 92,
-            "height": 52,
-            "cx": 334,
-            "cy": 367,
+            "x": 462,
+            "y": 367,
+            "width": 180,
+            "height": 72,
+            "cx": 552,
+            "cy": 403,
             "context": "Finance",
             "problems": []
           },
           {
             "id": "charge",
-            "x": 408,
-            "y": 465,
-            "width": 92,
-            "height": 52,
-            "cx": 454,
-            "cy": 491,
+            "x": 666,
+            "y": 523,
+            "width": 180,
+            "height": 72,
+            "cx": 756,
+            "cy": 559,
             "context": "Processor",
             "problems": []
           }
@@ -6642,13 +7088,13 @@
         "phases": null,
         "groups": null,
         "widths": [
-          92,
-          96,
-          92,
-          92,
-          92,
-          92,
-          92
+          176,
+          176,
+          176,
+          176,
+          176,
+          176,
+          176
         ],
         "automatic": [
           null,
@@ -6668,17 +7114,20 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 760,
-          "laneH": 104,
+          "laneY": 16,
+          "laneW": 1292,
+          "laneH": 120,
           "laneHeights": [
-            104,
-            104,
-            104,
-            104
+            120,
+            120,
+            120,
+            120
           ],
-          "laneGap": 20,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -6692,42 +7141,65 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 135.4,
+          "laneLabelWidth": 158,
           "colXs": [
-            94,
-            214,
-            381.6,
-            501.6,
-            621.6,
-            741.6
+            142,
+            342,
+            630,
+            830,
+            1030,
+            1230
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 816,
+          "defaultViewBoxWidth": 1348,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
             "edge ack->triage label mask",
-            "node ack width 92px",
-            "node triage width 92px",
-            "rank 1→2 direct clearance"
+            "node ack width 176px",
+            "node alert width 176px",
+            "node review width 176px",
+            "node triage width 176px",
+            "rank 0→1 craft column separation",
+            "rank 1→2 direct clearance",
+            "rank 2→3 craft column separation",
+            "rank 3→4 craft column separation",
+            "rank 4→5 craft column separation"
           ],
-          "heightContributors": []
+          "heightContributors": [
+            "node ack height 72px",
+            "node alert height 72px",
+            "node fix height 72px",
+            "node review height 72px",
+            "node status height 72px",
+            "node triage height 72px",
+            "node verify height 72px"
+          ]
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 803,
-          "laneH": 104,
+          "laneY": 16,
+          "laneW": 1292,
+          "laneH": 120,
           "laneHeights": [
-            104,
-            104,
-            104,
-            104
+            120,
+            120,
+            120,
+            120
           ],
-          "laneGap": 32,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -6741,31 +7213,48 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 135.4,
+          "laneLabelWidth": 158,
           "colXs": [
-            94,
-            244.25,
-            411.85,
-            544.85,
-            664.85,
-            784.85
+            142,
+            342,
+            630,
+            830,
+            1030,
+            1230
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 859,
+          "defaultViewBoxWidth": 1348,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
             "edge ack->triage label mask",
-            "node ack width 92px",
-            "node triage width 92px",
-            "rank 0→1 route clearance",
+            "node ack width 176px",
+            "node alert width 176px",
+            "node review width 176px",
+            "node triage width 176px",
+            "rank 0→1 craft column separation",
             "rank 1→2 direct clearance",
-            "rank 2→3 route clearance"
+            "rank 2→3 craft column separation",
+            "rank 3→4 craft column separation",
+            "rank 4→5 craft column separation"
           ],
           "heightContributors": [
-            "edge y lane-gap route clearance"
+            "edge y lane-gap route clearance",
+            "node ack height 72px",
+            "node alert height 72px",
+            "node fix height 72px",
+            "node review height 72px",
+            "node status height 72px",
+            "node triage height 72px",
+            "node verify height 72px"
           ]
         }
       },
@@ -6778,111 +7267,111 @@
             ],
             [
               "backend",
-              "Agent logic"
+              "Logic"
             ],
             [
               "messagebus",
-              "Tool action"
+              "Event / action"
             ]
           ],
-          "packingWidth": 776,
+          "packingWidth": 1292,
           "extraHeight": 0,
-          "minimumCanvasWidth": 816
+          "minimumCanvasWidth": 1348
         },
-        "autoHeight": 652,
+        "autoHeight": 664,
         "initialViewBox": [
-          816,
-          652
+          1348,
+          664
         ],
         "laneTops": [
-          52,
-          176,
-          300,
-          424
+          16,
+          172,
+          328,
+          484
         ],
         "laneHeights": [
-          104,
-          104,
-          104,
-          104
+          120,
+          120,
+          120,
+          120
         ],
-        "lastLaneBottom": 528,
-        "legendY": 572,
+        "lastLaneBottom": 604,
+        "legendY": 648,
         "nodes": [
           {
             "id": "alert",
-            "x": 48,
-            "y": 93,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 119,
+            "x": 54,
+            "y": 55,
+            "width": 176,
+            "height": 72,
+            "cx": 142,
+            "cy": 91,
             "context": "Monitoring",
             "problems": []
           },
           {
             "id": "verify",
-            "x": 573.6,
-            "y": 93,
-            "width": 96,
-            "height": 52,
-            "cx": 621.6,
-            "cy": 119,
+            "x": 942,
+            "y": 55,
+            "width": 176,
+            "height": 72,
+            "cx": 1030,
+            "cy": 91,
             "context": "Monitoring",
             "problems": []
           },
           {
             "id": "ack",
-            "x": 168,
-            "y": 217,
-            "width": 92,
-            "height": 52,
-            "cx": 214,
-            "cy": 243,
+            "x": 254,
+            "y": 211,
+            "width": 176,
+            "height": 72,
+            "cx": 342,
+            "cy": 247,
             "context": "On-call",
             "problems": []
           },
           {
             "id": "triage",
-            "x": 335.6,
-            "y": 217,
-            "width": 92,
-            "height": 52,
-            "cx": 381.6,
-            "cy": 243,
+            "x": 542,
+            "y": 211,
+            "width": 176,
+            "height": 72,
+            "cx": 630,
+            "cy": 247,
             "context": "On-call",
             "problems": []
           },
           {
             "id": "fix",
-            "x": 455.6,
-            "y": 341,
-            "width": 92,
-            "height": 52,
-            "cx": 501.6,
-            "cy": 367,
+            "x": 742,
+            "y": 367,
+            "width": 176,
+            "height": 72,
+            "cx": 830,
+            "cy": 403,
             "context": "Service team",
             "problems": []
           },
           {
             "id": "review",
-            "x": 695.6,
-            "y": 341,
-            "width": 92,
-            "height": 52,
-            "cx": 741.6,
-            "cy": 367,
+            "x": 1142,
+            "y": 367,
+            "width": 176,
+            "height": 72,
+            "cx": 1230,
+            "cy": 403,
             "context": "Service team",
             "problems": []
           },
           {
             "id": "status",
-            "x": 455.6,
-            "y": 465,
-            "width": 92,
-            "height": 52,
-            "cx": 501.6,
-            "cy": 491,
+            "x": 742,
+            "y": 523,
+            "width": 176,
+            "height": 72,
+            "cx": 830,
+            "cy": 559,
             "context": "Comms",
             "problems": []
           }
@@ -6986,6 +7475,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 781,
@@ -7001,7 +7493,13 @@
           "groupFooterHeights": [
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 135.4,
           "colXs": [
@@ -7039,6 +7537,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 808,
@@ -7054,7 +7555,13 @@
           "groupFooterHeights": [
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 135.4,
           "colXs": [
@@ -7096,11 +7603,11 @@
           "entries": [
             [
               "backend",
-              "Agent 逻辑"
+              "处理逻辑"
             ],
             [
               "database",
-              "上下文 / 追踪"
+              "数据 / 状态"
             ],
             [
               "external",
@@ -7368,6 +7875,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 806,
@@ -7389,7 +7899,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 147.8,
           "colXs": [
@@ -7426,6 +7942,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 832,
@@ -7447,7 +7966,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 147.8,
           "colXs": [
@@ -7489,11 +8014,11 @@
           "entries": [
             [
               "backend",
-              "Agent 逻辑"
+              "处理逻辑"
             ],
             [
               "database",
-              "上下文 / 追踪"
+              "数据 / 状态"
             ],
             [
               "external",
@@ -7733,6 +8258,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 718,
@@ -7754,7 +8282,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 116.8,
           "colXs": [
@@ -7778,6 +8312,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 763,
@@ -7799,7 +8336,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 116.8,
           "colXs": [
@@ -7833,11 +8376,11 @@
             ],
             [
               "backend",
-              "Agent logic"
+              "Logic"
             ],
             [
               "security",
-              "Policy"
+              "Gate / error"
             ]
           ],
           "packingWidth": 734,
@@ -7959,11 +8502,11 @@
         "phases": null,
         "groups": null,
         "widths": [
-          92,
-          92,
-          92,
-          92,
-          92
+          176,
+          176,
+          176,
+          176,
+          176
         ],
         "automatic": [
           null,
@@ -7981,15 +8524,18 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 746,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1022,
+          "laneH": 130,
           "laneHeights": [
-            106,
-            106
+            130,
+            130
           ],
-          "laneGap": 20,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -7999,44 +8545,59 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            367.2,
-            487.2,
-            607.2,
-            727.2
+            142,
+            413,
+            533,
+            695,
+            815,
+            960
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 802,
+          "defaultViewBoxWidth": 1078,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
+            "edge mid_to_national label mask",
             "edge to_mid_autumn label mask",
-            "node mid_autumn width 92px",
-            "node today width 92px",
-            "rank 0→1 direct clearance"
+            "edge to_year_end label mask",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node today width 176px",
+            "node year_end width 176px",
+            "rank 0→1 direct clearance",
+            "rank 1→3 direct clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node makeup_work height 82px",
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 766,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1022,
+          "laneH": 130,
           "laneHeights": [
-            106,
-            106
+            130,
+            130
           ],
-          "laneGap": 32,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -8046,34 +8607,44 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            367.2,
-            507.7,
-            627.7,
-            747.7
+            142,
+            413,
+            533,
+            695,
+            815,
+            960
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 822,
+          "defaultViewBoxWidth": 1078,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
+            "edge mid_to_national label mask",
             "edge to_mid_autumn label mask",
-            "edge x route",
-            "node mid_autumn width 92px",
-            "node today width 92px",
+            "edge to_year_end label mask",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node today width 176px",
+            "node year_end width 176px",
             "rank 0→1 direct clearance",
-            "rank 1→3 route clearance"
+            "rank 1→3 direct clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
             "edge y lane-gap route clearance",
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node makeup_work height 82px",
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         }
       },
@@ -8093,78 +8664,78 @@
               "时间节点"
             ]
           ],
-          "packingWidth": 762,
+          "packingWidth": 1022,
           "extraHeight": 0,
-          "minimumCanvasWidth": 802
+          "minimumCanvasWidth": 1078
         },
-        "autoHeight": 408,
+        "autoHeight": 372,
         "initialViewBox": [
-          802,
-          408
+          1078,
+          372
         ],
         "laneTops": [
-          52,
-          178
+          16,
+          182
         ],
         "laneHeights": [
-          106,
-          106
+          130,
+          130
         ],
-        "lastLaneBottom": 284,
-        "legendY": 328,
+        "lastLaneBottom": 312,
+        "legendY": 356,
         "nodes": [
           {
             "id": "today",
-            "x": 48,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 120,
+            "x": 54,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 142,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "mid_autumn",
-            "x": 201.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 247.2,
-            "cy": 120,
+            "x": 325,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 413,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "national_day",
-            "x": 441.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 487.2,
-            "cy": 120,
+            "x": 607,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 695,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "year_end",
-            "x": 681.2,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 727.2,
-            "cy": 120,
+            "x": 872,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 960,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "makeup_work",
-            "x": 441.2,
-            "y": 212,
-            "width": 92,
-            "height": 68,
-            "cx": 487.2,
-            "cy": 246,
+            "x": 607,
+            "y": 221,
+            "width": 176,
+            "height": 82,
+            "cx": 695,
+            "cy": 262,
             "context": "调休",
             "problems": []
           }
@@ -8220,6 +8791,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 716,
@@ -8238,7 +8812,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -8260,6 +8840,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 767,
@@ -8278,7 +8861,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -8411,6 +9000,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 716,
@@ -8435,7 +9027,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -8459,6 +9057,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 763,
@@ -8483,7 +9084,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -8661,6 +9268,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 712,
@@ -8679,7 +9289,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -8702,6 +9318,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 763,
@@ -8720,7 +9339,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -8752,11 +9377,11 @@
           "entries": [
             [
               "backend",
-              "Agent logic"
+              "Logic"
             ],
             [
               "security",
-              "Policy"
+              "Gate / error"
             ]
           ],
           "packingWidth": 728,
@@ -8873,6 +9498,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 1000000000000000600,
@@ -8888,7 +9516,13 @@
           "groupFooterHeights": [
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -8914,6 +9548,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 1000000000000000600,
@@ -8929,7 +9566,13 @@
           "groupFooterHeights": [
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -8963,7 +9606,7 @@
           "entries": [
             [
               "backend",
-              "Agent logic"
+              "Logic"
             ]
           ],
           "packingWidth": 1000000000000000600,
@@ -9043,11 +9686,11 @@
         "phases": null,
         "groups": null,
         "widths": [
-          92,
-          92,
-          92,
-          92,
-          92
+          176,
+          176,
+          176,
+          176,
+          176
         ],
         "automatic": [
           null,
@@ -9065,15 +9708,18 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 746,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1022,
+          "laneH": 130,
           "laneHeights": [
-            106,
+            130,
             106
           ],
-          "laneGap": 20,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -9083,44 +9729,58 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            367.2,
-            487.2,
-            607.2,
-            727.2
+            142,
+            413,
+            533,
+            695,
+            815,
+            960
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 802,
+          "defaultViewBoxWidth": 1078,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
+            "edge mid_to_national label mask",
             "edge to_mid_autumn label mask",
-            "node mid_autumn width 92px",
-            "node today width 92px",
-            "rank 0→1 direct clearance"
+            "edge to_year_end label mask",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node today width 176px",
+            "node year_end width 176px",
+            "rank 0→1 direct clearance",
+            "rank 1→3 direct clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 766,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1022,
+          "laneH": 130,
           "laneHeights": [
-            106,
+            130,
             106
           ],
-          "laneGap": 32,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -9130,34 +9790,43 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            367.2,
-            507.7,
-            627.7,
-            747.7
+            142,
+            413,
+            533,
+            695,
+            815,
+            960
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 822,
+          "defaultViewBoxWidth": 1078,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
+            "edge mid_to_national label mask",
             "edge to_mid_autumn label mask",
-            "edge x route",
-            "node mid_autumn width 92px",
-            "node today width 92px",
+            "edge to_year_end label mask",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node today width 176px",
+            "node year_end width 176px",
             "rank 0→1 direct clearance",
-            "rank 1→3 route clearance"
+            "rank 1→3 direct clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
             "edge y lane-gap route clearance",
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         }
       },
@@ -9177,77 +9846,77 @@
               "时间节点"
             ]
           ],
-          "packingWidth": 762,
+          "packingWidth": 1022,
           "extraHeight": 0,
-          "minimumCanvasWidth": 802
+          "minimumCanvasWidth": 1078
         },
-        "autoHeight": 408,
+        "autoHeight": 348,
         "initialViewBox": [
-          802,
-          408
+          1078,
+          348
         ],
         "laneTops": [
-          52,
-          178
+          16,
+          182
         ],
         "laneHeights": [
-          106,
+          130,
           106
         ],
-        "lastLaneBottom": 284,
-        "legendY": 328,
+        "lastLaneBottom": 288,
+        "legendY": 332,
         "nodes": [
           {
             "id": "today",
-            "x": 48,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 120,
+            "x": 54,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 142,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "mid_autumn",
-            "x": 201.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 247.2,
-            "cy": 120,
+            "x": 325,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 413,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "national_day",
-            "x": 441.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 487.2,
-            "cy": 120,
+            "x": 607,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 695,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "year_end",
-            "x": 681.2,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 727.2,
-            "cy": 120,
+            "x": 872,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 960,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "makeup_work",
-            "x": 441.2,
+            "x": 607,
             "y": null,
-            "width": 92,
-            "height": 68,
-            "cx": 487.2,
+            "width": 176,
+            "height": 82,
+            "cx": 695,
             "cy": null,
             "context": "工作流节点",
             "problems": []
@@ -9294,11 +9963,11 @@
         "phases": null,
         "groups": null,
         "widths": [
-          92,
-          92,
-          92,
-          92,
-          92
+          176,
+          176,
+          176,
+          176,
+          176
         ],
         "automatic": [
           null,
@@ -9321,15 +9990,18 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 746,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1022,
+          "laneH": 130,
           "laneHeights": [
-            106,
-            106
+            130,
+            130
           ],
-          "laneGap": 20,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -9339,44 +10011,59 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            367.2,
-            487.2,
-            607.2,
-            727.2
+            142,
+            413,
+            533,
+            695,
+            815,
+            960
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 802,
+          "defaultViewBoxWidth": 1078,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
+            "edge mid_to_national label mask",
             "edge to_mid_autumn label mask",
-            "node mid_autumn width 92px",
-            "node today width 92px",
-            "rank 0→1 direct clearance"
+            "edge to_year_end label mask",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node today width 176px",
+            "node year_end width 176px",
+            "rank 0→1 direct clearance",
+            "rank 1→3 direct clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node makeup_work height 82px",
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 766,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1022,
+          "laneH": 130,
           "laneHeights": [
-            106,
-            106
+            130,
+            130
           ],
-          "laneGap": 32,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -9386,34 +10073,44 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            367.2,
-            507.7,
-            627.7,
-            747.7
+            142,
+            413,
+            533,
+            695,
+            815,
+            960
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 822,
+          "defaultViewBoxWidth": 1078,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
+            "edge mid_to_national label mask",
             "edge to_mid_autumn label mask",
-            "edge x route",
-            "node mid_autumn width 92px",
-            "node today width 92px",
+            "edge to_year_end label mask",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node today width 176px",
+            "node year_end width 176px",
             "rank 0→1 direct clearance",
-            "rank 1→3 route clearance"
+            "rank 1→3 direct clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
             "edge y lane-gap route clearance",
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node makeup_work height 82px",
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         }
       },
@@ -9433,78 +10130,78 @@
               "时间节点"
             ]
           ],
-          "packingWidth": 762,
+          "packingWidth": 1022,
           "extraHeight": 0,
-          "minimumCanvasWidth": 802
+          "minimumCanvasWidth": 1078
         },
-        "autoHeight": 408,
+        "autoHeight": 372,
         "initialViewBox": [
-          802,
-          408
+          1078,
+          372
         ],
         "laneTops": [
-          52,
-          178
+          16,
+          182
         ],
         "laneHeights": [
-          106,
-          106
+          130,
+          130
         ],
-        "lastLaneBottom": 284,
-        "legendY": 328,
+        "lastLaneBottom": 312,
+        "legendY": 356,
         "nodes": [
           {
             "id": "today",
-            "x": 48,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 120,
+            "x": 54,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 142,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "mid_autumn",
-            "x": 201.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 247.2,
-            "cy": 120,
+            "x": 325,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 413,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "national_day",
-            "x": 441.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 487.2,
-            "cy": 120,
+            "x": 607,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 695,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "year_end",
-            "x": 681.2,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 727.2,
-            "cy": 120,
+            "x": 872,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 960,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "makeup_work",
-            "x": 441.2,
-            "y": 212,
-            "width": 92,
-            "height": 68,
-            "cx": 487.2,
-            "cy": 246,
+            "x": 607,
+            "y": 221,
+            "width": 176,
+            "height": 82,
+            "cx": 695,
+            "cy": 262,
             "context": "调休",
             "problems": []
           }
@@ -9550,11 +10247,11 @@
         "phases": null,
         "groups": null,
         "widths": [
-          92,
-          92,
-          92,
-          92,
-          92
+          176,
+          176,
+          176,
+          176,
+          176
         ],
         "automatic": [
           null,
@@ -9577,15 +10274,18 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 746,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1022,
+          "laneH": 130,
           "laneHeights": [
-            106,
-            106
+            130,
+            130
           ],
-          "laneGap": 20,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -9595,44 +10295,59 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            367.2,
-            487.2,
-            607.2,
-            727.2
+            142,
+            413,
+            533,
+            695,
+            815,
+            960
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 802,
+          "defaultViewBoxWidth": 1078,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
+            "edge mid_to_national label mask",
             "edge to_mid_autumn label mask",
-            "node mid_autumn width 92px",
-            "node today width 92px",
-            "rank 0→1 direct clearance"
+            "edge to_year_end label mask",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node today width 176px",
+            "node year_end width 176px",
+            "rank 0→1 direct clearance",
+            "rank 1→3 direct clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node makeup_work height 82px",
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 766,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1022,
+          "laneH": 130,
           "laneHeights": [
-            106,
-            106
+            130,
+            130
           ],
-          "laneGap": 32,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -9642,34 +10357,44 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            367.2,
-            507.7,
-            627.7,
-            747.7
+            142,
+            413,
+            533,
+            695,
+            815,
+            960
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 822,
+          "defaultViewBoxWidth": 1078,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
+            "edge mid_to_national label mask",
             "edge to_mid_autumn label mask",
-            "edge x route",
-            "node mid_autumn width 92px",
-            "node today width 92px",
+            "edge to_year_end label mask",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node today width 176px",
+            "node year_end width 176px",
             "rank 0→1 direct clearance",
-            "rank 1→3 route clearance"
+            "rank 1→3 direct clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
             "edge y lane-gap route clearance",
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node makeup_work height 82px",
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         }
       },
@@ -9689,78 +10414,78 @@
               "时间节点"
             ]
           ],
-          "packingWidth": 762,
+          "packingWidth": 1022,
           "extraHeight": 0,
-          "minimumCanvasWidth": 802
+          "minimumCanvasWidth": 1078
         },
-        "autoHeight": 408,
+        "autoHeight": 372,
         "initialViewBox": [
-          802,
-          408
+          1078,
+          372
         ],
         "laneTops": [
-          52,
-          178
+          16,
+          182
         ],
         "laneHeights": [
-          106,
-          106
+          130,
+          130
         ],
-        "lastLaneBottom": 284,
-        "legendY": 328,
+        "lastLaneBottom": 312,
+        "legendY": 356,
         "nodes": [
           {
             "id": "today",
-            "x": 48,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 120,
+            "x": 54,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 142,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "mid_autumn",
-            "x": 201.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 247.2,
-            "cy": 120,
+            "x": 325,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 413,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "national_day",
-            "x": 441.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 487.2,
-            "cy": 120,
+            "x": 607,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 695,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "year_end",
-            "x": 681.2,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 727.2,
-            "cy": 120,
+            "x": 872,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 960,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "makeup_work",
-            "x": 441.2,
-            "y": 212,
-            "width": 92,
-            "height": 68,
-            "cx": 487.2,
-            "cy": 246,
+            "x": 607,
+            "y": 221,
+            "width": 176,
+            "height": 82,
+            "cx": 695,
+            "cy": 262,
             "context": "调休",
             "problems": []
           }
@@ -9827,6 +10552,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 749,
@@ -9848,7 +10576,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 178.8,
           "colXs": [
@@ -9872,6 +10606,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 782,
@@ -9893,7 +10630,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 178.8,
           "colXs": [
@@ -10201,11 +10944,11 @@
         "phases": null,
         "groups": null,
         "widths": [
-          92,
-          92,
-          92,
-          92,
-          92
+          176,
+          176,
+          176,
+          176,
+          176
         ],
         "automatic": [
           null,
@@ -10223,15 +10966,18 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 746,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1022,
+          "laneH": 130,
           "laneHeights": [
-            106,
-            106
+            130,
+            130
           ],
-          "laneGap": 20,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -10241,44 +10987,59 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            367.2,
-            487.2,
-            607.2,
-            727.2
+            142,
+            413,
+            533,
+            695,
+            815,
+            960
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 802,
+          "defaultViewBoxWidth": 1078,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
+            "edge mid_to_national label mask",
             "edge to_mid_autumn label mask",
-            "node mid_autumn width 92px",
-            "node today width 92px",
-            "rank 0→1 direct clearance"
+            "edge to_year_end label mask",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node today width 176px",
+            "node year_end width 176px",
+            "rank 0→1 direct clearance",
+            "rank 1→3 direct clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node makeup_work height 82px",
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 766,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1022,
+          "laneH": 130,
           "laneHeights": [
-            106,
-            106
+            130,
+            130
           ],
-          "laneGap": 32,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -10288,34 +11049,44 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            367.2,
-            507.7,
-            627.7,
-            747.7
+            142,
+            413,
+            533,
+            695,
+            815,
+            960
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 822,
+          "defaultViewBoxWidth": 1078,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
+            "edge mid_to_national label mask",
             "edge to_mid_autumn label mask",
-            "edge x route",
-            "node mid_autumn width 92px",
-            "node today width 92px",
+            "edge to_year_end label mask",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node today width 176px",
+            "node year_end width 176px",
             "rank 0→1 direct clearance",
-            "rank 1→3 route clearance"
+            "rank 1→3 direct clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
             "edge y lane-gap route clearance",
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node makeup_work height 82px",
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         }
       },
@@ -10335,78 +11106,78 @@
               "时间节点"
             ]
           ],
-          "packingWidth": 762,
+          "packingWidth": 1022,
           "extraHeight": 0,
-          "minimumCanvasWidth": 802
+          "minimumCanvasWidth": 1078
         },
-        "autoHeight": 408,
+        "autoHeight": 372,
         "initialViewBox": [
-          802,
-          408
+          1078,
+          372
         ],
         "laneTops": [
-          52,
-          178
+          16,
+          182
         ],
         "laneHeights": [
-          106,
-          106
+          130,
+          130
         ],
-        "lastLaneBottom": 284,
-        "legendY": 328,
+        "lastLaneBottom": 312,
+        "legendY": 356,
         "nodes": [
           {
             "id": "today",
-            "x": 48,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 120,
+            "x": 54,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 142,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "mid_autumn",
-            "x": 201.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 247.2,
-            "cy": 120,
+            "x": 325,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 413,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "national_day",
-            "x": 441.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 487.2,
-            "cy": 120,
+            "x": 607,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 695,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "year_end",
-            "x": 681.2,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 727.2,
-            "cy": 120,
+            "x": 872,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 960,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "makeup_work",
-            "x": 441.2,
-            "y": 212,
-            "width": 92,
-            "height": 68,
-            "cx": 487.2,
-            "cy": 246,
+            "x": 607,
+            "y": 221,
+            "width": 176,
+            "height": 82,
+            "cx": 695,
+            "cy": 262,
             "context": "调休",
             "problems": []
           }
@@ -10660,6 +11431,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 979,
@@ -10678,7 +11452,13 @@
             0,
             1
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -10710,6 +11490,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 979,
@@ -10728,7 +11511,13 @@
             0,
             1
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -11070,6 +11859,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 776,
@@ -11088,7 +11880,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -11102,9 +11900,7 @@
           "nodeW": 92,
           "nodeH": 52,
           "defaultViewBoxWidth": 832,
-          "channelLabelEdgeKeys": [
-            "{\"from\":\"mid_autumn\",\"id\":\"mid_to_national\",\"label\":\"a long direct label that exceeds the automatic channel detour budget by far\",\"to\":\"national_day\"}"
-          ],
+          "channelLabelEdgeKeys": [],
           "widthContributors": [
             "edge to_mid_autumn label mask",
             "lane calendar label width",
@@ -11120,6 +11916,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 796,
@@ -11138,7 +11937,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -11152,9 +11957,7 @@
           "nodeW": 92,
           "nodeH": 52,
           "defaultViewBoxWidth": 852,
-          "channelLabelEdgeKeys": [
-            "{\"from\":\"mid_autumn\",\"id\":\"mid_to_national\",\"label\":\"a long direct label that exceeds the automatic channel detour budget by far\",\"to\":\"national_day\"}"
-          ],
+          "channelLabelEdgeKeys": [],
           "widthContributors": [
             "edge to_mid_autumn label mask",
             "edge x route",
@@ -11474,6 +12277,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 876,
@@ -11492,7 +12298,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -11522,6 +12334,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 896,
@@ -11540,7 +12355,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 98.2,
           "colXs": [
@@ -11869,11 +12690,11 @@
         "phases": null,
         "groups": null,
         "widths": [
-          92,
-          92,
-          92,
-          92,
-          92
+          176,
+          176,
+          176,
+          176,
+          176
         ],
         "automatic": [
           null,
@@ -11908,15 +12729,18 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 746,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1022,
+          "laneH": 130,
           "laneHeights": [
-            106,
-            106
+            130,
+            130
           ],
-          "laneGap": 20,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -11926,44 +12750,59 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            367.2,
-            487.2,
-            607.2,
-            727.2
+            142,
+            413,
+            533,
+            695,
+            815,
+            960
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 802,
+          "defaultViewBoxWidth": 1078,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
+            "edge mid_to_national label mask",
             "edge to_mid_autumn label mask",
-            "node mid_autumn width 92px",
-            "node today width 92px",
-            "rank 0→1 direct clearance"
+            "edge to_year_end label mask",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node today width 176px",
+            "node year_end width 176px",
+            "rank 0→1 direct clearance",
+            "rank 1→3 direct clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node makeup_work height 82px",
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 766,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1022,
+          "laneH": 130,
           "laneHeights": [
-            106,
-            106
+            130,
+            130
           ],
-          "laneGap": 32,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -11973,34 +12812,44 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            367.2,
-            507.7,
-            627.7,
-            747.7
+            142,
+            413,
+            533,
+            695,
+            815,
+            960
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 822,
+          "defaultViewBoxWidth": 1078,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
+            "edge mid_to_national label mask",
             "edge to_mid_autumn label mask",
-            "edge x route",
-            "node mid_autumn width 92px",
-            "node today width 92px",
+            "edge to_year_end label mask",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node today width 176px",
+            "node year_end width 176px",
             "rank 0→1 direct clearance",
-            "rank 1→3 route clearance"
+            "rank 1→3 direct clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
             "edge y lane-gap route clearance",
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node makeup_work height 82px",
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         }
       },
@@ -12020,78 +12869,78 @@
               "时间节点"
             ]
           ],
-          "packingWidth": 762,
+          "packingWidth": 1022,
           "extraHeight": 0,
-          "minimumCanvasWidth": 802
+          "minimumCanvasWidth": 1078
         },
-        "autoHeight": 408,
+        "autoHeight": 372,
         "initialViewBox": [
-          802,
-          408
+          1078,
+          372
         ],
         "laneTops": [
-          52,
-          178
+          16,
+          182
         ],
         "laneHeights": [
-          106,
-          106
+          130,
+          130
         ],
-        "lastLaneBottom": 284,
-        "legendY": 328,
+        "lastLaneBottom": 312,
+        "legendY": 356,
         "nodes": [
           {
             "id": "today",
-            "x": 48,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 120,
+            "x": 54,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 142,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "mid_autumn",
-            "x": 201.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 247.2,
-            "cy": 120,
+            "x": 325,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 413,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "national_day",
-            "x": 441.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 487.2,
-            "cy": 120,
+            "x": 607,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 695,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "year_end",
-            "x": 681.2,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 727.2,
-            "cy": 120,
+            "x": 872,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 960,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "makeup_work",
-            "x": 441.2,
-            "y": 212,
-            "width": 92,
-            "height": 68,
-            "cx": 487.2,
-            "cy": 246,
+            "x": 607,
+            "y": 221,
+            "width": 176,
+            "height": 82,
+            "cx": 695,
+            "cy": 262,
             "context": "调休",
             "problems": []
           }
@@ -12329,15 +13178,15 @@
         "phases": null,
         "groups": null,
         "widths": [
-          92,
-          92,
-          92,
-          92,
-          92,
-          92,
-          92,
-          92,
-          92
+          176,
+          176,
+          120,
+          176,
+          176,
+          176,
+          176,
+          176,
+          176
         ],
         "automatic": [
           null,
@@ -12359,15 +13208,18 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 754,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1100,
+          "laneH": 130,
           "laneHeights": [
-            106,
-            106
+            130,
+            130
           ],
-          "laneGap": 20,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -12377,48 +13229,63 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            371.2,
-            495.2,
-            615.2,
-            735.2
+            142,
+            413,
+            593,
+            773,
+            893,
+            1038
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 810,
+          "defaultViewBoxWidth": 1156,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
             "edge to_mid_autumn label mask",
-            "node mid_autumn width 92px",
-            "node national_day width 92px",
-            "node retry width 92px",
-            "node today width 92px",
+            "edge to_year_end label mask",
+            "node Alpha width 176px",
+            "node alpha width 176px",
+            "node beta width 176px",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node retry width 120px",
+            "node today width 176px",
+            "node year_end width 176px",
             "rank 0→1 direct clearance",
             "rank 1→2 node width clearance",
-            "rank 2→3 node width clearance"
+            "rank 2→3 node width clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node makeup_work height 82px",
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": true,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
-          "laneY": 52,
-          "laneW": 766,
-          "laneH": 106,
+          "laneY": 16,
+          "laneW": 1100,
+          "laneH": 130,
           "laneHeights": [
-            106,
-            106
+            130,
+            130
           ],
-          "laneGap": 32,
+          "laneGap": 36,
           "laneTitleH": 30,
           "groupHeaderHeights": [
             0,
@@ -12428,34 +13295,48 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
-          "laneLabelWidth": 98.2,
+          "laneLabelWidth": 110,
           "colXs": [
-            94,
-            247.2,
-            371.2,
-            507.7,
-            627.7,
-            747.7
+            142,
+            413,
+            593,
+            773,
+            893,
+            1038
           ],
           "nodeW": 92,
           "nodeH": 52,
-          "defaultViewBoxWidth": 822,
+          "defaultViewBoxWidth": 1156,
           "channelLabelEdgeKeys": [],
           "widthContributors": [
             "edge to_mid_autumn label mask",
-            "edge x route",
-            "node mid_autumn width 92px",
-            "node today width 92px",
+            "edge to_year_end label mask",
+            "node Alpha width 176px",
+            "node alpha width 176px",
+            "node beta width 176px",
+            "node mid_autumn width 176px",
+            "node national_day width 176px",
+            "node retry width 120px",
+            "node today width 176px",
+            "node year_end width 176px",
             "rank 0→1 direct clearance",
-            "rank 1→3 route clearance"
+            "rank 1→2 node width clearance",
+            "rank 2→3 node width clearance",
+            "rank 3→5 direct clearance"
           ],
           "heightContributors": [
             "edge y lane-gap route clearance",
-            "node makeup_work height 68px",
-            "node mid_autumn height 68px",
-            "node national_day height 68px"
+            "node makeup_work height 82px",
+            "node mid_autumn height 82px",
+            "node national_day height 82px"
           ]
         }
       },
@@ -12475,122 +13356,122 @@
               "时间节点"
             ]
           ],
-          "packingWidth": 770,
+          "packingWidth": 1100,
           "extraHeight": 0,
-          "minimumCanvasWidth": 810
+          "minimumCanvasWidth": 1156
         },
-        "autoHeight": 408,
+        "autoHeight": 372,
         "initialViewBox": [
-          810,
-          408
+          1156,
+          372
         ],
         "laneTops": [
-          52,
-          178
+          16,
+          182
         ],
         "laneHeights": [
-          106,
-          106
+          130,
+          130
         ],
-        "lastLaneBottom": 284,
-        "legendY": 328,
+        "lastLaneBottom": 312,
+        "legendY": 356,
         "nodes": [
           {
             "id": "today",
-            "x": 48,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 120,
+            "x": 54,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 142,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "mid_autumn",
-            "x": 201.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 247.2,
-            "cy": 120,
+            "x": 325,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 413,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "retry",
-            "x": 325.2,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 371.2,
-            "cy": 120,
+            "x": 533,
+            "y": 67,
+            "width": 120,
+            "height": 58,
+            "cx": 593,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "national_day",
-            "x": 449.2,
-            "y": 86,
-            "width": 92,
-            "height": 68,
-            "cx": 495.2,
-            "cy": 120,
+            "x": 685,
+            "y": 55,
+            "width": 176,
+            "height": 82,
+            "cx": 773,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "year_end",
-            "x": 689.2,
-            "y": 94,
-            "width": 92,
-            "height": 52,
-            "cx": 735.2,
-            "cy": 120,
+            "x": 950,
+            "y": 60,
+            "width": 176,
+            "height": 72,
+            "cx": 1038,
+            "cy": 96,
             "context": "时间线",
             "problems": []
           },
           {
             "id": "Alpha",
-            "x": 48,
-            "y": 220,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 246,
+            "x": 54,
+            "y": 233,
+            "width": 176,
+            "height": 58,
+            "cx": 142,
+            "cy": 262,
             "context": "调休",
             "problems": []
           },
           {
             "id": "alpha",
-            "x": 48,
-            "y": 220,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 246,
+            "x": 54,
+            "y": 233,
+            "width": 176,
+            "height": 58,
+            "cx": 142,
+            "cy": 262,
             "context": "调休",
             "problems": []
           },
           {
             "id": "beta",
-            "x": 48,
-            "y": 220,
-            "width": 92,
-            "height": 52,
-            "cx": 94,
-            "cy": 246,
+            "x": 54,
+            "y": 233,
+            "width": 176,
+            "height": 58,
+            "cx": 142,
+            "cy": 262,
             "context": "调休",
             "problems": []
           },
           {
             "id": "makeup_work",
-            "x": 449.2,
-            "y": 212,
-            "width": 92,
-            "height": 68,
-            "cx": 495.2,
-            "cy": 246,
+            "x": 685,
+            "y": 221,
+            "width": 176,
+            "height": 82,
+            "cx": 773,
+            "cy": 262,
             "context": "调休",
             "problems": []
           }
@@ -13027,6 +13908,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 736,
@@ -13057,7 +13941,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 216,
           "colXs": [
@@ -13090,6 +13980,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 767,
@@ -13120,7 +14013,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 216,
           "colXs": [
@@ -13163,19 +14062,19 @@
             ],
             [
               "backend",
-              "Agent logic"
+              "Logic"
             ],
             [
               "security",
-              "Policy"
+              "Gate / error"
             ],
             [
               "messagebus",
-              "Tool action"
+              "Event / action"
             ],
             [
               "database",
-              "Context / trace"
+              "Data / state"
             ],
             [
               "cloud",
@@ -13520,6 +14419,9 @@
       "layout": {
         "none": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 722,
@@ -13541,7 +14443,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 178.8,
           "colXs": [
@@ -13569,6 +14477,9 @@
         },
         "feedback": {
           "contract": "readable-v2",
+          "craft": false,
+          "foldedPhase": false,
+          "automaticSpacing": false,
           "laneX": 40,
           "laneY": 52,
           "laneW": 763,
@@ -13590,7 +14501,13 @@
             0,
             0
           ],
+          "insetBottomTracks": false,
+          "returnPitch": 28,
+          "topTracks": [],
+          "topPitch": 0,
           "nodeOffsets": null,
+          "stackExits": [],
+          "returnGap": 0,
           "compactLaneWidth": null,
           "laneLabelWidth": 178.8,
           "colXs": [

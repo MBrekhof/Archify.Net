@@ -1,0 +1,21 @@
+[
+  {
+    "code": "relationship/duplicate-id",
+    "severity": "error",
+    "message": "/edges/1/id duplicates relationship id \"first\"",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 1,
+      "path": "/edges/1/id"
+    },
+    "evidence": {
+      "id": "first",
+      "firstPath": "/edges/0/id",
+      "duplicatePath": "/edges/1/id"
+    },
+    "supportedFixes": [
+      "Set /edges/1/id to a unique relationship id."
+    ]
+  }
+]

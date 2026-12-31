@@ -4,25 +4,37 @@
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
           </marker>
           <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis" />
           </marker>
           <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security" />
           </marker>
           <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed" />
+          </marker>
+          <marker id="edge-port-default" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-default" />
+          </marker>
+          <marker id="edge-port-emphasis" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-emphasis" />
+          </marker>
+          <marker id="edge-port-security" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-security" />
+          </marker>
+          <marker id="edge-port-dashed" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-dashed" />
           </marker>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
             <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
           </pattern>
           <marker id="arrowhead-bounded-0" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="24" markerHeight="16.8" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
           </marker>
           <marker id="arrowhead-bounded-1" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="24" markerHeight="16.8" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
           </marker>
         </defs>
         <style>
@@ -42,9 +54,9 @@
           svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
           svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
           svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
-          svg[data-node-ui] g[data-edge-from] > rect.c-mask { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
-          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 2px; }
-          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 3px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask:not(.c-pill) { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 3px; }
         </style>
 
         <!-- Background Grid -->
@@ -55,43 +67,43 @@
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 144 108 L 144 148 Q 144 156 152 156 L 600 156" fill="none" stroke="var(--mask)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="source-0" data-edge-to="hub" data-edge-key="0" data-edge-id="edge-0" data-composition-points="144,108;144,156;600,156" data-composition-crossover="halo" data-composition-independent="true" d="M 144 108 L 144 148 Q 144 156 152 156 L 600 156" class="a-default" data-animate="edge" style="--step:0" stroke-width="4" marker-end="url(#arrowhead-bounded-0)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 144 108 L 144 144 Q 144 156 156 156 L 600 156" fill="none" stroke="var(--mask)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="source-0" data-edge-to="hub" data-edge-key="0" data-edge-id="edge-0" data-composition-points="144,108;144,156;600,156" data-composition-crossover="halo" data-composition-independent="true" d="M 144 108 L 144 144 Q 144 156 156 156 L 600 156" class="a-default" data-animate="edge" style="--step:0" stroke-width="4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead-bounded-0)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
           <path data-graph-role="automatic-crossover-underlay" d="M 160 196 L 600 196" fill="none" stroke="var(--mask)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="source-1" data-edge-to="hub" data-edge-key="1" data-edge-id="edge-1" data-composition-points="160,196;600,196" data-composition-crossover="halo" data-composition-independent="true" d="M 160 196 L 600 196" class="a-default" data-animate="edge" style="--step:1" stroke-width="4" marker-end="url(#arrowhead-bounded-1)"/>
+          <path data-edge-from="source-1" data-edge-to="hub" data-edge-key="1" data-edge-id="edge-1" data-composition-points="160,196;600,196" data-composition-crossover="halo" data-composition-independent="true" d="M 160 196 L 600 196" class="a-default" data-animate="edge" style="--step:1" stroke-width="4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead-bounded-1)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-source-0" data-node-id="source-0" data-node-label="Source 0" tabindex="0" role="button" aria-label="Focus Source 0, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component">
+        <g id="node-source-0" data-node-id="source-0" data-node-label="Source 0" tabindex="0" role="button" aria-label="Focus Source 0, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component" data-node-card="">
           <title>Source 0 · Architecture component</title>
           <rect x="40" y="40" width="120" height="68" rx="8" class="c-mask"/>
           <rect x="40" y="40" width="120" height="68" rx="8" class="c-backend" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(46 46) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(52 66) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="100" y="78" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Source 0</text>
+          <text data-node-label="" x="78" y="78" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="76">Source 0</text>
         </g>
 
-        <g id="node-source-1" data-node-id="source-1" data-node-label="Source 1" tabindex="0" role="button" aria-label="Focus Source 1, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component">
+        <g id="node-source-1" data-node-id="source-1" data-node-label="Source 1" tabindex="0" role="button" aria-label="Focus Source 1, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component" data-node-card="">
           <title>Source 1 · Architecture component</title>
           <rect x="40" y="180" width="120" height="68" rx="8" class="c-mask"/>
           <rect x="40" y="180" width="120" height="68" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(46 186) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(52 206) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="100" y="218" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Source 1</text>
+          <text data-node-label="" x="78" y="218" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="76">Source 1</text>
         </g>
 
-        <g id="node-hub" data-node-id="hub" data-node-label="Hub" tabindex="0" role="button" aria-label="Focus Hub, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component">
+        <g id="node-hub" data-node-id="hub" data-node-label="Hub" tabindex="0" role="button" aria-label="Focus Hub, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component" data-node-card="">
           <title>Hub · Architecture component</title>
           <rect x="600" y="140" width="180" height="72" rx="8" class="c-mask"/>
           <rect x="600" y="140" width="180" height="72" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(606 146) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(612 168) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="690" y="180" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Hub</text>
+          <text data-node-label="" x="638" y="180" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="136">Hub</text>
         </g>
 
         <!-- Connection labels -->

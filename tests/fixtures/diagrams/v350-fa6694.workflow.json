@@ -1,0 +1,62 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Workflow compiler hard-contract fixture",
+    "output": "workflow-hard-contract.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "signals",
+      "label": "Signals"
+    },
+    {
+      "id": "responders",
+      "label": "Response"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "alert",
+      "lane": "signals",
+      "col": 0,
+      "type": "messagebus",
+      "label": "Alert"
+    },
+    {
+      "id": "page",
+      "lane": "responders",
+      "col": 1,
+      "type": "external",
+      "label": "Page"
+    }
+  ],
+  "edges": [
+    {
+      "from": "alert",
+      "to": "page",
+      "route": "drop",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "groups": [
+    {
+      "id": "aother",
+      "label": "Incident command",
+      "lane": "responders",
+      "fromCol": 0,
+      "toCol": 2
+    },
+    {
+      "id": "zcommand",
+      "label": "Incident command",
+      "lane": "responders",
+      "fromCol": 1,
+      "toCol": 1
+    }
+  ]
+}

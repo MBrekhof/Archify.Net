@@ -1,0 +1,67 @@
+{
+  "tokens": [
+    {
+      "type": "em",
+      "children": [
+        {
+          "type": "text",
+          "value": "a **"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "value": "b "
+    },
+    {
+      "type": "em",
+      "children": [
+        {
+          "type": "text",
+          "value": "c **"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "value": "d"
+    }
+  ],
+  "references": [],
+  "diagnostics": [
+    {
+      "code": "explainer/inline-emphasis",
+      "severity": "error",
+      "message": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+      "subject": {
+        "line": 1,
+        "column": 4,
+        "component": "inline"
+      },
+      "evidence": {
+        "reason": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+        "example": "**important** or \\*"
+      },
+      "supportedFixes": [
+        "Use the supported form: **important** or \\*"
+      ]
+    },
+    {
+      "code": "explainer/inline-emphasis",
+      "severity": "error",
+      "message": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+      "subject": {
+        "line": 1,
+        "column": 11,
+        "component": "inline"
+      },
+      "evidence": {
+        "reason": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+        "example": "**important** or \\*"
+      },
+      "supportedFixes": [
+        "Use the supported form: **important** or \\*"
+      ]
+    }
+  ]
+}

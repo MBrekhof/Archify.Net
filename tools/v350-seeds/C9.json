@@ -1,0 +1,1637 @@
+[
+ {
+  "type": "architecture",
+  "name": "1ce771",
+  "source": "upstream test suite; covers architecture/routing-readability.mjs#endpointPoint, architecture/routing-readability.mjs#limits, architecture/automatic-placement-candidates.mjs#blockedLinkCount, architecture/automatic-placement-candidates.mjs#peers, architecture/automatic-placement-candidates.mjs#place, architecture/automatic-placement-candidates.mjs#leavesOf and 5 more",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Service dependencies",
+    "output": "chart.html"
+   },
+   "components": [
+    {
+     "id": "proxy",
+     "label": "Proxy",
+     "type": "backend"
+    },
+    {
+     "id": "client",
+     "label": "Client",
+     "type": "backend"
+    },
+    {
+     "id": "api",
+     "label": "Api",
+     "type": "backend"
+    }
+   ],
+   "connections": [
+    {
+     "from": "api",
+     "to": "client"
+    },
+    {
+     "from": "proxy",
+     "to": "api"
+    },
+    {
+     "from": "client",
+     "to": "proxy",
+     "label": "Metrics"
+    },
+    {
+     "from": "client",
+     "to": "proxy",
+     "label": "HTTP"
+    },
+    {
+     "from": "client",
+     "to": "api"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "5b3ffc",
+  "source": "upstream test suite; covers architecture/routing.mjs#pinnedLabelRouteCandidates, architecture/routing.mjs#points.every.endpointSlotsClear.points, architecture/routing-geometry.mjs#pinnedLabelLaneObstacles, architecture/architecture-route-refinement.mjs#pinnedLabelTranslations, architecture/architecture-route-refinement.mjs#preservesComposition, architecture/architecture-route-refinement.mjs#measureLabelProblems and 2 more",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Inferred layout",
+    "output": "output.html",
+    "quality_profile": "standard"
+   },
+   "components": [
+    {
+     "id": "card0",
+     "type": "backend",
+     "label": "Service 0",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "card1",
+     "type": "backend",
+     "label": "Service 1",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "card2",
+     "type": "backend",
+     "label": "Service 2",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "card3",
+     "type": "backend",
+     "label": "Service 3",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "card4",
+     "type": "backend",
+     "label": "Service 4",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "card5",
+     "type": "backend",
+     "label": "Service 5",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "card6",
+     "type": "backend",
+     "label": "Service 6",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "card7",
+     "type": "backend",
+     "label": "Service 7",
+     "size": [
+      120,
+      60
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "card0",
+     "to": "card1",
+     "fromSide": "right",
+     "toSide": "left",
+     "width": 6
+    },
+    {
+     "from": "card2",
+     "to": "card3",
+     "fromSide": "right",
+     "toSide": "left",
+     "width": 6
+    },
+    {
+     "from": "card4",
+     "to": "card5",
+     "fromSide": "right",
+     "toSide": "left",
+     "width": 6,
+     "label": "Read",
+     "labelAt": [
+      214,
+      148
+     ]
+    },
+    {
+     "from": "card6",
+     "to": "card7",
+     "fromSide": "right",
+     "toSide": "left",
+     "width": 6,
+     "label": "Write",
+     "labelAt": [
+      214,
+      68
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "180ebe",
+  "source": "upstream test suite; covers architecture/automatic-placement-candidates.mjs#barycenter, architecture/parallel-path-placement.mjs#relationshipWeight, architecture/parallel-path-placement.mjs#pathDirection, architecture/parallel-path-placement.mjs#labelRankOffsets, architecture/parallel-path-placement.mjs#place, architecture/hub-trunks.mjs#stackBanks and 1 more",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Service dependencies",
+    "output": "chart.html"
+   },
+   "components": [
+    {
+     "id": "entry",
+     "label": "Entry",
+     "type": "backend",
+     "size": [
+      150,
+      64
+     ]
+    },
+    {
+     "id": "hub-0",
+     "label": "Hub-0",
+     "type": "backend",
+     "size": [
+      140,
+      108
+     ]
+    },
+    {
+     "id": "hub-1",
+     "label": "Hub-1",
+     "type": "backend",
+     "size": [
+      140,
+      108
+     ]
+    },
+    {
+     "id": "store-0",
+     "label": "Store-0",
+     "type": "backend",
+     "size": [
+      145,
+      64
+     ]
+    },
+    {
+     "id": "store-1",
+     "label": "Store-1",
+     "type": "backend",
+     "size": [
+      145,
+      64
+     ]
+    },
+    {
+     "id": "store-2",
+     "label": "Store-2",
+     "type": "backend",
+     "size": [
+      145,
+      64
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "entry",
+     "to": "hub-0",
+     "label": "Start request"
+    },
+    {
+     "from": "hub-0",
+     "to": "store-0"
+    },
+    {
+     "from": "hub-0",
+     "to": "store-1"
+    },
+    {
+     "from": "hub-0",
+     "to": "store-2"
+    },
+    {
+     "from": "hub-1",
+     "to": "store-0"
+    },
+    {
+     "from": "hub-1",
+     "to": "store-1"
+    },
+    {
+     "from": "hub-1",
+     "to": "store-2"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "faaed9",
+  "source": "upstream test suite; covers architecture/architecture-placement.mjs#compare, architecture/architecture-placement.mjs#errorsFor, architecture/architecture-placement.mjs#assess, architecture/architecture-placement.mjs#positionKey, architecture/architecture-placement.mjs#ownMarker",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Fixed canvas sample 1970",
+    "output": "output.html",
+    "viewBox": [
+     572,
+     248
+    ],
+    "quality_profile": "standard",
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "components": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "Service 0",
+     "size": [
+      140,
+      68
+     ],
+     "pos": [
+      387,
+      108
+     ]
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "Service 1",
+     "size": [
+      140,
+      68
+     ]
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "Service 2",
+     "size": [
+      115,
+      72
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "id": "e0",
+     "from": "n0",
+     "to": "n1",
+     "label": "Run job"
+    }
+   ],
+   "boundaries": []
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "83f030",
+  "source": "upstream test suite; covers architecture/automatic-placement-candidates.mjs#spineShortcutCandidates, architecture/automatic-placement-candidates.mjs#outgoing, architecture/automatic-placement-candidates.mjs#follows, architecture/structured-subtree-candidates.mjs#dualHubBipartiteCandidates, architecture/frame-attachment-placement.mjs#sharedFrameTargetPlacements, architecture/junction-placement.mjs#compactSinkSlots and 1 more",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Service dependencies",
+    "output": "chart.html",
+    "quality_profile": "standard"
+   },
+   "components": [
+    {
+     "id": "card-0",
+     "type": "frontend",
+     "label": "Service 1",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "card-1",
+     "type": "backend",
+     "label": "Service 2",
+     "size": [
+      132,
+      60
+     ]
+    },
+    {
+     "id": "card-2",
+     "type": "backend",
+     "label": "Service 3",
+     "size": [
+      144,
+      60
+     ]
+    },
+    {
+     "id": "card-3",
+     "type": "backend",
+     "label": "Service 4",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "card-4",
+     "type": "backend",
+     "label": "Service 5",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "card-5",
+     "type": "backend",
+     "label": "Service 6",
+     "size": [
+      132,
+      60
+     ]
+    },
+    {
+     "id": "card-6",
+     "type": "database",
+     "label": "Record store 1",
+     "size": [
+      156,
+      60
+     ]
+    },
+    {
+     "id": "card-7",
+     "type": "database",
+     "label": "Record store 2",
+     "size": [
+      144,
+      60
+     ]
+    },
+    {
+     "id": "card-8",
+     "type": "database",
+     "label": "Record store 3",
+     "size": [
+      120,
+      60
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "card-0",
+     "to": "card-1",
+     "variant": "emphasis"
+    },
+    {
+     "from": "card-1",
+     "to": "card-0"
+    },
+    {
+     "from": "card-1",
+     "to": "card-2"
+    },
+    {
+     "from": "card-2",
+     "to": "card-3"
+    },
+    {
+     "from": "card-2",
+     "to": "card-4"
+    },
+    {
+     "from": "card-1",
+     "to": "card-5"
+    },
+    {
+     "from": "card-2",
+     "to": "card-6"
+    },
+    {
+     "from": "card-1",
+     "to": "card-6"
+    },
+    {
+     "from": "card-3",
+     "to": "card-7"
+    },
+    {
+     "from": "card-1",
+     "to": "card-7"
+    },
+    {
+     "from": "card-3",
+     "to": "card-8"
+    },
+    {
+     "from": "card-5",
+     "to": "card-8"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "d7919c",
+  "source": "upstream test suite; covers architecture/routing.mjs#freeLoopSide, architecture/routing.mjs#contiguousLoopPorts, architecture/routing.mjs#loopSpineConflicts",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Worker retry loop",
+    "output": "chart.html",
+    "viewBox": [
+     700,
+     600
+    ]
+   },
+   "components": [
+    {
+     "id": "source",
+     "label": "Up",
+     "type": "backend",
+     "pos": [
+      263,
+      112
+     ],
+     "size": [
+      40,
+      60
+     ]
+    },
+    {
+     "id": "worker",
+     "label": "Worker",
+     "type": "backend",
+     "pos": [
+      240,
+      240
+     ],
+     "size": [
+      92,
+      60
+     ]
+    },
+    {
+     "id": "sink",
+     "label": "Sink",
+     "type": "backend",
+     "pos": [
+      240,
+      326
+     ],
+     "size": [
+      92,
+      60
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "id": "loop",
+     "from": "worker",
+     "to": "worker"
+    },
+    {
+     "id": "spine",
+     "from": "source",
+     "to": "worker"
+    },
+    {
+     "id": "down",
+     "from": "worker",
+     "to": "sink"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "514210",
+  "source": "upstream test suite; covers architecture/automatic-placement-candidates.mjs#foldedRank, architecture/automatic-placement-candidates.mjs#orderByRank, architecture/architecture-placement.mjs#evaluateCandidateScene.canFinish",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Service dependencies",
+    "output": "chart.html"
+   },
+   "components": [
+    {
+     "id": "stage-0",
+     "label": "Stage-0",
+     "type": "backend",
+     "size": [
+      132,
+      60
+     ]
+    },
+    {
+     "id": "stage-1",
+     "label": "Stage-1",
+     "type": "backend",
+     "size": [
+      132,
+      60
+     ]
+    },
+    {
+     "id": "stage-2",
+     "label": "Stage-2",
+     "type": "backend",
+     "size": [
+      132,
+      60
+     ]
+    },
+    {
+     "id": "stage-3",
+     "label": "Stage-3",
+     "type": "backend",
+     "size": [
+      132,
+      60
+     ]
+    },
+    {
+     "id": "stage-4",
+     "label": "Stage-4",
+     "type": "backend",
+     "size": [
+      132,
+      60
+     ]
+    },
+    {
+     "id": "stage-5",
+     "label": "Stage-5",
+     "type": "backend",
+     "size": [
+      132,
+      60
+     ]
+    },
+    {
+     "id": "helper-0",
+     "label": "Helper-0",
+     "type": "backend",
+     "size": [
+      132,
+      60
+     ]
+    },
+    {
+     "id": "helper-1",
+     "label": "Helper-1",
+     "type": "backend",
+     "size": [
+      132,
+      60
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "stage-0",
+     "to": "stage-1",
+     "label": "Forward request"
+    },
+    {
+     "from": "stage-1",
+     "to": "stage-2",
+     "label": "Forward request"
+    },
+    {
+     "from": "stage-2",
+     "to": "stage-3",
+     "label": "Forward request"
+    },
+    {
+     "from": "stage-3",
+     "to": "stage-4",
+     "label": "Forward request"
+    },
+    {
+     "from": "stage-4",
+     "to": "stage-5",
+     "label": "Forward request"
+    },
+    {
+     "from": "stage-4",
+     "to": "helper-0",
+     "label": "Export results"
+    },
+    {
+     "from": "stage-3",
+     "to": "helper-1",
+     "label": "Export results"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "318aaf",
+  "source": "upstream test suite; covers architecture/automatic-placement-candidates.mjs#priority, architecture/crossed-leaf-placement.mjs#contentBounds, architecture/crossed-leaf-placement.mjs#at, architecture/crossed-leaf-placement.mjs#metrics",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Service dependencies",
+    "output": "chart.html",
+    "quality_profile": "standard"
+   },
+   "components": [
+    {
+     "id": "card-0",
+     "type": "frontend",
+     "label": "Service 1",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "card-1",
+     "type": "backend",
+     "label": "Service 2",
+     "size": [
+      132,
+      60
+     ]
+    },
+    {
+     "id": "card-2",
+     "type": "backend",
+     "label": "Service 3",
+     "size": [
+      144,
+      60
+     ]
+    },
+    {
+     "id": "card-3",
+     "type": "backend",
+     "label": "Service 4",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "card-4",
+     "type": "backend",
+     "label": "Service 5",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "card-5",
+     "type": "backend",
+     "label": "Service 6",
+     "size": [
+      132,
+      60
+     ]
+    },
+    {
+     "id": "card-6",
+     "type": "backend",
+     "label": "Service 7",
+     "size": [
+      156,
+      60
+     ]
+    },
+    {
+     "id": "card-7",
+     "type": "backend",
+     "label": "Service 8",
+     "size": [
+      144,
+      60
+     ]
+    },
+    {
+     "id": "card-8",
+     "type": "backend",
+     "label": "Service 9",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "card-9",
+     "type": "backend",
+     "label": "Service 10",
+     "size": [
+      132,
+      60
+     ]
+    },
+    {
+     "id": "card-10",
+     "type": "database",
+     "label": "Record store 1",
+     "size": [
+      144,
+      60
+     ]
+    },
+    {
+     "id": "card-11",
+     "type": "database",
+     "label": "Record store 2",
+     "size": [
+      144,
+      60
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "card-0",
+     "to": "card-1",
+     "variant": "emphasis"
+    },
+    {
+     "from": "card-1",
+     "to": "card-0"
+    },
+    {
+     "from": "card-1",
+     "to": "card-2"
+    },
+    {
+     "from": "card-1",
+     "to": "card-3"
+    },
+    {
+     "from": "card-3",
+     "to": "card-4"
+    },
+    {
+     "from": "card-2",
+     "to": "card-5"
+    },
+    {
+     "from": "card-3",
+     "to": "card-6"
+    },
+    {
+     "from": "card-2",
+     "to": "card-7"
+    },
+    {
+     "from": "card-1",
+     "to": "card-8"
+    },
+    {
+     "from": "card-1",
+     "to": "card-9"
+    },
+    {
+     "from": "card-5",
+     "to": "card-10"
+    },
+    {
+     "from": "card-3",
+     "to": "card-10"
+    },
+    {
+     "from": "card-2",
+     "to": "card-11"
+    },
+    {
+     "from": "card-4",
+     "to": "card-11"
+    },
+    {
+     "from": "card-4",
+     "to": "card-10"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "d5290a",
+  "source": "upstream test suite; covers architecture/automatic-placement-candidates.mjs#compactTerminalPlacement",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Inferred layout",
+    "output": "output.html",
+    "quality_profile": "standard"
+   },
+   "components": [
+    {
+     "id": "n0",
+     "label": "Service 0",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n1",
+     "label": "Service 1",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n2",
+     "label": "Service 2",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n3",
+     "label": "Service 3",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n4",
+     "label": "Service 4",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n5",
+     "label": "Service 5",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n6",
+     "label": "Service 6",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n7",
+     "label": "Service 7",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n15",
+     "label": "Service 15",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n14",
+     "label": "Service 14",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n13",
+     "label": "Service 13",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n12",
+     "label": "Service 12",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n11",
+     "label": "Service 11",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n10",
+     "label": "Service 10",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n9",
+     "label": "Service 9",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n8",
+     "label": "Service 8",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n16",
+     "label": "Service 16",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n17",
+     "label": "Service 17",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n18",
+     "label": "Service 18",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n19",
+     "label": "Service 19",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n20",
+     "label": "Service 20",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n21",
+     "label": "Service 21",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n22",
+     "label": "Service 22",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    },
+    {
+     "id": "n23",
+     "label": "Service 23",
+     "type": "backend",
+     "size": [
+      160,
+      66
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "id": "e0",
+     "to": "n1",
+     "from": "n0"
+    },
+    {
+     "id": "e1",
+     "to": "n2",
+     "from": "n1"
+    },
+    {
+     "id": "e2",
+     "to": "n3",
+     "from": "n2"
+    },
+    {
+     "id": "e3",
+     "to": "n4",
+     "from": "n3"
+    },
+    {
+     "id": "e4",
+     "to": "n5",
+     "from": "n4"
+    },
+    {
+     "id": "e5",
+     "to": "n6",
+     "from": "n5"
+    },
+    {
+     "id": "e6",
+     "to": "n7",
+     "from": "n6"
+    },
+    {
+     "id": "e7",
+     "to": "n0",
+     "from": "n8"
+    },
+    {
+     "id": "e8",
+     "to": "n1",
+     "from": "n9"
+    },
+    {
+     "id": "e9",
+     "to": "n2",
+     "from": "n10"
+    },
+    {
+     "id": "e10",
+     "to": "n3",
+     "from": "n11"
+    },
+    {
+     "id": "e11",
+     "to": "n4",
+     "from": "n12"
+    },
+    {
+     "id": "e12",
+     "to": "n5",
+     "from": "n13"
+    },
+    {
+     "id": "e13",
+     "to": "n6",
+     "from": "n14"
+    },
+    {
+     "id": "e14",
+     "to": "n7",
+     "from": "n15"
+    },
+    {
+     "id": "e15",
+     "to": "n0",
+     "from": "n16"
+    },
+    {
+     "id": "e16",
+     "to": "n1",
+     "from": "n17"
+    },
+    {
+     "id": "e17",
+     "to": "n2",
+     "from": "n18"
+    },
+    {
+     "id": "e18",
+     "to": "n3",
+     "from": "n19"
+    },
+    {
+     "id": "e19",
+     "to": "n4",
+     "from": "n20"
+    },
+    {
+     "id": "e20",
+     "to": "n5",
+     "from": "n21"
+    },
+    {
+     "id": "e21",
+     "to": "n6",
+     "from": "n22"
+    },
+    {
+     "id": "e22",
+     "to": "n6",
+     "from": "n23"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "f46f46",
+  "source": "upstream test suite; covers architecture/routing.mjs#distance",
+  "reach": "architecture/connection-label-overlap",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Queue Gateway Architecture",
+    "quality_profile": "standard",
+    "output": "queue-luna.html"
+   },
+   "components": [
+    {
+     "id": "tenant",
+     "type": "external",
+     "label": "Tenant Request",
+     "sublabel": "tenant + payload",
+     "size": [
+      150,
+      70
+     ],
+     "pos": [
+      428.6,
+      48
+     ]
+    },
+    {
+     "id": "gateway",
+     "type": "backend",
+     "label": "Job Gateway",
+     "sublabel": "submitJob · 202 queued",
+     "size": [
+      180,
+      70
+     ],
+     "pos": [
+      80,
+      218
+     ]
+    },
+    {
+     "id": "queue",
+     "type": "messagebus",
+     "label": "Waiting Queue",
+     "sublabel": "in-memory · FIFO shift",
+     "tag": "concurrency 3",
+     "size": [
+      190,
+      70
+     ],
+     "pos": [
+      389.2,
+      218
+     ]
+    },
+    {
+     "id": "worker",
+     "type": "backend",
+     "label": "Worker Runtime",
+     "sublabel": "runWorker · async attempts",
+     "size": [
+      190,
+      70
+     ],
+     "pos": [
+      737.2,
+      218
+     ]
+    },
+    {
+     "id": "auth",
+     "type": "security",
+     "label": "Tenant Auth",
+     "sublabel": "tenant-token-service",
+     "size": [
+      190,
+      70
+     ],
+     "pos": [
+      146.60000000000002,
+      434
+     ]
+    },
+    {
+     "id": "billing",
+     "type": "cloud",
+     "label": "Billing Provider",
+     "sublabel": "billing-provider",
+     "size": [
+      190,
+      70
+     ],
+     "pos": [
+      408.6,
+      434
+     ]
+    },
+    {
+     "id": "result",
+     "type": "database",
+     "label": "Result Store",
+     "sublabel": "job-result-store",
+     "size": [
+      190,
+      70
+     ],
+     "pos": [
+      670.6,
+      434
+     ]
+    },
+    {
+     "id": "dead-letter",
+     "type": "messagebus",
+     "label": "Dead-Letter Queue",
+     "sublabel": "after 3",
+     "size": [
+      190,
+      70
+     ],
+     "pos": [
+      952.6,
+      445
+     ]
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Gateway queue runtime",
+     "wraps": [
+      "gateway",
+      "queue",
+      "worker"
+     ],
+     "pad": 32
+    },
+    {
+     "kind": "security-group",
+     "label": "Configured service boundaries",
+     "wraps": [
+      "auth",
+      "billing",
+      "result"
+     ],
+     "pad": 28
+    }
+   ],
+   "connections": [
+    {
+     "id": "submit",
+     "from": "tenant",
+     "to": "gateway",
+     "label": "submitJob(request)",
+     "variant": "emphasis"
+    },
+    {
+     "id": "enqueue",
+     "from": "gateway",
+     "to": "queue",
+     "label": "enqueue · 202 jobId",
+     "variant": "emphasis"
+    },
+    {
+     "id": "dispatch",
+     "from": "queue",
+     "to": "worker",
+     "label": "dispatch when active < 3"
+    },
+    {
+     "id": "authorize",
+     "from": "worker",
+     "to": "auth",
+     "label": "authorizeTenant",
+     "variant": "security",
+     "fromSide": "top",
+     "toSide": "bottom"
+    },
+    {
+     "id": "token",
+     "from": "auth",
+     "to": "worker",
+     "label": "tenant token",
+     "variant": "security",
+     "fromSide": "bottom",
+     "toSide": "top"
+    },
+    {
+     "id": "bill",
+     "from": "worker",
+     "to": "billing",
+     "label": "callProvider(payload, token)",
+     "variant": "emphasis",
+     "fromSide": "top",
+     "toSide": "bottom"
+    },
+    {
+     "id": "save",
+     "from": "worker",
+     "to": "result",
+     "label": "saveResult(job.id, result)"
+    },
+    {
+     "id": "retry",
+     "from": "worker",
+     "to": "worker",
+     "label": "retry until maxAttempts = 2",
+     "variant": "dashed",
+     "fromSide": "bottom",
+     "toSide": "bottom"
+    },
+    {
+     "id": "dead-letter",
+     "from": "worker",
+     "to": "dead-letter",
+     "label": "final failure → dead-letter",
+     "variant": "dashed",
+     "fromSide": "bottom",
+     "toSide": "top"
+    },
+    {
+     "id": "complete",
+     "from": "worker",
+     "to": "queue",
+     "label": "finally: active--, pump()",
+     "variant": "dashed",
+     "fromSide": "left",
+     "toSide": "bottom"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "cyan",
+     "title": "Request path",
+     "items": [
+      "submitJob validates tenant and payload",
+      "Accepted jobs return status 202 with a jobId",
+      "Queue pump starts work while active < 3"
+     ]
+    },
+    {
+     "dot": "emerald",
+     "title": "Worker contract",
+     "items": [
+      "Each attempt authorizes the tenant",
+      "Billing provider receives payload and token",
+      "Successful results are saved to job-result-store"
+     ]
+    },
+    {
+     "dot": "rose",
+     "title": "Failure path",
+     "items": [
+      "The worker retries through maxAttempts = 2",
+      "After the final failed attempt it returns a dead-letter record with after = 3",
+      "Completion decrements active and pumps the next waiting job"
+     ]
+    }
+   ],
+   "layout": {
+    "mode": "auto"
+   }
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "5ef0ab",
+  "source": "upstream test suite; covers architecture/frame-attachment-placement.mjs#place",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Shared external services",
+    "output": "chart.html"
+   },
+   "components": [
+    {
+     "id": "client",
+     "label": "client",
+     "type": "backend"
+    },
+    {
+     "id": "api",
+     "label": "api",
+     "type": "backend"
+    },
+    {
+     "id": "worker",
+     "label": "worker",
+     "type": "backend"
+    },
+    {
+     "id": "queue",
+     "label": "queue",
+     "type": "backend"
+    },
+    {
+     "id": "db",
+     "label": "db",
+     "type": "backend"
+    },
+    {
+     "id": "media",
+     "label": "media",
+     "type": "backend"
+    },
+    {
+     "id": "ml",
+     "label": "ml",
+     "type": "backend"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Application",
+     "wraps": [
+      "api",
+      "worker"
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "api",
+     "to": "db"
+    },
+    {
+     "from": "api",
+     "to": "ml"
+    },
+    {
+     "from": "api",
+     "to": "media"
+    },
+    {
+     "from": "client",
+     "to": "api"
+    },
+    {
+     "from": "worker",
+     "to": "queue",
+     "variant": "dashed"
+    },
+    {
+     "from": "worker",
+     "to": "ml"
+    },
+    {
+     "from": "worker",
+     "to": "media"
+    },
+    {
+     "from": "worker",
+     "to": "db"
+    },
+    {
+     "from": "api",
+     "to": "queue",
+     "variant": "dashed"
+    }
+   ]
+  }
+ }
+]

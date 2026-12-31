@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Activity",
+    "quality_profile": "showcase",
+    "output": "activity.html"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "entities": [
+    {
+      "id": "projects",
+      "label": "projects",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "members",
+      "label": "members",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "label": "orders",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "parent_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "projects.id"
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "label": "reports",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "parent_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "members.id"
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "label": "notes",
+      "row": 3,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "parent_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "projects.id"
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "label": "events",
+      "row": 4,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "parent_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "members.id"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "ref_orders",
+      "from": "orders",
+      "to": "projects",
+      "identifying": true,
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "ref_reports",
+      "from": "reports",
+      "to": "members",
+      "identifying": true,
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "ref_notes",
+      "from": "notes",
+      "to": "projects",
+      "identifying": false,
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "ref_events",
+      "from": "events",
+      "to": "members",
+      "identifying": false,
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    }
+  ]
+}

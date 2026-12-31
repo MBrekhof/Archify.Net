@@ -39,6 +39,25 @@
       ],
       "sources": []
     },
+    "format": "json",
+    "baseDir": "<DIR>",
+    "quality": "standard",
+    "writingMode": "warn",
+    "source": {
+      "sha256": "07b58437756f8a2056d940f932e4c82100392b6cfe8597c4e6a4af7c35d70409",
+      "bytes": 669
+    },
+    "preparedSources": {
+      "sources": {},
+      "assets": {}
+    },
+    "preparedDiagrams": {
+      "diagrams": {}
+    },
+    "dependencies": [],
+    "digest": "<digest>",
+    "draftOmitted": true,
+    "sourcePath": "<DIR>\\author.json",
     "sourceMap": {
       "/schema_version": {
         "line": 2,
@@ -203,26 +222,8 @@
         "end": 668
       }
     },
-    "format": "json",
     "sourceText": "{\n  \"schema_version\": 1,\n  \"diagram_type\": \"explainer\",\n  \"meta\": {\n    \"id\": \"patch-document\",\n    \"title\": \"What can change?\",\n    \"locale\": \"en\"\n  },\n  \"answer\": {\n    \"summary\": \"One stable panel can be replaced.\"\n  },\n  \"panels\": [\n    {\n  \"id\": \"first\",\n  \"title\": \"What changed?\",\n  \"blocks\": [\n    {\n      \"id\": \"first-text\",\n      \"type\": \"prose\",\n      \"text\": \"The selected panel has new content.\"\n    }\n  ]\n},\n    {\n      \"id\": \"second\",\n      \"title\": \"What stays?\",\n      \"blocks\": [\n        {\n          \"id\": \"second-text\",\n          \"type\": \"prose\",\n          \"text\": \"This text remains exactly the same.\"\n        }\n      ]\n    }\n  ],\n  \"sources\": []\n}\n",
-    "diagnostics": [],
-    "sourcePath": "<DIR>\\author.json",
-    "baseDir": "<DIR>",
-    "quality": "standard",
-    "writingMode": "warn",
-    "source": {
-      "sha256": "07b58437756f8a2056d940f932e4c82100392b6cfe8597c4e6a4af7c35d70409",
-      "bytes": 669
-    },
-    "preparedSources": {
-      "sources": {},
-      "assets": {}
-    },
-    "preparedDiagrams": {
-      "diagrams": {}
-    },
-    "dependencies": [],
-    "digest": "<digest>"
+    "diagnostics": []
   },
   "sourceText": "{\n  \"schema_version\": 1,\n  \"diagram_type\": \"explainer\",\n  \"meta\": {\n    \"id\": \"patch-document\",\n    \"title\": \"What can change?\",\n    \"locale\": \"en\"\n  },\n  \"answer\": {\n    \"summary\": \"One stable panel can be replaced.\"\n  },\n  \"panels\": [\n    {\n  \"id\": \"first\",\n  \"title\": \"What changed?\",\n  \"blocks\": [\n    {\n      \"id\": \"first-text\",\n      \"type\": \"prose\",\n      \"text\": \"The selected panel has new content.\"\n    }\n  ]\n},\n    {\n      \"id\": \"second\",\n      \"title\": \"What stays?\",\n      \"blocks\": [\n        {\n          \"id\": \"second-text\",\n          \"type\": \"prose\",\n          \"text\": \"This text remains exactly the same.\"\n        }\n      ]\n    }\n  ],\n  \"sources\": []\n}\n",
   "sourcePath": "<DIR>\\author.json",

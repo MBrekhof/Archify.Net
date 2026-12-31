@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Data-flow layout validation failed:\n- [clean-flow/edge-through-node] dataflow flows[1] id \"f2\" \"n02\" -> \"n01\" crosses node \"p26\" (unrelated to this relationship) on segment 0 [306, 242] -> [306, 186] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[4] id \"f5\" \"n01\" -> \"n02\" crosses node \"p26\" (unrelated to this relationship) on segment 0 [324, 186] -> [324, 242] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[7] id \"f8\" \"n05\" -> \"n06\" crosses node \"p10\" (unrelated to this relationship) on segment 0 [100, 414] -> [100, 470] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[11] id \"f12\" \"n08\" -> \"n10\" crosses node \"p12\" (unrelated to this relationship) on segment 0 [530, 414] -> [530, 470] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[22] id \"f23\" \"n12\" -> \"n04\" crosses node \"p14\" (unrelated to this relationship) on segment 0 [960, 470] -> [960, 186] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[22] id \"f23\" \"n12\" -> \"n04\" crosses node \"p15\" (unrelated to this relationship) on segment 0 [960, 470] -> [960, 186] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[22] id \"f23\" \"n12\" -> \"n04\" crosses node \"p20\" (unrelated to this relationship) on segment 0 [960, 470] -> [960, 186] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[22] id \"f23\" \"n12\" -> \"n04\" crosses node \"p24\" (unrelated to this relationship) on segment 0 [960, 470] -> [960, 186] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[22] id \"f23\" \"n12\" -> \"n04\" crosses node \"p29\" (unrelated to this relationship) on segment 0 [960, 470] -> [960, 186] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- Label \"N1 文文文\" overlaps node \"n02\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [271, 221, 71, 27]\n  node \"n02\" rect: [259, 242, 112, 58]\n  Suggested fix: no placement directly above or below \"n02\" stays clear inside the 1068x763 viewBox — move the label to an open area with labelAt, shorten the label, move the node, or enlarge meta.viewBox\n- Label \"N1 文文文\" overlaps node \"p26\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [271, 221, 71, 27]\n  node \"p26\" rect: [259, 196, 112, 36]\n  Suggested fix: no placement directly above or below \"p26\" stays clear inside the 1068x763 viewBox — move the label to an open area with labelAt, shorten the label, move the node, or enlarge meta.viewBox\n- Label \"N1 文文文\" overlaps node \"n01\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [289, 165, 71, 27]\n  node \"n01\" rect: [259, 128, 112, 58]\n  Suggested fix: set labelAt [324, 108] or set labelDy -68 (above)\n- Label \"文文 Naaaaa\" overlaps node \"n05\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [67, 393, 66, 27]\n  node \"n05\" rect: [44, 356, 112, 58]\n  Suggested fix: set labelAt [100, 336] or set labelDy -68 (above)\n- Label \"文文文文文文\" overlaps node \"n08\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [495, 393, 71, 27]\n  node \"n08\" rect: [474, 356, 112, 58]\n  Suggested fix: set labelAt [530, 336] or set labelDy -68 (above)\n- Label \"文文文文文文\" overlaps node \"p22\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [407, 234, 71, 27]\n  node \"p22\" rect: [474, 242, 112, 36]\n  Suggested fix: no placement directly above or below \"p22\" stays clear inside the 1068x763 viewBox — move the label to an open area with labelAt, shorten the label, move the node, or enlarge meta.viewBox\n- Label \"aaaaaa 文文\" overlaps node \"n10\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [575, 493, 71, 27]\n  node \"n10\" rect: [474, 470, 112, 58]\n  Suggested fix: no placement directly above or below \"n10\" stays clear inside the 1068x763 viewBox — move the label to an open area with labelAt, shorten the label, move the node, or enlarge meta.viewBox\n- Label \"文文文 aaaaa\" overlaps node \"n11\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [790, 482, 71, 27]\n  node \"n11\" rect: [689, 470, 112, 58]\n  Suggested fix: no placement directly above or below \"n11\" stays clear inside the 1068x763 viewBox — move the label to an open area with labelAt, shorten the label, move the node, or enlarge meta.viewBox\n- Label \"aaaaa 文 aaaaa\" overlaps node \"n12\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [920, 449, 81, 27]\n  node \"n12\" rect: [904, 470, 112, 58]\n  Suggested fix: set labelAt [960, 450] or set labelDy -10 (above)\n- Labels \"aaaaaa 文文\" and \"文文文文文文\" overlap — adjust labelDx/labelDy.\n  \"aaaaaa 文文\" [575, 493, 71, 27]; \"文文文文文文\" [602, 483, 71, 27]\n  Suggested fix: adjust labelDx/labelDy/labelSegment, or route one relationship through a separate corridor\n- [composition/label-route-clearance] showcase dataflow label \"N1 文文文\" on flows[1] id \"f2\" \"n02\" -> \"n01\" label \"N1 文文文\" is 0px from flows[4] id \"f5\" \"n01\" -> \"n02\" label \"N1 文文文\" segment 0 [324, 186] -> [324, 242] (label rect [271, 221, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"N1 文文文\" on flows[4] id \"f5\" \"n01\" -> \"n02\" label \"N1 文文文\" is 0px from flows[1] id \"f2\" \"n02\" -> \"n01\" label \"N1 文文文\" segment 0 [306, 242] -> [306, 186] (label rect [289, 165, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文\" on flows[10] id \"f11\" \"n07\" -> \"n08\" label \"文文文文文\" is 0px from flows[18] id \"f19\" \"n11\" -> \"n02\" label \"aaaaa · NNN\" segment 3 [434, 657] -> [434, 271] (label rect [392, 355, 61, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文\" on flows[12] id \"f13\" \"n08\" -> \"n09\" label \"文文文文\" is 1.9px from flows[19] id \"f20\" \"n11\" -> \"n03\" label \"N1 文文文\" segment 1 [637.5, 486] -> [637.5, 157] (label rect [584, 370, 51, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文\" on flows[12] id \"f13\" \"n08\" -> \"n09\" label \"文文文文\" is 0px from flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" segment 0 [586, 394] -> [637.3, 394] (label rect [584, 370, 51, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文\" on flows[15] id \"f16\" \"n09\" -> \"n12\" label \"文文文文文\" is 0px from flows[23] id \"f24\" \"n06\" -> \"n04\" label \"文文文文 aaaaa\" segment 4 [1036, 431] -> [880, 431] (label rect [817, 415, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文\" on flows[15] id \"f16\" \"n09\" -> \"n12\" label \"文文文文文\" is 0px from flows[24] id \"f25\" \"n10\" -> \"n13\" label \"aaaaaa 文文\" segment 3 [875, 81] -> [875, 600] (label rect [817, 415, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[16] id \"f17\" \"n09\" -> \"n10\" label \"文文文文文文\" is 0px from flows[19] id \"f20\" \"n11\" -> \"n03\" label \"N1 文文文\" segment 1 [637.5, 486] -> [637.5, 157] (label rect [610, 421, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[16] id \"f17\" \"n09\" -> \"n10\" label \"文文文文文文\" is 0px from flows[24] id \"f25\" \"n10\" -> \"n13\" label \"aaaaaa 文文\" segment 1 [645.3, 512] -> [645.3, 81] (label rect [610, 421, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[16] id \"f17\" \"n09\" -> \"n10\" label \"文文文文文文\" is 0px from flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" segment 1 [637.3, 394] -> [637.3, 613] (label rect [610, 421, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"aaaaaa 文文\" on flows[17] id \"f18\" \"n10\" -> \"n11\" label \"aaaaaa 文文\" is 0px from flows[24] id \"f25\" \"n10\" -> \"n13\" label \"aaaaaa 文文\" segment 0 [586, 512] -> [645.3, 512] (label rect [575, 493, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"aaaaaa 文文\" on flows[17] id \"f18\" \"n10\" -> \"n11\" label \"aaaaaa 文文\" is 0px from flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" segment 1 [637.3, 394] -> [637.3, 613] (label rect [575, 493, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"N1 文文文\" on flows[19] id \"f20\" \"n11\" -> \"n03\" label \"N1 文文文\" is 0px from flows[24] id \"f25\" \"n10\" -> \"n13\" label \"aaaaaa 文文\" segment 1 [645.3, 512] -> [645.3, 81] (label rect [609, 301, 56, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文 aaaaa\" on flows[20] id \"f21\" \"n11\" -> \"n12\" label \"文文文 aaaaa\" is 0px from flows[15] id \"f16\" \"n09\" -> \"n12\" label \"文文文文文\" segment 1 [852.5, 385] -> [852.5, 486] (label rect [790, 482, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文 aaaaa\" on flows[20] id \"f21\" \"n11\" -> \"n12\" label \"文文文 aaaaa\" is 0px from flows[25] id \"f26\" \"n11\" -> \"n13\" label \"N1 文文文\" segment 0 [801, 508] -> [850, 508] (label rect [790, 482, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"aaaaa 文 aaaaa\" on flows[22] id \"f23\" \"n12\" -> \"n04\" label \"aaaaa 文 aaaaa\" is 0px from flows[21] id \"f22\" \"n12\" -> \"n06\" label \"文文 aaaaa\" segment 2 [880, 455] -> [1036, 455] (label rect [920, 449, 81, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" is 0px from flows[16] id \"f17\" \"n09\" -> \"n10\" label \"文文文文文文\" segment 1 [645.3, 398] -> [645.3, 486] (label rect [602, 483, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" is 0px from flows[17] id \"f18\" \"n10\" -> \"n11\" label \"aaaaaa 文文\" segment 0 [586, 499] -> [610, 499] (label rect [602, 483, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" is 0px from flows[18] id \"f19\" \"n11\" -> \"n02\" label \"aaaaa · NNN\" segment 0 [689, 499] -> [665, 499] (label rect [602, 483, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" is 0px from flows[19] id \"f20\" \"n11\" -> \"n03\" label \"N1 文文文\" segment 0 [689, 486] -> [637.5, 486] (label rect [602, 483, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" is 0px from flows[24] id \"f25\" \"n10\" -> \"n13\" label \"aaaaaa 文文\" segment 1 [645.3, 512] -> [645.3, 81] (label rect [602, 483, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.",
+  "error": "Data-flow layout validation failed:\n- [clean-flow/edge-through-node] dataflow flows[1] id \"f2\" \"n02\" -> \"n01\" crosses node \"p26\" (unrelated to this relationship) on segment 0 [306, 242] -> [306, 186] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[4] id \"f5\" \"n01\" -> \"n02\" crosses node \"p26\" (unrelated to this relationship) on segment 0 [324, 186] -> [324, 242] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[7] id \"f8\" \"n05\" -> \"n06\" crosses node \"p10\" (unrelated to this relationship) on segment 0 [100, 414] -> [100, 470] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[11] id \"f12\" \"n08\" -> \"n10\" crosses node \"p12\" (unrelated to this relationship) on segment 0 [530, 414] -> [530, 470] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[22] id \"f23\" \"n12\" -> \"n04\" crosses node \"p14\" (unrelated to this relationship) on segment 0 [960, 470] -> [960, 186] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[22] id \"f23\" \"n12\" -> \"n04\" crosses node \"p15\" (unrelated to this relationship) on segment 0 [960, 470] -> [960, 186] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[22] id \"f23\" \"n12\" -> \"n04\" crosses node \"p20\" (unrelated to this relationship) on segment 0 [960, 470] -> [960, 186] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[22] id \"f23\" \"n12\" -> \"n04\" crosses node \"p24\" (unrelated to this relationship) on segment 0 [960, 470] -> [960, 186] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- [clean-flow/edge-through-node] dataflow flows[22] id \"f23\" \"n12\" -> \"n04\" crosses node \"p29\" (unrelated to this relationship) on segment 0 [960, 470] -> [960, 186] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.\n- Label \"N1 文文文\" overlaps node \"n02\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.\n- Label \"N1 文文文\" overlaps node \"p26\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.\n- Label \"N1 文文文\" overlaps node \"n01\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.\n- Label \"文文 Naaaaa\" overlaps node \"n05\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.\n- Label \"文文文文文文\" overlaps node \"n08\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.\n- Label \"文文文文文文\" overlaps node \"p22\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.\n- Label \"aaaaaa 文文\" overlaps node \"n10\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.\n- Label \"文文文 aaaaa\" overlaps node \"n11\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.\n- Label \"aaaaa 文 aaaaa\" overlaps node \"n12\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.\n- Labels \"aaaaaa 文文\" and \"文文文文文文\" overlap — adjust labelDx/labelDy.\n  \"aaaaaa 文文\" [575, 493, 71, 27]; \"文文文文文文\" [602, 483, 71, 27]\n  Suggested fix: adjust labelDx/labelDy/labelSegment, or route one relationship through a separate corridor\n- [composition/label-route-clearance] showcase dataflow label \"N1 文文文\" on flows[1] id \"f2\" \"n02\" -> \"n01\" label \"N1 文文文\" is 0px from flows[4] id \"f5\" \"n01\" -> \"n02\" label \"N1 文文文\" segment 0 [324, 186] -> [324, 242] (label rect [271, 221, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"N1 文文文\" on flows[4] id \"f5\" \"n01\" -> \"n02\" label \"N1 文文文\" is 0px from flows[1] id \"f2\" \"n02\" -> \"n01\" label \"N1 文文文\" segment 0 [306, 242] -> [306, 186] (label rect [289, 165, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文\" on flows[10] id \"f11\" \"n07\" -> \"n08\" label \"文文文文文\" is 0px from flows[18] id \"f19\" \"n11\" -> \"n02\" label \"aaaaa · NNN\" segment 3 [434, 657] -> [434, 271] (label rect [392, 355, 61, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文\" on flows[12] id \"f13\" \"n08\" -> \"n09\" label \"文文文文\" is 1.9px from flows[19] id \"f20\" \"n11\" -> \"n03\" label \"N1 文文文\" segment 1 [637.5, 486] -> [637.5, 157] (label rect [584, 370, 51, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文\" on flows[12] id \"f13\" \"n08\" -> \"n09\" label \"文文文文\" is 0px from flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" segment 0 [586, 394] -> [637.3, 394] (label rect [584, 370, 51, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文\" on flows[15] id \"f16\" \"n09\" -> \"n12\" label \"文文文文文\" is 0px from flows[23] id \"f24\" \"n06\" -> \"n04\" label \"文文文文 aaaaa\" segment 4 [1036, 431] -> [880, 431] (label rect [817, 415, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文\" on flows[15] id \"f16\" \"n09\" -> \"n12\" label \"文文文文文\" is 0px from flows[24] id \"f25\" \"n10\" -> \"n13\" label \"aaaaaa 文文\" segment 3 [875, 81] -> [875, 600] (label rect [817, 415, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[16] id \"f17\" \"n09\" -> \"n10\" label \"文文文文文文\" is 0px from flows[19] id \"f20\" \"n11\" -> \"n03\" label \"N1 文文文\" segment 1 [637.5, 486] -> [637.5, 157] (label rect [610, 421, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[16] id \"f17\" \"n09\" -> \"n10\" label \"文文文文文文\" is 0px from flows[24] id \"f25\" \"n10\" -> \"n13\" label \"aaaaaa 文文\" segment 1 [645.3, 512] -> [645.3, 81] (label rect [610, 421, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[16] id \"f17\" \"n09\" -> \"n10\" label \"文文文文文文\" is 0px from flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" segment 1 [637.3, 394] -> [637.3, 613] (label rect [610, 421, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"aaaaaa 文文\" on flows[17] id \"f18\" \"n10\" -> \"n11\" label \"aaaaaa 文文\" is 0px from flows[24] id \"f25\" \"n10\" -> \"n13\" label \"aaaaaa 文文\" segment 0 [586, 512] -> [645.3, 512] (label rect [575, 493, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"aaaaaa 文文\" on flows[17] id \"f18\" \"n10\" -> \"n11\" label \"aaaaaa 文文\" is 0px from flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" segment 1 [637.3, 394] -> [637.3, 613] (label rect [575, 493, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"N1 文文文\" on flows[19] id \"f20\" \"n11\" -> \"n03\" label \"N1 文文文\" is 0px from flows[24] id \"f25\" \"n10\" -> \"n13\" label \"aaaaaa 文文\" segment 1 [645.3, 512] -> [645.3, 81] (label rect [609, 301, 56, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文 aaaaa\" on flows[20] id \"f21\" \"n11\" -> \"n12\" label \"文文文 aaaaa\" is 0px from flows[15] id \"f16\" \"n09\" -> \"n12\" label \"文文文文文\" segment 1 [852.5, 385] -> [852.5, 486] (label rect [790, 482, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文 aaaaa\" on flows[20] id \"f21\" \"n11\" -> \"n12\" label \"文文文 aaaaa\" is 0px from flows[25] id \"f26\" \"n11\" -> \"n13\" label \"N1 文文文\" segment 0 [801, 508] -> [850, 508] (label rect [790, 482, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"aaaaa 文 aaaaa\" on flows[22] id \"f23\" \"n12\" -> \"n04\" label \"aaaaa 文 aaaaa\" is 0px from flows[21] id \"f22\" \"n12\" -> \"n06\" label \"文文 aaaaa\" segment 2 [880, 455] -> [1036, 455] (label rect [920, 449, 81, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" is 0px from flows[16] id \"f17\" \"n09\" -> \"n10\" label \"文文文文文文\" segment 1 [645.3, 398] -> [645.3, 486] (label rect [602, 483, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" is 0px from flows[17] id \"f18\" \"n10\" -> \"n11\" label \"aaaaaa 文文\" segment 0 [586, 499] -> [610, 499] (label rect [602, 483, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" is 0px from flows[18] id \"f19\" \"n11\" -> \"n02\" label \"aaaaa · NNN\" segment 0 [689, 499] -> [665, 499] (label rect [602, 483, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" is 0px from flows[19] id \"f20\" \"n11\" -> \"n03\" label \"N1 文文文\" segment 0 [689, 486] -> [637.5, 486] (label rect [602, 483, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.\n- [composition/label-route-clearance] showcase dataflow label \"文文文文文文\" on flows[27] id \"f28\" \"n08\" -> \"n14\" label \"文文文文文文\" is 0px from flows[24] id \"f25\" \"n10\" -> \"n13\" label \"aaaaaa 文文\" segment 1 [645.3, 512] -> [645.3, 81] (label rect [602, 483, 71, 27]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY.",
   "diagnostics": [
     {
       "code": "clean-flow/edge-through-node",
@@ -310,10 +310,11 @@
           },
           "relationIndex": 1,
           "label": "N1 文文文",
-          "x": 270.6,
-          "y": 221,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 270.6,
+          "y": 221,
           "lx": 306,
           "ly": 232
         },
@@ -366,10 +367,11 @@
           },
           "relationIndex": 4,
           "label": "N1 文文文",
-          "x": 288.6,
-          "y": 165,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 288.6,
+          "y": 165,
           "lx": 324,
           "ly": 176
         },
@@ -422,10 +424,11 @@
           },
           "relationIndex": 10,
           "label": "文文文文文",
-          "x": 392,
-          "y": 355,
           "width": 61,
           "height": 27,
+          "reflow": false,
+          "x": 392,
+          "y": 355,
           "lx": 422.5,
           "ly": 366
         },
@@ -478,10 +481,11 @@
           },
           "relationIndex": 12,
           "label": "文文文文",
-          "x": 584.4,
-          "y": 369.66666666666663,
           "width": 51.2,
           "height": 27,
+          "reflow": false,
+          "x": 584.4,
+          "y": 369.66666666666663,
           "lx": 610,
           "ly": 380.66666666666663
         },
@@ -534,10 +538,11 @@
           },
           "relationIndex": 12,
           "label": "文文文文",
-          "x": 584.4,
-          "y": 369.66666666666663,
           "width": 51.2,
           "height": 27,
+          "reflow": false,
+          "x": 584.4,
+          "y": 369.66666666666663,
           "lx": 610,
           "ly": 380.66666666666663
         },
@@ -590,10 +595,11 @@
           },
           "relationIndex": 15,
           "label": "文文文文文",
-          "x": 817.1,
-          "y": 414.5,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 817.1,
+          "y": 414.5,
           "lx": 852.5,
           "ly": 425.5
         },
@@ -646,10 +652,11 @@
           },
           "relationIndex": 15,
           "label": "文文文文文",
-          "x": 817.1,
-          "y": 414.5,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 817.1,
+          "y": 414.5,
           "lx": 852.5,
           "ly": 425.5
         },
@@ -702,10 +709,11 @@
           },
           "relationIndex": 16,
           "label": "文文文文文文",
-          "x": 609.85,
-          "y": 421,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 609.85,
+          "y": 421,
           "lx": 645.25,
           "ly": 432
         },
@@ -758,10 +766,11 @@
           },
           "relationIndex": 16,
           "label": "文文文文文文",
-          "x": 609.85,
-          "y": 421,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 609.85,
+          "y": 421,
           "lx": 645.25,
           "ly": 432
         },
@@ -814,10 +823,11 @@
           },
           "relationIndex": 16,
           "label": "文文文文文文",
-          "x": 609.85,
-          "y": 421,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 609.85,
+          "y": 421,
           "lx": 645.25,
           "ly": 432
         },
@@ -870,10 +880,11 @@
           },
           "relationIndex": 17,
           "label": "aaaaaa 文文",
-          "x": 574.6,
-          "y": 492.5,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 574.6,
+          "y": 492.5,
           "lx": 610,
           "ly": 503.5
         },
@@ -926,10 +937,11 @@
           },
           "relationIndex": 17,
           "label": "aaaaaa 文文",
-          "x": 574.6,
-          "y": 492.5,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 574.6,
+          "y": 492.5,
           "lx": 610,
           "ly": 503.5
         },
@@ -982,10 +994,11 @@
           },
           "relationIndex": 19,
           "label": "N1 文文文",
-          "x": 609.45,
-          "y": 300.5,
           "width": 56.1,
           "height": 27,
+          "reflow": false,
+          "x": 609.45,
+          "y": 300.5,
           "lx": 637.5,
           "ly": 311.5
         },
@@ -1038,10 +1051,11 @@
           },
           "relationIndex": 20,
           "label": "文文文 aaaaa",
-          "x": 789.6,
-          "y": 481.5,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 789.6,
+          "y": 481.5,
           "lx": 825,
           "ly": 492.5
         },
@@ -1094,10 +1108,11 @@
           },
           "relationIndex": 20,
           "label": "文文文 aaaaa",
-          "x": 789.6,
-          "y": 481.5,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 789.6,
+          "y": 481.5,
           "lx": 825,
           "ly": 492.5
         },
@@ -1150,10 +1165,11 @@
           },
           "relationIndex": 22,
           "label": "aaaaa 文 aaaaa",
-          "x": 919.7,
-          "y": 449,
           "width": 80.6,
           "height": 27,
+          "reflow": false,
+          "x": 919.7,
+          "y": 449,
           "lx": 960,
           "ly": 460
         },
@@ -1206,10 +1222,11 @@
           },
           "relationIndex": 27,
           "label": "文文文文文文",
-          "x": 601.85,
-          "y": 482.5,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 601.85,
+          "y": 482.5,
           "lx": 637.25,
           "ly": 493.5
         },
@@ -1262,10 +1279,11 @@
           },
           "relationIndex": 27,
           "label": "文文文文文文",
-          "x": 601.85,
-          "y": 482.5,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 601.85,
+          "y": 482.5,
           "lx": 637.25,
           "ly": 493.5
         },
@@ -1318,10 +1336,11 @@
           },
           "relationIndex": 27,
           "label": "文文文文文文",
-          "x": 601.85,
-          "y": 482.5,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 601.85,
+          "y": 482.5,
           "lx": 637.25,
           "ly": 493.5
         },
@@ -1374,10 +1393,11 @@
           },
           "relationIndex": 27,
           "label": "文文文文文文",
-          "x": 601.85,
-          "y": 482.5,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 601.85,
+          "y": 482.5,
           "lx": 637.25,
           "ly": 493.5
         },
@@ -1430,10 +1450,11 @@
           },
           "relationIndex": 27,
           "label": "文文文文文文",
-          "x": 601.85,
-          "y": 482.5,
           "width": 70.8,
           "height": 27,
+          "reflow": false,
+          "x": 601.85,
+          "y": 482.5,
           "lx": 637.25,
           "ly": 493.5
         },
@@ -1453,91 +1474,163 @@
     {
       "code": "layout/constraint",
       "severity": "error",
-      "message": "Label \"N1 文文文\" overlaps node \"n02\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [271, 221, 71, 27]\n  node \"n02\" rect: [259, 242, 112, 58]\n  Suggested fix: no placement directly above or below \"n02\" stays clear inside the 1068x763 viewBox — move the label to an open area with labelAt, shorten the label, move the node, or enlarge meta.viewBox",
+      "message": "Label \"N1 文文文\" overlaps node \"n02\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.",
       "subject": {
-        "diagramType": "dataflow"
+        "diagramType": "dataflow",
+        "collection": "flows",
+        "index": 1,
+        "id": "f2",
+        "from": "n02",
+        "to": "n01",
+        "path": "/flows/1"
       },
-      "evidence": {},
+      "evidence": {
+        "obstacleId": "n02"
+      },
       "supportedFixes": []
     },
     {
       "code": "layout/constraint",
       "severity": "error",
-      "message": "Label \"N1 文文文\" overlaps node \"p26\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [271, 221, 71, 27]\n  node \"p26\" rect: [259, 196, 112, 36]\n  Suggested fix: no placement directly above or below \"p26\" stays clear inside the 1068x763 viewBox — move the label to an open area with labelAt, shorten the label, move the node, or enlarge meta.viewBox",
+      "message": "Label \"N1 文文文\" overlaps node \"p26\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.",
       "subject": {
-        "diagramType": "dataflow"
+        "diagramType": "dataflow",
+        "collection": "flows",
+        "index": 1,
+        "id": "f2",
+        "from": "n02",
+        "to": "n01",
+        "path": "/flows/1"
       },
-      "evidence": {},
+      "evidence": {
+        "obstacleId": "p26"
+      },
       "supportedFixes": []
     },
     {
       "code": "layout/constraint",
       "severity": "error",
-      "message": "Label \"N1 文文文\" overlaps node \"n01\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [289, 165, 71, 27]\n  node \"n01\" rect: [259, 128, 112, 58]\n  Suggested fix: set labelAt [324, 108] or set labelDy -68 (above)",
+      "message": "Label \"N1 文文文\" overlaps node \"n01\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.",
       "subject": {
-        "diagramType": "dataflow"
+        "diagramType": "dataflow",
+        "collection": "flows",
+        "index": 4,
+        "id": "f5",
+        "from": "n01",
+        "to": "n02",
+        "path": "/flows/4"
       },
-      "evidence": {},
+      "evidence": {
+        "obstacleId": "n01"
+      },
       "supportedFixes": []
     },
     {
       "code": "layout/constraint",
       "severity": "error",
-      "message": "Label \"文文 Naaaaa\" overlaps node \"n05\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [67, 393, 66, 27]\n  node \"n05\" rect: [44, 356, 112, 58]\n  Suggested fix: set labelAt [100, 336] or set labelDy -68 (above)",
+      "message": "Label \"文文 Naaaaa\" overlaps node \"n05\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.",
       "subject": {
-        "diagramType": "dataflow"
+        "diagramType": "dataflow",
+        "collection": "flows",
+        "index": 7,
+        "id": "f8",
+        "from": "n05",
+        "to": "n06",
+        "path": "/flows/7"
       },
-      "evidence": {},
+      "evidence": {
+        "obstacleId": "n05"
+      },
       "supportedFixes": []
     },
     {
       "code": "layout/constraint",
       "severity": "error",
-      "message": "Label \"文文文文文文\" overlaps node \"n08\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [495, 393, 71, 27]\n  node \"n08\" rect: [474, 356, 112, 58]\n  Suggested fix: set labelAt [530, 336] or set labelDy -68 (above)",
+      "message": "Label \"文文文文文文\" overlaps node \"n08\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.",
       "subject": {
-        "diagramType": "dataflow"
+        "diagramType": "dataflow",
+        "collection": "flows",
+        "index": 11,
+        "id": "f12",
+        "from": "n08",
+        "to": "n10",
+        "path": "/flows/11"
       },
-      "evidence": {},
+      "evidence": {
+        "obstacleId": "n08"
+      },
       "supportedFixes": []
     },
     {
       "code": "layout/constraint",
       "severity": "error",
-      "message": "Label \"文文文文文文\" overlaps node \"p22\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [407, 234, 71, 27]\n  node \"p22\" rect: [474, 242, 112, 36]\n  Suggested fix: no placement directly above or below \"p22\" stays clear inside the 1068x763 viewBox — move the label to an open area with labelAt, shorten the label, move the node, or enlarge meta.viewBox",
+      "message": "Label \"文文文文文文\" overlaps node \"p22\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.",
       "subject": {
-        "diagramType": "dataflow"
+        "diagramType": "dataflow",
+        "collection": "flows",
+        "index": 14,
+        "id": "f15",
+        "from": "n01",
+        "to": "n09",
+        "path": "/flows/14"
       },
-      "evidence": {},
+      "evidence": {
+        "obstacleId": "p22"
+      },
       "supportedFixes": []
     },
     {
       "code": "layout/constraint",
       "severity": "error",
-      "message": "Label \"aaaaaa 文文\" overlaps node \"n10\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [575, 493, 71, 27]\n  node \"n10\" rect: [474, 470, 112, 58]\n  Suggested fix: no placement directly above or below \"n10\" stays clear inside the 1068x763 viewBox — move the label to an open area with labelAt, shorten the label, move the node, or enlarge meta.viewBox",
+      "message": "Label \"aaaaaa 文文\" overlaps node \"n10\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.",
       "subject": {
-        "diagramType": "dataflow"
+        "diagramType": "dataflow",
+        "collection": "flows",
+        "index": 17,
+        "id": "f18",
+        "from": "n10",
+        "to": "n11",
+        "path": "/flows/17"
       },
-      "evidence": {},
+      "evidence": {
+        "obstacleId": "n10"
+      },
       "supportedFixes": []
     },
     {
       "code": "layout/constraint",
       "severity": "error",
-      "message": "Label \"文文文 aaaaa\" overlaps node \"n11\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [790, 482, 71, 27]\n  node \"n11\" rect: [689, 470, 112, 58]\n  Suggested fix: no placement directly above or below \"n11\" stays clear inside the 1068x763 viewBox — move the label to an open area with labelAt, shorten the label, move the node, or enlarge meta.viewBox",
+      "message": "Label \"文文文 aaaaa\" overlaps node \"n11\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.",
       "subject": {
-        "diagramType": "dataflow"
+        "diagramType": "dataflow",
+        "collection": "flows",
+        "index": 20,
+        "id": "f21",
+        "from": "n11",
+        "to": "n12",
+        "path": "/flows/20"
       },
-      "evidence": {},
+      "evidence": {
+        "obstacleId": "n11"
+      },
       "supportedFixes": []
     },
     {
       "code": "layout/constraint",
       "severity": "error",
-      "message": "Label \"aaaaa 文 aaaaa\" overlaps node \"n12\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [920, 449, 81, 27]\n  node \"n12\" rect: [904, 470, 112, 58]\n  Suggested fix: set labelAt [960, 450] or set labelDy -10 (above)",
+      "message": "Label \"aaaaa 文 aaaaa\" overlaps node \"n12\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.",
       "subject": {
-        "diagramType": "dataflow"
+        "diagramType": "dataflow",
+        "collection": "flows",
+        "index": 22,
+        "id": "f23",
+        "from": "n12",
+        "to": "n04",
+        "path": "/flows/22"
       },
-      "evidence": {},
+      "evidence": {
+        "obstacleId": "n12"
+      },
       "supportedFixes": []
     },
     {

@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Literal type fidelity"
+  },
+  "types": [
+    {
+      "id": "parser",
+      "label": "Parser",
+      "kind": "class",
+      "width": 420,
+      "methods": [
+        {
+          "name": "doubleQuoted",
+          "parameters": "value: Literal[\"a,b\"]",
+          "returns": "Result"
+        },
+        {
+          "name": "singleQuoted",
+          "parameters": "value: Literal['a,b']",
+          "returns": "Result"
+        },
+        {
+          "name": "escapedQuote",
+          "parameters": "value: Literal[\"a\\\",b\"]",
+          "returns": "Result"
+        },
+        {
+          "name": "mixed",
+          "parameters": "first: Literal[\"a,b\"], second: int",
+          "returns": "Result"
+        },
+        {
+          "name": "tightComma",
+          "parameters": "first: int,second: str",
+          "returns": "Result"
+        },
+        {
+          "name": "lifetime",
+          "parameters": "x: &'a str, y: int",
+          "returns": "Result"
+        },
+        {
+          "name": "twoLifetimes",
+          "parameters": "x: &'a str, y: &'b str",
+          "returns": "Result"
+        }
+      ],
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "narrow",
+      "label": "NarrowParser",
+      "kind": "class",
+      "width": 260,
+      "methods": [
+        {
+          "name": "parse",
+          "parameters": "first: Literal[\"a, b\"], second: int",
+          "returns": "Result"
+        }
+      ],
+      "row": 0,
+      "col": 1
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Stage capacity",
+    "output": "diagram.html",
+    "viewBox": [
+      800,
+      370
+    ]
+  },
+  "stages": [
+    {
+      "label": "Input"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "label": "A",
+      "type": "backend",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "c",
+      "label": "C",
+      "type": "backend",
+      "stage": 0
+    }
+  ],
+  "flows": []
+}

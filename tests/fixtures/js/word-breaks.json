@@ -587,6 +587,15 @@
     ]
   },
   {
+    "text": "Access denied",
+    "dictionary": false,
+    "words": [
+      "Access",
+      " ",
+      "denied"
+    ]
+  },
+  {
     "text": "Acknowledge",
     "dictionary": false,
     "words": [
@@ -670,12 +679,37 @@
     ]
   },
   {
+    "text": "Agent runtime",
+    "dictionary": false,
+    "words": [
+      "Agent",
+      " ",
+      "runtime"
+    ]
+  },
+  {
+    "text": "Agent steps",
+    "dictionary": false,
+    "words": [
+      "Agent",
+      " ",
+      "steps"
+    ]
+  },
+  {
     "text": "Alert fires",
     "dictionary": false,
     "words": [
       "Alert",
       " ",
       "fires"
+    ]
+  },
+  {
+    "text": "Allowed",
+    "dictionary": false,
+    "words": [
+      "Allowed"
     ]
   },
   {
@@ -736,6 +770,51 @@
     ]
   },
   {
+    "text": "Approval applies to the displayed columns for this export only. A change to the selection starts a new request.",
+    "dictionary": false,
+    "words": [
+      "Approval",
+      " ",
+      "applies",
+      " ",
+      "to",
+      " ",
+      "the",
+      " ",
+      "displayed",
+      " ",
+      "columns",
+      " ",
+      "for",
+      " ",
+      "this",
+      " ",
+      "export",
+      " ",
+      "only",
+      ".",
+      " ",
+      "A",
+      " ",
+      "change",
+      " ",
+      "to",
+      " ",
+      "the",
+      " ",
+      "selection",
+      " ",
+      "starts",
+      " ",
+      "a",
+      " ",
+      "new",
+      " ",
+      "request",
+      "."
+    ]
+  },
+  {
     "text": "Approval gates risky work before tool execution",
     "dictionary": false,
     "words": [
@@ -774,6 +853,15 @@
     ]
   },
   {
+    "text": "Approval scope",
+    "dictionary": false,
+    "words": [
+      "Approval",
+      " ",
+      "scope"
+    ]
+  },
+  {
     "text": "Approval, immutable image, and check results are retained",
     "dictionary": false,
     "words": [
@@ -801,6 +889,13 @@
     "dictionary": false,
     "words": [
       "Approve"
+    ]
+  },
+  {
+    "text": "Approved",
+    "dictionary": false,
+    "words": [
+      "Approved"
     ]
   },
   {
@@ -1050,6 +1145,15 @@
     ]
   },
   {
+    "text": "CSV ready",
+    "dictionary": false,
+    "words": [
+      "CSV",
+      " ",
+      "ready"
+    ]
+  },
+  {
     "text": "Cache",
     "dictionary": false,
     "words": [
@@ -1080,6 +1184,13 @@
     ]
   },
   {
+    "text": "Cancelled",
+    "dictionary": false,
+    "words": [
+      "Cancelled"
+    ]
+  },
+  {
     "text": "Change",
     "dictionary": false,
     "words": [
@@ -1105,12 +1216,46 @@
     ]
   },
   {
+    "text": "Chat",
+    "dictionary": false,
+    "words": [
+      "Chat"
+    ]
+  },
+  {
     "text": "Chat Surface",
     "dictionary": false,
     "words": [
       "Chat",
       " ",
       "Surface"
+    ]
+  },
+  {
+    "text": "Chat UI",
+    "dictionary": false,
+    "words": [
+      "Chat",
+      " ",
+      "UI"
+    ]
+  },
+  {
+    "text": "Check access",
+    "dictionary": false,
+    "words": [
+      "Check",
+      " ",
+      "access"
+    ]
+  },
+  {
+    "text": "Check fields",
+    "dictionary": false,
+    "words": [
+      "Check",
+      " ",
+      "fields"
     ]
   },
   {
@@ -1353,6 +1498,15 @@
     ]
   },
   {
+    "text": "Create link",
+    "dictionary": false,
+    "words": [
+      "Create",
+      " ",
+      "link"
+    ]
+  },
+  {
     "text": "Cross-lane paths use orthogonal routing",
     "dictionary": false,
     "words": [
@@ -1531,10 +1685,35 @@
     ]
   },
   {
+    "text": "Download link",
+    "dictionary": false,
+    "words": [
+      "Download",
+      " ",
+      "link"
+    ]
+  },
+  {
     "text": "E",
     "dictionary": false,
     "words": [
       "E"
+    ]
+  },
+  {
+    "text": "EX",
+    "dictionary": false,
+    "words": [
+      "EX"
+    ]
+  },
+  {
+    "text": "Early exits",
+    "dictionary": false,
+    "words": [
+      "Early",
+      " ",
+      "exits"
     ]
   },
   {
@@ -1814,6 +1993,13 @@
     ]
   },
   {
+    "text": "Exceptions",
+    "dictionary": false,
+    "words": [
+      "Exceptions"
+    ]
+  },
+  {
     "text": "Execute",
     "dictionary": false,
     "words": [
@@ -1854,6 +2040,24 @@
       "Explicit",
       " ",
       "route"
+    ]
+  },
+  {
+    "text": "Export failed",
+    "dictionary": false,
+    "words": [
+      "Export",
+      " ",
+      "failed"
+    ]
+  },
+  {
+    "text": "Export policy",
+    "dictionary": false,
+    "words": [
+      "Export",
+      " ",
+      "policy"
     ]
   },
   {
@@ -2082,6 +2286,15 @@
       "GPU",
       " ",
       "pool"
+    ]
+  },
+  {
+    "text": "Get approval",
+    "dictionary": false,
+    "words": [
+      "Get",
+      " ",
+      "approval"
     ]
   },
   {
@@ -2667,6 +2880,35 @@
     ]
   },
   {
+    "text": "No download",
+    "dictionary": false,
+    "words": [
+      "No",
+      " ",
+      "download"
+    ]
+  },
+  {
+    "text": "No prompt",
+    "dictionary": false,
+    "words": [
+      "No",
+      " ",
+      "prompt"
+    ]
+  },
+  {
+    "text": "No tool call",
+    "dictionary": false,
+    "words": [
+      "No",
+      " ",
+      "tool",
+      " ",
+      "call"
+    ]
+  },
+  {
     "text": "Node",
     "dictionary": false,
     "words": [
@@ -3122,6 +3364,15 @@
       "+",
       " ",
       "route"
+    ]
+  },
+  {
+    "text": "Plan export",
+    "dictionary": false,
+    "words": [
+      "Plan",
+      " ",
+      "export"
     ]
   },
   {
@@ -3688,6 +3939,15 @@
     ]
   },
   {
+    "text": "Request CSV",
+    "dictionary": false,
+    "words": [
+      "Request",
+      " ",
+      "CSV"
+    ]
+  },
+  {
     "text": "Request leave",
     "dictionary": false,
     "words": [
@@ -3719,6 +3979,13 @@
     "dictionary": false,
     "words": [
       "Resolve"
+    ]
+  },
+  {
+    "text": "Restricted",
+    "dictionary": false,
+    "words": [
+      "Restricted"
     ]
   },
   {
@@ -3837,6 +4104,15 @@
       "Run",
       " ",
       "Turn"
+    ]
+  },
+  {
+    "text": "Run tool",
+    "dictionary": false,
+    "words": [
+      "Run",
+      " ",
+      "tool"
     ]
   },
   {
@@ -4020,10 +4296,53 @@
     ]
   },
   {
+    "text": "Sales report",
+    "dictionary": false,
+    "words": [
+      "Sales",
+      " ",
+      "report"
+    ]
+  },
+  {
+    "text": "Saved",
+    "dictionary": false,
+    "words": [
+      "Saved"
+    ]
+  },
+  {
+    "text": "Saved file",
+    "dictionary": false,
+    "words": [
+      "Saved",
+      " ",
+      "file"
+    ]
+  },
+  {
     "text": "Second",
     "dictionary": false,
     "words": [
       "Second"
+    ]
+  },
+  {
+    "text": "Select columns",
+    "dictionary": false,
+    "words": [
+      "Select",
+      " ",
+      "columns"
+    ]
+  },
+  {
+    "text": "Send link",
+    "dictionary": false,
+    "words": [
+      "Send",
+      " ",
+      "link"
     ]
   },
   {
@@ -4119,6 +4438,15 @@
       "stay",
       " ",
       "unlabeled"
+    ]
+  },
+  {
+    "text": "Show columns",
+    "dictionary": false,
+    "words": [
+      "Show",
+      " ",
+      "columns"
     ]
   },
   {
@@ -4410,6 +4738,13 @@
     "dictionary": false,
     "words": [
       "Stripe"
+    ]
+  },
+  {
+    "text": "Submit",
+    "dictionary": false,
+    "words": [
+      "Submit"
     ]
   },
   {
@@ -4730,6 +5065,23 @@
     ]
   },
   {
+    "text": "Tool approval for a CSV export",
+    "dictionary": false,
+    "words": [
+      "Tool",
+      " ",
+      "approval",
+      " ",
+      "for",
+      " ",
+      "a",
+      " ",
+      "CSV",
+      " ",
+      "export"
+    ]
+  },
+  {
     "text": "Tool work",
     "dictionary": false,
     "words": [
@@ -4934,6 +5286,15 @@
     ]
   },
   {
+    "text": "User declines",
+    "dictionary": false,
+    "words": [
+      "User",
+      " ",
+      "declines"
+    ]
+  },
+  {
     "text": "Verify",
     "dictionary": false,
     "words": [
@@ -5009,6 +5370,24 @@
       "Workflow",
       " ",
       "Semantics"
+    ]
+  },
+  {
+    "text": "Write CSV",
+    "dictionary": false,
+    "words": [
+      "Write",
+      " ",
+      "CSV"
+    ]
+  },
+  {
+    "text": "Write error",
+    "dictionary": false,
+    "words": [
+      "Write",
+      " ",
+      "error"
     ]
   },
   {
@@ -5461,6 +5840,13 @@
     "dictionary": false,
     "words": [
       "alert"
+    ]
+  },
+  {
+    "text": "allowed",
+    "dictionary": false,
+    "words": [
+      "allowed"
     ]
   },
   {
@@ -6000,6 +6386,13 @@
     ]
   },
   {
+    "text": "bot",
+    "dictionary": false,
+    "words": [
+      "bot"
+    ]
+  },
+  {
     "text": "bottom",
     "dictionary": false,
     "words": [
@@ -6129,6 +6522,13 @@
     "dictionary": false,
     "words": [
       "cancel_to_release"
+    ]
+  },
+  {
+    "text": "cancelled",
+    "dictionary": false,
+    "words": [
+      "cancelled"
     ]
   },
   {
@@ -6738,6 +7138,13 @@
     ]
   },
   {
+    "text": "decline",
+    "dictionary": false,
+    "words": [
+      "decline"
+    ]
+  },
+  {
     "text": "decode",
     "dictionary": false,
     "words": [
@@ -6941,10 +7348,24 @@
     ]
   },
   {
+    "text": "doc",
+    "dictionary": false,
+    "words": [
+      "doc"
+    ]
+  },
+  {
     "text": "don't",
     "dictionary": false,
     "words": [
       "don't"
+    ]
+  },
+  {
+    "text": "download",
+    "dictionary": false,
+    "words": [
+      "download"
     ]
   },
   {
@@ -7503,6 +7924,13 @@
     ]
   },
   {
+    "text": "eye",
+    "dictionary": false,
+    "words": [
+      "eye"
+    ]
+  },
+  {
     "text": "f0",
     "dictionary": false,
     "words": [
@@ -7719,6 +8147,13 @@
       "failed",
       "-",
       "retry"
+    ]
+  },
+  {
+    "text": "failure",
+    "dictionary": false,
+    "words": [
+      "failure"
     ]
   },
   {
@@ -8280,6 +8715,13 @@
     ]
   },
   {
+    "text": "inspect",
+    "dictionary": false,
+    "words": [
+      "inspect"
+    ]
+  },
+  {
     "text": "intake",
     "dictionary": false,
     "words": [
@@ -8505,6 +8947,13 @@
     "dictionary": false,
     "words": [
       "llm"
+    ]
+  },
+  {
+    "text": "lock",
+    "dictionary": false,
+    "words": [
+      "lock"
     ]
   },
   {
@@ -9678,6 +10127,13 @@
     ]
   },
   {
+    "text": "person",
+    "dictionary": false,
+    "words": [
+      "person"
+    ]
+  },
+  {
     "text": "pick",
     "dictionary": false,
     "words": [
@@ -10662,6 +11118,13 @@
     ]
   },
   {
+    "text": "run",
+    "dictionary": false,
+    "words": [
+      "run"
+    ]
+  },
+  {
     "text": "run the call",
     "dictionary": false,
     "words": [
@@ -10743,6 +11206,13 @@
       "save",
       " ",
       "mode"
+    ]
+  },
+  {
+    "text": "saved",
+    "dictionary": false,
+    "words": [
+      "saved"
     ]
   },
   {
@@ -11164,6 +11634,13 @@
     ]
   },
   {
+    "text": "stop",
+    "dictionary": false,
+    "words": [
+      "stop"
+    ]
+  },
+  {
     "text": "stop growth",
     "dictionary": false,
     "words": [
@@ -11496,6 +11973,15 @@
       "tool",
       " ",
       "result"
+    ]
+  },
+  {
+    "text": "tool-approval.html",
+    "dictionary": false,
+    "words": [
+      "tool",
+      "-",
+      "approval.html"
     ]
   },
   {

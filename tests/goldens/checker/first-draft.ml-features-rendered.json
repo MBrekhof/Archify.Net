@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "ecb0765ac5ca9442e5d1414420630b9ad1b275b08423554d72c189ac46008c0f",
-    "bytes": 931925
+    "sha256": "55ef59f2b517a962ae025bef9a8286d30fe2a02c9498b2aa94487d05930afec2",
+    "bytes": 849315
   },
   "checks": [
     {
@@ -72,7 +72,7 @@
       "minLabelRouteClearance": 36.8,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
-      "minProjectedNodeTextPx": 7,
+      "minProjectedNodeTextPx": 8.4,
       "maxBends": 2,
       "routesOverSuggestedBends": 0,
       "maxStretch": 1.088,
@@ -104,16 +104,18 @@
       "availableDiagramWidth": 930,
       "actualBudgetPx": 930,
       "limit": "legacy",
-      "requestedTargetPx": null,
-      "requestedTargetMet": null,
+      "requestedTargetPx": 10,
+      "requestedTargetMet": false,
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "node",
-        "id": "events"
+        "kind": "edge",
+        "id": null,
+        "from": "fe",
+        "to": "store"
       },
-      "minimumSourceTextPx": 7,
-      "minimumProjectedTextPx": 7,
+      "minimumSourceTextPx": 8.4,
+      "minimumProjectedTextPx": 8.4,
       "semanticTextCount": 21
     },
     "issues": []

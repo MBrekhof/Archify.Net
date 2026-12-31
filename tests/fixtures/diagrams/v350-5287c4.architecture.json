@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Folded stages",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "n1",
+      "label": "Stage 1 mark",
+      "sublabel": "Sample step mark",
+      "type": "backend",
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Stage 2 mark",
+      "sublabel": "Sample",
+      "type": "backend",
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Stage 3 ma",
+      "sublabel": "Sample ste",
+      "type": "backend",
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Stage 4",
+      "sublabel": "Sample step m",
+      "type": "backend",
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Stage 5 ma",
+      "sublabel": "Sample step",
+      "type": "backend",
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Stage 6 mar",
+      "sublabel": "Sample step",
+      "type": "backend",
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Stage",
+      "sublabel": "Sample step mark",
+      "type": "backend",
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Stage 8 marke",
+      "sublabel": "Sample step marker l",
+      "type": "backend",
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Stage 9 mark",
+      "sublabel": "Sample step ma",
+      "type": "backend",
+      "size": [
+        150,
+        64
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e1",
+      "from": "n1",
+      "to": "n2",
+      "label": "Link 1 mar"
+    },
+    {
+      "id": "e2",
+      "from": "n2",
+      "to": "n3",
+      "label": "Link 2 marke"
+    },
+    {
+      "id": "e3",
+      "from": "n3",
+      "to": "n4",
+      "label": "Link 3 m"
+    },
+    {
+      "id": "e4",
+      "from": "n2",
+      "to": "n8",
+      "label": "Link 4 m"
+    },
+    {
+      "id": "e5",
+      "from": "n3",
+      "to": "n8",
+      "label": "Link 5 m"
+    },
+    {
+      "id": "e6",
+      "from": "n2",
+      "to": "n7",
+      "label": "Link 6 m"
+    },
+    {
+      "id": "e7",
+      "from": "n5",
+      "to": "n6",
+      "label": "Link 7 m",
+      "fromSide": "bottom",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e8",
+      "from": "n6",
+      "to": "n8",
+      "label": "Link 8 m"
+    },
+    {
+      "id": "e9",
+      "from": "n6",
+      "to": "n7",
+      "label": "Link 9 marker"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Group",
+      "wraps": [
+        "n2",
+        "n3",
+        "n6"
+      ]
+    }
+  ]
+}

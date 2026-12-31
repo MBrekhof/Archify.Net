@@ -1,0 +1,40 @@
+[
+  {
+    "code": "sequence/activation-start",
+    "severity": "error",
+    "message": "Activation for \"db\" starts at y=-20, above the lifeline top y=142.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/activations/0/from"
+    },
+    "evidence": {
+      "participant": "db",
+      "from": -20,
+      "to": 512,
+      "lifelineTop": 142
+    },
+    "supportedFixes": [
+      "Keep the activation start at or below y=142 on the lifeline."
+    ]
+  },
+  {
+    "code": "sequence/timeline-height",
+    "severity": "error",
+    "message": "Activation for \"db\" ends at y=512, beyond the lifeline bottom y=415.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/activations/0/to"
+    },
+    "evidence": {
+      "participant": "db",
+      "from": -20,
+      "to": 512,
+      "lifelineBottom": 415,
+      "viewBoxHeight": 480,
+      "requiredViewBoxHeight": 577
+    },
+    "supportedFixes": [
+      "Keep the activation within the timeline or grow the canvas to preserve its timing."
+    ]
+  }
+]

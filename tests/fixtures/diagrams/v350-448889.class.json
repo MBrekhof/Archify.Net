@@ -1,0 +1,659 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Box probes"
+  },
+  "types": [
+    {
+      "id": "type0",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type1",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type2",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type3",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type4",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type5",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type6",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type7",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type8",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type9",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type10",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type11",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type12",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type13",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type14",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type15",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type16",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type17",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type18",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type19",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type20",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type21",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type22",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type23",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type24",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type25",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type26",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type27",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type28",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type29",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type30",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type31",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type32",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type33",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type34",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type35",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type36",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type37",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type38",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type39",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type40",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type41",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type42",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type43",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type44",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type45",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type46",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type47",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type48",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type49",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type50",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type51",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type52",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type53",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type54",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type55",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type56",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type57",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type58",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type59",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type60",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type61",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type62",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type63",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    },
+    {
+      "id": "type64",
+      "label": "Type",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ],
+      "width": 120
+    }
+  ]
+}

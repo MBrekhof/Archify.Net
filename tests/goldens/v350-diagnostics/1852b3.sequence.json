@@ -1,0 +1,36 @@
+[
+  {
+    "code": "sequence/note-overlap",
+    "severity": "error",
+    "message": "Note on message \"retry\" overlaps the note on simultaneous message \"flush\" — shorten a note or give both notes more horizontal room.",
+    "subject": {
+      "diagramType": "sequence",
+      "message": "retry",
+      "path": "/messages/0/note",
+      "from": "left",
+      "to": "left"
+    },
+    "evidence": {
+      "lines": 1,
+      "note": {
+        "x": 176,
+        "y": 249.8,
+        "width": 163.2,
+        "height": 14.2
+      },
+      "blocker": {
+        "message": "flush",
+        "path": "/messages/1/note",
+        "y": 200,
+        "kind": "note",
+        "bounds": {
+          "x": 240.6,
+          "y": 249.8,
+          "width": 173.4,
+          "height": 14.2
+        }
+      }
+    },
+    "supportedFixes": []
+  }
+]

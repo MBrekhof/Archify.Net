@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "d9c896506d291bec328541d6301ab186eb3c61f1068d65db7d63fda0df8bfdf6",
-    "bytes": 944645
+    "sha256": "68c6d43bcc6330065e1870da2b43fb6535c90d9710b6b4724b75de699c832c41",
+    "bytes": 877597
   },
   "checks": [
     {
@@ -69,15 +69,15 @@
       "containerBorderRuns": 0,
       "labelRouteClearanceIssues": 0,
       "labelCanvasOverflowIssues": 0,
-      "minLabelRouteClearance": 4.6,
+      "minLabelRouteClearance": 9,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
-      "minProjectedNodeTextPx": 6.3,
+      "minProjectedNodeTextPx": 8.5,
       "maxBends": 0,
       "routesOverSuggestedBends": 0,
       "maxStretch": 1,
       "routesOverSuggestedStretch": 0,
-      "minSegmentPx": 8,
+      "minSegmentPx": 8.3,
       "minInteriorSegmentPx": null,
       "shortSegmentCount": 2,
       "shortEndpointSegmentCount": 2,
@@ -99,21 +99,26 @@
       "reviewSuggested": false
     },
     "desktopReadability": {
-      "budgetBasis": "legacy-930",
+      "budgetBasis": "recognized-declared-wide",
       "readerContract": "declared-wide-v1",
-      "availableDiagramWidth": 930,
-      "actualBudgetPx": 930,
-      "limit": "legacy",
-      "requestedTargetPx": null,
-      "requestedTargetMet": null,
+      "availableDiagramWidth": 1278.2380952380952,
+      "actualBudgetPx": 1278.2380952380952,
+      "actualReaderWidth": 1308.2380952380952,
+      "desiredReaderWidth": 1308.2380952380952,
+      "viewportCap": 1376,
+      "limit": "source-size",
+      "requestedTargetPx": 8.5,
+      "requestedTargetMet": true,
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "node",
-        "id": "route"
+        "kind": "edge",
+        "id": "e_auto",
+        "from": "route",
+        "to": "exec"
       },
-      "minimumSourceTextPx": 6.3,
-      "minimumProjectedTextPx": 6.3,
+      "minimumSourceTextPx": 10.5,
+      "minimumProjectedTextPx": 8.5,
       "semanticTextCount": 31
     },
     "issues": []

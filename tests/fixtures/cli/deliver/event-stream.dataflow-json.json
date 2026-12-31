@@ -9,7 +9,7 @@
     "event-stream.dataflow.json": "upstream/examples/event-stream.dataflow.json"
   },
   "exit": 0,
-  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"dataflow\",\n  \"input\": \"<WORK>\\\\event-stream.dataflow.json\",\n  \"output\": \"<WORK>\\\\examples\\\\event-stream.html\",\n  \"specification\": {\n    \"sha256\": \"801a28b8a4f592295e05d963ffb5dde842784e3eeb2e4ec1652b9f3be52c527f\",\n    \"bytes\": 4907\n  },\n  \"artifact\": {\n    \"sha256\": \"89f47f20f62939908a4808f32423ad0d6947151702afa07f1ad3379c8794e228\",\n    \"bytes\": 946974\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"showcase\",\n    \"compositionStatus\": \"pass\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"dataflow\",\n  \"input\": \"<WORK>\\\\event-stream.dataflow.json\",\n  \"output\": \"<WORK>\\\\examples\\\\event-stream.html\",\n  \"specification\": {\n    \"sha256\": \"801a28b8a4f592295e05d963ffb5dde842784e3eeb2e4ec1652b9f3be52c527f\",\n    \"bytes\": 4907\n  },\n  \"artifact\": {\n    \"sha256\": \"ab3b4e6963bed6b3b59aaebafe06d5fb33bd1f6d548d4464a7bb6cffe6598fbb\",\n    \"bytes\": 868988\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"showcase\",\n    \"compositionStatus\": \"pass\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
   "stderr": "",
   "entries": [
     "event-stream.dataflow.json",
@@ -18,6 +18,6 @@
     "examples\\event-stream.html"
   ],
   "sidecars": {
-    "examples\\event-stream.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"dataflow\",\n  \"input\": \"<WORK>\\\\event-stream.dataflow.json\",\n  \"output\": \"<WORK>\\\\examples\\\\event-stream.html\",\n  \"specification\": {\n    \"sha256\": \"801a28b8a4f592295e05d963ffb5dde842784e3eeb2e4ec1652b9f3be52c527f\",\n    \"bytes\": 4907\n  },\n  \"artifact\": {\n    \"sha256\": \"89f47f20f62939908a4808f32423ad0d6947151702afa07f1ad3379c8794e228\",\n    \"bytes\": 946974\n  }\n}\n"
+    "examples\\event-stream.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"dataflow\",\n  \"input\": \"<WORK>\\\\event-stream.dataflow.json\",\n  \"output\": \"<WORK>\\\\examples\\\\event-stream.html\",\n  \"specification\": {\n    \"sha256\": \"801a28b8a4f592295e05d963ffb5dde842784e3eeb2e4ec1652b9f3be52c527f\",\n    \"bytes\": 4907\n  },\n  \"artifact\": {\n    \"sha256\": \"ab3b4e6963bed6b3b59aaebafe06d5fb33bd1f6d548d4464a7bb6cffe6598fbb\",\n    \"bytes\": 868988\n  }\n}\n"
   }
 }

@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "945164d5f84e52a1090b9f8fb32c27e33b058e7adabb3695523a4dd6f48a5edf",
-    "bytes": 943302
+    "sha256": "01eb8cda954b768843b8e4345a37a1360bd2ea8ec2b7c22c54acd73aa1501348",
+    "bytes": 861756
   },
   "checks": [
     {
@@ -69,16 +69,16 @@
       "containerBorderRuns": 0,
       "labelRouteClearanceIssues": 0,
       "labelCanvasOverflowIssues": 0,
-      "minLabelRouteClearance": 26.4,
+      "minLabelRouteClearance": 19,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
-      "minProjectedNodeTextPx": 8.072916666666666,
+      "minProjectedNodeTextPx": 10,
       "maxBends": 2,
       "routesOverSuggestedBends": 0,
       "maxStretch": 1,
       "routesOverSuggestedStretch": 0,
-      "minSegmentPx": 34,
-      "minInteriorSegmentPx": 64,
+      "minSegmentPx": 22,
+      "minInteriorSegmentPx": 66.3,
       "shortSegmentCount": 0,
       "shortEndpointSegmentCount": 0,
       "shortInteriorSegmentCount": 0,
@@ -99,24 +99,25 @@
       "reviewSuggested": false
     },
     "desktopReadability": {
-      "budgetBasis": "legacy-930",
+      "budgetBasis": "recognized-declared-wide",
       "readerContract": "declared-wide-v1",
-      "availableDiagramWidth": 930,
-      "actualBudgetPx": 930,
-      "limit": "legacy",
-      "requestedTargetPx": null,
-      "requestedTargetMet": null,
+      "availableDiagramWidth": 1152,
+      "actualBudgetPx": 1152,
+      "actualReaderWidth": 1182,
+      "desiredReaderWidth": 1182,
+      "viewportCap": 1376,
+      "limit": "source-size",
+      "requestedTargetPx": 10,
+      "requestedTargetMet": true,
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "edge",
-        "id": "queued-planning",
-        "from": "queued",
-        "to": "planning"
+        "kind": "node",
+        "id": "reviewing"
       },
       "minimumSourceTextPx": 10,
-      "minimumProjectedTextPx": 8.072916666666666,
-      "semanticTextCount": 22
+      "minimumProjectedTextPx": 10,
+      "semanticTextCount": 27
     },
     "issues": []
   }

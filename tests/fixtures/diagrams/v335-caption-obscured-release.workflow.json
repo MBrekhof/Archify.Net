@@ -70,7 +70,7 @@
       "label": "Blocking checks",
       "lane": "ci",
       "fromCol": 2,
-      "toCol": 3,
+      "toCol": 2,
       "variant": "emphasis"
     }
   ],

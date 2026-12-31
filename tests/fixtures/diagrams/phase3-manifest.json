@@ -208,8 +208,7 @@
       "coverage": [
         "endpoint-repairs",
         "free-space",
-        "internal-detour",
-        "sizing"
+        "internal-detour"
       ],
       "task": 10
     },

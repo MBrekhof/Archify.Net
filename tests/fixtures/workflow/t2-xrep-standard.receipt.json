@@ -145,7 +145,7 @@
     {
       "code": "composition/proper-crossing",
       "severity": "warning",
-      "message": "[composition/proper-crossing] standard workflow edges[0] id \"a-pending-result\" \"pending\" -> \"result\" crosses edges[1] id \"b-error-result\" \"error\" -> \"result\" at [276, 702] (segments 2 and 1) — if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via, bias, or channel coordinates so the edges use separate lane corridors.",
+      "message": "[composition/proper-crossing] standard workflow edges[0] id \"a-pending-result\" \"pending\" -> \"result\" crosses edges[1] id \"b-error-result\" \"error\" -> \"result\" at [276, 702] (segments 2 and 1) — order independent branches consistently across lanes so their edges do not cross.",
       "subject": {
         "diagramType": "workflow",
         "collection": "edges",
@@ -171,7 +171,7 @@
         "otherSegmentIndex": 1
       },
       "supportedFixes": [
-        "if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via, bias, or channel coordinates so the edges use separate lane corridors"
+        "order independent branches consistently across lanes so their edges do not cross"
       ]
     }
   ]

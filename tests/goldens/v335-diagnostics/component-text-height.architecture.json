@@ -32,14 +32,14 @@
             "path": "/components/0/size",
             "value": [
               84,
-              23
+              60
             ]
           }
         ]
       }
     },
     "supportedFixes": [
-      "If the authored component sizes are flexible, apply these edits together: set /components/0/size to [84,23].",
+      "If the authored component sizes are flexible, apply these edits together: set /components/0/size to [84,60].",
       "set component \"short\" size to [84, 60]"
     ]
   }

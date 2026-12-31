@@ -4,16 +4,28 @@
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
           </marker>
           <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis" />
           </marker>
           <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security" />
           </marker>
           <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed" />
+          </marker>
+          <marker id="edge-port-default" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-default" />
+          </marker>
+          <marker id="edge-port-emphasis" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-emphasis" />
+          </marker>
+          <marker id="edge-port-security" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-security" />
+          </marker>
+          <marker id="edge-port-dashed" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-dashed" />
           </marker>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
             <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
@@ -36,9 +48,9 @@
           svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
           svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
           svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
-          svg[data-node-ui] g[data-edge-from] > rect.c-mask { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
-          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 2px; }
-          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 3px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask:not(.c-pill) { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 3px; }
         </style>
 
         <!-- Background Grid -->
@@ -50,41 +62,41 @@
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
           <path data-graph-role="automatic-crossover-underlay" d="M 240 160 L 440 160" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="runtime" data-edge-to="agents" data-edge-label="spawn" data-edge-key="0" data-edge-id="spawn" data-composition-points="240,160;440,160" data-composition-crossover="halo" data-composition-independent="true" d="M 240 160 L 440 160" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="runtime" data-edge-to="agents" data-edge-label="spawn" data-edge-key="0" data-edge-id="spawn" data-composition-points="240,160;440,160" data-composition-crossover="halo" data-composition-independent="true" d="M 240 160 L 440 160" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 540 120 L 540 104 Q 540 96 532 96 L 148 96 Q 140 96 140 104 L 140 120" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="agents" data-edge-to="runtime" data-edge-label="report" data-edge-key="1" data-edge-id="report" data-composition-points="540,120;540,96;140,96;140,120" data-composition-crossover="halo" data-composition-independent="true" d="M 540 120 L 540 104 Q 540 96 532 96 L 148 96 Q 140 96 140 104 L 140 120" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 540 120 L 540 107.52 Q 540 96 528.48 96 L 146 96 Q 140 96 140 102 L 140 120" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="agents" data-edge-to="runtime" data-edge-label="report" data-edge-key="1" data-edge-id="report" data-composition-points="540,120;540,96;140,96;140,120" data-composition-crossover="halo" data-composition-independent="true" d="M 540 120 L 540 107.52 Q 540 96 528.48 96 L 146 96 Q 140 96 140 102 L 140 120" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-runtime" data-node-id="runtime" data-node-label="Runtime" tabindex="0" role="button" aria-label="Focus Runtime, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component">
+        <g id="node-runtime" data-node-id="runtime" data-node-label="Runtime" tabindex="0" role="button" aria-label="Focus Runtime, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component" data-node-card="">
           <title>Runtime · Architecture component</title>
           <rect x="40" y="120" width="200" height="80" rx="8" class="c-mask"/>
           <rect x="40" y="120" width="200" height="80" rx="8" class="c-backend" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(46 126) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(52 152) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="140" y="164" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Runtime</text>
+          <text data-node-label="" x="78" y="164" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="156">Runtime</text>
         </g>
 
-        <g id="node-agents" data-node-id="agents" data-node-label="Agents" tabindex="0" role="button" aria-label="Focus Agents, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component">
+        <g id="node-agents" data-node-id="agents" data-node-label="Agents" tabindex="0" role="button" aria-label="Focus Agents, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component" data-node-card="">
           <title>Agents · Architecture component</title>
           <rect x="440" y="120" width="200" height="80" rx="8" class="c-mask"/>
           <rect x="440" y="120" width="200" height="80" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(446 126) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(452 152) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="540" y="164" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Agents</text>
+          <text data-node-label="" x="478" y="164" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="156">Agents</text>
         </g>
 
         <!-- Connection labels -->
         <g data-detail="context" data-edge-from="runtime" data-edge-to="agents" data-edge-label="spawn" data-edge-key="0" data-edge-id="spawn">
-          <rect x="323" y="140" width="34" height="14" rx="3" class="c-mask"/>
+          <rect x="323" y="140" width="34" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
           <text x="340" y="150" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">spawn</text>
         </g>
         <g data-detail="context" data-edge-from="agents" data-edge-to="runtime" data-edge-label="report" data-edge-key="1" data-edge-id="report">
-          <rect x="320.6" y="76" width="38.8" height="14" rx="3" class="c-mask"/>
+          <rect x="320.6" y="76" width="38.8" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
           <text x="340" y="86" class="t-edge-default" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">report</text>
         </g>
 

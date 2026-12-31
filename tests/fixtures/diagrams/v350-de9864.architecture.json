@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Services",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "BROWSER",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "WORKER",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "sql",
+      "type": "database",
+      "label": "SQL",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "objects",
+      "type": "database",
+      "label": "OBJECTS",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "cache",
+      "type": "database",
+      "label": "CACHE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "east",
+      "type": "external",
+      "label": "EAST",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "west",
+      "type": "external",
+      "label": "WEST",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "north",
+      "type": "external",
+      "label": "NORTH",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "south",
+      "type": "external",
+      "label": "SOUTH",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "cloud",
+      "type": "external",
+      "label": "CLOUD",
+      "sublabel": "Read data"
+    }
+  ],
+  "boundaries": [],
+  "connections": [
+    {
+      "from": "browser",
+      "to": "api",
+      "label": "Prepare a receipt for this inventory batch"
+    },
+    {
+      "from": "api",
+      "to": "browser",
+      "label": "Notify the store manager when the inventory receipt is ready"
+    },
+    {
+      "from": "api",
+      "to": "sql",
+      "label": "Prepare a receipt for this inventory batch"
+    },
+    {
+      "from": "worker",
+      "to": "sql",
+      "label": "Notify the store manager when the inventory receipt is ready"
+    },
+    {
+      "from": "api",
+      "to": "objects",
+      "label": "Prepare a receipt for this inventory batch"
+    },
+    {
+      "from": "worker",
+      "to": "objects",
+      "label": "Notify the store manager when the inventory receipt is ready"
+    },
+    {
+      "from": "api",
+      "to": "cache",
+      "label": "Prepare a receipt for this inventory batch"
+    },
+    {
+      "from": "worker",
+      "to": "cache",
+      "label": "Notify the store manager when the inventory receipt is ready"
+    },
+    {
+      "from": "worker",
+      "to": "east",
+      "label": "Prepare a receipt for this inventory batch"
+    },
+    {
+      "from": "worker",
+      "to": "west",
+      "label": "Notify the store manager when the inventory receipt is ready"
+    },
+    {
+      "from": "worker",
+      "to": "north",
+      "label": "Prepare a receipt for this inventory batch"
+    },
+    {
+      "from": "worker",
+      "to": "south",
+      "label": "Notify the store manager when the inventory receipt is ready"
+    },
+    {
+      "from": "worker",
+      "to": "cloud",
+      "label": "Prepare a receipt for this inventory batch"
+    }
+  ]
+}

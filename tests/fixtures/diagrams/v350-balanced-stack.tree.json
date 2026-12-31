@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Capabilities",
+    "output": "tree.html",
+    "quality_profile": "showcase"
+  },
+  "nodes": [
+    {
+      "id": "root",
+      "label": "Capability 0"
+    },
+    {
+      "id": "b0",
+      "label": "Capability 1",
+      "parent": "root"
+    },
+    {
+      "id": "b0l0",
+      "label": "Capability 0",
+      "parent": "b0"
+    },
+    {
+      "id": "b0l1",
+      "label": "Capability 1",
+      "parent": "b0"
+    },
+    {
+      "id": "b0l2",
+      "label": "Capability 2",
+      "parent": "b0"
+    },
+    {
+      "id": "b0l3",
+      "label": "Capability 3",
+      "parent": "b0"
+    },
+    {
+      "id": "b0l4",
+      "label": "Capability 4",
+      "parent": "b0"
+    },
+    {
+      "id": "b0l5",
+      "label": "Capability 5",
+      "parent": "b0"
+    },
+    {
+      "id": "b0l6",
+      "label": "Capability 6",
+      "parent": "b0"
+    },
+    {
+      "id": "b0l7",
+      "label": "Capability 7",
+      "parent": "b0"
+    },
+    {
+      "id": "b0l8",
+      "label": "Capability 8",
+      "parent": "b0"
+    },
+    {
+      "id": "b0l9",
+      "label": "Capability 9",
+      "parent": "b0"
+    },
+    {
+      "id": "b0l10",
+      "label": "Capability 10",
+      "parent": "b0"
+    },
+    {
+      "id": "b0l11",
+      "label": "Capability 11",
+      "parent": "b0"
+    },
+    {
+      "id": "b0l12",
+      "label": "Capability 12",
+      "parent": "b0"
+    },
+    {
+      "id": "b0l13",
+      "label": "Capability 13",
+      "parent": "b0"
+    },
+    {
+      "id": "b0l14",
+      "label": "Capability 14",
+      "parent": "b0"
+    },
+    {
+      "id": "b0l15",
+      "label": "Capability 15",
+      "parent": "b0"
+    }
+  ]
+}

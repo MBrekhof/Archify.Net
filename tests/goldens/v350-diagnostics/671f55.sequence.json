@@ -1,0 +1,34 @@
+[
+  {
+    "code": "legend/vertical-overflow",
+    "severity": "error",
+    "message": "[legend/vertical-overflow] sequence legend needs 1 rows, which would start at y=396 above the available legend band at y=408.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/meta/legend"
+    },
+    "evidence": {
+      "rowCount": 1,
+      "requiredTopY": 396,
+      "availableTopY": 408,
+      "verifiedRepair": {
+        "kind": "optional-viewbox-height",
+        "scope": "complete-sequence-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/meta/viewBox",
+            "value": [
+              960,
+              494
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored canvas height is flexible, apply these edits together: set /meta/viewBox to [960,494].",
+      "shorten legend labels, hide nonessential entries, or use a wider viewBox"
+    ]
+  }
+]

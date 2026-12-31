@@ -1,0 +1,558 @@
+[
+ {
+  "type": "architecture",
+  "name": "deployment-grid",
+  "source": "examples/deployment-grid.architecture.json as is",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Photo service in production",
+    "locale": "en",
+    "output": "deployment-grid.html",
+    "quality_profile": "showcase",
+    "engineering_profile": "deployment-ownership",
+    "legend": {
+     "entries": {
+      "external": {
+       "label": "Clients"
+      },
+      "cloud": {
+       "label": "Platform team"
+      },
+      "backend": {
+       "label": "Media team"
+      },
+      "database": {
+       "label": "Storage team"
+      }
+     }
+    }
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "author",
+     "type": "external",
+     "icon": "mobile",
+     "label": "Photographer",
+     "sublabel": "Mobile app",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "ingress",
+     "type": "cloud",
+     "icon": "gateway",
+     "label": "Upload gateway",
+     "sublabel": "Public endpoint",
+     "tag": "Platform",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "api",
+     "type": "backend",
+     "icon": "upload",
+     "label": "Upload API",
+     "sublabel": "Accepts JPEG only",
+     "tag": "Media",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "source",
+     "type": "database",
+     "icon": "bucket",
+     "label": "JPEG originals",
+     "sublabel": "Private bucket",
+     "tag": "Storage",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "id": "worker",
+     "type": "backend",
+     "icon": "server",
+     "label": "Image worker",
+     "sublabel": "Builds previews",
+     "tag": "Media",
+     "row": 1,
+     "col": 3
+    },
+    {
+     "id": "preview",
+     "type": "database",
+     "icon": "bucket",
+     "label": "WebP previews",
+     "sublabel": "Private bucket",
+     "tag": "Storage",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "id": "cdn",
+     "type": "cloud",
+     "icon": "cache",
+     "label": "Edge cache",
+     "sublabel": "Fetches on miss",
+     "tag": "Platform",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "reader",
+     "type": "external",
+     "icon": "globe",
+     "label": "Gallery visitor",
+     "sublabel": "Web browser",
+     "row": 1,
+     "col": 0
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "US West",
+     "wraps": [
+      "ingress",
+      "api",
+      "source",
+      "worker",
+      "preview",
+      "cdn"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Private media network",
+     "wraps": [
+      "api",
+      "source",
+      "worker",
+      "preview"
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "id": "upload",
+     "from": "author",
+     "to": "ingress",
+     "label": "HTTPS 443",
+     "variant": "emphasis"
+    },
+    {
+     "id": "forward",
+     "from": "ingress",
+     "to": "api",
+     "label": "mTLS 8443",
+     "variant": "emphasis"
+    },
+    {
+     "id": "store",
+     "from": "api",
+     "to": "source",
+     "label": "PUT JPEG",
+     "variant": "emphasis"
+    },
+    {
+     "id": "notify",
+     "from": "source",
+     "to": "worker",
+     "label": "New object",
+     "variant": "dashed"
+    },
+    {
+     "id": "read",
+     "from": "worker",
+     "to": "source",
+     "label": "GET JPEG"
+    },
+    {
+     "id": "publish",
+     "from": "worker",
+     "to": "preview",
+     "label": "PUT WebP",
+     "variant": "emphasis"
+    },
+    {
+     "id": "fetch",
+     "from": "reader",
+     "to": "cdn",
+     "label": "HTTPS 443"
+    },
+    {
+     "id": "miss",
+     "from": "cdn",
+     "to": "preview",
+     "label": "HTTPS GET"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "emerald",
+     "title": "Upload timing",
+     "items": [
+      "The API confirms the upload once it saves the JPEG. It does not wait for the worker to create the preview."
+     ]
+    },
+    {
+     "dot": "violet",
+     "title": "Public access",
+     "items": [
+      "The edge cache can fetch WebP previews only. Visitors have no direct access to either bucket."
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "web-app-grid",
+  "source": "examples/web-app-grid.architecture.json as is",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Checkout and receipt delivery",
+    "locale": "en",
+    "output": "web-app-grid.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "shop",
+     "type": "frontend",
+     "icon": "globe",
+     "label": "Storefront",
+     "sublabel": "Browser checkout",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "api",
+     "type": "backend",
+     "icon": "server",
+     "label": "Orders API",
+     "sublabel": "Prices and totals",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "queue",
+     "type": "messagebus",
+     "icon": "queue",
+     "label": "Receipt queue",
+     "sublabel": "Order snapshots",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "worker",
+     "type": "backend",
+     "icon": "bot",
+     "label": "Receipt worker",
+     "sublabel": "Email templates",
+     "row": 2,
+     "col": 1
+    },
+    {
+     "id": "catalog",
+     "type": "database",
+     "icon": "search",
+     "label": "Catalog",
+     "sublabel": "Current prices",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "orders",
+     "type": "database",
+     "icon": "database",
+     "label": "Order ledger",
+     "sublabel": "PostgreSQL",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "id": "mail",
+     "type": "external",
+     "icon": "mail",
+     "label": "Mail provider",
+     "sublabel": "Transactional email",
+     "row": 2,
+     "col": 2
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Checkout runtime",
+     "wraps": [
+      "api",
+      "queue",
+      "worker"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Order storage",
+     "wraps": [
+      "catalog",
+      "orders"
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "id": "checkout",
+     "from": "shop",
+     "to": "api",
+     "label": "Submit cart",
+     "variant": "emphasis"
+    },
+    {
+     "id": "prices",
+     "from": "api",
+     "to": "catalog",
+     "label": "Read prices"
+    },
+    {
+     "id": "commit",
+     "from": "api",
+     "to": "orders",
+     "label": "Save order",
+     "variant": "emphasis"
+    },
+    {
+     "id": "confirmation",
+     "from": "api",
+     "to": "shop",
+     "label": "Order ID"
+    },
+    {
+     "id": "enqueue",
+     "from": "api",
+     "to": "queue",
+     "label": "Queue on commit",
+     "variant": "dashed"
+    },
+    {
+     "id": "consume",
+     "from": "queue",
+     "to": "worker",
+     "label": "Receipt job",
+     "variant": "dashed"
+    },
+    {
+     "id": "send",
+     "from": "worker",
+     "to": "mail",
+     "label": "Send email"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "cyan",
+     "title": "Order confirmation",
+     "items": [
+      "The API calculates the total from catalog prices.",
+      "The browser gets an order ID once the order is saved."
+     ]
+    },
+    {
+     "dot": "emerald",
+     "title": "Receipt delivery",
+     "items": [
+      "The worker uses the prices recorded at checkout.",
+      "Mail retries do not create new orders."
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-pitches",
+  "source": "edit of examples/web-app-grid.architecture.json: all four pitches given (grid.mjs:35, not adaptive), tone on two components, a boundary id",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Checkout and receipt delivery",
+    "locale": "en",
+    "output": "web-app-grid.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid",
+    "cellW": 150,
+    "cellH": 64,
+    "gapX": 90,
+    "gapY": 60
+   },
+   "components": [
+    {
+     "id": "shop",
+     "type": "frontend",
+     "icon": "globe",
+     "label": "Storefront",
+     "sublabel": "Browser checkout",
+     "row": 1,
+     "col": 0,
+     "tone": "rose"
+    },
+    {
+     "id": "api",
+     "type": "backend",
+     "icon": "server",
+     "label": "Orders API",
+     "sublabel": "Prices and totals",
+     "row": 0,
+     "col": 1,
+     "tone": "slate"
+    },
+    {
+     "id": "queue",
+     "type": "messagebus",
+     "icon": "queue",
+     "label": "Receipt queue",
+     "sublabel": "Order snapshots",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "worker",
+     "type": "backend",
+     "icon": "bot",
+     "label": "Receipt worker",
+     "sublabel": "Email templates",
+     "row": 2,
+     "col": 1
+    },
+    {
+     "id": "catalog",
+     "type": "database",
+     "icon": "search",
+     "label": "Catalog",
+     "sublabel": "Current prices",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "orders",
+     "type": "database",
+     "icon": "database",
+     "label": "Order ledger",
+     "sublabel": "PostgreSQL",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "id": "mail",
+     "type": "external",
+     "icon": "mail",
+     "label": "Mail provider",
+     "sublabel": "Transactional email",
+     "row": 2,
+     "col": 2
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Checkout runtime",
+     "wraps": [
+      "api",
+      "queue",
+      "worker"
+     ],
+     "id": "runtime"
+    },
+    {
+     "kind": "security-group",
+     "label": "Order storage",
+     "wraps": [
+      "catalog",
+      "orders"
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "id": "checkout",
+     "from": "shop",
+     "to": "api",
+     "label": "Submit cart",
+     "variant": "emphasis"
+    },
+    {
+     "id": "prices",
+     "from": "api",
+     "to": "catalog",
+     "label": "Read prices"
+    },
+    {
+     "id": "commit",
+     "from": "api",
+     "to": "orders",
+     "label": "Save order",
+     "variant": "emphasis"
+    },
+    {
+     "id": "confirmation",
+     "from": "api",
+     "to": "shop",
+     "label": "Order ID"
+    },
+    {
+     "id": "enqueue",
+     "from": "api",
+     "to": "queue",
+     "label": "Queue on commit",
+     "variant": "dashed"
+    },
+    {
+     "id": "consume",
+     "from": "queue",
+     "to": "worker",
+     "label": "Receipt job",
+     "variant": "dashed"
+    },
+    {
+     "id": "send",
+     "from": "worker",
+     "to": "mail",
+     "label": "Send email"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "cyan",
+     "title": "Order confirmation",
+     "items": [
+      "The API calculates the total from catalog prices.",
+      "The browser gets an order ID once the order is saved."
+     ]
+    },
+    {
+     "dot": "emerald",
+     "title": "Receipt delivery",
+     "items": [
+      "The worker uses the prices recorded at checkout.",
+      "Mail retries do not create new orders."
+     ]
+    }
+   ]
+  }
+ }
+]

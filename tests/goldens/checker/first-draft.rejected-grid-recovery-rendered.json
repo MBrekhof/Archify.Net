@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "48088e5e5a4761206f8f3e2f132b348c94fcd2d39ca4b3a3156efa0d46b1a8b2",
-    "bytes": 935467
+    "sha256": "6f1ef430272e14b074a021052a41d081722d04355ef541d257fd7a8971cae850",
+    "bytes": 854422
   },
   "checks": [
     {
@@ -63,22 +63,22 @@
     },
     "metrics": {
       "properCrossings": 0,
-      "resolvedCrossovers": 7,
+      "resolvedCrossovers": 3,
       "ambiguousCorridors": 0,
       "arrowheadCollisions": 0,
       "containerBorderRuns": 0,
       "labelRouteClearanceIssues": 0,
       "labelCanvasOverflowIssues": 0,
-      "minLabelRouteClearance": 6,
+      "minLabelRouteClearance": 13.3,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
       "minProjectedNodeTextPx": 7,
       "maxBends": 4,
       "routesOverSuggestedBends": 1,
-      "maxStretch": 1.272,
+      "maxStretch": 1.226,
       "routesOverSuggestedStretch": 0,
-      "minSegmentPx": 16,
-      "minInteriorSegmentPx": 16,
+      "minSegmentPx": 18,
+      "minInteriorSegmentPx": 18,
       "shortSegmentCount": 0,
       "shortEndpointSegmentCount": 0,
       "shortInteriorSegmentCount": 0,
@@ -92,28 +92,6 @@
     },
     "routeReview": {
       "crossings": [
-        {
-          "left": {
-            "id": "f9",
-            "from": "n7",
-            "to": "n11",
-            "label": "状态非 active 或 Idle",
-            "collectionIndex": 0,
-            "artifactIndex": 1
-          },
-          "right": {
-            "id": "f15",
-            "from": "n8",
-            "to": "n12",
-            "label": "result 或处理错误",
-            "collectionIndex": 6,
-            "artifactIndex": 7
-          },
-          "point": [
-            430.5,
-            280
-          ]
-        },
         {
           "left": {
             "id": "f10",
@@ -132,8 +110,8 @@
             "artifactIndex": 6
           },
           "point": [
-            422.50000000000006,
-            262.00000000000006
+            544,
+            262
           ]
         },
         {
@@ -154,8 +132,8 @@
             "artifactIndex": 6
           },
           "point": [
-            422.5,
-            360
+            544,
+            398.00000000000006
           ]
         },
         {
@@ -176,89 +154,23 @@
             "artifactIndex": 7
           },
           "point": [
-            439.29999999999995,
-            360
-          ]
-        },
-        {
-          "left": {
-            "id": "f12",
-            "from": "n10",
-            "to": "n11",
-            "label": "捕获指定处理异常",
-            "collectionIndex": 3,
-            "artifactIndex": 4
-          },
-          "right": {
-            "id": "f14",
-            "from": "n7",
-            "to": "n12",
-            "label": "中间值或输入错误",
-            "collectionIndex": 5,
-            "artifactIndex": 6
-          },
-          "point": [
-            449.5,
-            595
-          ]
-        },
-        {
-          "left": {
-            "id": "f12",
-            "from": "n10",
-            "to": "n11",
-            "label": "捕获指定处理异常",
-            "collectionIndex": 3,
-            "artifactIndex": 4
-          },
-          "right": {
-            "id": "f15",
-            "from": "n8",
-            "to": "n12",
-            "label": "result 或处理错误",
-            "collectionIndex": 6,
-            "artifactIndex": 7
-          },
-          "point": [
-            439.29999999999995,
-            604
-          ]
-        },
-        {
-          "left": {
-            "id": "f12",
-            "from": "n10",
-            "to": "n11",
-            "label": "捕获指定处理异常",
-            "collectionIndex": 3,
-            "artifactIndex": 4
-          },
-          "right": {
-            "id": "f16",
-            "from": "n9",
-            "to": "n12",
-            "label": "中间值或输入错误",
-            "collectionIndex": 7,
-            "artifactIndex": 8
-          },
-          "point": [
-            422.5,
-            604
+            530,
+            398
           ]
         }
       ],
       "detours": [
         {
           "relationship": {
-            "id": "f11",
-            "from": "n9",
+            "id": "f12",
+            "from": "n10",
             "to": "n11",
-            "label": "请求结束或 EOF",
-            "collectionIndex": 2,
-            "artifactIndex": 3
+            "label": "捕获指定处理异常",
+            "collectionIndex": 3,
+            "artifactIndex": 4
           },
           "bends": 4,
-          "stretch": 1.272
+          "stretch": 1.226
         }
       ]
     },
@@ -272,13 +184,13 @@
       "availableDiagramWidth": 930,
       "actualBudgetPx": 930,
       "limit": "legacy",
-      "requestedTargetPx": null,
-      "requestedTargetMet": null,
+      "requestedTargetPx": 10,
+      "requestedTargetMet": false,
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
         "kind": "node",
-        "id": "n7"
+        "id": "n10"
       },
       "minimumSourceTextPx": 7,
       "minimumProjectedTextPx": 7,

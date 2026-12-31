@@ -1,0 +1,112 @@
+[
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase class label \"Publishes the verified settlement report to the accounting service\" on relationships[4] id \"e4\" \"c2\" -> \"c5\" label \"Publishes the verified settlement report to the accounting service\" is 3.3px from relationships[0] id \"e0\" \"c0\" -> \"c1\" label \"Publishes the verified settlement report to the accounting service\" segment 0 [580, 74] -> [580, 158] (label rect [178, 110, 399, 14]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+    "subject": {
+      "diagramType": "class",
+      "collection": "relationships",
+      "index": 4,
+      "id": "e4",
+      "from": "c2",
+      "to": "c5"
+    },
+    "evidence": {
+      "label": "Publishes the verified settlement report to the accounting service",
+      "otherRelationship": {
+        "diagramType": "class",
+        "collection": "relationships",
+        "index": 0,
+        "id": "e0",
+        "from": "c0",
+        "to": "c1"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 3.3,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "id": "e4",
+          "from": "c2",
+          "to": "c5",
+          "kind": "dependency",
+          "label": "Publishes the verified settlement report to the accounting service"
+        },
+        "relationIndex": 4,
+        "label": "Publishes the verified settlement report to the accounting service",
+        "x": 178,
+        "y": 110,
+        "width": 398.74,
+        "height": 14,
+        "lx": 377.37,
+        "ly": 120
+      },
+      "from": [
+        580,
+        74
+      ],
+      "to": [
+        580,
+        158
+      ]
+    },
+    "supportedFixes": [
+      "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+    ]
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase class label \"Publishes the verified settlement report to the accounting service\" on relationships[4] id \"e4\" \"c2\" -> \"c5\" label \"Publishes the verified settlement report to the accounting service\" is 0px from relationships[1] id \"e1\" \"c0\" -> \"c2\" label \"Publishes the verified settlement report to the accounting service\" segment 1 [376, 57] -> [376, 175] (label rect [178, 110, 399, 14]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+    "subject": {
+      "diagramType": "class",
+      "collection": "relationships",
+      "index": 4,
+      "id": "e4",
+      "from": "c2",
+      "to": "c5"
+    },
+    "evidence": {
+      "label": "Publishes the verified settlement report to the accounting service",
+      "otherRelationship": {
+        "diagramType": "class",
+        "collection": "relationships",
+        "index": 1,
+        "id": "e1",
+        "from": "c0",
+        "to": "c2"
+      },
+      "segmentIndex": 1,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "id": "e4",
+          "from": "c2",
+          "to": "c5",
+          "kind": "dependency",
+          "label": "Publishes the verified settlement report to the accounting service"
+        },
+        "relationIndex": 4,
+        "label": "Publishes the verified settlement report to the accounting service",
+        "x": 178,
+        "y": 110,
+        "width": 398.74,
+        "height": 14,
+        "lx": 377.37,
+        "ly": 120
+      },
+      "from": [
+        376,
+        57
+      ],
+      "to": [
+        376,
+        175
+      ]
+    },
+    "supportedFixes": [
+      "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+    ]
+  }
+]

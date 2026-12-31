@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Services",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "entry",
+      "type": "frontend",
+      "label": "ENTRY",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "gateway",
+      "type": "backend",
+      "label": "GATEWAY",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "s0",
+      "type": "database",
+      "label": "S0",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "s1",
+      "type": "database",
+      "label": "S1",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "s2",
+      "type": "database",
+      "label": "S2",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "s3",
+      "type": "database",
+      "label": "S3",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "sink",
+      "type": "external",
+      "label": "SINK",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "c0",
+      "type": "frontend",
+      "label": "C0",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "c1",
+      "type": "frontend",
+      "label": "C1",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "c2",
+      "type": "frontend",
+      "label": "C2",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "c3",
+      "type": "frontend",
+      "label": "C3",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "c4",
+      "type": "frontend",
+      "label": "C4",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "c5",
+      "type": "frontend",
+      "label": "C5",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "c6",
+      "type": "frontend",
+      "label": "C6",
+      "sublabel": "Read data"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Stores",
+      "wraps": [
+        "s0",
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Sink",
+      "wraps": [
+        "sink"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "entry",
+      "to": "gateway",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gateway",
+      "to": "s0",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gateway",
+      "to": "s1",
+      "label": "Request"
+    },
+    {
+      "from": "gateway",
+      "to": "s2",
+      "label": "Request"
+    },
+    {
+      "from": "gateway",
+      "to": "s3",
+      "label": "Request"
+    },
+    {
+      "from": "gateway",
+      "to": "sink",
+      "label": "Request"
+    },
+    {
+      "from": "c0",
+      "to": "s0",
+      "label": "Request"
+    },
+    {
+      "from": "c1",
+      "to": "s1",
+      "label": "Request"
+    },
+    {
+      "from": "c2",
+      "to": "s2",
+      "label": "Request"
+    },
+    {
+      "from": "c3",
+      "to": "s3",
+      "label": "Request"
+    },
+    {
+      "from": "c4",
+      "to": "s0",
+      "label": "Request"
+    },
+    {
+      "from": "c5",
+      "to": "s1",
+      "label": "Request"
+    },
+    {
+      "from": "c6",
+      "to": "s2",
+      "label": "Request"
+    }
+  ]
+}

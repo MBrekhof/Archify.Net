@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Account data",
+    "quality_profile": "showcase",
+    "output": "accounts.html"
+  },
+  "entities": [
+    {
+      "id": "accounts",
+      "label": "accounts",
+      "tag": "Users",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "email",
+          "type": "TEXT"
+        },
+        {
+          "name": "locale",
+          "type": "TEXT"
+        },
+        {
+          "name": "status",
+          "type": "TEXT"
+        },
+        {
+          "name": "address",
+          "type": "TEXT"
+        }
+      ]
+    },
+    {
+      "id": "billing",
+      "label": "billing",
+      "tag": "Account data",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    },
+    {
+      "id": "teams",
+      "label": "teams",
+      "tag": "Account data",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "label": "orders",
+      "tag": "Account data",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    },
+    {
+      "id": "sessions",
+      "label": "sessions",
+      "tag": "Account data",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    },
+    {
+      "id": "prefs",
+      "label": "prefs",
+      "tag": "Account data",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "ref_prefs",
+      "from": "prefs",
+      "to": "accounts",
+      "identifying": false,
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "has"
+    },
+    {
+      "id": "ref_teams",
+      "from": "teams",
+      "to": "accounts",
+      "identifying": false,
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "for"
+    },
+    {
+      "id": "ref_orders",
+      "from": "orders",
+      "to": "accounts",
+      "identifying": true,
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "owns"
+    },
+    {
+      "id": "ref_billing",
+      "from": "billing",
+      "to": "accounts",
+      "identifying": false,
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "owns"
+    },
+    {
+      "id": "ref_sessions",
+      "from": "sessions",
+      "to": "accounts",
+      "identifying": false,
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "owns"
+    }
+  ]
+}

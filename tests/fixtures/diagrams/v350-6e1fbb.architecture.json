@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+      640,
+      360
+    ]
+  },
+  "components": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "pos": [
+        80,
+        80
+      ],
+      "size": [
+        120,
+        80
+      ]
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "B",
+      "pos": [
+        85,
+        80
+      ],
+      "size": [
+        120,
+        80
+      ]
+    },
+    {
+      "id": "c",
+      "type": "backend",
+      "label": "C",
+      "pos": [
+        465,
+        80
+      ],
+      "size": [
+        120,
+        80
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "b",
+      "to": "c",
+      "route": "straight",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ]
+}

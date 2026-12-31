@@ -3,147 +3,147 @@
   "diagram_type": "workflow",
   "contract": "readable-v2",
   "viewBox": [
-    814,
-    786
+    1344,
+    906
   ],
   "requiredViewBox": [
-    814,
-    786
+    1344,
+    906
   ],
   "columns": [
-    94,
-    214,
-    348,
-    472,
+    142,
+    342,
     596,
-    726
+    804,
+    1012,
+    1222
   ],
   "nodes": [
     {
       "id": "send",
       "lane": "client",
       "col": 0,
-      "x": 48,
-      "y": 94,
-      "width": 92,
-      "height": 52
+      "x": 54,
+      "y": 83,
+      "width": 176,
+      "height": 72
     },
     {
       "id": "stream",
       "lane": "client",
       "col": 3,
-      "x": 426,
-      "y": 94,
-      "width": 92,
-      "height": 52
+      "x": 716,
+      "y": 83,
+      "width": 176,
+      "height": 72
     },
     {
       "id": "approve",
       "lane": "client",
       "col": 4,
-      "x": 550,
-      "y": 94,
-      "width": 92,
-      "height": 52
+      "x": 924,
+      "y": 83,
+      "width": 176,
+      "height": 72
     },
     {
       "id": "ingest",
       "lane": "server",
       "col": 1,
-      "x": 168,
-      "y": 220,
-      "width": 92,
-      "height": 52
+      "x": 254,
+      "y": 246,
+      "width": 176,
+      "height": 72
     },
     {
       "id": "route",
       "lane": "server",
       "col": 2,
-      "x": 302,
-      "y": 220,
-      "width": 92,
-      "height": 52
+      "x": 508,
+      "y": 246,
+      "width": 176,
+      "height": 72
     },
     {
       "id": "relay",
       "lane": "server",
       "col": 3,
-      "x": 426,
-      "y": 220,
-      "width": 92,
-      "height": 52
+      "x": 716,
+      "y": 246,
+      "width": 176,
+      "height": 72
     },
     {
       "id": "inputDeny",
       "lane": "policy",
       "col": 1,
-      "x": 168,
-      "y": 346,
-      "width": 92,
-      "height": 52
+      "x": 254,
+      "y": 399,
+      "width": 176,
+      "height": 72
     },
     {
       "id": "toolGate",
       "lane": "policy",
       "col": 4,
-      "x": 550,
-      "y": 338,
-      "width": 92,
-      "height": 68
+      "x": 924,
+      "y": 394,
+      "width": 176,
+      "height": 82
     },
     {
       "id": "resultGate",
       "lane": "policy",
       "col": 5,
-      "x": 674,
-      "y": 346,
-      "width": 104,
-      "height": 52
+      "x": 1132,
+      "y": 399,
+      "width": 180,
+      "height": 72
     },
     {
       "id": "turn",
       "lane": "runner",
       "col": 3,
-      "x": 426,
-      "y": 464,
-      "width": 92,
-      "height": 68
+      "x": 716,
+      "y": 552,
+      "width": 176,
+      "height": 82
     },
     {
       "id": "dispatch",
       "lane": "runner",
       "col": 4,
-      "x": 550,
-      "y": 472,
-      "width": 92,
-      "height": 52
+      "x": 924,
+      "y": 557,
+      "width": 176,
+      "height": 72
     },
     {
       "id": "exec",
       "lane": "runner",
       "col": 5,
-      "x": 680,
-      "y": 472,
-      "width": 92,
-      "height": 52
+      "x": 1132,
+      "y": 557,
+      "width": 180,
+      "height": 72
     },
     {
       "id": "native",
       "lane": "harness",
       "col": 2,
-      "x": 302,
-      "y": 598,
-      "width": 92,
-      "height": 52
+      "x": 508,
+      "y": 710,
+      "width": 176,
+      "height": 72
     },
     {
       "id": "loop",
       "lane": "harness",
       "col": 3,
-      "x": 426,
-      "y": 598,
-      "width": 92,
-      "height": 52
+      "x": 716,
+      "y": 710,
+      "width": 176,
+      "height": 72
     }
   ],
   "edges": [
@@ -153,12 +153,12 @@
       "to": "toolGate",
       "points": [
         [
-          596,
-          146
+          998,
+          155
         ],
         [
-          596,
-          338
+          998,
+          394
         ]
       ]
     },
@@ -168,12 +168,12 @@
       "to": "toolGate",
       "points": [
         [
-          596,
-          472
+          1012,
+          557
         ],
         [
-          596,
-          406
+          1012,
+          476
         ]
       ]
     },
@@ -183,12 +183,12 @@
       "to": "resultGate",
       "points": [
         [
-          726,
-          472
+          1222,
+          557
         ],
         [
-          726,
-          398
+          1222,
+          471
         ]
       ]
     },
@@ -198,20 +198,12 @@
       "to": "approve",
       "points": [
         [
-          642,
-          372
+          1026,
+          394
         ],
         [
-          658,
-          372
-        ],
-        [
-          658,
-          120
-        ],
-        [
-          642,
-          120
+          1026,
+          155
         ]
       ]
     },
@@ -221,24 +213,24 @@
       "to": "exec",
       "points": [
         [
-          620,
-          406
+          1100,
+          435
         ],
         [
-          620,
-          422
+          1125,
+          435
         ],
         [
-          650,
-          422
+          1125,
+          541
         ],
         [
-          650,
-          498
+          1198,
+          541
         ],
         [
-          680,
-          498
+          1198,
+          557
         ]
       ]
     },
@@ -248,12 +240,12 @@
       "to": "inputDeny",
       "points": [
         [
-          214,
-          272
+          342,
+          318
         ],
         [
-          214,
-          346
+          342,
+          399
         ]
       ]
     },
@@ -263,12 +255,12 @@
       "to": "route",
       "points": [
         [
-          260,
-          246
+          430,
+          282
         ],
         [
-          302,
-          246
+          508,
+          282
         ]
       ]
     },
@@ -278,16 +270,16 @@
       "to": "dispatch",
       "points": [
         [
-          518,
-          631
+          892,
+          760
         ],
         [
-          596,
-          631
+          1012,
+          760
         ],
         [
-          596,
-          524
+          1012,
+          629
         ]
       ]
     },
@@ -297,12 +289,12 @@
       "to": "stream",
       "points": [
         [
-          472,
-          220
+          804,
+          246
         ],
         [
-          472,
-          146
+          804,
+          155
         ]
       ]
     },
@@ -312,24 +304,24 @@
       "to": "loop",
       "points": [
         [
-          778,
-          372
+          1312,
+          435
         ],
         [
-          798,
-          372
+          1328,
+          435
         ],
         [
-          798,
-          666
+          1328,
+          811.5
         ],
         [
-          472,
-          666
+          804,
+          811.5
         ],
         [
-          472,
-          650
+          804,
+          782
         ]
       ]
     },
@@ -339,12 +331,12 @@
       "to": "native",
       "points": [
         [
-          348,
-          272
+          596,
+          318
         ],
         [
-          348,
-          598
+          596,
+          710
         ]
       ]
     },
@@ -354,20 +346,20 @@
       "to": "turn",
       "points": [
         [
-          394,
-          246
+          684,
+          282
         ],
         [
-          410,
-          246
+          700,
+          282
         ],
         [
-          410,
-          498
+          700,
+          593
         ],
         [
-          426,
-          498
+          716,
+          593
         ]
       ]
     },
@@ -377,16 +369,16 @@
       "to": "ingest",
       "points": [
         [
-          140,
-          120
+          230,
+          119
         ],
         [
-          214,
-          120
+          342,
+          119
         ],
         [
-          214,
-          220
+          342,
+          246
         ]
       ]
     },
@@ -396,12 +388,12 @@
       "to": "loop",
       "points": [
         [
-          472,
-          532
+          804,
+          634
         ],
         [
-          472,
-          598
+          804,
+          710
         ]
       ]
     },
@@ -411,12 +403,12 @@
       "to": "relay",
       "points": [
         [
-          472,
-          464
+          804,
+          552
         ],
         [
-          472,
-          272
+          804,
+          318
         ]
       ]
     }
@@ -425,122 +417,122 @@
     {
       "edge": "approve-gate",
       "label": "批准后重试",
-      "x": 596,
-      "y": 242,
-      "width": 58,
-      "height": 14
+      "x": 953,
+      "y": 274.5,
+      "width": 74,
+      "height": 22
     },
     {
       "edge": "dispatch-gate",
       "label": "tools/call",
-      "x": 596,
-      "y": 439,
-      "width": 58,
-      "height": 14
+      "x": 969,
+      "y": 539.75,
+      "width": 74,
+      "height": 22
     },
     {
       "edge": "exec-result",
       "label": "工具输出",
-      "x": 726,
-      "y": 435,
-      "width": 48.4,
-      "height": 14
+      "x": 1259.5,
+      "y": 538.5,
+      "width": 63,
+      "height": 22
     },
     {
       "edge": "gate-approve",
       "label": "ASK",
-      "x": 658,
-      "y": 246,
-      "width": 30,
-      "height": 14
+      "x": 1056,
+      "y": 274.5,
+      "width": 44,
+      "height": 22
     },
     {
       "edge": "gate-exec",
       "label": "ALLOW",
-      "x": 665,
-      "y": 488,
-      "width": 34,
-      "height": 14
+      "x": 1161.5,
+      "y": 544,
+      "width": 46,
+      "height": 22
     },
     {
       "edge": "ingest-deny",
       "label": "DENY / 未批准",
-      "x": 214,
-      "y": 309,
-      "width": 72.4,
-      "height": 14
+      "x": 290.5,
+      "y": 381.75,
+      "width": 91,
+      "height": 22
     },
     {
       "edge": "ingest-route",
       "label": "ALLOW",
-      "x": 281,
-      "y": 236,
-      "width": 34,
-      "height": 14
+      "x": 465,
+      "y": 285,
+      "width": 46,
+      "height": 22
     },
     {
       "edge": "loop-dispatch",
       "label": "action_required",
-      "x": 557,
-      "y": 621,
-      "width": 82,
-      "height": 14
+      "x": 952,
+      "y": 763,
+      "width": 102,
+      "height": 22
     },
     {
       "edge": "relay-stream",
       "label": "response.* / status",
-      "x": 472,
-      "y": 183,
-      "width": 101.2,
-      "height": 14
+      "x": 804,
+      "y": 205.5,
+      "width": 86,
+      "height": 37
     },
     {
       "edge": "result-loop",
       "label": "结果回传 · 继续循环",
-      "x": 635,
-      "y": 656,
-      "width": 101.2,
-      "height": 14
+      "x": 1066,
+      "y": 814.5,
+      "width": 74,
+      "height": 37
     },
     {
       "edge": "route-native",
       "label": "native 会话",
-      "x": 348,
-      "y": 435,
-      "width": 62.8,
-      "height": 14
+      "x": 550,
+      "y": 419,
+      "width": 80,
+      "height": 22
     },
     {
       "edge": "route-turn",
       "label": "持久化 + 转发",
-      "x": 410,
-      "y": 372,
-      "width": 72.4,
-      "height": 14
+      "x": 700,
+      "y": 440.5,
+      "width": 91,
+      "height": 22
     },
     {
       "edge": "send-ingest",
       "label": "message",
-      "x": 177,
-      "y": 110,
-      "width": 43.6,
-      "height": 14
+      "x": 286,
+      "y": 122,
+      "width": 58,
+      "height": 22
     },
     {
       "edge": "turn-loop",
       "label": "流式回合",
-      "x": 472,
-      "y": 565,
-      "width": 48.4,
-      "height": 14
+      "x": 758.5,
+      "y": 694,
+      "width": 63,
+      "height": 22
     },
     {
       "edge": "turn-relay",
       "label": "SSE 事件",
-      "x": 472,
-      "y": 368,
-      "width": 48.4,
-      "height": 14
+      "x": 804,
+      "y": 440,
+      "width": 63,
+      "height": 22
     }
   ],
   "diagnostics": []

@@ -1,0 +1,332 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Task dispatch",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "types": [
+    {
+      "id": "queue",
+      "label": "queue",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "dispatch0",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch1",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch2",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch3",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch4",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch5",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch6",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch7",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        }
+      ]
+    },
+    {
+      "id": "scheduler",
+      "label": "scheduler",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "dispatch0",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch1",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch2",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch3",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch4",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch5",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch6",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch7",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        }
+      ]
+    },
+    {
+      "id": "dispatcher",
+      "label": "dispatcher",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "dispatch0",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch1",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch2",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch3",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch4",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch5",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch6",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch7",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        }
+      ]
+    },
+    {
+      "id": "processor",
+      "label": "processor",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "dispatch0",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch1",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch2",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch3",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch4",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch5",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch6",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch7",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "label": "store",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "dispatch0",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch1",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch2",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch3",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch4",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch5",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch6",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch7",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        }
+      ]
+    },
+    {
+      "id": "reporter",
+      "label": "reporter",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "dispatch0",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch1",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch2",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch3",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch4",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch5",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch6",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        },
+        {
+          "name": "dispatch7",
+          "parameters": "task: WorkRequest, queue: Queue",
+          "returns": "DeliveryResult"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "e0",
+      "from": "queue",
+      "to": "scheduler",
+      "kind": "dependency",
+      "label": "uses"
+    },
+    {
+      "id": "e1",
+      "from": "scheduler",
+      "to": "dispatcher",
+      "kind": "dependency",
+      "label": "uses"
+    },
+    {
+      "id": "e2",
+      "from": "dispatcher",
+      "to": "processor",
+      "kind": "dependency",
+      "label": "uses"
+    },
+    {
+      "id": "e3",
+      "from": "processor",
+      "to": "store",
+      "kind": "dependency",
+      "label": "uses"
+    },
+    {
+      "id": "e4",
+      "from": "store",
+      "to": "reporter",
+      "kind": "dependency",
+      "label": "uses"
+    }
+  ]
+}

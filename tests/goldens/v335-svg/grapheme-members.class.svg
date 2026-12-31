@@ -91,16 +91,16 @@
             <text data-detail="context" data-class-member="attributes" data-class-continuation="" x="64" y="254" class="t-primary cl-member" font-size="11"><tspan class="t-muted cl-type-ref">👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧</tspan></text>
             <text data-detail="context" data-class-member="attributes" data-class-continuation="" x="64" y="274" class="t-primary cl-member" font-size="11"><tspan class="t-muted cl-type-ref">👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧</tspan></text>
             <text data-detail="context" data-class-member="attributes" data-class-continuation="" x="64" y="294" class="t-primary cl-member" font-size="11"><tspan class="t-muted cl-type-ref">👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧</tspan></text>
-            <text data-detail="context" data-class-member="attributes" data-class-continuation="" x="64" y="314" class="t-primary cl-member" font-size="11">👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧<tspan class="t-muted cl-punct">:</tspan> <tspan class="t-muted cl-type-ref">Badg</tspan></text>
-            <text data-detail="context" data-class-member="attributes" data-class-continuation="" x="64" y="334" class="t-primary cl-member" font-size="11"><tspan class="t-muted cl-type-ref">e</tspan></text>
+            <text data-detail="context" data-class-member="attributes" data-class-continuation="" x="64" y="314" class="t-primary cl-member" font-size="11">👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧:</text>
+            <text data-detail="context" data-class-member="attributes" data-class-continuation="" x="64" y="334" class="t-primary cl-member" font-size="11"><tspan class="t-muted cl-type-ref">Badge</tspan></text>
           </g>
           <g data-detail="context" data-class-compartment="methods">
             <line x1="32" y1="344" x2="332" y2="344" class="cl-rule" stroke-width="1"/>
             <rect x="36" y="350" width="292" height="118" rx="4" class="cl-zebra"/><rect x="44" y="353.5" width="14" height="14" rx="4" class="cl-vis-chip cl-vis-public"/><text x="51" y="364" class="t-muted cl-vis cl-vis-public" font-size="11" text-anchor="middle">+</text><text data-detail="context" data-class-member="methods" x="64" y="364" class="t-primary cl-member" font-size="11">notify<tspan class="t-muted cl-punct">(</tspan></text>
-            <text data-detail="context" data-class-member="methods" data-class-continuation="" x="77.19999999999999" y="384" class="t-primary cl-member" font-size="11">channel<tspan class="t-muted cl-punct">:</tspan> <tspan class="t-muted cl-type-ref">ááááááááááááá</tspan></text>
+            <text data-detail="context" data-class-member="methods" data-class-continuation="" x="77.19999999999999" y="384" class="t-primary cl-member" font-size="11">channel:</text>
             <text data-detail="context" data-class-member="methods" data-class-continuation="" x="77.19999999999999" y="404" class="t-primary cl-member" font-size="11"><tspan class="t-muted cl-type-ref">áááááááááááááááááá</tspan></text>
             <text data-detail="context" data-class-member="methods" data-class-continuation="" x="77.19999999999999" y="424" class="t-primary cl-member" font-size="11"><tspan class="t-muted cl-type-ref">áááááááááááááááááá</tspan></text>
-            <text data-detail="context" data-class-member="methods" data-class-continuation="" x="77.19999999999999" y="444" class="t-primary cl-member" font-size="11"><tspan class="t-muted cl-type-ref">á</tspan></text>
+            <text data-detail="context" data-class-member="methods" data-class-continuation="" x="77.19999999999999" y="444" class="t-primary cl-member" font-size="11"><tspan class="t-muted cl-type-ref">áááááááááááááá</tspan></text>
             <text data-detail="context" data-class-member="methods" data-class-continuation="" x="64" y="464" class="t-primary cl-member" font-size="11"><tspan class="t-muted cl-punct">)</tspan><tspan class="t-muted cl-punct">:</tspan> <tspan class="t-muted cl-type-ref">void</tspan></text>
           </g>
         </g>

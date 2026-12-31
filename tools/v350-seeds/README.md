@@ -1,0 +1,31 @@
+# v3.5.0 seeds (PORT-050)
+
+Inputs for behaviour of archify v3.5.0 that no older fixture reaches. `node tools/capture-fixtures.mjs` renders each one
+with Node and writes `tests/fixtures/diagrams/v350-<name>.<type>.json` plus its golden: the `<svg>` element
+(`tests/goldens/v350-svg/`) or, for a seed with `fails`, the CLI's JSON diagnostics (`tests/goldens/v350-diagnostics/`).
+The rows join `v335-svg-manifest.json` and `v335-diagnostics-manifest.json`; `ParityTests` reads both.
+
+One file per chain card of the PORT-049 plan: the card that turns the rows green (`C4` = PORT-053 … `C15` = PORT-064).
+A seed is `{type, name, source, reach, fails?, doc}`; `reach` is a regex on the SVG, or on a diagnostic code.
+
+**How they were picked.** Every document upstream's own test suite hands to a renderer was collected (about 4,400) and
+rendered under V8 function coverage. A greedy pick then took the fewest documents that run every renderer function the
+older fixtures do not, plus the first input for each diagnostic code they never produce. The retry seeds in C13 and C14 come from a random search. `source` names the functions.
+The capture checks `reach`, not the coverage: repeat the measurement at the next re-pin.
+
+**Not covered**: no document reaches these.
+
+- Only with `ARCHIFY_AUTOMATIC_REFLOW=1`, which the port leaves out (PORT-049 decision 7): `lifecycle/serpentine.mjs`,
+  `lifecycle/leader-captions.mjs`, `shared/stacked-routes.mjs`, `sequence/reflow.mjs`,
+  `dataflow-compiler.mjs#compileStageCandidate`. (The retry with wider stages in the default path, :82-92, has two seeds.)
+- The workflow `rescue` retry of the default path (workflow-compiler.mjs:1675) succeeding: a random search found only inputs
+  where it runs and fails (`retry-rescue-fails`).
+- `workflow-compiler.mjs#feedbackFailure`, `workflow-layout.mjs#searchGroupCaptionOrders`,
+  `workflow-return-fan.mjs#blockedReturnBranch`.
+- `ordered-lanes.mjs` from `throughTracks` on, `row-bypasses.mjs#swapBranches`, `through-lanes.mjs#crowdedFork`,
+  `dataflow-tracks.mjs#relayDiagonals`.
+- `banded-frames.mjs#packGrid` and its helpers, `hub-trunks.mjs#assignPorts` and `#assignLanes`,
+  `architecture-channels.mjs#arrangeBanks`, the shared and stacked returns of `frame-attachment-lanes.mjs`,
+  `frame-attachment-placement.mjs#placeIsolatedPeers`, `automatic-placement.mjs#sweepColumns`,
+  `automatic-placement-candidates.mjs#strongestLayerOrder` and `#directedColumnCandidates`,
+  `component-ranks.mjs#adjacentToFrame`.

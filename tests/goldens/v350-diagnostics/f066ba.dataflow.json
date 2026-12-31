@@ -1,0 +1,25 @@
+[
+  {
+    "code": "dataflow/self-loop",
+    "severity": "error",
+    "message": "Flow 0 id \"retry\" \"Retry\" connects node \"source\" to itself without an explicit detour — automatic Dataflow routing cannot lay out a self-loop; connect two distinct nodes, provide explicit via waypoints with fromSide/toSide around the node, or describe the internal loop in a node sublabel; alternatively, move the loop description into a card.",
+    "subject": {
+      "diagramType": "dataflow",
+      "collection": "flows",
+      "index": 0,
+      "id": "retry",
+      "from": "source",
+      "to": "source",
+      "path": "/flows/0"
+    },
+    "evidence": {
+      "node": "source"
+    },
+    "supportedFixes": [
+      "Update /flows/0/from or /flows/0/to to connect two distinct nodes.",
+      "Add explicit via waypoints and fromSide/toSide on /flows/0 that route outside node \"source\".",
+      "Remove /flows/0 and describe the internal loop in a node sublabel.",
+      "Remove /flows/0 and describe the internal loop in a card."
+    ]
+  }
+]

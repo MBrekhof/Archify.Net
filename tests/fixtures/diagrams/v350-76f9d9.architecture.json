@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Services",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "shell",
+      "type": "frontend",
+      "label": "SHELL",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "desk",
+      "type": "frontend",
+      "label": "DESK",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "check",
+      "type": "backend",
+      "label": "CHECK",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "events",
+      "type": "backend",
+      "label": "EVENTS",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "run",
+      "type": "backend",
+      "label": "RUN",
+      "sublabel": "CSV · JSON · Plain text"
+    },
+    {
+      "id": "select",
+      "type": "backend",
+      "label": "SELECT",
+      "sublabel": "CSV · JSON · Plain text"
+    },
+    {
+      "id": "local",
+      "type": "backend",
+      "label": "LOCAL",
+      "sublabel": "CSV · JSON · Plain text"
+    },
+    {
+      "id": "driver",
+      "type": "backend",
+      "label": "DRIVER",
+      "sublabel": "CSV · JSON · Plain text"
+    },
+    {
+      "id": "box",
+      "type": "backend",
+      "label": "BOX",
+      "sublabel": "CSV · JSON · Plain text"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "STORE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "provider",
+      "type": "external",
+      "label": "PROVIDER",
+      "sublabel": "Read data"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Control",
+      "wraps": [
+        "api",
+        "check",
+        "events"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Execution",
+      "wraps": [
+        "run",
+        "select",
+        "local",
+        "driver",
+        "box"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "shell",
+      "to": "api",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "desk",
+      "to": "api",
+      "label": "Request"
+    },
+    {
+      "from": "api",
+      "to": "check",
+      "label": "Request"
+    },
+    {
+      "from": "check",
+      "to": "events",
+      "label": "Request"
+    },
+    {
+      "from": "api",
+      "to": "store",
+      "label": "Request"
+    },
+    {
+      "from": "api",
+      "to": "run",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "run",
+      "to": "select",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "select",
+      "to": "local",
+      "label": "Request"
+    },
+    {
+      "from": "select",
+      "to": "driver",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "driver",
+      "to": "box",
+      "label": "Request"
+    },
+    {
+      "from": "driver",
+      "to": "provider",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "run",
+      "to": "events",
+      "label": "Request"
+    },
+    {
+      "from": "events",
+      "to": "desk",
+      "label": "Request"
+    },
+    {
+      "from": "events",
+      "to": "shell",
+      "label": "Request"
+    }
+  ]
+}

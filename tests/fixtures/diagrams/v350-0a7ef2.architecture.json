@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Storage boundary",
+    "output": "border.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "producer",
+      "type": "backend",
+      "label": "Producer",
+      "pos": [
+        100,
+        80
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Storage",
+      "pos": [
+        100,
+        280
+      ],
+      "size": [
+        180,
+        72
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "producer",
+      "to": "store",
+      "label": "Persist",
+      "fromSide": "right",
+      "toSide": "right",
+      "via": [
+        [
+          304,
+          116
+        ],
+        [
+          304,
+          316
+        ]
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Stored data",
+      "wraps": [
+        "store"
+      ],
+      "pad": 24
+    }
+  ]
+}

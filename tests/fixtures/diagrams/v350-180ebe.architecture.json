@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Service dependencies",
+    "output": "chart.html"
+  },
+  "components": [
+    {
+      "id": "entry",
+      "label": "Entry",
+      "type": "backend",
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "hub-0",
+      "label": "Hub-0",
+      "type": "backend",
+      "size": [
+        140,
+        108
+      ]
+    },
+    {
+      "id": "hub-1",
+      "label": "Hub-1",
+      "type": "backend",
+      "size": [
+        140,
+        108
+      ]
+    },
+    {
+      "id": "store-0",
+      "label": "Store-0",
+      "type": "backend",
+      "size": [
+        145,
+        64
+      ]
+    },
+    {
+      "id": "store-1",
+      "label": "Store-1",
+      "type": "backend",
+      "size": [
+        145,
+        64
+      ]
+    },
+    {
+      "id": "store-2",
+      "label": "Store-2",
+      "type": "backend",
+      "size": [
+        145,
+        64
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "entry",
+      "to": "hub-0",
+      "label": "Start request"
+    },
+    {
+      "from": "hub-0",
+      "to": "store-0"
+    },
+    {
+      "from": "hub-0",
+      "to": "store-1"
+    },
+    {
+      "from": "hub-0",
+      "to": "store-2"
+    },
+    {
+      "from": "hub-1",
+      "to": "store-0"
+    },
+    {
+      "from": "hub-1",
+      "to": "store-1"
+    },
+    {
+      "from": "hub-1",
+      "to": "store-2"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Label \"send\" overlaps node \"a\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [73, 109, 30, 14]\n  node \"a\" rect: [42, 93, 92, 52]\n  Suggested fix: set labelAt [88, 159] (below); or set labelAt [88, 85] (above)",
+    "subject": {
+      "diagramType": "workflow"
+    },
+    "evidence": {},
+    "supportedFixes": []
+  }
+]

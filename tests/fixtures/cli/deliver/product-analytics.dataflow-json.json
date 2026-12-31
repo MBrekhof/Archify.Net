@@ -9,7 +9,7 @@
     "product-analytics.dataflow.json": "upstream/examples/product-analytics.dataflow.json"
   },
   "exit": 0,
-  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"dataflow\",\n  \"input\": \"<WORK>\\\\product-analytics.dataflow.json\",\n  \"output\": \"<WORK>\\\\examples\\\\dataflow-product-analytics.html\",\n  \"specification\": {\n    \"sha256\": \"87fc96f3e821e1700e886a3b2cf14ca2e2afd190419f93f4d3bffce8d71647ea\",\n    \"bytes\": 5001\n  },\n  \"artifact\": {\n    \"sha256\": \"188d9e7498b14ca781d28a0fc91a61d64b9b6f7284baf223106f5b866bd328ae\",\n    \"bytes\": 943050\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"showcase\",\n    \"compositionStatus\": \"pass\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"dataflow\",\n  \"input\": \"<WORK>\\\\product-analytics.dataflow.json\",\n  \"output\": \"<WORK>\\\\examples\\\\dataflow-product-analytics.html\",\n  \"specification\": {\n    \"sha256\": \"fed2525ead56cde91b0be21914307ce25f567d6c949d9757221875089543ca15\",\n    \"bytes\": 4975\n  },\n  \"artifact\": {\n    \"sha256\": \"48a8af44ac28a76e85c47501135be7315af5099ec090260afd1d9ea8d3179859\",\n    \"bytes\": 863824\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"showcase\",\n    \"compositionStatus\": \"pass\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
   "stderr": "",
   "entries": [
     "examples",
@@ -18,6 +18,6 @@
     "product-analytics.dataflow.json"
   ],
   "sidecars": {
-    "examples\\dataflow-product-analytics.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"dataflow\",\n  \"input\": \"<WORK>\\\\product-analytics.dataflow.json\",\n  \"output\": \"<WORK>\\\\examples\\\\dataflow-product-analytics.html\",\n  \"specification\": {\n    \"sha256\": \"87fc96f3e821e1700e886a3b2cf14ca2e2afd190419f93f4d3bffce8d71647ea\",\n    \"bytes\": 5001\n  },\n  \"artifact\": {\n    \"sha256\": \"188d9e7498b14ca781d28a0fc91a61d64b9b6f7284baf223106f5b866bd328ae\",\n    \"bytes\": 943050\n  }\n}\n"
+    "examples\\dataflow-product-analytics.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"dataflow\",\n  \"input\": \"<WORK>\\\\product-analytics.dataflow.json\",\n  \"output\": \"<WORK>\\\\examples\\\\dataflow-product-analytics.html\",\n  \"specification\": {\n    \"sha256\": \"fed2525ead56cde91b0be21914307ce25f567d6c949d9757221875089543ca15\",\n    \"bytes\": 4975\n  },\n  \"artifact\": {\n    \"sha256\": \"48a8af44ac28a76e85c47501135be7315af5099ec090260afd1d9ea8d3179859\",\n    \"bytes\": 863824\n  }\n}\n"
   }
 }

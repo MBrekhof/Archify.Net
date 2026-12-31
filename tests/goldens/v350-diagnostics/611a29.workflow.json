@@ -1,0 +1,22 @@
+[
+  {
+    "code": "workflow/main-path-backward-step",
+    "severity": "error",
+    "message": "mainPath step \"receipt\" -> \"undoask\" moves backward from col 4 to 0.",
+    "subject": {
+      "diagramType": "workflow",
+      "from": "receipt",
+      "to": "undoask",
+      "path": "/mainPath/5"
+    },
+    "evidence": {
+      "fromPath": "/mainPath/4",
+      "toPath": "/mainPath/5",
+      "fromCol": 4,
+      "toCol": 0
+    },
+    "supportedFixes": [
+      "Keep the transition in edges. Place consecutive mainPath steps in the same or a later column, even across lanes. If the story wraps to the left, limit the optional mainPath to a continuous forward section."
+    ]
+  }
+]

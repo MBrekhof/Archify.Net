@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "97602d009980840f85612d04a54c761a4bee95e15493a09f8c27663539fc0562",
-    "bytes": 932668
+    "sha256": "cd09177b8b7c31703c262d22ca0e3344afd5b3d19b651d954ec24834d10a0da6",
+    "bytes": 850492
   },
   "checks": [
     {
@@ -109,8 +109,8 @@
       "availableDiagramWidth": 930,
       "actualBudgetPx": 930,
       "limit": "legacy",
-      "requestedTargetPx": null,
-      "requestedTargetMet": null,
+      "requestedTargetPx": 10,
+      "requestedTargetMet": true,
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {

@@ -1,0 +1,146 @@
+[
+  {
+    "code": "composition/ambiguous-corridor",
+    "severity": "error",
+    "message": "[composition/ambiguous-corridor] showcase workflow edges[1] \"n0\" -> \"n4\" shares a 322px corridor with edges[5] \"n1\" -> \"n5\" at [288, 36] -> [610, 36] (segments 2 and 2; minimum 0px) — separate unrelated handoffs into different columns or reorder independent steps within their lanes.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 1,
+      "from": "n0",
+      "to": "n4"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 5,
+        "from": "n1",
+        "to": "n5"
+      },
+      "overlapLengthPx": 322,
+      "minimumPx": 0,
+      "from": [
+        288,
+        36
+      ],
+      "to": [
+        610,
+        36
+      ],
+      "segmentIndex": 2,
+      "otherSegmentIndex": 2
+    },
+    "supportedFixes": [
+      "separate unrelated handoffs into different columns or reorder independent steps within their lanes"
+    ]
+  },
+  {
+    "code": "composition/ambiguous-corridor",
+    "severity": "error",
+    "message": "[composition/ambiguous-corridor] showcase workflow edges[1] \"n0\" -> \"n4\" shares a 238px corridor with edges[8] \"n2\" -> \"n5\" at [372, 36] -> [610, 36] (segments 2 and 1; minimum 0px) — separate unrelated handoffs into different columns or reorder independent steps within their lanes.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 1,
+      "from": "n0",
+      "to": "n4"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 8,
+        "from": "n2",
+        "to": "n5"
+      },
+      "overlapLengthPx": 238,
+      "minimumPx": 0,
+      "from": [
+        372,
+        36
+      ],
+      "to": [
+        610,
+        36
+      ],
+      "segmentIndex": 2,
+      "otherSegmentIndex": 1
+    },
+    "supportedFixes": [
+      "separate unrelated handoffs into different columns or reorder independent steps within their lanes"
+    ]
+  },
+  {
+    "code": "composition/ambiguous-corridor",
+    "severity": "error",
+    "message": "[composition/ambiguous-corridor] showcase workflow edges[4] \"n1\" -> \"n4\" shares a 88px corridor with edges[6] \"n2\" -> \"n3\" at [436, 174] -> [524, 174] (segments 1 and 2; minimum 0px) — separate unrelated handoffs into different columns or reorder independent steps within their lanes.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 4,
+      "from": "n1",
+      "to": "n4"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 6,
+        "from": "n2",
+        "to": "n3"
+      },
+      "overlapLengthPx": 88,
+      "minimumPx": 0,
+      "from": [
+        436,
+        174
+      ],
+      "to": [
+        524,
+        174
+      ],
+      "segmentIndex": 1,
+      "otherSegmentIndex": 2
+    },
+    "supportedFixes": [
+      "separate unrelated handoffs into different columns or reorder independent steps within their lanes"
+    ]
+  },
+  {
+    "code": "composition/ambiguous-corridor",
+    "severity": "error",
+    "message": "[composition/ambiguous-corridor] showcase workflow edges[5] \"n1\" -> \"n5\" shares a 276px corridor with edges[8] \"n2\" -> \"n5\" at [372, 36] -> [648, 36] (segments 2 and 1; minimum 0px) — separate unrelated handoffs into different columns or reorder independent steps within their lanes.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 5,
+      "from": "n1",
+      "to": "n5"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 8,
+        "from": "n2",
+        "to": "n5"
+      },
+      "overlapLengthPx": 276,
+      "minimumPx": 0,
+      "from": [
+        372,
+        36
+      ],
+      "to": [
+        648,
+        36
+      ],
+      "segmentIndex": 2,
+      "otherSegmentIndex": 1
+    },
+    "supportedFixes": [
+      "separate unrelated handoffs into different columns or reorder independent steps within their lanes"
+    ]
+  }
+]

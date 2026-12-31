@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Settlement",
+    "quality_profile": "showcase"
+  },
+  "types": [
+    {
+      "id": "c0",
+      "label": "c0",
+      "kind": "class",
+      "width": 280
+    },
+    {
+      "id": "c1",
+      "label": "c1",
+      "kind": "class",
+      "width": 280
+    },
+    {
+      "id": "c2",
+      "label": "c2",
+      "kind": "class",
+      "width": 280
+    },
+    {
+      "id": "c3",
+      "label": "c3",
+      "kind": "class",
+      "width": 280
+    },
+    {
+      "id": "c4",
+      "label": "c4",
+      "kind": "class",
+      "width": 280
+    },
+    {
+      "id": "c5",
+      "label": "c5",
+      "kind": "class",
+      "width": 280
+    },
+    {
+      "id": "c6",
+      "label": "c6",
+      "kind": "class",
+      "width": 280
+    },
+    {
+      "id": "c7",
+      "label": "c7",
+      "kind": "class",
+      "width": 280
+    }
+  ],
+  "relationships": [
+    {
+      "id": "e0",
+      "from": "c0",
+      "to": "c1",
+      "kind": "dependency",
+      "label": "Publishes the verified settlement report to the accounting service"
+    },
+    {
+      "id": "e1",
+      "from": "c0",
+      "to": "c2",
+      "kind": "dependency",
+      "label": "Publishes the verified settlement report to the accounting service"
+    },
+    {
+      "id": "e2",
+      "from": "c1",
+      "to": "c3",
+      "kind": "dependency",
+      "label": "Publishes the verified settlement report to the accounting service"
+    },
+    {
+      "id": "e3",
+      "from": "c1",
+      "to": "c4",
+      "kind": "dependency",
+      "label": "Publishes the verified settlement report to the accounting service"
+    },
+    {
+      "id": "e4",
+      "from": "c2",
+      "to": "c5",
+      "kind": "dependency",
+      "label": "Publishes the verified settlement report to the accounting service"
+    },
+    {
+      "id": "e5",
+      "from": "c2",
+      "to": "c6",
+      "kind": "dependency",
+      "label": "Publishes the verified settlement report to the accounting service"
+    },
+    {
+      "id": "e6",
+      "from": "c3",
+      "to": "c7",
+      "kind": "dependency",
+      "label": "Publishes the verified settlement report to the accounting service"
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Services",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "backend",
+      "label": "USER",
+      "sublabel": ""
+    },
+    {
+      "id": "first",
+      "type": "backend",
+      "label": "FIRST",
+      "sublabel": ""
+    },
+    {
+      "id": "second",
+      "type": "backend",
+      "label": "SECOND",
+      "sublabel": ""
+    },
+    {
+      "id": "db",
+      "type": "backend",
+      "label": "RECORD",
+      "sublabel": ""
+    },
+    {
+      "id": "z0",
+      "type": "external",
+      "label": "Z0",
+      "sublabel": ""
+    },
+    {
+      "id": "z1",
+      "type": "external",
+      "label": "Z1",
+      "sublabel": ""
+    },
+    {
+      "id": "z2",
+      "type": "external",
+      "label": "Z2",
+      "sublabel": ""
+    },
+    {
+      "id": "a0",
+      "type": "external",
+      "label": "A0",
+      "sublabel": ""
+    },
+    {
+      "id": "a1",
+      "type": "external",
+      "label": "A1",
+      "sublabel": ""
+    },
+    {
+      "id": "a2",
+      "type": "external",
+      "label": "A2",
+      "sublabel": ""
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "First destinations",
+      "wraps": [
+        "z0",
+        "z1",
+        "z2"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Second destinations",
+      "wraps": [
+        "a0",
+        "a1",
+        "a2"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "user",
+      "to": "first",
+      "label": "Records",
+      "variant": "emphasis"
+    },
+    {
+      "from": "first",
+      "to": "second",
+      "label": "Records",
+      "variant": "emphasis"
+    },
+    {
+      "from": "second",
+      "to": "db",
+      "label": "Records",
+      "variant": "emphasis"
+    },
+    {
+      "from": "db",
+      "to": "second",
+      "label": "Records"
+    },
+    {
+      "from": "first",
+      "to": "z0",
+      "label": "Records"
+    },
+    {
+      "from": "first",
+      "to": "z1",
+      "label": "Records"
+    },
+    {
+      "from": "first",
+      "to": "z2",
+      "label": "Records"
+    },
+    {
+      "from": "second",
+      "to": "a0",
+      "label": "Records"
+    },
+    {
+      "from": "second",
+      "to": "a1",
+      "label": "Records"
+    },
+    {
+      "from": "second",
+      "to": "a2",
+      "label": "Records"
+    }
+  ]
+}

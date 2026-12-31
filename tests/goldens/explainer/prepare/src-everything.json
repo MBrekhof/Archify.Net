@@ -11,8 +11,8 @@
       ],
       "url": "https://github.com/example/evidence/blob/f691b4b9368318ae74b3c16e3bd96e9d33788e34/src/router.js#L1-L2",
       "text": "export function route(input) {\n  return input.kind;",
-      "sha256": "bee6f71e2d72c464a99c2c231ae5dcd98ff2b41b882461674556357781e32628",
-      "bytes": 54
+      "sha256": "03083bb52800e947173232b9c87341fa46f1af767400cbc4b6a37ccdbb94b0ab",
+      "bytes": 51
     },
     "store": {
       "id": "store",
@@ -25,8 +25,8 @@
       ],
       "url": "https://github.com/example/evidence/blob/f691b4b9368318ae74b3c16e3bd96e9d33788e34/src/store.js#L1",
       "text": "export const store = new Map();",
-      "sha256": "08b70666d1933a1171fe6f9c4c72455fa44f1a95f05eb82db28837991fd4daca",
-      "bytes": 32
+      "sha256": "9f70bb336979ed53822a03e8a09e38f7042ca00c25f718d2d68b757455942087",
+      "bytes": 31
     }
   },
   "assets": {
@@ -50,18 +50,18 @@
       "id": "router",
       "path": "src/router.js",
       "revision": "f691b4b9368318ae74b3c16e3bd96e9d33788e34",
-      "sha256": "bee6f71e2d72c464a99c2c231ae5dcd98ff2b41b882461674556357781e32628",
-      "bytes": 54,
-      "contentBase64": "ZXhwb3J0IGZ1bmN0aW9uIHJvdXRlKGlucHV0KSB7CiAgcmV0dXJuIGlucHV0LmtpbmQ7Cn0K"
+      "sha256": "03083bb52800e947173232b9c87341fa46f1af767400cbc4b6a37ccdbb94b0ab",
+      "bytes": 51,
+      "contentBase64": "ZXhwb3J0IGZ1bmN0aW9uIHJvdXRlKGlucHV0KSB7CiAgcmV0dXJuIGlucHV0LmtpbmQ7"
     },
     {
       "kind": "repository",
       "id": "store",
       "path": "src/store.js",
       "revision": "f691b4b9368318ae74b3c16e3bd96e9d33788e34",
-      "sha256": "08b70666d1933a1171fe6f9c4c72455fa44f1a95f05eb82db28837991fd4daca",
-      "bytes": 32,
-      "contentBase64": "ZXhwb3J0IGNvbnN0IHN0b3JlID0gbmV3IE1hcCgpOwo="
+      "sha256": "9f70bb336979ed53822a03e8a09e38f7042ca00c25f718d2d68b757455942087",
+      "bytes": 31,
+      "contentBase64": "ZXhwb3J0IGNvbnN0IHN0b3JlID0gbmV3IE1hcCgpOw=="
     },
     {
       "kind": "image",

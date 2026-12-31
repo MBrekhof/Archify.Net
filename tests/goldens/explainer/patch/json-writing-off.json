@@ -39,6 +39,25 @@
       ],
       "sources": []
     },
+    "format": "json",
+    "baseDir": "<DIR>",
+    "quality": "standard",
+    "writingMode": "off",
+    "source": {
+      "sha256": "4a165f86b646fadfd004a83a7c7741a5fd08b52ab685ff8828aab8c933aa71cf",
+      "bytes": 638
+    },
+    "preparedSources": {
+      "sources": {},
+      "assets": {}
+    },
+    "preparedDiagrams": {
+      "diagrams": {}
+    },
+    "dependencies": [],
+    "digest": "<digest>",
+    "draftOmitted": true,
+    "sourcePath": "<DIR>\\author.json",
     "sourceMap": {
       "/schema_version": {
         "line": 2,
@@ -203,26 +222,8 @@
         "end": 637
       }
     },
-    "format": "json",
     "sourceText": "{\n  \"schema_version\": 1,\n  \"diagram_type\": \"explainer\",\n  \"meta\": {\n    \"id\": \"patch-document\",\n    \"title\": \"What can change?\",\n    \"locale\": \"en\"\n  },\n  \"answer\": {\n    \"summary\": \"One stable panel can be replaced.\"\n  },\n  \"panels\": [\n    {\"id\":\"first\",\"title\":\"What changes?\",\"blocks\":[{\"id\":\"first-text\",\"type\":\"prose\",\"text\":\"We will perform an analysis of each and every request.\"}]},\n    {\n      \"id\": \"second\",\n      \"title\": \"What stays?\",\n      \"blocks\": [\n        {\n          \"id\": \"second-text\",\n          \"type\": \"prose\",\n          \"text\": \"This text remains exactly the same.\"\n        }\n      ]\n    }\n  ],\n  \"sources\": []\n}\n",
-    "diagnostics": [],
-    "sourcePath": "<DIR>\\author.json",
-    "baseDir": "<DIR>",
-    "quality": "standard",
-    "writingMode": "off",
-    "source": {
-      "sha256": "4a165f86b646fadfd004a83a7c7741a5fd08b52ab685ff8828aab8c933aa71cf",
-      "bytes": 638
-    },
-    "preparedSources": {
-      "sources": {},
-      "assets": {}
-    },
-    "preparedDiagrams": {
-      "diagrams": {}
-    },
-    "dependencies": [],
-    "digest": "<digest>"
+    "diagnostics": []
   },
   "sourceText": "{\n  \"schema_version\": 1,\n  \"diagram_type\": \"explainer\",\n  \"meta\": {\n    \"id\": \"patch-document\",\n    \"title\": \"What can change?\",\n    \"locale\": \"en\"\n  },\n  \"answer\": {\n    \"summary\": \"One stable panel can be replaced.\"\n  },\n  \"panels\": [\n    {\"id\":\"first\",\"title\":\"What changes?\",\"blocks\":[{\"id\":\"first-text\",\"type\":\"prose\",\"text\":\"We will perform an analysis of each and every request.\"}]},\n    {\n      \"id\": \"second\",\n      \"title\": \"What stays?\",\n      \"blocks\": [\n        {\n          \"id\": \"second-text\",\n          \"type\": \"prose\",\n          \"text\": \"This text remains exactly the same.\"\n        }\n      ]\n    }\n  ],\n  \"sources\": []\n}\n",
   "sourcePath": "<DIR>\\author.json",

@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "9bd86a50f470599b97b48f5b287c7d3a9abc530ea6ed07538c8e14c803340566",
-    "bytes": 940646
+    "sha256": "0a4983cb707cb3e379045ccbccdf39fe5d7571f162e293c17e365da613364653",
+    "bytes": 857743
   },
   "checks": [
     {
@@ -126,34 +126,6 @@
       "semanticTextCount": 23
     },
     "issues": [
-      {
-        "severity": "info",
-        "code": "composition/label-arrowhead-mask",
-        "label": "HTTPS",
-        "labelRelationship": {
-          "id": "buyer-request",
-          "from": "buyers",
-          "to": "edge",
-          "label": "HTTPS",
-          "collectionIndex": 0,
-          "artifactIndex": 1
-        },
-        "otherRelationship": {
-          "id": "buyer-request",
-          "from": "buyers",
-          "to": "edge",
-          "label": "HTTPS",
-          "collectionIndex": 0,
-          "artifactIndex": 1
-        },
-        "labelRect": {
-          "x": 173,
-          "y": 260,
-          "width": 34,
-          "height": 14
-        },
-        "detail": "Label \"HTTPS\" covers an arrowhead of relationship id \"buyer-request\" (\"buyers\" -> \"edge\")."
-      },
       {
         "severity": "info",
         "code": "composition/label-arrowhead-mask",

@@ -1,0 +1,78 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Nodes \"verify\" and \"lend\" are less than 8px apart in lane \"desk\" — move one to another col, adjust yOffset, or reduce width/height.",
+    "subject": {
+      "diagramType": "workflow"
+    },
+    "evidence": {},
+    "supportedFixes": []
+  },
+  {
+    "code": "clean-flow/endpoint-side-direction",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] workflow edges[0] id \"eligible\" \"verify\" -> \"lend\" first segment 0 [88, 93] -> [88, 145] does not honor inferred fromSide \"top\" — it must run vertical upward; keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 0,
+      "id": "eligible",
+      "from": "verify",
+      "to": "lend"
+    },
+    "evidence": {
+      "endpoint": "source",
+      "authoredField": "fromSide",
+      "sideOrigin": "inferred",
+      "side": "top",
+      "segmentIndex": 0,
+      "from": [
+        88,
+        93
+      ],
+      "to": [
+        88,
+        145
+      ],
+      "expectedAxis": "vertical",
+      "expectedDirection": "upward"
+    },
+    "supportedFixes": [
+      "keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly"
+    ]
+  },
+  {
+    "code": "clean-flow/endpoint-side-direction",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] workflow edges[0] id \"eligible\" \"verify\" -> \"lend\" final segment 0 [88, 93] -> [88, 145] does not honor inferred toSide \"bottom\" — it must run vertical upward from below; keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 0,
+      "id": "eligible",
+      "from": "verify",
+      "to": "lend"
+    },
+    "evidence": {
+      "endpoint": "target",
+      "authoredField": "toSide",
+      "sideOrigin": "inferred",
+      "side": "bottom",
+      "segmentIndex": 0,
+      "from": [
+        88,
+        93
+      ],
+      "to": [
+        88,
+        145
+      ],
+      "expectedAxis": "vertical",
+      "expectedDirection": "upward from below"
+    },
+    "supportedFixes": [
+      "keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly"
+    ]
+  }
+]

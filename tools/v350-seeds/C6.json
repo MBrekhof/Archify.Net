@@ -1,0 +1,610 @@
+[
+ {
+  "type": "lifecycle",
+  "name": "9fda6b",
+  "source": "upstream test suite; covers lifecycle/render-lifecycle.mjs#outside, lifecycle/terminal-grid.mjs#terminalGrid",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-61.html"
+   },
+   "mainPath": [
+    "start",
+    "work",
+    "done"
+   ],
+   "states": [
+    {
+     "id": "start",
+     "type": "active",
+     "label": "start"
+    },
+    {
+     "id": "work",
+     "type": "active",
+     "label": "work"
+    },
+    {
+     "id": "done",
+     "type": "active",
+     "label": "done"
+    },
+    {
+     "id": "hold",
+     "type": "active",
+     "label": "hold"
+    },
+    {
+     "id": "replay",
+     "type": "active",
+     "label": "replay"
+    },
+    {
+     "id": "fail",
+     "type": "active",
+     "label": "fail"
+    },
+    {
+     "id": "cancel",
+     "type": "active",
+     "label": "cancel"
+    },
+    {
+     "id": "retry",
+     "type": "active",
+     "label": "retry"
+    },
+    {
+     "id": "expire",
+     "type": "active",
+     "label": "expire"
+    },
+    {
+     "id": "stop",
+     "type": "active",
+     "label": "stop"
+    },
+    {
+     "id": "finish",
+     "type": "active",
+     "label": "finish"
+    },
+    {
+     "id": "close",
+     "type": "active",
+     "label": "close"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "start",
+     "to": "work"
+    },
+    {
+     "from": "work",
+     "to": "done"
+    },
+    {
+     "from": "work",
+     "to": "hold"
+    },
+    {
+     "from": "hold",
+     "to": "replay"
+    },
+    {
+     "from": "work",
+     "to": "fail"
+    },
+    {
+     "from": "work",
+     "to": "cancel"
+    },
+    {
+     "from": "work",
+     "to": "retry"
+    },
+    {
+     "from": "work",
+     "to": "expire"
+    },
+    {
+     "from": "work",
+     "to": "stop"
+    },
+    {
+     "from": "work",
+     "to": "finish"
+    },
+    {
+     "from": "work",
+     "to": "close"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "6d0c83",
+  "source": "upstream test suite; covers lifecycle/render-lifecycle.mjs#readOffset",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-7.html"
+   },
+   "mainPath": [
+    "idle",
+    "running",
+    "done"
+   ],
+   "states": [
+    {
+     "id": "idle",
+     "type": "neutral",
+     "label": "idle"
+    },
+    {
+     "id": "running",
+     "type": "active",
+     "label": "running"
+    },
+    {
+     "id": "done",
+     "type": "success",
+     "label": "done"
+    }
+   ],
+   "transitions": [
+    {
+     "id": "resume",
+     "from": "idle",
+     "to": "running",
+     "label": "Resume",
+     "note": "Restore the pending jobs in their original order"
+    },
+    {
+     "id": "finish",
+     "from": "running",
+     "to": "done",
+     "label": "Complete the remaining tasks",
+     "note": "Restore the pending jobs in their original order"
+    },
+    {
+     "from": "running",
+     "to": "idle",
+     "label": "Pause"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "6781e3",
+  "source": "upstream test suite; covers lifecycle/lifecycle-underpasses.mjs#interleaves",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-21.html"
+   },
+   "mainPath": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "states": [
+    {
+     "id": "a",
+     "type": "active",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "type": "active",
+     "label": "B"
+    },
+    {
+     "id": "c",
+     "type": "active",
+     "label": "C"
+    },
+    {
+     "id": "d",
+     "type": "active",
+     "label": "D"
+    },
+    {
+     "id": "x",
+     "type": "active",
+     "label": "x"
+    },
+    {
+     "id": "y",
+     "type": "active",
+     "label": "y"
+    },
+    {
+     "id": "z",
+     "type": "active",
+     "label": "z"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "c"
+    },
+    {
+     "from": "c",
+     "to": "d"
+    },
+    {
+     "from": "a",
+     "to": "x",
+     "label": "Pause"
+    },
+    {
+     "from": "x",
+     "to": "b",
+     "label": "Resume"
+    },
+    {
+     "from": "b",
+     "to": "z",
+     "label": "Timeout"
+    },
+    {
+     "from": "c",
+     "to": "z",
+     "label": "Fail"
+    },
+    {
+     "from": "a",
+     "to": "y",
+     "label": "Close"
+    },
+    {
+     "from": "c",
+     "to": "y",
+     "label": "Cancel"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "e3054e",
+  "source": "upstream test suite; first input that fails with lifecycle/unknown-group",
+  "reach": "lifecycle/unknown-group",
+  "fails": true,
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "mainPath": [
+    "queued",
+    "live"
+   ],
+   "states": [
+    {
+     "id": "queued",
+     "type": "start",
+     "label": "queued",
+     "group": "missing"
+    },
+    {
+     "id": "live",
+     "type": "success",
+     "label": "live"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "queued",
+     "to": "live"
+    }
+   ],
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html"
+   }
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "63b9f7",
+  "source": "upstream test suite; first input that fails with lifecycle/duplicate-group",
+  "reach": "lifecycle/duplicate-group",
+  "fails": true,
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "mainPath": [
+    "queued",
+    "live"
+   ],
+   "states": [
+    {
+     "id": "queued",
+     "type": "start",
+     "label": "queued"
+    },
+    {
+     "id": "live",
+     "type": "success",
+     "label": "live"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "queued",
+     "to": "live"
+    }
+   ],
+   "groups": [
+    {
+     "id": "intake",
+     "label": "Intake"
+    },
+    {
+     "id": "intake",
+     "label": "Intake again"
+    }
+   ],
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html"
+   }
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "115198",
+  "source": "upstream test suite; first input that fails with lifecycle/label-unplaced",
+  "reach": "lifecycle/label-unplaced",
+  "fails": true,
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "mainPath": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f"
+   ],
+   "states": [
+    {
+     "id": "a",
+     "type": "active",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "type": "active",
+     "label": "B"
+    },
+    {
+     "id": "c",
+     "type": "active",
+     "label": "C"
+    },
+    {
+     "id": "d",
+     "type": "active",
+     "label": "D"
+    },
+    {
+     "id": "e",
+     "type": "active",
+     "label": "E"
+    },
+    {
+     "id": "f",
+     "type": "active",
+     "label": "F"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "c"
+    },
+    {
+     "from": "c",
+     "to": "d"
+    },
+    {
+     "from": "d",
+     "to": "e"
+    },
+    {
+     "from": "e",
+     "to": "f"
+    },
+    {
+     "from": "b",
+     "to": "a",
+     "label": "rollback if the review deadline expires",
+     "note": "confirm expiry"
+    },
+    {
+     "id": "review",
+     "from": "b",
+     "to": "b",
+     "label": "resolve after request review",
+     "note": "check request"
+    },
+    {
+     "from": "e",
+     "to": "c"
+    },
+    {
+     "from": "f",
+     "to": "d"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "812d13",
+  "source": "upstream test suite; first input that fails with lifecycle/too-wide",
+  "reach": "lifecycle/too-wide",
+  "fails": true,
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "mainPath": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e"
+   ],
+   "states": [
+    {
+     "id": "a",
+     "type": "active",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "type": "active",
+     "label": "B"
+    },
+    {
+     "id": "c",
+     "type": "active",
+     "label": "C"
+    },
+    {
+     "id": "d",
+     "type": "active",
+     "label": "D"
+    },
+    {
+     "id": "e",
+     "type": "active",
+     "label": "E"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "c",
+     "id": "claim",
+     "label": "retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retain"
+    },
+    {
+     "from": "c",
+     "to": "d"
+    },
+    {
+     "from": "d",
+     "to": "e"
+    },
+    {
+     "from": "e",
+     "to": "e",
+     "label": "resolve after request review",
+     "note": "condition 0"
+    },
+    {
+     "from": "a",
+     "to": "a",
+     "label": "audit"
+    },
+    {
+     "from": "c",
+     "to": "e",
+     "label": "resolve after request review"
+    },
+    {
+     "from": "a",
+     "to": "c",
+     "label": "retry",
+     "note": "condition 3"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "a2842d",
+  "source": "upstream test suite; lifecycle groups",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-58.html"
+   },
+   "mainPath": [
+    "queued",
+    "live"
+   ],
+   "states": [
+    {
+     "id": "queued",
+     "type": "start",
+     "label": "queued",
+     "group": "intake"
+    },
+    {
+     "id": "live",
+     "type": "success",
+     "label": "live"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "queued",
+     "to": "live"
+    }
+   ],
+   "groups": [
+    {
+     "id": "intake",
+     "label": "Intake and triage"
+    }
+   ]
+  }
+ }
+]

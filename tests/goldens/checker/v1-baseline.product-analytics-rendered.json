@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "16099582a669b3650c718b8e7c61a398eee53f6ae8fca076fc27f1ee1ace35e3",
-    "bytes": 942669
+    "sha256": "09bf3b28b42bd0042d403b26e675dfc0b3716bdc2a93200bafa2411857f3794a",
+    "bytes": 863876
   },
   "checks": [
     {
@@ -41,7 +41,7 @@
       "name": "container_border_runs",
       "ok": true,
       "details": [
-        "[composition/container-border-run] relationship \"web\" -> \"edge\" follows stage \"0\" right border for 114px on segment 1 [184, 157] -> [184, 271]"
+        "[composition/container-border-run] relationship \"web\" -> \"edge\" follows stage \"0\" right border for 90px on segment 1 [184, 169] -> [184, 259]"
       ]
     },
     {
@@ -74,7 +74,7 @@
       "minLabelRouteClearance": 57,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 1,
-      "minProjectedNodeTextPx": 6.027777777777779,
+      "minProjectedNodeTextPx": 6.888888888888889,
       "maxBends": 3,
       "routesOverSuggestedBends": 2,
       "maxStretch": 1.369,
@@ -134,11 +134,13 @@
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "node",
-        "id": "web"
+        "kind": "edge",
+        "id": null,
+        "from": "web",
+        "to": "edge"
       },
-      "minimumSourceTextPx": 7,
-      "minimumProjectedTextPx": 6.027777777777779,
+      "minimumSourceTextPx": 8,
+      "minimumProjectedTextPx": 6.888888888888889,
       "semanticTextCount": 30
     },
     "issues": [
@@ -158,14 +160,14 @@
         },
         "side": "right",
         "segmentIndex": 1,
-        "overlapLength": 114,
+        "overlapLength": 90,
         "from": [
           184,
-          157
+          169
         ],
         "to": [
           184,
-          271
+          259
         ]
       },
       {

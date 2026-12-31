@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "c3bbba96695bada98438b582b517afac1032810c3e4f05a7b89421bc14e0e165",
-    "bytes": 940184
+    "sha256": "332f5de63e2af98b87bfb7fd5e29fa264929ae94e21495efc1cd6e825ee3ab38",
+    "bytes": 854319
   },
   "checks": [
     {

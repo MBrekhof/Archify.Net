@@ -1376,5 +1376,116 @@
       "[b](source:y) [t](typical:z)",
       "[c](source:x)"
     ]
+  },
+  {
+    "name": "v350-operators-are-text",
+    "call": "parseInline",
+    "args": [
+      "So 3 * 4 * 5 and ** 2 ** stay, *this* and **that** do not."
+    ]
+  },
+  {
+    "name": "v350-unclosed-markers",
+    "call": "parseInline",
+    "args": [
+      "*a **b *c **d"
+    ]
+  },
+  {
+    "name": "v350-relative-link-1",
+    "call": "parseInline",
+    "args": [
+      "[page](./a/b.html)",
+      {
+        "allowRelativeLinks": true
+      }
+    ]
+  },
+  {
+    "name": "v350-relative-link-2",
+    "call": "parseInline",
+    "args": [
+      "[page](a.md#part)",
+      {
+        "allowRelativeLinks": true
+      }
+    ]
+  },
+  {
+    "name": "v350-relative-link-3",
+    "call": "parseInline",
+    "args": [
+      "[page](../up.html)",
+      {
+        "allowRelativeLinks": true
+      }
+    ]
+  },
+  {
+    "name": "v350-relative-link-4",
+    "call": "parseInline",
+    "args": [
+      "[page](a/../../up.html)",
+      {
+        "allowRelativeLinks": true
+      }
+    ]
+  },
+  {
+    "name": "v350-relative-link-5",
+    "call": "parseInline",
+    "args": [
+      "[page](x.pdf)",
+      {
+        "allowRelativeLinks": true
+      }
+    ]
+  },
+  {
+    "name": "v350-relative-link-6",
+    "call": "parseInline",
+    "args": [
+      "[page](a.html#one#two)",
+      {
+        "allowRelativeLinks": true
+      }
+    ]
+  },
+  {
+    "name": "v350-relative-link-7",
+    "call": "parseInline",
+    "args": [
+      "[page](//evil/a.html)",
+      {
+        "allowRelativeLinks": true
+      }
+    ]
+  },
+  {
+    "name": "v350-relative-link-8",
+    "call": "parseInline",
+    "args": [
+      "[page](a b.html)",
+      {
+        "allowRelativeLinks": true
+      }
+    ]
+  },
+  {
+    "name": "v350-relative-link-9",
+    "call": "parseInline",
+    "args": [
+      "[page](a.svg#)",
+      {
+        "allowRelativeLinks": true
+      }
+    ]
+  },
+  {
+    "name": "v350-relative-link-off",
+    "call": "parseInline",
+    "args": [
+      "[page](./a/b.html)"
+    ]
   }
 ]

@@ -1,0 +1,196 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "read",
+      "label": "read"
+    },
+    {
+      "id": "save",
+      "label": "save"
+    },
+    {
+      "id": "done",
+      "label": "done"
+    },
+    {
+      "id": "retry",
+      "label": "retry",
+      "variant": "exception"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "backend",
+      "label": "N0",
+      "lane": "read",
+      "sublabel": "校验记录"
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "N1",
+      "lane": "read",
+      "sublabel": "校验记录"
+    },
+    {
+      "id": "n2",
+      "type": "backend",
+      "label": "N2",
+      "lane": "read",
+      "sublabel": "校验记录"
+    },
+    {
+      "id": "n3",
+      "type": "backend",
+      "label": "N3",
+      "lane": "save",
+      "sublabel": "校验记录"
+    },
+    {
+      "id": "n4",
+      "type": "backend",
+      "label": "N4",
+      "lane": "save",
+      "sublabel": "校验记录"
+    },
+    {
+      "id": "n5",
+      "type": "backend",
+      "label": "N5",
+      "lane": "save",
+      "sublabel": "校验记录"
+    },
+    {
+      "id": "n6",
+      "type": "backend",
+      "label": "N6",
+      "lane": "save",
+      "sublabel": "校验记录"
+    },
+    {
+      "id": "n7",
+      "type": "backend",
+      "label": "N7",
+      "lane": "done",
+      "sublabel": "校验记录"
+    },
+    {
+      "id": "n8",
+      "type": "backend",
+      "label": "回滚运行并恢复检查点",
+      "lane": "retry",
+      "sublabel": "校验记录"
+    },
+    {
+      "id": "n9",
+      "type": "backend",
+      "label": "N9",
+      "lane": "retry",
+      "sublabel": "校验记录"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "label": "逐条处理"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "label": "逐条处理"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "label": "缺口超过 300 秒 · timestamp_gap_secs > GAP_THRESHOLD_SECS"
+    },
+    {
+      "from": "n3",
+      "to": "n4",
+      "label": "逐条处理"
+    },
+    {
+      "from": "n4",
+      "to": "n5",
+      "label": "逐条处理"
+    },
+    {
+      "from": "n5",
+      "to": "n6",
+      "label": "逐条处理"
+    },
+    {
+      "from": "n6",
+      "to": "n7",
+      "label": "逐条处理"
+    },
+    {
+      "from": "n5",
+      "to": "n8",
+      "label": "逐条处理"
+    },
+    {
+      "from": "n8",
+      "to": "n9",
+      "label": "逐条处理"
+    }
+  ],
+  "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7"
+  ],
+  "phases": [
+    {
+      "id": "p0",
+      "label": "Phase 0",
+      "nodeIds": [
+        "n0",
+        "n1"
+      ]
+    },
+    {
+      "id": "p1",
+      "label": "Phase 1",
+      "nodeIds": [
+        "n2",
+        "n3",
+        "n4",
+        "n5"
+      ]
+    },
+    {
+      "id": "p2",
+      "label": "Phase 2",
+      "nodeIds": [
+        "n6",
+        "n7"
+      ]
+    },
+    {
+      "id": "p3",
+      "label": "Phase 3",
+      "nodeIds": [
+        "n8",
+        "n9"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,623 @@
+[
+ {
+  "type": "architecture",
+  "name": "6e1fbb",
+  "source": "upstream test suite; covers shared/svg-path-analysis.mjs#isDirectStraightPath",
+  "reach": "layout/component-overlap",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+     640,
+     360
+    ]
+   },
+   "components": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "A",
+     "pos": [
+      80,
+      80
+     ],
+     "size": [
+      120,
+      80
+     ]
+    },
+    {
+     "id": "b",
+     "type": "backend",
+     "label": "B",
+     "pos": [
+      85,
+      80
+     ],
+     "size": [
+      120,
+      80
+     ]
+    },
+    {
+     "id": "c",
+     "type": "backend",
+     "label": "C",
+     "pos": [
+      465,
+      80
+     ],
+     "size": [
+      120,
+      80
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "b",
+     "to": "c",
+     "route": "straight",
+     "fromSide": "right",
+     "toSide": "left"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "8dedc5",
+  "source": "upstream test suite; first input that fails with composition/label-gap",
+  "reach": "composition/label-gap",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Authentication",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "client",
+     "type": "frontend",
+     "label": "Client",
+     "pos": [
+      45,
+      55
+     ],
+     "size": [
+      180,
+      72
+     ]
+    },
+    {
+     "id": "gateway",
+     "type": "cloud",
+     "label": "Gateway",
+     "pos": [
+      310,
+      55
+     ],
+     "size": [
+      220,
+      72
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "id": "login",
+     "from": "client",
+     "to": "gateway",
+     "label": "登录 · 配对 · 加密帧"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "d6cac5",
+  "source": "upstream test suite; first input that fails with layout/route-out-of-bounds",
+  "reach": "layout/route-out-of-bounds",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Backend",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "Node 0",
+     "pos": [
+      80,
+      70
+     ],
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "Node 1",
+     "pos": [
+      350,
+      70
+     ],
+     "size": [
+      120,
+      60
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "id": "outer",
+     "from": "n0",
+     "to": "n1",
+     "fromSide": "top",
+     "toSide": "top",
+     "via": [
+      [
+       140,
+       -40
+      ],
+      [
+       410,
+       -40
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "0a7ef2",
+  "source": "upstream test suite; first input that fails with composition/container-border-run",
+  "reach": "composition/container-border-run",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Storage boundary",
+    "output": "border.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "producer",
+     "type": "backend",
+     "label": "Producer",
+     "pos": [
+      100,
+      80
+     ],
+     "size": [
+      180,
+      72
+     ]
+    },
+    {
+     "id": "store",
+     "type": "database",
+     "label": "Storage",
+     "pos": [
+      100,
+      280
+     ],
+     "size": [
+      180,
+      72
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "producer",
+     "to": "store",
+     "label": "Persist",
+     "fromSide": "right",
+     "toSide": "right",
+     "via": [
+      [
+       304,
+       116
+      ],
+      [
+       304,
+       316
+      ]
+     ]
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Stored data",
+     "wraps": [
+      "store"
+     ],
+     "pad": 24
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "ab448a",
+  "source": "upstream test suite; first input that fails with legend/content-overlap",
+  "reach": "legend/content-overlap",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+     640,
+     360
+    ],
+    "legend": {
+     "mode": "auto",
+     "entries": {
+      "backend": {
+       "label": "Build"
+      }
+     }
+    }
+   },
+   "components": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "Release",
+     "pos": [
+      70,
+      172
+     ],
+     "size": [
+      100,
+      80
+     ]
+    },
+    {
+     "id": "b",
+     "type": "backend",
+     "label": "Authorize",
+     "pos": [
+      210,
+      172
+     ],
+     "size": [
+      100,
+      80
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "a",
+     "to": "b",
+     "fromSide": "bottom",
+     "toSide": "bottom",
+     "via": [
+      [
+       120,
+       356
+      ],
+      [
+       260,
+       356
+      ]
+     ],
+     "label": "production release authorization",
+     "labelAt": [
+      190,
+      346
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "tones",
+  "source": "edit of examples/web-app.architecture.json: every tone, boundary ids",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Sample Web App",
+    "output": "web-app-rendered.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "users",
+     "type": "external",
+     "label": "Users",
+     "sublabel": "Browser / Mobile",
+     "pos": [
+      40,
+      300
+     ],
+     "size": [
+      120,
+      60
+     ],
+     "tone": "cyan"
+    },
+    {
+     "id": "auth",
+     "type": "security",
+     "label": "Auth Provider",
+     "sublabel": "OAuth 2.0",
+     "pos": [
+      40,
+      110
+     ],
+     "size": [
+      120,
+      64
+     ],
+     "tag": "JWT + PKCE",
+     "tone": "emerald"
+    },
+    {
+     "id": "cdn",
+     "type": "cloud",
+     "label": "CloudFront",
+     "sublabel": "CDN",
+     "pos": [
+      250,
+      300
+     ],
+     "size": [
+      130,
+      60
+     ],
+     "tone": "violet"
+    },
+    {
+     "id": "lb",
+     "type": "cloud",
+     "label": "Load Balancer",
+     "sublabel": "HTTPS :443",
+     "pos": [
+      460,
+      300
+     ],
+     "size": [
+      130,
+      60
+     ],
+     "tone": "amber"
+    },
+    {
+     "id": "api",
+     "type": "backend",
+     "label": "API Server",
+     "sublabel": "FastAPI :8000",
+     "pos": [
+      670,
+      300
+     ],
+     "size": [
+      130,
+      60
+     ],
+     "tone": "rose"
+    },
+    {
+     "id": "cache",
+     "type": "database",
+     "label": "Redis",
+     "sublabel": "cache :6379",
+     "pos": [
+      670,
+      150
+     ],
+     "size": [
+      130,
+      60
+     ],
+     "tone": "orange"
+    },
+    {
+     "id": "db",
+     "type": "database",
+     "label": "PostgreSQL",
+     "sublabel": "primary :5432",
+     "pos": [
+      880,
+      300
+     ],
+     "size": [
+      130,
+      60
+     ],
+     "tone": "slate"
+    },
+    {
+     "id": "s3",
+     "type": "cloud",
+     "label": "S3",
+     "sublabel": "static assets",
+     "pos": [
+      250,
+      440
+     ],
+     "size": [
+      130,
+      60
+     ],
+     "tag": "OAI protected"
+    },
+    {
+     "id": "queue",
+     "type": "messagebus",
+     "label": "SQS",
+     "sublabel": "job queue",
+     "pos": [
+      670,
+      440
+     ],
+     "size": [
+      130,
+      60
+     ]
+    },
+    {
+     "id": "worker",
+     "type": "backend",
+     "label": "Worker",
+     "sublabel": "async jobs",
+     "pos": [
+      880,
+      440
+     ],
+     "size": [
+      130,
+      60
+     ]
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "AWS Region: us-west-2",
+     "wraps": [
+      "cdn",
+      "lb",
+      "api",
+      "cache",
+      "db",
+      "s3",
+      "queue",
+      "worker"
+     ],
+     "id": "zone-0"
+    },
+    {
+     "kind": "security-group",
+     "label": "sg-api :443/:8000",
+     "wraps": [
+      "lb",
+      "api"
+     ],
+     "id": "zone-1"
+    }
+   ],
+   "connections": [
+    {
+     "id": "users-to-cdn",
+     "from": "users",
+     "to": "cdn",
+     "label": "HTTPS",
+     "variant": "emphasis"
+    },
+    {
+     "id": "jwt-verification",
+     "from": "auth",
+     "to": "api",
+     "label": "verify JWT",
+     "variant": "security",
+     "fromSide": "right"
+    },
+    {
+     "id": "cdn-to-lb",
+     "from": "cdn",
+     "to": "lb"
+    },
+    {
+     "id": "static-assets",
+     "from": "cdn",
+     "to": "s3",
+     "label": "static",
+     "variant": "dashed",
+     "fromSide": "bottom",
+     "toSide": "top",
+     "labelDy": 58
+    },
+    {
+     "id": "lb-to-api",
+     "from": "lb",
+     "to": "api"
+    },
+    {
+     "id": "cache-read-through",
+     "from": "api",
+     "to": "cache",
+     "label": "read-through",
+     "fromSide": "top",
+     "toSide": "bottom",
+     "labelDy": -32
+    },
+    {
+     "id": "api-sql",
+     "from": "api",
+     "to": "db",
+     "label": "SQL"
+    },
+    {
+     "id": "enqueue-job",
+     "from": "api",
+     "to": "queue",
+     "label": "enqueue",
+     "variant": "dashed",
+     "fromSide": "bottom",
+     "toSide": "top",
+     "labelDy": 58
+    },
+    {
+     "id": "queue-to-worker",
+     "from": "queue",
+     "to": "worker"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "cyan",
+     "title": "Edge",
+     "items": [
+      "CloudFront CDN fronts all traffic",
+      "S3 serves static assets via OAI"
+     ]
+    },
+    {
+     "dot": "emerald",
+     "title": "Application",
+     "items": [
+      "FastAPI behind an HTTPS load balancer",
+      "Redis read-through cache",
+      "Async work drained from SQS by a worker"
+     ]
+    },
+    {
+     "dot": "rose",
+     "title": "Security",
+     "items": [
+      "OAuth 2.0 with JWT + PKCE",
+      "API + LB isolated in a security group"
+     ]
+    }
+   ]
+  }
+ }
+]

@@ -10,7 +10,7 @@
         "subject": {
           "path": "/panels/0/blocks/0",
           "component": "image",
-          "input": "<DIR>/page.html",
+          "input": "<DIR>\\author.json",
           "line": 13,
           "column": 119
         },

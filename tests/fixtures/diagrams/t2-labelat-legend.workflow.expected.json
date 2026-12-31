@@ -40,15 +40,13 @@
         },
         "legendObstacle": {
           "kind": "title",
-          "x": 20,
+          "x": 18,
           "y": 294,
-          "width": 48,
-          "height": 14
+          "width": 48.64,
+          "height": 19
         }
       },
-      "supportedFixes": [
-        "remove labelAt so readable-v2 can use its verified automatic label placement"
-      ]
+      "supportedFixes": []
     }
   ]
 }

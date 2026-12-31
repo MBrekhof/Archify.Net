@@ -1,0 +1,289 @@
+<svg data-layout-choice="%7B%22strategy%22%3A%22aligned-handoffs%22%2C%22candidates%22%3A%5B%7B%22strategy%22%3A%22ranked-lanes%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A14%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A3.457142857142857%2C%22narrowCards%22%3A0%2C%22score%22%3A38.79%2C%22crossings%22%3A0%2C%22bends%22%3A11%2C%22length%22%3A3402.4%2C%22stretch%22%3A1.1%7D%2C%7B%22strategy%22%3A%22aligned-handoffs%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A14%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A3.457142857142857%2C%22narrowCards%22%3A0%2C%22score%22%3A38.7%2C%22crossings%22%3A0%2C%22bends%22%3A11%2C%22length%22%3A3402.4%2C%22stretch%22%3A1.1%7D%2C%7B%22strategy%22%3A%22stepped-ranks-48%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A14%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A3.457142857142857%2C%22narrowCards%22%3A0%2C%22score%22%3A38.7%2C%22crossings%22%3A0%2C%22bends%22%3A11%2C%22length%22%3A3402.4%2C%22stretch%22%3A1.1%7D%2C%7B%22strategy%22%3A%22stepped-ranks-24%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A14%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A3.457142857142857%2C%22narrowCards%22%3A0%2C%22score%22%3A38.7%2C%22crossings%22%3A0%2C%22bends%22%3A11%2C%22length%22%3A3402.4%2C%22stretch%22%3A1.1%7D%2C%7B%22strategy%22%3A%22lanes-3%22%2C%22rejected%22%3A%22composition%2Fproper-crossing%22%7D%2C%7B%22strategy%22%3A%22lanes-4%22%2C%22rejected%22%3A%22composition%2Fproper-crossing%22%7D%2C%7B%22strategy%22%3A%22lane-bands%22%2C%22rejected%22%3A%22composition%2Fproper-crossing%22%7D%2C%7B%22strategy%22%3A%22lane-serpentine%22%2C%22rejected%22%3A%22composition%2Fproper-crossing%22%7D%2C%7B%22strategy%22%3A%22lane-balanced%22%2C%22rejected%22%3A%22composition%2Fproper-crossing%22%7D%2C%7B%22strategy%22%3A%22lane-directions%22%2C%22rejected%22%3A%22composition%2Fproper-crossing%22%7D%2C%7B%22strategy%22%3A%22lane-staggered%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A14%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A4.071428571428571%2C%22narrowCards%22%3A0%2C%22score%22%3A154.18%2C%22crossings%22%3A0%2C%22bends%22%3A28%2C%22length%22%3A8922%2C%22stretch%22%3A1.48%7D%2C%7B%22strategy%22%3A%22lane-compact%22%2C%22rejected%22%3A%22composition%2Fproper-crossing%22%7D%2C%7B%22strategy%22%3A%22single-column-rescue%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A14%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A4.071428571428571%2C%22narrowCards%22%3A0%2C%22score%22%3A152.03%2C%22crossings%22%3A0%2C%22bends%22%3A28%2C%22length%22%3A9026%2C%22stretch%22%3A2%7D%2C%7B%22strategy%22%3A%22stepped-rail%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A14%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A4.071428571428571%2C%22narrowCards%22%3A0%2C%22score%22%3A191.77%2C%22crossings%22%3A0%2C%22bends%22%3A28%2C%22length%22%3A15103.5%2C%22stretch%22%3A2.79%7D%2C%7B%22strategy%22%3A%22split-lanes%22%2C%22rejected%22%3A%22composition%2Fproper-crossing%22%7D%5D%7D" viewBox="0 0 1190 780" data-reader-fit="intrinsic-height" data-reader-min-text="8.5" data-reader-primary-text="12" data-layout-contract="readable-v2" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="">
+        <title id="archify-diagram-title">Synchronize</title>
+        <desc id="archify-diagram-description">由 Archify 生成的工作流图。</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed" />
+          </marker>
+          <marker id="edge-port-default" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-default" />
+          </marker>
+          <marker id="edge-port-emphasis" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-emphasis" />
+          </marker>
+          <marker id="edge-port-security" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-security" />
+          </marker>
+          <marker id="edge-port-dashed" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-node-ui] [data-node-id] > rect:not(.c-mask) { stroke-width: 1.25px; }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend { fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-database { fill: color-mix(in srgb, var(--database-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-cloud { fill: color-mix(in srgb, var(--cloud-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-security { fill: color-mix(in srgb, var(--security-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-messagebus { fill: color-mix(in srgb, var(--messagebus-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-external { fill: color-mix(in srgb, var(--external-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 72%, var(--mask)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-region { fill: color-mix(in srgb, var(--cloud-stroke) 3%, transparent); stroke: color-mix(in srgb, var(--cloud-stroke) 42%, var(--lane-stroke)); stroke-dasharray: none; }
+          svg[data-node-ui] .c-security-group { stroke: color-mix(in srgb, var(--security-stroke) 58%, var(--lane-stroke)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-security-group { stroke-dasharray: 4 3; }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-lane { stroke: var(--lane-stroke); stroke-dasharray: none; }
+          svg[data-node-ui] [data-graph-role="structural-frame-label-mask"] { rx: 5px; fill: color-mix(in srgb, var(--cloud-stroke) 10%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 38%, var(--mask)); stroke-width: .8px; }
+          svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
+          svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
+          svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask:not(.c-pill) { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 3px; }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Swimlanes -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="16" y="16" width="1158" height="90" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="30" y="38" class="t-heading" font-size="10" font-weight="600">01 / in</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="16" y="136" width="1158" height="90" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="30" y="158" class="t-heading" font-size="10" font-weight="600">02 / queue</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="16" y="256" width="1158" height="90" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="30" y="278" class="t-heading" font-size="10" font-weight="600">03 / work</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-3" x="16" y="376" width="1158" height="90" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="30" y="398" class="t-heading" font-size="10" font-weight="600">04 / alt</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-4" x="16" y="496" width="1158" height="90" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="30" y="518" class="t-heading" font-size="10" font-weight="600">05 / out</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-5" x="16" y="616" width="1158" height="96" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="exception-lane" data-composition-frame-id="lane-5-exception" x="22" y="622" width="1146" height="84" rx="8" class="c-security-group" stroke-width="1"/>
+        <text x="30" y="638" class="t-security" font-size="10" font-weight="600">EX / ex</text>
+
+        <!-- Phase headers -->
+
+
+        <!-- Workflow groups -->
+
+
+        <!-- Edge paths -->
+        <path data-edge-from="n0" data-edge-to="n1" data-edge-label="核验成功" data-edge-key="0" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="158,72;230.39999999999998,72" d="M 158 72 L 230.39999999999998 72" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n1" data-edge-to="n2" data-edge-label="核验成功" data-edge-key="1" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="294.4,98;294.4,166" d="M 294.4 98 L 294.4 166" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n2" data-edge-to="n3" data-edge-label="核验成功" data-edge-key="2" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="294.4,218;294.4,286" d="M 294.4 218 L 294.4 286" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n3" data-edge-to="n4" data-edge-label="核验成功" data-edge-key="3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="358.4,312;430.79999999999995,312" d="M 358.4 312 L 430.79999999999995 312" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n3" data-edge-to="n8" data-edge-label="采用备用处理方式" data-edge-key="4" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="326.4,286;326.4,271;574.8,271;574.8,406" d="M 326.4 286 L 326.4 278 Q 326.4 271 333.4 271 L 567.8 271 Q 574.8 271 574.8 278 L 574.8 406" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n3" data-edge-to="n9" data-edge-label="核验成功" data-edge-key="5" data-composition-routing="workflow-v2-auto" data-edge-role="error" data-composition-points="294.4,338;294.4,682;655.1999999999999,682" d="M 294.4 338 L 294.4 670 Q 294.4 682 306.4 682 L 655.1999999999999 682" class="a-security" data-animate="edge" style="--step:12" stroke-width="1.4" marker-start="url(#edge-port-security)" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="n4" data-edge-to="n5" data-edge-label="核验成功" data-edge-key="6" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="494.79999999999995,338;494.79999999999995,481;687.1999999999999,481;687.1999999999999,338" d="M 494.79999999999995 338 L 494.79999999999995 469 Q 494.79999999999995 481 506.79999999999995 481 L 675.1999999999999 481 Q 687.1999999999999 481 687.1999999999999 469 L 687.1999999999999 338" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n4" data-edge-to="n9" data-edge-label="处理时间超过限制" data-edge-key="7" data-composition-routing="workflow-v2-auto" data-edge-role="error" data-composition-points="462.79999999999995,338;462.79999999999995,662;655.1999999999999,662" d="M 462.79999999999995 338 L 462.79999999999995 650 Q 462.79999999999995 662 474.79999999999995 662 L 655.1999999999999 662" class="a-security" data-animate="edge" style="--step:12" stroke-width="1.4" marker-start="url(#edge-port-security)" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="n5" data-edge-to="n6" data-edge-label="核验成功" data-edge-key="8" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="755.1999999999999,338;755.1999999999999,545;831.5999999999999,545" d="M 755.1999999999999 338 L 755.1999999999999 533 Q 755.1999999999999 545 767.1999999999999 545 L 831.5999999999999 545" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n5" data-edge-to="n9" data-edge-label="核验成功" data-edge-key="9" data-composition-routing="workflow-v2-auto" data-edge-role="error" data-composition-points="719.1999999999999,338;719.1999999999999,646" d="M 719.1999999999999 338 L 719.1999999999999 646" class="a-security" data-animate="edge" style="--step:12" stroke-width="1.4" marker-start="url(#edge-port-security)" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="n6" data-edge-to="n10" data-edge-label="核验成功" data-edge-key="10" data-composition-routing="workflow-v2-auto" data-edge-role="error" data-composition-points="895.5999999999999,578;895.5999999999999,646" d="M 895.5999999999999 578 L 895.5999999999999 646" class="a-security" data-animate="edge" style="--step:12" stroke-width="1.4" marker-start="url(#edge-port-security)" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="n6" data-edge-to="n7" data-edge-label="核验成功" data-edge-key="11" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="959.5999999999999,552;1032,552" d="M 959.5999999999999 552 L 1032 552" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n8" data-edge-to="n5" data-edge-label="核验成功" data-edge-key="12" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="610.8,406;610.8,319;655.1999999999999,319" d="M 610.8 406 L 610.8 331 Q 610.8 319 622.8 319 L 655.1999999999999 319" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n9" data-edge-to="n6" data-edge-label="核验成功" data-edge-key="13" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="755.1999999999999,646;755.1999999999999,604;815.5999999999999,604;815.5999999999999,562;831.5999999999999,562" d="M 755.1999999999999 646 L 755.1999999999999 612 Q 755.1999999999999 604 763.1999999999999 604 L 807.5999999999999 604 Q 815.5999999999999 604 815.5999999999999 596 L 815.5999999999999 566 Q 815.5999999999999 562 819.5999999999999 562 L 831.5999999999999 562" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+
+        <!-- Nodes -->
+        <g id="node-n0" data-node-id="n0" data-node-label="检查本地记录" tabindex="0" role="button" aria-label="聚焦检查本地记录，核对每条输入的记录, in" aria-pressed="false" data-node-kind="backend" data-node-sublabel="核对每条输入的记录" data-node-context="in" data-node-card="">
+          <title>检查本地记录 · 核对每条输入的记录 · in</title>
+          <rect x="30" y="46" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="30" y="46" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(37.666666666666664 66.66666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="55" y="67.5" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">检查本地记录</text>
+          <text data-detail="context" x="55" y="84" class="t-muted" font-size="8.5" text-anchor="start" data-card-width="98">核对每条输入的记录</text>
+        </g>
+
+        <g id="node-n1" data-node-id="n1" data-node-label="检查本地记录" tabindex="0" role="button" aria-label="聚焦检查本地记录，核对每条输入的记录, in" aria-pressed="false" data-node-kind="backend" data-node-sublabel="核对每条输入的记录" data-node-context="in" data-node-card="">
+          <title>检查本地记录 · 核对每条输入的记录 · in</title>
+          <rect x="230.39999999999998" y="46" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="230.39999999999998" y="46" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(238.06666666666663 66.66666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="255.39999999999998" y="67.5" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">检查本地记录</text>
+          <text data-detail="context" x="255.39999999999998" y="84" class="t-muted" font-size="8.5" text-anchor="start" data-card-width="98">核对每条输入的记录</text>
+        </g>
+
+        <g id="node-n2" data-node-id="n2" data-node-label="检查本地记录" tabindex="0" role="button" aria-label="聚焦检查本地记录，核对每条输入的记录, queue" aria-pressed="false" data-node-kind="backend" data-node-sublabel="核对每条输入的记录" data-node-context="queue" data-node-card="">
+          <title>检查本地记录 · 核对每条输入的记录 · queue</title>
+          <rect x="230.39999999999998" y="166" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="230.39999999999998" y="166" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(238.06666666666663 186.66666666666666) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="255.39999999999998" y="187.5" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">检查本地记录</text>
+          <text data-detail="context" x="255.39999999999998" y="204" class="t-muted" font-size="8.5" text-anchor="start" data-card-width="98">核对每条输入的记录</text>
+        </g>
+
+        <g id="node-n3" data-node-id="n3" data-node-label="检查本地记录" tabindex="0" role="button" aria-label="聚焦检查本地记录，核对每条输入的记录, work" aria-pressed="false" data-node-kind="backend" data-node-sublabel="核对每条输入的记录" data-node-context="work" data-node-card="">
+          <title>检查本地记录 · 核对每条输入的记录 · work</title>
+          <rect x="230.39999999999998" y="286" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="230.39999999999998" y="286" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(238.06666666666663 306.6666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="255.39999999999998" y="307.5" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">检查本地记录</text>
+          <text data-detail="context" x="255.39999999999998" y="324" class="t-muted" font-size="8.5" text-anchor="start" data-card-width="98">核对每条输入的记录</text>
+        </g>
+
+        <g id="node-n4" data-node-id="n4" data-node-label="检查本地记录" tabindex="0" role="button" aria-label="聚焦检查本地记录，核对每条输入的记录, work" aria-pressed="false" data-node-kind="backend" data-node-sublabel="核对每条输入的记录" data-node-context="work" data-node-card="">
+          <title>检查本地记录 · 核对每条输入的记录 · work</title>
+          <rect x="430.79999999999995" y="286" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="430.79999999999995" y="286" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(438.46666666666664 306.6666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="455.79999999999995" y="307.5" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">检查本地记录</text>
+          <text data-detail="context" x="455.79999999999995" y="324" class="t-muted" font-size="8.5" text-anchor="start" data-card-width="98">核对每条输入的记录</text>
+        </g>
+
+        <g id="node-n5" data-node-id="n5" data-node-label="检查本地记录" tabindex="0" role="button" aria-label="聚焦检查本地记录，核对每条输入的记录, work" aria-pressed="false" data-node-kind="backend" data-node-sublabel="核对每条输入的记录" data-node-context="work" data-node-card="">
+          <title>检查本地记录 · 核对每条输入的记录 · work</title>
+          <rect x="655.1999999999999" y="286" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="655.1999999999999" y="286" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(662.8666666666666 306.6666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="680.1999999999999" y="307.5" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">检查本地记录</text>
+          <text data-detail="context" x="680.1999999999999" y="324" class="t-muted" font-size="8.5" text-anchor="start" data-card-width="98">核对每条输入的记录</text>
+        </g>
+
+        <g id="node-n8" data-node-id="n8" data-node-label="检查本地记录" tabindex="0" role="button" aria-label="聚焦检查本地记录，核对每条输入的记录, alt" aria-pressed="false" data-node-kind="backend" data-node-sublabel="核对每条输入的记录" data-node-context="alt" data-node-card="">
+          <title>检查本地记录 · 核对每条输入的记录 · alt</title>
+          <rect x="510.79999999999995" y="406" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="510.79999999999995" y="406" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(518.4666666666666 426.6666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="535.8" y="427.5" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">检查本地记录</text>
+          <text data-detail="context" x="535.8" y="444" class="t-muted" font-size="8.5" text-anchor="start" data-card-width="98">核对每条输入的记录</text>
+        </g>
+
+        <g id="node-n6" data-node-id="n6" data-node-label="检查本地记录" tabindex="0" role="button" aria-label="聚焦检查本地记录，核对每条输入的记录, out" aria-pressed="false" data-node-kind="backend" data-node-sublabel="核对每条输入的记录" data-node-context="out" data-node-card="">
+          <title>检查本地记录 · 核对每条输入的记录 · out</title>
+          <rect x="831.5999999999999" y="526" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="831.5999999999999" y="526" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(839.2666666666665 546.6666666666666) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="856.5999999999999" y="547.5" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">检查本地记录</text>
+          <text data-detail="context" x="856.5999999999999" y="564" class="t-muted" font-size="8.5" text-anchor="start" data-card-width="98">核对每条输入的记录</text>
+        </g>
+
+        <g id="node-n7" data-node-id="n7" data-node-label="检查本地记录" tabindex="0" role="button" aria-label="聚焦检查本地记录，核对每条输入的记录, out" aria-pressed="false" data-node-kind="backend" data-node-sublabel="核对每条输入的记录" data-node-context="out" data-node-card="">
+          <title>检查本地记录 · 核对每条输入的记录 · out</title>
+          <rect x="1032" y="526" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="1032" y="526" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:7" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1039.6666666666667 546.6666666666666) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1057" y="547.5" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">检查本地记录</text>
+          <text data-detail="context" x="1057" y="564" class="t-muted" font-size="8.5" text-anchor="start" data-card-width="98">核对每条输入的记录</text>
+        </g>
+
+        <g id="node-n9" data-node-id="n9" data-node-label="检查本地记录" tabindex="0" role="button" aria-label="聚焦检查本地记录，核对每条输入的记录, ex" aria-pressed="false" data-node-kind="backend" data-node-sublabel="核对每条输入的记录" data-node-context="ex" data-node-card="">
+          <title>检查本地记录 · 核对每条输入的记录 · ex</title>
+          <rect x="655.1999999999999" y="646" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="655.1999999999999" y="646" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(662.8666666666666 666.6666666666666) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="680.1999999999999" y="667.5" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">检查本地记录</text>
+          <text data-detail="context" x="680.1999999999999" y="684" class="t-muted" font-size="8.5" text-anchor="start" data-card-width="98">核对每条输入的记录</text>
+        </g>
+
+        <g id="node-n10" data-node-id="n10" data-node-label="检查本地记录" tabindex="0" role="button" aria-label="聚焦检查本地记录，核对每条输入的记录, ex" aria-pressed="false" data-node-kind="backend" data-node-sublabel="核对每条输入的记录" data-node-context="ex" data-node-card="">
+          <title>检查本地记录 · 核对每条输入的记录 · ex</title>
+          <rect x="831.5999999999999" y="646" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="831.5999999999999" y="646" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(839.2666666666665 666.6666666666666) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="856.5999999999999" y="667.5" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">检查本地记录</text>
+          <text data-detail="context" x="856.5999999999999" y="684" class="t-muted" font-size="8.5" text-anchor="start" data-card-width="98">核对每条输入的记录</text>
+        </g>
+
+        <!-- Edge labels -->
+        <g data-detail="context" data-edge-from="n0" data-edge-to="n1" data-edge-label="核验成功" data-edge-key="0">
+          <rect x="170" y="52" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="194.2" y="62" class="t-muted" font-size="8" text-anchor="middle">核验成功</text>
+        </g>
+        <g data-detail="context" data-edge-from="n1" data-edge-to="n2" data-edge-label="核验成功" data-edge-key="1">
+          <rect x="302.4" y="114" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="326.59999999999997" y="124" class="t-muted" font-size="8" text-anchor="middle">核验成功</text>
+        </g>
+        <g data-detail="context" data-edge-from="n2" data-edge-to="n3" data-edge-label="核验成功" data-edge-key="2">
+          <rect x="302.4" y="234" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="326.59999999999997" y="244" class="t-muted" font-size="8" text-anchor="middle">核验成功</text>
+        </g>
+        <g data-detail="context" data-edge-from="n3" data-edge-to="n4" data-edge-label="核验成功" data-edge-key="3">
+          <rect x="370.4" y="292" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="394.59999999999997" y="302" class="t-muted" font-size="8" text-anchor="middle">核验成功</text>
+        </g>
+        <g data-detail="context" data-edge-from="n3" data-edge-to="n8" data-edge-label="采用备用处理方式" data-edge-key="4">
+          <rect x="407.2" y="264" width="86.8" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="450.59999999999997" y="274" class="t-muted" font-size="8" text-anchor="middle">采用备用处理方式</text>
+        </g>
+        <g data-detail="context" data-edge-from="n3" data-edge-to="n9" data-edge-label="核验成功" data-edge-key="5">
+          <rect x="390.46666666666664" y="675" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-security"/>
+          <text x="414.66666666666663" y="685" class="t-edge-security" font-size="8" text-anchor="middle">核验成功</text>
+        </g>
+        <g data-detail="context" data-edge-from="n4" data-edge-to="n5" data-edge-label="核验成功" data-edge-key="6">
+          <rect x="566.8" y="474" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="591" y="484" class="t-muted" font-size="8" text-anchor="middle">核验成功</text>
+        </g>
+        <g data-detail="context" data-edge-from="n4" data-edge-to="n9" data-edge-label="处理时间超过限制" data-edge-key="7">
+          <rect x="547.6666666666666" y="655" width="86.8" height="14" rx="7" class="c-mask c-pill c-pill-security"/>
+          <text x="591.0666666666666" y="665" class="t-edge-security" font-size="8" text-anchor="middle">处理时间超过限制</text>
+        </g>
+        <g data-detail="context" data-edge-from="n5" data-edge-to="n6" data-edge-label="核验成功" data-edge-key="8">
+          <rect x="769.1999999999998" y="525" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="793.3999999999999" y="535" class="t-muted" font-size="8" text-anchor="middle">核验成功</text>
+        </g>
+        <g data-detail="context" data-edge-from="n5" data-edge-to="n9" data-edge-label="核验成功" data-edge-key="9">
+          <rect x="694.9999999999999" y="474" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-security"/>
+          <text x="719.1999999999999" y="484" class="t-edge-security" font-size="8" text-anchor="middle">核验成功</text>
+        </g>
+        <g data-detail="context" data-edge-from="n6" data-edge-to="n10" data-edge-label="核验成功" data-edge-key="10">
+          <rect x="903.5999999999999" y="594" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-security"/>
+          <text x="927.8" y="604" class="t-edge-security" font-size="8" text-anchor="middle">核验成功</text>
+        </g>
+        <g data-detail="context" data-edge-from="n6" data-edge-to="n7" data-edge-label="核验成功" data-edge-key="11">
+          <rect x="971.5999999999999" y="532" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="995.8" y="542" class="t-muted" font-size="8" text-anchor="middle">核验成功</text>
+        </g>
+        <g data-detail="context" data-edge-from="n8" data-edge-to="n5" data-edge-label="核验成功" data-edge-key="12">
+          <rect x="618.8" y="354" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="643" y="364" class="t-muted" font-size="8" text-anchor="middle">核验成功</text>
+        </g>
+        <g data-detail="context" data-edge-from="n9" data-edge-to="n6" data-edge-label="核验成功" data-edge-key="13">
+          <rect x="823.5999999999999" y="594" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="847.8" y="604" class="t-muted" font-size="8" text-anchor="middle">核验成功</text>
+        </g>
+
+        <!-- Legend -->
+        <g data-legend="" data-legend-bridge="">
+          <text x="20" y="736" class="t-primary" font-size="12" font-weight="650">图例</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="处理逻辑" data-legend-x="20" data-legend-baseline="756" data-legend-width="81">
+            <rect x="20" y="748" width="14" height="9" rx="2" class="c-backend" stroke-width="1"/>
+            <text x="42" y="756" class="t-muted" font-size="7.5" font-weight="500">处理逻辑</text>
+          </g>
+        </g>
+      </svg>

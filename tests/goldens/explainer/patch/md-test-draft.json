@@ -38,6 +38,25 @@
       ],
       "sources": []
     },
+    "format": "markdown",
+    "baseDir": "<DIR>",
+    "quality": "standard",
+    "writingMode": "warn",
+    "source": {
+      "sha256": "7f1cc086719116f9a65b83cd181d357b4a055901ab7d0233b9cf6c34f186a56f",
+      "bytes": 148
+    },
+    "preparedSources": {
+      "sources": {},
+      "assets": {}
+    },
+    "preparedDiagrams": {
+      "diagrams": {}
+    },
+    "dependencies": [],
+    "digest": "<digest>",
+    "draftOmitted": true,
+    "sourcePath": "<DIR>\\author.md",
     "sourceMap": {
       "/meta": {
         "line": 1,
@@ -166,26 +185,8 @@
         "end": 148
       }
     },
-    "format": "markdown",
     "sourceText": "# What changes? {#patch-document}\n\nOne panel changes.\n\n## Why? {#first}\n\nNew paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n",
-    "diagnostics": [],
-    "sourcePath": "<DIR>\\author.md",
-    "baseDir": "<DIR>",
-    "quality": "standard",
-    "writingMode": "warn",
-    "source": {
-      "sha256": "7f1cc086719116f9a65b83cd181d357b4a055901ab7d0233b9cf6c34f186a56f",
-      "bytes": 148
-    },
-    "preparedSources": {
-      "sources": {},
-      "assets": {}
-    },
-    "preparedDiagrams": {
-      "diagrams": {}
-    },
-    "dependencies": [],
-    "digest": "<digest>"
+    "diagnostics": []
   },
   "sourceText": "# What changes? {#patch-document}\n\nOne panel changes.\n\n## Why? {#first}\n\nNew paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n",
   "sourcePath": "<DIR>\\author.md",

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Internal processing",
+    "output": "self.html",
+    "quality_profile": "showcase",
+    "column_fit": "fixed",
+    "viewBox": [
+      560,
+      620
+    ]
+  },
+  "participants": [
+    {
+      "id": "left",
+      "type": "backend",
+      "label": "left"
+    },
+    {
+      "id": "right",
+      "type": "backend",
+      "label": "right"
+    }
+  ],
+  "messages": [
+    {
+      "id": "label",
+      "from": "left",
+      "to": "left",
+      "y": 200,
+      "label": "abcdefghijkl"
+    }
+  ]
+}

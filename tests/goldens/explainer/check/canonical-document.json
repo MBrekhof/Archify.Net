@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": true,
       "details": [
-        "16 unique DOM IDs"
+        "23 unique DOM IDs"
       ]
     },
     {
@@ -30,23 +30,6 @@
     }
   ],
   "diagnostics": [
-    {
-      "code": "explainer/source-document-binding",
-      "severity": "error",
-      "message": "The canonical document differs from its embedded authored draft.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "The canonical document differs from its embedded authored draft.",
-        "example": "Re-parse the embedded draft and render its normalized document."
-      },
-      "supportedFixes": [
-        "Re-parse the embedded draft and render its normalized document."
-      ]
-    },
     {
       "code": "explainer/canonical-document",
       "severity": "error",
@@ -104,27 +87,10 @@
     "profile": "standard",
     "status": "fail",
     "summary": {
-      "errors": 4,
+      "errors": 3,
       "warnings": 0
     },
     "issues": [
-      {
-        "code": "explainer/source-document-binding",
-        "severity": "error",
-        "message": "The canonical document differs from its embedded authored draft.",
-        "subject": {
-          "input": "<html>",
-          "line": 1,
-          "component": "document"
-        },
-        "evidence": {
-          "reason": "The canonical document differs from its embedded authored draft.",
-          "example": "Re-parse the embedded draft and render its normalized document."
-        },
-        "supportedFixes": [
-          "Re-parse the embedded draft and render its normalized document."
-        ]
-      },
       {
         "code": "explainer/canonical-document",
         "severity": "error",

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Interleaved skips",
+    "quality_profile": "showcase",
+    "output": "skips.html"
+  },
+  "stages": [
+    {
+      "label": "Prepare"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "B",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "c",
+      "type": "backend",
+      "label": "C",
+      "stage": 0,
+      "row": 2
+    },
+    {
+      "id": "d",
+      "type": "backend",
+      "label": "D",
+      "stage": 0,
+      "row": 3
+    }
+  ],
+  "flows": [
+    {
+      "from": "a",
+      "to": "c",
+      "label": "one",
+      "route": "straight"
+    },
+    {
+      "from": "b",
+      "to": "d",
+      "label": "two"
+    }
+  ]
+}

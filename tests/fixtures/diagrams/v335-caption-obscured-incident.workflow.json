@@ -63,7 +63,7 @@
       "label": "If impact persists",
       "lane": "exceptions",
       "fromCol": 3,
-      "toCol": 5,
+      "toCol": 3,
       "variant": "security"
     },
     {
@@ -71,7 +71,7 @@
       "label": "Incident command",
       "lane": "responders",
       "fromCol": 1,
-      "toCol": 3,
+      "toCol": 1,
       "variant": "emphasis"
     }
   ],

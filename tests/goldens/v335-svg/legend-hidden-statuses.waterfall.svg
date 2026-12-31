@@ -1,6 +1,7 @@
 <svg viewBox="0 0 1089 299" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-motion-choreography="replay" data-waterfall-ui="" data-waterfall-unit="ms" data-reader-fit="width-first" data-reader-min-text="7.5">
         <title id="archify-diagram-title">Checkout request execution</title>
-        <desc id="archify-diagram-description">Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.</desc>
+        <desc id="archify-diagram-description">Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.
+request · POST /checkout — Parent of every step below; its duration is not added to theirs.</desc>
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -95,7 +96,7 @@
         <path data-edge-from="request" data-edge-to="retry" data-edge-key="6" d="M 32 106.5 V 246.5 Q 32 250.5 36 250.5 H 43" class="wf-guide" stroke-width="1" fill="none"/>
 
         <!-- Spans, depth-first by start time -->
-        <g id="node-request" data-node-id="request" data-node-label="POST /checkout" tabindex="0" role="button" aria-label="Focus POST /checkout, 0–1,200 ms · 1,200 ms · 100% of 1,200 ms wall-clock — Parent of every step below; its duration is not added to theirs., checkout-api" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,200 ms · 1,200 ms · 100% of 1,200 ms wall-clock — Parent of every step below; its duration is not added to theirs." data-node-context="checkout-api" data-waterfall-start="0" data-waterfall-end="1200" data-waterfall-duration="1200" data-waterfall-depth="0" data-waterfall-status="ok" data-waterfall-service="checkout-api">
+        <g id="node-request" data-node-id="request" data-node-detail="Parent of every step below; its duration is not added to theirs." data-node-label="POST /checkout" tabindex="0" role="button" aria-label="Focus POST /checkout, 0–1,200 ms · 1,200 ms · 100% of 1,200 ms wall-clock — Parent of every step below; its duration is not added to theirs., checkout-api" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="0–1,200 ms · 1,200 ms · 100% of 1,200 ms wall-clock — Parent of every step below; its duration is not added to theirs." data-node-context="checkout-api" data-waterfall-start="0" data-waterfall-end="1200" data-waterfall-duration="1200" data-waterfall-depth="0" data-waterfall-status="ok" data-waterfall-service="checkout-api">
           <title>POST /checkout · 0–1,200 ms · 1,200 ms · 100% of 1,200 ms wall-clock — Parent of every step below; its duration is not added to theirs. · checkout-api</title>
           <rect x="20" y="89" width="1049" height="23" rx="6" class="c-mask wf-row"/>
           <rect x="237" y="93.5" width="760" height="14" rx="4" class="c-frontend wf-span" data-animate="node" style="--step:0" stroke-width="1.2"/>

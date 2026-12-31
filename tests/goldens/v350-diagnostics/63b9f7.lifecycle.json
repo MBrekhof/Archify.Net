@@ -1,0 +1,20 @@
+[
+  {
+    "code": "lifecycle/duplicate-group",
+    "severity": "error",
+    "message": "Group ids must be unique.",
+    "subject": {
+      "diagramType": "lifecycle",
+      "collection": "groups",
+      "path": "/groups/1/id"
+    },
+    "evidence": {
+      "id": "intake",
+      "firstPath": "/groups/0/id",
+      "duplicatePath": "/groups/1/id"
+    },
+    "supportedFixes": [
+      "give every group a unique id"
+    ]
+  }
+]

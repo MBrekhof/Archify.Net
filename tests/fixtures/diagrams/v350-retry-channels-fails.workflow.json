@@ -1,0 +1,112 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Retry",
+    "output": "x.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Lane 0"
+    },
+    {
+      "id": "l1",
+      "label": "Lane 1"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "col": 0,
+      "type": "security",
+      "label": "customer"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "col": 2,
+      "type": "cloud",
+      "label": "payload"
+    },
+    {
+      "id": "n2",
+      "lane": "l0",
+      "col": 3,
+      "type": "database",
+      "label": "batch"
+    },
+    {
+      "id": "n3",
+      "lane": "l1",
+      "col": 0,
+      "type": "external",
+      "label": "order"
+    },
+    {
+      "id": "n4",
+      "lane": "l1",
+      "col": 2,
+      "type": "external",
+      "label": "raw"
+    },
+    {
+      "id": "n5",
+      "lane": "l1",
+      "col": 3,
+      "type": "cloud",
+      "label": "daily"
+    },
+    {
+      "id": "n6",
+      "lane": "l1",
+      "col": 5,
+      "type": "messagebus",
+      "label": "raw"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "n1",
+      "to": "n3",
+      "label": "payload retry"
+    },
+    {
+      "id": "e1",
+      "from": "n5",
+      "to": "n0"
+    },
+    {
+      "id": "e2",
+      "from": "n0",
+      "to": "n4",
+      "label": "order"
+    },
+    {
+      "id": "e3",
+      "from": "n6",
+      "to": "n3",
+      "label": "daily approved"
+    },
+    {
+      "id": "e4",
+      "from": "n3",
+      "to": "n1"
+    },
+    {
+      "id": "e5",
+      "from": "n1",
+      "to": "n5",
+      "label": "daily"
+    },
+    {
+      "id": "e6",
+      "from": "n6",
+      "to": "n4",
+      "label": "raw records"
+    }
+  ]
+}

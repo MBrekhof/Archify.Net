@@ -1,0 +1,4 @@
+{
+  "error": "Each series= entry must be bar or line.",
+  "fix": "@chart type=bar data=latency.csv x=day y=p50,p99 series=bar,line"
+}

@@ -1,0 +1,22 @@
+{
+  "args": [
+    "deliver",
+    "architecture",
+    "web-app-grid.architecture.json",
+    "--json"
+  ],
+  "files": {
+    "web-app-grid.architecture.json": "upstream/examples/web-app-grid.architecture.json"
+  },
+  "exit": 0,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\web-app-grid.architecture.json\",\n  \"output\": \"<WORK>\\\\web-app-grid.html\",\n  \"specification\": {\n    \"sha256\": \"8d4169a28d169e3f54cfbaa6a57e7042545702cd710e94fdd3a36373c3db7817\",\n    \"bytes\": 2444\n  },\n  \"artifact\": {\n    \"sha256\": \"6a44740fd7799cb36cddee4b5c878f56f4e4293adec06a2cdf569cf119e56531\",\n    \"bytes\": 872610\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"showcase\",\n    \"compositionStatus\": \"pass\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
+  "stderr": "",
+  "entries": [
+    "web-app-grid.architecture.json",
+    "web-app-grid.delivery.json",
+    "web-app-grid.html"
+  ],
+  "sidecars": {
+    "web-app-grid.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\web-app-grid.architecture.json\",\n  \"output\": \"<WORK>\\\\web-app-grid.html\",\n  \"specification\": {\n    \"sha256\": \"8d4169a28d169e3f54cfbaa6a57e7042545702cd710e94fdd3a36373c3db7817\",\n    \"bytes\": 2444\n  },\n  \"artifact\": {\n    \"sha256\": \"6a44740fd7799cb36cddee4b5c878f56f4e4293adec06a2cdf569cf119e56531\",\n    \"bytes\": 872610\n  }\n}\n"
+  }
+}

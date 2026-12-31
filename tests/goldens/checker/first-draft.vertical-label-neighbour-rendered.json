@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "457af8400ba61dca9a78227b795044c6f3a44f3c6956cee0f9885f0fceb047a1",
-    "bytes": 925406
+    "sha256": "8e0fcdf58abb7a293b47176051025f6f76bf5e30044b07d73c06d4aacc1cc38f",
+    "bytes": 842084
   },
   "checks": [
     {
@@ -104,13 +104,13 @@
       "availableDiagramWidth": 930,
       "actualBudgetPx": 930,
       "limit": "legacy",
-      "requestedTargetPx": null,
-      "requestedTargetMet": null,
+      "requestedTargetPx": 10,
+      "requestedTargetMet": false,
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
         "kind": "node",
-        "id": "content"
+        "id": "board"
       },
       "minimumSourceTextPx": 7,
       "minimumProjectedTextPx": 6.095505617977528,

@@ -1,0 +1,43 @@
+[
+  {
+    "code": "dataflow/node-label-overflow",
+    "severity": "error",
+    "message": "Label \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\" (~521px) is wider than component \"transform\" (112px) — shorten the label or increase node.width.",
+    "subject": {
+      "diagramType": "dataflow",
+      "node": "transform",
+      "path": "/nodes/1/label"
+    },
+    "evidence": {
+      "widthPx": 112,
+      "requiredWidthPx": 515,
+      "verifiedRepair": {
+        "kind": "optional-card-backed-label",
+        "scope": "complete-dataflow-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/1/label",
+            "value": "transform"
+          },
+          {
+            "op": "add",
+            "path": "/cards",
+            "value": [
+              {
+                "dot": "slate",
+                "title": "transform",
+                "items": [
+                  "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If showing \"transform\" on the node with the full label in a detail card is acceptable, apply these edits together: set /nodes/1/label to \"transform\", add [{\"dot\":\"slate\",\"title\":\"transform\",\"items\":[\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"]}] at /cards."
+    ]
+  }
+]

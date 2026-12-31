@@ -1,0 +1,22 @@
+{
+  "args": [
+    "deliver",
+    "architecture",
+    "web-app-auto.architecture.json",
+    "--json"
+  ],
+  "files": {
+    "web-app-auto.architecture.json": "upstream/examples/web-app-auto.architecture.json"
+  },
+  "exit": 0,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\web-app-auto.architecture.json\",\n  \"output\": \"<WORK>\\\\web-app-auto.html\",\n  \"specification\": {\n    \"sha256\": \"ac9d93076d75a668ff634d28c7e2863f7cca2d6b313b3e6503bbfc36968add7f\",\n    \"bytes\": 1977\n  },\n  \"artifact\": {\n    \"sha256\": \"f166f05666b4dfa050cb3084cb9ed0bab258ec6d6ac505d7ffa3906aaac9753f\",\n    \"bytes\": 857562\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"showcase\",\n    \"compositionStatus\": \"pass\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
+  "stderr": "",
+  "entries": [
+    "web-app-auto.architecture.json",
+    "web-app-auto.delivery.json",
+    "web-app-auto.html"
+  ],
+  "sidecars": {
+    "web-app-auto.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\web-app-auto.architecture.json\",\n  \"output\": \"<WORK>\\\\web-app-auto.html\",\n  \"specification\": {\n    \"sha256\": \"ac9d93076d75a668ff634d28c7e2863f7cca2d6b313b3e6503bbfc36968add7f\",\n    \"bytes\": 1977\n  },\n  \"artifact\": {\n    \"sha256\": \"f166f05666b4dfa050cb3084cb9ed0bab258ec6d6ac505d7ffa3906aaac9753f\",\n    \"bytes\": 857562\n  }\n}\n"
+  }
+}

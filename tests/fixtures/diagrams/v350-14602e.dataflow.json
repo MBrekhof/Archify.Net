@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Activity reports",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Activity"
+    },
+    {
+      "label": "Delivery"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "label": "Saved reports",
+      "type": "backend",
+      "stage": 0
+    },
+    {
+      "id": "b",
+      "label": "Report cache",
+      "type": "backend",
+      "stage": 0
+    },
+    {
+      "id": "c",
+      "label": "Activity feed",
+      "type": "backend",
+      "stage": 0
+    },
+    {
+      "id": "d",
+      "label": "Event filter",
+      "type": "backend",
+      "stage": 0
+    },
+    {
+      "id": "e",
+      "label": "Daily digest",
+      "type": "backend",
+      "stage": 1
+    },
+    {
+      "id": "f",
+      "label": "Email preview",
+      "type": "backend",
+      "stage": 1
+    }
+  ],
+  "flows": [
+    {
+      "id": "g0",
+      "from": "e",
+      "to": "f",
+      "label": "Daily summary"
+    },
+    {
+      "id": "g1",
+      "from": "d",
+      "to": "a",
+      "label": "筛选的事件"
+    },
+    {
+      "id": "g2",
+      "from": "a",
+      "to": "b",
+      "label": "Current value"
+    },
+    {
+      "id": "g3",
+      "from": "c",
+      "to": "f",
+      "label": "全部活动的明细"
+    },
+    {
+      "id": "g4",
+      "from": "d",
+      "to": "f",
+      "label": "Filtered data"
+    },
+    {
+      "id": "g5",
+      "from": "c",
+      "to": "e",
+      "label": "当日活动记录"
+    },
+    {
+      "id": "g6",
+      "from": "d",
+      "to": "e",
+      "label": "筛选规则"
+    },
+    {
+      "id": "g7",
+      "from": "c",
+      "to": "d",
+      "label": "最近的活动列表"
+    }
+  ]
+}

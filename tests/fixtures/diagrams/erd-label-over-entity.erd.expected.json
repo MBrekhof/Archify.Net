@@ -2,27 +2,43 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Entity-relationship layout validation failed:\n- Label \"settles by\" overlaps entity \"left\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [269, 58, 66, 14]\n  entity \"left\" rect: [32, 40, 240, 56]\n  Suggested fix: set labelAt [302, 32] or set labelDy -36 (above)\n- Label \"settles by\" overlaps entity \"right\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [269, 58, 66, 14]\n  entity \"right\" rect: [332, 40, 240, 76]\n  Suggested fix: set labelAt [302, 130] or set labelDy 62 (below); or set labelAt [302, 32] or set labelDy -36 (above)",
+  "error": "Entity-relationship layout validation failed:\n- Label \"settles by\" overlaps entity \"left\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [269, 58, 66, 14]\n  entity \"left\" rect: [32, 40, 240, 56]\n  Suggested fix: set labelAt [302, 32] or set labelDy -36 (above)\n- Label \"settles by\" overlaps entity \"right\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [269, 58, 66, 14]\n  entity \"right\" rect: [332, 40, 240, 76]\n  Suggested fix: set labelAt [302, 130] or set labelDy 62 (below)",
   "diagnostics": [
     {
       "code": "layout/constraint",
       "severity": "error",
       "message": "Label \"settles by\" overlaps entity \"left\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [269, 58, 66, 14]\n  entity \"left\" rect: [32, 40, 240, 56]\n  Suggested fix: set labelAt [302, 32] or set labelDy -36 (above)",
       "subject": {
-        "diagramType": "erd"
+        "diagramType": "erd",
+        "collection": "relationships",
+        "index": 0,
+        "id": "right_left",
+        "from": "right",
+        "to": "left"
       },
       "evidence": {},
-      "supportedFixes": []
+      "supportedFixes": [
+        "set /relationships/0/labelAt to [302,32]",
+        "set /relationships/0/labelDy to -36"
+      ]
     },
     {
       "code": "layout/constraint",
       "severity": "error",
-      "message": "Label \"settles by\" overlaps entity \"right\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [269, 58, 66, 14]\n  entity \"right\" rect: [332, 40, 240, 76]\n  Suggested fix: set labelAt [302, 130] or set labelDy 62 (below); or set labelAt [302, 32] or set labelDy -36 (above)",
+      "message": "Label \"settles by\" overlaps entity \"right\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [269, 58, 66, 14]\n  entity \"right\" rect: [332, 40, 240, 76]\n  Suggested fix: set labelAt [302, 130] or set labelDy 62 (below)",
       "subject": {
-        "diagramType": "erd"
+        "diagramType": "erd",
+        "collection": "relationships",
+        "index": 0,
+        "id": "right_left",
+        "from": "right",
+        "to": "left"
       },
       "evidence": {},
-      "supportedFixes": []
+      "supportedFixes": [
+        "set /relationships/0/labelAt to [302,130]",
+        "set /relationships/0/labelDy to 62"
+      ]
     }
   ]
 }

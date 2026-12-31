@@ -1,0 +1,19 @@
+[
+  {
+    "code": "legend/label-too-wide",
+    "severity": "error",
+    "message": "[legend/label-too-wide] sequence legend label for \"default\" needs 1035px but only 1000px is available.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/meta/legend/entries/default/label"
+    },
+    "evidence": {
+      "kind": "default",
+      "measuredWidthPx": 1035,
+      "availableWidthPx": 1000
+    },
+    "supportedFixes": [
+      "shorten the legend label or use a wider viewBox"
+    ]
+  }
+]

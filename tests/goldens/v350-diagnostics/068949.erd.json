@@ -1,0 +1,24 @@
+[
+  {
+    "code": "legend/content-overlap",
+    "severity": "error",
+    "message": "[legend/content-overlap] erd legend entry \"many\" overlaps authored relationship geometry.",
+    "subject": {
+      "diagramType": "erd",
+      "path": "/meta/legend"
+    },
+    "evidence": {
+      "legendKind": "many",
+      "legendRect": {
+        "kind": "many",
+        "x": 417,
+        "y": 148,
+        "width": 73,
+        "height": 14
+      }
+    },
+    "supportedFixes": [
+      "shorten or hide legend entries, use a wider viewBox, or move the authored relationship route/label out of the legend band"
+    ]
+  }
+]

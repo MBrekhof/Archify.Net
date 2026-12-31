@@ -1,0 +1,52 @@
+[
+  {
+    "code": "workflow/route-preset-conflict",
+    "severity": "error",
+    "message": "Workflow edge \"alert->page\" cannot satisfy route preset \"drop\": candidate violates lane/phase/group label clearance.",
+    "subject": {
+      "diagramType": "workflow",
+      "edge": null,
+      "from": "alert",
+      "to": "page",
+      "route": "drop",
+      "path": "/edges/0/route"
+    },
+    "evidence": {
+      "invariant": "lane/phase/group label clearance",
+      "segmentIndex": 2,
+      "compositionObstacle": {
+        "kind": "group-label",
+        "id": "zcommand",
+        "x": 174,
+        "y": 202,
+        "width": 89.6,
+        "height": 14
+      },
+      "attemptedCandidateFamily": "drop",
+      "points": [
+        [
+          94,
+          145
+        ],
+        [
+          94,
+          166
+        ],
+        [
+          214,
+          166
+        ],
+        [
+          214,
+          217
+        ]
+      ],
+      "fromSide": "bottom",
+      "toSide": "top",
+      "requiredEndpointStubPx": 8,
+      "requiredInteriorSegmentPx": 16,
+      "requiredDirectClearancePx": 28
+    },
+    "supportedFixes": []
+  }
+]

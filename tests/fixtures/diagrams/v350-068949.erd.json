@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Label gap",
+    "locale": "en",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 56
+  },
+  "entities": [
+    {
+      "id": "left",
+      "label": "left",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "right",
+      "label": "right",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "left_id",
+          "type": "bigint",
+          "key": "fk",
+          "references": "left.id"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "right_left",
+      "from": "right",
+      "to": "left",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [
+        [
+          448,
+          180
+        ],
+        [
+          152,
+          180
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "document": null,
+  "sourceMap": {
+    "/meta": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/meta/title": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/meta/id": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/answer": {
+      "line": 3,
+      "column": 1,
+      "start": 5,
+      "end": 8
+    },
+    "/answer/summary": {
+      "line": 3,
+      "column": 1,
+      "start": 5,
+      "end": 8
+    },
+    "/panels/0": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 81
+    },
+    "/panels/0/id": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 81
+    },
+    "/panels/0/title": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 81
+    },
+    "/panels/0/blocks": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 81
+    },
+    "/panels/0/blocks/0": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 81
+    },
+    "/panels/0/blocks/0/type": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 81
+    },
+    "/panels/0/blocks/0/labelColumn": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 81
+    },
+    "/panels/0/blocks/0/columns": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 81
+    },
+    "/panels/0/blocks/0/columns/0": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 81
+    },
+    "/panels/0/blocks/0/rows": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 81
+    },
+    "/panels/0/blocks/0/rows/0": {
+      "line": 9,
+      "column": 1,
+      "start": 50,
+      "end": 81
+    },
+    "/panels/0/blocks/0/rows/0/label": {
+      "line": 9,
+      "column": 1,
+      "start": 50,
+      "end": 81
+    },
+    "/panels/0/blocks/0/rows/0/cells": {
+      "line": 9,
+      "column": 1,
+      "start": 50,
+      "end": 81
+    },
+    "/panels/0/blocks/0/rows/0/cells/0": {
+      "line": 9,
+      "column": 1,
+      "start": 50,
+      "end": 81
+    },
+    "/panels/0/blocks/0/rows/0/cells/0/text": {
+      "line": 9,
+      "column": 1,
+      "start": 50,
+      "end": 81
+    },
+    "/panels/0/blocks/0/rows/0/id": {
+      "line": 9,
+      "column": 1,
+      "start": 50,
+      "end": 81
+    },
+    "/panels/0/blocks/0/id": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 81
+    }
+  },
+  "format": "markdown",
+  "sourceText": "# T\n\nA.\n\n## Q {#q}\n\n| Plan | Cost |\n| --- | --- |\n| Ready {good:On time} | Low |\n",
+  "diagnostics": [
+    {
+      "code": "explainer/parse-comparison",
+      "severity": "error",
+      "message": "Column 0 is the row label column; assessment tags belong in comparison columns 1+.",
+      "subject": {
+        "line": 9,
+        "column": 1,
+        "component": "comparison",
+        "path": "/"
+      },
+      "evidence": {
+        "reason": "Column 0 is the row label column; assessment tags belong in comparison columns 1+.",
+        "example": "| Status | Ready {good:On time} |"
+      },
+      "supportedFixes": [
+        "Use the documented syntax, for example: | Status | Ready {good:On time} |"
+      ]
+    }
+  ]
+}

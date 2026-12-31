@@ -1,0 +1,4 @@
+{
+  "error": "series= names 1 kind(s) but y= selects 2 column(s); give one kind per value column.",
+  "fix": "@chart type=bar data=latency.csv x=day y=p50,p99 series=bar,line"
+}

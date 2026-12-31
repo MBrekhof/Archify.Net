@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "9c5ead6bb518f1909cfd3f85899f076ae7bf02cc3d3631e8ae671f5cd9834fe3",
-    "bytes": 939758
+    "sha256": "f0c27d2144372abb033721a13dfef7ffc7d85923de65f45d75b0ee13ec13c009",
+    "bytes": 857464
   },
   "checks": [
     {
@@ -72,12 +72,12 @@
       "minLabelRouteClearance": 16,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
-      "minProjectedNodeTextPx": 6.047974413646055,
+      "minProjectedNodeTextPx": 7.112810707456979,
       "maxBends": 0,
       "routesOverSuggestedBends": 0,
       "maxStretch": 1,
       "routesOverSuggestedStretch": 0,
-      "minSegmentPx": 8,
+      "minSegmentPx": 12,
       "minInteriorSegmentPx": null,
       "shortSegmentCount": 1,
       "shortEndpointSegmentCount": 1,
@@ -110,10 +110,10 @@
       "hardFloorMet": true,
       "minimumOwner": {
         "kind": "node",
-        "id": "n3"
+        "id": "n0"
       },
-      "minimumSourceTextPx": 6.1,
-      "minimumProjectedTextPx": 6.047974413646055,
+      "minimumSourceTextPx": 8,
+      "minimumProjectedTextPx": 7.112810707456979,
       "semanticTextCount": 26
     },
     "issues": []

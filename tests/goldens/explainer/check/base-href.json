@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": false,
       "details": [
-        "16 unique DOM IDs"
+        "23 unique DOM IDs"
       ]
     },
     {
@@ -36,7 +36,7 @@
       "message": "Images must use embedded image data or a same-document fragment.",
       "subject": {
         "input": "<html>",
-        "line": 534,
+        "line": 642,
         "component": "image"
       },
       "evidence": {
@@ -63,7 +63,7 @@
         "message": "Images must use embedded image data or a same-document fragment.",
         "subject": {
           "input": "<html>",
-          "line": 534,
+          "line": 642,
           "component": "image"
         },
         "evidence": {

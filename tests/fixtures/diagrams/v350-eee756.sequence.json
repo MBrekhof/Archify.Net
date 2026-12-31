@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+      1080,
+      480
+    ],
+    "legend": {
+      "entries": {
+        "default": {
+          "label": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+        }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "a",
+      "label": "a",
+      "type": "backend"
+    },
+    {
+      "id": "b",
+      "label": "b",
+      "type": "backend"
+    },
+    {
+      "id": "c",
+      "label": "c",
+      "type": "backend"
+    },
+    {
+      "id": "d",
+      "label": "d",
+      "type": "backend"
+    }
+  ],
+  "messages": [
+    {
+      "from": "a",
+      "to": "b",
+      "label": "Request",
+      "y": 200
+    }
+  ],
+  "segments": [
+    {
+      "label": "Phase",
+      "from": 150,
+      "to": 204
+    }
+  ]
+}

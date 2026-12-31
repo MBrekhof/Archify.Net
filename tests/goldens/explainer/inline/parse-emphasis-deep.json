@@ -18,89 +18,178 @@
         },
         {
           "type": "text",
-          "value": " "
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "value": "3 "
-    },
-    {
-      "type": "em",
-      "children": [
-        {
-          "type": "text",
-          "value": "4"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "value": " "
-    },
-    {
-      "type": "strong",
-      "children": [
-        {
-          "type": "text",
-          "value": "5 "
+          "value": " **3 "
         },
         {
           "type": "em",
           "children": [
             {
               "type": "text",
-              "value": "6 "
+              "value": "4"
             }
           ]
         },
         {
           "type": "text",
-          "value": "7"
+          "value": " **5 "
         },
         {
           "type": "em",
           "children": [
             {
               "type": "text",
-              "value": " 6"
+              "value": "6 *7"
             }
           ]
         },
         {
           "type": "text",
-          "value": " 5"
+          "value": " 6* 5"
         }
       ]
     },
     {
       "type": "text",
-      "value": " 4"
-    },
-    {
-      "type": "strong",
-      "children": [
-        {
-          "type": "text",
-          "value": " 3"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "value": " 2"
-    },
-    {
-      "type": "strong",
-      "children": [
-        {
-          "type": "text",
-          "value": " 1"
-        }
-      ]
+      "value": " 4** 3** 2** 1**"
     }
   ],
   "references": [],
-  "diagnostics": []
+  "diagnostics": [
+    {
+      "code": "explainer/inline-emphasis",
+      "severity": "error",
+      "message": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+      "subject": {
+        "line": 1,
+        "column": 9,
+        "component": "inline"
+      },
+      "evidence": {
+        "reason": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+        "example": "**important** or \\*"
+      },
+      "supportedFixes": [
+        "Use the supported form: **important** or \\*"
+      ]
+    },
+    {
+      "code": "explainer/inline-emphasis",
+      "severity": "error",
+      "message": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+      "subject": {
+        "line": 1,
+        "column": 17,
+        "component": "inline"
+      },
+      "evidence": {
+        "reason": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+        "example": "**important** or \\*"
+      },
+      "supportedFixes": [
+        "Use the supported form: **important** or \\*"
+      ]
+    },
+    {
+      "code": "explainer/inline-emphasis",
+      "severity": "error",
+      "message": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+      "subject": {
+        "line": 1,
+        "column": 24,
+        "component": "inline"
+      },
+      "evidence": {
+        "reason": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+        "example": "**important** or \\*"
+      },
+      "supportedFixes": [
+        "Use the supported form: **important** or \\*"
+      ]
+    },
+    {
+      "code": "explainer/inline-emphasis",
+      "severity": "error",
+      "message": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+      "subject": {
+        "line": 1,
+        "column": 29,
+        "component": "inline"
+      },
+      "evidence": {
+        "reason": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+        "example": "**important** or \\*"
+      },
+      "supportedFixes": [
+        "Use the supported form: **important** or \\*"
+      ]
+    },
+    {
+      "code": "explainer/inline-emphasis",
+      "severity": "error",
+      "message": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+      "subject": {
+        "line": 1,
+        "column": 36,
+        "component": "inline"
+      },
+      "evidence": {
+        "reason": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+        "example": "**important** or \\*"
+      },
+      "supportedFixes": [
+        "Use the supported form: **important** or \\*"
+      ]
+    },
+    {
+      "code": "explainer/inline-emphasis",
+      "severity": "error",
+      "message": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+      "subject": {
+        "line": 1,
+        "column": 40,
+        "component": "inline"
+      },
+      "evidence": {
+        "reason": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+        "example": "**important** or \\*"
+      },
+      "supportedFixes": [
+        "Use the supported form: **important** or \\*"
+      ]
+    },
+    {
+      "code": "explainer/inline-emphasis",
+      "severity": "error",
+      "message": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+      "subject": {
+        "line": 1,
+        "column": 44,
+        "component": "inline"
+      },
+      "evidence": {
+        "reason": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+        "example": "**important** or \\*"
+      },
+      "supportedFixes": [
+        "Use the supported form: **important** or \\*"
+      ]
+    },
+    {
+      "code": "explainer/inline-emphasis",
+      "severity": "error",
+      "message": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+      "subject": {
+        "line": 1,
+        "column": 48,
+        "component": "inline"
+      },
+      "evidence": {
+        "reason": "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.",
+        "example": "**important** or \\*"
+      },
+      "supportedFixes": [
+        "Use the supported form: **important** or \\*"
+      ]
+    }
+  ]
 }

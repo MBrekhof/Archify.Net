@@ -4,16 +4,28 @@
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
           </marker>
           <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis" />
           </marker>
           <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security" />
           </marker>
           <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed" />
+          </marker>
+          <marker id="edge-port-default" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-default" />
+          </marker>
+          <marker id="edge-port-emphasis" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-emphasis" />
+          </marker>
+          <marker id="edge-port-security" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-security" />
+          </marker>
+          <marker id="edge-port-dashed" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-dashed" />
           </marker>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
             <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
@@ -36,9 +48,9 @@
           svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
           svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
           svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
-          svg[data-node-ui] g[data-edge-from] > rect.c-mask { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
-          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 2px; }
-          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 3px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask:not(.c-pill) { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 3px; }
         </style>
 
         <!-- Background Grid -->
@@ -49,61 +61,61 @@
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 598 540 L 598 431 Q 598 423 606 423 L 625 423 Q 633 423 633 415 L 633 290 Q 633 282 625 282 L 576 282 Q 568 282 568 274 L 568 240" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="n1" data-edge-to="n2" data-edge-label="L0" data-edge-key="0" data-composition-points="598,540;598,423;633,423;633,282;568,282;568,240" data-composition-crossover="halo" data-composition-independent="true" d="M 598 540 L 598 431 Q 598 423 606 423 L 625 423 Q 633 423 633 415 L 633 290 Q 633 282 625 282 L 576 282 Q 568 282 568 274 L 568 240" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 598 540 L 598 435 Q 598 423 610 423 L 621 423 Q 633 423 633 411 L 633 294 Q 633 282 621 282 L 580 282 Q 568 282 568 270 L 568 240" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="n1" data-edge-to="n2" data-edge-label="L0" data-edge-key="0" data-composition-points="598,540;598,423;633,423;633,282;568,282;568,240" data-composition-crossover="halo" data-composition-independent="true" d="M 598 540 L 598 435 Q 598 423 610 423 L 621 423 Q 633 423 633 411 L 633 294 Q 633 282 621 282 L 580 282 Q 568 282 568 270 L 568 240" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 614 340 L 614 231 Q 614 224 607 224 L 600 224" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="n0" data-edge-to="n2" data-edge-key="1" data-composition-points="614,340;614,224;600,224" data-composition-crossover="halo" data-composition-independent="true" d="M 614 340 L 614 231 Q 614 224 607 224 L 600 224" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 614 340 L 614 227.5 Q 614 224 610.5 224 L 600 224" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="n0" data-edge-to="n2" data-edge-key="1" data-composition-points="614,340;614,224;600,224" data-composition-crossover="halo" data-composition-independent="true" d="M 614 340 L 614 227.5 Q 614 224 610.5 224 L 600 224" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 566 540 L 566 501.5 Q 566 493.5 558 493.5 L 512 493.5 Q 504 493.5 504 485.5 L 504 345 Q 504 337 512 337 L 532 337 Q 540 337 540 329 L 540 240" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="n1" data-edge-to="n2" data-edge-key="2" data-composition-points="566,540;566,493.5;504,493.5;504,337;540,337;540,240" data-composition-crossover="halo" data-composition-independent="true" d="M 566 540 L 566 501.5 Q 566 493.5 558 493.5 L 512 493.5 Q 504 493.5 504 485.5 L 504 345 Q 504 337 512 337 L 532 337 Q 540 337 540 329 L 540 240" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 566 540 L 566 505.5 Q 566 493.5 554 493.5 L 516 493.5 Q 504 493.5 504 481.5 L 504 349 Q 504 337 516 337 L 528 337 Q 540 337 540 325 L 540 240" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="n1" data-edge-to="n2" data-edge-key="2" data-composition-points="566,540;566,493.5;504,493.5;504,337;540,337;540,240" data-composition-crossover="halo" data-composition-independent="true" d="M 566 540 L 566 505.5 Q 566 493.5 554 493.5 L 516 493.5 Q 504 493.5 504 481.5 L 504 349 Q 504 337 516 337 L 528 337 Q 540 337 540 325 L 540 240" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 520 556 L 504 556 Q 496 556 496 548 L 496 240" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="n1" data-edge-to="n2" data-edge-key="3" data-composition-points="520,556;496,556;496,240" data-composition-crossover="halo" data-composition-independent="true" d="M 520 556 L 504 556 Q 496 556 496 548 L 496 240" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 520 556 L 507.52 556 Q 496 556 496 544.48 L 496 240" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="n1" data-edge-to="n2" data-edge-key="3" data-composition-points="520,556;496,556;496,240" data-composition-crossover="halo" data-composition-independent="true" d="M 520 556 L 507.52 556 Q 496 556 496 544.48 L 496 240" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
           <path data-graph-role="automatic-crossover-underlay" d="M 554 240 L 554 340" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="n2" data-edge-to="n0" data-edge-key="4" data-composition-points="554,240;554,340" data-composition-crossover="halo" data-composition-independent="true" d="M 554 240 L 554 340" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="n2" data-edge-to="n0" data-edge-key="4" data-composition-points="554,240;554,340" data-composition-crossover="halo" data-composition-independent="true" d="M 554 240 L 554 340" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-n0" data-node-id="n0" data-node-label="N0" tabindex="0" role="button" aria-label="Focus N0, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component">
+        <g id="node-n0" data-node-id="n0" data-node-label="N0" tabindex="0" role="button" aria-label="Focus N0, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component" data-node-card="">
           <title>N0 · Architecture component</title>
           <rect x="520" y="340" width="110" height="80" rx="8" class="c-mask"/>
           <rect x="520" y="340" width="110" height="80" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(526 346) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(532 372) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="575" y="384" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">N0</text>
+          <text data-node-label="" x="558" y="384" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="66">N0</text>
         </g>
 
-        <g id="node-n1" data-node-id="n1" data-node-label="N1" tabindex="0" role="button" aria-label="Focus N1, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component">
+        <g id="node-n1" data-node-id="n1" data-node-label="N1" tabindex="0" role="button" aria-label="Focus N1, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component" data-node-card="">
           <title>N1 · Architecture component</title>
           <rect x="520" y="540" width="120" height="60" rx="8" class="c-mask"/>
           <rect x="520" y="540" width="120" height="60" rx="8" class="c-backend" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(526 546) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(532 562) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="580" y="574" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">N1</text>
+          <text data-node-label="" x="558" y="574" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="76">N1</text>
         </g>
 
-        <g id="node-n2" data-node-id="n2" data-node-label="N2" tabindex="0" role="button" aria-label="Focus N2, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component">
+        <g id="node-n2" data-node-id="n2" data-node-label="N2" tabindex="0" role="button" aria-label="Focus N2, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component" data-node-card="">
           <title>N2 · Architecture component</title>
           <rect x="480" y="180" width="120" height="60" rx="8" class="c-mask"/>
           <rect x="480" y="180" width="120" height="60" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(486 186) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(492 202) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="540" y="214" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">N2</text>
+          <text data-node-label="" x="518" y="214" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="76">N2</text>
         </g>
 
         <!-- Connection labels -->
         <g data-detail="context" data-edge-from="n1" data-edge-to="n2" data-edge-label="L0" data-edge-key="0">
-          <rect x="632.4696969696982" y="421.05970149253625" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="647.4696969696982" y="431.05970149253625" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">L0</text>
+          <rect x="632.1044776119397" y="418.96969696969745" width="30" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="647.1044776119397" y="428.96969696969745" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">L0</text>
         </g>
 
 

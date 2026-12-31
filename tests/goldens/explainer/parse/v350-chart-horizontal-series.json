@@ -1,0 +1,190 @@
+{
+  "document": {
+    "schema_version": 1,
+    "diagram_type": "explainer",
+    "meta": {
+      "title": "T",
+      "id": "explainer-e632b7095b0b"
+    },
+    "answer": {
+      "summary": "A."
+    },
+    "panels": [
+      {
+        "id": "q",
+        "title": "Q",
+        "blocks": [
+          {
+            "type": "chart",
+            "title": "Both",
+            "data": {
+              "path": "x.csv",
+              "kind": "bar",
+              "x": "a",
+              "y": [
+                "b",
+                "c"
+              ],
+              "orientation": "horizontal",
+              "series": [
+                "bar",
+                "line"
+              ]
+            },
+            "id": "chart-2476f01c396a"
+          }
+        ]
+      }
+    ],
+    "sources": []
+  },
+  "sourceMap": {
+    "/meta": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/meta/title": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/meta/id": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/answer": {
+      "line": 3,
+      "column": 1,
+      "start": 5,
+      "end": 8
+    },
+    "/answer/summary": {
+      "line": 3,
+      "column": 1,
+      "start": 5,
+      "end": 8
+    },
+    "/panels/0": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 109
+    },
+    "/panels/0/id": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 109
+    },
+    "/panels/0/title": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 109
+    },
+    "/panels/0/blocks": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 109
+    },
+    "/panels/0/blocks/0": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 109
+    },
+    "/panels/0/blocks/0/type": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 109
+    },
+    "/panels/0/blocks/0/title": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 109
+    },
+    "/panels/0/blocks/0/data": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 109
+    },
+    "/panels/0/blocks/0/data/path": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 109
+    },
+    "/panels/0/blocks/0/data/kind": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 109
+    },
+    "/panels/0/blocks/0/data/x": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 109
+    },
+    "/panels/0/blocks/0/data/y": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 109
+    },
+    "/panels/0/blocks/0/data/y/0": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 109
+    },
+    "/panels/0/blocks/0/data/y/1": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 109
+    },
+    "/panels/0/blocks/0/data/orientation": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 109
+    },
+    "/panels/0/blocks/0/data/series": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 109
+    },
+    "/panels/0/blocks/0/data/series/0": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 109
+    },
+    "/panels/0/blocks/0/data/series/1": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 109
+    },
+    "/panels/0/blocks/0/id": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 109
+    }
+  },
+  "format": "markdown",
+  "sourceText": "# T\n\nA.\n\n## Q {#q}\n\n@chart type=bar data=x.csv x=a y=b,c orientation=horizontal series=bar,line title=\"Both\"\n",
+  "diagnostics": []
+}

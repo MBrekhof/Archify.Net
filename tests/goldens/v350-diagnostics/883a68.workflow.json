@@ -1,0 +1,21 @@
+[
+  {
+    "code": "workflow/required-path",
+    "severity": "error",
+    "message": "Workflow semantic contract requires a directed path from \"ledger\" to \"resume\", but none exists.",
+    "subject": {
+      "diagramType": "workflow",
+      "from": "ledger",
+      "to": "resume",
+      "path": "/semanticChecks/requiredPaths/0"
+    },
+    "evidence": {
+      "reachableNodes": [
+        "ledger"
+      ]
+    },
+    "supportedFixes": [
+      "restore a directed path from \"ledger\" to \"resume\" without weakening the semantic requirement"
+    ]
+  }
+]

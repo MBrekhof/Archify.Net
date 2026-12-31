@@ -1,0 +1,118 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Review an application",
+    "output": "application.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "intake",
+      "label": "intake"
+    },
+    {
+      "id": "review",
+      "label": "review"
+    },
+    {
+      "id": "notify",
+      "label": "notify"
+    }
+  ],
+  "mainPath": [
+    "submit",
+    "review",
+    "approve",
+    "notify"
+  ],
+  "nodes": [
+    {
+      "id": "submit",
+      "col": 0,
+      "lane": "intake",
+      "label": "Application UI",
+      "type": "backend",
+      "width": 100,
+      "height": 52,
+      "brand": "github"
+    },
+    {
+      "id": "review",
+      "col": 1,
+      "lane": "review",
+      "label": "review",
+      "type": "backend",
+      "width": 100,
+      "height": 52
+    },
+    {
+      "id": "approve",
+      "col": 1,
+      "lane": "review",
+      "label": "approve",
+      "type": "backend",
+      "width": 100,
+      "height": 52
+    },
+    {
+      "id": "notify",
+      "col": 2,
+      "lane": "notify",
+      "label": "notify",
+      "type": "backend",
+      "width": 100,
+      "height": 52
+    },
+    {
+      "id": "inspect",
+      "col": 1,
+      "lane": "review",
+      "label": "inspect",
+      "type": "backend",
+      "width": 100,
+      "height": 52
+    },
+    {
+      "id": "reject",
+      "col": 0,
+      "lane": "intake",
+      "label": "reject",
+      "type": "backend",
+      "width": 100,
+      "height": 52
+    }
+  ],
+  "edges": [
+    {
+      "id": "submit-review",
+      "from": "submit",
+      "to": "review",
+      "label": ""
+    },
+    {
+      "id": "review-approve",
+      "from": "review",
+      "to": "approve",
+      "label": "Approved"
+    },
+    {
+      "id": "approve-notify",
+      "from": "approve",
+      "to": "notify",
+      "label": ""
+    },
+    {
+      "id": "review-inspect",
+      "from": "review",
+      "to": "inspect",
+      "label": "Check"
+    },
+    {
+      "id": "submit-reject",
+      "from": "submit",
+      "to": "reject",
+      "label": "Withdrawn"
+    }
+  ]
+}

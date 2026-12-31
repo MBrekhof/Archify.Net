@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Architecture layout validation failed:\n- Label \"Notification preferences and delivery scheduling service\" needs ~269px at the 8px legible minimum, but component \"api\" provides 248px — shorten the label or provide a wider size.",
+  "error": "Architecture layout validation failed:\n- Label \"Notification preferences and delivery scheduling service\" needs ~274px at the 8px legible minimum, but component \"api\" provides 237px — shorten the label or provide a wider size.",
   "diagnostics": [
     {
       "code": "architecture/component-label-overflow",
       "severity": "error",
-      "message": "Label \"Notification preferences and delivery scheduling service\" needs ~269px at the 8px legible minimum, but component \"api\" provides 248px — shorten the label or provide a wider size.",
+      "message": "Label \"Notification preferences and delivery scheduling service\" needs ~274px at the 8px legible minimum, but component \"api\" provides 237px — shorten the label or provide a wider size.",
       "subject": {
         "diagramType": "architecture",
         "nodeId": "api",
@@ -16,8 +16,8 @@
       "evidence": {
         "text": "Notification preferences and delivery scheduling service",
         "minimumFontPx": 8,
-        "requiredWidthPx": 269,
-        "availableWidthPx": 248,
+        "requiredWidthPx": 274,
+        "availableWidthPx": 237,
         "verifiedRepair": {
           "kind": "optional-card-backed-label",
           "scope": "complete-architecture-compile",

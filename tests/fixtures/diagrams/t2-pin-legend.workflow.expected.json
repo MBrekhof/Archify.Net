@@ -46,8 +46,8 @@
         "legendObstacle": {
           "kind": "backend",
           "x": 82,
-          "y": 190,
-          "width": 95,
+          "y": 194,
+          "width": 67,
           "height": 14
         }
       },

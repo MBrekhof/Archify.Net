@@ -1,0 +1,39 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Shifted label on a lane heading",
+    "output": "shifted-heading.html"
+  },
+  "lanes": [
+    {
+      "id": "care",
+      "label": "Order processing and customer care"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "lane": "care",
+      "col": 0,
+      "type": "backend",
+      "label": "A"
+    },
+    {
+      "id": "b",
+      "lane": "care",
+      "col": 1,
+      "type": "backend",
+      "label": "B"
+    }
+  ],
+  "edges": [
+    {
+      "id": "ab",
+      "from": "a",
+      "to": "b",
+      "label": "next",
+      "labelDy": -35
+    }
+  ]
+}

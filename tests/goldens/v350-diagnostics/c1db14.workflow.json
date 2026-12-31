@@ -1,0 +1,23 @@
+[
+  {
+    "code": "workflow/unexpected-terminal",
+    "severity": "error",
+    "message": "Workflow node \"resume\" has no outgoing edge and is not declared in semanticChecks.allowedTerminals.",
+    "subject": {
+      "diagramType": "workflow",
+      "node": "resume",
+      "path": "/semanticChecks/allowedTerminals"
+    },
+    "evidence": {
+      "outgoingEdges": 0,
+      "allowedTerminals": [
+        "result",
+        "ledger"
+      ]
+    },
+    "supportedFixes": [
+      "add the missing outgoing edge from \"resume\"",
+      "declare \"resume\" in semanticChecks.allowedTerminals if it is an intentional sink"
+    ]
+  }
+]

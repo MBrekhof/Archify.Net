@@ -1,0 +1,36 @@
+[
+  {
+    "code": "timeline/date-only-timezone",
+    "severity": "error",
+    "message": "meta.timezone has no effect on a timeline of calendar dates.",
+    "subject": {
+      "diagramType": "timeline",
+      "path": "/meta/timezone"
+    },
+    "evidence": {
+      "timezone": "Asia/Shanghai"
+    },
+    "supportedFixes": [
+      "Remove meta.timezone; calendar dates are drawn as whole days.",
+      "Write every event as a date and time with an explicit offset to draw it in a time zone."
+    ]
+  },
+  {
+    "code": "timeline/mixed-time-precision",
+    "severity": "error",
+    "message": "Event \"alert\" has a date and time, but event \"deploy\" has only a date; a timeline uses one form for every event.",
+    "subject": {
+      "diagramType": "timeline",
+      "path": "/events/1/at",
+      "nodeId": "alert"
+    },
+    "evidence": {
+      "at": "2026-10-01T10:05:00+08:00",
+      "first": "2026-10-01"
+    },
+    "supportedFixes": [
+      "Write every event as a calendar date (YYYY-MM-DD).",
+      "Write every event as a date and time with an explicit offset, e.g. \"2026-10-01T10:05:00+08:00\"."
+    ]
+  }
+]

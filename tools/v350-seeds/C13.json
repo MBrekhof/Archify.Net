@@ -1,0 +1,1061 @@
+[
+ {
+  "type": "dataflow",
+  "name": "14602e",
+  "source": "upstream test/dataflow-first-draft-crossing.test.mjs; covers dataflow/dataflow-compiler.mjs#accept, dataflow/dataflow-layout.mjs#shortVertical, dataflow/dataflow-tracks.mjs#linked, dataflow/dataflow-tracks.mjs#inletShaftClearance, dataflow/dataflow-tracks.mjs#crossedFan, dataflow/ordered-lanes.mjs#orderLayers and 5 more",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Activity reports",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Activity"
+    },
+    {
+     "label": "Delivery"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "label": "Saved reports",
+     "type": "backend",
+     "stage": 0
+    },
+    {
+     "id": "b",
+     "label": "Report cache",
+     "type": "backend",
+     "stage": 0
+    },
+    {
+     "id": "c",
+     "label": "Activity feed",
+     "type": "backend",
+     "stage": 0
+    },
+    {
+     "id": "d",
+     "label": "Event filter",
+     "type": "backend",
+     "stage": 0
+    },
+    {
+     "id": "e",
+     "label": "Daily digest",
+     "type": "backend",
+     "stage": 1
+    },
+    {
+     "id": "f",
+     "label": "Email preview",
+     "type": "backend",
+     "stage": 1
+    }
+   ],
+   "flows": [
+    {
+     "id": "g0",
+     "from": "e",
+     "to": "f",
+     "label": "Daily summary"
+    },
+    {
+     "id": "g1",
+     "from": "d",
+     "to": "a",
+     "label": "筛选的事件"
+    },
+    {
+     "id": "g2",
+     "from": "a",
+     "to": "b",
+     "label": "Current value"
+    },
+    {
+     "id": "g3",
+     "from": "c",
+     "to": "f",
+     "label": "全部活动的明细"
+    },
+    {
+     "id": "g4",
+     "from": "d",
+     "to": "f",
+     "label": "Filtered data"
+    },
+    {
+     "id": "g5",
+     "from": "c",
+     "to": "e",
+     "label": "当日活动记录"
+    },
+    {
+     "id": "g6",
+     "from": "d",
+     "to": "e",
+     "label": "筛选规则"
+    },
+    {
+     "id": "g7",
+     "from": "c",
+     "to": "d",
+     "label": "最近的活动列表"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "81efe5",
+  "source": "upstream test suite; covers dataflow/through-lanes.mjs#laneCost, dataflow/through-lanes.mjs#scoreGrid, dataflow/through-lanes.mjs#explore, dataflow/through-lanes.mjs#throughLaneOrders, dataflow/crowded-tracks.mjs#occupied, dataflow/crowded-tracks.mjs#splitTracks",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Automatic label corridor",
+    "output": "diagram.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "输入结果"
+    },
+    {
+     "label": "分支条件"
+    },
+    {
+     "label": "清理与交付"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "请求状态判定",
+     "sublabel": "Kind / active / 其他",
+     "stage": 1
+    },
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "结果处理",
+     "sublabel": "最终处理结果或连接异常",
+     "stage": 1
+    },
+    {
+     "id": "n9",
+     "type": "backend",
+     "label": "submit 提交",
+     "sublabel": "结果确认值 · 继续收尾",
+     "stage": 1
+    },
+    {
+     "id": "n10",
+     "type": "backend",
+     "label": "输入 / 处理异常",
+     "sublabel": "expired / refused / missing",
+     "stage": 0
+    },
+    {
+     "id": "n11",
+     "type": "backend",
+     "label": "cleanup 收尾",
+     "sublabel": "worker.clear() · 完成交付",
+     "stage": 2
+    },
+    {
+     "id": "n12",
+     "type": "backend",
+     "label": "调用方接收结果",
+     "sublabel": "选定结果字典或异常值",
+     "stage": 2
+    }
+   ],
+   "flows": [
+    {
+     "id": "f9",
+     "from": "n7",
+     "to": "n11",
+     "label": "状态非 active 或 Idle",
+     "variant": "dashed",
+     "classification": "控制条件"
+    },
+    {
+     "id": "f10",
+     "from": "n8",
+     "to": "n11",
+     "label": "处理已结束或 EOF",
+     "variant": "dashed",
+     "classification": "控制条件"
+    },
+    {
+     "id": "f11",
+     "from": "n9",
+     "to": "n11",
+     "label": "请求结束或 EOF",
+     "variant": "dashed",
+     "classification": "控制条件"
+    },
+    {
+     "id": "f12",
+     "from": "n10",
+     "to": "n11",
+     "label": "捕获指定处理异常",
+     "variant": "dashed",
+     "classification": "控制条件"
+    },
+    {
+     "id": "f13",
+     "from": "n11",
+     "to": "n12",
+     "label": "close 收尾后交付",
+     "variant": "dashed",
+     "classification": "控制条件"
+    },
+    {
+     "id": "f14",
+     "from": "n7",
+     "to": "n12",
+     "label": "中间值或输入错误",
+     "variant": "default",
+     "classification": "结果数据"
+    },
+    {
+     "id": "f15",
+     "from": "n8",
+     "to": "n12",
+     "label": "result 或处理错误",
+     "variant": "default",
+     "classification": "结果数据"
+    },
+    {
+     "id": "f16",
+     "from": "n9",
+     "to": "n12",
+     "label": "中间值或输入错误",
+     "variant": "default",
+     "classification": "结果数据"
+    },
+    {
+     "id": "f17",
+     "from": "n10",
+     "to": "n12",
+     "label": "result:error 字典",
+     "variant": "default",
+     "classification": "结果数据"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "d522af",
+  "source": "upstream test/dataflow-automatic-layout.test.mjs; covers dataflow/dataflow-compiler.mjs#assignMissingStageRows.verifyPlacement, dataflow/stage-rows.mjs#reportFailure",
+  "reach": "dataflow/stage-capacity",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Stage capacity",
+    "output": "diagram.html",
+    "viewBox": [
+     800,
+     370
+    ]
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "label": "A",
+     "type": "backend",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "c",
+     "label": "C",
+     "type": "backend",
+     "stage": 0
+    }
+   ],
+   "flows": []
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "f066ba",
+  "source": "upstream test suite; covers dataflow/dataflow-validation.mjs#hasExplicitSelfLoopDetour",
+  "reach": "dataflow/self-loop",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "stages": [
+    {
+     "label": "Sources"
+    },
+    {
+     "label": "Processing"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "source",
+     "type": "backend",
+     "label": "source",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "sink",
+     "type": "database",
+     "label": "sink",
+     "stage": 1,
+     "row": 0
+    }
+   ],
+   "flows": [
+    {
+     "id": "retry",
+     "from": "source",
+     "to": "source",
+     "label": "Retry"
+    },
+    {
+     "from": "source",
+     "to": "sink",
+     "label": "Forward"
+    }
+   ],
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html"
+   }
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "bc990e",
+  "source": "upstream test suite; covers dataflow/dataflow-repairs.mjs#fits",
+  "reach": "dataflow/node-label-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "stages": [
+    {
+     "label": "Sources"
+    },
+    {
+     "label": "Processing"
+    },
+    {
+     "label": "Storage"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "source",
+     "type": "backend",
+     "label": "source",
+     "stage": 0,
+     "row": 1
+    },
+    {
+     "id": "transform",
+     "type": "database",
+     "label": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "stage": 1,
+     "row": 1
+    },
+    {
+     "id": "store",
+     "type": "database",
+     "label": "store",
+     "stage": 2,
+     "row": 1
+    }
+   ],
+   "flows": [
+    {
+     "from": "source",
+     "to": "transform",
+     "label": "Load"
+    },
+    {
+     "from": "transform",
+     "to": "store",
+     "label": "Save"
+    }
+   ],
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html"
+   }
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "7c37fc",
+  "source": "upstream test suite; covers dataflow/dataflow-labels.mjs#labelFits",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Channel separation",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Sources"
+    },
+    {
+     "label": "Sinks"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "a",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "b",
+     "type": "backend",
+     "label": "b",
+     "stage": 0,
+     "row": 1
+    },
+    {
+     "id": "c",
+     "type": "backend",
+     "label": "c",
+     "stage": 1,
+     "row": 2
+    },
+    {
+     "id": "d",
+     "type": "backend",
+     "label": "d",
+     "stage": 1,
+     "row": 3
+    }
+   ],
+   "flows": [
+    {
+     "id": "lower",
+     "from": "b",
+     "to": "d",
+     "label": "lower",
+     "route": "vertical-channel"
+    },
+    {
+     "id": "upper",
+     "from": "a",
+     "to": "c",
+     "label": "upper",
+     "route": "vertical-channel"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "e65b44",
+  "source": "upstream test suite; covers dataflow/dataflow-tracks.mjs#separateChannelEnds",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Independent inputs",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Inputs"
+    },
+    {
+     "label": "Combine"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "input0",
+     "type": "external",
+     "label": "Input 0",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "input1",
+     "type": "external",
+     "label": "Input 1",
+     "stage": 0,
+     "row": 1
+    },
+    {
+     "id": "input2",
+     "type": "external",
+     "label": "Input 2",
+     "stage": 0,
+     "row": 2
+    },
+    {
+     "id": "input3",
+     "type": "external",
+     "label": "Input 3",
+     "stage": 0,
+     "row": 3
+    },
+    {
+     "id": "input4",
+     "type": "external",
+     "label": "Input 4",
+     "stage": 0,
+     "row": 4
+    },
+    {
+     "id": "combine",
+     "type": "backend",
+     "label": "Combine",
+     "sublabel": "All inputs",
+     "tag": "Complete",
+     "stage": 1,
+     "row": 2
+    },
+    {
+     "id": "output",
+     "type": "database",
+     "label": "Output",
+     "stage": 2,
+     "row": 2
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "input0",
+     "to": "combine",
+     "label": "Data 0",
+     "toSide": "left"
+    },
+    {
+     "id": "f1",
+     "from": "input1",
+     "to": "combine",
+     "label": "Data 1"
+    },
+    {
+     "id": "f2",
+     "from": "input2",
+     "to": "combine",
+     "label": "Data 2",
+     "variant": "emphasis"
+    },
+    {
+     "id": "f3",
+     "from": "input3",
+     "to": "combine",
+     "label": "Data 3"
+    },
+    {
+     "id": "f4",
+     "from": "input4",
+     "to": "combine",
+     "label": "Data 4"
+    },
+    {
+     "id": "result",
+     "from": "combine",
+     "to": "output",
+     "label": "Result"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "e602d5",
+  "source": "upstream test suite; covers dataflow/dataflow-proposals.mjs#endpointRoute",
+  "reach": "clean-flow/endpoint-side-direction",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Request processing",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Prepare"
+    },
+    {
+     "label": "Execute"
+    },
+    {
+     "label": "Decode"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "input",
+     "type": "frontend",
+     "label": "Configuration",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "prepare",
+     "type": "backend",
+     "label": "Invocation",
+     "stage": 1,
+     "row": 0
+    },
+    {
+     "id": "task",
+     "type": "backend",
+     "label": "Task",
+     "stage": 2,
+     "row": 0
+    },
+    {
+     "id": "provider",
+     "type": "external",
+     "label": "Provider",
+     "stage": 2,
+     "row": 2
+    },
+    {
+     "id": "bytes",
+     "type": "external",
+     "label": "Log bytes",
+     "stage": 3,
+     "row": 1
+    },
+    {
+     "id": "decoded",
+     "type": "backend",
+     "label": "Answer and status",
+     "stage": 3,
+     "row": 0,
+     "sublabel": "success / failed / timeout / cancelled"
+    },
+    {
+     "id": "output",
+     "type": "backend",
+     "label": "Ordered results",
+     "stage": 4,
+     "row": 0,
+     "sublabel": "complete / partial / failed"
+    },
+    {
+     "id": "archive",
+     "type": "database",
+     "label": "Archive",
+     "stage": 4,
+     "row": 2
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "input",
+     "to": "prepare",
+     "label": "configuration"
+    },
+    {
+     "id": "f1",
+     "from": "prepare",
+     "to": "task",
+     "label": "task input"
+    },
+    {
+     "id": "f2",
+     "from": "task",
+     "to": "provider",
+     "label": "command"
+    },
+    {
+     "id": "f3",
+     "from": "provider",
+     "to": "bytes",
+     "label": "log bytes",
+     "route": "straight",
+     "fromSide": "right",
+     "toSide": "left"
+    },
+    {
+     "id": "f4",
+     "from": "bytes",
+     "to": "decoded",
+     "label": "decode"
+    },
+    {
+     "id": "f5",
+     "from": "task",
+     "to": "decoded",
+     "label": "timeout / cancellation"
+    },
+    {
+     "id": "f6",
+     "from": "decoded",
+     "to": "output",
+     "label": "answer"
+    },
+    {
+     "id": "f7",
+     "from": "output",
+     "to": "archive",
+     "label": "save mode"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "1e78bd",
+  "source": "upstream test suite; first input that fails with composition/ambiguous-corridor",
+  "reach": "composition/ambiguous-corridor",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Interleaved skips",
+    "quality_profile": "showcase",
+    "output": "skips.html"
+   },
+   "stages": [
+    {
+     "label": "Prepare"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "A",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "b",
+     "type": "backend",
+     "label": "B",
+     "stage": 0,
+     "row": 1
+    },
+    {
+     "id": "c",
+     "type": "backend",
+     "label": "C",
+     "stage": 0,
+     "row": 2
+    },
+    {
+     "id": "d",
+     "type": "backend",
+     "label": "D",
+     "stage": 0,
+     "row": 3
+    }
+   ],
+   "flows": [
+    {
+     "from": "a",
+     "to": "c",
+     "label": "one",
+     "route": "straight"
+    },
+    {
+     "from": "b",
+     "to": "d",
+     "label": "two"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "844e7d",
+  "source": "upstream test suite; first input that fails with composition/label-canvas-containment",
+  "reach": "composition/label-canvas-containment",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Complete payload contract",
+    "output": "diagram.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+     480,
+     398
+    ]
+   },
+   "stages": [
+    {
+     "label": "Source"
+    },
+    {
+     "label": "Sink"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "source",
+     "type": "backend",
+     "label": "Source",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "sink",
+     "type": "backend",
+     "label": "Sink",
+     "stage": 1,
+     "row": 0
+    },
+    {
+     "id": "archive",
+     "type": "backend",
+     "label": "Archive",
+     "stage": 1,
+     "row": 1
+    }
+   ],
+   "flows": [
+    {
+     "id": "flow",
+     "from": "sink",
+     "to": "archive",
+     "label": "versioned transaction payload contract with account identifiers, settlement metadata and durable audit references"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "stage-space-48",
+  "source": "random search; renders only through the retry with a 48px gutter (dataflow-compiler.mjs:85)",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Stage space",
+    "output": "x.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Stage 0"
+    },
+    {
+     "label": "Stage 1"
+    },
+    {
+     "label": "Stage 2"
+    },
+    {
+     "label": "Stage 3"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "validated raw",
+     "stage": 0,
+     "row": 1
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "retry",
+     "stage": 0,
+     "row": 2
+    },
+    {
+     "id": "n2",
+     "type": "frontend",
+     "label": "customer",
+     "stage": 2,
+     "row": 2
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "audit customer",
+     "stage": 3,
+     "row": 0
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "retry",
+     "stage": 3,
+     "row": 1
+    }
+   ],
+   "flows": [
+    {
+     "from": "n0",
+     "to": "n4",
+     "label": "daily customer raw customer"
+    },
+    {
+     "from": "n3",
+     "to": "n1",
+     "label": "customer"
+    },
+    {
+     "from": "n1",
+     "to": "n0",
+     "label": "daily audit records retry"
+    },
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "batch order batch approved"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "stage-space-80",
+  "source": "random search; renders only through the second retry, an 80px gutter and wider rows (dataflow-compiler.mjs:85)",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Stage space",
+    "output": "x.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Stage 0"
+    },
+    {
+     "label": "Stage 1"
+    },
+    {
+     "label": "Stage 2"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "security",
+     "label": "retry customer",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "n1",
+     "type": "external",
+     "label": "raw batch",
+     "stage": 0,
+     "row": 2
+    },
+    {
+     "id": "n2",
+     "type": "security",
+     "label": "raw raw",
+     "stage": 1,
+     "row": 0
+    },
+    {
+     "id": "n3",
+     "type": "frontend",
+     "label": "customer records",
+     "stage": 1,
+     "row": 1
+    },
+    {
+     "id": "n4",
+     "type": "frontend",
+     "label": "approved",
+     "stage": 2,
+     "row": 0
+    },
+    {
+     "id": "n5",
+     "type": "cloud",
+     "label": "events payload",
+     "stage": 2,
+     "row": 1
+    },
+    {
+     "id": "n6",
+     "type": "external",
+     "label": "events",
+     "stage": 2,
+     "row": 2
+    }
+   ],
+   "flows": [
+    {
+     "from": "n0",
+     "to": "n6",
+     "label": "approved"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "audit payload validated events"
+    },
+    {
+     "from": "n3",
+     "to": "n2",
+     "label": "customer"
+    },
+    {
+     "from": "n3",
+     "to": "n6",
+     "label": "audit daily"
+    }
+   ]
+  }
+ }
+]

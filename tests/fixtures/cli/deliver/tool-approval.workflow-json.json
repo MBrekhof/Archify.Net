@@ -1,0 +1,22 @@
+{
+  "args": [
+    "deliver",
+    "workflow",
+    "tool-approval.workflow.json",
+    "--json"
+  ],
+  "files": {
+    "tool-approval.workflow.json": "upstream/examples/tool-approval.workflow.json"
+  },
+  "exit": 0,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"workflow\",\n  \"input\": \"<WORK>\\\\tool-approval.workflow.json\",\n  \"output\": \"<WORK>\\\\tool-approval.html\",\n  \"specification\": {\n    \"sha256\": \"d56383b695bd65a99eb16fbe22fc553c177cce7ba7e320188ea0bfaa2b95d788\",\n    \"bytes\": 3213\n  },\n  \"artifact\": {\n    \"sha256\": \"4aff60e939ee634592e5204184794dbd7a46412ed57ba30544dc0c616616382b\",\n    \"bytes\": 874592\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"showcase\",\n    \"compositionStatus\": \"pass\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
+  "stderr": "",
+  "entries": [
+    "tool-approval.delivery.json",
+    "tool-approval.html",
+    "tool-approval.workflow.json"
+  ],
+  "sidecars": {
+    "tool-approval.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"workflow\",\n  \"input\": \"<WORK>\\\\tool-approval.workflow.json\",\n  \"output\": \"<WORK>\\\\tool-approval.html\",\n  \"specification\": {\n    \"sha256\": \"d56383b695bd65a99eb16fbe22fc553c177cce7ba7e320188ea0bfaa2b95d788\",\n    \"bytes\": 3213\n  },\n  \"artifact\": {\n    \"sha256\": \"4aff60e939ee634592e5204184794dbd7a46412ed57ba30544dc0c616616382b\",\n    \"bytes\": 874592\n  }\n}\n"
+  }
+}

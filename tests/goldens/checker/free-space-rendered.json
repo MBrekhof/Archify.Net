@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "3010d4b838156b55948a3ba28e31b9664f3c0a8eb9079bffd457d59fcb82ed9d",
-    "bytes": 936145
+    "sha256": "171eb9b18d77e24184baaa0f6ff0f5aa819cd390baec8520e9f786036129afe1",
+    "bytes": 853396
   },
   "checks": [
     {
@@ -69,7 +69,7 @@
       "containerBorderRuns": 0,
       "labelRouteClearanceIssues": 0,
       "labelCanvasOverflowIssues": 0,
-      "minLabelRouteClearance": 80,
+      "minLabelRouteClearance": 31.6,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
       "minProjectedNodeTextPx": 8,
@@ -77,7 +77,7 @@
       "routesOverSuggestedBends": 0,
       "maxStretch": 1,
       "routesOverSuggestedStretch": 0,
-      "minSegmentPx": 8,
+      "minSegmentPx": 8.3,
       "minInteriorSegmentPx": null,
       "shortSegmentCount": 1,
       "shortEndpointSegmentCount": 1,

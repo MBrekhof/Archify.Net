@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Services",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "shell",
+      "type": "frontend",
+      "label": "SHELL",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "upload",
+      "type": "external",
+      "label": "UPLOAD",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "build",
+      "type": "backend",
+      "label": "BUILD",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "read",
+      "type": "backend",
+      "label": "READ",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "plan",
+      "type": "backend",
+      "label": "PLAN",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "data",
+      "type": "database",
+      "label": "DATA",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "log",
+      "type": "database",
+      "label": "LOG",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "cdn",
+      "type": "external",
+      "label": "CDN",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "cloud",
+      "type": "external",
+      "label": "CLOUD",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "mirror",
+      "type": "external",
+      "label": "MIRROR",
+      "sublabel": "Read data"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Pipeline",
+      "wraps": [
+        "build",
+        "read",
+        "plan"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Records",
+      "wraps": [
+        "data",
+        "log"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Mirrors",
+      "wraps": [
+        "cdn",
+        "cloud",
+        "mirror"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "shell",
+      "to": "read",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "upload",
+      "to": "read",
+      "label": "Request"
+    },
+    {
+      "from": "read",
+      "to": "plan",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "read",
+      "to": "data",
+      "label": "Request"
+    },
+    {
+      "from": "plan",
+      "to": "build",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "build",
+      "to": "log",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "build",
+      "to": "data",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "data",
+      "to": "build",
+      "label": "Request"
+    },
+    {
+      "from": "build",
+      "to": "cdn",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "build",
+      "to": "cloud",
+      "label": "Request"
+    },
+    {
+      "from": "build",
+      "to": "mirror",
+      "label": "Request"
+    }
+  ]
+}

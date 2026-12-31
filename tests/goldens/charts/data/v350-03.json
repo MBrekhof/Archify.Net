@@ -1,0 +1,4 @@
+{
+  "error": "orientation= is horizontal. Omit it for a vertical chart.",
+  "fix": "@chart type=bar data=latency.csv x=day y=p50 orientation=horizontal"
+}

@@ -1027,5 +1027,158 @@
       ]
     },
     "quality": "showcase"
+  },
+  {
+    "name": "v350-01",
+    "file": "latency.csv",
+    "bytes": "ZGF5LHA1MCxwOTkKTW9uLDEwLDQwClR1ZSwxMiw4MAo=",
+    "spec": {
+      "kind": "bar",
+      "x": "day",
+      "y": [
+        "p50",
+        "p99"
+      ],
+      "series": [
+        "bar"
+      ]
+    }
+  },
+  {
+    "name": "v350-02",
+    "file": "values.csv",
+    "bytes": "bmFtZSx2YWx1ZQoiTm9ydGgidGFpbCw2MAo=",
+    "spec": {
+      "path": "values.csv",
+      "kind": "bar",
+      "x": "name",
+      "y": [
+        "value"
+      ]
+    },
+    "quality": "showcase"
+  },
+  {
+    "name": "v350-03",
+    "file": "latency.csv",
+    "bytes": "ZGF5LHA1MCxwOTkKTW9uLDEwLDQwClR1ZSwxMiw4MAo=",
+    "spec": {
+      "kind": "bar",
+      "x": "day",
+      "y": [
+        "p50",
+        "p99"
+      ],
+      "orientation": "vertical"
+    }
+  },
+  {
+    "name": "v350-04",
+    "file": "latency.csv",
+    "bytes": "ZGF5LHA1MCxwOTkKTW9uLDEwLDQwClR1ZSwxMiw4MAo=",
+    "spec": {
+      "kind": "bar",
+      "x": "day",
+      "y": [
+        "p50",
+        "p99"
+      ],
+      "series": [
+        "bar",
+        "",
+        "line"
+      ]
+    }
+  },
+  {
+    "name": "v350-05",
+    "file": "latency.csv",
+    "bytes": "ZGF5LHA1MApNb24sMTAKVHVlLDEyCg==",
+    "spec": {
+      "kind": "pie",
+      "x": "day",
+      "y": [
+        "p50"
+      ],
+      "series": [
+        "bar"
+      ]
+    }
+  },
+  {
+    "name": "v350-06",
+    "file": "latency.csv",
+    "bytes": "ZGF5LHA1MApNb24sMTAKVHVlLDEyCg==",
+    "spec": {
+      "kind": "pie",
+      "x": "day",
+      "y": [
+        "p50"
+      ],
+      "orientation": "horizontal"
+    }
+  },
+  {
+    "name": "v350-07",
+    "file": "latency.csv",
+    "bytes": "ZGF5LHA1MCxwOTkKTW9uLDEwLDQwClR1ZSwxMiw4MAo=",
+    "spec": {
+      "kind": "bar",
+      "x": "day",
+      "y": [
+        "p50",
+        "p99"
+      ],
+      "series": [
+        "bar",
+        "pie"
+      ]
+    }
+  },
+  {
+    "name": "v350-08",
+    "file": "values.json",
+    "bytes": "W3sibmFtZSI6IiIsInZhbHVlIjo2MH1d",
+    "spec": {
+      "path": "values.json",
+      "kind": "bar",
+      "x": "name",
+      "y": [
+        "value"
+      ]
+    },
+    "quality": "showcase"
+  },
+  {
+    "name": "v350-09",
+    "file": "values.csv",
+    "bytes": "bmFtZSx2YWx1ZQ0KIk5vcnRoLCAiImVhc3QiIg0KU291dGgiLDYwDQpXZXN0LDQwDQo=",
+    "spec": {
+      "path": "values.csv",
+      "kind": "bar",
+      "x": "name",
+      "y": [
+        "value"
+      ]
+    },
+    "quality": "showcase"
+  },
+  {
+    "name": "v350-10",
+    "file": "latency.csv",
+    "bytes": "ZGF5LHA1MCxwOTkKTW9uLDEwLDQwClR1ZSwxMiw4MAo=",
+    "spec": {
+      "kind": "bar",
+      "x": "day",
+      "y": [
+        "p50",
+        "p99"
+      ],
+      "orientation": "horizontal",
+      "series": [
+        "bar",
+        "line"
+      ]
+    }
   }
 ]

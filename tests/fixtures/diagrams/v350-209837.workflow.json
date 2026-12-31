@@ -1,0 +1,98 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Retry",
+    "output": "retry.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "client",
+      "label": "Client"
+    },
+    {
+      "id": "server",
+      "label": "Service"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "label": "N0",
+      "type": "backend",
+      "lane": "client"
+    },
+    {
+      "id": "n1",
+      "label": "N1",
+      "type": "backend",
+      "lane": "client"
+    },
+    {
+      "id": "n2",
+      "label": "N2",
+      "type": "backend",
+      "lane": "client"
+    },
+    {
+      "id": "n3",
+      "label": "N3",
+      "type": "backend",
+      "lane": "server"
+    },
+    {
+      "id": "n4",
+      "label": "N4",
+      "type": "backend",
+      "lane": "server"
+    },
+    {
+      "id": "n5",
+      "label": "N5",
+      "type": "backend",
+      "lane": "server"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n3"
+    },
+    {
+      "from": "n0",
+      "to": "n4"
+    },
+    {
+      "from": "n0",
+      "to": "n5"
+    },
+    {
+      "from": "n1",
+      "to": "n3"
+    },
+    {
+      "from": "n1",
+      "to": "n4"
+    },
+    {
+      "from": "n1",
+      "to": "n5"
+    },
+    {
+      "from": "n2",
+      "to": "n3"
+    },
+    {
+      "from": "n2",
+      "to": "n4"
+    },
+    {
+      "from": "n2",
+      "to": "n5"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+<svg viewBox="0 0 737 777" data-reader-fit="intrinsic-height" data-reader-min-text="10" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-motion-choreography="stream">
+        <title id="archify-diagram-title">Automatic label corridor</title>
+        <desc id="archify-diagram-description">由 Archify 生成的数据流图。</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed" />
+          </marker>
+          <marker id="edge-port-default" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-default" />
+          </marker>
+          <marker id="edge-port-emphasis" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-emphasis" />
+          </marker>
+          <marker id="edge-port-security" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-security" />
+          </marker>
+          <marker id="edge-port-dashed" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Data Stages -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="0" x="25" y="46" width="150" height="657" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="100" y="68" class="t-heading" font-size="11" font-weight="600" text-anchor="middle">01 / 输入结果</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="1" x="245" y="46" width="140" height="657" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="315" y="68" class="t-heading" font-size="11" font-weight="600" text-anchor="middle">02 / 分支条件</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="2" x="572" y="46" width="141" height="657" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="642.5" y="68" class="t-heading" font-size="11" font-weight="600" text-anchor="middle">03 / 清理与交付</text>
+
+        <!-- Flow paths -->
+        <path data-edge-from="n7" data-edge-to="n11" data-edge-label="状态非 active 或 Idle" data-edge-key="0" data-edge-id="f9" data-composition-points="371,148;395,148;395,164;562,164;562,139;586,139" d="M 371 148 L 387.32 148 Q 395 148 395 155.68 L 395 156.32 Q 395 164 402.68 164 L 550 164 Q 562 164 562 152 L 562 145 Q 562 139 568 139 L 586 139" class="a-dashed" data-animate="edge" style="--step:0" stroke-width="1.4" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
+        <g data-graph-role="automatic-crossover" style="--step:1">
+          <path data-graph-role="automatic-crossover-underlay" d="M 371 376 L 504 376 Q 516 376 516 364 L 516 175 Q 516 163 528 163 L 586 163" fill="none" stroke="var(--mask)" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+        <path data-edge-from="n8" data-edge-to="n11" data-edge-label="处理已结束或 EOF" data-edge-key="1" data-edge-id="f10" data-composition-points="371,376;516,376;516,163;586,163" data-composition-crossover="halo" d="M 371 376 L 504 376 Q 516 376 516 364 L 516 175 Q 516 163 528 163 L 586 163" class="a-dashed" data-animate="edge" style="--step:1" stroke-width="1.4" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:2">
+          <path data-graph-role="automatic-crossover-underlay" d="M 371 604 L 518 604 Q 530 604 530 592 L 530 187 Q 530 175 542 175 L 586 175" fill="none" stroke="var(--mask)" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+        <path data-edge-from="n9" data-edge-to="n11" data-edge-label="请求结束或 EOF" data-edge-key="2" data-edge-id="f11" data-composition-points="371,604;530,604;530,175;586,175" data-composition-crossover="halo" d="M 371 604 L 518 604 Q 530 604 530 592 L 530 187 Q 530 175 542 175 L 586 175" class="a-dashed" data-animate="edge" style="--step:2" stroke-width="1.4" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <path data-edge-from="n10" data-edge-to="n11" data-edge-label="捕获指定处理异常" data-edge-key="3" data-edge-id="f12" data-composition-points="161,376;231,376;231,108;558,108;558,151;586,151" d="M 161 376 L 219 376 Q 231 376 231 364 L 231 120 Q 231 108 243 108 L 546 108 Q 558 108 558 120 L 558 143 Q 558 151 566 151 L 586 151" class="a-dashed" data-animate="edge" style="--step:3" stroke-width="1.4" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="n11" data-edge-to="n12" data-edge-label="close 收尾后交付" data-edge-key="4" data-edge-id="f13" data-composition-points="642.5,191;642.5,579" d="M 642.5 191 L 642.5 579" class="a-dashed" data-animate="edge" style="--step:4" stroke-width="1.4" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
+        <g data-graph-role="automatic-crossover" style="--step:5">
+          <path data-graph-role="automatic-crossover-underlay" d="M 371 166 L 546 166 Q 558 166 558 178 L 558 587 Q 558 595 566 595 L 586 595" fill="none" stroke="var(--mask)" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+        <path data-edge-from="n7" data-edge-to="n12" data-edge-label="中间值或输入错误" data-edge-key="5" data-edge-id="f14" data-composition-points="371,166;558,166;558,595;586,595" data-composition-crossover="halo" d="M 371 166 L 546 166 Q 558 166 558 178 L 558 587 Q 558 595 566 595 L 586 595" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:6">
+          <path data-graph-role="automatic-crossover-underlay" d="M 371 394 L 532 394 Q 544 394 544 406 L 544 595 Q 544 607 556 607 L 586 607" fill="none" stroke="var(--mask)" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+        <path data-edge-from="n8" data-edge-to="n12" data-edge-label="result 或处理错误" data-edge-key="6" data-edge-id="f15" data-composition-points="371,394;544,394;544,607;586,607" data-composition-crossover="halo" d="M 371 394 L 532 394 Q 544 394 544 406 L 544 595 Q 544 607 556 607 L 586 607" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        </g>
+        <path data-edge-from="n9" data-edge-to="n12" data-edge-label="中间值或输入错误" data-edge-key="7" data-edge-id="f16" data-composition-points="371,622;395,622;395,647;562,647;562,631;586,631" d="M 371 622 L 383.48 622 Q 395 622 395 633.52 L 395 635 Q 395 647 407 647 L 554.32 647 Q 562 647 562 639.32 L 562 637 Q 562 631 568 631 L 586 631" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <g data-graph-role="automatic-crossover" style="--step:8">
+          <path data-graph-role="automatic-crossover-underlay" d="M 161 394 L 219 394 Q 231 394 231 406 L 231 552 Q 231 564 243 564 L 546 564 Q 558 564 558 576 L 558 611 Q 558 619 566 619 L 586 619" fill="none" stroke="var(--mask)" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+        <path data-edge-from="n10" data-edge-to="n12" data-edge-label="result:error 字典" data-edge-key="8" data-edge-id="f17" data-composition-points="161,394;231,394;231,564;558,564;558,619;586,619" data-composition-crossover="halo" d="M 161 394 L 219 394 Q 231 394 231 406 L 231 552 Q 231 564 243 564 L 546 564 Q 558 564 558 576 L 558 611 Q 558 619 566 619 L 586 619" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        </g>
+
+        <!-- Nodes -->
+        <g id="node-n7" data-node-id="n7" data-node-label="请求状态判定" tabindex="0" role="button" aria-label="聚焦请求状态判定，Kind / active / 其他, 02 / 分支条件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Kind / active / 其他" data-node-context="02 / 分支条件" data-node-card="">
+          <title>请求状态判定 · Kind / active / 其他 · 02 / 分支条件</title>
+          <rect x="259" y="128" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="259" y="128" width="112" height="58" rx="6" class="c-backend" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g data-sigil-anchor="" data-detail-anchor=""><g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(268 142.5) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g></g>
+          <text data-node-label="" data-detail-anchor="" x="288" y="152.5" class="t-primary" font-size="12.5" font-weight="600" text-anchor="start" data-card-width="77">请求状态判定</text>
+          <text data-detail="context" x="265" y="169" class="t-muted" font-size="8.5" text-anchor="start" data-card-width="100">Kind / active / 其他</text>
+        </g>
+
+        <g id="node-n8" data-node-id="n8" data-node-label="结果处理" tabindex="0" role="button" aria-label="聚焦结果处理，最终处理结果或连接异常, 02 / 分支条件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="最终处理结果或连接异常" data-node-context="02 / 分支条件" data-node-card="">
+          <title>结果处理 · 最终处理结果或连接异常 · 02 / 分支条件</title>
+          <rect x="259" y="356" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="259" y="356" width="112" height="58" rx="6" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g data-sigil-anchor="" data-detail-anchor=""><g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(268 370.5) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g></g>
+          <text data-node-label="" data-detail-anchor="" x="288" y="380.5" class="t-primary" font-size="12.5" font-weight="600" text-anchor="start" data-card-width="77">结果处理</text>
+          <text data-detail="context" x="265" y="397" class="t-muted" font-size="9" text-anchor="start" data-card-width="100">最终处理结果或连接异常</text>
+        </g>
+
+        <g id="node-n9" data-node-id="n9" data-node-label="submit 提交" tabindex="0" role="button" aria-label="聚焦submit 提交，结果确认值 · 继续收尾, 02 / 分支条件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="结果确认值 · 继续收尾" data-node-context="02 / 分支条件" data-node-card="">
+          <title>submit 提交 · 结果确认值 · 继续收尾 · 02 / 分支条件</title>
+          <rect x="259" y="584" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="259" y="584" width="112" height="58" rx="6" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g data-sigil-anchor="" data-detail-anchor=""><g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(268 598.5) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g></g>
+          <text data-node-label="" data-detail-anchor="" x="288" y="608.5" class="t-primary" font-size="12.2" font-weight="600" text-anchor="start" data-card-width="77">submit 提交</text>
+          <text data-detail="context" x="265" y="625" class="t-muted" font-size="9.2" text-anchor="start" data-card-width="100">结果确认值 · 继续收尾</text>
+        </g>
+
+        <g id="node-n10" data-node-id="n10" data-node-label="输入 / 处理异常" tabindex="0" role="button" aria-label="聚焦输入 / 处理异常，expired / refused / missing, 01 / 输入结果" aria-pressed="false" data-node-kind="backend" data-node-sublabel="expired / refused / missing" data-node-context="01 / 输入结果" data-node-card="">
+          <title>输入 / 处理异常 · expired / refused / missing · 01 / 输入结果</title>
+          <rect x="39" y="356" width="122" height="58" rx="6" class="c-mask"/>
+          <rect x="39" y="356" width="122" height="58" rx="6" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g data-sigil-anchor="" data-detail-anchor=""><g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(48 370.5) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g></g>
+          <text data-node-label="" data-detail-anchor="" x="68" y="380.5" class="t-primary" font-size="11.1" font-weight="600" text-anchor="start" data-card-width="87">输入 / 处理异常</text>
+          <text data-detail="context" x="45" y="397" class="t-muted" font-size="7" text-anchor="start" data-card-width="110" textLength="110" lengthAdjust="spacingAndGlyphs">expired / refused / missing</text>
+        </g>
+
+        <g id="node-n11" data-node-id="n11" data-node-label="cleanup 收尾" tabindex="0" role="button" aria-label="聚焦cleanup 收尾，worker.clear() · 完成交付, 03 / 清理与交付" aria-pressed="false" data-node-kind="backend" data-node-sublabel="worker.clear() · 完成交付" data-node-context="03 / 清理与交付" data-node-card="">
+          <title>cleanup 收尾 · worker.clear() · 完成交付 · 03 / 清理与交付</title>
+          <rect x="586" y="123" width="113" height="68" rx="6" class="c-mask"/>
+          <rect x="586" y="123" width="113" height="68" rx="6" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g data-sigil-anchor="" data-detail-anchor=""><g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(595 142.5) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g></g>
+          <text data-node-label="" data-detail-anchor="" x="615" y="152.5" class="t-primary" font-size="11.3" font-weight="600" text-anchor="start" data-card-width="78">cleanup 收尾</text>
+          <text data-detail="context" x="592" y="169" class="t-muted" font-size="7" text-anchor="start" data-card-width="101">worker.clear() · 完成交付</text>
+        </g>
+
+        <g id="node-n12" data-node-id="n12" data-node-label="调用方接收结果" tabindex="0" role="button" aria-label="聚焦调用方接收结果，选定结果字典或异常值, 03 / 清理与交付" aria-pressed="false" data-node-kind="backend" data-node-sublabel="选定结果字典或异常值" data-node-context="03 / 清理与交付" data-node-card="">
+          <title>调用方接收结果 · 选定结果字典或异常值 · 03 / 清理与交付</title>
+          <rect x="586" y="579" width="113" height="68" rx="6" class="c-mask"/>
+          <rect x="586" y="579" width="113" height="68" rx="6" class="c-backend" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <g data-sigil-anchor="" data-detail-anchor=""><g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(595 598.5) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g></g>
+          <text data-node-label="" data-detail-anchor="" x="615" y="608.5" class="t-primary" font-size="11.1" font-weight="600" text-anchor="start" data-card-width="78">调用方接收结果</text>
+          <text data-detail="context" x="592" y="625" class="t-muted" font-size="9.5" text-anchor="start" data-card-width="101">选定结果字典或异常值</text>
+        </g>
+
+        <!-- Flow labels -->
+        <g data-detail="context" data-edge-from="n7" data-edge-to="n11" data-edge-label="状态非 active 或 Idle" data-edge-key="0" data-edge-id="f9" style="--archify-read-clip:inset(0px 0px 11px round 8px) fill-box">
+          <rect x="379.3" y="174" width="114.9" height="27" rx="13.5" class="c-mask c-pill c-pill-dashed" data-read-pill="" style="--archify-pill-x:379.3px;--archify-pill-y:174px;--archify-pill-w:114.9px;--archify-pill-h:27px;--archify-read-dx:0px;--archify-read-dh:11px"/>
+          <text x="436.75" y="185" class="t-edge-dashed" font-size="8" text-anchor="middle">状态非 active 或 Idle</text>
+        <text data-detail="fine" x="436.75" y="196" class="t-dim" font-size="7" text-anchor="middle">控制条件</text>
+        </g>
+        <g data-detail="context" data-edge-from="n8" data-edge-to="n11" data-edge-label="处理已结束或 EOF" data-edge-key="1" data-edge-id="f10" style="--archify-read-clip:inset(0px 0px 11px round 8px) fill-box">
+          <rect x="417.6" y="344" width="90.4" height="27" rx="13.5" class="c-mask c-pill c-pill-dashed" data-read-pill="" style="--archify-pill-x:417.6px;--archify-pill-y:344px;--archify-pill-w:90.4px;--archify-pill-h:27px;--archify-read-dx:0px;--archify-read-dh:11px"/>
+          <text x="462.8" y="355" class="t-edge-dashed" font-size="8" text-anchor="middle">处理已结束或 EOF</text>
+        <text data-detail="fine" x="462.8" y="366" class="t-dim" font-size="7" text-anchor="middle">控制条件</text>
+        </g>
+        <g data-detail="context" data-edge-from="n9" data-edge-to="n11" data-edge-label="请求结束或 EOF" data-edge-key="2" data-edge-id="f11" style="--archify-read-clip:inset(0px 0px 11px round 8px) fill-box">
+          <rect x="438.2" y="609" width="80.6" height="27" rx="13.5" class="c-mask c-pill c-pill-dashed" data-read-pill="" style="--archify-pill-x:438.2px;--archify-pill-y:609px;--archify-pill-w:80.6px;--archify-pill-h:27px;--archify-read-dx:0px;--archify-read-dh:11px"/>
+          <text x="478.5" y="620" class="t-edge-dashed" font-size="8" text-anchor="middle">请求结束或 EOF</text>
+        <text data-detail="fine" x="478.5" y="631" class="t-dim" font-size="7" text-anchor="middle">控制条件</text>
+        </g>
+        <g data-detail="context" data-edge-from="n10" data-edge-to="n11" data-edge-label="捕获指定处理异常" data-edge-key="3" data-edge-id="f12" style="--archify-read-clip:inset(0px 0px 11px round 8px) fill-box">
+          <rect x="185.8" y="221" width="90.4" height="27" rx="13.5" class="c-mask c-pill c-pill-dashed" data-read-pill="" style="--archify-pill-x:185.8px;--archify-pill-y:221px;--archify-pill-w:90.4px;--archify-pill-h:27px;--archify-read-dx:0px;--archify-read-dh:11px"/>
+          <text x="231" y="232" class="t-edge-dashed" font-size="8" text-anchor="middle">捕获指定处理异常</text>
+        <text data-detail="fine" x="231" y="243" class="t-dim" font-size="7" text-anchor="middle">控制条件</text>
+        </g>
+        <g data-detail="context" data-edge-from="n11" data-edge-to="n12" data-edge-label="close 收尾后交付" data-edge-key="4" data-edge-id="f13" style="--archify-read-clip:inset(0px 0px 11px round 8px) fill-box">
+          <rect x="597.3" y="406.5" width="90.4" height="27" rx="13.5" class="c-mask c-pill c-pill-dashed" data-read-pill="" style="--archify-pill-x:597.3px;--archify-pill-y:406.5px;--archify-pill-w:90.4px;--archify-pill-h:27px;--archify-read-dx:0px;--archify-read-dh:11px"/>
+          <text x="642.5" y="417.5" class="t-edge-dashed" font-size="8" text-anchor="middle">close 收尾后交付</text>
+        <text data-detail="fine" x="642.5" y="428.5" class="t-dim" font-size="7" text-anchor="middle">控制条件</text>
+        </g>
+        <g data-detail="context" data-edge-from="n7" data-edge-to="n12" data-edge-label="中间值或输入错误" data-edge-key="5" data-edge-id="f14" style="--archify-read-clip:inset(0px 0px 11px round 8px) fill-box">
+          <rect x="419.3" y="128" width="90.4" height="27" rx="13.5" class="c-mask c-pill c-pill-default" data-read-pill="" style="--archify-pill-x:419.3px;--archify-pill-y:128px;--archify-pill-w:90.4px;--archify-pill-h:27px;--archify-read-dx:0px;--archify-read-dh:11px"/>
+          <text x="464.5" y="139" class="t-edge-default" font-size="8" text-anchor="middle">中间值或输入错误</text>
+        <text data-detail="fine" x="464.5" y="150" class="t-dim" font-size="7" text-anchor="middle">结果数据</text>
+        </g>
+        <g data-detail="context" data-edge-from="n8" data-edge-to="n12" data-edge-label="result 或处理错误" data-edge-key="6" data-edge-id="f15" style="--archify-read-clip:inset(0px 0px 11px round 8px) fill-box">
+          <rect x="393" y="399" width="95.3" height="27" rx="13.5" class="c-mask c-pill c-pill-default" data-read-pill="" style="--archify-pill-x:393px;--archify-pill-y:399px;--archify-pill-w:95.3px;--archify-pill-h:27px;--archify-read-dx:0px;--archify-read-dh:11px"/>
+          <text x="440.65" y="410" class="t-edge-default" font-size="8" text-anchor="middle">result 或处理错误</text>
+        <text data-detail="fine" x="440.65" y="421" class="t-dim" font-size="7" text-anchor="middle">结果数据</text>
+        </g>
+        <g data-detail="context" data-edge-from="n9" data-edge-to="n12" data-edge-label="中间值或输入错误" data-edge-key="7" data-edge-id="f16" style="--archify-read-clip:inset(0px 0px 11px round 8px) fill-box">
+          <rect x="433.3" y="652" width="90.4" height="27" rx="13.5" class="c-mask c-pill c-pill-default" data-read-pill="" style="--archify-pill-x:433.3px;--archify-pill-y:652px;--archify-pill-w:90.4px;--archify-pill-h:27px;--archify-read-dx:0px;--archify-read-dh:11px"/>
+          <text x="478.5" y="663" class="t-edge-default" font-size="8" text-anchor="middle">中间值或输入错误</text>
+        <text data-detail="fine" x="478.5" y="674" class="t-dim" font-size="7" text-anchor="middle">结果数据</text>
+        </g>
+        <g data-detail="context" data-edge-from="n10" data-edge-to="n12" data-edge-label="result:error 字典" data-edge-key="8" data-edge-id="f17" style="--archify-read-clip:inset(0px 0px 11px round 8px) fill-box">
+          <rect x="267.35" y="532" width="95.3" height="27" rx="13.5" class="c-mask c-pill c-pill-default" data-read-pill="" style="--archify-pill-x:267.35px;--archify-pill-y:532px;--archify-pill-w:95.3px;--archify-pill-h:27px;--archify-read-dx:0px;--archify-read-dh:11px"/>
+          <text x="315" y="543" class="t-edge-default" font-size="8" text-anchor="middle">result:error 字典</text>
+        <text data-detail="fine" x="315" y="554" class="t-dim" font-size="7" text-anchor="middle">结果数据</text>
+        </g>
+
+        <!-- Legend -->
+        <g data-legend="">
+          <text x="40" y="721" class="t-primary" font-size="12" font-weight="650">图例</text>
+          <g data-legend-semantic-kind="dashed" data-legend-x="40" data-legend-baseline="741" data-legend-width="112">
+            <path d="M 40 738 L 74 738" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+            <text x="83" y="741" class="t-muted" font-size="10" font-weight="500">异步 / 事件</text>
+          </g>
+          <g data-legend-semantic-kind="default" data-legend-x="174" data-legend-baseline="741" data-legend-width="81">
+            <path d="M 174 738 L 208 738" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+            <text x="217" y="741" class="t-muted" font-size="10" font-weight="500">数据流</text>
+          </g>
+        </g>
+      </svg>

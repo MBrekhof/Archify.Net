@@ -1,0 +1,19 @@
+[
+  {
+    "code": "waterfall/operation-caption-overlap",
+    "severity": "error",
+    "message": "The waterfall operation heading crowds the first visible axis tick.",
+    "subject": {
+      "diagramType": "waterfall",
+      "path": "/meta/translations/waterfall.operation"
+    },
+    "evidence": {
+      "operationRightPx": 346,
+      "firstTickLeftPx": 244,
+      "axisStartX": 257
+    },
+    "supportedFixes": [
+      "Shorten /meta/translations/waterfall.operation while preserving its meaning so it clears the first axis tick."
+    ]
+  }
+]

@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "834907f02f0e4a8316eaf35ea9f7ee3678a7683f6aa12ce69bbf4a612f96e30d",
-    "bytes": 943844
+    "sha256": "7be2ffc540ba990fbe00fcad55e6e1dacc77274280699ae16a07be42c32ba026",
+    "bytes": 862308
   },
   "checks": [
     {
@@ -69,15 +69,15 @@
       "containerBorderRuns": 0,
       "labelRouteClearanceIssues": 0,
       "labelCanvasOverflowIssues": 0,
-      "minLabelRouteClearance": 26.4,
+      "minLabelRouteClearance": 17.9,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
-      "minProjectedNodeTextPx": 7.265625,
+      "minProjectedNodeTextPx": 10,
       "maxBends": 2,
       "routesOverSuggestedBends": 0,
       "maxStretch": 1,
       "routesOverSuggestedStretch": 0,
-      "minSegmentPx": 34,
+      "minSegmentPx": 22,
       "minInteriorSegmentPx": 64,
       "shortSegmentCount": 0,
       "shortEndpointSegmentCount": 0,
@@ -99,22 +99,25 @@
       "reviewSuggested": false
     },
     "desktopReadability": {
-      "budgetBasis": "legacy-930",
+      "budgetBasis": "recognized-declared-wide",
       "readerContract": "declared-wide-v1",
-      "availableDiagramWidth": 930,
-      "actualBudgetPx": 930,
-      "limit": "legacy",
-      "requestedTargetPx": null,
-      "requestedTargetMet": null,
+      "availableDiagramWidth": 1156,
+      "actualBudgetPx": 1156,
+      "actualReaderWidth": 1186,
+      "desiredReaderWidth": 1186,
+      "viewportCap": 1376,
+      "limit": "source-size",
+      "requestedTargetPx": 10,
+      "requestedTargetMet": true,
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
         "kind": "node",
         "id": "queued"
       },
-      "minimumSourceTextPx": 9,
-      "minimumProjectedTextPx": 7.265625,
-      "semanticTextCount": 32
+      "minimumSourceTextPx": 10,
+      "minimumProjectedTextPx": 10,
+      "semanticTextCount": 37
     },
     "issues": []
   }

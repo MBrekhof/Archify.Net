@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Plan",
+    "output": "plan.html",
+    "evidence": "illustrative",
+    "timezone": "Europe/Lisbon"
+  },
+  "events": [
+    {
+      "id": "a",
+      "at": "2026-01-05",
+      "title": "Start"
+    },
+    {
+      "id": "b",
+      "at": "2026-02-09",
+      "title": "Ship"
+    }
+  ]
+}

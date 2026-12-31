@@ -1,0 +1,63 @@
+[
+  {
+    "code": "i18n/invalid-translation",
+    "severity": "warning",
+    "message": "meta.translations for locale \"zh-TW\" has 1 unusable entry (0 unknown, 1 placeholder mismatch); each keeps its bundled zh-TW message.",
+    "subject": {
+      "diagramType": "timeline",
+      "path": "/meta/translations"
+    },
+    "evidence": {
+      "locale": "zh-TW",
+      "unknownKeys": [],
+      "unknownKeysTotal": 0,
+      "placeholderMismatches": [
+        {
+          "key": "timeline.compressed",
+          "expected": [
+            "count"
+          ],
+          "actual": [
+            "bad"
+          ]
+        }
+      ],
+      "placeholderMismatchesTotal": 1
+    },
+    "supportedFixes": [
+      "Remove each unknown key or rename it to a canonical message key.",
+      "Use exactly the {placeholders} of the English source string for each mismatched key."
+    ]
+  },
+  {
+    "code": "timeline/header-overflow",
+    "severity": "error",
+    "message": "The timeline header reaches at least x=754 beyond the 643px canvas.",
+    "subject": {
+      "diagramType": "timeline",
+      "path": "/meta/translations/timeline.axis"
+    },
+    "evidence": {
+      "minimumRenderedRightPx": 754,
+      "headerRightPx": 885,
+      "canvasWidthPx": 643,
+      "requiredCanvasWidthPx": 913,
+      "candidateAxisWidthPx": 750,
+      "verifiedRepair": {
+        "kind": "optional-layout-width",
+        "scope": "complete-timeline-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/layout/width",
+            "value": 750
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the time axis can grow, apply these edits together: set /layout/width to 750.",
+      "Set /layout/width to 750 if the time axis can grow. This fits the full timeline header."
+    ]
+  }
+]

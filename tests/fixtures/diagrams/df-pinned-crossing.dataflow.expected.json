@@ -88,10 +88,11 @@
           },
           "relationIndex": 5,
           "label": "normalized facts",
-          "x": 592.8,
-          "y": 315,
           "width": 90.4,
           "height": 27,
+          "reflow": false,
+          "x": 592.8,
+          "y": 315,
           "lx": 638,
           "ly": 326
         },

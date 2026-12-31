@@ -22,7 +22,10 @@
           "x": 701.4,
           "y": 99,
           "width": 101.2,
-          "height": 14
+          "height": 14,
+          "lx": 752,
+          "ly": 109,
+          "parts": null
         },
         "obstacleNode": "receipt",
         "attemptedCandidateFamily": "outside-right",

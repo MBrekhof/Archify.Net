@@ -1,0 +1,263 @@
+<svg data-layout-choice="%7B%22strategy%22%3A%22lane-columns%22%2C%22candidates%22%3A%5B%7B%22strategy%22%3A%22ranked-lanes%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A3.457142857142857%2C%22narrowCards%22%3A0%2C%22score%22%3A64.33%2C%22crossings%22%3A0%2C%22bends%22%3A6%2C%22length%22%3A1475.6%2C%22stretch%22%3A1%7D%2C%7B%22strategy%22%3A%22aligned-handoffs%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A3.457142857142857%2C%22narrowCards%22%3A0%2C%22score%22%3A48.65%2C%22crossings%22%3A0%2C%22bends%22%3A5%2C%22length%22%3A1529.6%2C%22stretch%22%3A1%7D%2C%7B%22strategy%22%3A%22stepped-ranks-48%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A3.457142857142857%2C%22narrowCards%22%3A0%2C%22score%22%3A64.33%2C%22crossings%22%3A0%2C%22bends%22%3A6%2C%22length%22%3A1475.6%2C%22stretch%22%3A1%7D%2C%7B%22strategy%22%3A%22stepped-ranks-24%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A3.457142857142857%2C%22narrowCards%22%3A0%2C%22score%22%3A64.33%2C%22crossings%22%3A0%2C%22bends%22%3A6%2C%22length%22%3A1475.6%2C%22stretch%22%3A1%7D%2C%7B%22strategy%22%3A%22lanes-3%22%2C%22reversals%22%3A3%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A3.457142857142857%2C%22narrowCards%22%3A0%2C%22score%22%3A42.79%2C%22crossings%22%3A0%2C%22bends%22%3A3%2C%22length%22%3A1225.2%2C%22stretch%22%3A1%2C%22rejected%22%3A%22composition%2Freading-order%22%7D%2C%7B%22strategy%22%3A%22lanes-4%22%2C%22reversals%22%3A3%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A3.457142857142857%2C%22narrowCards%22%3A0%2C%22score%22%3A27.52%2C%22crossings%22%3A0%2C%22bends%22%3A0%2C%22length%22%3A1015.6%2C%22stretch%22%3A1%2C%22rejected%22%3A%22composition%2Freading-order%22%7D%2C%7B%22strategy%22%3A%22lane-bands%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A3.457142857142857%2C%22narrowCards%22%3A0%2C%22score%22%3A79.22%2C%22crossings%22%3A0%2C%22bends%22%3A2%2C%22length%22%3A1888%2C%22stretch%22%3A1%7D%2C%7B%22strategy%22%3A%22lane-columns%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A3.457142857142857%2C%22narrowCards%22%3A0%2C%22score%22%3A25.04%2C%22crossings%22%3A0%2C%22bends%22%3A4%2C%22length%22%3A1258%2C%22stretch%22%3A1%7D%2C%7B%22strategy%22%3A%22lane-serpentine%22%2C%22reversals%22%3A3%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A4.071428571428571%2C%22narrowCards%22%3A0%2C%22score%22%3A65.14%2C%22crossings%22%3A0%2C%22bends%22%3A22%2C%22length%22%3A3024%2C%22stretch%22%3A1.42%2C%22rejected%22%3A%22composition%2Freading-order%22%7D%2C%7B%22strategy%22%3A%22lane-balanced%22%2C%22reversals%22%3A3%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A4.071428571428571%2C%22narrowCards%22%3A0%2C%22score%22%3A65.14%2C%22crossings%22%3A0%2C%22bends%22%3A22%2C%22length%22%3A3024%2C%22stretch%22%3A1.42%2C%22rejected%22%3A%22composition%2Freading-order%22%7D%2C%7B%22strategy%22%3A%22lane-directions%22%2C%22reversals%22%3A3%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A4.071428571428571%2C%22narrowCards%22%3A0%2C%22score%22%3A65.14%2C%22crossings%22%3A0%2C%22bends%22%3A22%2C%22length%22%3A3024%2C%22stretch%22%3A1.42%2C%22rejected%22%3A%22composition%2Freading-order%22%7D%2C%7B%22strategy%22%3A%22lane-staggered%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A4.071428571428571%2C%22narrowCards%22%3A0%2C%22score%22%3A158.53%2C%22crossings%22%3A0%2C%22bends%22%3A22%2C%22length%22%3A4220%2C%22stretch%22%3A3.57%7D%2C%7B%22strategy%22%3A%22lane-compact%22%2C%22reversals%22%3A6%2C%22startLag%22%3A0.08333333333333333%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A4.071428571428571%2C%22narrowCards%22%3A0%2C%22score%22%3A78.71%2C%22crossings%22%3A0%2C%22bends%22%3A22%2C%22length%22%3A3605%2C%22stretch%22%3A1%2C%22rejected%22%3A%22composition%2Freading-order%22%7D%2C%7B%22strategy%22%3A%22single-column-rescue%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A4.071428571428571%2C%22narrowCards%22%3A0%2C%22score%22%3A151.72%2C%22crossings%22%3A0%2C%22bends%22%3A22%2C%22length%22%3A3568%2C%22stretch%22%3A2.88%7D%2C%7B%22strategy%22%3A%22stepped-rail%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A4.071428571428571%2C%22narrowCards%22%3A0%2C%22score%22%3A219.64%2C%22crossings%22%3A0%2C%22bends%22%3A22%2C%22length%22%3A10418%2C%22stretch%22%3A5.83%7D%2C%7B%22strategy%22%3A%22split-lanes%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A11%2C%22strips%22%3A0%2C%22maxLines%22%3A1%2C%22minRatio%22%3A4.071428571428571%2C%22narrowCards%22%3A0%2C%22score%22%3A135.57%2C%22crossings%22%3A0%2C%22bends%22%3A22%2C%22length%22%3A3441%2C%22stretch%22%3A2.87%7D%5D%7D" viewBox="0 0 690 528" data-reader-fit="intrinsic-height" data-reader-min-text="8.5" data-reader-primary-text="12" data-layout-contract="readable-v2" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="">
+        <title id="archify-diagram-title">Synchronize</title>
+        <desc id="archify-diagram-description">A workflow diagram generated by Archify.</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed" />
+          </marker>
+          <marker id="edge-port-default" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-default" />
+          </marker>
+          <marker id="edge-port-emphasis" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-emphasis" />
+          </marker>
+          <marker id="edge-port-security" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-security" />
+          </marker>
+          <marker id="edge-port-dashed" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-node-ui] [data-node-id] > rect:not(.c-mask) { stroke-width: 1.25px; }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend { fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-database { fill: color-mix(in srgb, var(--database-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-cloud { fill: color-mix(in srgb, var(--cloud-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-security { fill: color-mix(in srgb, var(--security-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-messagebus { fill: color-mix(in srgb, var(--messagebus-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-external { fill: color-mix(in srgb, var(--external-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 72%, var(--mask)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-region { fill: color-mix(in srgb, var(--cloud-stroke) 3%, transparent); stroke: color-mix(in srgb, var(--cloud-stroke) 42%, var(--lane-stroke)); stroke-dasharray: none; }
+          svg[data-node-ui] .c-security-group { stroke: color-mix(in srgb, var(--security-stroke) 58%, var(--lane-stroke)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-security-group { stroke-dasharray: 4 3; }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-lane { stroke: var(--lane-stroke); stroke-dasharray: none; }
+          svg[data-node-ui] [data-graph-role="structural-frame-label-mask"] { rx: 5px; fill: color-mix(in srgb, var(--cloud-stroke) 10%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 38%, var(--mask)); stroke-width: .8px; }
+          svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
+          svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
+          svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask:not(.c-pill) { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 3px; }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Swimlanes -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="16" y="24" width="176" height="436" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="30" y="46" class="t-heading" font-size="10" font-weight="600">01 / read</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="257" y="24" width="176" height="436" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="271" y="46" class="t-heading" font-size="10" font-weight="600">02 / review</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="498" y="24" width="176" height="436" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="512" y="46" class="t-heading" font-size="10" font-weight="600">03 / submit</text>
+
+        <!-- Phase headers -->
+
+
+        <!-- Workflow groups -->
+
+
+        <!-- Edge paths -->
+        <path data-edge-from="n0" data-edge-to="n1" data-edge-label="逐条处理" data-edge-key="0" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="104,128;104,176" d="M 104 128 L 104 176" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n1" data-edge-to="n2" data-edge-label="逐条处理" data-edge-key="1" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="104,228;104,276" d="M 104 228 L 104 276" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n10" data-edge-to="n11" data-edge-label="逐条处理" data-edge-key="2" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="586,328;586,376" d="M 586 328 L 586 376" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n2" data-edge-to="n3" data-edge-label="逐条处理" data-edge-key="3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="104,328;104,376" d="M 104 328 L 104 376" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n3" data-edge-to="n4" data-edge-label="逐条处理" data-edge-key="4" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="168,402;224.5,402;224.5,102;281,102" d="M 168 402 L 212.5 402 Q 224.5 402 224.5 390 L 224.5 114 Q 224.5 102 236.5 102 L 281 102" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n4" data-edge-to="n5" data-edge-label="逐条处理" data-edge-key="5" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="345,128;345,176" d="M 345 128 L 345 176" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n5" data-edge-to="n6" data-edge-label="逐条处理" data-edge-key="6" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="345,228;345,276" d="M 345 228 L 345 276" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n6" data-edge-to="n7" data-edge-label="逐条处理" data-edge-key="7" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="345,328;345,376" d="M 345 328 L 345 376" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n7" data-edge-to="n8" data-edge-label="逐条处理" data-edge-key="8" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="409,402;465.5,402;465.5,102;522,102" d="M 409 402 L 453.5 402 Q 465.5 402 465.5 390 L 465.5 114 Q 465.5 102 477.5 102 L 522 102" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n8" data-edge-to="n9" data-edge-label="逐条处理" data-edge-key="9" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="586,128;586,176" d="M 586 128 L 586 176" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n9" data-edge-to="n10" data-edge-label="逐条处理" data-edge-key="10" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="586,228;586,276" d="M 586 228 L 586 276" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+
+        <!-- Nodes -->
+        <g id="node-n0" data-node-id="n0" data-node-label="N0" tabindex="0" role="button" aria-label="Focus N0, read" aria-pressed="false" data-node-kind="backend" data-node-context="read" data-node-card="">
+          <title>N0 · read</title>
+          <rect x="40" y="76" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="40" y="76" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(47.666666666666664 96.66666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="65" y="106" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">N0</text>
+        </g>
+
+        <g id="node-n1" data-node-id="n1" data-node-label="N1" tabindex="0" role="button" aria-label="Focus N1, read" aria-pressed="false" data-node-kind="backend" data-node-context="read" data-node-card="">
+          <title>N1 · read</title>
+          <rect x="40" y="176" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="40" y="176" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(47.666666666666664 196.66666666666666) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="65" y="206" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">N1</text>
+        </g>
+
+        <g id="node-n2" data-node-id="n2" data-node-label="N2" tabindex="0" role="button" aria-label="Focus N2, read" aria-pressed="false" data-node-kind="backend" data-node-context="read" data-node-card="">
+          <title>N2 · read</title>
+          <rect x="40" y="276" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="40" y="276" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(47.666666666666664 296.6666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="65" y="306" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">N2</text>
+        </g>
+
+        <g id="node-n3" data-node-id="n3" data-node-label="N3" tabindex="0" role="button" aria-label="Focus N3, read" aria-pressed="false" data-node-kind="backend" data-node-context="read" data-node-card="">
+          <title>N3 · read</title>
+          <rect x="40" y="376" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="40" y="376" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(47.666666666666664 396.6666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="65" y="406" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">N3</text>
+        </g>
+
+        <g id="node-n4" data-node-id="n4" data-node-label="N4" tabindex="0" role="button" aria-label="Focus N4, review" aria-pressed="false" data-node-kind="backend" data-node-context="review" data-node-card="">
+          <title>N4 · review</title>
+          <rect x="281" y="76" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="281" y="76" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(288.6666666666667 96.66666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="306" y="106" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">N4</text>
+        </g>
+
+        <g id="node-n5" data-node-id="n5" data-node-label="N5" tabindex="0" role="button" aria-label="Focus N5, review" aria-pressed="false" data-node-kind="backend" data-node-context="review" data-node-card="">
+          <title>N5 · review</title>
+          <rect x="281" y="176" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="281" y="176" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(288.6666666666667 196.66666666666666) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="306" y="206" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">N5</text>
+        </g>
+
+        <g id="node-n6" data-node-id="n6" data-node-label="N6" tabindex="0" role="button" aria-label="Focus N6, review" aria-pressed="false" data-node-kind="backend" data-node-context="review" data-node-card="">
+          <title>N6 · review</title>
+          <rect x="281" y="276" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="281" y="276" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(288.6666666666667 296.6666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="306" y="306" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">N6</text>
+        </g>
+
+        <g id="node-n7" data-node-id="n7" data-node-label="N7" tabindex="0" role="button" aria-label="Focus N7, review" aria-pressed="false" data-node-kind="backend" data-node-context="review" data-node-card="">
+          <title>N7 · review</title>
+          <rect x="281" y="376" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="281" y="376" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:7" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(288.6666666666667 396.6666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="306" y="406" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">N7</text>
+        </g>
+
+        <g id="node-n8" data-node-id="n8" data-node-label="N8" tabindex="0" role="button" aria-label="Focus N8, submit" aria-pressed="false" data-node-kind="backend" data-node-context="submit" data-node-card="">
+          <title>N8 · submit</title>
+          <rect x="522" y="76" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="522" y="76" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:8" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(529.6666666666666 96.66666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="547" y="106" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">N8</text>
+        </g>
+
+        <g id="node-n9" data-node-id="n9" data-node-label="N9" tabindex="0" role="button" aria-label="Focus N9, submit" aria-pressed="false" data-node-kind="backend" data-node-context="submit" data-node-card="">
+          <title>N9 · submit</title>
+          <rect x="522" y="176" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="522" y="176" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:9" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(529.6666666666666 196.66666666666666) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="547" y="206" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">N9</text>
+        </g>
+
+        <g id="node-n10" data-node-id="n10" data-node-label="N10" tabindex="0" role="button" aria-label="Focus N10, submit" aria-pressed="false" data-node-kind="backend" data-node-context="submit" data-node-card="">
+          <title>N10 · submit</title>
+          <rect x="522" y="276" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="522" y="276" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:10" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(529.6666666666666 296.6666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="547" y="306" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">N10</text>
+        </g>
+
+        <g id="node-n11" data-node-id="n11" data-node-label="N11" tabindex="0" role="button" aria-label="Focus N11, submit" aria-pressed="false" data-node-kind="backend" data-node-context="submit" data-node-card="">
+          <title>N11 · submit</title>
+          <rect x="522" y="376" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="522" y="376" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:11" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(529.6666666666666 396.6666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="547" y="406" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">N11</text>
+        </g>
+
+        <!-- Edge labels -->
+        <g data-detail="context" data-edge-from="n0" data-edge-to="n1" data-edge-label="逐条处理" data-edge-key="0">
+          <rect x="79.8" y="142" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="104" y="152" class="t-muted" font-size="8" text-anchor="middle">逐条处理</text>
+        </g>
+        <g data-detail="context" data-edge-from="n1" data-edge-to="n2" data-edge-label="逐条处理" data-edge-key="1">
+          <rect x="79.8" y="242" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="104" y="252" class="t-muted" font-size="8" text-anchor="middle">逐条处理</text>
+        </g>
+        <g data-detail="context" data-edge-from="n10" data-edge-to="n11" data-edge-label="逐条处理" data-edge-key="2">
+          <rect x="561.8" y="342" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="586" y="352" class="t-muted" font-size="8" text-anchor="middle">逐条处理</text>
+        </g>
+        <g data-detail="context" data-edge-from="n2" data-edge-to="n3" data-edge-label="逐条处理" data-edge-key="3">
+          <rect x="79.8" y="342" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="104" y="352" class="t-muted" font-size="8" text-anchor="middle">逐条处理</text>
+        </g>
+        <g data-detail="context" data-edge-from="n3" data-edge-to="n4" data-edge-label="逐条处理" data-edge-key="4">
+          <rect x="200.3" y="245" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="224.5" y="255" class="t-muted" font-size="8" text-anchor="middle">逐条处理</text>
+        </g>
+        <g data-detail="context" data-edge-from="n4" data-edge-to="n5" data-edge-label="逐条处理" data-edge-key="5">
+          <rect x="320.8" y="142" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="345" y="152" class="t-muted" font-size="8" text-anchor="middle">逐条处理</text>
+        </g>
+        <g data-detail="context" data-edge-from="n5" data-edge-to="n6" data-edge-label="逐条处理" data-edge-key="6">
+          <rect x="320.8" y="242" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="345" y="252" class="t-muted" font-size="8" text-anchor="middle">逐条处理</text>
+        </g>
+        <g data-detail="context" data-edge-from="n6" data-edge-to="n7" data-edge-label="逐条处理" data-edge-key="7">
+          <rect x="320.8" y="342" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="345" y="352" class="t-muted" font-size="8" text-anchor="middle">逐条处理</text>
+        </g>
+        <g data-detail="context" data-edge-from="n7" data-edge-to="n8" data-edge-label="逐条处理" data-edge-key="8">
+          <rect x="441.3" y="245" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="465.5" y="255" class="t-muted" font-size="8" text-anchor="middle">逐条处理</text>
+        </g>
+        <g data-detail="context" data-edge-from="n8" data-edge-to="n9" data-edge-label="逐条处理" data-edge-key="9">
+          <rect x="561.8" y="142" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="586" y="152" class="t-muted" font-size="8" text-anchor="middle">逐条处理</text>
+        </g>
+        <g data-detail="context" data-edge-from="n9" data-edge-to="n10" data-edge-label="逐条处理" data-edge-key="10">
+          <rect x="561.8" y="242" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="586" y="252" class="t-muted" font-size="8" text-anchor="middle">逐条处理</text>
+        </g>
+
+        <!-- Legend -->
+        <g data-legend="" data-legend-bridge="">
+          <text x="20" y="484" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Logic" data-legend-x="20" data-legend-baseline="504" data-legend-width="67">
+            <rect x="20" y="496" width="14" height="9" rx="2" class="c-backend" stroke-width="1"/>
+            <text x="42" y="504" class="t-muted" font-size="7.5" font-weight="500">Logic</text>
+          </g>
+        </g>
+      </svg>

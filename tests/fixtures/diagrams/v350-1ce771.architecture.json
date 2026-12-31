@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Service dependencies",
+    "output": "chart.html"
+  },
+  "components": [
+    {
+      "id": "proxy",
+      "label": "Proxy",
+      "type": "backend"
+    },
+    {
+      "id": "client",
+      "label": "Client",
+      "type": "backend"
+    },
+    {
+      "id": "api",
+      "label": "Api",
+      "type": "backend"
+    }
+  ],
+  "connections": [
+    {
+      "from": "api",
+      "to": "client"
+    },
+    {
+      "from": "proxy",
+      "to": "api"
+    },
+    {
+      "from": "client",
+      "to": "proxy",
+      "label": "Metrics"
+    },
+    {
+      "from": "client",
+      "to": "proxy",
+      "label": "HTTP"
+    },
+    {
+      "from": "client",
+      "to": "api"
+    }
+  ]
+}

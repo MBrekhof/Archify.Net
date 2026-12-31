@@ -1,0 +1,4 @@
+{
+  "error": "series= has an empty entry. Give one bar or line per value column, with no blank items.",
+  "fix": "@chart type=bar data=latency.csv x=day y=p50,p99 series=bar,line"
+}

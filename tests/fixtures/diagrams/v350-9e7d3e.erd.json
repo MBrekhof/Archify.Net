@@ -1,0 +1,350 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Account data",
+    "quality_profile": "showcase",
+    "output": "accounts.html"
+  },
+  "entities": [
+    {
+      "id": "accounts",
+      "label": "Accounts",
+      "tag": "Customer records",
+      "width": 211,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "teams",
+      "label": "teams",
+      "tag": "Account activities",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    },
+    {
+      "id": "members",
+      "label": "members",
+      "tag": "Account activities",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    },
+    {
+      "id": "invoices",
+      "label": "invoices",
+      "tag": "Account activities",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "label": "orders",
+      "tag": "Account activities",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    },
+    {
+      "id": "sessions",
+      "label": "sessions",
+      "tag": "Account activities",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    },
+    {
+      "id": "refunds",
+      "label": "refunds",
+      "tag": "Account activities",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    },
+    {
+      "id": "profiles",
+      "label": "profiles",
+      "tag": "Account activities",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "label": "files",
+      "tag": "Account activities",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "label": "notes",
+      "tag": "Account activities",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "label": "keys",
+      "tag": "Account activities",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    },
+    {
+      "id": "tokens",
+      "label": "tokens",
+      "tag": "Account activities",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    },
+    {
+      "id": "jobs",
+      "label": "jobs",
+      "tag": "Account activities",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "INT",
+          "key": "pk"
+        },
+        {
+          "name": "account_id",
+          "type": "INT",
+          "key": "fk",
+          "references": "accounts.id"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "ref_teams",
+      "identifying": true,
+      "from": "accounts",
+      "to": "teams",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "label": "has"
+    },
+    {
+      "id": "ref_members",
+      "identifying": false,
+      "from": "members",
+      "to": "accounts",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "owned by"
+    },
+    {
+      "id": "ref_invoices",
+      "identifying": true,
+      "from": "invoices",
+      "to": "accounts",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "owned by"
+    },
+    {
+      "id": "ref_orders",
+      "identifying": false,
+      "from": "accounts",
+      "to": "orders",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "label": "has"
+    },
+    {
+      "id": "ref_sessions",
+      "identifying": true,
+      "from": "sessions",
+      "to": "accounts",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "owned by"
+    },
+    {
+      "id": "ref_refunds",
+      "identifying": false,
+      "from": "refunds",
+      "to": "accounts",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "owned by"
+    },
+    {
+      "id": "ref_profiles",
+      "identifying": true,
+      "from": "accounts",
+      "to": "profiles",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "label": "has"
+    },
+    {
+      "id": "ref_files",
+      "identifying": false,
+      "from": "files",
+      "to": "accounts",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "owned by"
+    },
+    {
+      "id": "ref_notes",
+      "identifying": true,
+      "from": "notes",
+      "to": "accounts",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "owned by"
+    },
+    {
+      "id": "ref_keys",
+      "identifying": false,
+      "from": "accounts",
+      "to": "keys",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "label": "has"
+    },
+    {
+      "id": "ref_tokens",
+      "identifying": true,
+      "from": "tokens",
+      "to": "accounts",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "owned by"
+    },
+    {
+      "id": "ref_jobs",
+      "identifying": false,
+      "from": "jobs",
+      "to": "accounts",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "owned by"
+    }
+  ]
+}

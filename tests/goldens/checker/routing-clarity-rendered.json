@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "ec2f23f2fa216df2fc59b9ccd03836550b7da1064159d2792a5605f1b7e1a509",
-    "bytes": 944233
+    "sha256": "67c423869f523848cb0aead5c44ea34b9fcf22deae7491e52f5c8b39e6f2a509",
+    "bytes": 877936
   },
   "checks": [
     {
@@ -69,18 +69,18 @@
       "containerBorderRuns": 0,
       "labelRouteClearanceIssues": 0,
       "labelCanvasOverflowIssues": 0,
-      "minLabelRouteClearance": 16.3,
+      "minLabelRouteClearance": 9,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
-      "minProjectedNodeTextPx": 6.1738672286617495,
+      "minProjectedNodeTextPx": 8.500000000000002,
       "maxBends": 0,
       "routesOverSuggestedBends": 0,
       "maxStretch": 1,
       "routesOverSuggestedStretch": 0,
-      "minSegmentPx": 8,
+      "minSegmentPx": 19,
       "minInteriorSegmentPx": null,
-      "shortSegmentCount": 5,
-      "shortEndpointSegmentCount": 5,
+      "shortSegmentCount": 0,
+      "shortEndpointSegmentCount": 0,
       "shortInteriorSegmentCount": 0,
       "microSegmentCount": 0
     },
@@ -99,21 +99,26 @@
       "reviewSuggested": false
     },
     "desktopReadability": {
-      "budgetBasis": "legacy-930",
+      "budgetBasis": "recognized-declared-wide",
       "readerContract": "declared-wide-v1",
-      "availableDiagramWidth": 930,
-      "actualBudgetPx": 930,
-      "limit": "legacy",
-      "requestedTargetPx": null,
-      "requestedTargetMet": null,
+      "availableDiagramWidth": 1294.4285714285716,
+      "actualBudgetPx": 1294.4285714285716,
+      "actualReaderWidth": 1324.4285714285716,
+      "desiredReaderWidth": 1324.4285714285716,
+      "viewportCap": 1376,
+      "limit": "source-size",
+      "requestedTargetPx": 8.5,
+      "requestedTargetMet": true,
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "node",
-        "id": "resume"
+        "kind": "edge",
+        "id": null,
+        "from": "admit",
+        "to": "start"
       },
-      "minimumSourceTextPx": 6.3,
-      "minimumProjectedTextPx": 6.1738672286617495,
+      "minimumSourceTextPx": 10.5,
+      "minimumProjectedTextPx": 8.500000000000002,
       "semanticTextCount": 29
     },
     "issues": []

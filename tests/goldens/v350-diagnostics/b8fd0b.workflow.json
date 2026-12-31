@@ -1,0 +1,30 @@
+[
+  {
+    "code": "workflow/label-heading-overlap",
+    "severity": "error",
+    "message": "Label \"next\" overlaps lane-header \"care\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [144, 64, 30, 14]\n  lane-header \"care\" rect: [54, 64, 242, 14]\n  Suggested fix: set labelDy -17 (below); or set labelAt [159, 56] or set labelDy -53 (above)",
+    "subject": {
+      "diagramType": "workflow",
+      "path": "/edges/0",
+      "edge": "ab",
+      "label": "next",
+      "obstacle": "lane-header",
+      "obstacleId": "care"
+    },
+    "evidence": {
+      "labelRect": [
+        144,
+        64,
+        30,
+        14
+      ],
+      "obstacleRect": [
+        54,
+        64,
+        241.8,
+        14
+      ]
+    },
+    "supportedFixes": []
+  }
+]

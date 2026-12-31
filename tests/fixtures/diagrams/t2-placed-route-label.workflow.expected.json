@@ -78,22 +78,10 @@
         "toSide": "left",
         "requiredEndpointStubPx": 8,
         "requiredInteriorSegmentPx": 16,
-        "requiredDirectClearancePx": 28,
-        "verifiedRepair": {
-          "kind": "optional-route-preset",
-          "scope": "complete-workflow-compile",
-          "changes": [
-            {
-              "op": "remove",
-              "path": "/edges/0/route"
-            }
-          ]
-        }
+        "requiredDirectClearancePx": 28
       },
       "supportedFixes": [
-        "If the authored route preset is flexible, apply these edits together: remove /edges/0/route.",
-        "set edge \"z-candidate\" route to verified preset \"bottom-channel\"",
-        "remove route from edge \"z-candidate\" so readable-v2 can use its verified automatic candidate"
+        "set edge \"z-candidate\" route to verified preset \"bottom-channel\""
       ]
     }
   ]

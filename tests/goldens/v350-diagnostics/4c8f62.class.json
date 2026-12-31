@@ -1,0 +1,64 @@
+[
+  {
+    "code": "class/realization-target",
+    "severity": "error",
+    "message": "Relationship 0 id \"extension\" \"invoice\" realizes \"store\", but realization runs from a non-interface type to an interface (here class -> class). Use inheritance for class-to-class or interface-to-interface extension.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/relationships/0",
+      "relationshipIndex": 0
+    },
+    "evidence": {
+      "from": "invoice",
+      "fromKind": "class",
+      "to": "store",
+      "toKind": "class"
+    },
+    "supportedFixes": [
+      "Use kind \"inheritance\" for extension between two classes or two interfaces.",
+      "Point the realization at the interface it implements."
+    ]
+  },
+  {
+    "code": "layout/marker-capacity",
+    "severity": "error",
+    "message": "Type \"invoice\" shares its right side with 2 relationship ends 2px apart, under the 16px a relationship marker needs, so the markers overlap. Spread the relationships across sides or place the related types so they arrive from different directions.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/invoice"
+    },
+    "evidence": {
+      "type": "invoice",
+      "side": "right",
+      "relationshipEnds": 2,
+      "spacingPx": 2,
+      "markerHeightPx": 16,
+      "sideExtentPx": 34
+    },
+    "supportedFixes": [
+      "Spread the relationships across sides with room.",
+      "Move related types so they approach from different sides."
+    ]
+  },
+  {
+    "code": "layout/marker-capacity",
+    "severity": "error",
+    "message": "Type \"store\" shares its left side with 2 relationship ends 2px apart, under the 16px a relationship marker needs, so the markers overlap. Spread the relationships across sides or place the related types so they arrive from different directions.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/store"
+    },
+    "evidence": {
+      "type": "store",
+      "side": "left",
+      "relationshipEnds": 2,
+      "spacingPx": 2,
+      "markerHeightPx": 16,
+      "sideExtentPx": 34
+    },
+    "supportedFixes": [
+      "Spread the relationships across sides with room.",
+      "Move related types so they approach from different sides."
+    ]
+  }
+]

@@ -1,0 +1,122 @@
+<svg data-layout-choice="%7B%22strategy%22%3A%22aligned-handoffs%22%2C%22candidates%22%3A%5B%7B%22strategy%22%3A%22ranked-lanes%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A0%2C%22strips%22%3A0%2C%22maxLines%22%3A0%2C%22minRatio%22%3Anull%2C%22narrowCards%22%3A0%2C%22score%22%3A45.33%2C%22crossings%22%3A0%2C%22bends%22%3A3%2C%22length%22%3A624%2C%22stretch%22%3A1.05%7D%2C%7B%22strategy%22%3A%22aligned-handoffs%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A0%2C%22strips%22%3A0%2C%22maxLines%22%3A0%2C%22minRatio%22%3Anull%2C%22narrowCards%22%3A0%2C%22score%22%3A34.49%2C%22crossings%22%3A0%2C%22bends%22%3A1%2C%22length%22%3A476%2C%22stretch%22%3A1%7D%2C%7B%22strategy%22%3A%22stepped-ranks-48%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A0%2C%22strips%22%3A0%2C%22maxLines%22%3A0%2C%22minRatio%22%3Anull%2C%22narrowCards%22%3A0%2C%22score%22%3A46.35%2C%22crossings%22%3A0%2C%22bends%22%3A3%2C%22length%22%3A624%2C%22stretch%22%3A1.05%7D%2C%7B%22strategy%22%3A%22stepped-ranks-24%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A0%2C%22strips%22%3A0%2C%22maxLines%22%3A0%2C%22minRatio%22%3Anull%2C%22narrowCards%22%3A0%2C%22score%22%3A46.35%2C%22crossings%22%3A0%2C%22bends%22%3A3%2C%22length%22%3A624%2C%22stretch%22%3A1.05%7D%2C%7B%22strategy%22%3A%22lanes-3%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A0%2C%22strips%22%3A0%2C%22maxLines%22%3A0%2C%22minRatio%22%3Anull%2C%22narrowCards%22%3A0%2C%22score%22%3A45.3%2C%22crossings%22%3A0%2C%22bends%22%3A2%2C%22length%22%3A639%2C%22stretch%22%3A1%7D%2C%7B%22strategy%22%3A%22lanes-4%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A0%2C%22strips%22%3A0%2C%22maxLines%22%3A0%2C%22minRatio%22%3Anull%2C%22narrowCards%22%3A0%2C%22score%22%3A45.3%2C%22crossings%22%3A0%2C%22bends%22%3A2%2C%22length%22%3A639%2C%22stretch%22%3A1%7D%2C%7B%22strategy%22%3A%22lane-bands%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A0%2C%22strips%22%3A0%2C%22maxLines%22%3A0%2C%22minRatio%22%3Anull%2C%22narrowCards%22%3A0%2C%22score%22%3A38.22%2C%22crossings%22%3A0%2C%22bends%22%3A2%2C%22length%22%3A478%2C%22stretch%22%3A1.07%7D%2C%7B%22strategy%22%3A%22lane-columns%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A0%2C%22strips%22%3A0%2C%22maxLines%22%3A0%2C%22minRatio%22%3Anull%2C%22narrowCards%22%3A0%2C%22score%22%3A37.02%2C%22crossings%22%3A0%2C%22bends%22%3A2%2C%22length%22%3A612%2C%22stretch%22%3A1.06%7D%2C%7B%22strategy%22%3A%22lane-serpentine%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A0%2C%22strips%22%3A0%2C%22maxLines%22%3A0%2C%22minRatio%22%3Anull%2C%22narrowCards%22%3A0%2C%22score%22%3A68.33%2C%22crossings%22%3A0%2C%22bends%22%3A4%2C%22length%22%3A826%2C%22stretch%22%3A1.47%7D%2C%7B%22strategy%22%3A%22lane-balanced%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A0%2C%22strips%22%3A0%2C%22maxLines%22%3A0%2C%22minRatio%22%3Anull%2C%22narrowCards%22%3A0%2C%22score%22%3A68.33%2C%22crossings%22%3A0%2C%22bends%22%3A4%2C%22length%22%3A826%2C%22stretch%22%3A1.47%7D%2C%7B%22strategy%22%3A%22lane-directions%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A0%2C%22strips%22%3A0%2C%22maxLines%22%3A0%2C%22minRatio%22%3Anull%2C%22narrowCards%22%3A0%2C%22score%22%3A68.33%2C%22crossings%22%3A0%2C%22bends%22%3A4%2C%22length%22%3A826%2C%22stretch%22%3A1.47%7D%2C%7B%22strategy%22%3A%22lane-staggered%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A0%2C%22strips%22%3A0%2C%22maxLines%22%3A0%2C%22minRatio%22%3Anull%2C%22narrowCards%22%3A0%2C%22score%22%3A68.33%2C%22crossings%22%3A0%2C%22bends%22%3A4%2C%22length%22%3A826%2C%22stretch%22%3A1.47%7D%2C%7B%22strategy%22%3A%22lane-compact%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A0%2C%22strips%22%3A0%2C%22maxLines%22%3A0%2C%22minRatio%22%3Anull%2C%22narrowCards%22%3A0%2C%22score%22%3A68.33%2C%22crossings%22%3A0%2C%22bends%22%3A4%2C%22length%22%3A826%2C%22stretch%22%3A1.47%7D%2C%7B%22strategy%22%3A%22single-column-rescue%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A0%2C%22strips%22%3A0%2C%22maxLines%22%3A0%2C%22minRatio%22%3Anull%2C%22narrowCards%22%3A0%2C%22score%22%3A78.42%2C%22crossings%22%3A0%2C%22bends%22%3A4%2C%22length%22%3A776%2C%22stretch%22%3A1.62%7D%2C%7B%22strategy%22%3A%22stepped-rail%22%2C%22reversals%22%3A0%2C%22startLag%22%3A0%2C%22laneErrors%22%3A0%2C%22handoffs%22%3A0%2C%22labels%22%3A0%2C%22strips%22%3A0%2C%22maxLines%22%3A0%2C%22minRatio%22%3Anull%2C%22narrowCards%22%3A0%2C%22score%22%3A86.05%2C%22crossings%22%3A0%2C%22bends%22%3A4%2C%22length%22%3A956%2C%22stretch%22%3A1.63%7D%2C%7B%22strategy%22%3A%22split-lanes%22%2C%22rejected%22%3A%22composition%2Fproper-crossing%22%7D%5D%7D" viewBox="0 0 672 488" data-reader-fit="intrinsic-height" data-reader-min-text="8.5" data-reader-primary-text="12" data-layout-contract="readable-v2" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="">
+        <title id="archify-diagram-title">Synchronize</title>
+        <desc id="archify-diagram-description">A workflow diagram generated by Archify.</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed" />
+          </marker>
+          <marker id="edge-port-default" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-default" />
+          </marker>
+          <marker id="edge-port-emphasis" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-emphasis" />
+          </marker>
+          <marker id="edge-port-security" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-security" />
+          </marker>
+          <marker id="edge-port-dashed" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-node-ui] [data-node-id] > rect:not(.c-mask) { stroke-width: 1.25px; }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend { fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-database { fill: color-mix(in srgb, var(--database-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-cloud { fill: color-mix(in srgb, var(--cloud-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-security { fill: color-mix(in srgb, var(--security-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-messagebus { fill: color-mix(in srgb, var(--messagebus-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-external { fill: color-mix(in srgb, var(--external-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 72%, var(--mask)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-region { fill: color-mix(in srgb, var(--cloud-stroke) 3%, transparent); stroke: color-mix(in srgb, var(--cloud-stroke) 42%, var(--lane-stroke)); stroke-dasharray: none; }
+          svg[data-node-ui] .c-security-group { stroke: color-mix(in srgb, var(--security-stroke) 58%, var(--lane-stroke)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-security-group { stroke-dasharray: 4 3; }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-lane { stroke: var(--lane-stroke); stroke-dasharray: none; }
+          svg[data-node-ui] [data-graph-role="structural-frame-label-mask"] { rx: 5px; fill: color-mix(in srgb, var(--cloud-stroke) 10%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 38%, var(--mask)); stroke-width: .8px; }
+          svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
+          svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
+          svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask:not(.c-pill) { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 3px; }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Swimlanes -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="16" y="24" width="640" height="112" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="30" y="46" class="t-heading" font-size="10" font-weight="600">01 / api</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="16" y="166" width="640" height="112" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="30" y="188" class="t-heading" font-size="10" font-weight="600">02 / reject</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="16" y="308" width="640" height="112" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="30" y="330" class="t-heading" font-size="10" font-weight="600">03 / store</text>
+
+        <!-- Phase headers -->
+
+
+        <!-- Workflow groups -->
+
+
+        <!-- Edge paths -->
+        <path data-edge-from="n0" data-edge-to="n1" data-edge-key="0" data-composition-routing="workflow-v2-auto" data-edge-role="error" data-composition-points="106.19999999999999,120;106.19999999999999,210" d="M 106.19999999999999 120 L 106.19999999999999 210" class="a-security" data-animate="edge" style="--step:2" stroke-width="1.4" marker-start="url(#edge-port-security)" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="n0" data-edge-to="n2" data-edge-key="1" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="170.2,94;298.2,94;298.2,352" d="M 170.2 94 L 286.2 94 Q 298.2 94 298.2 106 L 298.2 352" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+
+        <!-- Nodes -->
+        <g id="node-n0" data-node-id="n0" data-node-label="N0" tabindex="0" role="button" aria-label="Focus N0, api" aria-pressed="false" data-node-kind="backend" data-node-context="api" data-node-card="">
+          <title>N0 · api</title>
+          <rect x="42.19999999999999" y="68" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="42.19999999999999" y="68" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(49.86666666666665 88.66666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="67.19999999999999" y="98" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">N0</text>
+        </g>
+
+        <g id="node-n1" data-node-id="n1" data-node-label="N1" tabindex="0" role="button" aria-label="Focus N1, reject" aria-pressed="false" data-node-kind="backend" data-node-context="reject" data-node-card="">
+          <title>N1 · reject</title>
+          <rect x="42.19999999999999" y="210" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="42.19999999999999" y="210" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(49.86666666666665 230.66666666666666) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="67.19999999999999" y="240" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">N1</text>
+        </g>
+
+        <g id="node-n2" data-node-id="n2" data-node-label="N2" tabindex="0" role="button" aria-label="Focus N2, store" aria-pressed="false" data-node-kind="backend" data-node-context="store" data-node-card="">
+          <title>N2 · store</title>
+          <rect x="234.2" y="352" width="128" height="52" rx="8" class="c-mask"/>
+          <rect x="234.2" y="352" width="128" height="52" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(241.86666666666665 372.6666666666667) scale(0.6666666666666666)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="259.2" y="382" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="98">N2</text>
+        </g>
+
+        <!-- Edge labels -->
+
+
+
+        <!-- Legend -->
+        <g data-legend="" data-legend-bridge="">
+          <text x="20" y="444" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Logic" data-legend-x="20" data-legend-baseline="464" data-legend-width="67">
+            <rect x="20" y="456" width="14" height="9" rx="2" class="c-backend" stroke-width="1"/>
+            <text x="42" y="464" class="t-muted" font-size="7.5" font-weight="500">Logic</text>
+          </g>
+        </g>
+      </svg>

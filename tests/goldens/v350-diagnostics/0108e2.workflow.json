@@ -1,0 +1,40 @@
+[
+  {
+    "code": "composition/reversed-entry-overlap",
+    "severity": "error",
+    "message": "[composition/reversed-entry-overlap] req0-req2 runs against the entry of req2-svc2 for 7px at [354, 165] -> [354, 172].",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 2,
+      "id": "req0-req2",
+      "from": "req0",
+      "to": "req2"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 3,
+        "id": "req2-svc2",
+        "from": "req2",
+        "to": "svc2"
+      },
+      "otherSegmentIndex": 3,
+      "overlapLengthPx": 7,
+      "from": [
+        354,
+        165
+      ],
+      "to": [
+        354,
+        172
+      ],
+      "segmentIndex": 2,
+      "pinned": true
+    },
+    "supportedFixes": [
+      "keep the authored port and choose a corridor that does not reverse along the other edge's entry"
+    ]
+  }
+]

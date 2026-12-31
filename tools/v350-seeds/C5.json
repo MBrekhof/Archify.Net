@@ -1,0 +1,518 @@
+[
+ {
+  "type": "sequence",
+  "name": "6217fb",
+  "source": "upstream test suite; covers sequence/render-sequence.mjs#renderUncheckedSvg, sequence/render-sequence.mjs#preservesNoteSide, sequence/render-sequence.mjs#noteBorderKey",
+  "reach": "sequence/note-overlap",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Seven participant capacity",
+    "quality_profile": "showcase",
+    "output": "sequence-column-fit.html"
+   },
+   "participants": [
+    {
+     "id": "p0",
+     "type": "backend",
+     "label": "ParticipantEndpoint",
+     "sublabel": "context 0"
+    },
+    {
+     "id": "p1",
+     "type": "backend",
+     "label": "P1",
+     "sublabel": "context 1"
+    },
+    {
+     "id": "p2",
+     "type": "backend",
+     "label": "P2",
+     "sublabel": "context 2",
+     "brand": "redis"
+    },
+    {
+     "id": "p3",
+     "type": "backend",
+     "label": "P3",
+     "sublabel": "context 3"
+    },
+    {
+     "id": "p4",
+     "type": "backend",
+     "label": "P4",
+     "sublabel": "context 4"
+    },
+    {
+     "id": "p5",
+     "type": "backend",
+     "label": "P5",
+     "sublabel": "context 5"
+    },
+    {
+     "id": "p6",
+     "type": "backend",
+     "label": "中文参与者终端接口",
+     "sublabel": "ABCDEFGHIJKLMNOPQRSTUVWXYZab"
+    }
+   ],
+   "messages": [
+    {
+     "id": "send",
+     "from": "p0",
+     "to": "p6",
+     "y": 700,
+     "label": "send",
+     "note": "xxxxxxxxxxxxxxxxxxxxxxxxx文"
+    },
+    {
+     "id": "reply",
+     "from": "p1",
+     "to": "p0",
+     "y": 730,
+     "label": "reply"
+    }
+   ],
+   "segments": [
+    {
+     "from": 160,
+     "to": 720,
+     "label": "Phase"
+    }
+   ],
+   "activations": [
+    {
+     "participant": "p2",
+     "from": 680,
+     "to": 710
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "1852b3",
+  "source": "upstream test suite; covers sequence/render-sequence.mjs#simultaneousNotesOverlap, sequence/render-sequence.mjs#row",
+  "reach": "sequence/note-overlap",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Internal processing",
+    "output": "self.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+     560,
+     480
+    ]
+   },
+   "participants": [
+    {
+     "id": "left",
+     "type": "backend",
+     "label": "left"
+    },
+    {
+     "id": "right",
+     "type": "backend",
+     "label": "right"
+    }
+   ],
+   "messages": [
+    {
+     "id": "retry",
+     "from": "left",
+     "to": "left",
+     "y": 200,
+     "label": "retry",
+     "note": "Retry active sessions now please"
+    },
+    {
+     "id": "flush",
+     "from": "right",
+     "to": "right",
+     "y": 200,
+     "label": "flush",
+     "note": "Leave a record of this flush here."
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "671f55",
+  "source": "upstream test suite; first input that fails with legend/vertical-overflow",
+  "reach": "legend/vertical-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+     960,
+     480
+    ],
+    "legend": {
+     "mode": "auto"
+    }
+   },
+   "participants": [
+    {
+     "id": "api",
+     "type": "backend",
+     "label": "API"
+    },
+    {
+     "id": "db",
+     "type": "database",
+     "label": "DB"
+    }
+   ],
+   "messages": [
+    {
+     "id": "request",
+     "label": "Query",
+     "y": 390,
+     "from": "api",
+     "to": "db"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "6d27dc",
+  "source": "upstream test suite; first input that fails with sequence/self-message-space",
+  "reach": "sequence/self-message-space",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Internal processing",
+    "output": "self.html",
+    "quality_profile": "showcase",
+    "column_fit": "fixed",
+    "viewBox": [
+     560,
+     620
+    ]
+   },
+   "participants": [
+    {
+     "id": "left",
+     "type": "backend",
+     "label": "left"
+    },
+    {
+     "id": "right",
+     "type": "backend",
+     "label": "right"
+    }
+   ],
+   "messages": [
+    {
+     "id": "label",
+     "from": "left",
+     "to": "left",
+     "y": 200,
+     "label": "abcdefghijkl"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "5c6ed9",
+  "source": "upstream test suite; first input that fails with sequence/activation-start",
+  "reach": "sequence/activation-start",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+     1080,
+     480
+    ],
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "participants": [
+    {
+     "id": "api",
+     "label": "API",
+     "type": "backend"
+    },
+    {
+     "id": "db",
+     "label": "Store",
+     "type": "database"
+    }
+   ],
+   "messages": [
+    {
+     "from": "api",
+     "to": "db",
+     "label": "Query",
+     "y": 178
+    }
+   ],
+   "activations": [
+    {
+     "participant": "db",
+     "from": -20,
+     "to": 512
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "e00e37",
+  "source": "upstream test suite; first input that fails with i18n/locale-fallback",
+  "reach": "i18n/locale-fallback",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+     960,
+     480
+    ],
+    "locale": "xx"
+   },
+   "participants": [
+    {
+     "id": "api",
+     "type": "backend",
+     "label": "API"
+    },
+    {
+     "id": "db",
+     "type": "database",
+     "label": "DB"
+    }
+   ],
+   "messages": [
+    {
+     "id": "request",
+     "label": "Query",
+     "y": 435,
+     "from": "api",
+     "to": "db"
+    },
+    {
+     "id": "reply",
+     "from": "db",
+     "to": "api",
+     "label": "Reply",
+     "y": 470,
+     "variant": "return"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "23fe49",
+  "source": "upstream test suite; first input that fails with sequence/self-message-timeline",
+  "reach": "sequence/self-message-timeline",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Internal processing",
+    "output": "self.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+     1000,
+     680
+    ],
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "participants": [
+    {
+     "id": "left",
+     "type": "backend",
+     "label": "LEFT"
+    },
+    {
+     "id": "middle",
+     "type": "backend",
+     "label": "MIDDLE"
+    },
+    {
+     "id": "right",
+     "type": "backend",
+     "label": "RIGHT"
+    }
+   ],
+   "messages": [
+    {
+     "from": "middle",
+     "to": "middle",
+     "y": 600,
+     "label": "late"
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "eee756",
+  "source": "upstream test suite; first input that fails with legend/label-too-wide",
+  "reach": "legend/label-too-wide",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+     1080,
+     480
+    ],
+    "legend": {
+     "entries": {
+      "default": {
+       "label": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界"
+      }
+     }
+    }
+   },
+   "participants": [
+    {
+     "id": "a",
+     "label": "a",
+     "type": "backend"
+    },
+    {
+     "id": "b",
+     "label": "b",
+     "type": "backend"
+    },
+    {
+     "id": "c",
+     "label": "c",
+     "type": "backend"
+    },
+    {
+     "id": "d",
+     "label": "d",
+     "type": "backend"
+    }
+   ],
+   "messages": [
+    {
+     "from": "a",
+     "to": "b",
+     "label": "Request",
+     "y": 200
+    }
+   ],
+   "segments": [
+    {
+     "label": "Phase",
+     "from": 150,
+     "to": 204
+    }
+   ]
+  }
+ },
+ {
+  "type": "sequence",
+  "name": "57483a",
+  "source": "upstream test suite; first input that fails with composition/label-canvas-containment",
+  "reach": "composition/label-canvas-containment",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Settlement timeline",
+    "quality_profile": "showcase",
+    "viewBox": [
+     920,
+     480
+    ],
+    "output": "sequence-column-fit.html"
+   },
+   "participants": [
+    {
+     "id": "p0",
+     "type": "backend",
+     "label": "P0",
+     "sublabel": "Stage"
+    },
+    {
+     "id": "p1",
+     "type": "backend",
+     "label": "P1",
+     "sublabel": "Stage"
+    },
+    {
+     "id": "p2",
+     "type": "backend",
+     "label": "P2",
+     "sublabel": "Stage"
+    },
+    {
+     "id": "p3",
+     "type": "backend",
+     "label": "P3",
+     "sublabel": "Stage"
+    },
+    {
+     "id": "p4",
+     "type": "backend",
+     "label": "P4",
+     "sublabel": "Stage"
+    },
+    {
+     "id": "p5",
+     "type": "backend",
+     "label": "P5",
+     "sublabel": "Stage"
+    },
+    {
+     "id": "p6",
+     "type": "backend",
+     "label": "P6",
+     "sublabel": "Stage"
+    },
+    {
+     "id": "p7",
+     "type": "backend",
+     "label": "P7",
+     "sublabel": "Stage"
+    }
+   ],
+   "messages": [
+    {
+     "id": "request",
+     "from": "p6",
+     "to": "p7",
+     "y": 200,
+     "label": "向清算系统返回交易状态和手续费明细并附凭证",
+     "change": "added"
+    }
+   ]
+  }
+ }
+]

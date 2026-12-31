@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Hive 本地任务运行时",
+    "locale": "zh-CN",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "runtime",
+      "label": "Hive runtime",
+      "sublabel": "本机服务：派发、状态与 PTY",
+      "type": "backend"
+    },
+    {
+      "id": "orchestrator",
+      "label": "Orchestrator",
+      "sublabel": "独立 CLI 进程：规划与协调",
+      "type": "backend"
+    },
+    {
+      "id": "worker",
+      "label": "Worker",
+      "sublabel": "独立 CLI 进程：执行任务",
+      "type": "backend"
+    }
+  ],
+  "connections": [
+    {
+      "id": "input-pty",
+      "from": "runtime",
+      "to": "orchestrator",
+      "label": "写入 PTY"
+    },
+    {
+      "id": "send",
+      "from": "orchestrator",
+      "to": "runtime",
+      "label": "team send · HTTP"
+    },
+    {
+      "id": "dispatch",
+      "from": "runtime",
+      "to": "worker",
+      "label": "启动并写入任务"
+    },
+    {
+      "id": "report",
+      "from": "worker",
+      "to": "runtime",
+      "label": "team report · HTTP"
+    },
+    {
+      "id": "return",
+      "from": "runtime",
+      "to": "orchestrator",
+      "label": "转发报告"
+    }
+  ]
+}

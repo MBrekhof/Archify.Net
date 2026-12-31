@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Services",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "resolve",
+      "type": "backend",
+      "label": "RESOLVE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "check",
+      "type": "backend",
+      "label": "CHECK",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "inspect",
+      "type": "backend",
+      "label": "INSPECT",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "plan",
+      "type": "backend",
+      "label": "PLAN",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "write",
+      "type": "backend",
+      "label": "WRITE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "remote",
+      "type": "external",
+      "label": "REMOTE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "files",
+      "type": "external",
+      "label": "FILES",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "start",
+      "type": "frontend",
+      "label": "START",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "user",
+      "type": "frontend",
+      "label": "USER",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "state",
+      "type": "database",
+      "label": "STATE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "audit",
+      "type": "database",
+      "label": "AUDIT",
+      "sublabel": "Read data"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Destinations",
+      "wraps": [
+        "remote",
+        "files"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Records",
+      "wraps": [
+        "state",
+        "audit"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "inspect",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "resolve",
+      "to": "plan",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "check",
+      "to": "write",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "write",
+      "to": "remote",
+      "label": "Request"
+    },
+    {
+      "from": "write",
+      "to": "state",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "user",
+      "to": "start",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "inspect",
+      "to": "resolve",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "plan",
+      "to": "check",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "write",
+      "to": "files",
+      "label": "Request"
+    },
+    {
+      "from": "write",
+      "to": "audit",
+      "label": "Request",
+      "variant": "emphasis"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+{
+  "text": "xychart-beta horizontal\n  x-axis [\"Mon\", \"Tue\"]\n  bar \"p50\" [10, 12]\n  line \"p99\" [40, 80]"
+}

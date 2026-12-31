@@ -141,7 +141,8 @@
         "width": 154,
         "height": 14,
         "lx": 574,
-        "ly": 432
+        "ly": 432,
+        "parts": null
       },
       "from": [
         650,

@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Task scheduling",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "types": [
+    {
+      "id": "Scheduler",
+      "label": "Scheduler",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    },
+    {
+      "id": "Runner",
+      "label": "Runner",
+      "kind": "interface",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    },
+    {
+      "id": "Worker",
+      "label": "Worker",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    },
+    {
+      "id": "Local",
+      "label": "Local",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    },
+    {
+      "id": "Request",
+      "label": "Request",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    },
+    {
+      "id": "Handle",
+      "label": "Handle",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    },
+    {
+      "id": "Status",
+      "label": "Status",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    },
+    {
+      "id": "Reply",
+      "label": "Reply",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    },
+    {
+      "id": "Part",
+      "label": "Part",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    },
+    {
+      "id": "Endpoint",
+      "label": "Endpoint",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "SchedulerRunner",
+      "from": "Scheduler",
+      "to": "Runner",
+      "kind": "dependency",
+      "label": "selects"
+    },
+    {
+      "id": "SchedulerRequest",
+      "from": "Scheduler",
+      "to": "Request",
+      "kind": "dependency",
+      "label": "creates request"
+    },
+    {
+      "id": "SchedulerStatus",
+      "from": "Scheduler",
+      "to": "Status",
+      "kind": "dependency",
+      "label": "checks status"
+    },
+    {
+      "id": "SchedulerReply",
+      "from": "Scheduler",
+      "to": "Reply",
+      "kind": "dependency",
+      "label": "collects results"
+    },
+    {
+      "id": "RunnerRequest",
+      "from": "Runner",
+      "to": "Request",
+      "kind": "dependency",
+      "label": "submit"
+    },
+    {
+      "id": "RunnerHandle",
+      "from": "Runner",
+      "to": "Handle",
+      "kind": "dependency",
+      "label": "starts"
+    },
+    {
+      "id": "RunnerStatus",
+      "from": "Runner",
+      "to": "Status",
+      "kind": "dependency",
+      "label": "reports"
+    },
+    {
+      "id": "RunnerReply",
+      "from": "Runner",
+      "to": "Reply",
+      "kind": "dependency",
+      "label": "returns reply"
+    },
+    {
+      "id": "implements",
+      "from": "Worker",
+      "to": "Runner",
+      "kind": "realization"
+    },
+    {
+      "id": "extends",
+      "from": "Local",
+      "to": "Worker",
+      "kind": "inheritance"
+    },
+    {
+      "id": "calls",
+      "from": "Worker",
+      "to": "Endpoint",
+      "kind": "dependency"
+    },
+    {
+      "id": "parts",
+      "from": "Reply",
+      "to": "Part",
+      "kind": "composition"
+    }
+  ]
+}

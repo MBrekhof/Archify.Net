@@ -9,5 +9,5 @@
   },
   "exit": 0,
   "stdout": "ok architecture <WORK>\\locale-warning.architecture.json (9 artifact checks; composition showcase: 0 errors, 0 warnings)\n",
-  "stderr": "archify: meta.locale \"en-US\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.\n"
+  "stderr": "archify: The \"verify JWT\" line runs 22 px from the top edge of \"AWS Region: us-west-2\" for 402 px (closest of 2 runs).\narchify: meta.locale \"en-US\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.\n"
 }

@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Services",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "start",
+      "type": "frontend",
+      "label": "START",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "map",
+      "type": "frontend",
+      "label": "MAP",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "list",
+      "type": "frontend",
+      "label": "LIST",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "detail",
+      "type": "frontend",
+      "label": "DETAIL",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "query",
+      "type": "backend",
+      "label": "QUERY",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "WORKER",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "source",
+      "type": "external",
+      "label": "SOURCE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "cache",
+      "type": "database",
+      "label": "CACHE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "STORE",
+      "sublabel": "Read data"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Workspace",
+      "wraps": [
+        "start",
+        "map",
+        "list",
+        "detail"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Services",
+      "wraps": [
+        "api",
+        "query",
+        "worker"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Provider",
+      "wraps": [
+        "source"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Records",
+      "wraps": [
+        "cache",
+        "store"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "map",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "start",
+      "to": "list",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "map",
+      "to": "detail",
+      "label": "Request"
+    },
+    {
+      "from": "list",
+      "to": "api",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "detail",
+      "to": "query",
+      "label": "Request"
+    },
+    {
+      "from": "api",
+      "to": "cache",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "worker",
+      "to": "cache",
+      "label": "Request"
+    },
+    {
+      "from": "source",
+      "to": "worker",
+      "label": "Request"
+    },
+    {
+      "from": "worker",
+      "to": "store",
+      "label": "Request"
+    },
+    {
+      "from": "query",
+      "to": "store",
+      "label": "Request"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Services",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "frontend",
+      "label": "CLIENT",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "WORKER",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "a",
+      "type": "database",
+      "label": "A",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "b",
+      "type": "database",
+      "label": "B",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "c",
+      "type": "database",
+      "label": "C",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "d",
+      "type": "database",
+      "label": "D",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "e",
+      "type": "database",
+      "label": "E",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "f",
+      "type": "database",
+      "label": "F",
+      "sublabel": "Read data"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Service pair",
+      "wraps": [
+        "api",
+        "worker"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "api",
+      "label": "Read status"
+    },
+    {
+      "from": "api",
+      "to": "client",
+      "label": "Write events"
+    },
+    {
+      "from": "api",
+      "to": "a",
+      "label": "Listen"
+    },
+    {
+      "from": "worker",
+      "to": "a",
+      "label": "List items"
+    },
+    {
+      "from": "api",
+      "to": "b",
+      "label": "Read status"
+    },
+    {
+      "from": "worker",
+      "to": "b",
+      "label": "Write events"
+    },
+    {
+      "from": "api",
+      "to": "c",
+      "label": "Listen"
+    },
+    {
+      "from": "worker",
+      "to": "c",
+      "label": "List items"
+    },
+    {
+      "from": "api",
+      "to": "d",
+      "label": "Read status"
+    },
+    {
+      "from": "worker",
+      "to": "d",
+      "label": "Write events"
+    },
+    {
+      "from": "api",
+      "to": "e",
+      "label": "Listen"
+    },
+    {
+      "from": "worker",
+      "to": "e",
+      "label": "List items"
+    },
+    {
+      "from": "api",
+      "to": "f",
+      "label": "Read status"
+    },
+    {
+      "from": "worker",
+      "to": "f",
+      "label": "Write events"
+    }
+  ]
+}

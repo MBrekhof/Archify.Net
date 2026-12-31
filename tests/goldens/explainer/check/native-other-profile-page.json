@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": true,
       "details": [
-        "22 unique DOM IDs"
+        "29 unique DOM IDs"
       ]
     },
     {
@@ -43,7 +43,7 @@
       "message": "Native diagram failed its existing composition checks: layout.",
       "subject": {
         "input": "<html>",
-        "line": 531,
+        "line": 639,
         "component": "diagram",
         "id": "layout"
       },
@@ -71,7 +71,7 @@
         "message": "Native diagram failed its existing composition checks: layout.",
         "subject": {
           "input": "<html>",
-          "line": 531,
+          "line": 639,
           "component": "diagram",
           "id": "layout"
         },

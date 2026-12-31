@@ -51,6 +51,65 @@
       ],
       "sources": []
     },
+    "format": "json",
+    "baseDir": "<DIR>\\source",
+    "quality": "standard",
+    "writingMode": "warn",
+    "source": {
+      "sha256": "4ce8f691e35fc2b77b079d6e3dd4e3c141461eca4361c2b1c29bfd032c33bb7e",
+      "bytes": 823
+    },
+    "preparedSources": {
+      "sources": {},
+      "assets": {
+        "retained-image": {
+          "id": "retained-image",
+          "alt": "Retained image",
+          "path": "asset.png",
+          "mime": "image/png",
+          "sha256": "036fbab4541dea4c6c57a51d2968ef072668a07c92c5b875f29e1e3345226c1f",
+          "bytes": 68,
+          "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII=",
+          "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII="
+        },
+        "new-image": {
+          "id": "new-image",
+          "alt": "New image",
+          "path": "asset.png",
+          "mime": "image/png",
+          "sha256": "036fbab4541dea4c6c57a51d2968ef072668a07c92c5b875f29e1e3345226c1f",
+          "bytes": 68,
+          "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII=",
+          "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII="
+        }
+      }
+    },
+    "preparedDiagrams": {
+      "diagrams": {}
+    },
+    "dependencies": [
+      {
+        "kind": "image",
+        "id": "retained-image",
+        "path": "<DIR>\\source\\asset.png",
+        "sha256": "036fbab4541dea4c6c57a51d2968ef072668a07c92c5b875f29e1e3345226c1f",
+        "bytes": 68,
+        "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII=",
+        "retained": true
+      },
+      {
+        "kind": "image",
+        "id": "new-image",
+        "path": "<DIR>\\source\\asset.png",
+        "sha256": "036fbab4541dea4c6c57a51d2968ef072668a07c92c5b875f29e1e3345226c1f",
+        "bytes": 68,
+        "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII=",
+        "retained": false
+      }
+    ],
+    "digest": "<digest>",
+    "draftOmitted": true,
+    "sourcePath": "<DIR>\\source\\draft.json",
     "sourceMap": {
       "/schema_version": {
         "line": 2,
@@ -275,66 +334,8 @@
         "end": 822
       }
     },
-    "format": "json",
     "sourceText": "{\n  \"schema_version\": 1,\n  \"diagram_type\": \"explainer\",\n  \"meta\": {\n    \"id\": \"patch-document\",\n    \"title\": \"What can change?\",\n    \"locale\": \"en\"\n  },\n  \"answer\": {\n    \"summary\": \"One stable panel can be replaced.\"\n  },\n  \"panels\": [\n    {\"id\":\"first\",\"title\":\"Changed title\",\"blocks\":[{\"id\":\"first-text\",\"type\":\"prose\",\"text\":\"This text may change.\"},{\"id\":\"new-image\",\"type\":\"image\",\"path\":\"asset.png\",\"alt\":\"New image\"}]},\n    {\n      \"id\": \"second\",\n      \"title\": \"What stays?\",\n      \"blocks\": [\n        {\n          \"id\": \"second-text\",\n          \"type\": \"prose\",\n          \"text\": \"This text remains exactly the same.\"\n        },\n        {\n          \"id\": \"retained-image\",\n          \"type\": \"image\",\n          \"path\": \"asset.png\",\n          \"alt\": \"Retained image\"\n        }\n      ]\n    }\n  ],\n  \"sources\": []\n}\n",
-    "diagnostics": [],
-    "sourcePath": "<DIR>\\source\\draft.json",
-    "baseDir": "<DIR>\\source",
-    "quality": "standard",
-    "writingMode": "warn",
-    "source": {
-      "sha256": "4ce8f691e35fc2b77b079d6e3dd4e3c141461eca4361c2b1c29bfd032c33bb7e",
-      "bytes": 823
-    },
-    "preparedSources": {
-      "sources": {},
-      "assets": {
-        "retained-image": {
-          "id": "retained-image",
-          "alt": "Retained image",
-          "path": "asset.png",
-          "mime": "image/png",
-          "sha256": "036fbab4541dea4c6c57a51d2968ef072668a07c92c5b875f29e1e3345226c1f",
-          "bytes": 68,
-          "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII=",
-          "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII="
-        },
-        "new-image": {
-          "id": "new-image",
-          "alt": "New image",
-          "path": "asset.png",
-          "mime": "image/png",
-          "sha256": "036fbab4541dea4c6c57a51d2968ef072668a07c92c5b875f29e1e3345226c1f",
-          "bytes": 68,
-          "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII=",
-          "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII="
-        }
-      }
-    },
-    "preparedDiagrams": {
-      "diagrams": {}
-    },
-    "dependencies": [
-      {
-        "kind": "image",
-        "id": "retained-image",
-        "path": "<DIR>\\source\\asset.png",
-        "sha256": "036fbab4541dea4c6c57a51d2968ef072668a07c92c5b875f29e1e3345226c1f",
-        "bytes": 68,
-        "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII=",
-        "retained": true
-      },
-      {
-        "kind": "image",
-        "id": "new-image",
-        "path": "<DIR>\\source\\asset.png",
-        "sha256": "036fbab4541dea4c6c57a51d2968ef072668a07c92c5b875f29e1e3345226c1f",
-        "bytes": 68,
-        "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII=",
-        "retained": false
-      }
-    ],
-    "digest": "<digest>"
+    "diagnostics": []
   },
   "sourceText": "{\n  \"schema_version\": 1,\n  \"diagram_type\": \"explainer\",\n  \"meta\": {\n    \"id\": \"patch-document\",\n    \"title\": \"What can change?\",\n    \"locale\": \"en\"\n  },\n  \"answer\": {\n    \"summary\": \"One stable panel can be replaced.\"\n  },\n  \"panels\": [\n    {\"id\":\"first\",\"title\":\"Changed title\",\"blocks\":[{\"id\":\"first-text\",\"type\":\"prose\",\"text\":\"This text may change.\"},{\"id\":\"new-image\",\"type\":\"image\",\"path\":\"asset.png\",\"alt\":\"New image\"}]},\n    {\n      \"id\": \"second\",\n      \"title\": \"What stays?\",\n      \"blocks\": [\n        {\n          \"id\": \"second-text\",\n          \"type\": \"prose\",\n          \"text\": \"This text remains exactly the same.\"\n        },\n        {\n          \"id\": \"retained-image\",\n          \"type\": \"image\",\n          \"path\": \"asset.png\",\n          \"alt\": \"Retained image\"\n        }\n      ]\n    }\n  ],\n  \"sources\": []\n}\n",
   "sourcePath": "<DIR>\\source\\draft.json",

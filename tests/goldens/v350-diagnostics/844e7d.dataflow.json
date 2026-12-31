@@ -1,0 +1,71 @@
+[
+  {
+    "code": "composition/label-canvas-containment",
+    "severity": "error",
+    "message": "[composition/label-canvas-containment] showcase dataflow label \"versioned transaction payload contract with account identifiers, settlement metadata and durable audit references\" on flows[0] id \"flow\" \"sink\" -> \"archive\" extends past the right edge by 117.9px (label rect [32, 165, 566, 16]; viewBox 480x398) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise enlarge meta.viewBox.",
+    "subject": {
+      "diagramType": "dataflow",
+      "collection": "flows",
+      "index": 0,
+      "id": "flow",
+      "from": "sink",
+      "to": "archive"
+    },
+    "evidence": {
+      "label": "versioned transaction payload contract with account identifiers, settlement metadata and durable audit references",
+      "labelRect": {
+        "x": 32.14999999999998,
+        "y": 165,
+        "width": 565.7,
+        "height": 16
+      },
+      "viewBox": [
+        480,
+        398
+      ],
+      "overflowPx": {
+        "right": 117.9
+      },
+      "tolerancePx": 0.5
+    },
+    "supportedFixes": [
+      "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise enlarge meta.viewBox"
+    ]
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Label \"versioned transaction payload contract with account identifiers, settlement metadata and durable audit references\" overlaps node \"source\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "collection": "flows",
+      "index": 0,
+      "id": "flow",
+      "from": "sink",
+      "to": "archive",
+      "path": "/flows/0"
+    },
+    "evidence": {
+      "obstacleId": "source"
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Label \"versioned transaction payload contract with account identifiers, settlement metadata and durable audit references\" overlaps node \"sink\".\nMove the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.",
+    "subject": {
+      "diagramType": "dataflow",
+      "collection": "flows",
+      "index": 0,
+      "id": "flow",
+      "from": "sink",
+      "to": "archive",
+      "path": "/flows/0"
+    },
+    "evidence": {
+      "obstacleId": "sink"
+    },
+    "supportedFixes": []
+  }
+]

@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Worker retry loop",
+    "output": "chart.html",
+    "viewBox": [
+      700,
+      600
+    ]
+  },
+  "components": [
+    {
+      "id": "source",
+      "label": "Up",
+      "type": "backend",
+      "pos": [
+        263,
+        112
+      ],
+      "size": [
+        40,
+        60
+      ]
+    },
+    {
+      "id": "worker",
+      "label": "Worker",
+      "type": "backend",
+      "pos": [
+        240,
+        240
+      ],
+      "size": [
+        92,
+        60
+      ]
+    },
+    {
+      "id": "sink",
+      "label": "Sink",
+      "type": "backend",
+      "pos": [
+        240,
+        326
+      ],
+      "size": [
+        92,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "loop",
+      "from": "worker",
+      "to": "worker"
+    },
+    {
+      "id": "spine",
+      "from": "source",
+      "to": "worker"
+    },
+    {
+      "id": "down",
+      "from": "worker",
+      "to": "sink"
+    }
+  ]
+}

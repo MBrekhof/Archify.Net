@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": true,
       "details": [
-        "13 unique DOM IDs"
+        "20 unique DOM IDs"
       ]
     },
     {
@@ -36,7 +36,7 @@
       "message": "Expected exactly one rendered image matching the frozen asset: pixel.",
       "subject": {
         "input": "<html>",
-        "line": 531,
+        "line": 639,
         "component": "image",
         "id": "pixel"
       },
@@ -64,7 +64,7 @@
         "message": "Expected exactly one rendered image matching the frozen asset: pixel.",
         "subject": {
           "input": "<html>",
-          "line": 531,
+          "line": 639,
           "component": "image",
           "id": "pixel"
         },

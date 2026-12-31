@@ -1,0 +1,122 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-61.html"
+  },
+  "mainPath": [
+    "start",
+    "work",
+    "done"
+  ],
+  "states": [
+    {
+      "id": "start",
+      "type": "active",
+      "label": "start"
+    },
+    {
+      "id": "work",
+      "type": "active",
+      "label": "work"
+    },
+    {
+      "id": "done",
+      "type": "active",
+      "label": "done"
+    },
+    {
+      "id": "hold",
+      "type": "active",
+      "label": "hold"
+    },
+    {
+      "id": "replay",
+      "type": "active",
+      "label": "replay"
+    },
+    {
+      "id": "fail",
+      "type": "active",
+      "label": "fail"
+    },
+    {
+      "id": "cancel",
+      "type": "active",
+      "label": "cancel"
+    },
+    {
+      "id": "retry",
+      "type": "active",
+      "label": "retry"
+    },
+    {
+      "id": "expire",
+      "type": "active",
+      "label": "expire"
+    },
+    {
+      "id": "stop",
+      "type": "active",
+      "label": "stop"
+    },
+    {
+      "id": "finish",
+      "type": "active",
+      "label": "finish"
+    },
+    {
+      "id": "close",
+      "type": "active",
+      "label": "close"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "start",
+      "to": "work"
+    },
+    {
+      "from": "work",
+      "to": "done"
+    },
+    {
+      "from": "work",
+      "to": "hold"
+    },
+    {
+      "from": "hold",
+      "to": "replay"
+    },
+    {
+      "from": "work",
+      "to": "fail"
+    },
+    {
+      "from": "work",
+      "to": "cancel"
+    },
+    {
+      "from": "work",
+      "to": "retry"
+    },
+    {
+      "from": "work",
+      "to": "expire"
+    },
+    {
+      "from": "work",
+      "to": "stop"
+    },
+    {
+      "from": "work",
+      "to": "finish"
+    },
+    {
+      "from": "work",
+      "to": "close"
+    }
+  ]
+}

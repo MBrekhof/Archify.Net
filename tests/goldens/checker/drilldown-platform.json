@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "1ffe1ab809547c2d21616ebd8b512970fbed92426845add6aa3952dbe80b9aec",
-    "bytes": 929980
+    "sha256": "a8e12fab3b0246e00d2862aa657f8ee899bdf8f8dd4505fd074afc1694f0aa30",
+    "bytes": 846404
   },
   "checks": [
     {
@@ -72,7 +72,7 @@
       "minLabelRouteClearance": 75.8,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
-      "minProjectedNodeTextPx": 9,
+      "minProjectedNodeTextPx": 10,
       "maxBends": 0,
       "routesOverSuggestedBends": 0,
       "maxStretch": 1,
@@ -109,11 +109,13 @@
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "node",
-        "id": "integrations"
+        "kind": "edge",
+        "id": null,
+        "from": "portal",
+        "to": "core"
       },
-      "minimumSourceTextPx": 9,
-      "minimumProjectedTextPx": 9,
+      "minimumSourceTextPx": 10,
+      "minimumProjectedTextPx": 10,
       "semanticTextCount": 11
     },
     "issues": []

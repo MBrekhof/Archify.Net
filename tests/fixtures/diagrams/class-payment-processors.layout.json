@@ -5,6 +5,17 @@
     1640,
     918
   ],
+  "layout": {
+    "mode": "grid",
+    "origin": [
+      32,
+      40
+    ],
+    "gapX": 128,
+    "gapY": 84,
+    "typeW": 180,
+    "typeMaxW": 300
+  },
   "routedOverlapProbes": 0,
   "boxSeparationPairs": 0,
   "types": [
@@ -38,7 +49,8 @@
       "y": 40,
       "width": 300,
       "height": 254,
-      "row": 0
+      "row": 0,
+      "col": 2.5
     },
     {
       "id": "order",

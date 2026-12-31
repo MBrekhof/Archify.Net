@@ -1,0 +1,35 @@
+[
+  {
+    "code": "composition/label-canvas-containment",
+    "severity": "error",
+    "message": "[composition/label-canvas-containment] showcase workflow label \"send\" on edges[0] id \"ab\" \"a\" -> \"b\" extends past the right edge by 55px (label rect [745, 210, 30, 14]; viewBox 720x280) — if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise enlarge meta.viewBox.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 0,
+      "id": "ab",
+      "from": "a",
+      "to": "b"
+    },
+    "evidence": {
+      "label": "send",
+      "labelRect": {
+        "x": 745,
+        "y": 210,
+        "width": 30,
+        "height": 14
+      },
+      "viewBox": [
+        720,
+        280
+      ],
+      "overflowPx": {
+        "right": 55
+      },
+      "tolerancePx": 0.5
+    },
+    "supportedFixes": [
+      "if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise enlarge meta.viewBox"
+    ]
+  }
+]

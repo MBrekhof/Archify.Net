@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "89f47f20f62939908a4808f32423ad0d6947151702afa07f1ad3379c8794e228",
-    "bytes": 946974
+    "sha256": "ab3b4e6963bed6b3b59aaebafe06d5fb33bd1f6d548d4464a7bb6cffe6598fbb",
+    "bytes": 868988
   },
   "checks": [
     {
@@ -72,7 +72,7 @@
       "minLabelRouteClearance": 13.5,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
-      "minProjectedNodeTextPx": 6.027777777777779,
+      "minProjectedNodeTextPx": 6.888888888888889,
       "maxBends": 2,
       "routesOverSuggestedBends": 0,
       "maxStretch": 1.773,
@@ -121,11 +121,13 @@
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "node",
-        "id": "checkout"
+        "kind": "edge",
+        "id": null,
+        "from": "checkout",
+        "to": "orders"
       },
-      "minimumSourceTextPx": 7,
-      "minimumProjectedTextPx": 6.027777777777779,
+      "minimumSourceTextPx": 8,
+      "minimumProjectedTextPx": 6.888888888888889,
       "semanticTextCount": 36
     },
     "issues": []

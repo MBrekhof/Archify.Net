@@ -1,0 +1,82 @@
+[
+  {
+    "code": "erd/domain-not-drawn",
+    "severity": "error",
+    "message": "Domain \"Customer account ownership\" is named but cannot be drawn: its band would cover the unrelated table \"beta\". Widen layout.gapX/gapY past the band padding, or split the tag.",
+    "subject": {
+      "diagramType": "erd",
+      "entityId": "alpha",
+      "domain": "Customer account ownership",
+      "path": "/entities/0/tag"
+    },
+    "evidence": {
+      "domain": "Customer account ownership",
+      "entities": [
+        "alpha"
+      ],
+      "reason": "band-covers-entity",
+      "band": {
+        "x": 20,
+        "y": 22,
+        "width": 104,
+        "height": 82
+      },
+      "coveredEntity": "beta",
+      "verifiedGridLayout": {
+        "gapX": 100
+      },
+      "verifiedRepair": {
+        "kind": "optional-domain-grid-layout",
+        "scope": "complete-erd-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/layout/gapX",
+            "value": 100
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored domain grid placement is flexible, apply these edits together: set /layout/gapX to 100.",
+      "set /layout/gapX to 100",
+      "Widen layout.gapX/gapY past the band padding.",
+      "Split the tag so each band covers only its own tables."
+    ]
+  },
+  {
+    "code": "erd/domain-not-drawn",
+    "severity": "error",
+    "message": "Domain \"Beta domain\" is named but cannot be drawn: its band would cover the unrelated table \"alpha\". Widen layout.gapX/gapY past the band padding, or split the tag.",
+    "subject": {
+      "diagramType": "erd",
+      "entityId": "beta",
+      "domain": "Beta domain",
+      "path": "/entities/1/tag"
+    },
+    "evidence": {
+      "domain": "Beta domain",
+      "entities": [
+        "beta"
+      ],
+      "reason": "band-covers-entity",
+      "band": {
+        "x": 101,
+        "y": 22,
+        "width": 104,
+        "height": 82
+      },
+      "coveredEntity": "alpha",
+      "verifiedGridLayout": {
+        "gapX": 100
+      },
+      "verifiedRepairAt": "/entities/0/tag"
+    },
+    "supportedFixes": [
+      "If the authored domain grid placement is flexible, apply the verifiedRepair bundle on /entities/0/tag together.",
+      "set /layout/gapX to 100",
+      "Widen layout.gapX/gapY past the band padding.",
+      "Split the tag so each band covers only its own tables."
+    ]
+  }
+]

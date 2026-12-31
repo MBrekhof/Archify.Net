@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Services",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "portal",
+      "type": "frontend",
+      "label": "PORTAL",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "viewer",
+      "type": "frontend",
+      "label": "VIEWER",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "stream",
+      "type": "frontend",
+      "label": "STREAM",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "detail",
+      "type": "frontend",
+      "label": "DETAIL",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "gateway",
+      "type": "backend",
+      "label": "GATEWAY",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "search",
+      "type": "backend",
+      "label": "SEARCH",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "render",
+      "type": "backend",
+      "label": "RENDER",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "import",
+      "type": "backend",
+      "label": "IMPORT",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "cache",
+      "type": "database",
+      "label": "CACHE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "index",
+      "type": "database",
+      "label": "INDEX",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "catalog",
+      "type": "external",
+      "label": "CATALOG",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "feed",
+      "type": "external",
+      "label": "FEED",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "preview",
+      "type": "external",
+      "label": "PREVIEW",
+      "sublabel": "Read data"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Clients",
+      "wraps": [
+        "portal",
+        "viewer",
+        "stream",
+        "detail"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Services",
+      "wraps": [
+        "gateway",
+        "search",
+        "render",
+        "import"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Stores",
+      "wraps": [
+        "cache",
+        "index"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Inputs",
+      "wraps": [
+        "catalog",
+        "feed"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "portal",
+      "to": "viewer",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "portal",
+      "to": "stream",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "viewer",
+      "to": "detail",
+      "label": "Request"
+    },
+    {
+      "from": "viewer",
+      "to": "gateway",
+      "label": "Request"
+    },
+    {
+      "from": "stream",
+      "to": "gateway",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "detail",
+      "to": "gateway",
+      "label": "Request"
+    },
+    {
+      "from": "gateway",
+      "to": "render",
+      "label": "Request"
+    },
+    {
+      "from": "render",
+      "to": "preview",
+      "label": "Request"
+    },
+    {
+      "from": "gateway",
+      "to": "search",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "catalog",
+      "to": "search",
+      "label": "Request"
+    },
+    {
+      "from": "feed",
+      "to": "import",
+      "label": "Request"
+    },
+    {
+      "from": "import",
+      "to": "cache",
+      "label": "Request"
+    },
+    {
+      "from": "search",
+      "to": "index",
+      "label": "Request"
+    },
+    {
+      "from": "search",
+      "to": "cache",
+      "label": "Request",
+      "variant": "emphasis"
+    }
+  ]
+}

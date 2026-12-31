@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "types": [
+    {
+      "id": "invoice",
+      "label": "invoice",
+      "kind": "class",
+      "pos": [
+        40,
+        100
+      ]
+    },
+    {
+      "id": "store",
+      "label": "store",
+      "kind": "class",
+      "pos": [
+        420,
+        95
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "extension",
+      "from": "invoice",
+      "to": "store",
+      "kind": "realization"
+    },
+    {
+      "from": "store",
+      "to": "invoice",
+      "kind": "inheritance"
+    }
+  ],
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html"
+  }
+}

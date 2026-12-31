@@ -1,0 +1,5391 @@
+[
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type1\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/1/pos",
+      "typeId": "type1"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type2\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/2/pos",
+      "typeId": "type2"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type3\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/3/pos",
+      "typeId": "type3"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type4\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/4/pos",
+      "typeId": "type4"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type5\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/5/pos",
+      "typeId": "type5"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type6\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/6/pos",
+      "typeId": "type6"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type7\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/7/pos",
+      "typeId": "type7"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type8\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/8/pos",
+      "typeId": "type8"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type9\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/9/pos",
+      "typeId": "type9"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type10\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/10/pos",
+      "typeId": "type10"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type11\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/11/pos",
+      "typeId": "type11"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type12\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/12/pos",
+      "typeId": "type12"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type13\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/13/pos",
+      "typeId": "type13"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type14\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/14/pos",
+      "typeId": "type14"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type15\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/15/pos",
+      "typeId": "type15"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type16\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/16/pos",
+      "typeId": "type16"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type17\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/17/pos",
+      "typeId": "type17"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type18\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/18/pos",
+      "typeId": "type18"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type19\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/19/pos",
+      "typeId": "type19"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type20\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/20/pos",
+      "typeId": "type20"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type21\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/21/pos",
+      "typeId": "type21"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type22\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/22/pos",
+      "typeId": "type22"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type23\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/23/pos",
+      "typeId": "type23"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type24\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/24/pos",
+      "typeId": "type24"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type25\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/25/pos",
+      "typeId": "type25"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type26\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/26/pos",
+      "typeId": "type26"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type27\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/27/pos",
+      "typeId": "type27"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type28\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/28/pos",
+      "typeId": "type28"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type29\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/29/pos",
+      "typeId": "type29"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type30\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/30/pos",
+      "typeId": "type30"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type31\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/31/pos",
+      "typeId": "type31"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type32\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/32/pos",
+      "typeId": "type32"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type33\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/33/pos",
+      "typeId": "type33"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type34\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/34/pos",
+      "typeId": "type34"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type35\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/35/pos",
+      "typeId": "type35"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type36\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/36/pos",
+      "typeId": "type36"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type37\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/37/pos",
+      "typeId": "type37"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type38\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/38/pos",
+      "typeId": "type38"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type39\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/39/pos",
+      "typeId": "type39"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type40\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/40/pos",
+      "typeId": "type40"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type41\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/41/pos",
+      "typeId": "type41"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type42\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/42/pos",
+      "typeId": "type42"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type43\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/43/pos",
+      "typeId": "type43"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type44\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/44/pos",
+      "typeId": "type44"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type45\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/45/pos",
+      "typeId": "type45"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type46\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/46/pos",
+      "typeId": "type46"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type47\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/47/pos",
+      "typeId": "type47"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type48\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/48/pos",
+      "typeId": "type48"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type49\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/49/pos",
+      "typeId": "type49"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type50\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/50/pos",
+      "typeId": "type50"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type51\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/51/pos",
+      "typeId": "type51"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type52\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/52/pos",
+      "typeId": "type52"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type53\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/53/pos",
+      "typeId": "type53"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type54\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/54/pos",
+      "typeId": "type54"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type55\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/55/pos",
+      "typeId": "type55"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type56\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/56/pos",
+      "typeId": "type56"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type57\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/57/pos",
+      "typeId": "type57"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type58\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/58/pos",
+      "typeId": "type58"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type59\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/59/pos",
+      "typeId": "type59"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type60\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/60/pos",
+      "typeId": "type60"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type61\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/61/pos",
+      "typeId": "type61"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type62\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/62/pos",
+      "typeId": "type62"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type63\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/63/pos",
+      "typeId": "type63"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type0\" overlaps type \"type64\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/64/pos",
+      "typeId": "type64"
+    },
+    "evidence": {
+      "blockedBy": "type0",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type2\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/2/pos",
+      "typeId": "type2"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type3\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/3/pos",
+      "typeId": "type3"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type4\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/4/pos",
+      "typeId": "type4"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type5\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/5/pos",
+      "typeId": "type5"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type6\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/6/pos",
+      "typeId": "type6"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type7\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/7/pos",
+      "typeId": "type7"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type8\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/8/pos",
+      "typeId": "type8"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type9\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/9/pos",
+      "typeId": "type9"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type10\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/10/pos",
+      "typeId": "type10"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type11\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/11/pos",
+      "typeId": "type11"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type12\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/12/pos",
+      "typeId": "type12"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type13\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/13/pos",
+      "typeId": "type13"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type14\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/14/pos",
+      "typeId": "type14"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type15\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/15/pos",
+      "typeId": "type15"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type16\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/16/pos",
+      "typeId": "type16"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type17\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/17/pos",
+      "typeId": "type17"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type18\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/18/pos",
+      "typeId": "type18"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type19\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/19/pos",
+      "typeId": "type19"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type20\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/20/pos",
+      "typeId": "type20"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type21\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/21/pos",
+      "typeId": "type21"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type22\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/22/pos",
+      "typeId": "type22"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type23\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/23/pos",
+      "typeId": "type23"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type24\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/24/pos",
+      "typeId": "type24"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type25\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/25/pos",
+      "typeId": "type25"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type26\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/26/pos",
+      "typeId": "type26"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type27\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/27/pos",
+      "typeId": "type27"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type28\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/28/pos",
+      "typeId": "type28"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type29\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/29/pos",
+      "typeId": "type29"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type30\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/30/pos",
+      "typeId": "type30"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type31\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/31/pos",
+      "typeId": "type31"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type32\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/32/pos",
+      "typeId": "type32"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type33\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/33/pos",
+      "typeId": "type33"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type34\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/34/pos",
+      "typeId": "type34"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type35\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/35/pos",
+      "typeId": "type35"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type36\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/36/pos",
+      "typeId": "type36"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type37\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/37/pos",
+      "typeId": "type37"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type38\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/38/pos",
+      "typeId": "type38"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type39\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/39/pos",
+      "typeId": "type39"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type40\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/40/pos",
+      "typeId": "type40"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type41\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/41/pos",
+      "typeId": "type41"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type42\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/42/pos",
+      "typeId": "type42"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type43\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/43/pos",
+      "typeId": "type43"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type44\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/44/pos",
+      "typeId": "type44"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type45\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/45/pos",
+      "typeId": "type45"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type46\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/46/pos",
+      "typeId": "type46"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type47\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/47/pos",
+      "typeId": "type47"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type48\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/48/pos",
+      "typeId": "type48"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type49\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/49/pos",
+      "typeId": "type49"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type50\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/50/pos",
+      "typeId": "type50"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type51\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/51/pos",
+      "typeId": "type51"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type52\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/52/pos",
+      "typeId": "type52"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type53\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/53/pos",
+      "typeId": "type53"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type54\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/54/pos",
+      "typeId": "type54"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type55\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/55/pos",
+      "typeId": "type55"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type56\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/56/pos",
+      "typeId": "type56"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type57\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/57/pos",
+      "typeId": "type57"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type58\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/58/pos",
+      "typeId": "type58"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type59\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/59/pos",
+      "typeId": "type59"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type60\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/60/pos",
+      "typeId": "type60"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type61\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/61/pos",
+      "typeId": "type61"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type62\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/62/pos",
+      "typeId": "type62"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type63\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/63/pos",
+      "typeId": "type63"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type1\" overlaps type \"type64\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/64/pos",
+      "typeId": "type64"
+    },
+    "evidence": {
+      "blockedBy": "type1",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type3\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/3/pos",
+      "typeId": "type3"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type4\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/4/pos",
+      "typeId": "type4"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type5\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/5/pos",
+      "typeId": "type5"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type6\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/6/pos",
+      "typeId": "type6"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type7\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/7/pos",
+      "typeId": "type7"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type8\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/8/pos",
+      "typeId": "type8"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type9\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/9/pos",
+      "typeId": "type9"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type20\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/20/pos",
+      "typeId": "type20"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type21\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/21/pos",
+      "typeId": "type21"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type22\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/22/pos",
+      "typeId": "type22"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type23\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/23/pos",
+      "typeId": "type23"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type24\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/24/pos",
+      "typeId": "type24"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type25\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/25/pos",
+      "typeId": "type25"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type26\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/26/pos",
+      "typeId": "type26"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type27\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/27/pos",
+      "typeId": "type27"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type28\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/28/pos",
+      "typeId": "type28"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type29\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/29/pos",
+      "typeId": "type29"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type30\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/30/pos",
+      "typeId": "type30"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type31\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/31/pos",
+      "typeId": "type31"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type32\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/32/pos",
+      "typeId": "type32"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type33\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/33/pos",
+      "typeId": "type33"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type34\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/34/pos",
+      "typeId": "type34"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type35\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/35/pos",
+      "typeId": "type35"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type36\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/36/pos",
+      "typeId": "type36"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type37\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/37/pos",
+      "typeId": "type37"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type38\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/38/pos",
+      "typeId": "type38"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type39\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/39/pos",
+      "typeId": "type39"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type40\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/40/pos",
+      "typeId": "type40"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type41\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/41/pos",
+      "typeId": "type41"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type42\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/42/pos",
+      "typeId": "type42"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type43\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/43/pos",
+      "typeId": "type43"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type44\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/44/pos",
+      "typeId": "type44"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type45\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/45/pos",
+      "typeId": "type45"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type46\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/46/pos",
+      "typeId": "type46"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type47\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/47/pos",
+      "typeId": "type47"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type48\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/48/pos",
+      "typeId": "type48"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type49\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/49/pos",
+      "typeId": "type49"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type50\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/50/pos",
+      "typeId": "type50"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type51\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/51/pos",
+      "typeId": "type51"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type52\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/52/pos",
+      "typeId": "type52"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type53\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/53/pos",
+      "typeId": "type53"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type54\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/54/pos",
+      "typeId": "type54"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type55\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/55/pos",
+      "typeId": "type55"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type56\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/56/pos",
+      "typeId": "type56"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type57\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/57/pos",
+      "typeId": "type57"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type58\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/58/pos",
+      "typeId": "type58"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type59\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/59/pos",
+      "typeId": "type59"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type60\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/60/pos",
+      "typeId": "type60"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type61\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/61/pos",
+      "typeId": "type61"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type62\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/62/pos",
+      "typeId": "type62"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type63\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/63/pos",
+      "typeId": "type63"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type2\" overlaps type \"type64\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/64/pos",
+      "typeId": "type64"
+    },
+    "evidence": {
+      "blockedBy": "type2",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type4\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/4/pos",
+      "typeId": "type4"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type5\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/5/pos",
+      "typeId": "type5"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type6\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/6/pos",
+      "typeId": "type6"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type7\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/7/pos",
+      "typeId": "type7"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type8\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/8/pos",
+      "typeId": "type8"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type9\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/9/pos",
+      "typeId": "type9"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type30\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/30/pos",
+      "typeId": "type30"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type31\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/31/pos",
+      "typeId": "type31"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type32\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/32/pos",
+      "typeId": "type32"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type33\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/33/pos",
+      "typeId": "type33"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type34\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/34/pos",
+      "typeId": "type34"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type35\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/35/pos",
+      "typeId": "type35"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type36\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/36/pos",
+      "typeId": "type36"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type37\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/37/pos",
+      "typeId": "type37"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type38\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/38/pos",
+      "typeId": "type38"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type39\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/39/pos",
+      "typeId": "type39"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type40\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/40/pos",
+      "typeId": "type40"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type41\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/41/pos",
+      "typeId": "type41"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type42\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/42/pos",
+      "typeId": "type42"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type43\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/43/pos",
+      "typeId": "type43"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type44\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/44/pos",
+      "typeId": "type44"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type45\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/45/pos",
+      "typeId": "type45"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type46\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/46/pos",
+      "typeId": "type46"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type47\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/47/pos",
+      "typeId": "type47"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type48\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/48/pos",
+      "typeId": "type48"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type49\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/49/pos",
+      "typeId": "type49"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type50\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/50/pos",
+      "typeId": "type50"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type51\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/51/pos",
+      "typeId": "type51"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type52\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/52/pos",
+      "typeId": "type52"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type53\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/53/pos",
+      "typeId": "type53"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type54\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/54/pos",
+      "typeId": "type54"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type55\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/55/pos",
+      "typeId": "type55"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type56\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/56/pos",
+      "typeId": "type56"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type57\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/57/pos",
+      "typeId": "type57"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type58\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/58/pos",
+      "typeId": "type58"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type59\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/59/pos",
+      "typeId": "type59"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type60\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/60/pos",
+      "typeId": "type60"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type61\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/61/pos",
+      "typeId": "type61"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type62\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/62/pos",
+      "typeId": "type62"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type63\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/63/pos",
+      "typeId": "type63"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type3\" overlaps type \"type64\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/64/pos",
+      "typeId": "type64"
+    },
+    "evidence": {
+      "blockedBy": "type3",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type5\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/5/pos",
+      "typeId": "type5"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type6\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/6/pos",
+      "typeId": "type6"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type7\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/7/pos",
+      "typeId": "type7"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type8\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/8/pos",
+      "typeId": "type8"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type9\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/9/pos",
+      "typeId": "type9"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type40\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/40/pos",
+      "typeId": "type40"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type41\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/41/pos",
+      "typeId": "type41"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type42\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/42/pos",
+      "typeId": "type42"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type43\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/43/pos",
+      "typeId": "type43"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type44\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/44/pos",
+      "typeId": "type44"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type45\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/45/pos",
+      "typeId": "type45"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type46\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/46/pos",
+      "typeId": "type46"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type47\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/47/pos",
+      "typeId": "type47"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type48\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/48/pos",
+      "typeId": "type48"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type49\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/49/pos",
+      "typeId": "type49"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type50\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/50/pos",
+      "typeId": "type50"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type51\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/51/pos",
+      "typeId": "type51"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type52\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/52/pos",
+      "typeId": "type52"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type53\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/53/pos",
+      "typeId": "type53"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type54\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/54/pos",
+      "typeId": "type54"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type55\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/55/pos",
+      "typeId": "type55"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type56\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/56/pos",
+      "typeId": "type56"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type57\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/57/pos",
+      "typeId": "type57"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type58\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/58/pos",
+      "typeId": "type58"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type59\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/59/pos",
+      "typeId": "type59"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type60\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/60/pos",
+      "typeId": "type60"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type61\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/61/pos",
+      "typeId": "type61"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type62\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/62/pos",
+      "typeId": "type62"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type63\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/63/pos",
+      "typeId": "type63"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type4\" overlaps type \"type64\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/64/pos",
+      "typeId": "type64"
+    },
+    "evidence": {
+      "blockedBy": "type4",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type5\" overlaps type \"type6\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/6/pos",
+      "typeId": "type6"
+    },
+    "evidence": {
+      "blockedBy": "type5",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type5\" overlaps type \"type7\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/7/pos",
+      "typeId": "type7"
+    },
+    "evidence": {
+      "blockedBy": "type5",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type5\" overlaps type \"type8\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/8/pos",
+      "typeId": "type8"
+    },
+    "evidence": {
+      "blockedBy": "type5",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type5\" overlaps type \"type9\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/9/pos",
+      "typeId": "type9"
+    },
+    "evidence": {
+      "blockedBy": "type5",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type5\" overlaps type \"type50\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/50/pos",
+      "typeId": "type50"
+    },
+    "evidence": {
+      "blockedBy": "type5",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"type5\" overlaps type \"type51\". Separate the boxes while preserving any authored route coordinates.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/51/pos",
+      "typeId": "type51"
+    },
+    "evidence": {
+      "blockedBy": "type5",
+      "bounds": [
+        40,
+        40,
+        120,
+        34
+      ],
+      "minimumGap": 8
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "class/type-overlap-summary",
+    "severity": "error",
+    "message": "1824 additional type overlap pairs omitted. Separate the affected types and validate again.",
+    "subject": {
+      "diagramType": "class"
+    },
+    "evidence": {
+      "totalOverlaps": 2080,
+      "omittedOverlapPairs": 1824
+    },
+    "supportedFixes": []
+  }
+]

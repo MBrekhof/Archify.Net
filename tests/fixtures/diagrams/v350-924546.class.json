@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Dense dependencies",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "types": [
+    {
+      "id": "a",
+      "label": "a",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "label": "b",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "label": "c",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "label": "d",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "label": "e",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "label": "f",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "run",
+          "returns": "Result"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "ad",
+      "from": "a",
+      "to": "d",
+      "kind": "dependency"
+    },
+    {
+      "id": "ae",
+      "from": "a",
+      "to": "e",
+      "kind": "dependency"
+    },
+    {
+      "id": "af",
+      "from": "a",
+      "to": "f",
+      "kind": "dependency"
+    },
+    {
+      "id": "bd",
+      "from": "b",
+      "to": "d",
+      "kind": "dependency"
+    },
+    {
+      "id": "be",
+      "from": "b",
+      "to": "e",
+      "kind": "dependency"
+    },
+    {
+      "id": "bf",
+      "from": "b",
+      "to": "f",
+      "kind": "dependency"
+    },
+    {
+      "id": "cd",
+      "from": "c",
+      "to": "d",
+      "kind": "dependency"
+    },
+    {
+      "id": "ce",
+      "from": "c",
+      "to": "e",
+      "kind": "dependency"
+    },
+    {
+      "id": "cf",
+      "from": "c",
+      "to": "f",
+      "kind": "dependency"
+    }
+  ]
+}

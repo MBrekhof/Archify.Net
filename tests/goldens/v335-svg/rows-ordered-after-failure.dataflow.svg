@@ -4,16 +4,28 @@
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
           </marker>
           <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis" />
           </marker>
           <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security" />
           </marker>
           <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed" />
+          </marker>
+          <marker id="edge-port-default" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-default" />
+          </marker>
+          <marker id="edge-port-emphasis" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-emphasis" />
+          </marker>
+          <marker id="edge-port-security" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-security" />
+          </marker>
+          <marker id="edge-port-dashed" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-dashed" />
           </marker>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
             <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
@@ -25,65 +37,65 @@
 
         <!-- Data Stages -->
         <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="0" x="16" y="46" width="168" height="600" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="100" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">01 / Input</text>
+        <text x="100" y="68" class="t-heading" font-size="9" font-weight="600" text-anchor="middle">01 / Input</text>
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="1" x="231" y="46" width="168" height="600" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="315" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">02 / Output</text>
+        <text x="315" y="68" class="t-heading" font-size="9" font-weight="600" text-anchor="middle">02 / Output</text>
 
         <!-- Flow paths -->
-        <path data-edge-from="a" data-edge-to="d" data-edge-label="x" data-edge-key="0" data-composition-points="156,277;207.5,277;207.5,157;259,157" d="M 156 277 L 207.5 277 L 207.5 157 L 259 157" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="c" data-edge-to="b" data-edge-label="y" data-edge-key="1" data-composition-points="156,385;207.5,385;207.5,271;259,271" d="M 156 385 L 207.5 385 L 207.5 271 L 259 271" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="a" data-edge-to="d" data-edge-label="x" data-edge-key="0" data-composition-points="156,277;207.5,277;207.5,157;259,157" d="M 156 277 L 195.5 277 Q 207.5 277 207.5 265 L 207.5 169 Q 207.5 157 219.5 157 L 259 157" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="c" data-edge-to="b" data-edge-label="y" data-edge-key="1" data-composition-points="156,385;207.5,385;207.5,271;259,271" d="M 156 385 L 195.5 385 Q 207.5 385 207.5 373 L 207.5 283 Q 207.5 271 219.5 271 L 259 271" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
 
         <!-- Nodes -->
-        <g id="node-a" data-node-id="a" data-node-label="A" tabindex="0" role="button" aria-label="Focus A, 01 / Input" aria-pressed="false" data-node-kind="backend" data-node-context="01 / Input">
+        <g id="node-a" data-node-id="a" data-node-label="A" tabindex="0" role="button" aria-label="Focus A, 01 / Input" aria-pressed="false" data-node-kind="backend" data-node-context="01 / Input" data-node-card="">
           <title>A · 01 / Input</title>
           <rect x="44" y="248" width="112" height="58" rx="6" class="c-mask"/>
           <rect x="44" y="248" width="112" height="58" rx="6" class="c-backend" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(50 254) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(56 269) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="100" y="269" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">A</text>
+          <text data-node-label="" x="82" y="281" class="t-primary" font-size="11.5" font-weight="600" text-anchor="start" data-card-width="68">A</text>
         </g>
 
-        <g id="node-c" data-node-id="c" data-node-label="C" tabindex="0" role="button" aria-label="Focus C, 01 / Input" aria-pressed="false" data-node-kind="backend" data-node-context="01 / Input">
+        <g id="node-c" data-node-id="c" data-node-label="C" tabindex="0" role="button" aria-label="Focus C, 01 / Input" aria-pressed="false" data-node-kind="backend" data-node-context="01 / Input" data-node-card="">
           <title>C · 01 / Input</title>
           <rect x="44" y="356" width="112" height="58" rx="6" class="c-mask"/>
           <rect x="44" y="356" width="112" height="58" rx="6" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(50 362) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(56 377) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="100" y="377" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">C</text>
+          <text data-node-label="" x="82" y="389" class="t-primary" font-size="11.5" font-weight="600" text-anchor="start" data-card-width="68">C</text>
         </g>
 
-        <g id="node-b" data-node-id="b" data-node-label="B" tabindex="0" role="button" aria-label="Focus B, 02 / Output" aria-pressed="false" data-node-kind="database" data-node-context="02 / Output">
+        <g id="node-b" data-node-id="b" data-node-label="B" tabindex="0" role="button" aria-label="Focus B, 02 / Output" aria-pressed="false" data-node-kind="database" data-node-context="02 / Output" data-node-card="">
           <title>B · 02 / Output</title>
           <rect x="259" y="242" width="112" height="58" rx="6" class="c-mask"/>
           <rect x="259" y="242" width="112" height="58" rx="6" class="c-database" data-animate="node" style="--step:2" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(265 248) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(271 263) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="315" y="263" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">B</text>
+          <text data-node-label="" x="297" y="275" class="t-primary" font-size="11.5" font-weight="600" text-anchor="start" data-card-width="68">B</text>
         </g>
 
-        <g id="node-d" data-node-id="d" data-node-label="D" tabindex="0" role="button" aria-label="Focus D, 02 / Output" aria-pressed="false" data-node-kind="database" data-node-context="02 / Output">
+        <g id="node-d" data-node-id="d" data-node-label="D" tabindex="0" role="button" aria-label="Focus D, 02 / Output" aria-pressed="false" data-node-kind="database" data-node-context="02 / Output" data-node-card="">
           <title>D · 02 / Output</title>
           <rect x="259" y="128" width="112" height="58" rx="6" class="c-mask"/>
           <rect x="259" y="128" width="112" height="58" rx="6" class="c-database" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(265 134) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(271 149) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="315" y="149" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">D</text>
+          <text data-node-label="" x="297" y="161" class="t-primary" font-size="11.5" font-weight="600" text-anchor="start" data-card-width="68">D</text>
         </g>
 
         <!-- Flow labels -->
         <g data-detail="context" data-edge-from="a" data-edge-to="d" data-edge-label="x" data-edge-key="0">
-          <rect x="190.5" y="196" width="34" height="16" rx="4" class="c-mask"/>
+          <rect x="190.5" y="196" width="34" height="16" rx="8" class="c-mask c-pill c-pill-default"/>
           <text x="207.5" y="207" class="t-edge-default" font-size="8" text-anchor="middle">x</text>
         </g>
         <g data-detail="context" data-edge-from="c" data-edge-to="b" data-edge-label="y" data-edge-key="1">
-          <rect x="190.5" y="307" width="34" height="16" rx="4" class="c-mask"/>
+          <rect x="190.5" y="307" width="34" height="16" rx="8" class="c-mask c-pill c-pill-default"/>
           <text x="207.5" y="318" class="t-edge-default" font-size="8" text-anchor="middle">y</text>
         </g>
 

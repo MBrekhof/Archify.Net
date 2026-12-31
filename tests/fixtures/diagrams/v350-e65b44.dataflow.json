@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Independent inputs",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Inputs"
+    },
+    {
+      "label": "Combine"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "input0",
+      "type": "external",
+      "label": "Input 0",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "input1",
+      "type": "external",
+      "label": "Input 1",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "input2",
+      "type": "external",
+      "label": "Input 2",
+      "stage": 0,
+      "row": 2
+    },
+    {
+      "id": "input3",
+      "type": "external",
+      "label": "Input 3",
+      "stage": 0,
+      "row": 3
+    },
+    {
+      "id": "input4",
+      "type": "external",
+      "label": "Input 4",
+      "stage": 0,
+      "row": 4
+    },
+    {
+      "id": "combine",
+      "type": "backend",
+      "label": "Combine",
+      "sublabel": "All inputs",
+      "tag": "Complete",
+      "stage": 1,
+      "row": 2
+    },
+    {
+      "id": "output",
+      "type": "database",
+      "label": "Output",
+      "stage": 2,
+      "row": 2
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "input0",
+      "to": "combine",
+      "label": "Data 0",
+      "toSide": "left"
+    },
+    {
+      "id": "f1",
+      "from": "input1",
+      "to": "combine",
+      "label": "Data 1"
+    },
+    {
+      "id": "f2",
+      "from": "input2",
+      "to": "combine",
+      "label": "Data 2",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f3",
+      "from": "input3",
+      "to": "combine",
+      "label": "Data 3"
+    },
+    {
+      "id": "f4",
+      "from": "input4",
+      "to": "combine",
+      "label": "Data 4"
+    },
+    {
+      "id": "result",
+      "from": "combine",
+      "to": "output",
+      "label": "Result"
+    }
+  ]
+}

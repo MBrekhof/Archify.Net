@@ -4,16 +4,28 @@
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
           </marker>
           <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis" />
           </marker>
           <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security" />
           </marker>
           <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed" />
+          </marker>
+          <marker id="edge-port-default" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-default" />
+          </marker>
+          <marker id="edge-port-emphasis" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-emphasis" />
+          </marker>
+          <marker id="edge-port-security" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-security" />
+          </marker>
+          <marker id="edge-port-dashed" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-dashed" />
           </marker>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
             <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
@@ -36,9 +48,9 @@
           svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
           svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
           svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
-          svg[data-node-ui] g[data-edge-from] > rect.c-mask { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
-          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 2px; }
-          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 3px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask:not(.c-pill) { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 3px; }
         </style>
 
         <!-- Background Grid -->
@@ -46,7 +58,7 @@
 
         <!-- Swimlanes -->
         <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="712" height="210" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="74" class="t-muted" font-size="10" font-weight="600">01 / Security review</text>
+        <text x="54" y="74" class="t-heading" font-size="10" font-weight="600">01 / Security review</text>
 
         <!-- Phase headers -->
 
@@ -55,46 +67,46 @@
 
 
         <!-- Edge paths -->
-        <path data-edge-from="n1" data-edge-to="n0" data-edge-label="next" data-edge-key="0" data-edge-id="e1" data-edge-role="" data-composition-points="620,112;644,112;644,172;620,172" d="M 620 112 L 636 112 Q 644 112 644 120 L 644 164 Q 644 172 636 172 L 620 172" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n1" data-edge-to="n0" data-edge-label="next" data-edge-key="0" data-edge-id="e1" data-edge-role="" data-composition-points="620,112;644,112;644,172;620,172" d="M 620 112 L 632.48 112 Q 644 112 644 123.52 L 644 166 Q 644 172 638 172 L 620 172" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
 
         <!-- Nodes -->
-        <g id="node-n0" data-node-id="n0" data-node-label="Build" tabindex="0" role="button" aria-label="Focus Build, Security review" aria-pressed="false" data-node-kind="database" data-node-context="Security review">
+        <g id="node-n0" data-node-id="n0" data-node-label="Build" tabindex="0" role="button" aria-label="Focus Build, Security review" aria-pressed="false" data-node-kind="database" data-node-context="Security review" data-node-card="">
           <title>Build · Security review</title>
           <rect x="528" y="146" width="92" height="52" rx="8" class="c-mask"/>
           <rect x="528" y="146" width="92" height="52" rx="8" class="c-database" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(534 152) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(540 164) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="574" y="167" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Build</text>
+          <text data-node-label="" x="566" y="176" class="t-primary" font-size="11" font-weight="600" text-anchor="start" data-card-width="48">Build</text>
         </g>
 
-        <g id="node-n1" data-node-id="n1" data-node-label="Verify release" tabindex="0" role="button" aria-label="Focus Verify release, Security review" aria-pressed="false" data-node-kind="backend" data-node-context="Security review">
+        <g id="node-n1" data-node-id="n1" data-node-label="Verify release" tabindex="0" role="button" aria-label="Focus Verify release, Security review" aria-pressed="false" data-node-kind="backend" data-node-context="Security review" data-node-card="">
           <title>Verify release · Security review</title>
           <rect x="528" y="86" width="92" height="52" rx="8" class="c-mask"/>
           <rect x="528" y="86" width="92" height="52" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(534 92) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(540 104) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="574" y="117" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Verify release</text>
+          <text data-node-label="" x="566" y="116" class="t-primary" font-size="10" font-weight="600" text-anchor="start" data-card-width="48" textLength="48" lengthAdjust="spacingAndGlyphs">Verify release</text>
         </g>
 
         <!-- Edge labels -->
         <g data-detail="context" data-edge-from="n1" data-edge-to="n0" data-edge-label="next" data-edge-key="0" data-edge-id="e1">
-          <rect x="390" y="358" width="30" height="14" rx="3" class="c-mask"/>
+          <rect x="390" y="358" width="30" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
           <text x="405" y="368" class="t-muted" font-size="8" text-anchor="middle">next</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
-          <text x="20" y="286" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Agent logic" data-legend-x="20" data-legend-baseline="306" data-legend-width="95">
-            <rect x="20" y="298" width="14" height="9" rx="2" class="c-backend" stroke-width="1"/>
-            <text x="42" y="306" class="t-muted" font-size="7.5" font-weight="500">Agent logic</text>
+          <text x="20" y="290" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Logic" data-legend-x="20" data-legend-baseline="310" data-legend-width="67">
+            <rect x="20" y="302" width="14" height="9" rx="2" class="c-backend" stroke-width="1"/>
+            <text x="42" y="310" class="t-muted" font-size="7.5" font-weight="500">Logic</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Context / trace" data-legend-x="122" data-legend-baseline="306" data-legend-width="113">
-            <rect x="122" y="298" width="14" height="9" rx="2" class="c-database" stroke-width="1"/>
-            <text x="144" y="306" class="t-muted" font-size="7.5" font-weight="500">Context / trace</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Data / state" data-legend-x="94" data-legend-baseline="310" data-legend-width="99">
+            <rect x="94" y="302" width="14" height="9" rx="2" class="c-database" stroke-width="1"/>
+            <text x="116" y="310" class="t-muted" font-size="7.5" font-weight="500">Data / state</text>
           </g>
         </g>
       </svg>

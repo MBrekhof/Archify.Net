@@ -6,7 +6,7 @@
       {
         "code": "explainer/diagram-check",
         "severity": "error",
-        "message": "Text \"call 0\" on edge n0-to-n1-1 would show at 3.4px, below 6px: the diagram is 3916px wide and shrinks to 34% on the page. Make it narrower: at most four or five nodes per row, shorter node labels, or phases.",
+        "message": "Text \"Node number 0 with a long label\" on node n0 would show at 3.2px, below 6px: the diagram is 3916px wide and shrinks to 34% on the page. Make it narrower: at most four or five nodes per row, shorter node labels, or phases.",
         "subject": {
           "component": "diagram",
           "line": 1,
@@ -21,11 +21,10 @@
           "native": {
             "severity": "error",
             "code": "composition/desktop-readability",
+            "nodeId": "n0",
             "owner": {
-              "kind": "edge",
-              "id": "n0-to-n1-1",
-              "from": "n0",
-              "to": "n1"
+              "kind": "node",
+              "id": "n0"
             },
             "viewportWidth": 1440,
             "viewportHeight": 900,
@@ -37,12 +36,12 @@
             "budgetLimit": "viewport-cap",
             "viewBoxWidth": 3916,
             "scale": 0.34371807967313583,
-            "text": "call 0",
-            "detail": "edge",
-            "sourceFontPx": 10,
-            "projectedFontPx": 3.4371807967313583,
+            "text": "Node number 0 with a long label",
+            "detail": "primary",
+            "sourceFontPx": 9.3,
+            "projectedFontPx": 3.1965781409601637,
             "minimumProjectedFontPx": 6,
-            "message": "Text \"call 0\" on edge n0-to-n1-1 would show at 3.4px, below 6px: the diagram is 3916px wide and shrinks to 34% on the page. Make it narrower: at most four or five nodes per row, shorter node labels, or phases."
+            "message": "Text \"Node number 0 with a long label\" on node n0 would show at 3.2px, below 6px: the diagram is 3916px wide and shrinks to 34% on the page. Make it narrower: at most four or five nodes per row, shorter node labels, or phases."
           }
         },
         "supportedFixes": [

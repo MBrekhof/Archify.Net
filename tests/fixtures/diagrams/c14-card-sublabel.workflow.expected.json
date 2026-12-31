@@ -7,7 +7,7 @@
     {
       "code": "workflow/sublabel-readability",
       "severity": "error",
-      "message": "Sublabel \"chain / debate / synthesis 调度\" needs ~149px at the 8px minimum that stays readable on this 1228px canvas, but node \"a\" provides 124px — shorten the sublabel while preserving its role or protocol.",
+      "message": "Sublabel \"chain / debate / synthesis 调度\" needs ~149px at the 8px minimum that stays readable on this 1240px canvas, but node \"a\" provides 124px — shorten the sublabel while preserving its role or protocol.",
       "subject": {
         "diagramType": "workflow",
         "node": "a",
@@ -16,7 +16,7 @@
       "evidence": {
         "requiredFontPx": 8,
         "maximumSlotFontPx": 8,
-        "canvasWidthPx": 1228,
+        "canvasWidthPx": 1240,
         "maximumCanvasWidthPx": 1240,
         "requiredTextWidthPx": 148.79999999999998,
         "availableTextWidthPx": 124,

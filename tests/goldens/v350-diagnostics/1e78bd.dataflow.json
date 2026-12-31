@@ -1,0 +1,96 @@
+[
+  {
+    "code": "clean-flow/edge-through-node",
+    "severity": "error",
+    "message": "[clean-flow/edge-through-node] dataflow flows[0] \"a\" -> \"c\" crosses node \"b\" (unrelated to this relationship) on segment 0 [100, 186] -> [100, 356] (2px clearance) — if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.",
+    "subject": {
+      "diagramType": "dataflow",
+      "collection": "flows",
+      "index": 0,
+      "from": "a",
+      "to": "c"
+    },
+    "evidence": {
+      "obstacleKind": "node",
+      "obstacleId": "b",
+      "segmentIndex": 0,
+      "from": [
+        100,
+        186
+      ],
+      "to": [
+        100,
+        356
+      ],
+      "clearancePx": 2
+    },
+    "supportedFixes": [
+      "if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row"
+    ]
+  },
+  {
+    "code": "clean-flow/edge-through-node",
+    "severity": "error",
+    "message": "[clean-flow/edge-through-node] dataflow flows[1] \"b\" -> \"d\" crosses node \"c\" (unrelated to this relationship) on segment 0 [100, 300] -> [100, 470] (2px clearance) — adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row.",
+    "subject": {
+      "diagramType": "dataflow",
+      "collection": "flows",
+      "index": 1,
+      "from": "b",
+      "to": "d"
+    },
+    "evidence": {
+      "obstacleKind": "node",
+      "obstacleId": "c",
+      "segmentIndex": 0,
+      "from": [
+        100,
+        300
+      ],
+      "to": [
+        100,
+        470
+      ],
+      "clearancePx": 2
+    },
+    "supportedFixes": [
+      "adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row"
+    ]
+  },
+  {
+    "code": "composition/ambiguous-corridor",
+    "severity": "error",
+    "message": "[composition/ambiguous-corridor] showcase dataflow flows[0] \"a\" -> \"c\" shares a 56px corridor with flows[1] \"b\" -> \"d\" at [100, 300] -> [100, 356] (segments 0 and 0; minimum 8px) — if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or channelX/channelY so unrelated flows do not visually merge.",
+    "subject": {
+      "diagramType": "dataflow",
+      "collection": "flows",
+      "index": 0,
+      "from": "a",
+      "to": "c"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "dataflow",
+        "collection": "flows",
+        "index": 1,
+        "from": "b",
+        "to": "d"
+      },
+      "overlapLengthPx": 56,
+      "minimumPx": 8,
+      "from": [
+        100,
+        300
+      ],
+      "to": [
+        100,
+        356
+      ],
+      "segmentIndex": 0,
+      "otherSegmentIndex": 0
+    },
+    "supportedFixes": [
+      "if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or channelX/channelY so unrelated flows do not visually merge"
+    ]
+  }
+]

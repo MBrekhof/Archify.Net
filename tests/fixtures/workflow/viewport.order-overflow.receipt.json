@@ -3,11 +3,11 @@
   "diagram_type": "workflow",
   "contract": "readable-v2",
   "viewBox": [
-    872,
+    878,
     786
   ],
   "requiredViewBox": [
-    872,
+    878,
     786
   ],
   "columns": [
@@ -16,7 +16,7 @@
     366.4,
     514.8,
     638.8,
-    762.8
+    768.8
   ],
   "nodes": [
     {
@@ -41,9 +41,9 @@
       "id": "notify_insufficient",
       "lane": "order_flow",
       "col": 2,
-      "x": 320.4,
+      "x": 314.4,
       "y": 446,
-      "width": 92,
+      "width": 104,
       "height": 52
     },
     {
@@ -68,9 +68,9 @@
       "id": "release_inventory",
       "lane": "order_flow",
       "col": 4,
-      "x": 592.8,
+      "x": 586.8,
       "y": 506,
-      "width": 92,
+      "width": 104,
       "height": 52
     },
     {
@@ -86,7 +86,7 @@
       "id": "cancel_order",
       "lane": "order_flow",
       "col": 5,
-      "x": 716.8,
+      "x": 722.8,
       "y": 486,
       "width": 92,
       "height": 52
@@ -95,7 +95,7 @@
       "id": "deduct_inventory",
       "lane": "order_flow",
       "col": 5,
-      "x": 716.8,
+      "x": 722.8,
       "y": 346,
       "width": 92,
       "height": 52
@@ -104,7 +104,7 @@
       "id": "manual_fulfillment",
       "lane": "order_flow",
       "col": 5,
-      "x": 716.8,
+      "x": 722.8,
       "y": 606,
       "width": 92,
       "height": 52
@@ -113,7 +113,7 @@
       "id": "payment_success",
       "lane": "order_flow",
       "col": 5,
-      "x": 716.8,
+      "x": 722.8,
       "y": 236,
       "width": 92,
       "height": 52
@@ -122,7 +122,7 @@
       "id": "ship_order",
       "lane": "order_flow",
       "col": 5,
-      "x": 716.8,
+      "x": 722.8,
       "y": 426,
       "width": 92,
       "height": 52
@@ -135,15 +135,15 @@
       "to": "release_inventory",
       "points": [
         [
-          808.8,
+          814.8,
           512
         ],
         [
-          833,
+          839,
           512
         ],
         [
-          833,
+          839,
           574
         ],
         [
@@ -170,7 +170,7 @@
           472
         ],
         [
-          320.4,
+          314.4,
           472
         ]
       ]
@@ -196,11 +196,11 @@
       "to": "ship_order",
       "points": [
         [
-          762.8,
+          768.8,
           398
         ],
         [
-          762.8,
+          768.8,
           426
         ]
       ]
@@ -211,11 +211,11 @@
       "to": "deduct_inventory",
       "points": [
         [
-          762.8,
+          768.8,
           288
         ],
         [
-          762.8,
+          768.8,
           346
         ]
       ]
@@ -256,19 +256,19 @@
       "to": "manual_fulfillment",
       "points": [
         [
-          808.8,
+          814.8,
           452
         ],
         [
-          853.2,
+          859.2,
           452
         ],
         [
-          853.2,
+          859.2,
           632
         ],
         [
-          808.8,
+          814.8,
           632
         ]
       ]
@@ -302,7 +302,7 @@
           262
         ],
         [
-          716.8,
+          722.8,
           262
         ]
       ]
@@ -313,24 +313,24 @@
       "to": "cancel_order",
       "points": [
         [
-          638.8,
-          398
+          662.8,
+          346
         ],
         [
-          638.8,
-          414
+          662.8,
+          330
         ],
         [
-          689.8,
-          414
+          704.8,
+          330
         ],
         [
-          689.8,
-          512
+          704.8,
+          505
         ],
         [
-          716.8,
-          512
+          722.8,
+          505
         ]
       ]
     }
@@ -339,7 +339,7 @@
     {
       "edge": "cancel_to_release",
       "label": "释放预占",
-      "x": 735.9,
+      "x": 738.9,
       "y": 564,
       "width": 48.4,
       "height": 14
@@ -347,7 +347,7 @@
     {
       "edge": "check_to_insufficient",
       "label": "库存不足",
-      "x": 269.2,
+      "x": 266.2,
       "y": 462,
       "width": 48.4,
       "height": 14
@@ -356,14 +356,14 @@
       "edge": "check_to_reserve",
       "label": "库存充足",
       "x": 292.2,
-      "y": 362,
+      "y": 360,
       "width": 48.4,
       "height": 14
     },
     {
       "edge": "paid_to_deduct",
       "label": "结算预占",
-      "x": 762.8,
+      "x": 768.8,
       "y": 317,
       "width": 48.4,
       "height": 14
@@ -379,7 +379,7 @@
     {
       "edge": "ship_to_manual",
       "label": "发货失败",
-      "x": 831,
+      "x": 837,
       "y": 442,
       "width": 48.4,
       "height": 14
@@ -387,7 +387,7 @@
     {
       "edge": "wait_to_paid",
       "label": "支付成功",
-      "x": 677.8,
+      "x": 680.8,
       "y": 252,
       "width": 48.4,
       "height": 14
@@ -395,8 +395,8 @@
     {
       "edge": "wait_to_timeout",
       "label": "支付超时",
-      "x": 689.8,
-      "y": 463,
+      "x": 683.8,
+      "y": 320,
       "width": 48.4,
       "height": 14
     }

@@ -1,0 +1,11 @@
+{
+  "args": [
+    "guide",
+    "--draft",
+    "explainer"
+  ],
+  "files": {},
+  "exit": 2,
+  "stdout": "",
+  "stderr": "Expected a native diagram type for guide --draft.\n"
+}

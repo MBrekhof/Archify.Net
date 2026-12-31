@@ -1,0 +1,38 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-58.html"
+  },
+  "mainPath": [
+    "queued",
+    "live"
+  ],
+  "states": [
+    {
+      "id": "queued",
+      "type": "start",
+      "label": "queued",
+      "group": "intake"
+    },
+    {
+      "id": "live",
+      "type": "success",
+      "label": "live"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "queued",
+      "to": "live"
+    }
+  ],
+  "groups": [
+    {
+      "id": "intake",
+      "label": "Intake and triage"
+    }
+  ]
+}

@@ -279,8 +279,8 @@
       },
       "resign": [
         {
-          "from": "\"sourcePath\":\"author.json\",\"baseDir\":\".\"",
-          "to": "\"sourcePath\":null,\"baseDir\":null"
+          "from": "\"baseDir\":\".\"",
+          "to": "\"baseDir\":null"
         }
       ]
     },
@@ -307,8 +307,8 @@
       },
       "resign": [
         {
-          "from": "\"sourcePath\":\"author.json\",\"baseDir\":\".\"",
-          "to": "\"sourcePath\":null,\"baseDir\":null"
+          "from": "\"baseDir\":\".\"",
+          "to": "\"baseDir\":null"
         }
       ]
     },
@@ -1188,6 +1188,55 @@
     "files": {
       "replacement.json": {
         "text": "{\n  \"id\": \"second\",\n  \"title\": \"What stays?\",\n  \"blocks\": [\n    {\n      \"id\": \"second-text\",\n      \"type\": \"prose\",\n      \"text\": \"This text remains exactly the same.\"\n    },\n    {\n      \"id\": \"steps\",\n      \"type\": \"steps\",\n      \"items\": [\n        {\n          \"id\": \"read\",\n          \"text\": \"Follow the selected flows.\",\n          \"target\": {\n            \"diagram\": \"flow\",\n            \"edges\": [\n              \"save\",\n              \"load\",\n              \"save\"\n            ]\n          }\n        },\n        {\n          \"id\": \"store\",\n          \"text\": \"Follow the selected flows.\",\n          \"target\": {\n            \"diagram\": \"flow\",\n            \"edges\": [\n              \"load\",\n              \"save\",\n              \"load\"\n            ]\n          }\n        }\n      ]\n    }\n  ]\n}"
+      }
+    }
+  },
+  {
+    "name": "v350-json-retained-image-draft-kept",
+    "call": "preparePanelPatch",
+    "args": [
+      {
+        "artifactPath": "<DIR>/page.html",
+        "panelId": "first",
+        "replacementPath": "<DIR>/replacement.json"
+      }
+    ],
+    "page": {
+      "draft": {
+        "text": "{\n  \"schema_version\": 1,\n  \"diagram_type\": \"explainer\",\n  \"meta\": {\n    \"id\": \"patch-document\",\n    \"title\": \"What can change?\",\n    \"locale\": \"en\"\n  },\n  \"answer\": {\n    \"summary\": \"One stable panel can be replaced.\"\n  },\n  \"panels\": [\n    {\n      \"id\": \"first\",\n      \"title\": \"What changes?\",\n      \"blocks\": [\n        {\n          \"id\": \"first-text\",\n          \"type\": \"prose\",\n          \"text\": \"This text may change.\"\n        },\n        {\n          \"id\": \"first-image\",\n          \"type\": \"image\",\n          \"path\": \"asset.png\",\n          \"alt\": \"Contained original image\"\n        }\n      ]\n    },\n    {\n      \"id\": \"second\",\n      \"title\": \"What stays?\",\n      \"blocks\": [\n        {\n          \"id\": \"second-text\",\n          \"type\": \"prose\",\n          \"text\": \"This text remains exactly the same.\"\n        }\n      ]\n    }\n  ],\n  \"sources\": []\n}\n",
+        "file": "author.json"
+      },
+      "after": {
+        "asset.png": null
+      }
+    },
+    "files": {
+      "asset.png": {
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8XcAAAAASUVORK5CYII="
+      },
+      "replacement.json": {
+        "text": "{\"id\":\"first\",\"title\":\"What changes?\",\"blocks\":[{\"id\":\"first-text\",\"type\":\"prose\",\"text\":\"Only the prose changes.\"},{\"id\":\"first-image\",\"type\":\"image\",\"path\":\"asset.png\",\"alt\":\"Contained original image\"}]}"
+      }
+    }
+  },
+  {
+    "name": "v350-md-replacement-shorthand-render-error",
+    "call": "preparePanelPatch",
+    "args": [
+      {
+        "artifactPath": "<DIR>/page.html",
+        "panelId": "first",
+        "replacementPath": "<DIR>/replacement.md"
+      }
+    ],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#patch-document}\n\nOne panel changes.\n\n@meta locale=en\n\n## Why? {#first}\n\nOld paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n"
+      }
+    },
+    "files": {
+      "replacement.md": {
+        "text": "## Why? {#first}\n\nNew paragraph.\n\n@architecture id=map\n| ui | Editor | frontend |\n| api | API | backend |\n| ui > api | WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW |\n\n"
       }
     }
   }

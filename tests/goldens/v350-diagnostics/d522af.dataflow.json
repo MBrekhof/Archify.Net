@@ -1,0 +1,69 @@
+[
+  {
+    "code": "dataflow/stage-capacity",
+    "severity": "error",
+    "message": "No free row for node \"c\" in stage 0. Move node \"c\" to a stage with a free row and at least 10px of node clearance. Set row to 1 and yOffset to -46 on node \"c\".",
+    "subject": {
+      "diagramType": "dataflow",
+      "path": "/nodes/1",
+      "nodeId": "c"
+    },
+    "evidence": {
+      "stage": 0,
+      "occupiedRows": [
+        0
+      ],
+      "x": 44,
+      "width": 112,
+      "height": 58,
+      "areaTop": 104,
+      "areaBottom": 296,
+      "minimumVerticalGap": 10,
+      "candidateRows": [
+        {
+          "row": 0,
+          "y": 128,
+          "bottom": 186,
+          "occupiedBy": [
+            "a"
+          ],
+          "overlaps": [
+            "a"
+          ]
+        },
+        {
+          "row": 1,
+          "y": 242,
+          "bottom": 300,
+          "occupiedBy": [],
+          "overlaps": []
+        },
+        {
+          "row": 2,
+          "y": 356,
+          "bottom": 414,
+          "occupiedBy": [],
+          "overlaps": []
+        },
+        {
+          "row": 3,
+          "y": 470,
+          "bottom": 528,
+          "occupiedBy": [],
+          "overlaps": []
+        },
+        {
+          "row": 4,
+          "y": 584,
+          "bottom": 642,
+          "occupiedBy": [],
+          "overlaps": []
+        }
+      ]
+    },
+    "supportedFixes": [
+      "Move node \"c\" to a stage with a free row and at least 10px of node clearance.",
+      "Set row to 1 and yOffset to -46 on node \"c\"."
+    ]
+  }
+]

@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": false,
       "details": [
-        "16 unique DOM IDs"
+        "23 unique DOM IDs"
       ]
     },
     {
@@ -36,7 +36,7 @@
       "message": "An executable URL is not allowed.",
       "subject": {
         "input": "<html>",
-        "line": 532,
+        "line": 640,
         "component": "document"
       },
       "evidence": {
@@ -53,7 +53,7 @@
       "message": "An executable URL is not allowed.",
       "subject": {
         "input": "<html>",
-        "line": 533,
+        "line": 641,
         "component": "document"
       },
       "evidence": {
@@ -70,7 +70,7 @@
       "message": "Images must use embedded image data or a same-document fragment.",
       "subject": {
         "input": "<html>",
-        "line": 533,
+        "line": 641,
         "component": "image"
       },
       "evidence": {
@@ -87,7 +87,7 @@
       "message": "An executable URL is not allowed.",
       "subject": {
         "input": "<html>",
-        "line": 534,
+        "line": 642,
         "component": "document"
       },
       "evidence": {
@@ -114,7 +114,7 @@
         "message": "An executable URL is not allowed.",
         "subject": {
           "input": "<html>",
-          "line": 532,
+          "line": 640,
           "component": "document"
         },
         "evidence": {
@@ -131,7 +131,7 @@
         "message": "An executable URL is not allowed.",
         "subject": {
           "input": "<html>",
-          "line": 533,
+          "line": 641,
           "component": "document"
         },
         "evidence": {
@@ -148,7 +148,7 @@
         "message": "Images must use embedded image data or a same-document fragment.",
         "subject": {
           "input": "<html>",
-          "line": 533,
+          "line": 641,
           "component": "image"
         },
         "evidence": {
@@ -165,7 +165,7 @@
         "message": "An executable URL is not allowed.",
         "subject": {
           "input": "<html>",
-          "line": 534,
+          "line": 642,
           "component": "document"
         },
         "evidence": {

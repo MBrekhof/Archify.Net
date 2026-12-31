@@ -1,0 +1,18 @@
+[
+  {
+    "code": "timeline/date-only-timezone",
+    "severity": "error",
+    "message": "meta.timezone has no effect on a timeline of calendar dates.",
+    "subject": {
+      "diagramType": "timeline",
+      "path": "/meta/timezone"
+    },
+    "evidence": {
+      "timezone": "Europe/Lisbon"
+    },
+    "supportedFixes": [
+      "Remove meta.timezone; calendar dates are drawn as whole days.",
+      "Write every event as a date and time with an explicit offset to draw it in a time zone."
+    ]
+  }
+]

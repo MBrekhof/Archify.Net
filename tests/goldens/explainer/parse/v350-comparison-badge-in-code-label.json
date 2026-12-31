@@ -1,0 +1,185 @@
+{
+  "document": {
+    "schema_version": 1,
+    "diagram_type": "explainer",
+    "meta": {
+      "title": "T",
+      "id": "explainer-e632b7095b0b"
+    },
+    "answer": {
+      "summary": "A."
+    },
+    "panels": [
+      {
+        "id": "q",
+        "title": "Q",
+        "blocks": [
+          {
+            "type": "comparison",
+            "labelColumn": "Plan",
+            "columns": [
+              "Cost"
+            ],
+            "rows": [
+              {
+                "label": "`{good:x}`",
+                "cells": [
+                  {
+                    "text": "Low",
+                    "assessment": "good"
+                  }
+                ],
+                "id": "row-3e9f98eba4b2"
+              }
+            ],
+            "id": "comparison-150770baf8c0"
+          }
+        ]
+      }
+    ],
+    "sources": []
+  },
+  "sourceMap": {
+    "/meta": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/meta/title": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/meta/id": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 4
+    },
+    "/answer": {
+      "line": 3,
+      "column": 1,
+      "start": 5,
+      "end": 8
+    },
+    "/answer/summary": {
+      "line": 3,
+      "column": 1,
+      "start": 5,
+      "end": 8
+    },
+    "/panels/0": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 78
+    },
+    "/panels/0/id": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 78
+    },
+    "/panels/0/title": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 78
+    },
+    "/panels/0/blocks": {
+      "line": 5,
+      "column": 1,
+      "start": 9,
+      "end": 78
+    },
+    "/panels/0/blocks/0": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 78
+    },
+    "/panels/0/blocks/0/type": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 78
+    },
+    "/panels/0/blocks/0/labelColumn": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 78
+    },
+    "/panels/0/blocks/0/columns": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 78
+    },
+    "/panels/0/blocks/0/columns/0": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 78
+    },
+    "/panels/0/blocks/0/rows": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 78
+    },
+    "/panels/0/blocks/0/rows/0": {
+      "line": 9,
+      "column": 1,
+      "start": 50,
+      "end": 78
+    },
+    "/panels/0/blocks/0/rows/0/label": {
+      "line": 9,
+      "column": 1,
+      "start": 50,
+      "end": 78
+    },
+    "/panels/0/blocks/0/rows/0/cells": {
+      "line": 9,
+      "column": 1,
+      "start": 50,
+      "end": 78
+    },
+    "/panels/0/blocks/0/rows/0/cells/0": {
+      "line": 9,
+      "column": 1,
+      "start": 50,
+      "end": 78
+    },
+    "/panels/0/blocks/0/rows/0/cells/0/text": {
+      "line": 9,
+      "column": 1,
+      "start": 50,
+      "end": 78
+    },
+    "/panels/0/blocks/0/rows/0/cells/0/assessment": {
+      "line": 9,
+      "column": 1,
+      "start": 50,
+      "end": 78
+    },
+    "/panels/0/blocks/0/rows/0/id": {
+      "line": 9,
+      "column": 1,
+      "start": 50,
+      "end": 78
+    },
+    "/panels/0/blocks/0/id": {
+      "line": 7,
+      "column": 1,
+      "start": 20,
+      "end": 78
+    }
+  },
+  "format": "markdown",
+  "sourceText": "# T\n\nA.\n\n## Q {#q}\n\n| Plan | Cost |\n| --- | --- |\n| `{good:x}` | Low {good} |\n",
+  "diagnostics": []
+}

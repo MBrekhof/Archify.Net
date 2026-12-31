@@ -143,7 +143,7 @@
       "fits": "never"
     },
     "out": {
-      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
       "placements": []
     },
     "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
@@ -791,7 +791,7 @@
       "fits": "never"
     },
     "out": {
-      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
       "placements": []
     },
     "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 87] or set labelDy -23 (above)"
@@ -838,7 +838,7 @@
       "fits": "below"
     },
     "out": {
-      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
       "placements": []
     },
     "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 87] or set labelDy -23 (above)"
@@ -1052,7 +1052,7 @@
       "fits": "never"
     },
     "out": {
-      "message": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: no placement directly above or below \"q\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "message": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
       "placements": []
     },
     "suggest": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: set labelAt [365, 162] or set labelDx -7 with labelDy 42 (below); or set labelAt [365, 77] or set labelDx -7 with labelDy -43 (above)"
@@ -1126,7 +1126,7 @@
       "strictObstacles": true
     },
     "out": {
-      "message": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: no placement directly above or below \"q\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "message": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
       "placements": []
     },
     "suggest": "  label rect: [340, 100, 70, 27]\n  component \"q\" rect: [300, 90, 90, 50]\n  Suggested fix: set labelAt [365, 162] or set labelDx -7 with labelDy 42 (below); or set labelAt [365, 77] or set labelDx -7 with labelDy -43 (above)"
@@ -1295,7 +1295,7 @@
       "fits": "never"
     },
     "out": {
-      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
       "placements": []
     },
     "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] (below); or set labelAt [130, 87] (above)"
@@ -1497,7 +1497,7 @@
       "strictObstacles": true
     },
     "out": {
-      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
       "placements": []
     },
     "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
@@ -1614,7 +1614,7 @@
       "fits": "never"
     },
     "out": {
-      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
       "placements": []
     },
     "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
@@ -1728,7 +1728,7 @@
       "strictObstacles": true
     },
     "out": {
-      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "message": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
       "placements": []
     },
     "suggest": "  label rect: [100, 100, 60, 14]\n  component \"api\" rect: [90, 95, 80, 30]\n  Suggested fix: set labelAt [130, 139] or set labelDy 29 (below); or set labelAt [130, 87] or set labelDy -23 (above)"
@@ -1893,7 +1893,7 @@
       "fits": "never"
     },
     "out": {
-      "message": "  label rect: [-4, 100, 60, 14]\n  component \"api\" rect: [0, 95, 80, 30]\n  Suggested fix: no placement directly above or below \"api\" stays clear inside the 400x300 viewBox — move the label to an open area with labelAt, shorten the label, move the component, or enlarge meta.viewBox",
+      "message": "  label rect: [-4, 100, 60, 14]\n  component \"api\" rect: [0, 95, 80, 30]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
       "placements": []
     },
     "suggest": "  label rect: [-4, 100, 60, 14]\n  component \"api\" rect: [0, 95, 80, 30]\n  Suggested fix: set labelAt [30, 139] or set labelDx 5 with labelDy 29 (below); or set labelAt [30, 87] or set labelDx 5 with labelDy -23 (above)"

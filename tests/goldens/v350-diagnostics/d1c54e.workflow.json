@@ -1,0 +1,22 @@
+[
+  {
+    "code": "workflow/unexpected-root",
+    "severity": "error",
+    "message": "Workflow node \"resume\" has no incoming edge and is not declared in semanticChecks.allowedRoots.",
+    "subject": {
+      "diagramType": "workflow",
+      "node": "resume",
+      "path": "/semanticChecks/allowedRoots"
+    },
+    "evidence": {
+      "incomingEdges": 0,
+      "allowedRoots": [
+        "input"
+      ]
+    },
+    "supportedFixes": [
+      "add the missing incoming edge to \"resume\"",
+      "declare \"resume\" in semanticChecks.allowedRoots if it is an intentional source"
+    ]
+  }
+]

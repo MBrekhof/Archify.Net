@@ -9,5 +9,5 @@
   },
   "exit": 0,
   "stdout": "ok architecture <WORK>\\brand-aware-delivery.architecture.json (9 artifact checks; composition showcase: 0 errors, 0 warnings)\n",
-  "stderr": ""
+  "stderr": "archify: The \"change set\" label is 34 px from its line (\"Claude\" → \"GitHub\").\narchify: The \"approved build\" label is 34 px from its line (\"GitHub\" → \"Docker service\").\n"
 }

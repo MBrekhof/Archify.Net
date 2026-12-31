@@ -3,29 +3,50 @@
         <desc id="archify-diagram-description">由 Archify 生成的时序图。</desc>
         <!-- Definitions -->
         <defs>
-          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          <marker id="arrowhead" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="13" markerHeight="9.1" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
           </marker>
-          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          <marker id="arrowhead-emphasis" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="13" markerHeight="9.1" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis" />
           </marker>
-          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          <marker id="arrowhead-security" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="13" markerHeight="9.1" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security" />
           </marker>
-          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          <marker id="arrowhead-dashed" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="13" markerHeight="9.1" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed" />
+          </marker>
+          <marker id="edge-port-default" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-default" />
+          </marker>
+          <marker id="edge-port-emphasis" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-emphasis" />
+          </marker>
+          <marker id="edge-port-security" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-security" />
+          </marker>
+          <marker id="edge-port-dashed" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-dashed" />
           </marker>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
             <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
           </pattern>
           <marker id="arrowhead-change-added" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="14" markerHeight="9.8" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-change-added" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-change-added" />
           </marker>
           <marker id="arrowhead-change-modified" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="14" markerHeight="9.8" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-change-modified" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-change-modified" />
           </marker>
           <marker id="arrowhead-change-removed" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="14" markerHeight="9.8" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-change-removed" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-change-removed" />
+          </marker>
+          <marker id="edge-port-change-added" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-change-added" />
+          </marker>
+          <marker id="edge-port-change-modified" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-change-modified" />
+          </marker>
+          <marker id="edge-port-change-removed" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-change-removed" />
           </marker>
         </defs>
 
@@ -46,11 +67,11 @@
 
         <!-- Messages -->
         <g data-edge-from="b" data-edge-to="c" data-edge-label="Send" data-edge-key="0" data-change-context="subdued">
-          <path data-composition-edge-from="b" data-composition-edge-to="c" data-composition-points="177,205;271,205" d="M 177 205 L 271 205" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <g data-detail="context">
-          <rect x="204.8" y="185" width="38.4" height="18" rx="3" class="c-mask"/>
+          <rect x="204.8" y="185" width="38.4" height="14" rx="3" class="c-mask"/>
           <text x="224" y="195" class="t-muted" font-size="11" text-anchor="middle">Send</text>
         </g>
+          <path data-composition-edge-from="b" data-composition-edge-to="c" data-composition-points="177,205;271,205" d="M 177 205 L 271 205" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" stroke-linecap="round" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Segment Labels -->
@@ -61,42 +82,42 @@
         </g>
 
         <!-- Participants -->
-        <g id="node-a" data-node-id="a" data-node-label="甲方" tabindex="0" role="button" aria-label="聚焦甲方，时序参与者" aria-pressed="false" data-node-kind="external" data-node-context="时序参与者" data-change-context="subdued">
+        <g id="node-a" data-node-id="a" data-node-label="甲方" tabindex="0" role="button" aria-label="聚焦甲方，时序参与者" aria-pressed="false" data-node-kind="external" data-node-context="时序参与者" data-change-context="subdued" data-node-card="">
           <title>甲方 · 时序参与者</title>
-          <rect x="19" y="72" width="86" height="60" rx="6" class="c-mask"/>
-          <rect x="19" y="72" width="86" height="60" rx="6" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(25 78) scale(0.6875)">
+          <rect x="19" y="72" width="86" height="60" rx="8" class="c-mask"/>
+          <rect x="19" y="72" width="86" height="60" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(26 79) scale(0.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
           <text data-node-label="" x="62" y="106" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">甲方</text>
         </g>
 
-        <g id="node-b" data-node-id="b" data-node-label="乙方" tabindex="0" role="button" aria-label="聚焦乙方，时序参与者" aria-pressed="false" data-node-kind="backend" data-node-context="时序参与者" data-change-context="neighbour">
+        <g id="node-b" data-node-id="b" data-node-label="乙方" tabindex="0" role="button" aria-label="聚焦乙方，时序参与者" aria-pressed="false" data-node-kind="backend" data-node-context="时序参与者" data-change-context="neighbour" data-node-card="">
           <title>乙方 · 时序参与者</title>
-          <rect x="127" y="72" width="86" height="60" rx="6" class="c-mask"/>
-          <rect x="127" y="72" width="86" height="60" rx="6" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(133 78) scale(0.6875)">
+          <rect x="127" y="72" width="86" height="60" rx="8" class="c-mask"/>
+          <rect x="127" y="72" width="86" height="60" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(134 79) scale(0.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
           <text data-node-label="" x="170" y="106" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">乙方</text>
         </g>
 
-        <g id="node-c" data-node-id="c" data-node-label="丙方" tabindex="0" role="button" aria-label="聚焦丙方，时序参与者" aria-pressed="false" data-node-kind="cloud" data-node-context="时序参与者" data-change-context="neighbour">
+        <g id="node-c" data-node-id="c" data-node-label="丙方" tabindex="0" role="button" aria-label="聚焦丙方，时序参与者" aria-pressed="false" data-node-kind="cloud" data-node-context="时序参与者" data-change-context="neighbour" data-node-card="">
           <title>丙方 · 时序参与者</title>
-          <rect x="235" y="72" width="86" height="60" rx="6" class="c-mask"/>
-          <rect x="235" y="72" width="86" height="60" rx="6" class="c-cloud" data-animate="node" style="--step:2" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(241 78) scale(0.6875)">
+          <rect x="235" y="72" width="86" height="60" rx="8" class="c-mask"/>
+          <rect x="235" y="72" width="86" height="60" rx="8" class="c-cloud" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(242 79) scale(0.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
           <text data-node-label="" x="278" y="106" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">丙方</text>
         </g>
 
-        <g id="node-d" data-node-id="d" data-node-label="丁方" tabindex="0" role="button" aria-label="聚焦丁方，时序参与者" aria-pressed="false" data-node-kind="backend" data-node-context="时序参与者" data-change-context="subdued">
+        <g id="node-d" data-node-id="d" data-node-label="丁方" tabindex="0" role="button" aria-label="聚焦丁方，时序参与者" aria-pressed="false" data-node-kind="backend" data-node-context="时序参与者" data-change-context="subdued" data-node-card="">
           <title>丁方 · 时序参与者</title>
-          <rect x="343" y="72" width="86" height="60" rx="6" class="c-mask"/>
-          <rect x="343" y="72" width="86" height="60" rx="6" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(349 78) scale(0.6875)">
+          <rect x="343" y="72" width="86" height="60" rx="8" class="c-mask"/>
+          <rect x="343" y="72" width="86" height="60" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(350 79) scale(0.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
           <text data-node-label="" x="386" y="106" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">丁方</text>

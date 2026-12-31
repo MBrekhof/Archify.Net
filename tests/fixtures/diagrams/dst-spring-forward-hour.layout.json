@@ -3,7 +3,7 @@
   "diagram_type": "timeline",
   "viewBox": [
     856,
-    237
+    240
   ],
   "timezone": "America/New_York",
   "scalePxPerMinute": 3.489,
@@ -50,7 +50,7 @@
     {
       "id": "__all",
       "y": 112,
-      "height": 97,
+      "height": 100,
       "lineY": 136
     }
   ],
@@ -63,7 +63,7 @@
       "left": 74,
       "top": 152,
       "width": 80,
-      "height": 43,
+      "height": 46,
       "row": 0
     },
     {
@@ -74,7 +74,7 @@
       "left": 702,
       "top": 152,
       "width": 80,
-      "height": 43,
+      "height": 46,
       "row": 0
     }
   ]

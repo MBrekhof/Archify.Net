@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "ec4fe4afff200712293918d34146b13b64583cd4ba23a92697d5a6d044802f3f",
-    "bytes": 962237
+    "sha256": "98b88cab07848bf1ea852cdce5777ead63e92679f7d64597e15355de8c7a7f23",
+    "bytes": 891663
   },
   "checks": [
     {
@@ -110,8 +110,8 @@
             "artifactIndex": 19
           },
           "point": [
-            629.1000000000003,
-            407
+            629.1,
+            407.00000000000057
           ]
         },
         {
@@ -132,8 +132,8 @@
             "artifactIndex": 20
           },
           "point": [
-            629.0999999999999,
-            407
+            629.0999999999998,
+            407.00000000000057
           ]
         },
         {
@@ -220,7 +220,7 @@
             "artifactIndex": 19
           },
           "point": [
-            629.1000000000001,
+            629.1,
             486
           ]
         },
@@ -242,8 +242,8 @@
             "artifactIndex": 20
           },
           "point": [
-            645.2500000000001,
-            469.49999999999994
+            645.25,
+            469.4999999999986
           ]
         },
         {
@@ -265,7 +265,7 @@
           },
           "point": [
             637.25,
-            486
+            485.53846153846155
           ]
         },
         {
@@ -287,7 +287,7 @@
           },
           "point": [
             637.25,
-            544
+            543.9999999999999
           ]
         },
         {
@@ -309,7 +309,7 @@
           },
           "point": [
             637.25,
-            498.9999999999998
+            498.5730769230674
           ]
         },
         {
@@ -331,7 +331,7 @@
           },
           "point": [
             637.25,
-            469.5
+            469.0730769230674
           ]
         }
       ],
@@ -502,13 +502,13 @@
       "availableDiagramWidth": 930,
       "actualBudgetPx": 930,
       "limit": "legacy",
-      "requestedTargetPx": null,
-      "requestedTargetMet": null,
+      "requestedTargetPx": 10,
+      "requestedTargetMet": false,
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
         "kind": "node",
-        "id": "n00"
+        "id": "n07"
       },
       "minimumSourceTextPx": 7,
       "minimumProjectedTextPx": 6.078431372549019,

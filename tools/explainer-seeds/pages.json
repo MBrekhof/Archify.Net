@@ -6144,5 +6144,17 @@
       },
       {}
     ]
+  },
+  {
+    "name": "v350-chart-horizontal",
+    "call": "renderExplainer",
+    "draft": {
+      "text": "# Which service is slow? {#slow}\n\nThe API is fast.\n\n@meta locale=en allow_relative_links=true\n\n@source notes title=\"Notes\" url=./notes/latency.html\n\n## How slow? {#q}\n\nSee [the notes](./notes/latency.html) and the chart.[](source:notes)\n\n@chart type=bar data=latency.csv x=service y=p50,p99 unit=ms orientation=horizontal series=bar,line title=\"Latency by service\"\n"
+    },
+    "files": {
+      "latency.csv": {
+        "text": "service,p50,p99\n\"North, east\",12,40\nA much longer service name,18,95\nAPI,-4,30\n"
+      }
+    }
   }
 ]

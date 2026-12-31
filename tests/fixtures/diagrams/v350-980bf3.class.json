@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "types": [
+    {
+      "id": "first",
+      "label": "first",
+      "kind": "class",
+      "row": 0,
+      "col": 2
+    },
+    {
+      "id": "second",
+      "label": "second",
+      "kind": "class",
+      "row": 0,
+      "col": 2
+    },
+    {
+      "id": "sink",
+      "label": "sink",
+      "kind": "class",
+      "pos": [
+        380,
+        420
+      ],
+      "width": 360
+    }
+  ],
+  "relationships": [
+    {
+      "from": "second",
+      "to": "sink",
+      "kind": "association",
+      "label": "audit",
+      "labelAt": [
+        725,
+        280
+      ]
+    }
+  ],
+  "layout": {
+    "mode": "grid",
+    "gapX": 160,
+    "gapY": 80
+  },
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html"
+  }
+}

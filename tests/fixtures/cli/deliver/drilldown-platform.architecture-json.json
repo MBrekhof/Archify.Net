@@ -9,7 +9,7 @@
     "drilldown-platform.architecture.json": "upstream/examples/drilldown-platform.architecture.json"
   },
   "exit": 0,
-  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\drilldown-platform.architecture.json\",\n  \"output\": \"<WORK>\\\\examples\\\\drilldown-platform.html\",\n  \"specification\": {\n    \"sha256\": \"fb7a22436cb5193d651d2f1de0e963ea523d68d5921c33f2d7621baec6f585da\",\n    \"bytes\": 1720\n  },\n  \"artifact\": {\n    \"sha256\": \"1ffe1ab809547c2d21616ebd8b512970fbed92426845add6aa3952dbe80b9aec\",\n    \"bytes\": 929980\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"standard\",\n    \"compositionStatus\": \"pass\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\drilldown-platform.architecture.json\",\n  \"output\": \"<WORK>\\\\examples\\\\drilldown-platform.html\",\n  \"specification\": {\n    \"sha256\": \"fb7a22436cb5193d651d2f1de0e963ea523d68d5921c33f2d7621baec6f585da\",\n    \"bytes\": 1720\n  },\n  \"artifact\": {\n    \"sha256\": \"a8e12fab3b0246e00d2862aa657f8ee899bdf8f8dd4505fd074afc1694f0aa30\",\n    \"bytes\": 846404\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"standard\",\n    \"compositionStatus\": \"pass\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
   "stderr": "",
   "entries": [
     "drilldown-platform.architecture.json",
@@ -18,6 +18,6 @@
     "examples\\drilldown-platform.html"
   ],
   "sidecars": {
-    "examples\\drilldown-platform.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\drilldown-platform.architecture.json\",\n  \"output\": \"<WORK>\\\\examples\\\\drilldown-platform.html\",\n  \"specification\": {\n    \"sha256\": \"fb7a22436cb5193d651d2f1de0e963ea523d68d5921c33f2d7621baec6f585da\",\n    \"bytes\": 1720\n  },\n  \"artifact\": {\n    \"sha256\": \"1ffe1ab809547c2d21616ebd8b512970fbed92426845add6aa3952dbe80b9aec\",\n    \"bytes\": 929980\n  }\n}\n"
+    "examples\\drilldown-platform.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\drilldown-platform.architecture.json\",\n  \"output\": \"<WORK>\\\\examples\\\\drilldown-platform.html\",\n  \"specification\": {\n    \"sha256\": \"fb7a22436cb5193d651d2f1de0e963ea523d68d5921c33f2d7621baec6f585da\",\n    \"bytes\": 1720\n  },\n  \"artifact\": {\n    \"sha256\": \"a8e12fab3b0246e00d2862aa657f8ee899bdf8f8dd4505fd074afc1694f0aa30\",\n    \"bytes\": 846404\n  }\n}\n"
   }
 }

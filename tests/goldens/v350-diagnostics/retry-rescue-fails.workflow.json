@@ -1,0 +1,130 @@
+[
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase workflow edges[1] id \"e1\" \"n0\" -> \"n4\" crosses edges[3] id \"e3\" \"n5\" -> \"n1\" at [140, 654] (segments 2 and 1) — order independent branches consistently across lanes so their edges do not cross.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 1,
+      "id": "e1",
+      "from": "n0",
+      "to": "n4"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 3,
+        "id": "e3",
+        "from": "n5",
+        "to": "n1"
+      },
+      "point": [
+        140,
+        654
+      ],
+      "segmentIndex": 2,
+      "otherSegmentIndex": 1
+    },
+    "supportedFixes": [
+      "order independent branches consistently across lanes so their edges do not cross"
+    ]
+  },
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase workflow edges[1] id \"e1\" \"n0\" -> \"n4\" crosses edges[4] id \"e4\" \"n4\" -> \"n0\" at [130, 654] (segments 2 and 1) — order independent branches consistently across lanes so their edges do not cross.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 1,
+      "id": "e1",
+      "from": "n0",
+      "to": "n4"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 4,
+        "id": "e4",
+        "from": "n4",
+        "to": "n0"
+      },
+      "point": [
+        130,
+        654
+      ],
+      "segmentIndex": 2,
+      "otherSegmentIndex": 1
+    },
+    "supportedFixes": [
+      "order independent branches consistently across lanes so their edges do not cross"
+    ]
+  },
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase workflow edges[2] id \"e2\" \"n3\" -> \"n0\" crosses edges[7] id \"e7\" \"n5\" -> \"n2\" at [642, 533] (segments 0 and 1) — order independent branches consistently across lanes so their edges do not cross.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 2,
+      "id": "e2",
+      "from": "n3",
+      "to": "n0"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 7,
+        "id": "e7",
+        "from": "n5",
+        "to": "n2"
+      },
+      "point": [
+        642,
+        533
+      ],
+      "segmentIndex": 0,
+      "otherSegmentIndex": 1
+    },
+    "supportedFixes": [
+      "order independent branches consistently across lanes so their edges do not cross"
+    ]
+  },
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase workflow edges[3] id \"e3\" \"n5\" -> \"n1\" crosses edges[4] id \"e4\" \"n4\" -> \"n0\" at [140, 683] (segments 1 and 0) — order independent branches consistently across lanes so their edges do not cross.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 3,
+      "id": "e3",
+      "from": "n5",
+      "to": "n1"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 4,
+        "id": "e4",
+        "from": "n4",
+        "to": "n0"
+      },
+      "point": [
+        140,
+        683
+      ],
+      "segmentIndex": 1,
+      "otherSegmentIndex": 0
+    },
+    "supportedFixes": [
+      "order independent branches consistently across lanes so their edges do not cross"
+    ]
+  }
+]

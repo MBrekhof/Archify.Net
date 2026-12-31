@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Job processing",
+    "output": "jobs.html",
+    "quality_profile": "showcase",
+    "engineering_profile": "deployment-ownership"
+  },
+  "components": [
+    {
+      "id": "web",
+      "type": "backend",
+      "label": "web",
+      "sublabel": "Service",
+      "tag": "Team"
+    },
+    {
+      "id": "auth",
+      "type": "backend",
+      "label": "auth",
+      "sublabel": "Service",
+      "tag": "Team"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "api",
+      "sublabel": "Service",
+      "tag": "Team"
+    },
+    {
+      "id": "job",
+      "type": "backend",
+      "label": "job",
+      "sublabel": "Service",
+      "tag": "Team"
+    },
+    {
+      "id": "queue",
+      "type": "backend",
+      "label": "queue",
+      "sublabel": "Service",
+      "tag": "Team"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "worker",
+      "sublabel": "Service",
+      "tag": "Team"
+    }
+  ],
+  "connections": [
+    {
+      "from": "web",
+      "to": "auth",
+      "label": "Login"
+    },
+    {
+      "from": "auth",
+      "to": "api",
+      "label": "Check"
+    },
+    {
+      "from": "api",
+      "to": "job",
+      "label": "Start"
+    },
+    {
+      "from": "job",
+      "to": "queue",
+      "label": "Submit"
+    },
+    {
+      "from": "queue",
+      "to": "worker",
+      "label": "Claim"
+    },
+    {
+      "from": "api",
+      "to": "queue",
+      "label": "Push"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Apps",
+      "wraps": [
+        "web",
+        "auth",
+        "api"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Data",
+      "wraps": [
+        "job",
+        "queue",
+        "worker"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Private",
+      "wraps": [
+        "web"
+      ]
+    }
+  ]
+}

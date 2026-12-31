@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+      640,
+      320
+    ],
+    "legend": {
+      "mode": "all"
+    }
+  },
+  "types": [
+    {
+      "id": "a",
+      "label": "Service",
+      "kind": "class",
+      "pos": [
+        80,
+        180
+      ]
+    },
+    {
+      "id": "b",
+      "label": "Store",
+      "kind": "class",
+      "pos": [
+        90,
+        222
+      ]
+    }
+  ],
+  "relationships": []
+}

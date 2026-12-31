@@ -1,0 +1,34 @@
+[
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase class relationships[2] id \"af\" \"a\" -> \"f\" crosses relationships[6] id \"cd\" \"c\" -> \"d\" at [430, 175] (segments 2 and 0) — move the types so unrelated relationships use separate corridors.",
+    "subject": {
+      "diagramType": "class",
+      "collection": "relationships",
+      "index": 2,
+      "id": "af",
+      "from": "a",
+      "to": "f"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "class",
+        "collection": "relationships",
+        "index": 6,
+        "id": "cd",
+        "from": "c",
+        "to": "d"
+      },
+      "point": [
+        430,
+        175
+      ],
+      "segmentIndex": 2,
+      "otherSegmentIndex": 0
+    },
+    "supportedFixes": [
+      "move the types so unrelated relationships use separate corridors"
+    ]
+  }
+]

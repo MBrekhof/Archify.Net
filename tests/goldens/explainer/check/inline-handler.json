@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": false,
       "details": [
-        "17 unique DOM IDs"
+        "24 unique DOM IDs"
       ]
     },
     {
@@ -36,7 +36,7 @@
       "message": "Inline event attributes are not permitted.",
       "subject": {
         "input": "<html>",
-        "line": 531,
+        "line": 639,
         "component": "document",
         "id": "x"
       },
@@ -64,7 +64,7 @@
         "message": "Inline event attributes are not permitted.",
         "subject": {
           "input": "<html>",
-          "line": 531,
+          "line": 639,
           "component": "document",
           "id": "x"
         },

@@ -1,0 +1,22 @@
+{
+  "args": [
+    "deliver",
+    "architecture",
+    "deployment-grid.architecture.json",
+    "--json"
+  ],
+  "files": {
+    "deployment-grid.architecture.json": "upstream/examples/deployment-grid.architecture.json"
+  },
+  "exit": 0,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\deployment-grid.architecture.json\",\n  \"output\": \"<WORK>\\\\deployment-grid.html\",\n  \"specification\": {\n    \"sha256\": \"962bfbe0c2db102f939a686107bb2ed6ce22d9031dd296f6123255e04d849720\",\n    \"bytes\": 3108\n  },\n  \"artifact\": {\n    \"sha256\": \"e6b21d83aae2c9c69b8b98d987fc96c66edae00cd2a3b309011ad0ef5d749b14\",\n    \"bytes\": 875501\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"showcase\",\n    \"compositionStatus\": \"pass\",\n    \"engineeringProfile\": \"deployment-ownership\",\n    \"errors\": 0,\n    \"warnings\": 0\n  }\n}\n",
+  "stderr": "",
+  "entries": [
+    "deployment-grid.architecture.json",
+    "deployment-grid.delivery.json",
+    "deployment-grid.html"
+  ],
+  "sidecars": {
+    "deployment-grid.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\deployment-grid.architecture.json\",\n  \"output\": \"<WORK>\\\\deployment-grid.html\",\n  \"specification\": {\n    \"sha256\": \"962bfbe0c2db102f939a686107bb2ed6ce22d9031dd296f6123255e04d849720\",\n    \"bytes\": 3108\n  },\n  \"artifact\": {\n    \"sha256\": \"e6b21d83aae2c9c69b8b98d987fc96c66edae00cd2a3b309011ad0ef5d749b14\",\n    \"bytes\": 875501\n  }\n}\n"
+  }
+}

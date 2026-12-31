@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Stage space",
+    "output": "x.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Stage 0"
+    },
+    {
+      "label": "Stage 1"
+    },
+    {
+      "label": "Stage 2"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "security",
+      "label": "retry customer",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "n1",
+      "type": "external",
+      "label": "raw batch",
+      "stage": 0,
+      "row": 2
+    },
+    {
+      "id": "n2",
+      "type": "security",
+      "label": "raw raw",
+      "stage": 1,
+      "row": 0
+    },
+    {
+      "id": "n3",
+      "type": "frontend",
+      "label": "customer records",
+      "stage": 1,
+      "row": 1
+    },
+    {
+      "id": "n4",
+      "type": "frontend",
+      "label": "approved",
+      "stage": 2,
+      "row": 0
+    },
+    {
+      "id": "n5",
+      "type": "cloud",
+      "label": "events payload",
+      "stage": 2,
+      "row": 1
+    },
+    {
+      "id": "n6",
+      "type": "external",
+      "label": "events",
+      "stage": 2,
+      "row": 2
+    }
+  ],
+  "flows": [
+    {
+      "from": "n0",
+      "to": "n6",
+      "label": "approved"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "label": "audit payload validated events"
+    },
+    {
+      "from": "n3",
+      "to": "n2",
+      "label": "customer"
+    },
+    {
+      "from": "n3",
+      "to": "n6",
+      "label": "audit daily"
+    }
+  ]
+}

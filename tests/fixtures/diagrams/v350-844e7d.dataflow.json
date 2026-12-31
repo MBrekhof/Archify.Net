@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Complete payload contract",
+    "output": "diagram.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      480,
+      398
+    ]
+  },
+  "stages": [
+    {
+      "label": "Source"
+    },
+    {
+      "label": "Sink"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "source",
+      "type": "backend",
+      "label": "Source",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "sink",
+      "type": "backend",
+      "label": "Sink",
+      "stage": 1,
+      "row": 0
+    },
+    {
+      "id": "archive",
+      "type": "backend",
+      "label": "Archive",
+      "stage": 1,
+      "row": 1
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow",
+      "from": "sink",
+      "to": "archive",
+      "label": "versioned transaction payload contract with account identifiers, settlement metadata and durable audit references"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "entities": [
+    {
+      "id": "alpha",
+      "label": "A",
+      "row": 0,
+      "col": 0,
+      "width": 80,
+      "tag": "Customer account ownership"
+    },
+    {
+      "id": "beta",
+      "label": "B",
+      "row": 0,
+      "col": 1,
+      "width": 80,
+      "tag": "Beta domain"
+    }
+  ],
+  "relationships": [],
+  "layout": {
+    "mode": "grid",
+    "gapX": 1
+  },
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html"
+  }
+}

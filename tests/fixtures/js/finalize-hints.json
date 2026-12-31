@@ -1,0 +1,1070 @@
+[
+  {
+    "name": "dataflow-rows",
+    "receipt": {
+      "ok": true,
+      "type": "dataflow",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "resolvedCrossovers": 1
+              },
+              "routeReview": {
+                "crossings": [
+                  {
+                    "left": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "right": {
+                      "from": "c",
+                      "to": "d"
+                    }
+                  }
+                ],
+                "detours": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "candidate": {
+      "nodes": [
+        {
+          "id": "a",
+          "stage": 0,
+          "row": 0
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": {
+      "action": "inspect-route-readability",
+      "signals": {
+        "resolvedCrossovers": 1
+      },
+      "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+      "affectedRoutes": {
+        "crossings": [
+          {
+            "left": {
+              "from": "a",
+              "to": "b"
+            },
+            "right": {
+              "from": "c",
+              "to": "d"
+            }
+          }
+        ],
+        "detours": [],
+        "truncated": false
+      },
+      "repair": "For an unclear path, try automatic placement on a copy. Remove optional nodes[].row values in the affected stages, including those crossed by a bypass. Keep each node in its stage. Preserve user-fixed geometry and every relationship, member and source. Rerun finalize once and compare the routes."
+    },
+    "timing": null
+  },
+  {
+    "name": "dataflow-rows-frozen",
+    "receipt": {
+      "ok": true,
+      "type": "dataflow",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "resolvedCrossovers": 1
+              },
+              "routeReview": {
+                "crossings": [
+                  {
+                    "left": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "right": {
+                      "from": "c",
+                      "to": "d"
+                    }
+                  }
+                ],
+                "detours": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "candidate": {
+      "nodes": [
+        {
+          "id": "a",
+          "stage": 0,
+          "row": 0
+        }
+      ]
+    },
+    "frozen": true,
+    "visual": {
+      "action": "inspect-route-readability",
+      "signals": {
+        "resolvedCrossovers": 1
+      },
+      "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+      "affectedRoutes": {
+        "crossings": [
+          {
+            "left": {
+              "from": "a",
+              "to": "b"
+            },
+            "right": {
+              "from": "c",
+              "to": "d"
+            }
+          }
+        ],
+        "detours": [],
+        "truncated": false
+      },
+      "repair": "Trace these relationships at desktop size. Keep the frozen candidate unchanged and report any unclear paths."
+    },
+    "timing": null
+  },
+  {
+    "name": "dataflow-no-rows",
+    "receipt": {
+      "ok": true,
+      "type": "dataflow",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "resolvedCrossovers": 1
+              },
+              "routeReview": {
+                "crossings": [
+                  {
+                    "left": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "right": {
+                      "from": "c",
+                      "to": "d"
+                    }
+                  }
+                ],
+                "detours": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "candidate": {
+      "nodes": [
+        {
+          "id": "a",
+          "stage": 0
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": {
+      "action": "inspect-route-readability",
+      "signals": {
+        "resolvedCrossovers": 1
+      },
+      "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+      "affectedRoutes": {
+        "crossings": [
+          {
+            "left": {
+              "from": "a",
+              "to": "b"
+            },
+            "right": {
+              "from": "c",
+              "to": "d"
+            }
+          }
+        ],
+        "detours": [],
+        "truncated": false
+      },
+      "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+    },
+    "timing": null
+  },
+  {
+    "name": "class-cells",
+    "receipt": {
+      "ok": true,
+      "type": "class",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "routesOverSuggestedBends": 1
+              },
+              "routeReview": {
+                "crossings": [],
+                "detours": [
+                  {
+                    "relationship": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "bends": 3
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "candidate": {
+      "types": [
+        {
+          "id": "a",
+          "row": 0,
+          "col": 0
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": {
+      "action": "inspect-route-readability",
+      "signals": {
+        "routesOverSuggestedBends": 1
+      },
+      "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+      "affectedRoutes": {
+        "crossings": [],
+        "detours": [
+          {
+            "relationship": {
+              "from": "a",
+              "to": "b"
+            },
+            "bends": 3
+          }
+        ],
+        "truncated": false
+      },
+      "repair": "For an unclear path, try automatic placement on a copy. If all cells are optional and no pos, canvas, route, side or label is pinned, remove types[].row and types[].col from every type together. Preserve user-fixed geometry and every relationship, member and source. Rerun finalize once and compare the routes."
+    },
+    "timing": null
+  },
+  {
+    "name": "class-pos",
+    "receipt": {
+      "ok": true,
+      "type": "class",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "routesOverSuggestedBends": 1
+              },
+              "routeReview": {
+                "crossings": [],
+                "detours": [
+                  {
+                    "relationship": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "bends": 3
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "candidate": {
+      "types": [
+        {
+          "pos": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": {
+      "action": "inspect-route-readability",
+      "signals": {
+        "routesOverSuggestedBends": 1
+      },
+      "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+      "affectedRoutes": {
+        "crossings": [],
+        "detours": [
+          {
+            "relationship": {
+              "from": "a",
+              "to": "b"
+            },
+            "bends": 3
+          }
+        ],
+        "truncated": false
+      },
+      "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+    },
+    "timing": null
+  },
+  {
+    "name": "class-stretch",
+    "receipt": {
+      "ok": true,
+      "type": "class",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "routesOverSuggestedStretch": 1
+              },
+              "routeReview": {
+                "crossings": [],
+                "detours": [
+                  {
+                    "relationship": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "bends": 3
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "candidate": {
+      "types": [
+        {
+          "id": "a",
+          "col": 0
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": {
+      "action": "inspect-route-readability",
+      "signals": {
+        "routesOverSuggestedStretch": 1
+      },
+      "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+      "affectedRoutes": {
+        "crossings": [],
+        "detours": [
+          {
+            "relationship": {
+              "from": "a",
+              "to": "b"
+            },
+            "bends": 3
+          }
+        ],
+        "truncated": false
+      },
+      "repair": "For an unclear path, try automatic placement on a copy. If all cells are optional and no pos, canvas, route, side or label is pinned, remove types[].row and types[].col from every type together. Preserve user-fixed geometry and every relationship, member and source. Rerun finalize once and compare the routes."
+    },
+    "timing": null
+  },
+  {
+    "name": "class-no-signal",
+    "receipt": {
+      "ok": true,
+      "type": "class",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {},
+              "routeReview": {
+                "crossings": [],
+                "detours": [
+                  {
+                    "relationship": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "bends": 3
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "candidate": {
+      "types": [
+        {
+          "id": "a",
+          "row": 0,
+          "col": 0
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": null,
+    "timing": null
+  },
+  {
+    "name": "gap-default-unit",
+    "receipt": {
+      "ok": true,
+      "type": "waterfall"
+    },
+    "candidate": {
+      "spans": [
+        {
+          "id": "request",
+          "name": "Read records",
+          "start": 0,
+          "end": 96
+        },
+        {
+          "id": "close",
+          "name": "Close",
+          "parent": "request",
+          "start": 86,
+          "duration": 10
+        },
+        {
+          "id": "read",
+          "name": "Read",
+          "parent": "request",
+          "start": 0,
+          "end": 40
+        },
+        {
+          "id": "format",
+          "name": "Format",
+          "parent": "request",
+          "start": 40,
+          "duration": 12
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": null,
+    "timing": {
+      "action": "inspect-unattributed-time",
+      "evidence": {
+        "parentId": "request",
+        "parentLabel": "Read records",
+        "start": 52,
+        "end": 86,
+        "duration": 34,
+        "parentDuration": 96,
+        "unit": "ms",
+        "share": 0.3541666666666667
+      },
+      "reason": "Direct children leave 52–86 ms unattributed (34 ms, 35.42% of request).",
+      "repair": "Verify instrumentation or explain the unattributed time. Preserve measured spans. Do not infer idle time or hidden work."
+    }
+  },
+  {
+    "name": "gap-default-unit-frozen",
+    "receipt": {
+      "ok": true,
+      "type": "waterfall"
+    },
+    "candidate": {
+      "spans": [
+        {
+          "id": "request",
+          "name": "Read records",
+          "start": 0,
+          "end": 96
+        },
+        {
+          "id": "close",
+          "name": "Close",
+          "parent": "request",
+          "start": 86,
+          "duration": 10
+        },
+        {
+          "id": "read",
+          "name": "Read",
+          "parent": "request",
+          "start": 0,
+          "end": 40
+        },
+        {
+          "id": "format",
+          "name": "Format",
+          "parent": "request",
+          "start": 40,
+          "duration": 12
+        }
+      ]
+    },
+    "frozen": true,
+    "visual": null,
+    "timing": {
+      "action": "inspect-unattributed-time",
+      "evidence": {
+        "parentId": "request",
+        "parentLabel": "Read records",
+        "start": 52,
+        "end": 86,
+        "duration": 34,
+        "parentDuration": 96,
+        "unit": "ms",
+        "share": 0.3541666666666667
+      },
+      "reason": "Direct children leave 52–86 ms unattributed (34 ms, 35.42% of request).",
+      "repair": "Verify instrumentation or explain the unattributed time. Preserve measured spans. Do not infer idle time or hidden work. Keep the frozen candidate unchanged."
+    }
+  },
+  {
+    "name": "gap-quarter-clipped",
+    "receipt": {
+      "ok": true,
+      "type": "waterfall"
+    },
+    "candidate": {
+      "meta": {
+        "unit": "us",
+        "evidence": "measured"
+      },
+      "spans": [
+        {
+          "id": "root",
+          "name": "Batch",
+          "start": 10,
+          "duration": 100
+        },
+        {
+          "id": "c0",
+          "parent": "root",
+          "start": 0,
+          "end": 20
+        },
+        {
+          "id": "c1",
+          "parent": "root",
+          "start": 30,
+          "end": 50
+        },
+        {
+          "id": "c2",
+          "parent": "root",
+          "start": 75,
+          "end": 120
+        },
+        {
+          "id": "c3",
+          "parent": "c1",
+          "start": 50,
+          "end": 75
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": null,
+    "timing": {
+      "action": "inspect-unattributed-time",
+      "evidence": {
+        "parentId": "root",
+        "parentLabel": "Batch",
+        "start": 50,
+        "end": 75,
+        "duration": 25,
+        "parentDuration": 100,
+        "unit": "us",
+        "share": 0.25
+      },
+      "reason": "Direct children leave 50–75 us unattributed (25 us, 25.00% of root).",
+      "repair": "Verify instrumentation or explain the unattributed time. Preserve measured spans. Do not infer idle time or hidden work."
+    }
+  },
+  {
+    "name": "gap-incomplete-covers",
+    "receipt": {
+      "ok": true,
+      "type": "waterfall"
+    },
+    "candidate": {
+      "meta": {
+        "unit": "us",
+        "evidence": "measured"
+      },
+      "spans": [
+        {
+          "id": "root",
+          "name": "Batch",
+          "start": 0,
+          "end": 100
+        },
+        {
+          "id": "c0",
+          "parent": "root",
+          "start": 0,
+          "end": 20
+        },
+        {
+          "id": "c1",
+          "parent": "root",
+          "start": 70,
+          "end": 100
+        },
+        {
+          "id": "c2",
+          "parent": "root",
+          "start": 20,
+          "status": "incomplete"
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": null,
+    "timing": null
+  },
+  {
+    "name": "gap-incomplete-trims",
+    "receipt": {
+      "ok": true,
+      "type": "waterfall"
+    },
+    "candidate": {
+      "meta": {
+        "unit": "us",
+        "evidence": "measured"
+      },
+      "spans": [
+        {
+          "id": "root",
+          "name": "Batch",
+          "start": 0,
+          "end": 100
+        },
+        {
+          "id": "c0",
+          "parent": "root",
+          "start": 0,
+          "end": 20
+        },
+        {
+          "id": "c1",
+          "parent": "root",
+          "start": 70,
+          "end": 100
+        },
+        {
+          "id": "c2",
+          "parent": "root",
+          "start": 50,
+          "status": "incomplete"
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": null,
+    "timing": {
+      "action": "inspect-unattributed-time",
+      "evidence": {
+        "parentId": "root",
+        "parentLabel": "Batch",
+        "start": 20,
+        "end": 50,
+        "duration": 30,
+        "parentDuration": 100,
+        "unit": "us",
+        "share": 0.3
+      },
+      "reason": "Direct children leave 20–50 us unattributed (30 us, 30.00% of root).",
+      "repair": "Verify instrumentation or explain the unattributed time. Preserve measured spans. Do not infer idle time or hidden work."
+    }
+  },
+  {
+    "name": "gap-instant",
+    "receipt": {
+      "ok": true,
+      "type": "waterfall"
+    },
+    "candidate": {
+      "meta": {
+        "unit": "us",
+        "evidence": "measured"
+      },
+      "spans": [
+        {
+          "id": "root",
+          "name": "Batch",
+          "start": 0,
+          "end": 100
+        },
+        {
+          "id": "c0",
+          "parent": "root",
+          "start": 10,
+          "end": 10
+        },
+        {
+          "id": "c1",
+          "parent": "root",
+          "start": 75,
+          "end": 100
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": null,
+    "timing": {
+      "action": "inspect-unattributed-time",
+      "evidence": {
+        "parentId": "root",
+        "parentLabel": "Batch",
+        "start": 10,
+        "end": 75,
+        "duration": 65,
+        "parentDuration": 100,
+        "unit": "us",
+        "share": 0.65
+      },
+      "reason": "Direct children leave 10–75 us unattributed (65 us, 65.00% of root).",
+      "repair": "Verify instrumentation or explain the unattributed time. Preserve measured spans. Do not infer idle time or hidden work."
+    }
+  },
+  {
+    "name": "gap-later-larger",
+    "receipt": {
+      "ok": true,
+      "type": "waterfall"
+    },
+    "candidate": {
+      "meta": {
+        "unit": "us",
+        "evidence": "measured"
+      },
+      "spans": [
+        {
+          "id": "root",
+          "name": "Batch",
+          "start": 10,
+          "duration": 100
+        },
+        {
+          "id": "c0",
+          "parent": "root",
+          "start": 10,
+          "end": 20
+        },
+        {
+          "id": "c1",
+          "parent": "root",
+          "start": 45,
+          "end": 50
+        },
+        {
+          "id": "c2",
+          "parent": "root",
+          "start": 80,
+          "end": 100
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": null,
+    "timing": {
+      "action": "inspect-unattributed-time",
+      "evidence": {
+        "parentId": "root",
+        "parentLabel": "Batch",
+        "start": 50,
+        "end": 80,
+        "duration": 30,
+        "parentDuration": 100,
+        "unit": "us",
+        "share": 0.3
+      },
+      "reason": "Direct children leave 50–80 us unattributed (30 us, 30.00% of root).",
+      "repair": "Verify instrumentation or explain the unattributed time. Preserve measured spans. Do not infer idle time or hidden work."
+    }
+  },
+  {
+    "name": "gap-nested",
+    "receipt": {
+      "ok": true,
+      "type": "waterfall"
+    },
+    "candidate": {
+      "meta": {
+        "unit": "us",
+        "evidence": "measured"
+      },
+      "spans": [
+        {
+          "id": "root",
+          "name": "Batch",
+          "start": 10,
+          "duration": 100
+        },
+        {
+          "id": "c0",
+          "parent": "root",
+          "start": 20,
+          "end": 60
+        },
+        {
+          "id": "c1",
+          "parent": "c0",
+          "start": 20,
+          "end": 30
+        },
+        {
+          "id": "c2",
+          "parent": "c0",
+          "start": 40,
+          "end": 60
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": null,
+    "timing": {
+      "action": "inspect-unattributed-time",
+      "evidence": {
+        "parentId": "c0",
+        "start": 30,
+        "end": 40,
+        "duration": 10,
+        "parentDuration": 40,
+        "unit": "us",
+        "share": 0.25
+      },
+      "reason": "Direct children leave 30–40 us unattributed (10 us, 25.00% of c0).",
+      "repair": "Verify instrumentation or explain the unattributed time. Preserve measured spans. Do not infer idle time or hidden work."
+    }
+  },
+  {
+    "name": "gap-fractional",
+    "receipt": {
+      "ok": true,
+      "type": "waterfall"
+    },
+    "candidate": {
+      "meta": {
+        "unit": "us",
+        "evidence": "measured"
+      },
+      "spans": [
+        {
+          "id": "root",
+          "name": "Batch",
+          "start": 5,
+          "end": 5.4
+        },
+        {
+          "id": "c0",
+          "parent": "root",
+          "start": 5,
+          "end": 5.2
+        },
+        {
+          "id": "c1",
+          "parent": "root",
+          "start": 5.3,
+          "end": 5.4
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": null,
+    "timing": {
+      "action": "inspect-unattributed-time",
+      "evidence": {
+        "parentId": "root",
+        "parentLabel": "Batch",
+        "start": 5.2,
+        "end": 5.3,
+        "duration": 0.09999999999999964,
+        "parentDuration": 0.40000000000000036,
+        "unit": "us",
+        "share": 0.2499999999999989
+      },
+      "reason": "Direct children leave 5.2–5.3 us unattributed (0.1 us, 25.00% of root).",
+      "repair": "Verify instrumentation or explain the unattributed time. Preserve measured spans. Do not infer idle time or hidden work."
+    }
+  },
+  {
+    "name": "gap-offset-quarter",
+    "receipt": {
+      "ok": true,
+      "type": "waterfall"
+    },
+    "candidate": {
+      "meta": {
+        "unit": "us",
+        "evidence": "measured"
+      },
+      "spans": [
+        {
+          "id": "root",
+          "name": "Batch",
+          "start": 5000,
+          "end": 5000.4
+        },
+        {
+          "id": "c0",
+          "parent": "root",
+          "start": 5000,
+          "end": 5000.1
+        },
+        {
+          "id": "c1",
+          "parent": "root",
+          "start": 5000.2,
+          "end": 5000.4
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": null,
+    "timing": {
+      "action": "inspect-unattributed-time",
+      "evidence": {
+        "parentId": "root",
+        "parentLabel": "Batch",
+        "start": 5000.1,
+        "end": 5000.2,
+        "duration": 0.0999999999994543,
+        "parentDuration": 0.3999999999996362,
+        "unit": "us",
+        "share": 0.24999999999886313
+      },
+      "reason": "Direct children leave 5000.1–5000.2 us unattributed (0.0999999999995 us, 25.00% of root).",
+      "repair": "Verify instrumentation or explain the unattributed time. Preserve measured spans. Do not infer idle time or hidden work."
+    }
+  },
+  {
+    "name": "gap-offset-below",
+    "receipt": {
+      "ok": true,
+      "type": "waterfall"
+    },
+    "candidate": {
+      "meta": {
+        "unit": "us",
+        "evidence": "measured"
+      },
+      "spans": [
+        {
+          "id": "root",
+          "name": "Batch",
+          "start": 5000,
+          "end": 5000.4
+        },
+        {
+          "id": "c0",
+          "parent": "root",
+          "start": 5000,
+          "end": 5000.1001
+        },
+        {
+          "id": "c1",
+          "parent": "root",
+          "start": 5000.2,
+          "end": 5000.4
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": null,
+    "timing": null
+  },
+  {
+    "name": "gap-large-offset",
+    "receipt": {
+      "ok": true,
+      "type": "waterfall"
+    },
+    "candidate": {
+      "meta": {
+        "unit": "us",
+        "evidence": "measured"
+      },
+      "spans": [
+        {
+          "id": "root",
+          "name": "Batch",
+          "start": 10000000000000000,
+          "duration": 10
+        },
+        {
+          "id": "c0",
+          "parent": "root",
+          "start": 10000000000000000,
+          "end": 10000000000000002
+        },
+        {
+          "id": "c1",
+          "parent": "root",
+          "start": 10000000000000004,
+          "end": 10000000000000010
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": null,
+    "timing": null
+  },
+  {
+    "name": "gap-below-quarter",
+    "receipt": {
+      "ok": true,
+      "type": "waterfall"
+    },
+    "candidate": {
+      "meta": {
+        "unit": "us",
+        "evidence": "measured"
+      },
+      "spans": [
+        {
+          "id": "root",
+          "name": "Batch",
+          "start": 10,
+          "duration": 100
+        },
+        {
+          "id": "c0",
+          "parent": "root",
+          "start": 10,
+          "end": 40
+        },
+        {
+          "id": "c1",
+          "parent": "root",
+          "start": 64.99,
+          "end": 110
+        }
+      ]
+    },
+    "frozen": false,
+    "visual": null,
+    "timing": null
+  }
+]

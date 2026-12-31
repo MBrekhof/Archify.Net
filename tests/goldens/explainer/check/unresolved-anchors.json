@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": false,
       "details": [
-        "17 unique DOM IDs"
+        "24 unique DOM IDs"
       ]
     },
     {
@@ -36,7 +36,7 @@
       "message": "Unresolved anchor: #nowhere.",
       "subject": {
         "input": "<html>",
-        "line": 532,
+        "line": 640,
         "component": "reference"
       },
       "evidence": {
@@ -53,7 +53,7 @@
       "message": "Unresolved anchor: #%E0%A4%A.",
       "subject": {
         "input": "<html>",
-        "line": 534,
+        "line": 642,
         "component": "reference"
       },
       "evidence": {
@@ -80,7 +80,7 @@
         "message": "Unresolved anchor: #nowhere.",
         "subject": {
           "input": "<html>",
-          "line": 532,
+          "line": 640,
           "component": "reference"
         },
         "evidence": {
@@ -97,7 +97,7 @@
         "message": "Unresolved anchor: #%E0%A4%A.",
         "subject": {
           "input": "<html>",
-          "line": 534,
+          "line": 642,
           "component": "reference"
         },
         "evidence": {

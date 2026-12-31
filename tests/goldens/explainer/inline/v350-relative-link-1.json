@@ -1,0 +1,24 @@
+{
+  "tokens": [
+    {
+      "type": "link",
+      "label": "page",
+      "href": "./a/b.html",
+      "reference": {
+        "kind": "local-page",
+        "url": "./a/b.html",
+        "offset": 0,
+        "end": 18
+      }
+    }
+  ],
+  "references": [
+    {
+      "kind": "local-page",
+      "url": "./a/b.html",
+      "offset": 0,
+      "end": 18
+    }
+  ],
+  "diagnostics": []
+}

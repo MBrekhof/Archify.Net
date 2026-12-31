@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+      1080,
+      480
+    ],
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "participants": [
+    {
+      "id": "api",
+      "label": "API",
+      "type": "backend"
+    },
+    {
+      "id": "db",
+      "label": "Store",
+      "type": "database"
+    }
+  ],
+  "messages": [
+    {
+      "from": "api",
+      "to": "db",
+      "label": "Query",
+      "y": 178
+    }
+  ],
+  "activations": [
+    {
+      "participant": "db",
+      "from": -20,
+      "to": 512
+    }
+  ]
+}

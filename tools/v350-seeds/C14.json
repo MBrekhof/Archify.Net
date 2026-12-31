@@ -1,0 +1,2785 @@
+[
+ {
+  "type": "workflow",
+  "name": "8ae87e",
+  "source": "upstream test/workflow-entry-overlap.test.mjs; covers shared/geometry.mjs#sameReversedEntrySpan, workflow/workflow-validation.mjs#hasReadableRoutePin, workflow/workflow-validation.mjs#receiptSegmentIndex",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Entry overlap",
+    "output": "route.html"
+   },
+   "lanes": [
+    {
+     "id": "req",
+     "label": "Requests"
+    },
+    {
+     "id": "svc",
+     "label": "Services"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "req0",
+     "lane": "req",
+     "col": 0,
+     "type": "external",
+     "label": "Client"
+    },
+    {
+     "id": "req1",
+     "lane": "req",
+     "col": 1,
+     "type": "backend",
+     "label": "Gateway"
+    },
+    {
+     "id": "req2",
+     "lane": "req",
+     "col": 2,
+     "type": "backend",
+     "label": "Auth"
+    },
+    {
+     "id": "svc2",
+     "lane": "svc",
+     "col": 2,
+     "type": "backend",
+     "label": "Stock"
+    },
+    {
+     "id": "svc3",
+     "lane": "svc",
+     "col": 3,
+     "type": "backend",
+     "label": "Payments"
+    }
+   ],
+   "edges": [
+    {
+     "id": "req0-req1",
+     "from": "req0",
+     "to": "req1",
+     "label": "next"
+    },
+    {
+     "id": "req1-req2",
+     "from": "req1",
+     "to": "req2",
+     "label": "next"
+    },
+    {
+     "id": "req0-req2",
+     "from": "req0",
+     "to": "req2",
+     "label": "skip"
+    },
+    {
+     "id": "req2-svc2",
+     "from": "req2",
+     "to": "svc2",
+     "label": "check",
+     "fromSide": "left",
+     "toSide": "top"
+    },
+    {
+     "id": "svc2-svc3",
+     "from": "svc2",
+     "to": "svc3",
+     "label": "next"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "75248c",
+  "source": "upstream test/workflow-placement-repair.test.mjs; covers workflow/workflow-compiler.mjs#proposals, workflow/workflow-placement-repair.mjs#height, workflow/workflow-placement-repair.mjs#rankedWorkflowPlacement",
+  "reach": "workflow/node-overlap",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Review an application",
+    "output": "application.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "intake",
+     "label": "intake"
+    },
+    {
+     "id": "review",
+     "label": "review"
+    },
+    {
+     "id": "notify",
+     "label": "notify"
+    }
+   ],
+   "mainPath": [
+    "submit",
+    "review",
+    "approve",
+    "notify"
+   ],
+   "nodes": [
+    {
+     "id": "submit",
+     "col": 0,
+     "lane": "intake",
+     "label": "Application UI",
+     "type": "backend",
+     "width": 100,
+     "height": 52,
+     "brand": "github"
+    },
+    {
+     "id": "review",
+     "col": 1,
+     "lane": "review",
+     "label": "review",
+     "type": "backend",
+     "width": 100,
+     "height": 52
+    },
+    {
+     "id": "approve",
+     "col": 1,
+     "lane": "review",
+     "label": "approve",
+     "type": "backend",
+     "width": 100,
+     "height": 52
+    },
+    {
+     "id": "notify",
+     "col": 2,
+     "lane": "notify",
+     "label": "notify",
+     "type": "backend",
+     "width": 100,
+     "height": 52
+    },
+    {
+     "id": "inspect",
+     "col": 1,
+     "lane": "review",
+     "label": "inspect",
+     "type": "backend",
+     "width": 100,
+     "height": 52
+    },
+    {
+     "id": "reject",
+     "col": 0,
+     "lane": "intake",
+     "label": "reject",
+     "type": "backend",
+     "width": 100,
+     "height": 52
+    }
+   ],
+   "edges": [
+    {
+     "id": "submit-review",
+     "from": "submit",
+     "to": "review",
+     "label": ""
+    },
+    {
+     "id": "review-approve",
+     "from": "review",
+     "to": "approve",
+     "label": "Approved"
+    },
+    {
+     "id": "approve-notify",
+     "from": "approve",
+     "to": "notify",
+     "label": ""
+    },
+    {
+     "id": "review-inspect",
+     "from": "review",
+     "to": "inspect",
+     "label": "Check"
+    },
+    {
+     "id": "submit-reject",
+     "from": "submit",
+     "to": "reject",
+     "label": "Withdrawn"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "fa6694",
+  "source": "upstream test/workflow-compiler-hard-contract.test.mjs; covers workflow/workflow-routing.mjs#verifiedGroupPlacementFix, workflow/workflow-routing.mjs#members",
+  "reach": "workflow/route-preset-conflict",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Workflow compiler hard-contract fixture",
+    "output": "workflow-hard-contract.html",
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "lanes": [
+    {
+     "id": "signals",
+     "label": "Signals"
+    },
+    {
+     "id": "responders",
+     "label": "Response"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "alert",
+     "lane": "signals",
+     "col": 0,
+     "type": "messagebus",
+     "label": "Alert"
+    },
+    {
+     "id": "page",
+     "lane": "responders",
+     "col": 1,
+     "type": "external",
+     "label": "Page"
+    }
+   ],
+   "edges": [
+    {
+     "from": "alert",
+     "to": "page",
+     "route": "drop",
+     "fromSide": "bottom",
+     "toSide": "top"
+    }
+   ],
+   "groups": [
+    {
+     "id": "aother",
+     "label": "Incident command",
+     "lane": "responders",
+     "fromCol": 0,
+     "toCol": 2
+    },
+    {
+     "id": "zcommand",
+     "label": "Incident command",
+     "lane": "responders",
+     "fromCol": 1,
+     "toCol": 1
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "eb0b81",
+  "source": "upstream test/workflow-vertical-stack.test.mjs; covers workflow/workflow-pins.mjs#order, workflow/workflow-compiler.mjs#stackExitPassage, workflow/workflow-compiler.mjs#stage, workflow/workflow-compiler.mjs#attempt, workflow/workflow-routing.mjs#stackExitPlan",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Release review",
+    "output": "release.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "flow",
+     "label": "Release flow"
+    },
+    {
+     "id": "outcomes",
+     "label": "Stops and recovery",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "start",
+     "label": "start",
+     "type": "backend",
+     "lane": "flow",
+     "col": 0,
+     "width": 144
+    },
+    {
+     "id": "read",
+     "label": "read",
+     "type": "backend",
+     "lane": "flow",
+     "col": 0,
+     "width": 168
+    },
+    {
+     "id": "plan",
+     "label": "plan",
+     "type": "backend",
+     "lane": "flow",
+     "col": 0,
+     "width": 136
+    },
+    {
+     "id": "inspect",
+     "label": "inspect",
+     "type": "backend",
+     "lane": "flow",
+     "col": 0,
+     "width": 128
+    },
+    {
+     "id": "approve",
+     "label": "approve",
+     "type": "backend",
+     "lane": "flow",
+     "col": 0,
+     "width": 96
+    },
+    {
+     "id": "preflight",
+     "label": "preflight",
+     "type": "backend",
+     "lane": "flow",
+     "col": 0,
+     "width": 168
+    },
+    {
+     "id": "deploy",
+     "label": "deploy",
+     "type": "backend",
+     "lane": "flow",
+     "col": 0,
+     "width": 112
+    },
+    {
+     "id": "receipt",
+     "label": "receipt",
+     "type": "backend",
+     "lane": "flow",
+     "col": 0,
+     "width": 144
+    },
+    {
+     "id": "undo",
+     "label": "undo",
+     "type": "backend",
+     "lane": "flow",
+     "col": 0,
+     "width": 96
+    },
+    {
+     "id": "validate",
+     "label": "validate",
+     "type": "backend",
+     "lane": "flow",
+     "col": 0,
+     "width": 144
+    },
+    {
+     "id": "restore",
+     "label": "restore",
+     "type": "backend",
+     "lane": "flow",
+     "col": 0,
+     "width": 144
+    },
+    {
+     "id": "finish",
+     "label": "finish",
+     "type": "backend",
+     "lane": "flow",
+     "col": 0,
+     "width": 144
+    },
+    {
+     "id": "blocked",
+     "label": "blocked",
+     "type": "backend",
+     "lane": "outcomes",
+     "col": 0,
+     "width": 120
+    },
+    {
+     "id": "declined",
+     "label": "declined",
+     "type": "backend",
+     "lane": "outcomes",
+     "col": 1,
+     "width": 96
+    },
+    {
+     "id": "reverted",
+     "label": "reverted",
+     "type": "backend",
+     "lane": "outcomes",
+     "col": 2,
+     "width": 128
+    },
+    {
+     "id": "help",
+     "label": "help",
+     "type": "backend",
+     "lane": "outcomes",
+     "col": 3,
+     "width": 160
+    }
+   ],
+   "edges": [
+    {
+     "from": "start",
+     "to": "read"
+    },
+    {
+     "from": "read",
+     "to": "plan"
+    },
+    {
+     "from": "plan",
+     "to": "inspect"
+    },
+    {
+     "from": "inspect",
+     "to": "approve"
+    },
+    {
+     "from": "approve",
+     "to": "preflight"
+    },
+    {
+     "from": "preflight",
+     "to": "deploy"
+    },
+    {
+     "from": "deploy",
+     "to": "receipt"
+    },
+    {
+     "from": "receipt",
+     "to": "undo"
+    },
+    {
+     "from": "undo",
+     "to": "validate"
+    },
+    {
+     "from": "validate",
+     "to": "restore"
+    },
+    {
+     "from": "restore",
+     "to": "finish"
+    },
+    {
+     "from": "plan",
+     "to": "blocked",
+     "label": "invalid release",
+     "role": "error"
+    },
+    {
+     "from": "approve",
+     "to": "declined",
+     "label": "declined",
+     "role": "error"
+    },
+    {
+     "from": "preflight",
+     "to": "blocked",
+     "label": "version conflict",
+     "role": "error"
+    },
+    {
+     "from": "deploy",
+     "to": "reverted",
+     "label": "restored previous",
+     "role": "error"
+    },
+    {
+     "from": "deploy",
+     "to": "help",
+     "label": "rollback incomplete",
+     "role": "error"
+    },
+    {
+     "from": "receipt",
+     "to": "help",
+     "label": "publish error",
+     "role": "error"
+    },
+    {
+     "from": "undo",
+     "to": "declined",
+     "label": "declined",
+     "role": "error"
+    },
+    {
+     "from": "validate",
+     "to": "blocked",
+     "label": "invalid release status",
+     "role": "error"
+    },
+    {
+     "from": "restore",
+     "to": "help",
+     "label": "restore failed",
+     "role": "error"
+    },
+    {
+     "from": "finish",
+     "to": "help",
+     "label": "metadata write failed",
+     "role": "error"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "129295",
+  "source": "upstream test/workflow-compiler-hard-contract.test.mjs; covers shared/geometry.mjs#describeLabelCanvasOverflow",
+  "reach": "composition/label-canvas-containment",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Workflow compiler hard-contract fixture",
+    "output": "workflow-hard-contract.html",
+    "legend": {
+     "mode": "hidden"
+    },
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "M"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "main",
+     "col": 0,
+     "type": "backend",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "lane": "main",
+     "col": 2,
+     "type": "backend",
+     "label": "B"
+    }
+   ],
+   "edges": [
+    {
+     "id": "ab",
+     "from": "a",
+     "to": "b",
+     "label": "send",
+     "labelAt": [
+      760,
+      220
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "d3106e",
+  "source": "upstream test suite; covers workflow/workflow-compiler.mjs#compileLabelRepair",
+  "reach": "layout/constraint",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Workflow compiler hard-contract fixture",
+    "output": "must-not-write.html",
+    "legend": {
+     "mode": "hidden"
+    },
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "M"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "main",
+     "col": 0,
+     "type": "backend",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "lane": "main",
+     "col": 2,
+     "type": "backend",
+     "label": "B"
+    }
+   ],
+   "edges": [
+    {
+     "id": "ab",
+     "from": "a",
+     "to": "b",
+     "label": "send",
+     "labelAt": [
+      88,
+      119
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "12e162",
+  "source": "upstream test/workflow-absolute-sizing-diagnostics.test.mjs; covers workflow/workflow-compiler.mjs#fits",
+  "reach": "workflow/node-label-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Subscription setup",
+    "output": "subscription.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "Subscription"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "save",
+     "lane": "main",
+     "col": 1,
+     "type": "database",
+     "label": "Save"
+    },
+    {
+     "id": "prepare",
+     "lane": "main",
+     "col": 0,
+     "type": "backend",
+     "label": "Prepare subscription"
+    }
+   ],
+   "edges": [
+    {
+     "id": "write",
+     "from": "prepare",
+     "to": "save",
+     "via": [
+      [
+       999,
+       33
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "528602",
+  "source": "upstream test/workflow-compiler-hard-contract.test.mjs; covers workflow/workflow-pins.mjs#endpointSideIsHonored",
+  "reach": "workflow/explicit-pin-conflict",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Workflow compiler hard-contract fixture",
+    "output": "workflow-hard-contract.html",
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "M"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "main",
+     "col": 0,
+     "type": "backend",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "lane": "main",
+     "col": 2,
+     "type": "backend",
+     "label": "B"
+    }
+   ],
+   "edges": [
+    {
+     "id": "ab",
+     "from": "a",
+     "to": "b",
+     "fromSide": "right",
+     "toSide": "top",
+     "via": [
+      [
+       20,
+       119
+      ],
+      [
+       20,
+       50
+      ],
+      [
+       334,
+       50
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "b8fd0b",
+  "source": "upstream test/workflow-label-offset-routing.test.mjs; first input that fails with workflow/label-heading-overlap",
+  "reach": "workflow/label-heading-overlap",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Shifted label on a lane heading",
+    "output": "shifted-heading.html"
+   },
+   "lanes": [
+    {
+     "id": "care",
+     "label": "Order processing and customer care"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "care",
+     "col": 0,
+     "type": "backend",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "lane": "care",
+     "col": 1,
+     "type": "backend",
+     "label": "B"
+    }
+   ],
+   "edges": [
+    {
+     "id": "ab",
+     "from": "a",
+     "to": "b",
+     "label": "next",
+     "labelDy": -35
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "538c02",
+  "source": "upstream test/workflow-compiler-hard-contract.test.mjs; first input that fails with relationship/duplicate-id",
+  "reach": "relationship/duplicate-id",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Workflow compiler hard-contract fixture",
+    "output": "workflow-hard-contract.html",
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "Main"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "main",
+     "col": 0,
+     "type": "backend",
+     "label": "a"
+    },
+    {
+     "id": "b",
+     "lane": "main",
+     "col": 2,
+     "type": "backend",
+     "label": "b"
+    },
+    {
+     "id": "c",
+     "lane": "main",
+     "col": 4,
+     "type": "backend",
+     "label": "c"
+    }
+   ],
+   "edges": [
+    {
+     "id": "first",
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "id": "first",
+     "from": "b",
+     "to": "c"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "84373c",
+  "source": "upstream test/workflow-label-offset-routing.test.mjs; first input that fails with composition/label-route-clearance",
+  "reach": "composition/label-route-clearance",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Shifted label on another arrow",
+    "output": "shifted-route.html"
+   },
+   "lanes": [
+    {
+     "id": "upper",
+     "label": "Upper"
+    },
+    {
+     "id": "lower",
+     "label": "Lower"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "u0",
+     "lane": "upper",
+     "col": 0,
+     "type": "backend",
+     "label": "U0"
+    },
+    {
+     "id": "u1",
+     "lane": "upper",
+     "col": 1,
+     "type": "backend",
+     "label": "U1"
+    },
+    {
+     "id": "l0",
+     "lane": "lower",
+     "col": 0,
+     "type": "backend",
+     "label": "L0"
+    },
+    {
+     "id": "l1",
+     "lane": "lower",
+     "col": 1,
+     "type": "backend",
+     "label": "L1"
+    }
+   ],
+   "edges": [
+    {
+     "id": "upper",
+     "from": "u0",
+     "to": "u1",
+     "label": "next",
+     "labelDy": 127
+    },
+    {
+     "id": "lower",
+     "from": "l0",
+     "to": "l1"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "6d569a",
+  "source": "upstream test/workflow-automatic-width.test.mjs; first input that fails with clean-flow/endpoint-side-direction",
+  "reach": "clean-flow/endpoint-side-direction",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Library lending",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": "library-lending.html"
+   },
+   "lanes": [
+    {
+     "id": "desk",
+     "label": "Library lending: verify the borrower record, confirm membership is current, check borrowing limits, and approve available books for loan"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "verify",
+     "lane": "desk",
+     "col": 0,
+     "type": "backend",
+     "label": "Verify",
+     "sublabel": "Review borrower records"
+    },
+    {
+     "id": "lend",
+     "lane": "desk",
+     "col": 0,
+     "type": "backend",
+     "label": "Lend"
+    }
+   ],
+   "edges": [
+    {
+     "id": "eligible",
+     "from": "verify",
+     "to": "lend",
+     "label": "eligible"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "d1c54e",
+  "source": "upstream test/workflow-semantic-contract.test.mjs; first input that fails with workflow/unexpected-root",
+  "reach": "workflow/unexpected-root",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Workflow semantic contract fixture",
+    "output": "workflow-semantic-contract.html",
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "Main"
+    },
+    {
+     "id": "recovery",
+     "label": "Recovery"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "input",
+     "lane": "main",
+     "col": 0,
+     "type": "external",
+     "label": "Input"
+    },
+    {
+     "id": "process",
+     "lane": "main",
+     "col": 2,
+     "type": "backend",
+     "label": "Process"
+    },
+    {
+     "id": "result",
+     "lane": "main",
+     "col": 4,
+     "type": "frontend",
+     "label": "Result"
+    },
+    {
+     "id": "ledger",
+     "lane": "recovery",
+     "col": 4,
+     "type": "database",
+     "label": "Ledger"
+    },
+    {
+     "id": "resume",
+     "lane": "recovery",
+     "col": 1,
+     "type": "backend",
+     "label": "Resume"
+    }
+   ],
+   "edges": [
+    {
+     "id": "start",
+     "from": "input",
+     "to": "process"
+    },
+    {
+     "id": "finish",
+     "from": "process",
+     "to": "result"
+    },
+    {
+     "id": "record",
+     "from": "process",
+     "to": "ledger"
+    }
+   ],
+   "semanticChecks": {
+    "allowedRoots": [
+     "input"
+    ]
+   }
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "c1db14",
+  "source": "upstream test/workflow-semantic-contract.test.mjs; first input that fails with workflow/unexpected-terminal",
+  "reach": "workflow/unexpected-terminal",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Workflow semantic contract fixture",
+    "output": "workflow-semantic-contract.html",
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "Main"
+    },
+    {
+     "id": "recovery",
+     "label": "Recovery"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "input",
+     "lane": "main",
+     "col": 0,
+     "type": "external",
+     "label": "Input"
+    },
+    {
+     "id": "process",
+     "lane": "main",
+     "col": 2,
+     "type": "backend",
+     "label": "Process"
+    },
+    {
+     "id": "result",
+     "lane": "main",
+     "col": 4,
+     "type": "frontend",
+     "label": "Result"
+    },
+    {
+     "id": "ledger",
+     "lane": "recovery",
+     "col": 4,
+     "type": "database",
+     "label": "Ledger"
+    },
+    {
+     "id": "resume",
+     "lane": "recovery",
+     "col": 1,
+     "type": "backend",
+     "label": "Resume"
+    }
+   ],
+   "edges": [
+    {
+     "id": "start",
+     "from": "input",
+     "to": "process"
+    },
+    {
+     "id": "finish",
+     "from": "process",
+     "to": "result"
+    },
+    {
+     "id": "record",
+     "from": "process",
+     "to": "ledger"
+    }
+   ],
+   "semanticChecks": {
+    "allowedTerminals": [
+     "result",
+     "ledger"
+    ]
+   }
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "883a68",
+  "source": "upstream test/workflow-semantic-contract.test.mjs; first input that fails with workflow/required-path",
+  "reach": "workflow/required-path",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Workflow semantic contract fixture",
+    "output": "workflow-semantic-contract.html",
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "Main"
+    },
+    {
+     "id": "recovery",
+     "label": "Recovery"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "input",
+     "lane": "main",
+     "col": 0,
+     "type": "external",
+     "label": "Input"
+    },
+    {
+     "id": "process",
+     "lane": "main",
+     "col": 2,
+     "type": "backend",
+     "label": "Process"
+    },
+    {
+     "id": "result",
+     "lane": "main",
+     "col": 4,
+     "type": "frontend",
+     "label": "Result"
+    },
+    {
+     "id": "ledger",
+     "lane": "recovery",
+     "col": 4,
+     "type": "database",
+     "label": "Ledger"
+    },
+    {
+     "id": "resume",
+     "lane": "recovery",
+     "col": 1,
+     "type": "backend",
+     "label": "Resume"
+    }
+   ],
+   "edges": [
+    {
+     "id": "start",
+     "from": "input",
+     "to": "process"
+    },
+    {
+     "id": "finish",
+     "from": "process",
+     "to": "result"
+    },
+    {
+     "id": "record",
+     "from": "process",
+     "to": "ledger"
+    }
+   ],
+   "semanticChecks": {
+    "requiredPaths": [
+     {
+      "from": "ledger",
+      "to": "resume"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "0108e2",
+  "source": "upstream test/workflow-entry-overlap.test.mjs; first input that fails with composition/reversed-entry-overlap",
+  "reach": "composition/reversed-entry-overlap",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Entry overlap",
+    "output": "route.html"
+   },
+   "lanes": [
+    {
+     "id": "req",
+     "label": "Requests"
+    },
+    {
+     "id": "svc",
+     "label": "Services"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "req0",
+     "lane": "req",
+     "col": 0,
+     "type": "external",
+     "label": "Client"
+    },
+    {
+     "id": "req1",
+     "lane": "req",
+     "col": 1,
+     "type": "backend",
+     "label": "Gateway"
+    },
+    {
+     "id": "req2",
+     "lane": "req",
+     "col": 2,
+     "type": "backend",
+     "label": "Auth"
+    },
+    {
+     "id": "svc2",
+     "lane": "svc",
+     "col": 2,
+     "type": "backend",
+     "label": "Stock"
+    },
+    {
+     "id": "svc3",
+     "lane": "svc",
+     "col": 3,
+     "type": "backend",
+     "label": "Payments"
+    }
+   ],
+   "edges": [
+    {
+     "id": "req0-req1",
+     "from": "req0",
+     "to": "req1",
+     "label": "next"
+    },
+    {
+     "id": "req1-req2",
+     "from": "req1",
+     "to": "req2",
+     "label": "next"
+    },
+    {
+     "id": "req0-req2",
+     "from": "req0",
+     "to": "req2",
+     "label": "skip",
+     "fromSide": "bottom",
+     "toSide": "bottom",
+     "via": [
+      [
+       94,
+       172
+      ],
+      [
+       354,
+       172
+      ]
+     ]
+    },
+    {
+     "id": "req2-svc2",
+     "from": "req2",
+     "to": "svc2",
+     "label": "check",
+     "fromSide": "right",
+     "toSide": "top",
+     "via": [
+      [
+       416,
+       119
+      ],
+      [
+       416,
+       165
+      ],
+      [
+       354,
+       165
+      ]
+     ]
+    },
+    {
+     "id": "svc2-svc3",
+     "from": "svc2",
+     "to": "svc3",
+     "label": "next"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "611a29",
+  "source": "upstream test/workflow-route-order.test.mjs; first input that fails with workflow/main-path-backward-step",
+  "reach": "workflow/main-path-backward-step",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Approval",
+    "output": "approval.html",
+    "quality_profile": "showcase",
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "lanes": [
+    {
+     "id": "apply",
+     "label": "Apply"
+    },
+    {
+     "id": "failure",
+     "label": "Failure",
+     "variant": "exception"
+    },
+    {
+     "id": "undo",
+     "label": "Undo"
+    }
+   ],
+   "mainPath": [
+    "confirm",
+    "checks",
+    "paths",
+    "write",
+    "receipt",
+    "undoask",
+    "undoconfirm",
+    "undocheck",
+    "reverse",
+    "undone"
+   ],
+   "nodes": [
+    {
+     "id": "confirm",
+     "lane": "apply",
+     "col": 0,
+     "type": "backend",
+     "label": "confirm"
+    },
+    {
+     "id": "checks",
+     "lane": "apply",
+     "col": 1,
+     "type": "backend",
+     "label": "checks"
+    },
+    {
+     "id": "paths",
+     "lane": "apply",
+     "col": 2,
+     "type": "backend",
+     "label": "paths"
+    },
+    {
+     "id": "write",
+     "lane": "apply",
+     "col": 3,
+     "type": "backend",
+     "label": "write"
+    },
+    {
+     "id": "receipt",
+     "lane": "apply",
+     "col": 4,
+     "type": "backend",
+     "label": "receipt"
+    },
+    {
+     "id": "undoask",
+     "lane": "undo",
+     "col": 0,
+     "type": "backend",
+     "label": "undoask"
+    },
+    {
+     "id": "undoconfirm",
+     "lane": "undo",
+     "col": 1,
+     "type": "backend",
+     "label": "undoconfirm"
+    },
+    {
+     "id": "undocheck",
+     "lane": "undo",
+     "col": 2,
+     "type": "backend",
+     "label": "undocheck"
+    },
+    {
+     "id": "reverse",
+     "lane": "undo",
+     "col": 3,
+     "type": "backend",
+     "label": "reverse"
+    },
+    {
+     "id": "undone",
+     "lane": "undo",
+     "col": 4,
+     "type": "backend",
+     "label": "undone"
+    },
+    {
+     "id": "recover",
+     "lane": "undo",
+     "col": 5,
+     "type": "backend",
+     "label": "recover"
+    },
+    {
+     "id": "stop",
+     "label": "Stop",
+     "type": "backend",
+     "lane": "failure",
+     "col": 1
+    },
+    {
+     "id": "rollback",
+     "label": "Rollback",
+     "type": "backend",
+     "lane": "failure",
+     "col": 3
+    }
+   ],
+   "edges": [
+    {
+     "from": "confirm",
+     "to": "checks"
+    },
+    {
+     "from": "checks",
+     "to": "paths"
+    },
+    {
+     "from": "paths",
+     "to": "write"
+    },
+    {
+     "from": "write",
+     "to": "receipt"
+    },
+    {
+     "from": "receipt",
+     "to": "undoask"
+    },
+    {
+     "from": "undoask",
+     "to": "undoconfirm"
+    },
+    {
+     "from": "undoconfirm",
+     "to": "undocheck"
+    },
+    {
+     "from": "undocheck",
+     "to": "reverse"
+    },
+    {
+     "from": "reverse",
+     "to": "undone"
+    },
+    {
+     "from": "checks",
+     "to": "stop",
+     "label": "stale",
+     "role": "error"
+    },
+    {
+     "from": "paths",
+     "to": "stop",
+     "label": "conflict",
+     "role": "error"
+    },
+    {
+     "from": "write",
+     "to": "rollback",
+     "label": "failure",
+     "role": "error"
+    },
+    {
+     "from": "reverse",
+     "to": "recover",
+     "label": "conflict",
+     "role": "error"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "29938a",
+  "source": "upstream test/workflow-semantic.test.mjs; edges[].condition",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Save",
+    "output": "save.html"
+   },
+   "lanes": [
+    {
+     "id": "api",
+     "label": "API"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "api",
+     "col": 0,
+     "type": "backend",
+     "label": "a"
+    },
+    {
+     "id": "b",
+     "lane": "api",
+     "col": 2,
+     "type": "backend",
+     "label": "b"
+    },
+    {
+     "id": "c",
+     "lane": "api",
+     "col": 4,
+     "type": "backend",
+     "label": "c"
+    }
+   ],
+   "edges": [
+    {
+     "id": "z",
+     "from": "b",
+     "to": "c",
+     "condition": "Ready",
+     "detail": "After validation"
+    },
+    {
+     "id": "a",
+     "from": "a",
+     "to": "b",
+     "label": "Go",
+     "condition": "OK"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "123b15",
+  "source": "upstream test/workflow-route-order.test.mjs; edges[].condition",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Job routing",
+    "output": "jobs.html"
+   },
+   "lanes": [
+    {
+     "id": "jobs",
+     "label": "Processing"
+    },
+    {
+     "id": "route",
+     "label": "Routing"
+    },
+    {
+     "id": "history",
+     "label": "运行时调用与回写"
+    },
+    {
+     "id": "api",
+     "label": "Return"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "gate",
+     "lane": "jobs",
+     "col": 2,
+     "sublabel": "Access checks and publishing",
+     "type": "backend",
+     "label": "gate"
+    },
+    {
+     "id": "write",
+     "lane": "jobs",
+     "col": 1,
+     "type": "backend",
+     "label": "write"
+    },
+    {
+     "id": "hidden",
+     "lane": "route",
+     "col": 2,
+     "type": "backend",
+     "label": "hidden"
+    },
+    {
+     "id": "old",
+     "lane": "history",
+     "col": 1,
+     "type": "backend",
+     "label": "old"
+    },
+    {
+     "id": "client",
+     "lane": "api",
+     "col": 4,
+     "type": "backend",
+     "label": "client"
+    }
+   ],
+   "edges": [
+    {
+     "id": "arrive",
+     "from": "write",
+     "to": "gate"
+    },
+    {
+     "id": "backup",
+     "from": "old",
+     "to": "gate"
+    },
+    {
+     "id": "outer",
+     "from": "client",
+     "to": "write",
+     "role": "return",
+     "variant": "emphasis"
+    },
+    {
+     "id": "inner",
+     "from": "client",
+     "to": "gate",
+     "role": "return",
+     "variant": "emphasis",
+     "condition": "OK"
+    },
+    {
+     "id": "hide",
+     "from": "gate",
+     "to": "hidden"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "tool-approval",
+  "source": "examples/tool-approval.workflow.json as is",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Tool approval for a CSV export",
+    "locale": "en",
+    "output": "tool-approval.html",
+    "quality_profile": "showcase",
+    "legend": {
+     "entries": {
+      "frontend": {
+       "label": "Chat UI"
+      },
+      "backend": {
+       "label": "Agent steps"
+      },
+      "security": {
+       "label": "Early exits"
+      }
+     }
+    }
+   },
+   "lanes": [
+    {
+     "id": "ui",
+     "label": "Chat"
+    },
+    {
+     "id": "agent",
+     "label": "Agent runtime"
+    },
+    {
+     "id": "EX",
+     "label": "Exceptions",
+     "variant": "exception"
+    }
+   ],
+   "mainPath": [
+    "ask",
+    "plan",
+    "policy",
+    "approval",
+    "run",
+    "result",
+    "reply"
+   ],
+   "nodes": [
+    {
+     "id": "ask",
+     "lane": "ui",
+     "col": 0,
+     "type": "frontend",
+     "icon": "person",
+     "label": "Request CSV",
+     "sublabel": "Sales report"
+    },
+    {
+     "id": "plan",
+     "lane": "agent",
+     "col": 0,
+     "type": "backend",
+     "icon": "bot",
+     "label": "Plan export",
+     "sublabel": "Select columns"
+    },
+    {
+     "id": "policy",
+     "lane": "agent",
+     "col": 1,
+     "type": "backend",
+     "icon": "lock",
+     "label": "Check access",
+     "sublabel": "Export policy"
+    },
+    {
+     "id": "approval",
+     "lane": "agent",
+     "col": 2,
+     "type": "backend",
+     "icon": "eye",
+     "label": "Get approval",
+     "sublabel": "Show columns"
+    },
+    {
+     "id": "run",
+     "lane": "agent",
+     "col": 3,
+     "type": "backend",
+     "icon": "tool",
+     "label": "Run tool",
+     "sublabel": "Write CSV"
+    },
+    {
+     "id": "result",
+     "lane": "agent",
+     "col": 4,
+     "type": "backend",
+     "icon": "doc",
+     "label": "Create link",
+     "sublabel": "Saved file"
+    },
+    {
+     "id": "reply",
+     "lane": "ui",
+     "col": 4,
+     "type": "frontend",
+     "icon": "download",
+     "label": "CSV ready",
+     "sublabel": "Download link"
+    },
+    {
+     "id": "blocked",
+     "lane": "EX",
+     "col": 1,
+     "type": "security",
+     "icon": "lock",
+     "label": "Access denied",
+     "sublabel": "No prompt"
+    },
+    {
+     "id": "cancelled",
+     "lane": "EX",
+     "col": 2,
+     "type": "security",
+     "icon": "stop",
+     "label": "Cancelled",
+     "sublabel": "No tool call"
+    },
+    {
+     "id": "failed",
+     "lane": "EX",
+     "col": 3,
+     "type": "security",
+     "icon": "failure",
+     "label": "Export failed",
+     "sublabel": "No download"
+    }
+   ],
+   "edges": [
+    {
+     "id": "submit",
+     "from": "ask",
+     "to": "plan",
+     "label": "Submit",
+     "variant": "emphasis"
+    },
+    {
+     "id": "inspect",
+     "from": "plan",
+     "to": "policy",
+     "label": "Check fields",
+     "variant": "emphasis"
+    },
+    {
+     "id": "allowed",
+     "from": "policy",
+     "to": "approval",
+     "label": "Allowed",
+     "variant": "emphasis"
+    },
+    {
+     "id": "approved",
+     "from": "approval",
+     "to": "run",
+     "label": "Approved",
+     "variant": "emphasis"
+    },
+    {
+     "id": "saved",
+     "from": "run",
+     "to": "result",
+     "label": "Saved",
+     "variant": "emphasis"
+    },
+    {
+     "id": "answer",
+     "from": "result",
+     "to": "reply",
+     "label": "Send link",
+     "variant": "emphasis"
+    },
+    {
+     "id": "deny",
+     "from": "policy",
+     "to": "blocked",
+     "label": "Restricted",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "id": "decline",
+     "from": "approval",
+     "to": "cancelled",
+     "label": "User declines",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "id": "error",
+     "from": "run",
+     "to": "failed",
+     "label": "Write error",
+     "role": "error",
+     "variant": "security"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "cyan",
+     "title": "Approval scope",
+     "items": [
+      "Approval applies to the displayed columns for this export only. A change to the selection starts a new request."
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "tones",
+  "source": "edit of examples/agent-tool-call.workflow.json: every tone, a condition",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Agent Tool Call Workflow",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "output": "examples/workflow-agent-tool-call-rendered.html"
+   },
+   "lanes": [
+    {
+     "id": "ui",
+     "label": "User Interface"
+    },
+    {
+     "id": "agent",
+     "label": "Agent Runtime"
+    },
+    {
+     "id": "policy",
+     "label": "Policy & Recovery",
+     "variant": "exception"
+    },
+    {
+     "id": "tools",
+     "label": "Tool Execution & Evidence"
+    }
+   ],
+   "phases": [
+    {
+     "id": "intake",
+     "label": "Intake",
+     "fromCol": 0,
+     "toCol": 1
+    },
+    {
+     "id": "reasoning",
+     "label": "Plan + route",
+     "fromCol": 2,
+     "toCol": 3,
+     "variant": "emphasis"
+    },
+    {
+     "id": "execution",
+     "label": "Execute + report",
+     "fromCol": 4,
+     "toCol": 5,
+     "variant": "dashed"
+    }
+   ],
+   "groups": [
+    {
+     "id": "agent_loop",
+     "label": "Planning loop",
+     "lane": "agent",
+     "fromCol": 2,
+     "toCol": 3,
+     "variant": "emphasis"
+    },
+    {
+     "id": "exception_path",
+     "label": "Human or policy stop",
+     "lane": "policy",
+     "fromCol": 3,
+     "toCol": 5,
+     "variant": "security"
+    },
+    {
+     "id": "evidence_path",
+     "label": "Evidence path",
+     "lane": "tools",
+     "fromCol": 1,
+     "toCol": 2,
+     "variant": "dashed"
+    },
+    {
+     "id": "tool_work",
+     "label": "Tool work",
+     "lane": "tools",
+     "fromCol": 4,
+     "toCol": 5,
+     "variant": "dashed"
+    }
+   ],
+   "mainPath": [
+    "user",
+    "chat",
+    "planner",
+    "router",
+    "approval",
+    "tool",
+    "external",
+    "final"
+   ],
+   "nodes": [
+    {
+     "id": "user",
+     "lane": "ui",
+     "col": 0,
+     "type": "external",
+     "label": "User",
+     "sublabel": "asks for work",
+     "width": 132,
+     "tone": "cyan"
+    },
+    {
+     "id": "chat",
+     "lane": "ui",
+     "col": 1,
+     "type": "frontend",
+     "label": "Chat Surface",
+     "sublabel": "thread + files",
+     "width": 132,
+     "tone": "emerald"
+    },
+    {
+     "id": "final",
+     "lane": "ui",
+     "col": 5,
+     "type": "backend",
+     "label": "Final Reply",
+     "sublabel": "answer + changes",
+     "width": 132,
+     "tone": "violet"
+    },
+    {
+     "id": "planner",
+     "lane": "agent",
+     "col": 2,
+     "type": "backend",
+     "label": "Agent Planner",
+     "sublabel": "plan next step",
+     "tag": "context aware",
+     "width": 132,
+     "tone": "amber"
+    },
+    {
+     "id": "router",
+     "lane": "agent",
+     "col": 3,
+     "type": "backend",
+     "label": "Tool Router",
+     "sublabel": "choose capability",
+     "width": 132,
+     "tone": "rose"
+    },
+    {
+     "id": "approval",
+     "lane": "policy",
+     "col": 3,
+     "type": "security",
+     "label": "Approval Gate",
+     "sublabel": "scope + consent",
+     "tag": "block risky ops",
+     "width": 132,
+     "tone": "orange"
+    },
+    {
+     "id": "blocked",
+     "lane": "policy",
+     "col": 4,
+     "type": "security",
+     "label": "Blocked",
+     "sublabel": "wait or reject",
+     "width": 132,
+     "tone": "slate"
+    },
+    {
+     "id": "retry",
+     "lane": "policy",
+     "col": 5,
+     "type": "messagebus",
+     "label": "Retry Path",
+     "sublabel": "revise request",
+     "width": 132
+    },
+    {
+     "id": "tool",
+     "lane": "tools",
+     "col": 4,
+     "type": "messagebus",
+     "label": "Tool Call",
+     "sublabel": "shell / browser / MCP",
+     "tag": "structured result",
+     "width": 132
+    },
+    {
+     "id": "external",
+     "lane": "tools",
+     "col": 5,
+     "type": "cloud",
+     "label": "External API",
+     "sublabel": "network service",
+     "width": 132
+    },
+    {
+     "id": "store",
+     "lane": "tools",
+     "col": 1,
+     "type": "database",
+     "label": "Context Store",
+     "sublabel": "repo + memory",
+     "width": 132
+    },
+    {
+     "id": "trace",
+     "lane": "tools",
+     "col": 2,
+     "type": "database",
+     "label": "Trace Log",
+     "sublabel": "events + output",
+     "width": 132
+    }
+   ],
+   "edges": [
+    {
+     "id": "request-chat",
+     "from": "user",
+     "to": "chat",
+     "variant": "default",
+     "condition": "if <allowed>"
+    },
+    {
+     "id": "plan-request",
+     "from": "chat",
+     "to": "planner",
+     "label": "plan",
+     "variant": "emphasis"
+    },
+    {
+     "id": "planner-route",
+     "from": "planner",
+     "to": "router",
+     "variant": "default"
+    },
+    {
+     "id": "approval-check",
+     "from": "router",
+     "to": "approval",
+     "label": "needs approval?",
+     "variant": "security"
+    },
+    {
+     "id": "approved-tool",
+     "from": "approval",
+     "to": "tool",
+     "variant": "emphasis"
+    },
+    {
+     "id": "approval-denied",
+     "from": "approval",
+     "to": "blocked",
+     "label": "denied",
+     "variant": "security",
+     "role": "error"
+    },
+    {
+     "id": "retry-request",
+     "from": "blocked",
+     "to": "retry",
+     "variant": "dashed",
+     "role": "branch"
+    },
+    {
+     "id": "tool-external-call",
+     "from": "tool",
+     "to": "external",
+     "variant": "default"
+    },
+    {
+     "id": "external-reply",
+     "from": "external",
+     "to": "final",
+     "variant": "emphasis",
+     "role": "return",
+     "fromSide": "right",
+     "toSide": "right",
+     "route": "outside-right",
+     "width": 1.2
+    },
+    {
+     "id": "record-result",
+     "from": "external",
+     "to": "trace",
+     "label": "record result",
+     "variant": "dashed",
+     "fromSide": "bottom",
+     "toSide": "bottom",
+     "route": "bottom-channel",
+     "labelSegment": 1
+    },
+    {
+     "id": "write-trace-memory",
+     "from": "store",
+     "to": "trace",
+     "label": "trace + memory",
+     "variant": "dashed"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "cyan",
+     "title": "Compiler Contract",
+     "items": [
+      "Lanes and columns determine node placement",
+      "Labels reserve clearance; routes stay orthogonal"
+     ]
+    },
+    {
+     "dot": "rose",
+     "title": "Runtime Semantics",
+     "items": [
+      "Approval gates risky work before tool execution",
+      "Evidence returns through isolated trace and memory"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "t4-retry-feedback",
+  "source": "TEST-004: route-order retry; failed with composition/ambiguous-corridor until v3.3.5, renders since v3.5.0",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Automatic route and text recovery",
+    "output": "output.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "intake",
+     "label": "字"
+    },
+    {
+     "id": "fetch",
+     "label": "字"
+    },
+    {
+     "id": "compute",
+     "label": "字"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "intake",
+     "col": 4,
+     "type": "backend",
+     "label": "④"
+    },
+    {
+     "id": "n1",
+     "lane": "fetch",
+     "col": 2,
+     "type": "backend",
+     "label": "⑤",
+     "yOffset": -50
+    },
+    {
+     "id": "n2",
+     "lane": "fetch",
+     "col": 4,
+     "type": "backend",
+     "label": "字",
+     "yOffset": -50
+    },
+    {
+     "id": "n3",
+     "lane": "fetch",
+     "col": 2,
+     "type": "backend",
+     "label": "⑥",
+     "yOffset": 50
+    },
+    {
+     "id": "n4",
+     "lane": "fetch",
+     "col": 3,
+     "type": "backend",
+     "label": "⑦",
+     "yOffset": -50
+    },
+    {
+     "id": "n5",
+     "lane": "fetch",
+     "col": 5,
+     "type": "backend",
+     "label": "⑧",
+     "yOffset": 50
+    },
+    {
+     "id": "n6",
+     "lane": "compute",
+     "col": 4,
+     "type": "backend",
+     "label": "⑨"
+    },
+    {
+     "id": "n9",
+     "lane": "fetch",
+     "col": 4,
+     "type": "backend",
+     "label": "X",
+     "yOffset": 50
+    }
+   ],
+   "edges": [
+    {
+     "id": "n0-n1",
+     "from": "n0",
+     "to": "n1",
+     "label": "Yes",
+     "fromSide": "bottom",
+     "toSide": "left"
+    },
+    {
+     "id": "n1-n2",
+     "from": "n1",
+     "to": "n2",
+     "label": "字字字字"
+    },
+    {
+     "id": "n2-n3",
+     "from": "n2",
+     "to": "n3"
+    },
+    {
+     "id": "n4-n5",
+     "from": "n4",
+     "to": "n5"
+    },
+    {
+     "id": "n9-n6",
+     "from": "n9",
+     "to": "n6"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "retry-channels",
+  "source": "random search; renders only through the channels retry (workflow-compiler.mjs:1683)",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Retry",
+    "output": "x.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Lane 0"
+    },
+    {
+     "id": "l1",
+     "label": "Lane 1"
+    },
+    {
+     "id": "l2",
+     "label": "Lane 2"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 2,
+     "type": "security",
+     "label": "payload"
+    },
+    {
+     "id": "n1",
+     "lane": "l1",
+     "col": 1,
+     "type": "database",
+     "label": "approved"
+    },
+    {
+     "id": "n2",
+     "lane": "l1",
+     "col": 2,
+     "type": "cloud",
+     "label": "daily"
+    },
+    {
+     "id": "n3",
+     "lane": "l1",
+     "col": 5,
+     "type": "backend",
+     "label": "records"
+    },
+    {
+     "id": "n4",
+     "lane": "l2",
+     "col": 3,
+     "type": "cloud",
+     "label": "payload"
+    },
+    {
+     "id": "n5",
+     "lane": "l2",
+     "col": 4,
+     "type": "security",
+     "label": "retry"
+    },
+    {
+     "id": "n6",
+     "lane": "l2",
+     "col": 5,
+     "type": "cloud",
+     "label": "daily"
+    }
+   ],
+   "edges": [
+    {
+     "id": "e0",
+     "from": "n3",
+     "to": "n2"
+    },
+    {
+     "id": "e1",
+     "from": "n1",
+     "to": "n6"
+    },
+    {
+     "id": "e2",
+     "from": "n0",
+     "to": "n6",
+     "label": "records daily"
+    },
+    {
+     "id": "e3",
+     "from": "n1",
+     "to": "n3",
+     "label": "raw approved"
+    },
+    {
+     "id": "e4",
+     "from": "n5",
+     "to": "n0",
+     "label": "payload"
+    },
+    {
+     "id": "e5",
+     "from": "n3",
+     "to": "n1",
+     "label": "daily events"
+    },
+    {
+     "id": "e6",
+     "from": "n6",
+     "to": "n3"
+    },
+    {
+     "id": "e7",
+     "from": "n2",
+     "to": "n4",
+     "label": "events"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "retry-channels-fails",
+  "source": "random search; the channels retry runs and fails too (workflow-compiler.mjs:1683): the first diagnostics stand",
+  "reach": "composition/ambiguous-corridor",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Retry",
+    "output": "x.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Lane 0"
+    },
+    {
+     "id": "l1",
+     "label": "Lane 1"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 0,
+     "type": "security",
+     "label": "customer"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "col": 2,
+     "type": "cloud",
+     "label": "payload"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "col": 3,
+     "type": "database",
+     "label": "batch"
+    },
+    {
+     "id": "n3",
+     "lane": "l1",
+     "col": 0,
+     "type": "external",
+     "label": "order"
+    },
+    {
+     "id": "n4",
+     "lane": "l1",
+     "col": 2,
+     "type": "external",
+     "label": "raw"
+    },
+    {
+     "id": "n5",
+     "lane": "l1",
+     "col": 3,
+     "type": "cloud",
+     "label": "daily"
+    },
+    {
+     "id": "n6",
+     "lane": "l1",
+     "col": 5,
+     "type": "messagebus",
+     "label": "raw"
+    }
+   ],
+   "edges": [
+    {
+     "id": "e0",
+     "from": "n1",
+     "to": "n3",
+     "label": "payload retry"
+    },
+    {
+     "id": "e1",
+     "from": "n5",
+     "to": "n0"
+    },
+    {
+     "id": "e2",
+     "from": "n0",
+     "to": "n4",
+     "label": "order"
+    },
+    {
+     "id": "e3",
+     "from": "n6",
+     "to": "n3",
+     "label": "daily approved"
+    },
+    {
+     "id": "e4",
+     "from": "n3",
+     "to": "n1"
+    },
+    {
+     "id": "e5",
+     "from": "n1",
+     "to": "n5",
+     "label": "daily"
+    },
+    {
+     "id": "e6",
+     "from": "n6",
+     "to": "n4",
+     "label": "raw records"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "retry-rescue-fails",
+  "source": "random search; the rescue retry runs and fails (workflow-compiler.mjs:1675): its own diagnostics stand",
+  "reach": "composition/proper-crossing",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Retry",
+    "output": "x.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Lane 0"
+    },
+    {
+     "id": "l1",
+     "label": "Lane 1"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 2,
+     "type": "database",
+     "label": "raw"
+    },
+    {
+     "id": "n1",
+     "lane": "l1",
+     "col": 0,
+     "type": "frontend",
+     "label": "retry"
+    },
+    {
+     "id": "n2",
+     "lane": "l1",
+     "col": 1,
+     "type": "security",
+     "label": "approved"
+    },
+    {
+     "id": "n3",
+     "lane": "l1",
+     "col": 2,
+     "type": "cloud",
+     "label": "retry"
+    },
+    {
+     "id": "n4",
+     "lane": "l1",
+     "col": 3,
+     "type": "frontend",
+     "label": "daily"
+    },
+    {
+     "id": "n5",
+     "lane": "l1",
+     "col": 4,
+     "type": "frontend",
+     "label": "batch"
+    },
+    {
+     "id": "n6",
+     "lane": "l1",
+     "col": 5,
+     "type": "frontend",
+     "label": "retry"
+    }
+   ],
+   "edges": [
+    {
+     "id": "e0",
+     "from": "n2",
+     "to": "n4",
+     "label": "events"
+    },
+    {
+     "id": "e1",
+     "from": "n0",
+     "to": "n4",
+     "label": "approved validated"
+    },
+    {
+     "id": "e2",
+     "from": "n3",
+     "to": "n0",
+     "label": "audit"
+    },
+    {
+     "id": "e3",
+     "from": "n5",
+     "to": "n1"
+    },
+    {
+     "id": "e4",
+     "from": "n4",
+     "to": "n0"
+    },
+    {
+     "id": "e5",
+     "from": "n0",
+     "to": "n2",
+     "label": "daily events"
+    },
+    {
+     "id": "e6",
+     "from": "n6",
+     "to": "n5",
+     "label": "payload records"
+    },
+    {
+     "id": "e7",
+     "from": "n5",
+     "to": "n2",
+     "label": "events"
+    }
+   ]
+  }
+ }
+]

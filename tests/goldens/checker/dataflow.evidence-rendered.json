@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "994084311543a90405038d364e99351699d5def1f1ff0491600ab0fe7821b076",
-    "bytes": 943804
+    "sha256": "f0996f584fdc738f78a89df573ce5d9d81b50fe967f241a72c26b6b1398e5bdc",
+    "bytes": 864579
   },
   "checks": [
     {
@@ -72,7 +72,7 @@
       "minLabelRouteClearance": 44.3,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
-      "minProjectedNodeTextPx": 6.027777777777779,
+      "minProjectedNodeTextPx": 6.888888888888889,
       "maxBends": 2,
       "routesOverSuggestedBends": 0,
       "maxStretch": 1,
@@ -109,11 +109,13 @@
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "node",
-        "id": "web"
+        "kind": "edge",
+        "id": "web-clickstream",
+        "from": "web",
+        "to": "edge"
       },
-      "minimumSourceTextPx": 7,
-      "minimumProjectedTextPx": 6.027777777777779,
+      "minimumSourceTextPx": 8,
+      "minimumProjectedTextPx": 6.888888888888889,
       "semanticTextCount": 30
     },
     "issues": []

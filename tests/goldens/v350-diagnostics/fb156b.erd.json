@@ -1,0 +1,32 @@
+[
+  {
+    "code": "clean-flow/edge-through-node",
+    "severity": "error",
+    "message": "[clean-flow/edge-through-node] erd relationships[0] id \"left_right\" \"right\" -> \"left\" crosses entity \"wall\" (unrelated to this relationship) on segment 0 [520, 108] -> [380, 104] (2px clearance) — if the authored via are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the entity.",
+    "subject": {
+      "diagramType": "erd",
+      "collection": "relationships",
+      "index": 0,
+      "id": "left_right",
+      "from": "right",
+      "to": "left"
+    },
+    "evidence": {
+      "obstacleKind": "entity",
+      "obstacleId": "wall",
+      "segmentIndex": 0,
+      "from": [
+        520,
+        108
+      ],
+      "to": [
+        380,
+        104
+      ],
+      "clearancePx": 2
+    },
+    "supportedFixes": [
+      "if the authored via are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the entity"
+    ]
+  }
+]

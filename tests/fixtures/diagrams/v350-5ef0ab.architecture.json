@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Shared external services",
+    "output": "chart.html"
+  },
+  "components": [
+    {
+      "id": "client",
+      "label": "client",
+      "type": "backend"
+    },
+    {
+      "id": "api",
+      "label": "api",
+      "type": "backend"
+    },
+    {
+      "id": "worker",
+      "label": "worker",
+      "type": "backend"
+    },
+    {
+      "id": "queue",
+      "label": "queue",
+      "type": "backend"
+    },
+    {
+      "id": "db",
+      "label": "db",
+      "type": "backend"
+    },
+    {
+      "id": "media",
+      "label": "media",
+      "type": "backend"
+    },
+    {
+      "id": "ml",
+      "label": "ml",
+      "type": "backend"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Application",
+      "wraps": [
+        "api",
+        "worker"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "api",
+      "to": "db"
+    },
+    {
+      "from": "api",
+      "to": "ml"
+    },
+    {
+      "from": "api",
+      "to": "media"
+    },
+    {
+      "from": "client",
+      "to": "api"
+    },
+    {
+      "from": "worker",
+      "to": "queue",
+      "variant": "dashed"
+    },
+    {
+      "from": "worker",
+      "to": "ml"
+    },
+    {
+      "from": "worker",
+      "to": "media"
+    },
+    {
+      "from": "worker",
+      "to": "db"
+    },
+    {
+      "from": "api",
+      "to": "queue",
+      "variant": "dashed"
+    }
+  ]
+}

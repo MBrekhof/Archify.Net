@@ -4,16 +4,28 @@
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
           </marker>
           <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis" />
           </marker>
           <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security" />
           </marker>
           <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed" />
+          </marker>
+          <marker id="edge-port-default" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-default" />
+          </marker>
+          <marker id="edge-port-emphasis" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-emphasis" />
+          </marker>
+          <marker id="edge-port-security" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-security" />
+          </marker>
+          <marker id="edge-port-dashed" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-dashed" />
           </marker>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
             <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
@@ -36,9 +48,9 @@
           svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
           svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
           svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
-          svg[data-node-ui] g[data-edge-from] > rect.c-mask { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
-          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 2px; }
-          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 3px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask:not(.c-pill) { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 3px; }
         </style>
 
         <!-- Background Grid -->
@@ -46,7 +58,7 @@
 
         <!-- Swimlanes -->
         <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="805" height="250" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="74" class="t-muted" font-size="10" font-weight="600">01 / Release Pipeline</text>
+        <text x="54" y="74" class="t-heading" font-size="10" font-weight="600">01 / Release Pipeline</text>
 
         <!-- Phase headers -->
 
@@ -55,32 +67,32 @@
 
 
         <!-- Edge paths -->
-        <path data-edge-from="compile" data-edge-to="test" data-edge-label="Run integration tests and verify build artifacts" data-edge-key="0" data-edge-id="ab" data-edge-role="" data-composition-points="186.20000000000002,138;186.20000000000002,246" d="M 186.20000000000002 138 L 186.20000000000002 246" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="compile" data-edge-to="test" data-edge-label="Run integration tests and verify build artifacts" data-edge-key="0" data-edge-id="ab" data-edge-role="" data-composition-points="186.20000000000002,138;186.20000000000002,246" d="M 186.20000000000002 138 L 186.20000000000002 246" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
 
         <!-- Nodes -->
-        <g id="node-compile" data-node-id="compile" data-node-label="Compile" tabindex="0" role="button" aria-label="Focus Compile, Release Pipeline" aria-pressed="false" data-node-kind="backend" data-node-context="Release Pipeline">
+        <g id="node-compile" data-node-id="compile" data-node-label="Compile" tabindex="0" role="button" aria-label="Focus Compile, Release Pipeline" aria-pressed="false" data-node-kind="backend" data-node-context="Release Pipeline" data-node-card="">
           <title>Compile · Release Pipeline</title>
           <rect x="140.20000000000002" y="86" width="92" height="52" rx="8" class="c-mask"/>
           <rect x="140.20000000000002" y="86" width="92" height="52" rx="8" class="c-backend" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(146.20000000000002 92) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(152.20000000000002 104) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="186.20000000000002" y="107" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Compile</text>
+          <text data-node-label="" x="178.20000000000002" y="116" class="t-primary" font-size="11" font-weight="600" text-anchor="start" data-card-width="48">Compile</text>
         </g>
 
-        <g id="node-test" data-node-id="test" data-node-label="Test" tabindex="0" role="button" aria-label="Focus Test, Release Pipeline" aria-pressed="false" data-node-kind="backend" data-node-context="Release Pipeline">
+        <g id="node-test" data-node-id="test" data-node-label="Test" tabindex="0" role="button" aria-label="Focus Test, Release Pipeline" aria-pressed="false" data-node-kind="backend" data-node-context="Release Pipeline" data-node-card="">
           <title>Test · Release Pipeline</title>
           <rect x="140.20000000000002" y="246" width="92" height="52" rx="8" class="c-mask"/>
           <rect x="140.20000000000002" y="246" width="92" height="52" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(146.20000000000002 252) scale(0.6875)">
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(152.20000000000002 264) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="186.20000000000002" y="267" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Test</text>
+          <text data-node-label="" x="178.20000000000002" y="276" class="t-primary" font-size="11" font-weight="600" text-anchor="start" data-card-width="48">Test</text>
         </g>
 
         <!-- Edge labels -->
         <g data-detail="context" data-edge-from="compile" data-edge-to="test" data-edge-label="Run integration tests and verify build artifacts" data-edge-key="0" data-edge-id="ab">
-          <rect x="66.00000000000003" y="182" width="240.39999999999998" height="14" rx="3" class="c-mask"/>
+          <rect x="66.00000000000003" y="182" width="240.39999999999998" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
           <text x="186.20000000000002" y="192" class="t-muted" font-size="8" text-anchor="middle">Run integration tests and verify build artifacts</text>
         </g>
 

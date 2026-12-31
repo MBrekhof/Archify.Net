@@ -1,0 +1,118 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Retry",
+    "output": "x.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Lane 0"
+    },
+    {
+      "id": "l1",
+      "label": "Lane 1"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "col": 2,
+      "type": "database",
+      "label": "raw"
+    },
+    {
+      "id": "n1",
+      "lane": "l1",
+      "col": 0,
+      "type": "frontend",
+      "label": "retry"
+    },
+    {
+      "id": "n2",
+      "lane": "l1",
+      "col": 1,
+      "type": "security",
+      "label": "approved"
+    },
+    {
+      "id": "n3",
+      "lane": "l1",
+      "col": 2,
+      "type": "cloud",
+      "label": "retry"
+    },
+    {
+      "id": "n4",
+      "lane": "l1",
+      "col": 3,
+      "type": "frontend",
+      "label": "daily"
+    },
+    {
+      "id": "n5",
+      "lane": "l1",
+      "col": 4,
+      "type": "frontend",
+      "label": "batch"
+    },
+    {
+      "id": "n6",
+      "lane": "l1",
+      "col": 5,
+      "type": "frontend",
+      "label": "retry"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "n2",
+      "to": "n4",
+      "label": "events"
+    },
+    {
+      "id": "e1",
+      "from": "n0",
+      "to": "n4",
+      "label": "approved validated"
+    },
+    {
+      "id": "e2",
+      "from": "n3",
+      "to": "n0",
+      "label": "audit"
+    },
+    {
+      "id": "e3",
+      "from": "n5",
+      "to": "n1"
+    },
+    {
+      "id": "e4",
+      "from": "n4",
+      "to": "n0"
+    },
+    {
+      "id": "e5",
+      "from": "n0",
+      "to": "n2",
+      "label": "daily events"
+    },
+    {
+      "id": "e6",
+      "from": "n6",
+      "to": "n5",
+      "label": "payload records"
+    },
+    {
+      "id": "e7",
+      "from": "n5",
+      "to": "n2",
+      "label": "events"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Sequence layout validation failed:\n- [composition/container-border-run] sequence messages[4] id \"cache-read\" \"api\" -> \"redis\" follows segment \"Fallback\" top border for 288.3px on segment 0 [406.8, 270] -> [695.2, 270] — move the message y so it crosses a segment boundary perpendicularly or stays clearly inside the segment.\n- Segment \"Fallback\" top edge at y 270 runs along message \"read cache\" (arrow at y 270) — move the edge to at least 274 to leave the message above it, or to at most 266 to leave it below.",
+  "error": "Sequence layout validation failed:\n- [composition/container-border-run] sequence messages[4] id \"cache-read\" \"api\" -> \"redis\" follows segment \"Fallback\" top border for 288.3px on segment 0 [406.8, 270] -> [695.2, 270] — move the message y so it crosses a segment boundary perpendicularly or stays clearly inside the segment.\n- Segment \"Fallback\" top edge at y 270 runs along message \"read cache\" (arrow at y 270) — move the edge to 266 to leave the message below it.",
   "diagnostics": [
     {
       "code": "composition/container-border-run",
@@ -44,14 +44,13 @@
         }
       },
       "supportedFixes": [
-        "if message and region y coordinates are flexible, set /segments/1/from to 266 together to clear the crowding and preserve region membership",
         "move the message y so it crosses a segment boundary perpendicularly or stays clearly inside the segment"
       ]
     },
     {
       "code": "sequence/segment-message-border-run",
       "severity": "error",
-      "message": "Segment \"Fallback\" top edge at y 270 runs along message \"read cache\" (arrow at y 270) — move the edge to at least 274 to leave the message above it, or to at most 266 to leave it below.",
+      "message": "Segment \"Fallback\" top edge at y 270 runs along message \"read cache\" (arrow at y 270) — move the edge to 266 to leave the message below it.",
       "subject": {
         "diagramType": "sequence",
         "collection": "segments",
@@ -68,8 +67,7 @@
         "minimumClearancePx": 4
       },
       "supportedFixes": [
-        "set /segments/1/from to at least 274 to leave the message above it",
-        "set /segments/1/from to at most 266 to leave the message below it"
+        "set /segments/1/from to 266 to leave the message below it"
       ]
     }
   ]

@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "9ba9a5db02c2e6f2e3db9774b466b1b1f5df760c95c9f7edf7a6cfe52abbeb12",
-    "bytes": 931494
+    "sha256": "a3704de352f083bcca346a726289349f0ad05af6e7920b3f368903bd578b953d",
+    "bytes": 847925
   },
   "checks": [
     {
@@ -72,7 +72,7 @@
       "minLabelRouteClearance": 46,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
-      "minProjectedNodeTextPx": 9,
+      "minProjectedNodeTextPx": 10,
       "maxBends": 2,
       "routesOverSuggestedBends": 0,
       "maxStretch": 1,
@@ -109,11 +109,13 @@
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "node",
-        "id": "gateway"
+        "kind": "edge",
+        "id": null,
+        "from": "slack",
+        "to": "gateway"
       },
-      "minimumSourceTextPx": 9,
-      "minimumProjectedTextPx": 9,
+      "minimumSourceTextPx": 10,
+      "minimumProjectedTextPx": 10,
       "semanticTextCount": 11
     },
     "issues": []

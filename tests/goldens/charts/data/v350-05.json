@@ -1,0 +1,4 @@
+{
+  "error": "A pie chart plots one value column; series= applies to bar and line charts.",
+  "fix": "@chart type=bar data=latency.csv x=day y=p50,p99 series=bar,line"
+}

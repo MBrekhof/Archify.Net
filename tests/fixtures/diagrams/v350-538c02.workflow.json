@@ -1,0 +1,52 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Workflow compiler hard-contract fixture",
+    "output": "workflow-hard-contract.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Main"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "lane": "main",
+      "col": 0,
+      "type": "backend",
+      "label": "a"
+    },
+    {
+      "id": "b",
+      "lane": "main",
+      "col": 2,
+      "type": "backend",
+      "label": "b"
+    },
+    {
+      "id": "c",
+      "lane": "main",
+      "col": 4,
+      "type": "backend",
+      "label": "c"
+    }
+  ],
+  "edges": [
+    {
+      "id": "first",
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "id": "first",
+      "from": "b",
+      "to": "c"
+    }
+  ]
+}

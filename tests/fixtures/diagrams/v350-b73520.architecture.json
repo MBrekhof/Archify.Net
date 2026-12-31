@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Services",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "frontend",
+      "label": "CLIENT",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "relay",
+      "type": "frontend",
+      "label": "RELAY",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "bridge",
+      "type": "backend",
+      "label": "BRIDGE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "web",
+      "type": "backend",
+      "label": "WEB",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "cli",
+      "type": "backend",
+      "label": "CLI",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "bot",
+      "type": "backend",
+      "label": "BOT",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "jobs",
+      "type": "backend",
+      "label": "JOBS",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "queue",
+      "type": "backend",
+      "label": "QUEUE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "db",
+      "type": "backend",
+      "label": "DB",
+      "sublabel": "Read data"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Runtime",
+      "wraps": [
+        "bridge",
+        "web",
+        "cli",
+        "api",
+        "bot",
+        "jobs",
+        "queue",
+        "db"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "relay",
+      "label": "Read status"
+    },
+    {
+      "from": "relay",
+      "to": "bridge",
+      "label": "Write events"
+    },
+    {
+      "from": "bridge",
+      "to": "api",
+      "label": "Listen"
+    },
+    {
+      "from": "web",
+      "to": "api",
+      "label": "List items",
+      "variant": "emphasis"
+    },
+    {
+      "from": "cli",
+      "to": "api",
+      "label": "Read status"
+    },
+    {
+      "from": "bot",
+      "to": "api",
+      "label": "Write events"
+    },
+    {
+      "from": "api",
+      "to": "jobs",
+      "label": "Listen",
+      "variant": "emphasis"
+    },
+    {
+      "from": "jobs",
+      "to": "queue",
+      "label": "List items",
+      "variant": "emphasis"
+    },
+    {
+      "from": "jobs",
+      "to": "db",
+      "label": "Read status",
+      "variant": "emphasis"
+    }
+  ]
+}

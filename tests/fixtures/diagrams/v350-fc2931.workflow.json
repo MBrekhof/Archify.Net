@@ -1,0 +1,209 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "in",
+      "label": "in"
+    },
+    {
+      "id": "queue",
+      "label": "queue"
+    },
+    {
+      "id": "work",
+      "label": "work"
+    },
+    {
+      "id": "alt",
+      "label": "alt"
+    },
+    {
+      "id": "out",
+      "label": "out"
+    },
+    {
+      "id": "ex",
+      "label": "ex",
+      "variant": "exception"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "type": "backend",
+      "label": "检查本地记录",
+      "lane": "ex",
+      "sublabel": "核对每条输入的记录"
+    },
+    {
+      "id": "n9",
+      "type": "backend",
+      "label": "检查本地记录",
+      "lane": "ex",
+      "sublabel": "核对每条输入的记录"
+    },
+    {
+      "id": "n8",
+      "type": "backend",
+      "label": "检查本地记录",
+      "lane": "alt",
+      "sublabel": "核对每条输入的记录"
+    },
+    {
+      "id": "n7",
+      "type": "backend",
+      "label": "检查本地记录",
+      "lane": "out",
+      "sublabel": "核对每条输入的记录"
+    },
+    {
+      "id": "n6",
+      "type": "backend",
+      "label": "检查本地记录",
+      "lane": "out",
+      "sublabel": "核对每条输入的记录"
+    },
+    {
+      "id": "n5",
+      "type": "backend",
+      "label": "检查本地记录",
+      "lane": "work",
+      "sublabel": "核对每条输入的记录"
+    },
+    {
+      "id": "n4",
+      "type": "backend",
+      "label": "检查本地记录",
+      "lane": "work",
+      "sublabel": "核对每条输入的记录"
+    },
+    {
+      "id": "n3",
+      "type": "backend",
+      "label": "检查本地记录",
+      "lane": "work",
+      "sublabel": "核对每条输入的记录"
+    },
+    {
+      "id": "n2",
+      "type": "backend",
+      "label": "检查本地记录",
+      "lane": "queue",
+      "sublabel": "核对每条输入的记录"
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "检查本地记录",
+      "lane": "in",
+      "sublabel": "核对每条输入的记录"
+    },
+    {
+      "id": "n0",
+      "type": "backend",
+      "label": "检查本地记录",
+      "lane": "in",
+      "sublabel": "核对每条输入的记录"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n6",
+      "to": "n10",
+      "label": "核验成功",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "n9",
+      "to": "n6",
+      "label": "核验成功"
+    },
+    {
+      "from": "n5",
+      "to": "n9",
+      "label": "核验成功",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "n4",
+      "to": "n9",
+      "label": "处理时间超过限制",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "n3",
+      "to": "n9",
+      "label": "核验成功",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "n8",
+      "to": "n5",
+      "label": "核验成功"
+    },
+    {
+      "from": "n3",
+      "to": "n8",
+      "label": "采用备用处理方式"
+    },
+    {
+      "from": "n6",
+      "to": "n7",
+      "label": "核验成功"
+    },
+    {
+      "from": "n5",
+      "to": "n6",
+      "label": "核验成功"
+    },
+    {
+      "from": "n4",
+      "to": "n5",
+      "label": "核验成功"
+    },
+    {
+      "from": "n3",
+      "to": "n4",
+      "label": "核验成功"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "label": "核验成功"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "label": "核验成功"
+    },
+    {
+      "from": "n0",
+      "to": "n1",
+      "label": "核验成功"
+    }
+  ],
+  "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7"
+  ]
+}

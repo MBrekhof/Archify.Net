@@ -47,9 +47,7 @@
           "height": 16
         }
       },
-      "supportedFixes": [
-        "remove labelAt from edge \"ab\" so readable-v2 can use its verified automatic label placement"
-      ]
+      "supportedFixes": []
     }
   ]
 }

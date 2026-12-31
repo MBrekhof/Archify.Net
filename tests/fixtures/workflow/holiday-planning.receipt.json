@@ -3,66 +3,66 @@
   "diagram_type": "workflow",
   "contract": "readable-v2",
   "viewBox": [
-    802,
-    408
+    1078,
+    392
   ],
   "requiredViewBox": [
-    802,
-    408
+    1078,
+    392
   ],
   "columns": [
-    94,
-    247.2,
-    367.2,
-    487.2,
-    607.2,
-    727.2
+    142,
+    413,
+    533,
+    695,
+    815,
+    960
   ],
   "nodes": [
     {
       "id": "today",
       "lane": "calendar",
       "col": 0,
-      "x": 48,
-      "y": 94,
-      "width": 92,
-      "height": 52
+      "x": 54,
+      "y": 60,
+      "width": 176,
+      "height": 72
     },
     {
       "id": "mid_autumn",
       "lane": "calendar",
       "col": 1,
-      "x": 201.2,
-      "y": 86,
-      "width": 92,
-      "height": 68
+      "x": 325,
+      "y": 55,
+      "width": 176,
+      "height": 82
     },
     {
       "id": "national_day",
       "lane": "calendar",
       "col": 3,
-      "x": 441.2,
-      "y": 86,
-      "width": 92,
-      "height": 68
+      "x": 607,
+      "y": 55,
+      "width": 176,
+      "height": 82
     },
     {
       "id": "year_end",
       "lane": "calendar",
       "col": 5,
-      "x": 681.2,
-      "y": 94,
-      "width": 92,
-      "height": 52
+      "x": 872,
+      "y": 60,
+      "width": 176,
+      "height": 72
     },
     {
       "id": "makeup_work",
       "lane": "makeup",
       "col": 3,
-      "x": 441.2,
-      "y": 212,
-      "width": 92,
-      "height": 68
+      "x": 607,
+      "y": 221,
+      "width": 176,
+      "height": 82
     }
   ],
   "edges": [
@@ -72,12 +72,12 @@
       "to": "makeup_work",
       "points": [
         [
-          487.2,
-          154
+          695,
+          137
         ],
         [
-          487.2,
-          212
+          695,
+          221
         ]
       ]
     },
@@ -87,12 +87,12 @@
       "to": "national_day",
       "points": [
         [
-          293.2,
-          120
+          501,
+          96
         ],
         [
-          441.2,
-          120
+          607,
+          96
         ]
       ]
     },
@@ -102,12 +102,12 @@
       "to": "mid_autumn",
       "points": [
         [
-          140,
-          120
+          230,
+          96
         ],
         [
-          201.2,
-          120
+          325,
+          96
         ]
       ]
     },
@@ -117,12 +117,12 @@
       "to": "year_end",
       "points": [
         [
-          533.2,
-          120
+          783,
+          96
         ],
         [
-          681.2,
-          120
+          872,
+          96
         ]
       ]
     }
@@ -131,34 +131,34 @@
     {
       "edge": "makeup_branch",
       "label": "国庆调休",
-      "x": 487.2,
-      "y": 183,
-      "width": 48.4,
-      "height": 14
+      "x": 657.5,
+      "y": 203,
+      "width": 63,
+      "height": 22
     },
     {
       "edge": "mid_to_national",
       "label": "节后上班3天",
-      "x": 367.2,
-      "y": 110,
-      "width": 62.8,
-      "height": 14
+      "x": 552,
+      "y": 99,
+      "width": 80,
+      "height": 22
     },
     {
       "edge": "to_mid_autumn",
       "label": "3天后连休",
-      "x": 170.6,
-      "y": 110,
-      "width": 53.199999999999996,
-      "height": 14
+      "x": 275.5,
+      "y": 99,
+      "width": 69,
+      "height": 22
     },
     {
       "edge": "to_year_end",
       "label": "假期结束",
-      "x": 607.2,
-      "y": 110,
-      "width": 48.4,
-      "height": 14
+      "x": 825.5,
+      "y": 99,
+      "width": 63,
+      "height": 22
     }
   ],
   "diagnostics": []

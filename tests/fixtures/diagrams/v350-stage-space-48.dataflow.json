@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Stage space",
+    "output": "x.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Stage 0"
+    },
+    {
+      "label": "Stage 1"
+    },
+    {
+      "label": "Stage 2"
+    },
+    {
+      "label": "Stage 3"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "backend",
+      "label": "validated raw",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "retry",
+      "stage": 0,
+      "row": 2
+    },
+    {
+      "id": "n2",
+      "type": "frontend",
+      "label": "customer",
+      "stage": 2,
+      "row": 2
+    },
+    {
+      "id": "n3",
+      "type": "backend",
+      "label": "audit customer",
+      "stage": 3,
+      "row": 0
+    },
+    {
+      "id": "n4",
+      "type": "backend",
+      "label": "retry",
+      "stage": 3,
+      "row": 1
+    }
+  ],
+  "flows": [
+    {
+      "from": "n0",
+      "to": "n4",
+      "label": "daily customer raw customer"
+    },
+    {
+      "from": "n3",
+      "to": "n1",
+      "label": "customer"
+    },
+    {
+      "from": "n1",
+      "to": "n0",
+      "label": "daily audit records retry"
+    },
+    {
+      "from": "n0",
+      "to": "n1",
+      "label": "batch order batch approved"
+    }
+  ]
+}

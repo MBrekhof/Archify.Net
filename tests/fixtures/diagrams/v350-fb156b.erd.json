@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Order management schema",
+    "locale": "en",
+    "output": "examples/erd-orders-rendered.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid",
+    "gapY": 38,
+    "gapX": 72
+  },
+  "entities": [
+    {
+      "id": "left",
+      "label": "left",
+      "pos": [
+        40,
+        80
+      ],
+      "width": 200,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "wall",
+      "label": "wall",
+      "pos": [
+        280,
+        60
+      ],
+      "width": 200,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "pk"
+        }
+      ]
+    },
+    {
+      "id": "right",
+      "label": "right",
+      "pos": [
+        520,
+        80
+      ],
+      "width": 200,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "pk"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "left_right",
+      "from": "right",
+      "to": "left",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "via": [
+        [
+          380,
+          104
+        ]
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Keys",
+      "items": [
+        "Every child carries the parent id as a bigint foreign key.",
+        "order is the hub: order_item and payment each hold an order_id.",
+        "email and sku are unique, so they carry a secondary key marker."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Optionality",
+      "items": [
+        "An order may exist before any payment attempt, so the payment side is zero or many.",
+        "The payment relationship is non-identifying: it is drawn dashed.",
+        "customer, product, and order_item links are all mandatory."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "How the bands read",
+      "items": [
+        "The checkout band is the order and the payment that settles it.",
+        "The catalog band is what orders point at: one product, one stock record.",
+        "accounts and line items stand alone; a single-table domain keeps its tag in the table header."
+      ]
+    }
+  ]
+}

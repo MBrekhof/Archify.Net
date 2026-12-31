@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Internal processing",
+    "output": "self.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1000,
+      680
+    ],
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "participants": [
+    {
+      "id": "left",
+      "type": "backend",
+      "label": "LEFT"
+    },
+    {
+      "id": "middle",
+      "type": "backend",
+      "label": "MIDDLE"
+    },
+    {
+      "id": "right",
+      "type": "backend",
+      "label": "RIGHT"
+    }
+  ],
+  "messages": [
+    {
+      "from": "middle",
+      "to": "middle",
+      "y": 600,
+      "label": "late"
+    }
+  ]
+}

@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Services",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "frontend",
+      "label": "CLIENT",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "queue",
+      "type": "backend",
+      "label": "QUEUE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker0",
+      "type": "backend",
+      "label": "WORKER0",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker1",
+      "type": "backend",
+      "label": "WORKER1",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker2",
+      "type": "backend",
+      "label": "WORKER2",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker3",
+      "type": "backend",
+      "label": "WORKER3",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker4",
+      "type": "backend",
+      "label": "WORKER4",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker5",
+      "type": "backend",
+      "label": "WORKER5",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker6",
+      "type": "backend",
+      "label": "WORKER6",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker7",
+      "type": "backend",
+      "label": "WORKER7",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker8",
+      "type": "backend",
+      "label": "WORKER8",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker9",
+      "type": "backend",
+      "label": "WORKER9",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker10",
+      "type": "backend",
+      "label": "WORKER10",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker11",
+      "type": "backend",
+      "label": "WORKER11",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "alpha",
+      "type": "database",
+      "label": "ALPHA",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "bravo",
+      "type": "database",
+      "label": "BRAVO",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "charlie",
+      "type": "database",
+      "label": "CHARLIE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "delta",
+      "type": "database",
+      "label": "DELTA",
+      "sublabel": "Read data"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Workers",
+      "wraps": [
+        "queue",
+        "worker0",
+        "worker1",
+        "worker2",
+        "worker3",
+        "worker4",
+        "worker5",
+        "worker6",
+        "worker7",
+        "worker8",
+        "worker9",
+        "worker10",
+        "worker11"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "queue",
+      "label": "Read status"
+    },
+    {
+      "from": "queue",
+      "to": "worker0",
+      "label": "Write events"
+    },
+    {
+      "from": "worker0",
+      "to": "alpha",
+      "label": "Listen"
+    },
+    {
+      "from": "queue",
+      "to": "worker1",
+      "label": "List items"
+    },
+    {
+      "from": "worker1",
+      "to": "bravo",
+      "label": "Read status"
+    },
+    {
+      "from": "queue",
+      "to": "worker2",
+      "label": "Write events"
+    },
+    {
+      "from": "worker2",
+      "to": "charlie",
+      "label": "Listen"
+    },
+    {
+      "from": "queue",
+      "to": "worker3",
+      "label": "List items"
+    },
+    {
+      "from": "worker3",
+      "to": "delta",
+      "label": "Read status"
+    },
+    {
+      "from": "queue",
+      "to": "worker4",
+      "label": "Write events"
+    },
+    {
+      "from": "worker4",
+      "to": "alpha",
+      "label": "Listen"
+    },
+    {
+      "from": "queue",
+      "to": "worker5",
+      "label": "List items"
+    },
+    {
+      "from": "worker5",
+      "to": "bravo",
+      "label": "Read status"
+    },
+    {
+      "from": "queue",
+      "to": "worker6",
+      "label": "Write events"
+    },
+    {
+      "from": "worker6",
+      "to": "charlie",
+      "label": "Listen"
+    },
+    {
+      "from": "queue",
+      "to": "worker7",
+      "label": "List items"
+    },
+    {
+      "from": "worker7",
+      "to": "delta",
+      "label": "Read status"
+    },
+    {
+      "from": "queue",
+      "to": "worker8",
+      "label": "Write events"
+    },
+    {
+      "from": "worker8",
+      "to": "alpha",
+      "label": "Listen"
+    },
+    {
+      "from": "queue",
+      "to": "worker9",
+      "label": "List items"
+    },
+    {
+      "from": "worker9",
+      "to": "bravo",
+      "label": "Read status"
+    },
+    {
+      "from": "queue",
+      "to": "worker10",
+      "label": "Write events"
+    },
+    {
+      "from": "worker10",
+      "to": "charlie",
+      "label": "Listen"
+    },
+    {
+      "from": "queue",
+      "to": "worker11",
+      "label": "List items"
+    },
+    {
+      "from": "worker11",
+      "to": "delta",
+      "label": "Read status"
+    }
+  ]
+}

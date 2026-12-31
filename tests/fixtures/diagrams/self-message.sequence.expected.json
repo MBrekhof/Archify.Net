@@ -2,31 +2,120 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Sequence layout validation failed:\n- Message \"verify JWT\" is a self-message on participant \"api\"; this Sequence renderer supports only messages between distinct participants. Participant spacing cannot repair it. Preserve the internal step's meaning and order in a supported representation such as a note on a real message or a card; do not invent a participant.",
+  "error": "Sequence layout validation failed:\n- Messages \"verify JWT\" and \"claims ok\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=252, including room for the next label.\n- Messages \"verify JWT\" and \"read cache\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=252, including room for the next label.\n- [composition/label-route-clearance] showcase sequence label \"claims ok\" on messages[3] id \"auth-claims\" \"auth\" -> \"api\" label \"claims ok\" is 0px from messages[2] id \"verify-jwt\" \"api\" -> \"api\" label \"verify JWT\" segment 1 [499.8, 210] -> [499.8, 252] (label rect [443, 218, 71, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.\n- Segment \"Request\" bottom edge at y 250 runs along message \"verify JWT\" (arrow at y 252) — move the edge to 256 to leave the message above it.",
   "diagnostics": [
     {
-      "code": "sequence/self-message-unsupported",
+      "code": "sequence/self-message-overlap",
       "severity": "error",
-      "message": "Message \"verify JWT\" is a self-message on participant \"api\"; this Sequence renderer supports only messages between distinct participants. Participant spacing cannot repair it. Preserve the internal step's meaning and order in a supported representation such as a note on a real message or a card; do not invent a participant.",
+      "message": "Messages \"verify JWT\" and \"claims ok\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=252, including room for the next label.",
       "subject": {
         "diagramType": "sequence",
-        "message": "verify JWT",
-        "collection": "messages",
-        "index": 2,
-        "path": "/messages/2",
-        "id": "verify-jwt",
-        "from": "api",
-        "to": "api",
-        "fromPath": "/messages/2/from",
-        "toPath": "/messages/2/to"
+        "path": "/messages/3/y",
+        "from": "auth",
+        "to": "api"
       },
       "evidence": {
-        "participant": "api",
-        "participantPath": "/participants/2",
-        "y": 210,
-        "supportedMessageGeometry": "horizontal-between-distinct-participants"
+        "earlierMessage": "verify JWT",
+        "routeBottomY": 252,
+        "y": 238,
+        "requiredY": 280
       },
       "supportedFixes": []
+    },
+    {
+      "code": "sequence/self-message-overlap",
+      "severity": "error",
+      "message": "Messages \"verify JWT\" and \"read cache\" crowd a self-call loop — leave at least 28px after the earlier route ends at y=252, including room for the next label.",
+      "subject": {
+        "diagramType": "sequence",
+        "path": "/messages/4/y",
+        "from": "api",
+        "to": "redis"
+      },
+      "evidence": {
+        "earlierMessage": "verify JWT",
+        "routeBottomY": 252,
+        "y": 270,
+        "requiredY": 280
+      },
+      "supportedFixes": []
+    },
+    {
+      "code": "composition/label-route-clearance",
+      "severity": "error",
+      "message": "[composition/label-route-clearance] showcase sequence label \"claims ok\" on messages[3] id \"auth-claims\" \"auth\" -> \"api\" label \"claims ok\" is 0px from messages[2] id \"verify-jwt\" \"api\" -> \"api\" label \"verify JWT\" segment 1 [499.8, 210] -> [499.8, 252] (label rect [443, 218, 71, 18]; minimum 4px) — spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible.",
+      "subject": {
+        "diagramType": "sequence",
+        "collection": "messages",
+        "index": 3,
+        "id": "auth-claims",
+        "from": "auth",
+        "to": "api"
+      },
+      "evidence": {
+        "label": "claims ok",
+        "otherRelationship": {
+          "diagramType": "sequence",
+          "collection": "messages",
+          "index": 2,
+          "id": "verify-jwt",
+          "from": "api",
+          "to": "api"
+        },
+        "segmentIndex": 1,
+        "clearancePx": 0,
+        "minimumPx": 4,
+        "labelRect": {
+          "relation": {
+            "id": "auth-claims",
+            "from": "auth",
+            "to": "api",
+            "y": 238,
+            "label": "claims ok",
+            "variant": "return"
+          },
+          "relationIndex": 3,
+          "label": "claims ok",
+          "x": 443.21666666666664,
+          "y": 218,
+          "width": 71.4,
+          "height": 18
+        },
+        "from": [
+          499.8333333333333,
+          210
+        ],
+        "to": [
+          499.8333333333333,
+          252
+        ]
+      },
+      "supportedFixes": [
+        "spread the message y values, shorten the label, or reorder participants so the adjacent route stays visible"
+      ]
+    },
+    {
+      "code": "sequence/segment-message-border-run",
+      "severity": "error",
+      "message": "Segment \"Request\" bottom edge at y 250 runs along message \"verify JWT\" (arrow at y 252) — move the edge to 256 to leave the message above it.",
+      "subject": {
+        "diagramType": "sequence",
+        "collection": "segments",
+        "index": 0,
+        "path": "/segments/0/to"
+      },
+      "evidence": {
+        "segmentLabel": "Request",
+        "edge": "to",
+        "borderY": 250,
+        "messageIndex": 2,
+        "messageLabel": "verify JWT",
+        "messageY": 252,
+        "minimumClearancePx": 4
+      },
+      "supportedFixes": [
+        "set /segments/0/to to 256 to leave the message above it"
+      ]
     }
   ]
 }

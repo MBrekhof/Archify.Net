@@ -1,0 +1,60 @@
+[
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] standard workflow label \"next\" on edges[0] id \"upper\" \"u0\" -> \"u1\" label \"next\" is 3px from edges[1] id \"lower\" \"l0\" -> \"l1\" segment 0 [140, 243] -> [178, 243] (label rect [144, 226, 30, 14]; minimum 4px) — if the authored labelDy are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and reorder independent steps or separate the labeled edge and the other handoff into different columns.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 0,
+      "id": "upper",
+      "from": "u0",
+      "to": "u1"
+    },
+    "evidence": {
+      "label": "next",
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 1,
+        "id": "lower",
+        "from": "l0",
+        "to": "l1"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 3,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "id": "upper",
+          "from": "u0",
+          "to": "u1",
+          "label": "next",
+          "index": 0,
+          "labelDy": 127
+        },
+        "relationIndex": 0,
+        "label": "next",
+        "x": 144,
+        "y": 226,
+        "width": 30,
+        "height": 14,
+        "lx": 159,
+        "ly": 236,
+        "parts": null
+      },
+      "from": [
+        140,
+        243
+      ],
+      "to": [
+        178,
+        243
+      ]
+    },
+    "supportedFixes": [
+      "if the authored labelDy are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and reorder independent steps or separate the labeled edge and the other handoff into different columns",
+      "adjust the authored label position with labelAt, labelDx, labelDy, or labelSegment"
+    ]
+  }
+]

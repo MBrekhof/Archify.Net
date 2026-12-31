@@ -11,8 +11,8 @@
       ],
       "url": "https://github.com/example/evidence/blob/f691b4b9368318ae74b3c16e3bd96e9d33788e34/src/crlf.js#L2-L3",
       "text": "  return 1;\n}",
-      "sha256": "5ba68e5a8393eb4659aa4cee3d7ee7a0a8762b574d1ac5c952cd92430c7da08b",
-      "bytes": 43
+      "sha256": "58618bc0bd146116dbcfeb10506489baad2d67987d473260b0e61b375cb9ef85",
+      "bytes": 13
     }
   },
   "assets": {},
@@ -23,9 +23,9 @@
       "id": "router",
       "path": "src/crlf.js",
       "revision": "f691b4b9368318ae74b3c16e3bd96e9d33788e34",
-      "sha256": "5ba68e5a8393eb4659aa4cee3d7ee7a0a8762b574d1ac5c952cd92430c7da08b",
-      "bytes": 43,
-      "contentBase64": "ZXhwb3J0IGZ1bmN0aW9uIGZpcnN0KCkgew0KICByZXR1cm4gMTsNCn0NCg=="
+      "sha256": "58618bc0bd146116dbcfeb10506489baad2d67987d473260b0e61b375cb9ef85",
+      "bytes": 13,
+      "contentBase64": "ICByZXR1cm4gMTsKfQ=="
     }
   ],
   "repository": {

@@ -1,0 +1,256 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Release review",
+    "output": "release.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "flow",
+      "label": "Release flow"
+    },
+    {
+      "id": "outcomes",
+      "label": "Stops and recovery",
+      "variant": "exception"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "label": "start",
+      "type": "backend",
+      "lane": "flow",
+      "col": 0,
+      "width": 144
+    },
+    {
+      "id": "read",
+      "label": "read",
+      "type": "backend",
+      "lane": "flow",
+      "col": 0,
+      "width": 168
+    },
+    {
+      "id": "plan",
+      "label": "plan",
+      "type": "backend",
+      "lane": "flow",
+      "col": 0,
+      "width": 136
+    },
+    {
+      "id": "inspect",
+      "label": "inspect",
+      "type": "backend",
+      "lane": "flow",
+      "col": 0,
+      "width": 128
+    },
+    {
+      "id": "approve",
+      "label": "approve",
+      "type": "backend",
+      "lane": "flow",
+      "col": 0,
+      "width": 96
+    },
+    {
+      "id": "preflight",
+      "label": "preflight",
+      "type": "backend",
+      "lane": "flow",
+      "col": 0,
+      "width": 168
+    },
+    {
+      "id": "deploy",
+      "label": "deploy",
+      "type": "backend",
+      "lane": "flow",
+      "col": 0,
+      "width": 112
+    },
+    {
+      "id": "receipt",
+      "label": "receipt",
+      "type": "backend",
+      "lane": "flow",
+      "col": 0,
+      "width": 144
+    },
+    {
+      "id": "undo",
+      "label": "undo",
+      "type": "backend",
+      "lane": "flow",
+      "col": 0,
+      "width": 96
+    },
+    {
+      "id": "validate",
+      "label": "validate",
+      "type": "backend",
+      "lane": "flow",
+      "col": 0,
+      "width": 144
+    },
+    {
+      "id": "restore",
+      "label": "restore",
+      "type": "backend",
+      "lane": "flow",
+      "col": 0,
+      "width": 144
+    },
+    {
+      "id": "finish",
+      "label": "finish",
+      "type": "backend",
+      "lane": "flow",
+      "col": 0,
+      "width": 144
+    },
+    {
+      "id": "blocked",
+      "label": "blocked",
+      "type": "backend",
+      "lane": "outcomes",
+      "col": 0,
+      "width": 120
+    },
+    {
+      "id": "declined",
+      "label": "declined",
+      "type": "backend",
+      "lane": "outcomes",
+      "col": 1,
+      "width": 96
+    },
+    {
+      "id": "reverted",
+      "label": "reverted",
+      "type": "backend",
+      "lane": "outcomes",
+      "col": 2,
+      "width": 128
+    },
+    {
+      "id": "help",
+      "label": "help",
+      "type": "backend",
+      "lane": "outcomes",
+      "col": 3,
+      "width": 160
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "read"
+    },
+    {
+      "from": "read",
+      "to": "plan"
+    },
+    {
+      "from": "plan",
+      "to": "inspect"
+    },
+    {
+      "from": "inspect",
+      "to": "approve"
+    },
+    {
+      "from": "approve",
+      "to": "preflight"
+    },
+    {
+      "from": "preflight",
+      "to": "deploy"
+    },
+    {
+      "from": "deploy",
+      "to": "receipt"
+    },
+    {
+      "from": "receipt",
+      "to": "undo"
+    },
+    {
+      "from": "undo",
+      "to": "validate"
+    },
+    {
+      "from": "validate",
+      "to": "restore"
+    },
+    {
+      "from": "restore",
+      "to": "finish"
+    },
+    {
+      "from": "plan",
+      "to": "blocked",
+      "label": "invalid release",
+      "role": "error"
+    },
+    {
+      "from": "approve",
+      "to": "declined",
+      "label": "declined",
+      "role": "error"
+    },
+    {
+      "from": "preflight",
+      "to": "blocked",
+      "label": "version conflict",
+      "role": "error"
+    },
+    {
+      "from": "deploy",
+      "to": "reverted",
+      "label": "restored previous",
+      "role": "error"
+    },
+    {
+      "from": "deploy",
+      "to": "help",
+      "label": "rollback incomplete",
+      "role": "error"
+    },
+    {
+      "from": "receipt",
+      "to": "help",
+      "label": "publish error",
+      "role": "error"
+    },
+    {
+      "from": "undo",
+      "to": "declined",
+      "label": "declined",
+      "role": "error"
+    },
+    {
+      "from": "validate",
+      "to": "blocked",
+      "label": "invalid release status",
+      "role": "error"
+    },
+    {
+      "from": "restore",
+      "to": "help",
+      "label": "restore failed",
+      "role": "error"
+    },
+    {
+      "from": "finish",
+      "to": "help",
+      "label": "metadata write failed",
+      "role": "error"
+    }
+  ]
+}

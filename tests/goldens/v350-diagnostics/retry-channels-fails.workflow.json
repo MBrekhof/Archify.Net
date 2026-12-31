@@ -1,0 +1,116 @@
+[
+  {
+    "code": "composition/ambiguous-corridor",
+    "severity": "error",
+    "message": "[composition/ambiguous-corridor] showcase workflow edges[2] id \"e2\" \"n0\" -> \"n4\" shares a 124px corridor with edges[5] id \"e5\" \"n1\" -> \"n5\" at [396, 77] -> [396, 201] (segments 3 and 2; minimum 8px) — separate unrelated handoffs into different columns or reorder independent steps within their lanes.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 2,
+      "id": "e2",
+      "from": "n0",
+      "to": "n4"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 5,
+        "id": "e5",
+        "from": "n1",
+        "to": "n5"
+      },
+      "overlapLengthPx": 124,
+      "minimumPx": 8,
+      "from": [
+        396,
+        77
+      ],
+      "to": [
+        396,
+        201
+      ],
+      "segmentIndex": 3,
+      "otherSegmentIndex": 2
+    },
+    "supportedFixes": [
+      "separate unrelated handoffs into different columns or reorder independent steps within their lanes"
+    ]
+  },
+  {
+    "code": "composition/ambiguous-corridor",
+    "severity": "error",
+    "message": "[composition/ambiguous-corridor] showcase workflow edges[2] id \"e2\" \"n0\" -> \"n4\" shares a 43px corridor with edges[6] id \"e6\" \"n6\" -> \"n4\" at [396, 200] -> [396, 243] (segments 3 and 2; minimum 8px) — separate unrelated handoffs into different columns or reorder independent steps within their lanes.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 2,
+      "id": "e2",
+      "from": "n0",
+      "to": "n4"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 6,
+        "id": "e6",
+        "from": "n6",
+        "to": "n4"
+      },
+      "overlapLengthPx": 43,
+      "minimumPx": 8,
+      "from": [
+        396,
+        200
+      ],
+      "to": [
+        396,
+        243
+      ],
+      "segmentIndex": 3,
+      "otherSegmentIndex": 2
+    },
+    "supportedFixes": [
+      "separate unrelated handoffs into different columns or reorder independent steps within their lanes"
+    ]
+  },
+  {
+    "code": "composition/ambiguous-corridor",
+    "severity": "error",
+    "message": "[composition/ambiguous-corridor] showcase workflow edges[3] id \"e3\" \"n6\" -> \"n3\" shares a 20px corridor with edges[5] id \"e5\" \"n1\" -> \"n5\" at [408, 201] -> [428, 201] (segments 1 and 3; minimum 8px) — separate unrelated handoffs into different columns or reorder independent steps within their lanes.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 3,
+      "id": "e3",
+      "from": "n6",
+      "to": "n3"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 5,
+        "id": "e5",
+        "from": "n1",
+        "to": "n5"
+      },
+      "overlapLengthPx": 20,
+      "minimumPx": 8,
+      "from": [
+        408,
+        201
+      ],
+      "to": [
+        428,
+        201
+      ],
+      "segmentIndex": 1,
+      "otherSegmentIndex": 3
+    },
+    "supportedFixes": [
+      "separate unrelated handoffs into different columns or reorder independent steps within their lanes"
+    ]
+  }
+]

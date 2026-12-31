@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "0180bb7dbfba9a5d86c3a557646174c457467b1123dce6b8532f1bcc3ea019a3",
-    "bytes": 927795
+    "sha256": "a89984ee3a8e7edf26353290a5dedb267334574e56d9215b463a8eab4963c1f9",
+    "bytes": 844280
   },
   "checks": [
     {
@@ -111,13 +111,16 @@
       "reviewSuggested": false
     },
     "desktopReadability": {
-      "budgetBasis": "legacy-930",
+      "budgetBasis": "recognized-declared-wide",
       "readerContract": "declared-wide-v1",
       "availableDiagramWidth": 930,
       "actualBudgetPx": 930,
-      "limit": "legacy",
-      "requestedTargetPx": null,
-      "requestedTargetMet": null,
+      "actualReaderWidth": 960,
+      "desiredReaderWidth": 960,
+      "viewportCap": 1376,
+      "limit": "source-size",
+      "requestedTargetPx": 10,
+      "requestedTargetMet": false,
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {

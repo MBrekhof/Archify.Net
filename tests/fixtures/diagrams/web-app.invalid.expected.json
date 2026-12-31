@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Architecture layout validation failed:\n- Component \"db\" falls outside the viewBox 900x500 — adjust pos/size or set a larger meta.viewBox.\n- Label \"S3 static asset bucket with a very long label\" (~297px) is wider than component \"s3\" (130px) — shorten the label or widen size.\n- Sublabel \"static assets served to every browser in the world\" needs ~180px at the 6px legible minimum, but component \"s3\" provides 122px — shorten the sublabel or widen size.\n- Component \"worker\" falls outside the viewBox 900x500 — adjust pos/size or set a larger meta.viewBox.\n- Components \"api\" and \"cache\" are less than 8px apart. \"api\" [670, 300, 130, 60]; \"cache\" [700, 250, 130, 60]. Review the component positions and any pinned routes before moving either component.\n- Boundary \"AWS Region: us-west-2\" wraps unknown component \"ghost\".\n- Boundary \"AWS Region: us-west-2\" extends outside the viewBox (right by 140px, bottom by 20px) — preserve wraps membership and repair the measured canvas side.\n- Component \"cache\" is not wrapped by boundary \"sg-api :443/:8000 with an unreasonably long security group title\" but sits inside its frame — move it outside the frame, place the wrapped members in one compact axis-aligned cluster (no empty bay for a non-member), or add it to wraps only when it truly belongs there.\n- Connection \"lost\" references unknown target \"nowhere\".\n- Self-loop \"db-self\" on component \"db\" has its two ports only 14px apart (minimum 24px) — remove fromSide/toSide so the renderer can choose the loop's sides, or set fromSide and toSide to different sides.\n- [clean-flow/endpoint-side-direction] architecture connections[5] id \"cache-read-through\" \"api\" -> \"cache\" first segment 0 [735, 300] -> [750, 300] does not honor fromSide \"top\" — it must run vertical upward; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.\n- [clean-flow/endpoint-side-direction] architecture connections[5] id \"cache-read-through\" \"api\" -> \"cache\" final segment 2 [750, 310] -> [765, 310] does not honor toSide \"bottom\" — it must run vertical upward from below; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.\n- [clean-flow/edge-through-node] architecture connections[1] id \"jwt-verification\" \"auth\" -> \"api\" crosses component \"cache\" (unrelated to this relationship) on segment 3 [735, 246] -> [735, 300] (2px clearance) — if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.\n- [composition/short-interior-segment] showcase architecture connections[5] id \"cache-read-through\" \"api\" -> \"cache\" has a 10px interior segment 1 [750, 300] -> [750, 310] that is below the 16px interior-segment floor — if the authored fromSide/toSide/labelDy are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and move route/via points into a wider corridor or move the component so every turn has room to read.\n- [composition/short-interior-segment] showcase architecture connections[10] id \"db-self\" \"db\" -> \"db\" has a 14px interior segment 1 [856, 330] -> [856, 344] that is below the 16px interior-segment floor — if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and move route/via points into a wider corridor or move the component so every turn has room to read.",
+  "error": "Architecture layout validation failed:\n- Component \"db\" falls outside the viewBox 900x500 — adjust pos/size or set a larger meta.viewBox.\n- Label \"S3 static asset bucket with a very long label\" (~289px required) is wider than component \"s3\" (130px) — shorten the label or widen size.\n- Sublabel \"static assets served to every browser in the world\" needs ~183px at the 6px legible minimum, but component \"s3\" provides 124px — shorten the sublabel or widen size.\n- Component \"worker\" falls outside the viewBox 900x500 — adjust pos/size or set a larger meta.viewBox.\n- Components \"api\" and \"cache\" are less than 8px apart. \"api\" [670, 300, 130, 60]; \"cache\" [700, 250, 130, 60]. Review the component positions and any pinned routes before moving either component.\n- Boundary \"AWS Region: us-west-2\" wraps unknown component \"ghost\".\n- Boundary \"AWS Region: us-west-2\" extends outside the viewBox (right by 140px, bottom by 20px) — preserve wraps membership and repair the measured canvas side.\n- Component \"cache\" is not wrapped by boundary \"sg-api :443/:8000 with an unreasonably long security group title\" but sits inside its frame — move it outside the frame, place the wrapped members in one compact axis-aligned cluster (no empty bay for a non-member), or add it to wraps only when it truly belongs there.\n- Connection \"lost\" references unknown target \"nowhere\".\n- Self-loop \"db-self\" on component \"db\" has its two ports only 14px apart (minimum 24px) — remove fromSide/toSide so the renderer can choose the loop's sides, or set fromSide and toSide to different sides.\n- [clean-flow/endpoint-side-direction] architecture connections[5] id \"cache-read-through\" \"api\" -> \"cache\" first segment 0 [735, 300] -> [750, 300] does not honor fromSide \"top\" — it must run vertical upward; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.\n- [clean-flow/endpoint-side-direction] architecture connections[5] id \"cache-read-through\" \"api\" -> \"cache\" final segment 2 [750, 310] -> [765, 310] does not honor toSide \"bottom\" — it must run vertical upward from below; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.\n- [clean-flow/edge-through-node] architecture connections[1] id \"jwt-verification\" \"auth\" -> \"api\" crosses component \"cache\" (unrelated to this relationship) on segment 3 [735, 246] -> [735, 300] (2px clearance) — if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.\n- [composition/short-interior-segment] showcase architecture connections[5] id \"cache-read-through\" \"api\" -> \"cache\" has a 10px interior segment 1 [750, 300] -> [750, 310] that is below the 16px interior-segment floor — if the authored fromSide/toSide/labelDy are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and move route/via points into a wider corridor or move the component so every turn has room to read.\n- [composition/short-interior-segment] showcase architecture connections[10] id \"db-self\" \"db\" -> \"db\" has a 14px interior segment 1 [856, 330] -> [856, 344] that is below the 16px interior-segment floor — if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and move route/via points into a wider corridor or move the component so every turn has room to read.",
   "diagnostics": [
     {
       "code": "layout/component-out-of-bounds",
@@ -44,15 +44,15 @@
     {
       "code": "architecture/component-label-overflow",
       "severity": "error",
-      "message": "Label \"S3 static asset bucket with a very long label\" (~297px) is wider than component \"s3\" (130px) — shorten the label or widen size.",
+      "message": "Label \"S3 static asset bucket with a very long label\" (~289px required) is wider than component \"s3\" (130px) — shorten the label or widen size.",
       "subject": {
         "diagramType": "architecture",
         "nodeId": "s3"
       },
       "evidence": {
         "text": "S3 static asset bucket with a very long label",
-        "estimatedWidthPx": 297,
-        "availableWidthPx": 130
+        "estimatedWidthPx": 220,
+        "availableWidthPx": 111
       },
       "supportedFixes": [
         "shorten component \"s3\" label \"S3 static asset bucket with a very long label\" while preserving its meaning",
@@ -62,7 +62,7 @@
     {
       "code": "architecture/component-sublabel-overflow",
       "severity": "error",
-      "message": "Sublabel \"static assets served to every browser in the world\" needs ~180px at the 6px legible minimum, but component \"s3\" provides 122px — shorten the sublabel or widen size.",
+      "message": "Sublabel \"static assets served to every browser in the world\" needs ~183px at the 6px legible minimum, but component \"s3\" provides 124px — shorten the sublabel or widen size.",
       "subject": {
         "diagramType": "architecture",
         "nodeId": "s3"
@@ -70,12 +70,12 @@
       "evidence": {
         "text": "static assets served to every browser in the world",
         "minimumFontPx": 6,
-        "requiredWidthPx": 180,
-        "availableWidthPx": 122
+        "requiredWidthPx": 183,
+        "availableWidthPx": 124
       },
       "supportedFixes": [
         "shorten component \"s3\" sublabel \"static assets served to every browser in the world\" while preserving its meaning",
-        "or widen component \"s3\" so the sublabel keeps at least 180px of text width at the 6px legible minimum"
+        "or widen component \"s3\" so the sublabel keeps at least 183px of text width at the 6px legible minimum"
       ]
     },
     {

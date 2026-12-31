@@ -1,0 +1,152 @@
+<svg viewBox="0 0 851 180" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="10" data-reader-primary-text="14">
+        <title id="archify-diagram-title">Hive 本地任务运行时</title>
+        <desc id="archify-diagram-description">由 Archify 生成的架构图。</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed" />
+          </marker>
+          <marker id="edge-port-default" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-default" />
+          </marker>
+          <marker id="edge-port-emphasis" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-emphasis" />
+          </marker>
+          <marker id="edge-port-security" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-security" />
+          </marker>
+          <marker id="edge-port-dashed" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-node-ui] [data-node-id] > rect:not(.c-mask) { stroke-width: 1.25px; }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend { fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-database { fill: color-mix(in srgb, var(--database-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-cloud { fill: color-mix(in srgb, var(--cloud-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-security { fill: color-mix(in srgb, var(--security-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-messagebus { fill: color-mix(in srgb, var(--messagebus-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-external { fill: color-mix(in srgb, var(--external-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 72%, var(--mask)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-region { fill: color-mix(in srgb, var(--cloud-stroke) 3%, transparent); stroke: color-mix(in srgb, var(--cloud-stroke) 42%, var(--lane-stroke)); stroke-dasharray: none; }
+          svg[data-node-ui] .c-security-group { stroke: color-mix(in srgb, var(--security-stroke) 58%, var(--lane-stroke)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-security-group { stroke-dasharray: 4 3; }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-lane { stroke: var(--lane-stroke); stroke-dasharray: none; }
+          svg[data-node-ui] [data-graph-role="structural-frame-label-mask"] { rx: 5px; fill: color-mix(in srgb, var(--cloud-stroke) 10%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 38%, var(--mask)); stroke-width: .8px; }
+          svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
+          svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
+          svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask:not(.c-pill) { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 3px; }
+        </style>
+        <style>svg[data-node-ui] [data-legend] text { font-size: 10px } svg[data-node-ui] [data-legend] > text { font-size: 12px }</style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Boundaries (behind everything) -->
+
+
+        <!-- Connection paths (before components for correct z-order) -->
+        <g data-graph-role="automatic-crossover" style="--step:0">
+          <path data-graph-role="automatic-crossover-underlay" d="M 333.8 64 L 219 64" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="runtime" data-edge-to="orchestrator" data-edge-label="写入 PTY" data-edge-key="0" data-edge-id="input-pty" data-composition-points="333.8,64;219,64" data-composition-crossover="halo" data-composition-independent="true" d="M 333.8 64 L 219 64" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:1">
+          <path data-graph-role="automatic-crossover-underlay" d="M 219 92 L 333.8 92" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="orchestrator" data-edge-to="runtime" data-edge-label="team send · HTTP" data-edge-key="1" data-edge-id="send" data-composition-points="219,92;333.8,92" data-composition-crossover="halo" data-composition-independent="true" d="M 219 92 L 333.8 92" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:2">
+          <path data-graph-role="automatic-crossover-underlay" d="M 517.8 64 L 642.2 64" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="runtime" data-edge-to="worker" data-edge-label="启动并写入任务" data-edge-key="2" data-edge-id="dispatch" data-composition-points="517.8,64;642.2,64" data-composition-crossover="halo" data-composition-independent="true" d="M 517.8 64 L 642.2 64" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:3">
+          <path data-graph-role="automatic-crossover-underlay" d="M 642.2 92 L 517.8 92" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="worker" data-edge-to="runtime" data-edge-label="team report · HTTP" data-edge-key="3" data-edge-id="report" data-composition-points="642.2,92;517.8,92" data-composition-crossover="halo" data-composition-independent="true" d="M 642.2 92 L 517.8 92" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:4">
+          <path data-graph-role="automatic-crossover-underlay" d="M 333.8 78 L 219 78" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="runtime" data-edge-to="orchestrator" data-edge-label="转发报告" data-edge-key="4" data-edge-id="return" data-composition-points="333.8,78;219,78" data-composition-crossover="halo" data-composition-independent="true" d="M 333.8 78 L 219 78" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        </g>
+
+        <!-- Components -->
+        <g id="node-runtime" data-node-id="runtime" data-node-label="Hive runtime" tabindex="0" role="button" aria-label="聚焦Hive runtime，本机服务：派发、状态与 PTY, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="本机服务：派发、状态与 PTY" data-node-context="架构组件" data-node-card="">
+          <title>Hive runtime · 本机服务：派发、状态与 PTY · 架构组件</title>
+          <rect x="333.8" y="48" width="184" height="60" rx="8" class="c-mask"/>
+          <rect x="333.8" y="48" width="184" height="60" rx="8" class="c-backend" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(342.8 72) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="362.8" y="73.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="149">Hive runtime</text>
+          <text data-detail="context" x="362.8" y="90" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="149">本机服务：派发、状态与 PTY</text>
+        </g>
+
+        <g id="node-orchestrator" data-node-id="orchestrator" data-node-label="Orchestrator" tabindex="0" role="button" aria-label="聚焦Orchestrator，独立 CLI 进程：规划与协调, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="独立 CLI 进程：规划与协调" data-node-context="架构组件" data-node-card="">
+          <title>Orchestrator · 独立 CLI 进程：规划与协调 · 架构组件</title>
+          <rect x="43" y="48" width="176" height="60" rx="8" class="c-mask"/>
+          <rect x="43" y="48" width="176" height="60" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(52 72) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="72" y="73.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="141">Orchestrator</text>
+          <text data-detail="context" x="72" y="90" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="141">独立 CLI 进程：规划与协调</text>
+        </g>
+
+        <g id="node-worker" data-node-id="worker" data-node-label="Worker" tabindex="0" role="button" aria-label="聚焦Worker，独立 CLI 进程：执行任务, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="独立 CLI 进程：执行任务" data-node-context="架构组件" data-node-card="">
+          <title>Worker · 独立 CLI 进程：执行任务 · 架构组件</title>
+          <rect x="642.2" y="48" width="168" height="60" rx="8" class="c-mask"/>
+          <rect x="642.2" y="48" width="168" height="60" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(651.2 72) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="671.2" y="73.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="133">Worker</text>
+          <text data-detail="context" x="671.2" y="90" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="133">独立 CLI 进程：执行任务</text>
+        </g>
+
+        <!-- Connection labels -->
+        <g data-detail="context" data-edge-from="runtime" data-edge-to="orchestrator" data-edge-label="写入 PTY" data-edge-key="0" data-edge-id="input-pty">
+          <rect x="252.2" y="44" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="276.4" y="54" class="t-edge-default" font-size="9.6" font-weight="500" text-anchor="middle">写入 PTY</text>
+        </g>
+        <g data-detail="context" data-edge-from="orchestrator" data-edge-to="runtime" data-edge-label="team send · HTTP" data-edge-key="1" data-edge-id="send">
+          <rect x="232.99999999999997" y="98" width="86.8" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="276.4" y="108" class="t-edge-default" font-size="10" font-weight="500" textLength="82.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">team send · HTTP</text>
+        </g>
+        <g data-detail="context" data-edge-from="runtime" data-edge-to="worker" data-edge-label="启动并写入任务" data-edge-key="2" data-edge-id="dispatch">
+          <rect x="541.4" y="44" width="77.2" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="580" y="54" class="t-edge-default" font-size="9.5" font-weight="500" text-anchor="middle">启动并写入任务</text>
+        </g>
+        <g data-detail="context" data-edge-from="worker" data-edge-to="runtime" data-edge-label="team report · HTTP" data-edge-key="3" data-edge-id="report">
+          <rect x="531.8" y="77" width="96.39999999999999" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="580" y="87" class="t-edge-default" font-size="10" font-weight="500" textLength="92.39999999999999" lengthAdjust="spacingAndGlyphs" text-anchor="middle">team report · HTTP</text>
+        </g>
+        <g data-detail="context" data-edge-from="runtime" data-edge-to="orchestrator" data-edge-label="转发报告" data-edge-key="4" data-edge-id="return">
+          <rect x="252.2" y="71" width="48.4" height="14" rx="7" class="c-mask c-pill c-pill-default"/>
+          <text x="276.4" y="81" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">转发报告</text>
+        </g>
+
+        <!-- Boundary labels (foreground masks keep routes out of titles) -->
+
+
+        <!-- Legend -->
+        <g data-legend="" data-legend-bridge="">
+          <text x="40" y="144" class="t-primary" font-size="12" font-weight="650">图例</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="后端" data-legend-x="40" data-legend-baseline="164" data-legend-width="68">
+            <rect x="40" y="155" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="62" y="164" class="t-muted" font-size="10" font-weight="500">后端</text>
+          </g>
+        </g>
+      </svg>

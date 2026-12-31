@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "491a2fdf7da70057afbf95c8e29ff330ad0f978b763ce2ceea4c6c3082879be7",
-    "bytes": 941206
+    "sha256": "712ed4bcab4975613a4faad574c983d988c71c8aac53e472dc47416352dd3d9c",
+    "bytes": 858359
   },
   "checks": [
     {
@@ -118,42 +118,13 @@
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "node",
-        "id": "fraud"
+        "kind": "boundary",
+        "id": null
       },
       "minimumSourceTextPx": 9,
       "minimumProjectedTextPx": 8.205882352941176,
       "semanticTextCount": 23
     },
-    "issues": [
-      {
-        "severity": "info",
-        "code": "composition/label-arrowhead-mask",
-        "label": "HTTPS",
-        "labelRelationship": {
-          "id": "buyer-request",
-          "from": "buyers",
-          "to": "edge",
-          "label": "HTTPS",
-          "collectionIndex": 0,
-          "artifactIndex": 1
-        },
-        "otherRelationship": {
-          "id": "buyer-request",
-          "from": "buyers",
-          "to": "edge",
-          "label": "HTTPS",
-          "collectionIndex": 0,
-          "artifactIndex": 1
-        },
-        "labelRect": {
-          "x": 173,
-          "y": 260,
-          "width": 34,
-          "height": 14
-        },
-        "detail": "Label \"HTTPS\" covers an arrowhead of relationship id \"buyer-request\" (\"buyers\" -> \"edge\")."
-      }
-    ]
+    "issues": []
   }
 }

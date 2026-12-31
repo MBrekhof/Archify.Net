@@ -12,7 +12,7 @@
       },
       "evidence": {},
       "supportedFixes": [
-        "add the pinned repository metadata or remove /components sources"
+        "add the pinned repository metadata or remove unpinned sources and citations"
       ]
     }
   ]

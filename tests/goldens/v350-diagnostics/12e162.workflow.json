@@ -1,0 +1,17 @@
+[
+  {
+    "code": "workflow/node-label-overflow",
+    "severity": "error",
+    "message": "Label \"Prepare subscription\" (~136px) is wider than component \"prepare\" (92px) — shorten the label or increase node.width.",
+    "subject": {
+      "diagramType": "workflow",
+      "node": "prepare",
+      "path": "/nodes/1/label"
+    },
+    "evidence": {
+      "widthPx": 92,
+      "requiredWidthPx": 130
+    },
+    "supportedFixes": []
+  }
+]

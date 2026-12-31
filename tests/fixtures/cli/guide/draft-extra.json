@@ -1,0 +1,12 @@
+{
+  "args": [
+    "guide",
+    "--draft",
+    "workflow",
+    "extra"
+  ],
+  "files": {},
+  "exit": 2,
+  "stdout": "",
+  "stderr": "Use guide --draft <native-type> [--json] without a scenario or --lang.\n"
+}

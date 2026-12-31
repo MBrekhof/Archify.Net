@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": true,
       "details": [
-        "16 unique DOM IDs"
+        "23 unique DOM IDs"
       ]
     },
     {
@@ -31,20 +31,37 @@
   ],
   "diagnostics": [
     {
-      "code": "explainer/bundle-source-hash",
+      "code": "explainer/source-hash",
       "severity": "error",
-      "message": "The prepared source bytes do not match their identity.",
+      "message": "The embedded source does not match its immutable source hash.",
       "subject": {
         "input": "<html>",
         "line": 1,
         "component": "document"
       },
       "evidence": {
-        "reason": "The prepared source bytes do not match their identity.",
-        "example": "Freeze the exact original UTF-8 draft bytes."
+        "reason": "The embedded source does not match its immutable source hash.",
+        "example": "Re-render the original draft and retain its exact SHA-256 source hash."
       },
       "supportedFixes": [
-        "Freeze the exact original UTF-8 draft bytes."
+        "Re-render the original draft and retain its exact SHA-256 source hash."
+      ]
+    },
+    {
+      "code": "explainer/content-revision",
+      "severity": "error",
+      "message": "The content revision does not bind the draft and frozen resources.",
+      "subject": {
+        "input": "<html>",
+        "line": 1,
+        "component": "document"
+      },
+      "evidence": {
+        "reason": "The content revision does not bind the draft and frozen resources.",
+        "example": "Recompute the revision from the canonical draft, source locations, child diagrams and contained assets."
+      },
+      "supportedFixes": [
+        "Recompute the revision from the canonical draft, source locations, child diagrams and contained assets."
       ]
     }
   ],
@@ -53,25 +70,42 @@
     "profile": "standard",
     "status": "fail",
     "summary": {
-      "errors": 1,
+      "errors": 2,
       "warnings": 0
     },
     "issues": [
       {
-        "code": "explainer/bundle-source-hash",
+        "code": "explainer/source-hash",
         "severity": "error",
-        "message": "The prepared source bytes do not match their identity.",
+        "message": "The embedded source does not match its immutable source hash.",
         "subject": {
           "input": "<html>",
           "line": 1,
           "component": "document"
         },
         "evidence": {
-          "reason": "The prepared source bytes do not match their identity.",
-          "example": "Freeze the exact original UTF-8 draft bytes."
+          "reason": "The embedded source does not match its immutable source hash.",
+          "example": "Re-render the original draft and retain its exact SHA-256 source hash."
         },
         "supportedFixes": [
-          "Freeze the exact original UTF-8 draft bytes."
+          "Re-render the original draft and retain its exact SHA-256 source hash."
+        ]
+      },
+      {
+        "code": "explainer/content-revision",
+        "severity": "error",
+        "message": "The content revision does not bind the draft and frozen resources.",
+        "subject": {
+          "input": "<html>",
+          "line": 1,
+          "component": "document"
+        },
+        "evidence": {
+          "reason": "The content revision does not bind the draft and frozen resources.",
+          "example": "Recompute the revision from the canonical draft, source locations, child diagrams and contained assets."
+        },
+        "supportedFixes": [
+          "Recompute the revision from the canonical draft, source locations, child diagrams and contained assets."
         ]
       }
     ],

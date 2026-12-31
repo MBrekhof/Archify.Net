@@ -1,0 +1,70 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Retry",
+    "output": "retry.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "client",
+      "label": "Client"
+    },
+    {
+      "id": "server",
+      "label": "Service"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "send",
+      "label": "Send",
+      "lane": "client",
+      "type": "frontend"
+    },
+    {
+      "id": "save",
+      "label": "Save",
+      "lane": "server",
+      "type": "backend"
+    }
+  ],
+  "phases": [
+    {
+      "id": "submit",
+      "label": "Submit",
+      "nodeIds": [
+        "send"
+      ]
+    },
+    {
+      "id": "persist",
+      "label": "Persist",
+      "nodeIds": [
+        "save"
+      ]
+    }
+  ],
+  "mainPath": [
+    "send",
+    "save"
+  ],
+  "edges": [
+    {
+      "id": "loop",
+      "from": "send",
+      "to": "send",
+      "label": "Retry"
+    },
+    {
+      "id": "handoff",
+      "from": "send",
+      "to": "save",
+      "label": "Ready"
+    }
+  ]
+}

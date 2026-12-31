@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-7.html"
+  },
+  "mainPath": [
+    "idle",
+    "running",
+    "done"
+  ],
+  "states": [
+    {
+      "id": "idle",
+      "type": "neutral",
+      "label": "idle"
+    },
+    {
+      "id": "running",
+      "type": "active",
+      "label": "running"
+    },
+    {
+      "id": "done",
+      "type": "success",
+      "label": "done"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "resume",
+      "from": "idle",
+      "to": "running",
+      "label": "Resume",
+      "note": "Restore the pending jobs in their original order"
+    },
+    {
+      "id": "finish",
+      "from": "running",
+      "to": "done",
+      "label": "Complete the remaining tasks",
+      "note": "Restore the pending jobs in their original order"
+    },
+    {
+      "from": "running",
+      "to": "idle",
+      "label": "Pause"
+    }
+  ]
+}

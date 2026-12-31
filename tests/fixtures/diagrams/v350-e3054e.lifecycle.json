@@ -1,0 +1,31 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "mainPath": [
+    "queued",
+    "live"
+  ],
+  "states": [
+    {
+      "id": "queued",
+      "type": "start",
+      "label": "queued",
+      "group": "missing"
+    },
+    {
+      "id": "live",
+      "type": "success",
+      "label": "live"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "queued",
+      "to": "live"
+    }
+  ],
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html"
+  }
+}

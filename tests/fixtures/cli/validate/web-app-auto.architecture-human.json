@@ -1,0 +1,13 @@
+{
+  "args": [
+    "validate",
+    "architecture",
+    "web-app-auto.architecture.json"
+  ],
+  "files": {
+    "web-app-auto.architecture.json": "upstream/examples/web-app-auto.architecture.json"
+  },
+  "exit": 0,
+  "stdout": "ok architecture <WORK>\\web-app-auto.architecture.json (9 artifact checks; composition showcase: 0 errors, 0 warnings)\n",
+  "stderr": ""
+}

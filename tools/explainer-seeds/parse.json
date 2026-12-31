@@ -1096,5 +1096,61 @@
     "args": [
       "# T\n\nA.\n\n@meta locale=en\n\n## Q {#q}\n\n@architecture id=map\n| role frontend | Draft state |\n| role database | Saved state |\n| ui | Editor | frontend |\n| db | Store | database |\n| ui > db | saves |\n"
     ]
+  },
+  {
+    "name": "v350-chart-horizontal-series",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n## Q {#q}\n\n@chart type=bar data=x.csv x=a y=b,c orientation=horizontal series=bar,line title=\"Both\"\n"
+    ]
+  },
+  {
+    "name": "v350-chart-orientation-invalid",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n## Q {#q}\n\n@chart type=bar data=x.csv x=a y=b orientation=vertical\n"
+    ]
+  },
+  {
+    "name": "v350-chart-series-blank",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n## Q {#q}\n\n@chart type=bar data=x.csv x=a y=b,c,d series=bar,,line\n"
+    ]
+  },
+  {
+    "name": "v350-chart-series-count",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n## Q {#q}\n\n@chart type=line data=x.csv x=a y=b,c series=line\n"
+    ]
+  },
+  {
+    "name": "v350-relative-links-on",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n@meta allow_relative_links=true\n\n## Q {#q}\n\nSee [the page](./sub/page.html#top).\n"
+    ]
+  },
+  {
+    "name": "v350-relative-links-invalid",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n@meta allow_relative_links=yes\n\n## Q {#q}\n\nText.\n"
+    ]
+  },
+  {
+    "name": "v350-comparison-badge-in-label",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n## Q {#q}\n\n| Plan | Cost |\n| --- | --- |\n| Ready {good:On time} | Low |\n"
+    ]
+  },
+  {
+    "name": "v350-comparison-badge-in-code-label",
+    "call": "parseExplainer",
+    "args": [
+      "# T\n\nA.\n\n## Q {#q}\n\n| Plan | Cost |\n| --- | --- |\n| `{good:x}` | Low {good} |\n"
+    ]
   }
 ]

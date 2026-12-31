@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+      640,
+      360
+    ],
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "backend": {
+          "label": "Build"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "Release",
+      "pos": [
+        70,
+        172
+      ],
+      "size": [
+        100,
+        80
+      ]
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "Authorize",
+      "pos": [
+        210,
+        172
+      ],
+      "size": [
+        100,
+        80
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "a",
+      "to": "b",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [
+        [
+          120,
+          356
+        ],
+        [
+          260,
+          356
+        ]
+      ],
+      "label": "production release authorization",
+      "labelAt": [
+        190,
+        346
+      ]
+    }
+  ]
+}

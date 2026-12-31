@@ -9,5 +9,5 @@
   },
   "exit": 0,
   "stdout": "ok architecture <WORK>\\production-deployment.architecture.json (9 artifact checks; composition showcase: 0 errors, 0 warnings; engineering deployment-ownership: pass)\n",
-  "stderr": ""
+  "stderr": "archify: The \"VPC route\" line runs 22 px from the left edge of \"private application network\" for 80 px.\narchify: The \"VPC route\" line runs 22 px from the left edge of \"private application network\" for 82 px.\narchify: The \"publish\" line runs 1 px from the top edge of \"AWS us-east-1 / production\" for 381 px (closest of 2 runs).\narchify: The line \"API Pods / AZ-b\" → \"Event Bus\" runs 20 px from the bottom edge of \"Event Bus\" for 50 px.\narchify: The \"cross-region WAL\" line runs 20.5 px from the bottom edge of \"AWS us-east-1 / production\" for 176 px.\n"
 }

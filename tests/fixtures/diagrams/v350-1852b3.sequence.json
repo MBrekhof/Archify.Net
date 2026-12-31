@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Internal processing",
+    "output": "self.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      560,
+      480
+    ]
+  },
+  "participants": [
+    {
+      "id": "left",
+      "type": "backend",
+      "label": "left"
+    },
+    {
+      "id": "right",
+      "type": "backend",
+      "label": "right"
+    }
+  ],
+  "messages": [
+    {
+      "id": "retry",
+      "from": "left",
+      "to": "left",
+      "y": 200,
+      "label": "retry",
+      "note": "Retry active sessions now please"
+    },
+    {
+      "id": "flush",
+      "from": "right",
+      "to": "right",
+      "y": 200,
+      "label": "flush",
+      "note": "Leave a record of this flush here."
+    }
+  ]
+}

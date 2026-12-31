@@ -1,0 +1,89 @@
+[
+  {
+    "code": "clean-flow/endpoint-side-direction",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] class relationships[0] \"a\" -> \"b\" first segment 0 [180, 57] -> [90, 57] does not honor fromSide \"right\" — it must run horizontal rightward; keep automatic routing, or set truthful fromSide/toSide.",
+    "subject": {
+      "diagramType": "class",
+      "collection": "relationships",
+      "index": 0,
+      "from": "a",
+      "to": "b"
+    },
+    "evidence": {
+      "endpoint": "source",
+      "authoredField": "fromSide",
+      "sideOrigin": "authored",
+      "side": "right",
+      "segmentIndex": 0,
+      "from": [
+        180,
+        57
+      ],
+      "to": [
+        90,
+        57
+      ],
+      "expectedAxis": "horizontal",
+      "expectedDirection": "rightward"
+    },
+    "supportedFixes": [
+      "keep automatic routing, or set truthful fromSide/toSide"
+    ]
+  },
+  {
+    "code": "clean-flow/endpoint-side-direction",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] class relationships[0] \"a\" -> \"b\" final segment 0 [180, 57] -> [90, 57] does not honor toSide \"left\" — it must run horizontal rightward from the left; keep automatic routing, or set truthful fromSide/toSide.",
+    "subject": {
+      "diagramType": "class",
+      "collection": "relationships",
+      "index": 0,
+      "from": "a",
+      "to": "b"
+    },
+    "evidence": {
+      "endpoint": "target",
+      "authoredField": "toSide",
+      "sideOrigin": "authored",
+      "side": "left",
+      "segmentIndex": 0,
+      "from": [
+        180,
+        57
+      ],
+      "to": [
+        90,
+        57
+      ],
+      "expectedAxis": "horizontal",
+      "expectedDirection": "rightward from the left"
+    },
+    "supportedFixes": [
+      "keep automatic routing, or set truthful fromSide/toSide"
+    ]
+  },
+  {
+    "code": "class/type-overlap",
+    "severity": "error",
+    "message": "Type \"a\" overlaps type \"b\". Separate the boxes: set /types/1/pos to [208, 40].",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/1/pos",
+      "typeId": "b"
+    },
+    "evidence": {
+      "blockedBy": "a",
+      "bounds": [
+        90,
+        40,
+        140,
+        34
+      ],
+      "minimumGap": 28
+    },
+    "supportedFixes": [
+      "set /types/1/pos to [208, 40]"
+    ]
+  }
+]

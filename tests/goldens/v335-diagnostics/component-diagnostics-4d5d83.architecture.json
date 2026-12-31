@@ -21,7 +21,7 @@
             "op": "replace",
             "path": "/components/0/size",
             "value": [
-              178,
+              224,
               76
             ]
           }
@@ -29,7 +29,7 @@
       }
     },
     "supportedFixes": [
-      "If the authored component sizes are flexible, apply these edits together: set /components/0/size to [178,76].",
+      "If the authored component sizes are flexible, apply these edits together: set /components/0/size to [224,76].",
       "shorten component \"approval\" sublabel \"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS\" while preserving its meaning",
       "or widen component \"approval\" so the sublabel keeps at least 170px of text width at the 6px legible minimum"
     ]

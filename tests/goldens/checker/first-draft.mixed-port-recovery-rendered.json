@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "130eed8e00a86348629b263925353924a031608c68e122fc9b8bba9fd0c144f5",
-    "bytes": 931522
+    "sha256": "54244c3f9cebe52b1a1e3d4c330ba64f91299d2ddf4d1de76197b87a2d5b6798",
+    "bytes": 849449
   },
   "checks": [
     {
@@ -69,18 +69,18 @@
       "containerBorderRuns": 0,
       "labelRouteClearanceIssues": 0,
       "labelCanvasOverflowIssues": 0,
-      "minLabelRouteClearance": 17,
+      "minLabelRouteClearance": 7.1,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
       "minProjectedNodeTextPx": 8,
       "maxBends": 4,
-      "routesOverSuggestedBends": 2,
-      "maxStretch": 1.271,
+      "routesOverSuggestedBends": 1,
+      "maxStretch": 1.044,
       "routesOverSuggestedStretch": 0,
-      "minSegmentPx": 11.1,
-      "minInteriorSegmentPx": 16,
-      "shortSegmentCount": 1,
-      "shortEndpointSegmentCount": 1,
+      "minSegmentPx": 22.5,
+      "minInteriorSegmentPx": 22.5,
+      "shortSegmentCount": 0,
+      "shortEndpointSegmentCount": 0,
       "shortInteriorSegmentCount": 0,
       "microSegmentCount": 0
     },
@@ -118,18 +118,6 @@
       "detours": [
         {
           "relationship": {
-            "id": "e0",
-            "from": "n1",
-            "to": "n2",
-            "label": "value · key · TTL",
-            "collectionIndex": 0,
-            "artifactIndex": 1
-          },
-          "bends": 4,
-          "stretch": 1.271
-        },
-        {
-          "relationship": {
             "id": "e6",
             "from": "n2",
             "to": "n4",
@@ -152,15 +140,15 @@
       "availableDiagramWidth": 930,
       "actualBudgetPx": 930,
       "limit": "legacy",
-      "requestedTargetPx": null,
-      "requestedTargetMet": null,
+      "requestedTargetPx": 10,
+      "requestedTargetMet": false,
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
         "kind": "edge",
-        "id": "e0",
-        "from": "n1",
-        "to": "n2"
+        "id": "e1",
+        "from": "n2",
+        "to": "n5"
       },
       "minimumSourceTextPx": 8,
       "minimumProjectedTextPx": 8,

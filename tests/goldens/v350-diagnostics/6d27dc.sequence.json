@@ -1,0 +1,20 @@
+[
+  {
+    "code": "sequence/self-message-space",
+    "severity": "error",
+    "message": "Self-message \"abcdefghijkl\" does not fit beside participant \"left\" — increase meta.viewBox[0], use meta.column_fit \"spread\", or shorten the label while preserving its meaning.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/0/label",
+      "from": "left",
+      "to": "left"
+    },
+    "evidence": {
+      "outerX": 168.2,
+      "boundaryX": 152,
+      "direction": 1,
+      "labelWidth": 91.19999999999999
+    },
+    "supportedFixes": []
+  }
+]

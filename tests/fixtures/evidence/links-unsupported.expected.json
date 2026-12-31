@@ -3,7 +3,7 @@
     {
       "code": "repository-evidence/links-unsupported",
       "severity": "error",
-      "message": "Web source links require a canonical GitHub, Gitee, or GitLab HTTPS repository URL.",
+      "message": "Web source links require a supported HTTPS URL or standard SSH on github.com, gitee.com or gitlab.com.",
       "subject": {
         "surface": "repository-evidence",
         "path": "/meta/repository/url"

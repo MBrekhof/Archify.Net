@@ -1,0 +1,23 @@
+[
+  {
+    "code": "sequence/self-message-timeline",
+    "severity": "error",
+    "message": "Message \"late\" sits outside the readable timeline — keep y between 160 and 569 so its self-call loop stays inside the lifeline.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/messages/0/y",
+      "from": "middle",
+      "to": "middle"
+    },
+    "evidence": {
+      "y": 600,
+      "minimumY": 160,
+      "maximumY": 569,
+      "loopHeight": 42,
+      "requiredViewBoxHeight": 711
+    },
+    "supportedFixes": [
+      "set /meta/viewBox/1 to 711"
+    ]
+  }
+]

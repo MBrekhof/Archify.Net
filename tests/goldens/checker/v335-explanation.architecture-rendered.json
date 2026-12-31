@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "7b5a5442b59c45c83198a4b9f38c295f15cb19a5ff3cce534876bf10866d3426",
-    "bytes": 946354
+    "sha256": "86c74256f3b3055599b8341aadaf7547b460c503e8ab3222cf6f23b3ec7b1f20",
+    "bytes": 863979
   },
   "checks": [
     {
@@ -118,8 +118,8 @@
       "hardFloorPx": 6,
       "hardFloorMet": true,
       "minimumOwner": {
-        "kind": "node",
-        "id": "auth"
+        "kind": "boundary",
+        "id": null
       },
       "minimumSourceTextPx": 9,
       "minimumProjectedTextPx": 7.75,

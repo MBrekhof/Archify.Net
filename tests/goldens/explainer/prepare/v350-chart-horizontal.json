@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "kind": "archify-explainer-prepared",
+  "document": {
+    "schema_version": 1,
+    "diagram_type": "explainer",
+    "meta": {
+      "title": "Which service is slow?",
+      "id": "slow",
+      "locale": "en",
+      "allow_relative_links": true
+    },
+    "answer": {
+      "summary": "The API is fast."
+    },
+    "panels": [
+      {
+        "id": "q",
+        "title": "How slow?",
+        "blocks": [
+          {
+            "type": "prose",
+            "text": "See [the notes](./notes/latency.html) and the chart.[](source:notes)",
+            "id": "prose-3cedfa9d06dc"
+          },
+          {
+            "type": "chart",
+            "title": "Latency by service",
+            "data": {
+              "path": "latency.csv",
+              "kind": "bar",
+              "x": "service",
+              "y": [
+                "p50",
+                "p99"
+              ],
+              "unit": "ms",
+              "orientation": "horizontal",
+              "series": [
+                "bar",
+                "line"
+              ]
+            },
+            "id": "chart-af674ef0efe4"
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "notes",
+        "title": "Notes",
+        "url": "./notes/latency.html"
+      }
+    ]
+  },
+  "sourceMap": {
+    "/meta": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 33
+    },
+    "/meta/title": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 33
+    },
+    "/meta/id": {
+      "line": 1,
+      "column": 1,
+      "start": 0,
+      "end": 33
+    },
+    "/answer": {
+      "line": 3,
+      "column": 1,
+      "start": 34,
+      "end": 51
+    },
+    "/answer/summary": {
+      "line": 3,
+      "column": 1,
+      "start": 34,
+      "end": 51
+    },
+    "/meta/locale": {
+      "line": 5,
+      "column": 1,
+      "start": 52,
+      "end": 94
+    },
+    "/meta/allow_relative_links": {
+      "line": 5,
+      "column": 1,
+      "start": 52,
+      "end": 94
+    },
+    "/sources/0": {
+      "line": 7,
+      "column": 1,
+      "start": 95,
+      "end": 148
+    },
+    "/sources/0/id": {
+      "line": 7,
+      "column": 1,
+      "start": 95,
+      "end": 148
+    },
+    "/sources/0/title": {
+      "line": 7,
+      "column": 1,
+      "start": 95,
+      "end": 148
+    },
+    "/sources/0/url": {
+      "line": 7,
+      "column": 1,
+      "start": 95,
+      "end": 148
+    },
+    "/panels/0": {
+      "line": 9,
+      "column": 1,
+      "start": 149,
+      "end": 365
+    },
+    "/panels/0/id": {
+      "line": 9,
+      "column": 1,
+      "start": 149,
+      "end": 365
+    },
+    "/panels/0/title": {
+      "line": 9,
+      "column": 1,
+      "start": 149,
+      "end": 365
+    },
+    "/panels/0/blocks": {
+      "line": 9,
+      "column": 1,
+      "start": 149,
+      "end": 365
+    },
+    "/panels/0/blocks/0": {
+      "line": 11,
+      "column": 1,
+      "start": 168,
+      "end": 237
+    },
+    "/panels/0/blocks/0/type": {
+      "line": 11,
+      "column": 1,
+      "start": 168,
+      "end": 237
+    },
+    "/panels/0/blocks/0/text": {
+      "line": 11,
+      "column": 1,
+      "start": 168,
+      "end": 237
+    },
+    "/panels/0/blocks/0/id": {
+      "line": 11,
+      "column": 1,
+      "start": 168,
+      "end": 237
+    },
+    "/panels/0/blocks/1": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    },
+    "/panels/0/blocks/1/type": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    },
+    "/panels/0/blocks/1/title": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    },
+    "/panels/0/blocks/1/data": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    },
+    "/panels/0/blocks/1/data/path": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    },
+    "/panels/0/blocks/1/data/kind": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    },
+    "/panels/0/blocks/1/data/x": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    },
+    "/panels/0/blocks/1/data/y": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    },
+    "/panels/0/blocks/1/data/y/0": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    },
+    "/panels/0/blocks/1/data/y/1": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    },
+    "/panels/0/blocks/1/data/unit": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    },
+    "/panels/0/blocks/1/data/orientation": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    },
+    "/panels/0/blocks/1/data/series": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    },
+    "/panels/0/blocks/1/data/series/0": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    },
+    "/panels/0/blocks/1/data/series/1": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    },
+    "/panels/0/blocks/1/id": {
+      "line": 13,
+      "column": 1,
+      "start": 238,
+      "end": 365
+    }
+  },
+  "format": "markdown",
+  "sourceText": "# Which service is slow? {#slow}\n\nThe API is fast.\n\n@meta locale=en allow_relative_links=true\n\n@source notes title=\"Notes\" url=./notes/latency.html\n\n## How slow? {#q}\n\nSee [the notes](./notes/latency.html) and the chart.[](source:notes)\n\n@chart type=bar data=latency.csv x=service y=p50,p99 unit=ms orientation=horizontal series=bar,line title=\"Latency by service\"\n",
+  "diagnostics": [],
+  "sourcePath": "<DIR>\\draft.archify.md",
+  "baseDir": "<DIR>",
+  "quality": "standard",
+  "writingMode": "warn",
+  "source": {
+    "sha256": "65325f7586459841ccf3a6f492d30b8ab354dc0276bb8f89c7cd6275c1ed8137",
+    "bytes": 365
+  },
+  "preparedSources": {
+    "sources": {
+      "notes": {
+        "id": "notes",
+        "title": "Notes",
+        "url": "./notes/latency.html"
+      }
+    },
+    "assets": {},
+    "charts": {
+      "chart-af674ef0efe4": "xychart-beta horizontal\n  x-axis [\"North, east\", \"A much longer service name\", \"API\"]\n  y-axis \"ms\"\n  bar \"p50\" [12, 18, -4]\n  line \"p99\" [40, 95, 30]"
+    }
+  },
+  "preparedDiagrams": {
+    "diagrams": {}
+  },
+  "dependencies": [
+    {
+      "kind": "data",
+      "id": "chart-af674ef0efe4",
+      "path": "<DIR>\\latency.csv",
+      "sha256": "da85307364401218bff3f52dd5d8b563400eb987378fcd627e6b0d7d97f2906d",
+      "bytes": 79,
+      "contentBase64": "c2VydmljZSxwNTAscDk5CiJOb3J0aCwgZWFzdCIsMTIsNDAKQSBtdWNoIGxvbmdlciBzZXJ2aWNlIG5hbWUsMTgsOTUKQVBJLC00LDMwCg=="
+    }
+  ],
+  "digest": "<digest>"
+}

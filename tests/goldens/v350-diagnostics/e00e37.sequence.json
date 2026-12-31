@@ -1,0 +1,73 @@
+[
+  {
+    "code": "i18n/locale-fallback",
+    "severity": "warning",
+    "message": "meta.locale \"xx\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/meta/locale"
+    },
+    "evidence": {
+      "locale": "xx",
+      "bundledLocales": [
+        "en",
+        "zh-CN",
+        "zh-TW",
+        "es",
+        "ko",
+        "ar",
+        "ru",
+        "th",
+        "ja",
+        "pt-BR"
+      ]
+    },
+    "supportedFixes": [
+      "Supply meta.translations for this locale.",
+      "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar, ru, th, ja, pt-BR."
+    ]
+  },
+  {
+    "code": "sequence/timeline-height",
+    "severity": "error",
+    "message": "Message \"Query\" sits outside the readable timeline — keep y between 160 and 397.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/meta/viewBox"
+    },
+    "evidence": {
+      "verifiedRepair": {
+        "kind": "optional-viewbox-height",
+        "scope": "complete-sequence-compile",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/meta/viewBox",
+            "value": [
+              960,
+              574
+            ]
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the authored canvas height is flexible, apply these edits together: set /meta/viewBox to [960,574]."
+    ]
+  },
+  {
+    "code": "sequence/timeline-height",
+    "severity": "error",
+    "message": "Message \"Reply\" sits outside the readable timeline — keep y between 160 and 397.",
+    "subject": {
+      "diagramType": "sequence",
+      "path": "/meta/viewBox"
+    },
+    "evidence": {
+      "verifiedRepairIndex": 1
+    },
+    "supportedFixes": [
+      "If the authored canvas height is flexible, apply the verifiedRepair bundle in diagnostics[1] together."
+    ]
+  }
+]

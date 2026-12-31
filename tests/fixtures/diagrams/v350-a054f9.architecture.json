@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Workspace execution fan-out",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "web",
+      "label": "Web UI",
+      "type": "backend",
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "api",
+      "label": "API Server",
+      "type": "backend",
+      "size": [
+        140,
+        64
+      ]
+    },
+    {
+      "id": "cli",
+      "label": "CLI Client",
+      "type": "backend",
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "workspace",
+      "label": "Workspace",
+      "type": "backend",
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "runner",
+      "label": "Task Runner",
+      "type": "backend",
+      "size": [
+        165,
+        64
+      ]
+    },
+    {
+      "id": "harvest",
+      "label": "Collector",
+      "type": "backend",
+      "size": [
+        175,
+        64
+      ]
+    },
+    {
+      "id": "sources",
+      "label": "Data Sources",
+      "type": "backend",
+      "size": [
+        251,
+        64
+      ]
+    },
+    {
+      "id": "intelligence",
+      "label": "Analyzer",
+      "type": "backend",
+      "size": [
+        185,
+        64
+      ]
+    },
+    {
+      "id": "storage",
+      "label": "Local Store",
+      "type": "backend",
+      "size": [
+        176,
+        64
+      ]
+    },
+    {
+      "id": "quant",
+      "label": "Scorer",
+      "type": "backend",
+      "size": [
+        255,
+        64
+      ]
+    },
+    {
+      "id": "agent",
+      "label": "Coordinator",
+      "type": "backend",
+      "size": [
+        190,
+        64
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "web",
+      "to": "api",
+      "label": "HTTP API",
+      "variant": "emphasis"
+    },
+    {
+      "from": "api",
+      "to": "workspace",
+      "label": "Manage",
+      "variant": "emphasis"
+    },
+    {
+      "from": "cli",
+      "to": "workspace",
+      "label": "Invoke",
+      "variant": "emphasis"
+    },
+    {
+      "from": "workspace",
+      "to": "runner",
+      "label": "Dispatch",
+      "variant": "emphasis"
+    },
+    {
+      "from": "runner",
+      "to": "harvest",
+      "label": "Fetch",
+      "variant": "emphasis"
+    },
+    {
+      "from": "harvest",
+      "to": "sources",
+      "label": "Query feed"
+    },
+    {
+      "from": "runner",
+      "to": "intelligence",
+      "label": "Inspect",
+      "variant": "emphasis"
+    },
+    {
+      "from": "workspace",
+      "to": "storage",
+      "label": "Read state"
+    },
+    {
+      "from": "runner",
+      "to": "storage",
+      "label": "Persist run"
+    },
+    {
+      "from": "workspace",
+      "to": "quant",
+      "label": "Rank items"
+    },
+    {
+      "from": "workspace",
+      "to": "agent",
+      "label": "Plan tasks"
+    }
+  ]
+}

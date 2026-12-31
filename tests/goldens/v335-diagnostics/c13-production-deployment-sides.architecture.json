@@ -384,7 +384,7 @@
         "to": "events"
       },
       "point": [
-        806.4063745019921,
+        806.406374501992,
         380
       ],
       "segmentIndex": 2,
@@ -414,7 +414,7 @@
         "to": "worker"
       },
       "point": [
-        464.12087912087907,
+        464.1208791208792,
         708
       ],
       "segmentIndex": 2,
@@ -452,36 +452,6 @@
     },
     "supportedFixes": [
       "if the authored route/labelAt/fromSide/toSide/labelDy are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
-    ]
-  },
-  {
-    "code": "composition/proper-crossing",
-    "severity": "error",
-    "message": "[composition/proper-crossing] showcase architecture connections[10] \"worker\" -> \"audit\" crosses connections[11] \"worker\" -> \"observability\" at [609.3, 1002] (segments 0 and 1) — if the authored fromSide/toSide/labelDy/route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors.",
-    "subject": {
-      "diagramType": "architecture",
-      "collection": "connections",
-      "index": 10,
-      "from": "worker",
-      "to": "audit"
-    },
-    "evidence": {
-      "otherRelationship": {
-        "diagramType": "architecture",
-        "collection": "connections",
-        "index": 11,
-        "from": "worker",
-        "to": "observability"
-      },
-      "point": [
-        609.3137084989847,
-        1002
-      ],
-      "segmentIndex": 0,
-      "otherSegmentIndex": 1
-    },
-    "supportedFixes": [
-      "if the authored fromSide/toSide/labelDy/route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
     ]
   },
   {
@@ -555,7 +525,8 @@
         "width": 53.199999999999996,
         "height": 14,
         "lx": 594,
-        "ly": 275
+        "ly": 275,
+        "parts": null
       },
       "from": [
         160,

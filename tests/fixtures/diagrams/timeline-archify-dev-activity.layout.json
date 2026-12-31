@@ -3,7 +3,7 @@
   "diagram_type": "timeline",
   "viewBox": [
     1580,
-    924
+    978
   ],
   "timezone": "Asia/Shanghai",
   "scalePxPerMinute": 0.509,
@@ -128,20 +128,20 @@
     {
       "id": "release",
       "y": 112,
-      "height": 97,
+      "height": 100,
       "lineY": 136
     },
     {
       "id": "merge",
-      "y": 219,
-      "height": 521,
-      "lineY": 439
+      "y": 222,
+      "height": 566,
+      "lineY": 460
     },
     {
       "id": "sync",
-      "y": 750,
-      "height": 112,
-      "lineY": 774
+      "y": 798,
+      "height": 118,
+      "lineY": 822
     }
   ],
   "events": [
@@ -153,7 +153,7 @@
       "left": 181.5,
       "top": 152,
       "width": 113,
-      "height": 43,
+      "height": 46,
       "row": 0
     },
     {
@@ -164,7 +164,7 @@
       "left": 305.17,
       "top": 152,
       "width": 113,
-      "height": 43,
+      "height": 46,
       "row": 0
     },
     {
@@ -173,9 +173,9 @@
       "lane": "merge",
       "x": 449.67,
       "left": 349.67,
-      "top": 455,
+      "top": 476,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 0
     },
     {
@@ -184,9 +184,9 @@
       "lane": "merge",
       "x": 450.22,
       "left": 350.22,
-      "top": 365,
+      "top": 380,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 0
     },
     {
@@ -195,9 +195,9 @@
       "lane": "merge",
       "x": 456.01,
       "left": 356.01,
-      "top": 521,
+      "top": 548,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 1
     },
     {
@@ -206,9 +206,9 @@
       "lane": "merge",
       "x": 754.36,
       "left": 654.36,
-      "top": 455,
+      "top": 476,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 0
     },
     {
@@ -217,9 +217,9 @@
       "lane": "merge",
       "x": 758.41,
       "left": 658.41,
-      "top": 365,
+      "top": 380,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 0
     },
     {
@@ -228,9 +228,9 @@
       "lane": "merge",
       "x": 758.57,
       "left": 658.57,
-      "top": 521,
+      "top": 548,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 1
     },
     {
@@ -239,9 +239,9 @@
       "lane": "merge",
       "x": 767.96,
       "left": 667.96,
-      "top": 299,
+      "top": 308,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 1
     },
     {
@@ -250,9 +250,9 @@
       "lane": "sync",
       "x": 895.96,
       "left": 808.96,
-      "top": 790,
+      "top": 838,
       "width": 174,
-      "height": 43,
+      "height": 46,
       "row": 0
     },
     {
@@ -261,9 +261,9 @@
       "lane": "merge",
       "x": 1008.98,
       "left": 908.98,
-      "top": 455,
+      "top": 476,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 0
     },
     {
@@ -272,9 +272,9 @@
       "lane": "sync",
       "x": 1111.98,
       "left": 1011.98,
-      "top": 790,
+      "top": 838,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 0
     },
     {
@@ -283,9 +283,9 @@
       "lane": "merge",
       "x": 1214.98,
       "left": 1114.98,
-      "top": 365,
+      "top": 380,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 0
     },
     {
@@ -294,9 +294,9 @@
       "lane": "merge",
       "x": 1227.14,
       "left": 1127.14,
-      "top": 455,
+      "top": 476,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 0
     },
     {
@@ -305,9 +305,9 @@
       "lane": "merge",
       "x": 1238.79,
       "left": 1138.79,
-      "top": 521,
+      "top": 548,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 1
     },
     {
@@ -316,9 +316,9 @@
       "lane": "merge",
       "x": 1254.7,
       "left": 1154.7,
-      "top": 299,
+      "top": 308,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 1
     },
     {
@@ -327,9 +327,9 @@
       "lane": "merge",
       "x": 1363.7,
       "left": 1263.7,
-      "top": 587,
+      "top": 620,
       "width": 200,
-      "height": 73,
+      "height": 82,
       "row": 2
     },
     {
@@ -338,9 +338,9 @@
       "lane": "merge",
       "x": 1372.74,
       "left": 1272.74,
-      "top": 233,
+      "top": 236,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 2
     },
     {
@@ -349,9 +349,9 @@
       "lane": "merge",
       "x": 1373.81,
       "left": 1273.81,
-      "top": 668,
+      "top": 710,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 3
     },
     {
@@ -360,9 +360,9 @@
       "lane": "merge",
       "x": 1466,
       "left": 1348,
-      "top": 455,
+      "top": 476,
       "width": 200,
-      "height": 58,
+      "height": 64,
       "row": 0
     }
   ]

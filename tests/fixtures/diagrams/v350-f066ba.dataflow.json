@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "stages": [
+    {
+      "label": "Sources"
+    },
+    {
+      "label": "Processing"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "source",
+      "type": "backend",
+      "label": "source",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "sink",
+      "type": "database",
+      "label": "sink",
+      "stage": 1,
+      "row": 0
+    }
+  ],
+  "flows": [
+    {
+      "id": "retry",
+      "from": "source",
+      "to": "source",
+      "label": "Retry"
+    },
+    {
+      "from": "source",
+      "to": "sink",
+      "label": "Forward"
+    }
+  ],
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html"
+  }
+}

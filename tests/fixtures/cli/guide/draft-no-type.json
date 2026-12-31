@@ -1,0 +1,10 @@
+{
+  "args": [
+    "guide",
+    "--draft"
+  ],
+  "files": {},
+  "exit": 2,
+  "stdout": "",
+  "stderr": "Use guide --draft <native-type> [--json].\n"
+}

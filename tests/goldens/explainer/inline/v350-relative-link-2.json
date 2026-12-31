@@ -1,0 +1,24 @@
+{
+  "tokens": [
+    {
+      "type": "link",
+      "label": "page",
+      "href": "a.md#part",
+      "reference": {
+        "kind": "local-page",
+        "url": "a.md#part",
+        "offset": 0,
+        "end": 17
+      }
+    }
+  ],
+  "references": [
+    {
+      "kind": "local-page",
+      "url": "a.md#part",
+      "offset": 0,
+      "end": 17
+    }
+  ],
+  "diagnostics": []
+}

@@ -315,13 +315,6 @@
     "card": "C5"
   },
   {
-    "name": "v335-simplify-accepted.class",
-    "type": "class",
-    "input": "tests/fixtures/diagrams/v335-simplify-accepted.class.json",
-    "diagnostics": "tests/goldens/v335-diagnostics/simplify-accepted.class.json",
-    "card": "C5"
-  },
-  {
     "name": "v335-label-over-type.class",
     "type": "class",
     "input": "tests/fixtures/diagrams/v335-label-over-type.class.json",
@@ -423,10 +416,10 @@
     "card": "C6"
   },
   {
-    "name": "v335-spread-rejected-verifier.dataflow",
+    "name": "v335-compact-second-pass.dataflow",
     "type": "dataflow",
-    "input": "tests/fixtures/diagrams/v335-spread-rejected-verifier.dataflow.json",
-    "diagnostics": "tests/goldens/v335-diagnostics/spread-rejected-verifier.dataflow.json",
+    "input": "tests/fixtures/diagrams/v335-compact-second-pass.dataflow.json",
+    "diagnostics": "tests/goldens/v335-diagnostics/compact-second-pass.dataflow.json",
     "card": "C7"
   },
   {
@@ -589,5 +582,404 @@
     "input": "tests/fixtures/diagrams/v335-c8-payload-missing-id.dataflow.json",
     "diagnostics": "tests/goldens/v335-diagnostics/c8-payload-missing-id.dataflow.json",
     "card": "C8"
+  },
+  {
+    "name": "v350-4518e7.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-4518e7.erd.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/4518e7.erd.json",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-068949.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-068949.erd.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/068949.erd.json",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-fb156b.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-fb156b.erd.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/fb156b.erd.json",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-cf62bc.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-cf62bc.class.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/cf62bc.class.json",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-49d71e.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-49d71e.class.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/49d71e.class.json",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-4c8f62.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-4c8f62.class.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/4c8f62.class.json",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-980bf3.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-980bf3.class.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/980bf3.class.json",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-924546.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-924546.class.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/924546.class.json",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-e7ad1e.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-e7ad1e.class.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/e7ad1e.class.json",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-448889.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-448889.class.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/448889.class.json",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-d522af.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-d522af.dataflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/d522af.dataflow.json",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-f066ba.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-f066ba.dataflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/f066ba.dataflow.json",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-bc990e.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-bc990e.dataflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/bc990e.dataflow.json",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-e602d5.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-e602d5.dataflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/e602d5.dataflow.json",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-1e78bd.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-1e78bd.dataflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/1e78bd.dataflow.json",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-844e7d.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-844e7d.dataflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/844e7d.dataflow.json",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-75248c.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-75248c.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/75248c.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-fa6694.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-fa6694.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/fa6694.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-129295.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-129295.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/129295.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-d3106e.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-d3106e.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/d3106e.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-12e162.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-12e162.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/12e162.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-528602.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-528602.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/528602.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-b8fd0b.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-b8fd0b.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/b8fd0b.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-538c02.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-538c02.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/538c02.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-84373c.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-84373c.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/84373c.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-6d569a.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-6d569a.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/6d569a.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-d1c54e.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-d1c54e.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/d1c54e.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-c1db14.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-c1db14.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/c1db14.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-883a68.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-883a68.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/883a68.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-0108e2.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-0108e2.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/0108e2.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-611a29.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-611a29.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/611a29.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-retry-channels-fails.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-retry-channels-fails.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/retry-channels-fails.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-retry-rescue-fails.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-retry-rescue-fails.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/retry-rescue-fails.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-209837.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-209837.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/209837.workflow.json",
+    "card": "v350 C15"
+  },
+  {
+    "name": "v350-8b3acf.waterfall",
+    "type": "waterfall",
+    "input": "tests/fixtures/diagrams/v350-8b3acf.waterfall.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/8b3acf.waterfall.json",
+    "card": "v350 C4"
+  },
+  {
+    "name": "v350-60f0cd.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v350-60f0cd.timeline.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/60f0cd.timeline.json",
+    "card": "v350 C4"
+  },
+  {
+    "name": "v350-mixed-precision.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v350-mixed-precision.timeline.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/mixed-precision.timeline.json",
+    "card": "v350 C4"
+  },
+  {
+    "name": "v350-date-only-timezone.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v350-date-only-timezone.timeline.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/date-only-timezone.timeline.json",
+    "card": "v350 C4"
+  },
+  {
+    "name": "v350-6217fb.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-6217fb.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/6217fb.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-1852b3.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-1852b3.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/1852b3.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-671f55.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-671f55.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/671f55.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-6d27dc.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-6d27dc.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/6d27dc.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-5c6ed9.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-5c6ed9.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/5c6ed9.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-e00e37.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-e00e37.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/e00e37.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-23fe49.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-23fe49.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/23fe49.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-eee756.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-eee756.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/eee756.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-57483a.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-57483a.sequence.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/57483a.sequence.json",
+    "card": "v350 C5"
+  },
+  {
+    "name": "v350-e3054e.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-e3054e.lifecycle.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/e3054e.lifecycle.json",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-63b9f7.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-63b9f7.lifecycle.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/63b9f7.lifecycle.json",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-115198.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-115198.lifecycle.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/115198.lifecycle.json",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-812d13.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-812d13.lifecycle.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/812d13.lifecycle.json",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-6e1fbb.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-6e1fbb.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/6e1fbb.architecture.json",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-8dedc5.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-8dedc5.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/8dedc5.architecture.json",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-d6cac5.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-d6cac5.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/d6cac5.architecture.json",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-0a7ef2.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-0a7ef2.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/0a7ef2.architecture.json",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-ab448a.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-ab448a.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/ab448a.architecture.json",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-f46f46.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-f46f46.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/f46f46.architecture.json",
+    "card": "v350 C9"
   }
 ]

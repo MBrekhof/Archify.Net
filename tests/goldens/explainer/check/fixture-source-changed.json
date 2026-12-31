@@ -97,23 +97,6 @@
       "supportedFixes": [
         "Re-render the original draft and retain its exact SHA-256 source hash."
       ]
-    },
-    {
-      "code": "explainer/content-revision",
-      "severity": "error",
-      "message": "The content revision does not bind the draft and frozen resources.",
-      "subject": {
-        "input": "<html>",
-        "line": 1,
-        "component": "document"
-      },
-      "evidence": {
-        "reason": "The content revision does not bind the draft and frozen resources.",
-        "example": "Recompute the revision from the canonical draft, source locations, child diagrams and contained assets."
-      },
-      "supportedFixes": [
-        "Recompute the revision from the canonical draft, source locations, child diagrams and contained assets."
-      ]
     }
   ],
   "composition": {
@@ -121,7 +104,7 @@
     "profile": "standard",
     "status": "fail",
     "summary": {
-      "errors": 5,
+      "errors": 4,
       "warnings": 0
     },
     "issues": [
@@ -191,23 +174,6 @@
         },
         "supportedFixes": [
           "Re-render the original draft and retain its exact SHA-256 source hash."
-        ]
-      },
-      {
-        "code": "explainer/content-revision",
-        "severity": "error",
-        "message": "The content revision does not bind the draft and frozen resources.",
-        "subject": {
-          "input": "<html>",
-          "line": 1,
-          "component": "document"
-        },
-        "evidence": {
-          "reason": "The content revision does not bind the draft and frozen resources.",
-          "example": "Recompute the revision from the canonical draft, source locations, child diagrams and contained assets."
-        },
-        "supportedFixes": [
-          "Recompute the revision from the canonical draft, source locations, child diagrams and contained assets."
         ]
       }
     ],

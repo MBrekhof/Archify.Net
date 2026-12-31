@@ -9,14 +9,14 @@
     "web-app.architecture.json": "upstream/examples/web-app.architecture.json"
   },
   "exit": 0,
-  "stdout": "delivered architecture <WORK>\\out.html\n9/9 artifact checks; composition showcase: pass; sha256 9cf38fa8500c\n",
-  "stderr": "",
+  "stdout": "delivered architecture <WORK>\\out.html\n9/9 artifact checks; composition showcase: pass; sha256 e71e6debebd3\n",
+  "stderr": "archify: The \"verify JWT\" line runs 22 px from the top edge of \"AWS Region: us-west-2\" for 402 px (closest of 2 runs).\n",
   "entries": [
     "out.delivery.json",
     "out.html",
     "web-app.architecture.json"
   ],
   "sidecars": {
-    "out.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\web-app.architecture.json\",\n  \"output\": \"<WORK>\\\\out.html\",\n  \"specification\": {\n    \"sha256\": \"490b72be25ad2377ae1285b74eb411b0e7e83bc9d037210443d10e5c615d6b52\",\n    \"bytes\": 3135\n  },\n  \"artifact\": {\n    \"sha256\": \"9cf38fa8500c6bbafe495f65d3483d68e29294bc62598b2f88c93143e7062f1b\",\n    \"bytes\": 946187\n  }\n}\n"
+    "out.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\web-app.architecture.json\",\n  \"output\": \"<WORK>\\\\out.html\",\n  \"specification\": {\n    \"sha256\": \"490b72be25ad2377ae1285b74eb411b0e7e83bc9d037210443d10e5c615d6b52\",\n    \"bytes\": 3135\n  },\n  \"artifact\": {\n    \"sha256\": \"e71e6debebd3ee77c5ef5374974407ca35d9ab879e234a6505904f1f4e823cf7\",\n    \"bytes\": 863812\n  }\n}\n"
   }
 }

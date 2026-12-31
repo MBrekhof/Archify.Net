@@ -1,0 +1,68 @@
+[
+  {
+    "code": "clean-flow/endpoint-side-direction",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] dataflow flows[3] id \"f3\" \"provider\" -> \"bytes\" first segment 0 [586, 385] -> [689, 271] does not honor fromSide \"right\" — it must run horizontal rightward; keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly.",
+    "subject": {
+      "diagramType": "dataflow",
+      "collection": "flows",
+      "index": 3,
+      "id": "f3",
+      "from": "provider",
+      "to": "bytes"
+    },
+    "evidence": {
+      "endpoint": "source",
+      "authoredField": "fromSide",
+      "sideOrigin": "authored",
+      "side": "right",
+      "segmentIndex": 0,
+      "from": [
+        586,
+        385
+      ],
+      "to": [
+        689,
+        271
+      ],
+      "expectedAxis": "horizontal",
+      "expectedDirection": "rightward"
+    },
+    "supportedFixes": [
+      "keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly"
+    ]
+  },
+  {
+    "code": "clean-flow/endpoint-side-direction",
+    "severity": "error",
+    "message": "[clean-flow/endpoint-side-direction] dataflow flows[3] id \"f3\" \"provider\" -> \"bytes\" final segment 0 [586, 385] -> [689, 271] does not honor toSide \"left\" — it must run horizontal rightward from the left; keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly.",
+    "subject": {
+      "diagramType": "dataflow",
+      "collection": "flows",
+      "index": 3,
+      "id": "f3",
+      "from": "provider",
+      "to": "bytes"
+    },
+    "evidence": {
+      "endpoint": "target",
+      "authoredField": "toSide",
+      "sideOrigin": "authored",
+      "side": "left",
+      "segmentIndex": 0,
+      "from": [
+        586,
+        385
+      ],
+      "to": [
+        689,
+        271
+      ],
+      "expectedAxis": "horizontal",
+      "expectedDirection": "rightward from the left"
+    },
+    "supportedFixes": [
+      "keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly"
+    ]
+  }
+]

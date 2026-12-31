@@ -1,0 +1,39 @@
+[
+  {
+    "code": "sequence/note-overlap",
+    "severity": "error",
+    "message": "Note on message \"send\" wraps to 2 lines (down to y=733) and reaches message \"reply\" at y=730 — move \"reply\" and later messages down so it sits at y=755 or below, or shorten the note.",
+    "subject": {
+      "diagramType": "sequence",
+      "message": "send",
+      "path": "/messages/0/note",
+      "from": "p0",
+      "to": "p6"
+    },
+    "evidence": {
+      "lines": 2,
+      "note": {
+        "x": 144,
+        "y": 707.8,
+        "width": 112.2,
+        "height": 25.2
+      },
+      "blocker": {
+        "message": "reply",
+        "path": "/messages/1/y",
+        "y": 730,
+        "kind": "message label",
+        "bounds": {
+          "x": 173.9,
+          "y": 710,
+          "width": 45,
+          "height": 18
+        }
+      },
+      "requiredY": 755
+    },
+    "supportedFixes": [
+      "set /messages/1/y to 755"
+    ]
+  }
+]

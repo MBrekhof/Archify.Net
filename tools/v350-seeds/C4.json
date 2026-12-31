@@ -1,0 +1,915 @@
+[
+ {
+  "type": "timeline",
+  "name": "9e8d21",
+  "source": "upstream test suite; covers timeline/render-timeline.mjs#fullDate",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Project plan",
+    "evidence": "illustrative"
+   },
+   "lanes": [
+    {
+     "id": "build",
+     "label": "Build"
+    },
+    {
+     "id": "docs",
+     "label": "Docs"
+    }
+   ],
+   "events": [
+    {
+     "id": "freeze",
+     "at": "2026-05-04",
+     "title": "Code freeze",
+     "lane": "build"
+    },
+    {
+     "id": "notes",
+     "at": "2026-05-04",
+     "title": "Release notes",
+     "lane": "docs"
+    }
+   ]
+  }
+ },
+ {
+  "type": "waterfall",
+  "name": "8b3acf",
+  "source": "upstream test/waterfall-rendering.test.mjs; first input that fails with waterfall/operation-caption-overlap",
+  "reach": "waterfall/operation-caption-overlap",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "waterfall",
+   "meta": {
+    "title": "Checkout request execution",
+    "output": "checkout-request-waterfall.html",
+    "subtitle": "Illustrative timing: inventory lookup and discount calculation run concurrently; payment follows.",
+    "evidence": "illustrative",
+    "unit": "ms",
+    "quality_profile": "showcase",
+    "locale": "zh-TW",
+    "translations": {
+     "waterfall.operation": "完整請求的每一項操作與詳細資訊完整請求的每一項操作與詳細資訊"
+    }
+   },
+   "spans": [
+    {
+     "id": "request",
+     "name": "POST /checkout",
+     "service": "checkout-api",
+     "start": 0,
+     "end": 1200,
+     "detail": "Parent of every step below; its duration is not added to theirs.",
+     "change": "modified"
+    },
+    {
+     "id": "auth",
+     "name": "Authenticate caller",
+     "service": "identity",
+     "start": 0,
+     "duration": 100,
+     "parent": "request"
+    },
+    {
+     "id": "inventory",
+     "name": "Look up inventory",
+     "service": "inventory",
+     "start": 100,
+     "duration": 300,
+     "parent": "request"
+    },
+    {
+     "id": "discount",
+     "name": "Calculate discount",
+     "service": "checkout-api",
+     "start": 100,
+     "duration": 200,
+     "parent": "request"
+    },
+    {
+     "id": "payment",
+     "name": "Charge payment",
+     "service": "payments",
+     "start": 400,
+     "duration": 650,
+     "parent": "request"
+    },
+    {
+     "id": "save",
+     "name": "Write order",
+     "service": "checkout-api",
+     "start": 1050,
+     "duration": 150,
+     "parent": "request"
+    }
+   ]
+  }
+ },
+ {
+  "type": "timeline",
+  "name": "60f0cd",
+  "source": "upstream test/timeline-rendering.test.mjs; first input that fails with i18n/invalid-translation",
+  "reach": "i18n/invalid-translation",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Payment failure incident",
+    "output": "payment-incident-timeline.html",
+    "subtitle": "Illustrative incident: release, monitoring, and response events on one clock.",
+    "evidence": "illustrative",
+    "timezone": "Asia/Shanghai",
+    "quality_profile": "showcase",
+    "locale": "zh-TW",
+    "translations": {
+     "timeline.axis": "事件發生與服務恢復時間事件發生與服務恢復時間事件發生與服務恢復時間事件發生與服務恢復時間",
+     "timeline.evidence.illustrative": "示意",
+     "timeline.compressed": "无效占位符 {bad}"
+    }
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release"
+    },
+    {
+     "id": "monitoring",
+     "label": "Monitoring"
+    },
+    {
+     "id": "response",
+     "label": "Response"
+    }
+   ],
+   "events": [
+    {
+     "id": "deploy",
+     "at": "2026-10-01T10:00:00+08:00",
+     "title": "Deploy v2.4",
+     "detail": "New version starts serving payment requests.",
+     "lane": "release",
+     "kind": "change"
+    },
+    {
+     "id": "alert",
+     "at": "2026-10-01T10:05:00+08:00",
+     "title": "Payment failure alert",
+     "detail": "Error rate on /pay rises above the paging threshold.",
+     "lane": "monitoring",
+     "kind": "alert"
+    },
+    {
+     "id": "rollback",
+     "at": "2026-10-01T10:10:00+08:00",
+     "title": "Start rollback",
+     "detail": "On-call decides to return to v2.3.",
+     "lane": "response",
+     "kind": "action"
+    },
+    {
+     "id": "recovered",
+     "at": "2026-10-01T10:15:00+08:00",
+     "title": "Metrics recovered",
+     "detail": "Payment success rate back to baseline.",
+     "lane": "monitoring",
+     "kind": "recovery"
+    },
+    {
+     "id": "closed",
+     "at": "2026-10-01T10:20:00+08:00",
+     "title": "Incident closed",
+     "detail": "Stability confirmed; response ends.",
+     "lane": "response",
+     "kind": "action"
+    }
+   ],
+   "layout": {
+    "width": 480
+   }
+  }
+ },
+ {
+  "type": "timeline",
+  "name": "e41c03",
+  "source": "upstream test suite; date-only timeline",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Project plan",
+    "evidence": "illustrative"
+   },
+   "lanes": [
+    {
+     "id": "build",
+     "label": "Build"
+    },
+    {
+     "id": "docs",
+     "label": "Docs"
+    }
+   ],
+   "events": [
+    {
+     "id": "kickoff",
+     "at": "2026-03-02",
+     "title": "Kickoff",
+     "lane": "build"
+    },
+    {
+     "id": "beta",
+     "at": "2026-06-30",
+     "title": "Beta",
+     "lane": "build",
+     "kind": "change"
+    },
+    {
+     "id": "guide",
+     "at": "2026-08-14",
+     "title": "User guide",
+     "lane": "docs"
+    }
+   ]
+  }
+ },
+ {
+  "type": "timeline",
+  "name": "mixed-precision",
+  "source": "edit of examples/payment-incident.timeline.json: one calendar date among timestamps",
+  "reach": "timeline/mixed-time-precision",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Payment failure incident",
+    "subtitle": "Illustrative incident: release, monitoring, and response events on one clock.",
+    "output": "payment-incident-timeline.html",
+    "evidence": "illustrative",
+    "timezone": "Asia/Shanghai",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release"
+    },
+    {
+     "id": "monitoring",
+     "label": "Monitoring"
+    },
+    {
+     "id": "response",
+     "label": "Response"
+    }
+   ],
+   "events": [
+    {
+     "id": "deploy",
+     "at": "2026-10-01",
+     "title": "Deploy v2.4",
+     "detail": "New version starts serving payment requests.",
+     "lane": "release",
+     "kind": "change"
+    },
+    {
+     "id": "alert",
+     "at": "2026-10-01T10:05:00+08:00",
+     "title": "Payment failure alert",
+     "detail": "Error rate on /pay rises above the paging threshold.",
+     "lane": "monitoring",
+     "kind": "alert"
+    },
+    {
+     "id": "rollback",
+     "at": "2026-10-01T10:10:00+08:00",
+     "title": "Start rollback",
+     "detail": "On-call decides to return to v2.3.",
+     "lane": "response",
+     "kind": "action"
+    },
+    {
+     "id": "recovered",
+     "at": "2026-10-01T10:15:00+08:00",
+     "title": "Metrics recovered",
+     "detail": "Payment success rate back to baseline.",
+     "lane": "monitoring",
+     "kind": "recovery"
+    },
+    {
+     "id": "closed",
+     "at": "2026-10-01T10:20:00+08:00",
+     "title": "Incident closed",
+     "detail": "Stability confirmed; response ends.",
+     "lane": "response",
+     "kind": "action"
+    }
+   ]
+  }
+ },
+ {
+  "type": "timeline",
+  "name": "date-only-timezone",
+  "source": "timeline-date-only.test.mjs:113-119 in shape",
+  "reach": "timeline/date-only-timezone",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Plan",
+    "output": "plan.html",
+    "evidence": "illustrative",
+    "timezone": "Europe/Lisbon"
+   },
+   "events": [
+    {
+     "id": "a",
+     "at": "2026-01-05",
+     "title": "Start"
+    },
+    {
+     "id": "b",
+     "at": "2026-02-09",
+     "title": "Ship"
+    }
+   ]
+  }
+ },
+ {
+  "type": "tree",
+  "name": "balanced-stack",
+  "source": "hand-made: one branch of 16 leaves; covers tree/render-tree.mjs#clearBranches, #checkTree (balancedLeafStacks, :529)",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "tree",
+   "meta": {
+    "title": "Capabilities",
+    "output": "tree.html",
+    "quality_profile": "showcase"
+   },
+   "nodes": [
+    {
+     "id": "root",
+     "label": "Capability 0"
+    },
+    {
+     "id": "b0",
+     "label": "Capability 1",
+     "parent": "root"
+    },
+    {
+     "id": "b0l0",
+     "label": "Capability 0",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l1",
+     "label": "Capability 1",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l2",
+     "label": "Capability 2",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l3",
+     "label": "Capability 3",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l4",
+     "label": "Capability 4",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l5",
+     "label": "Capability 5",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l6",
+     "label": "Capability 6",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l7",
+     "label": "Capability 7",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l8",
+     "label": "Capability 8",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l9",
+     "label": "Capability 9",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l10",
+     "label": "Capability 10",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l11",
+     "label": "Capability 11",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l12",
+     "label": "Capability 12",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l13",
+     "label": "Capability 13",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l14",
+     "label": "Capability 14",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l15",
+     "label": "Capability 15",
+     "parent": "b0"
+    }
+   ]
+  }
+ },
+ {
+  "type": "tree",
+  "name": "balanced-stack-long",
+  "source": "hand-made: one branch of 11 leaves with long labels; covers the same",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "tree",
+   "meta": {
+    "title": "Capabilities",
+    "output": "tree.html",
+    "quality_profile": "showcase"
+   },
+   "nodes": [
+    {
+     "id": "root",
+     "label": "Settlement capability number 0"
+    },
+    {
+     "id": "b0",
+     "label": "Settlement capability number 1",
+     "parent": "root"
+    },
+    {
+     "id": "b0l0",
+     "label": "Settlement capability number 0",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l1",
+     "label": "Settlement capability number 1",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l2",
+     "label": "Settlement capability number 2",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l3",
+     "label": "Settlement capability number 3",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l4",
+     "label": "Settlement capability number 4",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l5",
+     "label": "Settlement capability number 5",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l6",
+     "label": "Settlement capability number 6",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l7",
+     "label": "Settlement capability number 7",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l8",
+     "label": "Settlement capability number 8",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l9",
+     "label": "Settlement capability number 9",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l10",
+     "label": "Settlement capability number 10",
+     "parent": "b0"
+    }
+   ]
+  }
+ },
+ {
+  "type": "tree",
+  "name": "han-overflow",
+  "source": "hand-made: a showcase tree with Han labels, too wide to read; upstream would measure its glyphs in Chrome and retry, the port does not (PORT-049 decision 8)",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "tree",
+   "meta": {
+    "title": "Capabilities",
+    "output": "tree.html",
+    "quality_profile": "showcase"
+   },
+   "nodes": [
+    {
+     "id": "root",
+     "label": "支付平台能力结算清分0"
+    },
+    {
+     "id": "b0",
+     "label": "支付平台能力结算清分1",
+     "parent": "root"
+    },
+    {
+     "id": "b0l0",
+     "label": "支付平台能力结算清分0",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l1",
+     "label": "支付平台能力结算清分1",
+     "parent": "b0"
+    },
+    {
+     "id": "b0l2",
+     "label": "支付平台能力结算清分2",
+     "parent": "b0"
+    },
+    {
+     "id": "b1",
+     "label": "支付平台能力结算清分2",
+     "parent": "root"
+    },
+    {
+     "id": "b1l0",
+     "label": "支付平台能力结算清分10",
+     "parent": "b1"
+    },
+    {
+     "id": "b1l1",
+     "label": "支付平台能力结算清分11",
+     "parent": "b1"
+    },
+    {
+     "id": "b1l2",
+     "label": "支付平台能力结算清分12",
+     "parent": "b1"
+    },
+    {
+     "id": "b2",
+     "label": "支付平台能力结算清分3",
+     "parent": "root"
+    },
+    {
+     "id": "b2l0",
+     "label": "支付平台能力结算清分20",
+     "parent": "b2"
+    },
+    {
+     "id": "b2l1",
+     "label": "支付平台能力结算清分21",
+     "parent": "b2"
+    },
+    {
+     "id": "b2l2",
+     "label": "支付平台能力结算清分22",
+     "parent": "b2"
+    },
+    {
+     "id": "b3",
+     "label": "支付平台能力结算清分4",
+     "parent": "root"
+    },
+    {
+     "id": "b3l0",
+     "label": "支付平台能力结算清分30",
+     "parent": "b3"
+    },
+    {
+     "id": "b3l1",
+     "label": "支付平台能力结算清分31",
+     "parent": "b3"
+    },
+    {
+     "id": "b3l2",
+     "label": "支付平台能力结算清分32",
+     "parent": "b3"
+    },
+    {
+     "id": "b4",
+     "label": "支付平台能力结算清分5",
+     "parent": "root"
+    },
+    {
+     "id": "b4l0",
+     "label": "支付平台能力结算清分40",
+     "parent": "b4"
+    },
+    {
+     "id": "b4l1",
+     "label": "支付平台能力结算清分41",
+     "parent": "b4"
+    },
+    {
+     "id": "b4l2",
+     "label": "支付平台能力结算清分42",
+     "parent": "b4"
+    },
+    {
+     "id": "b5",
+     "label": "支付平台能力结算清分6",
+     "parent": "root"
+    },
+    {
+     "id": "b5l0",
+     "label": "支付平台能力结算清分50",
+     "parent": "b5"
+    },
+    {
+     "id": "b5l1",
+     "label": "支付平台能力结算清分51",
+     "parent": "b5"
+    },
+    {
+     "id": "b5l2",
+     "label": "支付平台能力结算清分52",
+     "parent": "b5"
+    },
+    {
+     "id": "b6",
+     "label": "支付平台能力结算清分7",
+     "parent": "root"
+    },
+    {
+     "id": "b6l0",
+     "label": "支付平台能力结算清分60",
+     "parent": "b6"
+    },
+    {
+     "id": "b6l1",
+     "label": "支付平台能力结算清分61",
+     "parent": "b6"
+    },
+    {
+     "id": "b6l2",
+     "label": "支付平台能力结算清分62",
+     "parent": "b6"
+    },
+    {
+     "id": "b7",
+     "label": "支付平台能力结算清分8",
+     "parent": "root"
+    },
+    {
+     "id": "b7l0",
+     "label": "支付平台能力结算清分70",
+     "parent": "b7"
+    },
+    {
+     "id": "b7l1",
+     "label": "支付平台能力结算清分71",
+     "parent": "b7"
+    },
+    {
+     "id": "b7l2",
+     "label": "支付平台能力结算清分72",
+     "parent": "b7"
+    },
+    {
+     "id": "b8",
+     "label": "支付平台能力结算清分9",
+     "parent": "root"
+    },
+    {
+     "id": "b8l0",
+     "label": "支付平台能力结算清分80",
+     "parent": "b8"
+    },
+    {
+     "id": "b8l1",
+     "label": "支付平台能力结算清分81",
+     "parent": "b8"
+    },
+    {
+     "id": "b8l2",
+     "label": "支付平台能力结算清分82",
+     "parent": "b8"
+    },
+    {
+     "id": "b9",
+     "label": "支付平台能力结算清分10",
+     "parent": "root"
+    },
+    {
+     "id": "b9l0",
+     "label": "支付平台能力结算清分90",
+     "parent": "b9"
+    },
+    {
+     "id": "b9l1",
+     "label": "支付平台能力结算清分91",
+     "parent": "b9"
+    },
+    {
+     "id": "b9l2",
+     "label": "支付平台能力结算清分92",
+     "parent": "b9"
+    },
+    {
+     "id": "b10",
+     "label": "支付平台能力结算清分11",
+     "parent": "root"
+    },
+    {
+     "id": "b10l0",
+     "label": "支付平台能力结算清分100",
+     "parent": "b10"
+    },
+    {
+     "id": "b10l1",
+     "label": "支付平台能力结算清分101",
+     "parent": "b10"
+    },
+    {
+     "id": "b10l2",
+     "label": "支付平台能力结算清分102",
+     "parent": "b10"
+    },
+    {
+     "id": "b11",
+     "label": "支付平台能力结算清分12",
+     "parent": "root"
+    },
+    {
+     "id": "b11l0",
+     "label": "支付平台能力结算清分110",
+     "parent": "b11"
+    },
+    {
+     "id": "b11l1",
+     "label": "支付平台能力结算清分111",
+     "parent": "b11"
+    },
+    {
+     "id": "b11l2",
+     "label": "支付平台能力结算清分112",
+     "parent": "b11"
+    },
+    {
+     "id": "b12",
+     "label": "支付平台能力结算清分13",
+     "parent": "root"
+    },
+    {
+     "id": "b12l0",
+     "label": "支付平台能力结算清分120",
+     "parent": "b12"
+    },
+    {
+     "id": "b12l1",
+     "label": "支付平台能力结算清分121",
+     "parent": "b12"
+    },
+    {
+     "id": "b12l2",
+     "label": "支付平台能力结算清分122",
+     "parent": "b12"
+    },
+    {
+     "id": "b13",
+     "label": "支付平台能力结算清分14",
+     "parent": "root"
+    },
+    {
+     "id": "b13l0",
+     "label": "支付平台能力结算清分130",
+     "parent": "b13"
+    },
+    {
+     "id": "b13l1",
+     "label": "支付平台能力结算清分131",
+     "parent": "b13"
+    },
+    {
+     "id": "b13l2",
+     "label": "支付平台能力结算清分132",
+     "parent": "b13"
+    },
+    {
+     "id": "b14",
+     "label": "支付平台能力结算清分15",
+     "parent": "root"
+    },
+    {
+     "id": "b14l0",
+     "label": "支付平台能力结算清分140",
+     "parent": "b14"
+    },
+    {
+     "id": "b14l1",
+     "label": "支付平台能力结算清分141",
+     "parent": "b14"
+    },
+    {
+     "id": "b14l2",
+     "label": "支付平台能力结算清分142",
+     "parent": "b14"
+    },
+    {
+     "id": "b15",
+     "label": "支付平台能力结算清分16",
+     "parent": "root"
+    },
+    {
+     "id": "b15l0",
+     "label": "支付平台能力结算清分150",
+     "parent": "b15"
+    },
+    {
+     "id": "b15l1",
+     "label": "支付平台能力结算清分151",
+     "parent": "b15"
+    },
+    {
+     "id": "b15l2",
+     "label": "支付平台能力结算清分152",
+     "parent": "b15"
+    },
+    {
+     "id": "b16",
+     "label": "支付平台能力结算清分17",
+     "parent": "root"
+    },
+    {
+     "id": "b16l0",
+     "label": "支付平台能力结算清分160",
+     "parent": "b16"
+    },
+    {
+     "id": "b16l1",
+     "label": "支付平台能力结算清分161",
+     "parent": "b16"
+    },
+    {
+     "id": "b16l2",
+     "label": "支付平台能力结算清分162",
+     "parent": "b16"
+    },
+    {
+     "id": "b17",
+     "label": "支付平台能力结算清分18",
+     "parent": "root"
+    },
+    {
+     "id": "b17l0",
+     "label": "支付平台能力结算清分170",
+     "parent": "b17"
+    },
+    {
+     "id": "b17l1",
+     "label": "支付平台能力结算清分171",
+     "parent": "b17"
+    },
+    {
+     "id": "b17l2",
+     "label": "支付平台能力结算清分172",
+     "parent": "b17"
+    }
+   ]
+  }
+ }
+]

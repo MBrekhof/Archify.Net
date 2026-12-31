@@ -6,5 +6,5 @@
   "files": {},
   "exit": 0,
   "stdout": "<WORK>\\archify-demo.html\n\nDemo ready: <WORK>\\archify-demo.html\nNext: open the HTML in your browser, then render your own diagram:\n  archify render architecture <input.json> <output.html>\n",
-  "stderr": ""
+  "stderr": "archify: The \"verify JWT\" line runs 22 px from the top edge of \"AWS Region: us-west-2\" for 402 px (closest of 2 runs).\n"
 }

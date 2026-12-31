@@ -30,6 +30,8 @@
           svg[data-tree-ui] .tree-edge { stroke-linejoin: round; stroke-linecap: round; }
           svg[data-tree-ui] .tree-edge-trunk { stroke: color-mix(in srgb, var(--text) 18%, var(--arrow)); }
           svg[data-tree-ui] .tree-edge-hued { stroke: color-mix(in srgb, var(--tree-hue) 42%, var(--arrow)); }
+          svg[data-tree-ui] [data-connector-junction].tree-junction-trunk { fill: color-mix(in srgb, var(--text) 18%, var(--arrow)); }
+          svg[data-tree-ui] [data-connector-junction].tree-junction-hued { fill: color-mix(in srgb, var(--tree-hue) 42%, var(--arrow)); }
           svg[data-tree-ui] .tree-root { fill: var(--text); stroke: none; }
           svg[data-tree-ui] [data-tree-depth="0"] .tree-label { fill: var(--mask); }
           svg[data-tree-ui] [data-tree-depth="0"] .tree-sublabel { fill: var(--mask); opacity: 0.68; }
@@ -66,15 +68,22 @@
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Containment links -->
-        <path data-edge-from="platform" data-edge-to="orders" data-edge-key="0" data-tree-ancestors="platform" data-composition-points="910,123;910,151;376,151;376,179" d="M 910 123 L 910 141 Q 910 151 900 151 L 386 151 Q 376 151 376 161 L 376 179" class="a-default tree-edge tree-edge-trunk" data-animate="edge" style="--step:1" stroke-width="1.8"/>
-        <path data-edge-from="platform" data-edge-to="payments" data-edge-key="1" data-tree-ancestors="platform" data-composition-points="910,123;910,151;1046,151;1046,179" d="M 910 123 L 910 141 Q 910 151 920 151 L 1036 151 Q 1046 151 1046 161 L 1046 179" class="a-default tree-edge tree-edge-trunk" data-animate="edge" style="--step:1" stroke-width="1.8"/>
-        <path data-edge-from="platform" data-edge-to="operations" data-edge-key="2" data-tree-ancestors="platform" data-composition-points="910,123;910,151;1445,151;1445,179" d="M 910 123 L 910 141 Q 910 151 920 151 L 1435 151 Q 1445 151 1445 161 L 1445 179" class="a-default tree-edge tree-edge-trunk" data-animate="edge" style="--step:1" stroke-width="1.8"/>
-        <path data-edge-from="orders" data-edge-to="create_order" data-edge-key="3" data-tree-ancestors="orders platform" data-composition-points="376,238;376,266;197,266;197,294" d="M 376 238 L 376 256 Q 376 266 366 266 L 207 266 Q 197 266 197 276 L 197 294" class="a-default tree-edge tree-edge-hued tree-hue-backend" data-animate="edge" style="--step:2" stroke-width="1.5"/>
-        <path data-edge-from="orders" data-edge-to="cancel_order" data-edge-key="4" data-tree-ancestors="orders platform" data-composition-points="376,238;376,266;555,266;555,294" d="M 376 238 L 376 256 Q 376 266 386 266 L 545 266 Q 555 266 555 276 L 555 294" class="a-default tree-edge tree-edge-hued tree-hue-backend" data-animate="edge" style="--step:2" stroke-width="1.5"/>
-        <path data-edge-from="payments" data-edge-to="card_payment" data-edge-key="5" data-tree-ancestors="payments platform" data-composition-points="1046,238;1046,266;913,266;913,294" d="M 1046 238 L 1046 256 Q 1046 266 1036 266 L 923 266 Q 913 266 913 276 L 913 294" class="a-default tree-edge tree-edge-hued tree-hue-database" data-animate="edge" style="--step:2" stroke-width="1.5"/>
-        <path data-edge-from="payments" data-edge-to="wallet_payment" data-edge-key="6" data-tree-ancestors="payments platform" data-composition-points="1046,238;1046,266;1178,266;1178,294" d="M 1046 238 L 1046 256 Q 1046 266 1056 266 L 1168 266 Q 1178 266 1178 276 L 1178 294" class="a-default tree-edge tree-edge-hued tree-hue-database" data-animate="edge" style="--step:2" stroke-width="1.5"/>
-        <path data-edge-from="operations" data-edge-to="refunds" data-edge-key="7" data-tree-ancestors="operations platform" data-composition-points="1445,238;1445,266;1355.5,266;1355.5,294" d="M 1445 238 L 1445 256 Q 1445 266 1435 266 L 1365.5 266 Q 1355.5 266 1355.5 276 L 1355.5 294" class="a-default tree-edge tree-edge-hued tree-hue-cloud" data-animate="edge" style="--step:2" stroke-width="1.5"/>
-        <path data-edge-from="operations" data-edge-to="reconciliation" data-edge-key="8" data-tree-ancestors="operations platform" data-composition-points="1445,238;1445,266;1534,266;1534,294" d="M 1445 238 L 1445 256 Q 1445 266 1455 266 L 1524 266 Q 1534 266 1534 276 L 1534 294" class="a-default tree-edge tree-edge-hued tree-hue-cloud" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="platform" data-edge-to="orders" data-edge-key="0" data-tree-ancestors="platform" data-composition-points="910,123;910,151;376,151;376,179" d="M 910 123 L 910 139 Q 910 151 898 151 L 388 151 Q 376 151 376 163 L 376 179" class="a-default tree-edge tree-edge-trunk" data-animate="edge" style="--step:1" stroke-width="1.8"/>
+        <path data-edge-from="platform" data-edge-to="payments" data-edge-key="1" data-tree-ancestors="platform" data-composition-points="910,123;910,151;1046,151;1046,179" d="M 910 123 L 910 139 Q 910 151 922 151 L 1034 151 Q 1046 151 1046 163 L 1046 179" class="a-default tree-edge tree-edge-trunk" data-animate="edge" style="--step:1" stroke-width="1.8"/>
+        <path data-edge-from="platform" data-edge-to="operations" data-edge-key="2" data-tree-ancestors="platform" data-composition-points="910,123;910,151;1445,151;1445,179" d="M 910 123 L 910 139 Q 910 151 922 151 L 1433 151 Q 1445 151 1445 163 L 1445 179" class="a-default tree-edge tree-edge-trunk" data-animate="edge" style="--step:1" stroke-width="1.8"/>
+        <path data-edge-from="orders" data-edge-to="create_order" data-edge-key="3" data-tree-ancestors="orders platform" data-composition-points="376,238;376,266;197,266;197,294" d="M 376 238 L 376 254 Q 376 266 364 266 L 209 266 Q 197 266 197 278 L 197 294" class="a-default tree-edge tree-edge-hued tree-hue-backend" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="orders" data-edge-to="cancel_order" data-edge-key="4" data-tree-ancestors="orders platform" data-composition-points="376,238;376,266;555,266;555,294" d="M 376 238 L 376 254 Q 376 266 388 266 L 543 266 Q 555 266 555 278 L 555 294" class="a-default tree-edge tree-edge-hued tree-hue-backend" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="payments" data-edge-to="card_payment" data-edge-key="5" data-tree-ancestors="payments platform" data-composition-points="1046,238;1046,266;913,266;913,294" d="M 1046 238 L 1046 254 Q 1046 266 1034 266 L 925 266 Q 913 266 913 278 L 913 294" class="a-default tree-edge tree-edge-hued tree-hue-database" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="payments" data-edge-to="wallet_payment" data-edge-key="6" data-tree-ancestors="payments platform" data-composition-points="1046,238;1046,266;1178,266;1178,294" d="M 1046 238 L 1046 254 Q 1046 266 1058 266 L 1166 266 Q 1178 266 1178 278 L 1178 294" class="a-default tree-edge tree-edge-hued tree-hue-database" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="operations" data-edge-to="refunds" data-edge-key="7" data-tree-ancestors="operations platform" data-composition-points="1445,238;1445,266;1355.5,266;1355.5,294" d="M 1445 238 L 1445 254 Q 1445 266 1433 266 L 1367.5 266 Q 1355.5 266 1355.5 278 L 1355.5 294" class="a-default tree-edge tree-edge-hued tree-hue-cloud" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <path data-edge-from="operations" data-edge-to="reconciliation" data-edge-key="8" data-tree-ancestors="operations platform" data-composition-points="1445,238;1445,266;1534,266;1534,294" d="M 1445 238 L 1445 254 Q 1445 266 1457 266 L 1522 266 Q 1534 266 1534 278 L 1534 294" class="a-default tree-edge tree-edge-hued tree-hue-cloud" data-animate="edge" style="--step:2" stroke-width="1.5"/>
+        <g data-graph-role="connector-junctions" aria-hidden="true" pointer-events="none">
+          <circle data-connector-junction="branch" data-junction-keys="0 1 2" data-junction-vertex="910 151" data-junction-back="0 1" data-junction-limit="28" data-tree-ancestors="platform" cx="910" cy="139" r="3.2" class="tree-junction-trunk" stroke="var(--mask)" stroke-width="3.6" paint-order="stroke"/>
+          <circle data-connector-junction="branch" data-junction-keys="1 2" data-junction-vertex="1046 151" data-junction-back="1 0" data-junction-limit="28" data-tree-ancestors="platform" cx="1034" cy="151" r="3.2" class="tree-junction-trunk" stroke="var(--mask)" stroke-width="3.6" paint-order="stroke"/>
+          <circle data-connector-junction="branch" data-junction-keys="3 4" data-junction-vertex="376 266" data-junction-back="0 1" data-junction-limit="28" data-tree-ancestors="orders platform" cx="376" cy="254" r="3.2" class="tree-junction-hued tree-hue-backend" stroke="var(--mask)" stroke-width="3.6" paint-order="stroke"/>
+          <circle data-connector-junction="branch" data-junction-keys="5 6" data-junction-vertex="1046 266" data-junction-back="0 1" data-junction-limit="28" data-tree-ancestors="payments platform" cx="1046" cy="254" r="3.2" class="tree-junction-hued tree-hue-database" stroke="var(--mask)" stroke-width="3.6" paint-order="stroke"/>
+          <circle data-connector-junction="branch" data-junction-keys="7 8" data-junction-vertex="1445 266" data-junction-back="0 1" data-junction-limit="28" data-tree-ancestors="operations platform" cx="1445" cy="254" r="3.2" class="tree-junction-hued tree-hue-cloud" stroke="var(--mask)" stroke-width="3.6" paint-order="stroke"/>
+        </g>
 
         <!-- Nodes -->
         <g id="node-platform" data-node-id="platform" data-node-label="Payment platform" tabindex="0" role="button" aria-label="Focus Payment platform, Decomposed by capability, Root" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Decomposed by capability" data-node-context="Root" data-tree-depth="0" class="tree-hue-root">
@@ -124,7 +133,7 @@
           <rect x="32" y="294" width="330" height="75" rx="10" class="c-external tree-leaf" data-animate="node" style="--step:2" stroke-width="1"/>
 
           <circle cx="197" cy="294" r="2.6" class="tree-socket" stroke-width="1.4"/>
-          <text data-node-label="" x="197" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="197" y="318.5">Family👨‍👩‍👧‍👦👨‍👩‍👧‍👦</tspan><tspan x="197" y="335.5">👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦</tspan><tspan x="197" y="352.5">👨‍👩‍👧‍👦</tspan></text>
+          <text data-node-label="" x="197" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="197" y="318.5">Family👨‍👩‍👧‍👦👨‍👩‍👧‍👦</tspan><tspan x="197" y="335.5">👨‍👩‍👧‍👦👨‍👩‍👧‍👦</tspan><tspan x="197" y="352.5">👨‍👩‍👧‍👦👨‍👩‍👧‍👦</tspan></text>
 
         </g>
         <g id="node-cancel_order" data-node-id="cancel_order" data-node-label="xéééééééééééééééééééééééééééééé" tabindex="0" role="button" aria-label="Focus xéééééééééééééééééééééééééééééé, Leaf" aria-pressed="false" data-node-kind="external" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="orders platform" class="tree-hue-backend">
@@ -134,7 +143,7 @@
           <rect x="390" y="294" width="330" height="75" rx="10" class="c-external tree-leaf" data-animate="node" style="--step:2" stroke-width="1"/>
 
           <circle cx="555" cy="294" r="2.6" class="tree-socket" stroke-width="1.4"/>
-          <text data-node-label="" x="555" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="555" y="327">xééééééééééééééééé</tspan><tspan x="555" y="344">ééééééééééééé</tspan></text>
+          <text data-node-label="" x="555" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="555" y="327">xééééééééééééééé</tspan><tspan x="555" y="344">ééééééééééééééé</tspan></text>
 
         </g>
         <g id="node-card_payment" data-node-id="card_payment" data-node-label="A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦" tabindex="0" role="button" aria-label="Focus A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦, Leaf" aria-pressed="false" data-node-kind="external" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="payments platform" class="tree-hue-database">
@@ -144,7 +153,7 @@
           <rect x="748" y="294" width="330" height="75" rx="10" class="c-external tree-leaf" data-animate="node" style="--step:2" stroke-width="1"/>
 
           <circle cx="913" cy="294" r="2.6" class="tree-socket" stroke-width="1.4"/>
-          <text data-node-label="" x="913" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="913" y="327">A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦</tspan><tspan x="913" y="344">A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦</tspan></text>
+          <text data-node-label="" x="913" class="t-primary tree-label" font-size="13" font-weight="560" text-anchor="middle"><tspan x="913" y="327">A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A</tspan><tspan x="913" y="344">👨‍👩‍👧‍👦A👨‍👩‍👧‍👦A👨‍👩‍👧‍👦</tspan></text>
 
         </g>
         <g id="node-wallet_payment" data-node-id="wallet_payment" data-node-label="Wallet payment" tabindex="0" role="button" aria-label="Focus Wallet payment, Leaf" aria-pressed="false" data-node-kind="external" data-node-context="Leaf" data-tree-depth="2" data-tree-ancestors="payments platform" class="tree-hue-database">

@@ -1,0 +1,22 @@
+{
+  "args": [
+    "deliver",
+    "architecture",
+    "deployment-auto.architecture.json",
+    "--json"
+  ],
+  "files": {
+    "deployment-auto.architecture.json": "upstream/examples/deployment-auto.architecture.json"
+  },
+  "exit": 0,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"ok\": true,\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\deployment-auto.architecture.json\",\n  \"output\": \"<WORK>\\\\deployment-auto.html\",\n  \"specification\": {\n    \"sha256\": \"07bc9c6204870fb2e3550d54fa61d2b892f89715d180d233d4edd3e57e315eba\",\n    \"bytes\": 2217\n  },\n  \"artifact\": {\n    \"sha256\": \"7a89e22420558a5811bcdd0d5dc413c0910d53ba1b4ce31f52510c1dd69e467e\",\n    \"bytes\": 856640\n  },\n  \"validation\": {\n    \"checksPassed\": 9,\n    \"checkCount\": 9,\n    \"compositionProfile\": \"showcase\",\n    \"compositionStatus\": \"pass\",\n    \"engineeringProfile\": \"deployment-ownership\",\n    \"errors\": 0,\n    \"warnings\": 0\n  },\n  \"diagnostics\": [\n    {\n      \"code\": \"architecture/outline-run\",\n      \"severity\": \"warning\",\n      \"subject\": {\n        \"diagramType\": \"architecture\",\n        \"collection\": \"connections\",\n        \"index\": 3,\n        \"id\": \"persist\",\n        \"from\": \"orders\",\n        \"to\": \"db\",\n        \"path\": \"/connections/3\"\n      },\n      \"message\": \"The \\\"TLS 5432\\\" line runs 12 px from the top edge of \\\"sg-checkout\\\" for 342.6 px (closest of 5 runs).\",\n      \"evidence\": {\n        \"runs\": [\n          {\n            \"frameLabel\": \"sg-checkout\",\n            \"frameKind\": \"security-group\",\n            \"frameIndex\": 1,\n            \"side\": \"top\",\n            \"segmentIndex\": 1,\n            \"distancePx\": 12,\n            \"overlapLengthPx\": 342.56000000000006\n          },\n          {\n            \"frameLabel\": \"sg-ledger\",\n            \"frameKind\": \"security-group\",\n            \"frameIndex\": 2,\n            \"side\": \"top\",\n            \"segmentIndex\": 1,\n            \"distancePx\": 12,\n            \"overlapLengthPx\": 85.5\n          },\n          {\n            \"componentId\": \"billing\",\n            \"side\": \"top\",\n            \"segmentIndex\": 1,\n            \"distancePx\": 18,\n            \"overlapLengthPx\": 144\n          },\n          {\n            \"componentId\": \"db\",\n            \"side\": \"top\",\n            \"segmentIndex\": 1,\n            \"distancePx\": 18,\n            \"overlapLengthPx\": 55.5\n          },\n          {\n            \"componentId\": \"orders\",\n            \"side\": \"top\",\n            \"segmentIndex\": 1,\n            \"distancePx\": 18,\n            \"overlapLengthPx\": 47.360000000000014\n          }\n        ],\n        \"thresholdPx\": 24,\n        \"minimumOverlapPx\": 12\n      },\n      \"supportedFixes\": [\n        \"If the line is hard to follow, leave more space between the cards you can move.\"\n      ]\n    }\n  ]\n}\n",
+  "stderr": "archify: The \"TLS 5432\" line runs 12 px from the top edge of \"sg-checkout\" for 342.6 px (closest of 5 runs).\n",
+  "entries": [
+    "deployment-auto.architecture.json",
+    "deployment-auto.delivery.json",
+    "deployment-auto.html"
+  ],
+  "sidecars": {
+    "deployment-auto.delivery.json": "{\n  \"schemaVersion\": 1,\n  \"receiptId\": \"<uuid>\",\n  \"status\": \"current\",\n  \"command\": \"deliver\",\n  \"type\": \"architecture\",\n  \"input\": \"<WORK>\\\\deployment-auto.architecture.json\",\n  \"output\": \"<WORK>\\\\deployment-auto.html\",\n  \"specification\": {\n    \"sha256\": \"07bc9c6204870fb2e3550d54fa61d2b892f89715d180d233d4edd3e57e315eba\",\n    \"bytes\": 2217\n  },\n  \"artifact\": {\n    \"sha256\": \"7a89e22420558a5811bcdd0d5dc413c0910d53ba1b4ce31f52510c1dd69e467e\",\n    \"bytes\": 856640\n  }\n}\n"
+  }
+}

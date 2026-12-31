@@ -39,7 +39,7 @@
       "col": 0,
       "type": "backend",
       "label": "Step 0",
-      "width": 132
+      "width": 138
     },
     {
       "id": "wide-2",
@@ -47,7 +47,7 @@
       "col": 2,
       "type": "backend",
       "label": "Step 2",
-      "width": 132
+      "width": 138
     },
     {
       "id": "wide-3",

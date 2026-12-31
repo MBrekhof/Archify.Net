@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Lifecycle",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f"
+  ],
+  "states": [
+    {
+      "id": "a",
+      "type": "active",
+      "label": "A"
+    },
+    {
+      "id": "b",
+      "type": "active",
+      "label": "B"
+    },
+    {
+      "id": "c",
+      "type": "active",
+      "label": "C"
+    },
+    {
+      "id": "d",
+      "type": "active",
+      "label": "D"
+    },
+    {
+      "id": "e",
+      "type": "active",
+      "label": "E"
+    },
+    {
+      "id": "f",
+      "type": "active",
+      "label": "F"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c"
+    },
+    {
+      "from": "c",
+      "to": "d"
+    },
+    {
+      "from": "d",
+      "to": "e"
+    },
+    {
+      "from": "e",
+      "to": "f"
+    },
+    {
+      "from": "b",
+      "to": "a",
+      "label": "rollback if the review deadline expires",
+      "note": "confirm expiry"
+    },
+    {
+      "id": "review",
+      "from": "b",
+      "to": "b",
+      "label": "resolve after request review",
+      "note": "check request"
+    },
+    {
+      "from": "e",
+      "to": "c"
+    },
+    {
+      "from": "f",
+      "to": "d"
+    }
+  ]
+}

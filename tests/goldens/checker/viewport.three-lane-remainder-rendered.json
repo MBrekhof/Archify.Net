@@ -1,8 +1,8 @@
 {
   "ok": true,
   "artifact": {
-    "sha256": "421d471cad5b0fb7cb26eed246e40b5e0cacb6a73551d6428ce849d1da181a18",
-    "bytes": 930044
+    "sha256": "f85eedac7fcd2cdc66c9dd8b940ca66b31d92398bff572403d55d3df8084abdf",
+    "bytes": 846467
   },
   "checks": [
     {
@@ -69,7 +69,7 @@
       "containerBorderRuns": 0,
       "labelRouteClearanceIssues": 0,
       "labelCanvasOverflowIssues": 0,
-      "minLabelRouteClearance": 105,
+      "minLabelRouteClearance": 107,
       "desktopReadabilityIssues": 0,
       "viewportHeightIssues": 0,
       "minProjectedNodeTextPx": 8,

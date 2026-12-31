@@ -8,7 +8,7 @@
       "name": "explainer_structure",
       "ok": true,
       "details": [
-        "16 unique DOM IDs"
+        "23 unique DOM IDs"
       ]
     },
     {
@@ -36,7 +36,7 @@
       "message": "Unsafe raw characters in explainer-manifest.",
       "subject": {
         "input": "<html>",
-        "line": 531,
+        "line": 676,
         "component": "document",
         "id": "explainer-manifest"
       },
@@ -64,7 +64,7 @@
         "message": "Unsafe raw characters in explainer-manifest.",
         "subject": {
           "input": "<html>",
-          "line": 531,
+          "line": 676,
           "component": "document",
           "id": "explainer-manifest"
         },

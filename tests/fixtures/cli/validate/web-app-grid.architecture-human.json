@@ -1,0 +1,13 @@
+{
+  "args": [
+    "validate",
+    "architecture",
+    "web-app-grid.architecture.json"
+  ],
+  "files": {
+    "web-app-grid.architecture.json": "upstream/examples/web-app-grid.architecture.json"
+  },
+  "exit": 0,
+  "stdout": "ok architecture <WORK>\\web-app-grid.architecture.json (9 artifact checks; composition showcase: 0 errors, 0 warnings)\n",
+  "stderr": ""
+}

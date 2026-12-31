@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Service dependencies",
+    "output": "chart.html",
+    "quality_profile": "standard"
+  },
+  "components": [
+    {
+      "id": "card-0",
+      "type": "frontend",
+      "label": "Service 1",
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "card-1",
+      "type": "backend",
+      "label": "Service 2",
+      "size": [
+        132,
+        60
+      ]
+    },
+    {
+      "id": "card-2",
+      "type": "backend",
+      "label": "Service 3",
+      "size": [
+        144,
+        60
+      ]
+    },
+    {
+      "id": "card-3",
+      "type": "backend",
+      "label": "Service 4",
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "card-4",
+      "type": "backend",
+      "label": "Service 5",
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "card-5",
+      "type": "backend",
+      "label": "Service 6",
+      "size": [
+        132,
+        60
+      ]
+    },
+    {
+      "id": "card-6",
+      "type": "backend",
+      "label": "Service 7",
+      "size": [
+        156,
+        60
+      ]
+    },
+    {
+      "id": "card-7",
+      "type": "backend",
+      "label": "Service 8",
+      "size": [
+        144,
+        60
+      ]
+    },
+    {
+      "id": "card-8",
+      "type": "backend",
+      "label": "Service 9",
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "card-9",
+      "type": "backend",
+      "label": "Service 10",
+      "size": [
+        132,
+        60
+      ]
+    },
+    {
+      "id": "card-10",
+      "type": "database",
+      "label": "Record store 1",
+      "size": [
+        144,
+        60
+      ]
+    },
+    {
+      "id": "card-11",
+      "type": "database",
+      "label": "Record store 2",
+      "size": [
+        144,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "card-0",
+      "to": "card-1",
+      "variant": "emphasis"
+    },
+    {
+      "from": "card-1",
+      "to": "card-0"
+    },
+    {
+      "from": "card-1",
+      "to": "card-2"
+    },
+    {
+      "from": "card-1",
+      "to": "card-3"
+    },
+    {
+      "from": "card-3",
+      "to": "card-4"
+    },
+    {
+      "from": "card-2",
+      "to": "card-5"
+    },
+    {
+      "from": "card-3",
+      "to": "card-6"
+    },
+    {
+      "from": "card-2",
+      "to": "card-7"
+    },
+    {
+      "from": "card-1",
+      "to": "card-8"
+    },
+    {
+      "from": "card-1",
+      "to": "card-9"
+    },
+    {
+      "from": "card-5",
+      "to": "card-10"
+    },
+    {
+      "from": "card-3",
+      "to": "card-10"
+    },
+    {
+      "from": "card-2",
+      "to": "card-11"
+    },
+    {
+      "from": "card-4",
+      "to": "card-11"
+    },
+    {
+      "from": "card-4",
+      "to": "card-10"
+    }
+  ]
+}

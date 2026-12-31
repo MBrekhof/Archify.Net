@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Save",
+    "output": "save.html"
+  },
+  "lanes": [
+    {
+      "id": "api",
+      "label": "API"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "lane": "api",
+      "col": 0,
+      "type": "backend",
+      "label": "a"
+    },
+    {
+      "id": "b",
+      "lane": "api",
+      "col": 2,
+      "type": "backend",
+      "label": "b"
+    },
+    {
+      "id": "c",
+      "lane": "api",
+      "col": 4,
+      "type": "backend",
+      "label": "c"
+    }
+  ],
+  "edges": [
+    {
+      "id": "z",
+      "from": "b",
+      "to": "c",
+      "condition": "Ready",
+      "detail": "After validation"
+    },
+    {
+      "id": "a",
+      "from": "a",
+      "to": "b",
+      "label": "Go",
+      "condition": "OK"
+    }
+  ]
+}

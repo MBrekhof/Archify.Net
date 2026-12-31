@@ -1,0 +1,18 @@
+[
+  {
+    "code": "lifecycle/unknown-group",
+    "severity": "error",
+    "message": "State \"queued\" uses unknown group \"missing\".",
+    "subject": {
+      "diagramType": "lifecycle",
+      "collection": "states",
+      "path": "/states/0/group"
+    },
+    "evidence": {
+      "unknownGroupId": "missing"
+    },
+    "supportedFixes": [
+      "declare the group in groups[], or remove the group reference from this state"
+    ]
+  }
+]

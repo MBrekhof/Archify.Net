@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "ok": false,
   "source": "renderer",
-  "error": "Entity-relationship layout validation failed:\n- Domain \"accounts\" is named but cannot be drawn: \"customer\" have no grid cells, and a band is measured from them. Give every member row/col cells, or drop the tag.\n- Domain \"checkout\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"order\", \"payment\". Move the domain clear of the canvas edge, or drop the tag.\n- Domain \"line items\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"order_item\". Move the domain clear of the canvas edge, or drop the tag.\n- Domain \"catalog\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"product\", \"inventory\". Move the domain clear of the canvas edge, or drop the tag.\n- Entity \"customer\" needs pos [x,y] or grid row/col when layout.mode is \"grid\".\n- Relationship 0 id \"order_customer\" \"order\" -> \"customer\" is too short (0px; minimum 24px) — place the entities farther apart.",
+  "error": "Entity-relationship layout validation failed:\n- Domain \"accounts\" is named but cannot be drawn: \"customer\" have no grid cells, and a band is measured from them. Give every member row/col cells, or drop the tag.\n- Domain \"checkout\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"order\", \"payment\". Move the domain clear of the canvas edge, or drop the tag.\n- Domain \"line items\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"order_item\". Move the domain clear of the canvas edge, or drop the tag.\n- Domain \"catalog\" is named but cannot be drawn: the canvas does not contain the full band and caption for \"product\", \"inventory\". Move the domain clear of the canvas edge, or drop the tag.\n- Entity \"customer\" needs pos [x,y] or grid row/col when layout.mode is \"grid\".",
   "diagnostics": [
     {
       "code": "erd/domain-not-drawn",
@@ -161,16 +161,6 @@
       "code": "layout/constraint",
       "severity": "error",
       "message": "Entity \"customer\" needs pos [x,y] or grid row/col when layout.mode is \"grid\".",
-      "subject": {
-        "diagramType": "erd"
-      },
-      "evidence": {},
-      "supportedFixes": []
-    },
-    {
-      "code": "layout/constraint",
-      "severity": "error",
-      "message": "Relationship 0 id \"order_customer\" \"order\" -> \"customer\" is too short (0px; minimum 24px) — place the entities farther apart.",
       "subject": {
         "diagramType": "erd"
       },

@@ -39,6 +39,25 @@
       ],
       "sources": []
     },
+    "format": "markdown",
+    "baseDir": "<DIR>",
+    "quality": "standard",
+    "writingMode": "warn",
+    "source": {
+      "sha256": "3ad772fe8e868771e549de5023763a22fa70806630bee8fad98b89bc415f56a2",
+      "bytes": 154
+    },
+    "preparedSources": {
+      "sources": {},
+      "assets": {}
+    },
+    "preparedDiagrams": {
+      "diagrams": {}
+    },
+    "dependencies": [],
+    "digest": "<digest>",
+    "draftOmitted": true,
+    "sourcePath": "<DIR>\\draft.archify.md",
     "sourceMap": {
       "/meta": {
         "line": 1,
@@ -173,26 +192,8 @@
         "end": 154
       }
     },
-    "format": "markdown",
     "sourceText": "# What changes? {#patch-document}\r\n\r\nOne panel changes.\r\n\r\n@meta locale=en\r\n\r\n## Why? {#first}\r\n\r\nOld paragraph.\r\n\r\n## What stays? {#second}\n\nStill here.\n",
-    "diagnostics": [],
-    "sourcePath": "<DIR>\\draft.archify.md",
-    "baseDir": "<DIR>",
-    "quality": "standard",
-    "writingMode": "warn",
-    "source": {
-      "sha256": "3ad772fe8e868771e549de5023763a22fa70806630bee8fad98b89bc415f56a2",
-      "bytes": 154
-    },
-    "preparedSources": {
-      "sources": {},
-      "assets": {}
-    },
-    "preparedDiagrams": {
-      "diagrams": {}
-    },
-    "dependencies": [],
-    "digest": "<digest>"
+    "diagnostics": []
   },
   "sourceText": "# What changes? {#patch-document}\r\n\r\nOne panel changes.\r\n\r\n@meta locale=en\r\n\r\n## Why? {#first}\r\n\r\nOld paragraph.\r\n\r\n## What stays? {#second}\n\nStill here.\n",
   "sourcePath": "<DIR>\\draft.archify.md",

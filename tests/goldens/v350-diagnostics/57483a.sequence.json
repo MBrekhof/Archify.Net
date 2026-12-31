@@ -1,0 +1,35 @@
+[
+  {
+    "code": "composition/label-canvas-containment",
+    "severity": "error",
+    "message": "[composition/label-canvas-containment] showcase sequence label \"向清算系统返回交易状态和手续费明细并附凭证\" on messages[0] id \"request\" \"p6\" -> \"p7\" extends past the right edge by 15.3px (label rect [634, 180, 301, 18]; viewBox 920x480) — shorten the label, reorder participants, or enlarge meta.viewBox.",
+    "subject": {
+      "diagramType": "sequence",
+      "collection": "messages",
+      "index": 0,
+      "id": "request",
+      "from": "p6",
+      "to": "p7"
+    },
+    "evidence": {
+      "label": "向清算系统返回交易状态和手续费明细并附凭证",
+      "labelRect": {
+        "x": 634.1142857142858,
+        "y": 180,
+        "width": 301.2,
+        "height": 18
+      },
+      "viewBox": [
+        920,
+        480
+      ],
+      "overflowPx": {
+        "right": 15.3
+      },
+      "tolerancePx": 0.5
+    },
+    "supportedFixes": [
+      "shorten the label, reorder participants, or enlarge meta.viewBox"
+    ]
+  }
+]

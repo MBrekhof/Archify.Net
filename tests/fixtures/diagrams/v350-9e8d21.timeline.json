@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Project plan",
+    "evidence": "illustrative"
+  },
+  "lanes": [
+    {
+      "id": "build",
+      "label": "Build"
+    },
+    {
+      "id": "docs",
+      "label": "Docs"
+    }
+  ],
+  "events": [
+    {
+      "id": "freeze",
+      "at": "2026-05-04",
+      "title": "Code freeze",
+      "lane": "build"
+    },
+    {
+      "id": "notes",
+      "at": "2026-05-04",
+      "title": "Release notes",
+      "lane": "docs"
+    }
+  ]
+}
