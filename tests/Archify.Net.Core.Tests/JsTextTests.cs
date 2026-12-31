@@ -45,7 +45,8 @@ public class JsTextTests
     [Fact] public void Tree_and_timeline_splits_match_V8()
     {
         foreach (var e in Wrap["splitOnSpaces"]!.AsArray()) Assert.Equal(Strs(e!["parts"]), Js.SplitOnSpaces(e["s"]!.GetValue<string>()));
-        foreach (var e in Wrap["splitKeepingSpaces"]!.AsArray()) Assert.Equal(Strs(e!["parts"]), Js.SplitKeepingSpaces(e["s"]!.GetValue<string>()));
+        foreach (var e in Wrap["spacedWords"]!.AsArray()) Assert.Equal(Strs(e!["words"]), Js.SpacedWords(e["s"]!.GetValue<string>()));
+        foreach (var e in Wrap["splitAfterSeparators"]!.AsArray()) Assert.Equal(Strs(e!["parts"]), Js.SplitAfterSeparators(e["s"]!.GetValue<string>()));
         foreach (var e in Wrap["cjkWrapTokens"]!.AsArray()) Assert.Equal(Strs(e!["tokens"]), Js.CjkWrapTokens(e["s"]!.GetValue<string>()));
     }
     [Fact] public void Class_signature_splits_match_V8()
@@ -75,7 +76,6 @@ public class JsTextTests
         Assert.Equal([", ", "a"], Js.SplitAfterCommaSpace(", a"));
         Assert.Equal(["", ",", ""], Js.SplitKeepingCommas(","));
         Assert.Equal(["", ", ", "a", ",", ""], Js.SplitKeepingCommas(", a,"));
-        Assert.Equal(["", " ", "a", " ", ""], Js.SplitKeepingSpaces(" a "));
         Assert.Equal(["\u0085x", ""], Js.SplitOnSpaces("\u0085x\uFEFF"));
         Assert.False(Js.IsCommaPart(",x\n")); Assert.True(Js.IsCommaPart(",\n"));
         // s.split('-') (render-timeline.mjs:68), Node 24.12: [["2026","02","30"],[""],["","a",""]]

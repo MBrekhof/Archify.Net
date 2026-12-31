@@ -13,6 +13,9 @@ public static partial class Js
 
     // ponytail: V8 parity — timeline.schema.json:128 with capture groups (JS `$` → `\z`).
     static readonly Regex IsoInstant = new(@"^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(?:Z|([+-])(\d{2}):(\d{2}))\z", Es);
+    // v3.5.0: a timeline may be written in calendar dates; ES reads those as UTC midnight.
+    static readonly Regex IsoDate = new(@"^\d{4}-\d{2}-\d{2}\z", Es);
+    public static bool IsDateOnly(string s) => IsoDate.IsMatch(s);
     // ponytail: V8 parity — the three fixed-offset zone spellings Intl accepts: +08:00, +0800, +08.
     static readonly Regex FixedOffset = new(@"^([+-])(\d{2})(?::?(\d{2}))?\z", Es);
     // ponytail: V8 parity — off-Windows fallback guard for TryFindSystemTimeZoneById, which also accepts Windows display ids
@@ -23,7 +26,7 @@ public static partial class Js
     // parser accepts more, but the schema rejects those strings before any renderer runs, golden.mjs:192).
     public static double DateParse(string s)
     {
-        var m = IsoInstant.Match(s);
+        var m = IsoInstant.Match(IsDateOnly(s) ? s + "T00:00Z" : s);
         if (!m.Success) return double.NaN;
         int G(int i) => m.Groups[i].Success ? int.Parse(m.Groups[i].ValueSpan) : 0;
         int mo = G(2), d = G(3), h = G(4), mi = G(5), sec = G(6);

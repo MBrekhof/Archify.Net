@@ -32,7 +32,7 @@ public sealed class TimelineRenderer : IDiagramRenderer
         public const double CardPadX = 10;
         public const double CardAccent = 12;
         public const double TitleFont = 12.5;
-        public const double TitleLine = 15;
+        public const double TitleLine = 18;
         public const double TimeFont = 10.5;
         public const double MinTickPx = 84;
     }
@@ -79,6 +79,7 @@ public sealed class TimelineRenderer : IDiagramRenderer
         public string Time = "", Side = "";
         public List<string> Lines = [];
         public List<Pt>? Stem;   // routeTimelineStems' detour; null draws the straight <line>
+        public double StemEndGap;   // 0: no wrapped card in front of this one
 
         // `{ ...card, x, left }` (:595): every placement gets its own cards.
         public Card Placed(double x, double left)
@@ -186,8 +187,6 @@ public sealed class TimelineRenderer : IDiagramRenderer
             var baseStart = direction > 0
                 ? Js.MinOf(blocking.Select(box => box.Top)) - clearance
                 : Js.MaxOf(blocking.Select(box => box.Top + box.Height)) + clearance;
-            var baseEnd = StemEndY(card) - direction * clearance;
-            if ((baseEnd - baseStart) * direction < 0) continue;
             var sameSide = cards.Where(other => !ReferenceEquals(other, card) && other.Side == card.Side).ToList();
             // A dense group needs more turns and may have room for rails on only one side.
             var denseGroup = sameSide.Count(other => other.T == card.T) >= 4;
@@ -205,39 +204,47 @@ public sealed class TimelineRenderer : IDiagramRenderer
             var others = sameSide.Where(other => !(other.T == card.T && other.Row > card.Row && other.Stem is null))
                 .SelectMany(other => Segments(other.Stem ?? Direct(other)).Select((line, index) => (Line: line, Index: index, Simultaneous: other.T == card.T)))
                 .ToList();
-            (List<Pt> Points, int Crossings, double Distance)? best = null;
-            foreach (var startStep in startSteps)
+            List<Pt>? FindStem(double endGap)
             {
-                var start = baseStart - direction * startStep;
-                if ((start - card.LineY) * direction < 0) continue;
-                foreach (var endStep in new double[] { 0, 3, 6 })
+                var baseEnd = StemEndY(card) - direction * endGap;
+                if ((baseEnd - baseStart) * direction < 0) return null;
+                (List<Pt> Points, int Crossings, double Distance)? best = null;
+                foreach (var startStep in startSteps)
                 {
-                    var end = baseEnd - direction * endStep;
-                    if ((end - start) * direction < 0) continue;
-                    foreach (var x in rails)
+                    var start = baseStart - direction * startStep;
+                    if ((start - card.LineY) * direction < 0) continue;
+                    foreach (var endStep in new double[] { 0, 3, 6 })
                     {
-                        if (x == card.X || x < axisX0 + clearance || x > axisX1 - clearance) continue;
-                        Pt[] all = [new(card.X, card.LineY), new(card.X, start), new(x, start), new(x, end), new(card.X, end), new(card.X, StemEndY(card))];
-                        var points = all.Where((point, i) => i == 0 || point.X != all[i - 1].X || point.Y != all[i - 1].Y).ToList();
-                        // A null clearance (a non-finite coordinate) compares as 0 in `null < clearance`.
-                        if (points.Skip(1).Select((point, i) => (point, i)).Any(entry => boxes.Any(box =>
-                            (Geometry.SegmentRectClearanceWithin(new Segment(points[entry.i], entry.point), box, clearance) ?? 0) < clearance))) continue;
-                        var path = Segments(points);
-                        // Simultaneous events can share only the initial run from their exact time anchor. Their separate
-                        // branches must still stay clear.
-                        if (path.Select((seg, index) => (seg, index)).Any(entry => others.Any(other =>
-                            !(other.Simultaneous && entry.index == 0 && other.Index == 0) && Collinear(other.Line, entry.seg)))) continue;
-                        // Intersects includes endpoint touches. A first branch starts on the shared trunk, so that
-                        // T-junction is not a crossing.
-                        var crossings = path.Select((segment, index) =>
-                            others.Count(other => !(other.Simultaneous && index + other.Index <= 1) && Intersects(other.Line, segment))).Sum();
-                        var distance = Math.Abs(x - card.X) + startStep + endStep;
-                        if (best is not { } current || crossings < current.Crossings || (crossings == current.Crossings && distance < current.Distance))
-                            best = (points, crossings, distance);
+                        var end = baseEnd - direction * endStep;
+                        if ((end - start) * direction < 0) continue;
+                        foreach (var x in rails)
+                        {
+                            if (x == card.X || x < axisX0 + clearance || x > axisX1 - clearance) continue;
+                            Pt[] all = [new(card.X, card.LineY), new(card.X, start), new(x, start), new(x, end), new(card.X, end), new(card.X, StemEndY(card))];
+                            var points = all.Where((point, i) => i == 0 || point.X != all[i - 1].X || point.Y != all[i - 1].Y).ToList();
+                            // A null clearance (a non-finite coordinate) compares as 0 in `null < clearance`.
+                            if (points.Skip(1).Select((point, i) => (point, i)).Any(entry => boxes.Any(box =>
+                                (Geometry.SegmentRectClearanceWithin(new Segment(points[entry.i], entry.point), box, clearance) ?? 0) < clearance))) continue;
+                            var path = Segments(points);
+                            // Simultaneous events can share only the initial run from their exact time anchor. Their separate
+                            // branches must still stay clear.
+                            if (path.Select((seg, index) => (seg, index)).Any(entry => others.Any(other =>
+                                !(other.Simultaneous && entry.index == 0 && other.Index == 0) && Collinear(other.Line, entry.seg)))) continue;
+                            // Intersects includes endpoint touches. A first branch starts on the shared trunk, so that
+                            // T-junction is not a crossing.
+                            var crossings = path.Select((segment, index) =>
+                                others.Count(other => !(other.Simultaneous && index + other.Index <= 1) && Intersects(other.Line, segment))).Sum();
+                            var distance = Math.Abs(x - card.X) + startStep + endStep;
+                            if (best is not { } current || crossings < current.Crossings || (crossings == current.Crossings && distance < current.Distance))
+                                best = (points, crossings, distance);
+                        }
                     }
                 }
+                return best?.Points;
             }
-            if (best is { } chosen) card.Stem = chosen.Points;
+            // A taller neighbour may leave only the minimum clearance for the last turn.
+            if (card.StemEndGap != 0) card.Stem = FindStem(card.StemEndGap);
+            card.Stem ??= FindStem(clearance);
         }
     }
 
@@ -252,11 +259,13 @@ public sealed class TimelineRenderer : IDiagramRenderer
         readonly string? qualityProfile;
         readonly bool automaticShowcase;
         readonly double laneLabelW;
+        // Calendar dates (YYYY-MM-DD) or instants with an offset, never both. Dates are drawn as whole UTC days.
+        readonly bool dateOnly;
         readonly string timezone;
         readonly List<Card> events;   // measuredCards (:540), in time order
         readonly List<double> times;
         readonly double first, last, span;
-        readonly Js.WallClock firstWall;
+        readonly Js.WallClock firstWall, lastWall;
         readonly bool showOffsets, showSeconds, multiDay, showYear;
         readonly List<Gap> candidates = [];
         readonly double axisX0;
@@ -311,8 +320,9 @@ public sealed class TimelineRenderer : IDiagramRenderer
                 ? Math.Ceiling(Js.MaxOf(lanesSource.Select(lane => Utils.TextUnits(lane.Str("label")) * 13 * NodeTextFit.WidthFactor * 1.06 + 24).Prepend(88)))
                 : 0;
 
-            // `tl.meta.timezone || 'UTC'` (:213).
-            timezone = meta.Str("timezone") is { Length: > 0 } zone ? zone : "UTC";
+            dateOnly = Geometry.AsArray(tl["events"]).FirstOrDefault() is JsonObject firstEvent && Js.IsDateOnly(firstEvent.Str("at")!);
+            // `dateOnly ? 'UTC' : tl.meta.timezone || 'UTC'`.
+            timezone = !dateOnly && meta.Str("timezone") is { Length: > 0 } zone ? zone : "UTC";
             ValidateInput(lanesSource);
 
             // ---- Events in time order (:334-340) ----
@@ -336,10 +346,11 @@ public sealed class TimelineRenderer : IDiagramRenderer
             showOffsets = automaticShowcase && timezone != "UTC" && (SpanHasMixedOffsets() || times.Any(IsRepeatedWallTime));
             showSeconds = times.Any(time => time % MINUTE != 0 || (automaticShowcase && (time + ZoneOffset(time)) % MINUTE != 0));
             firstWall = Wall(first);
-            var lastWall = Wall(last);
+            lastWall = Wall(last);
             var spansYears = firstWall.Y != lastWall.Y;
             multiDay = spansYears || firstWall.Mo != lastWall.Mo || firstWall.D != lastWall.D;
-            showYear = automaticShowcase && spansYears;
+            // A calendar date without its year is ambiguous across years.
+            showYear = (automaticShowcase || dateOnly) && spansYears;
 
             // ---- Axis segments and disclosed breaks (:413-425) ----
             var gaps = times.Skip(1).Select((time, index) => new Gap { From = times[index], To = time, Length = time - times[index] }).ToList();
@@ -422,7 +433,7 @@ public sealed class TimelineRenderer : IDiagramRenderer
 
             // Fixed-width timelines never depend on tick offsets for their header caption; validate them before scanning
             // ticks so huge spans fail immediately.
-            if (!automaticShowcase) ValidateHeaderOverflow(MeasureHeader(false));
+            if (!automaticShowcase) ValidateHeaderOverflow(MeasureHeader(false, breaks.Count));
 
             // Ticks fall on the display zone's wall clock (:796-809).
             foreach (var segment in segments)
@@ -433,7 +444,8 @@ public sealed class TimelineRenderer : IDiagramRenderer
                     ticks.Add(new Tick(segment.Start, segment.X0, null));
                     continue;
                 }
-                var interval = TICKS.FirstOrDefault(candidate => candidate * scale >= Layout.MinTickPx, TICKS[^1]);
+                // Calendar dates tick on whole days only.
+                var interval = TICKS.FirstOrDefault(candidate => (!dateOnly || candidate >= DAY) && candidate * scale >= Layout.MinTickPx, TICKS[^1]);
                 var before = ticks.Count;
                 foreach (var t in WallClockTicks(segment.Start, segment.End, interval)) ticks.Add(new Tick(t, axis.XOf(t), interval));
                 // A segment too short for a regular tick still states where it starts.
@@ -446,7 +458,7 @@ public sealed class TimelineRenderer : IDiagramRenderer
                 tickMixedOffsets = showOffsets || ticks.Any(tick => ZoneOffset(tick.T) != firstOffset);
             }
             // tickMixedOffsets is false off the automatic Showcase path, so this is the header measured above (:790-817).
-            header = MeasureHeader(tickMixedOffsets);
+            header = MeasureHeader(tickMixedOffsets, breaks.Count);
             if (automaticShowcase) ValidateHeaderOverflow(header);
         }
 
@@ -544,7 +556,21 @@ public sealed class TimelineRenderer : IDiagramRenderer
                     SetAt(side.Ends, card.Row, card.Left + card.Width);
                     SetAt(side.Heights, card.Row, Math.Max(card.Row < side.Heights.Count ? side.Heights[card.Row] : 0, card.Height));
                 }
-                if (automaticShowcase && !changeReview.Active && members.Count <= MAX_STEM_LANE_SIZE) ClearTimelineStems(members, axisX0, axis.AxisX1, CardGap);
+                if (automaticShowcase && !changeReview.Active && members.Count <= MAX_STEM_LANE_SIZE)
+                {
+                    ClearTimelineStems(members, axisX0, axis.AxisX1, CardGap);
+                    // If a stem still needs to turn around a wrapped card, reserve a full stem gap beyond that card and put the
+                    // bend halfway across the gap.
+                    foreach (var outer in members)
+                    {
+                        if (outer.Row == 0) continue;
+                        if (members.Find(card => card.Side == outer.Side && card.Row == outer.Row - 1
+                            && card.Lines.Count > 1 && card.Left <= outer.X && outer.X <= card.Left + card.Width) is not { } inner) continue;
+                        var heights = inner.Side == "above" ? above.Heights : below.Heights;
+                        heights[inner.Row] = Math.Max(heights[inner.Row], inner.Height + laneStemGap - laneRowGap);
+                        outer.StemEndGap = laneStemGap / 2;
+                    }
+                }
                 double Extent(List<double> heights) =>
                     heights.Aggregate(0d, (sum, height) => sum + height + laneRowGap) - (heights.Count > 0 ? laneRowGap : 0);
                 var aboveExtent = Extent(above.Heights);
@@ -591,6 +617,19 @@ public sealed class TimelineRenderer : IDiagramRenderer
             var initial = PlaceTimeline(authoredWidth ?? defaultWidth);
             static bool Readable(Placement placement) =>
                 DesktopReadability.MeetsDesktopReadabilityFloor(placement.Width, placement.Height, Layout.TitleFont, READER_MIN_TEXT);
+            // With one break and one proportional interval, repeated instants can leave most of the canvas empty. Try one card
+            // width per distinct time only for sparse lanes, where no stem needs to bypass another row.
+            if (automaticShowcase && !changeReview.Active && times.Count == 3 && initial.Axis.Breaks.Count == 1
+                && events.Count >= 2 * times.Count && events.Count <= MAX_STEM_LANE_SIZE
+                && initial.Cards.All(card => card.Row == 0)
+                && initial.Axis.Segments.Any(segment => segment.X1 - segment.X0 > initial.Width / 2))
+            {
+                var compact = PlaceTimeline(times.Count * Layout.CardMaxW);
+                if (compact.Axis.Breaks.Count == initial.Axis.Breaks.Count && compact.LegendFits && compact.Height == initial.Height
+                    && MeasureHeader(false, compact.Axis.Breaks.Count).HeaderRight + Layout.Margin <= compact.Width
+                    && compact.Cards.Zip(initial.Cards).All(pair => pair.First.Side == pair.Second.Side && pair.First.Row == pair.Second.Row)
+                    && Readable(compact)) return compact;
+            }
             if (authoredWidth is not null || Readable(initial)) return initial;
 
             var canvasOverhead = Layout.Margin * 2 + laneLabelW;
@@ -806,11 +845,29 @@ public sealed class TimelineRenderer : IDiagramRenderer
                 foreach (var (key, value) in subject) full[key] = value?.DeepClone();
                 details.Add(new Diagnostic(code, Severity.Error, message, full, evidence, [.. supportedFixes], null));
             }
-            if (!Js.IsIanaTimeZone(timezone))
+            var eventList = Geometry.AsArray(tl["events"]).Select(node => (JsonObject)node!).ToList();
+            if (dateOnly && meta.ContainsKey("timezone"))
+            {
+                Fail("timeline/date-only-timezone", "meta.timezone has no effect on a timeline of calendar dates.",
+                    new JsonObject { ["path"] = "/meta/timezone" }, new JsonObject { ["timezone"] = meta["timezone"]?.DeepClone() },
+                    ["Remove meta.timezone; calendar dates are drawn as whole days.", "Write every event as a date and time with an explicit offset to draw it in a time zone."]);
+            }
+            else if (!Js.IsIanaTimeZone(timezone))
             {
                 Fail("timeline/invalid-timezone", $"meta.timezone \"{timezone}\" is not a recognised IANA time zone.",
                     new JsonObject { ["path"] = "/meta/timezone" }, new JsonObject { ["timezone"] = timezone },
                     ["Use an IANA zone such as \"UTC\", \"Europe/Berlin\", or \"Asia/Shanghai\"."]);
+            }
+            var mixed = eventList.FindIndex(ev => Js.IsDateOnly(ev.Str("at")!) != dateOnly);
+            if (mixed != -1)
+            {
+                var (id, firstId) = (eventList[mixed].Str("id"), eventList[0].Str("id"));
+                Fail("timeline/mixed-time-precision", dateOnly
+                        ? $"Event \"{id}\" has a date and time, but event \"{firstId}\" has only a date; a timeline uses one form for every event."
+                        : $"Event \"{id}\" has only a date, but event \"{firstId}\" has a date and time; a timeline uses one form for every event.",
+                    new JsonObject { ["path"] = $"/events/{Js.Num(mixed)}/at", ["nodeId"] = id },
+                    new JsonObject { ["at"] = eventList[mixed].Str("at"), ["first"] = eventList[0].Str("at") },
+                    ["Write every event as a calendar date (YYYY-MM-DD).", "Write every event as a date and time with an explicit offset, e.g. \"2026-10-01T10:05:00+08:00\"."]);
             }
             var laneIds = new JsSet<string>();
             var duplicateLaneIds = new JsSet<string>();
@@ -828,7 +885,6 @@ public sealed class TimelineRenderer : IDiagramRenderer
             }
             var findLaneCandidates = ReferenceCandidates.For([.. laneIds], ReferenceCandidates.ReferenceSceneSize(tl));
             var seen = new JsSet<string>();
-            var eventList = Geometry.AsArray(tl["events"]).Select(node => (JsonObject)node!).ToList();
             for (var index = 0; index < eventList.Count; index++)
             {
                 var ev = eventList[index];
@@ -842,9 +898,10 @@ public sealed class TimelineRenderer : IDiagramRenderer
                 var at = ev.Str("at")!;
                 if (!ValidCalendarDate(at) || !double.IsFinite(Js.DateParse(at)))
                 {
-                    Fail("timeline/invalid-timestamp", $"Event \"{id}\" timestamp \"{at}\" is not a valid date and time.",
+                    var date = Js.IsDateOnly(at);
+                    Fail("timeline/invalid-timestamp", $"Event \"{id}\" timestamp \"{at}\" is not a valid {(date ? "calendar date" : "date and time")}.",
                         new JsonObject { ["path"] = $"/events/{Js.Num(index)}/at", ["nodeId"] = id }, new JsonObject { ["at"] = at },
-                        ["Use ISO 8601 with an explicit offset, e.g. \"2026-10-01T10:05:00+08:00\"."]);
+                        [date ? "Use a real calendar date, e.g. \"2026-10-01\"." : "Use ISO 8601 with an explicit offset, e.g. \"2026-10-01T10:05:00+08:00\"."]);
                 }
                 var lane = ev.Str("lane");
                 if (laneIds.Count > 0 && (lane is null || !laneIds.Has(lane)))
@@ -967,9 +1024,10 @@ public sealed class TimelineRenderer : IDiagramRenderer
         }
 
         // dateLabel (:368-370): `y.replace(/\d+/, digits => digits.padStart(4, '0'))` pads the first digit run, so "-5" is "-0005".
-        string DateLabel(Js.WallClock w)
+        string DateLabel(Js.WallClock w) => showYear ? FullDate(w) : $"{w.Mo}-{w.D}";
+
+        static string FullDate(Js.WallClock w)
         {
-            if (!showYear) return $"{w.Mo}-{w.D}";
             var y = w.Y;
             var from = 0;
             while (from < y.Length && y[from] is not (>= '0' and <= '9')) from++;
@@ -982,6 +1040,7 @@ public sealed class TimelineRenderer : IDiagramRenderer
         string ClockLabel(double ms, bool seconds, bool date)
         {
             var w = Wall(ms);
+            if (dateOnly) return DateLabel(w);
             var fraction = FloorMod(Math.Truncate(ms), 1000);
             return $"{(date ? $"{DateLabel(w)} " : "")}{w.H}:{w.Mi}{(seconds ? $":{w.S}{(fraction != 0 ? $".{Js.Num(fraction).PadLeft(3, '0')}" : "")}" : "")}";
         }
@@ -1034,41 +1093,27 @@ public sealed class TimelineRenderer : IDiagramRenderer
             return rest != 0 ? $"{Js.Num(whole)} {major} {Js.Num(rest)} {minor}" : $"{Js.Num(whole)} {major}";
         }
 
-        // ---- wrapTitle (:509-538) -----------------------------------------------------------------
+        // ---- wrapTitle (:542-563) -----------------------------------------------------------------
         static List<string> WrapTitle(string text, double maxWidth)
         {
             var limit = Math.Max(6, Math.Floor(maxWidth / (Layout.TitleFont * ADVANCE * 1.05)));
-            var words = Js.SplitKeepingSpaces(text);
+            if (Utils.TextUnits(text) <= limit) return [Js.Trim(text)];
+            // Space-delimited titles pack left to right. Balance the whole title when a break can fall inside a run.
+            var words = Js.SpacedWords(text);
+            if (Js.HasCjk(text) || words.Any(word => Utils.TextUnits(Js.TrimEnd(word)) > limit))
+                return [.. WrappedLines.IdentifierLines(text, limit, int.MaxValue).Select(Js.Trim).Where(line => line.Length > 0)];
             var lines = new List<string>();
             var current = "";
             foreach (var word in words)
             {
-                if (Utils.TextUnits(Js.Trim(current + word)) <= limit) { current += word; continue; }
-                if (Js.Trim(current).Length > 0) lines.Add(Js.Trim(current));
-                current = Js.TrimStart(word);
-                if (Utils.TextUnits(current) > limit)
+                if (Utils.TextUnits(Js.TrimEnd(current + word)) > limit)
                 {
-                    var piece = "";
-                    var pieceUnits = 0d;
-                    foreach (var segment in Js.Graphemes(current))
-                    {
-                        var segUnits = Utils.TextUnits(segment);
-                        if (piece.Length > 0 && pieceUnits + segUnits > limit)
-                        {
-                            lines.Add(piece);
-                            piece = segment;
-                            pieceUnits = segUnits;
-                        }
-                        else
-                        {
-                            piece += segment;
-                            pieceUnits += segUnits;
-                        }
-                    }
-                    current = piece;
+                    lines.Add(Js.TrimEnd(current));
+                    current = "";
                 }
+                current += word;
             }
-            if (Js.Trim(current).Length > 0) lines.Add(Js.Trim(current));
+            if (current.Length > 0) lines.Add(Js.TrimEnd(current));
             return lines;
         }
 
@@ -1147,15 +1192,17 @@ public sealed class TimelineRenderer : IDiagramRenderer
             return $"{grid}\n{segmentLines}\n{breakMarks}";
         }
 
-        // measureHeader (:908-920).
-        Header MeasureHeader(bool mixedOffsets)
+        // measureHeader (:959-976). Calendar dates have no clock or zone to state; the caption gives their range.
+        Header MeasureHeader(bool mixedOffsets, int breakCount)
         {
             var evidence = ctx.Locale.Translate(locale, $"timeline.evidence.{meta.Str("evidence")}");
             var evidenceW = Math.Ceiling(Utils.TextUnits(evidence) * 10.5 * ADVANCE + 24);
             var date = multiDay ? "" : $" · {firstWall.Y}-{firstWall.Mo}-{firstWall.D}";
-            var zone = $"{timezone}{(timezone != "UTC" && !mixedOffsets ? $" ({OffsetLabel(first)})" : "")}{date}";
-            var disclosure = breaks.Count > 0
-                ? $" · {ctx.Locale.Translate(locale, "timeline.compressed", new Dictionary<string, string> { ["count"] = Js.Num(breaks.Count) })}"   // lookup only
+            var zone = dateOnly
+                ? $"{FullDate(firstWall)}{(multiDay ? $" – {FullDate(lastWall)}" : "")}"
+                : $"{timezone}{(timezone != "UTC" && !mixedOffsets ? $" ({OffsetLabel(first)})" : "")}{date}";
+            var disclosure = breakCount > 0
+                ? $" · {ctx.Locale.Translate(locale, "timeline.compressed", new Dictionary<string, string> { ["count"] = Js.Num(breakCount) })}"   // lookup only
                 : "";
             var caption = $"{ctx.Locale.Translate(locale, "timeline.axis")}: {zone}{disclosure}";
             var tone = meta.Str("evidence") == "observed" ? "backend" : "messagebus";
@@ -1201,7 +1248,8 @@ public sealed class TimelineRenderer : IDiagramRenderer
             var tone = ToneOf(KindOf(card));
             var lane = laneLayout.FirstOrDefault(entry => entry.Id == LaneOf(card));
             // The Node index groups by the context before " › ", so the lane leads.
-            var context = string.Join(" › ", new[] { lane?.Label, $"{ClockLabel(card.T, true, true)} {OffsetLabel(card.T)}" }.Where(part => !string.IsNullOrEmpty(part)));
+            var when = dateOnly ? FullDate(Wall(card.T)) : $"{ClockLabel(card.T, true, true)} {OffsetLabel(card.T)}";
+            var context = string.Join(" › ", new[] { lane?.Label, when }.Where(part => !string.IsNullOrEmpty(part)));
             var passport = new JsonObject { ["kind"] = tone };
             if (card.Source["detail"] is { } detail) passport["sublabel"] = detail.DeepClone();
             passport["context"] = context;

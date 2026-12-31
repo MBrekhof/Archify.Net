@@ -10,13 +10,13 @@ public sealed class TreeRenderer : IDiagramRenderer
 {
     public (string Svg, JsonArray? Cards, LayoutReport? Layout) Render(RenderContext ctx)
     {
-        var scene = Scene.Compile(ctx, ctx.Diagram["layout"] as JsonObject, StackLeafPairs.None);
+        var scene = Scene.Compile(ctx, ctx.Diagram["layout"] as JsonObject);
         var svg = scene.RenderSvg();
         return (svg, ctx.Diagram.Arr("cards"), new LayoutReport(scene.BuildLayoutReport()));
     }
 
     // layoutJsonMode (render-tree.mjs:861-864): the report from the compiled scene, without renderSvg.
-    internal static JsonObject LayoutJson(RenderContext ctx) => Scene.Compile(ctx, ctx.Diagram["layout"] as JsonObject, StackLeafPairs.None).BuildLayoutReport();
+    internal static JsonObject LayoutJson(RenderContext ctx) => Scene.Compile(ctx, ctx.Diagram["layout"] as JsonObject).BuildLayoutReport();
 
     static class Layout
     {
@@ -36,6 +36,7 @@ public sealed class TreeRenderer : IDiagramRenderer
     const double STACK_GAP = 10;
     const double CENTER_SNAP = 24;
     const double READER_MIN_TEXT = 10;
+    const int MAX_COMPARISON_NODES = 48;
     static readonly string[] SUBTREE_HUES = ["backend", "database", "cloud", "frontend", "messagebus", "external"];
 
     // compileTree's `stackLeafPairs` option: false, true or 'mixed'.
@@ -104,6 +105,10 @@ public sealed class TreeRenderer : IDiagramRenderer
         readonly JsMap<string, string> hueOf = new();
         readonly JsonObject? layout;
         readonly StackLeafPairs stackLeafPairs;
+        readonly string? splitLeafRun;   // the first leaf of the run that balancedLeafStacks cuts in two
+        readonly double minimumFont;
+        readonly bool readable;
+        readonly JsMap<string, double> stemX = new();
         readonly string? qualityProfile;
         readonly JsonArray? authoredBox;
         readonly int maxDepth;
@@ -112,9 +117,10 @@ public sealed class TreeRenderer : IDiagramRenderer
         static string N(double v) => Js.Num(v);
 
         // compileTree. `layout` stands for `tree.layout`: the Showcase outline fallback compiles `{ ...tree, layout: { direction: 'right' } }`.
-        public static Scene Compile(RenderContext ctx, JsonObject? layout, StackLeafPairs stackLeafPairs, bool discoverFixes = true)
+        // `measureText` is not ported: only upstream's Chrome retry passes one (chain decision 8).
+        public static Scene Compile(RenderContext ctx, JsonObject? layout, StackLeafPairs stackLeafPairs = StackLeafPairs.None, bool discoverFixes = true, string? splitLeafRun = null)
         {
-            var scene = new Scene(ctx, layout, stackLeafPairs, discoverFixes);
+            var scene = new Scene(ctx, layout, stackLeafPairs, discoverFixes, splitLeafRun);
             return scene.ShowcaseFallback() ?? scene;
         }
 
@@ -124,19 +130,18 @@ public sealed class TreeRenderer : IDiagramRenderer
         // `referenceProbe(tree, 'nodes', compileTree, { template, sourceEvidence, qualityProfile, discoverFixes, ... })`
         // (:30, :646): the candidate compiles with its own layout and discoverFixes off.
         ReferenceProbe Probe(bool? hasVisibleLegend = null) => ReferenceRepair.ReferenceProbe(tree, "nodes",
-            candidate => Compile(candidate, candidate.Diagram["layout"] as JsonObject, StackLeafPairs.None, discoverFixes: false),
+            candidate => Compile(candidate, candidate.Diagram["layout"] as JsonObject, discoverFixes: false),
             new ProbeOptions(ctx, qualityProfile) { DiscoverFixes = discoverFixes, HasVisibleLegend = hasVisibleLegend });
 
         // The block between chooseTreePlacement and the edges. It runs here, after the constructor, because the only step
         // in between that can fail is the canvas check, which needs an authored viewBox, and this block needs none.
         Scene? ShowcaseFallback()
         {
-            if (!(qualityProfile == "showcase" && stackLeafPairs == StackLeafPairs.None && down && authoredBox is null
+            if (!(qualityProfile == "showcase" && stackLeafPairs == StackLeafPairs.None && splitLeafRun is null && down && authoredBox is null
                 && !(layout?.Any(entry => entry.Key != "direction") ?? false))) return null;
-            var minimumFont = MinimumFont(all);
-            if (DesktopReadability.MeetsDesktopReadabilityFloor(viewBox[0], viewBox[1], minimumFont, READER_MIN_TEXT)) return null;
+            if (readable) return BalancedLeafStacks();
             var legend = Legend.LegendFootprint(legendEntries, double.PositiveInfinity, 11);
-            bool Readable(Scene candidate)
+            bool FitsNarrower(Scene candidate)
             {
                 var frame = candidate.viewBox;
                 return frame[0] < viewBox[0]
@@ -149,12 +154,12 @@ public sealed class TreeRenderer : IDiagramRenderer
             if (hasPureLeafPair)
             {
                 var candidate = Compile(ctx, layout, StackLeafPairs.Pure, discoverFixes);
-                if (Readable(candidate)) return candidate;
+                if (FitsNarrower(candidate)) return candidate;
             }
             if (hasMixedLeafPair)
             {
                 var candidate = Compile(ctx, layout, StackLeafPairs.Mixed, discoverFixes);
-                if (Readable(candidate)) return candidate;
+                if (FitsNarrower(candidate)) return candidate;
             }
 
             // A fan of wide subtrees may have no more leaf lists to compact. An automatic tree can use the same hierarchy
@@ -164,7 +169,7 @@ public sealed class TreeRenderer : IDiagramRenderer
                 try
                 {
                     var candidate = Compile(ctx, new JsonObject { ["direction"] = "right" }, StackLeafPairs.None, discoverFixes);
-                    if (Readable(candidate)) return candidate;
+                    if (FitsNarrower(candidate)) return candidate;
                 }
                 catch (ArchifyDiagnosticException)
                 {
@@ -174,10 +179,41 @@ public sealed class TreeRenderer : IDiagramRenderer
             return null;
         }
 
-        static double MinimumFont(List<TreeNode> all) => Js.MinOf(all.Select(node => node.SublabelLines.Count > 0 ? Layout.SublabelFont : node.LabelFont));
-
-        Scene(RenderContext ctx, JsonObject? layout, StackLeafPairs stackLeafPairs, bool discoverFixes)
+        // balancedLeafStacks. Only the stack reaching the bottom can shorten this drawing. Try it once, preserving two contiguous lists
+        // of at least three siblings each.
+        Scene? BalancedLeafStacks()
         {
+            var chrome = DesktopReadability.DESKTOP_FIXED_VERTICAL_CHROME_PX;
+            if (all.Count > MAX_COMPARISON_NODES
+                || viewBox[1] * READER_MIN_TEXT / minimumFont <= DesktopReadability.DESKTOP_READABILITY_VIEWPORT.Height - (chrome.Body + chrome.Header + chrome.Diagram)) return null;
+            var last = all.Aggregate((a, b) => a.Y + a.Height >= b.Y + b.Height ? a : b);
+            if (stackOf.Get(last.Id) is not { Stack: { Count: >= 6 } stack } group) return null;
+            try
+            {
+                return ctx.Diagnostics.WithIsolatedRecording(() =>
+                {
+                    var candidate = Compile(ctx, layout, discoverFixes: false, splitLeafRun: stack[0]);
+                    var (width, height) = (candidate.viewBox[0], candidate.viewBox[1]);
+                    if (!candidate.readable || height + group.RowH > viewBox[1]
+                        || DesktopReadability.ProjectedNodeTextPx(minimumFont, width) < DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX || !candidate.ClearBranches()) return null;
+                    var report = ArtifactChecker.Check(ArchifyNet.RenderDiagramHtml(ctx, candidate.RenderSvg(), Utils.RenderCards(tree.Arr("cards"))));
+                    return !report["ok"].Truthy() || report.Obj("composition")!["issues"].AsArrayOrEmpty().Any() ? null : candidate;
+                });
+            }
+            catch (ArchifyDiagnosticException) { return null; }
+        }
+
+        bool ClearBranches()
+        {
+            var boxes = all.Select(node => new Rect(node.X, node.Y, node.Width, node.Height)).ToList();
+            return !boxes.Where((box, i) => boxes.Skip(i + 1).Any(other => Geometry.RectsOverlap(box, other))).Any()
+                && edges.All(edge => Geometry.PolylineSegments(edge.Points).All(segment =>
+                    all.Select((node, i) => node.Id == edge.From || node.Id == edge.To || !Geometry.SegmentIntersectsRect(segment, boxes[i])).All(clear => clear)));
+        }
+
+        Scene(RenderContext ctx, JsonObject? layout, StackLeafPairs stackLeafPairs, bool discoverFixes, string? splitLeafRun)
+        {
+            this.splitLeafRun = splitLeafRun;
             this.ctx = ctx;
             this.layout = layout;
             this.stackLeafPairs = stackLeafPairs;
@@ -223,7 +259,13 @@ public sealed class TreeRenderer : IDiagramRenderer
                         if (purePair) hasPureLeafPair = true;
                         else if (allowMixedLeafPairs) hasMixedLeafPair = true;
                     }
-                    if (down && run.Count >= stackMinimum) groups.Add(new Group { Stack = run });
+                    if (down && splitLeafRun is not null && run.Count > 0 && run[0] == splitLeafRun)
+                    {
+                        var middle = (run.Count + 1) / 2;
+                        groups.Add(new Group { Stack = run[..middle] });
+                        groups.Add(new Group { Stack = run[middle..] });
+                    }
+                    else if (down && run.Count >= stackMinimum) groups.Add(new Group { Stack = run });
                     else foreach (var child in run) groups.Add(new Group { Single = child });
                     run = [];
                 }
@@ -275,6 +317,15 @@ public sealed class TreeRenderer : IDiagramRenderer
                 else node.Width = bandSize[node.Depth];
             }
 
+            // Shared columns and stacks may now have room to keep a token together.
+            foreach (var node in measured.Values)
+            {
+                var available = node.Width - Layout.PadX * 2;
+                node.LabelLines = BalanceLines(node.Label, node.LabelLines, LineLimit(node.LabelFont * 1.06, available));
+                node.SublabelLines = BalanceLines(node.Source.Str("sublabel"), node.SublabelLines, LineLimit(Layout.SublabelFont, available));
+            }
+            minimumFont = Js.MinOf(measured.Values.Select(node => node.SublabelLines.Count > 0 ? Layout.SublabelFont : node.LabelFont));
+
             // :387-394. Only an added or removed child marks its link.
             // The same filter as `edges` below (ValidateStructure leaves only string parents), so the indexes agree.
             reviewEdges = nodes.Where(node => node.Str("parent") is not null).Select((node, index) =>
@@ -289,6 +340,17 @@ public sealed class TreeRenderer : IDiagramRenderer
             (depthGap, bandStart, placed, all, contentBottom, viewBox) =
                 ChooseTreePlacement(authoredBox is null ? null : [Elem(authoredBox, 0), Elem(authoredBox, 1)]);
 
+            readable = DesktopReadability.MeetsDesktopReadabilityFloor(viewBox[0], viewBox[1], minimumFont, READER_MIN_TEXT);
+
+            // Round-off can put the centre of the child just off the parent's. Align the entire stem (including the toggle) with that
+            // child's centre.
+            if (down) foreach (var child in all)
+            {
+                if (child.Parent is null || child.Stacked) continue;
+                var parent = placed.Get(child.Parent)!;
+                var x = child.X + child.Width / 2;
+                if (Math.Abs(parent.X + parent.Width / 2 - x) < 2) stemX.Set(parent.Id, x);
+            }
             edges = all.Where(node => node.Parent is not null)
                 .Select((node, index) => new Edge(node.Parent!, node.Id, index, EdgePoints(placed.Get(node.Parent!)!, node))).ToList();
 
@@ -319,7 +381,6 @@ public sealed class TreeRenderer : IDiagramRenderer
                     var fitsResize = double.IsFinite(newWidth) && double.IsFinite(newHeight)
                         && all.All(node => FitsCanvas(node, newWidth, newHeight))
                         && Legend.MeasureLegend(ctx.Diagnostics, legendEntries, LegendLayoutFor([newWidth, newHeight]) with { Unfit = "hide" }) is not null;
-                    var minimumFont = MinimumFont(all);
                     var showcase = qualityProfile == "showcase";
                     var fixes = new List<string>();
                     if (fitsResize && (!showcase || (DesktopReadability.ProjectedNodeTextPx(minimumFont, newWidth) >= DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX
@@ -490,83 +551,54 @@ public sealed class TreeRenderer : IDiagramRenderer
         }
 
         // ---- Measurement ------------------------------------------------------------------
-        // /^\s+$/u on one grapheme.
-        static bool IsSpaceSegment(string segment) => segment.Length > 0 && segment.All(c => Js.IsSpace(c));
-        // CJK_GRAPHEME_RE: the grapheme's first code point, and every range is in the BMP.
-        static bool IsCjkGrapheme(string segment) => segment[0] is (>= '⺀' and <= '鿿') or (>= '가' and <= '힯')
-            or (>= '豈' and <= '﫿') or (>= '＀' and <= '￯');
+        static double LineLimit(double font, double maxWidth) => Math.Max(4, maxWidth / (font * ADVANCE));
 
-        static List<string> TokenizeTreeLabel(string text)
+        static List<string>? Balanced(string text, double limit)
         {
-            var tokens = new List<string>();
-            var word = "";
-            var inTrailingSpace = false;
-            foreach (var segment in Js.Graphemes(text))
-            {
-                var isSpace = IsSpaceSegment(segment);
-                if (!isSpace && IsCjkGrapheme(segment))
-                {
-                    if (word.Length > 0) { tokens.Add(word); word = ""; inTrailingSpace = false; }
-                    tokens.Add(segment);
-                }
-                else if (isSpace)
-                {
-                    if (word.Length > 0) { word += segment; inTrailingSpace = true; }
-                    else if (tokens.Count > 0 && IsSpaceSegment(tokens[^1])) tokens[^1] += segment;
-                    else tokens.Add(segment);
-                }
-                else
-                {
-                    if (inTrailingSpace) { tokens.Add(word); word = ""; inTrailingSpace = false; }
-                    word += segment;
-                }
-            }
-            if (word.Length > 0) tokens.Add(word);
-            return tokens.Count > 0 ? tokens : [text];
+            // Tree breaks long paths after the slash. Charging it to the next component can split a filename that would otherwise
+            // fit exactly.
+            if (text.Contains('/') && Js.SplitOnSpaces(text).Any(word => word.Contains('/') && Utils.TextUnits(word) > limit)) return null;
+            var lines = WrappedLines.IdentifierLines(text, Math.Min(limit, Utils.TextUnits(text) - 1), int.MaxValue).Select(Js.Trim).Where(line => line.Length > 0).ToList();
+            return lines.All(line => Utils.TextUnits(line) <= limit) ? lines : null;
         }
 
         static List<string> WrapText(string text, double font, double maxWidth)
         {
-            var limit = Math.Max(4, Math.Floor(maxWidth / (font * ADVANCE)));
+            var limit = LineLimit(font, maxWidth);
             if (Utils.TextUnits(text) <= limit) return [text];
-            var tokens = TokenizeTreeLabel(text);
+            // Size mixed labels with whole identifiers before committing to a row count.
+            if (Js.HasCjk(text) && Balanced(text, limit) is { } balanced) return balanced;
+
+            // Measure whole words without charging trailing spaces. Fall back to graphemes only for parts too wide even so.
+            var parts = Js.SpacedWords(text).SelectMany(word => Utils.TextUnits(Js.TrimEnd(word)) <= limit ? [word] : Js.SplitAfterSeparators(word));
             var lines = new List<string>();
             var current = "";
-            foreach (var token in tokens)
+            void Append(string part)
             {
-                if (Utils.TextUnits(Js.TrimEnd(current + token)) <= limit)
+                if (current.Length > 0 && Utils.TextUnits(Js.TrimEnd(current + part)) > limit)
                 {
-                    current += token;
-                    continue;
+                    lines.Add(Js.TrimEnd(current));
+                    current = "";
                 }
-                if (Js.Trim(current).Length > 0) lines.Add(Js.TrimEnd(current));
-                current = Js.TrimStart(token);
-                var trimmed = Js.TrimEnd(current);
-                if (Utils.TextUnits(trimmed) > limit)
-                {
-                    var trailing = current[trimmed.Length..];
-                    var piece = "";
-                    var pieceUnits = 0;
-                    foreach (var segment in Js.Graphemes(trimmed))
-                    {
-                        var segUnits = Utils.TextUnits(segment);
-                        if (piece.Length > 0 && pieceUnits + segUnits > limit)
-                        {
-                            lines.Add(piece);
-                            piece = segment;
-                            pieceUnits = segUnits;
-                        }
-                        else
-                        {
-                            piece += segment;
-                            pieceUnits += segUnits;
-                        }
-                    }
-                    current = piece + trailing;
-                }
+                current += part;
+            }
+            foreach (var part in parts)
+            {
+                if (Utils.TextUnits(Js.TrimEnd(part)) <= limit) Append(part);
+                else foreach (var segment in Js.Graphemes(part)) Append(segment);
             }
             if (Js.Trim(current).Length > 0) lines.Add(Js.TrimEnd(current));
             return lines;
+        }
+
+        static List<string> BalanceLines(string? text, List<string> lines, double limit)
+        {
+            if (lines.Count < 2) return lines;
+            // A wider column can improve breaks, but the row count is already fixed.
+            if (Balanced(text!, limit) is not { } candidate || candidate.Count != lines.Count) return lines;
+            if (Js.HasCjk(text!) || (string.Join(' ', candidate) == text && string.Join(' ', lines) != text)) return candidate;
+            static int Longest(List<string> parts) => parts.Max(part => (int)Utils.TextUnits(part));
+            return Longest(candidate) < Longest(lines) ? candidate : lines;
         }
 
         TreeNode Measure(JsonObject node)
@@ -601,10 +633,11 @@ public sealed class TreeRenderer : IDiagramRenderer
                 if (lines.Label.Count <= target.Label.Count && lines.Sublabel.Count <= target.Sublabel.Count)
                 {
                     width = candidate;
+                    target = lines;
                     break;
                 }
             }
-            var (labelLines, sublabelLines) = LinesAt(width);
+            var (labelLines, sublabelLines) = target;
             var contentHeight = labelLines.Count * Layout.LabelLine + (sublabelLines.Count > 0 ? 4 + sublabelLines.Count * Layout.SublabelLine : 0);
             return new TreeNode
             {
@@ -794,7 +827,6 @@ public sealed class TreeRenderer : IDiagramRenderer
             var initial = PlaceTree(down ? gapY : gapX, fixedViewBox, compactRows);
             if (down || fixedViewBox is not null || layout?.ContainsKey("gapX") == true || maxDepth == 0) return initial;
 
-            var minimumFont = MinimumFont(initial.All);
             if (DesktopReadability.MeetsDesktopReadabilityFloor(initial.ViewBox[0], initial.ViewBox[1], minimumFont, READER_MIN_TEXT)) return initial;
             // Leave enough room for the toggle and elbow. Recheck the aspect ratio at each gap because narrowing can switch
             // the canvas to the legacy budget.
@@ -810,7 +842,7 @@ public sealed class TreeRenderer : IDiagramRenderer
         Pt EdgeStart(TreeNode parent)
         {
             if (!down) return new Pt(parent.X + parent.Width, parent.Y + parent.Height / 2);
-            return new Pt(parent.ToggleAt ?? parent.X + parent.Width / 2, parent.Y + parent.Height);
+            return new Pt(parent.ToggleAt ?? (stemX.Has(parent.Id) ? stemX.Get(parent.Id) : parent.X + parent.Width / 2), parent.Y + parent.Height);
         }
 
         List<Pt> EdgePoints(TreeNode parent, TreeNode child)
@@ -820,7 +852,7 @@ public sealed class TreeRenderer : IDiagramRenderer
             {
                 var spine = stackOf.Get(child.Id)!.Spine;
                 var stackEnd = new Pt(child.X, child.Y + child.Height / 2);
-                if (parent.ToggleAt is not null) return [start, new(spine, stackEnd.Y), stackEnd];
+                if (parent.ToggleAt is not null) return [start, new(start.X, stackEnd.Y), stackEnd];
                 var stackMidY = bandStart[child.Depth] - depthGap / 2;
                 return [start, new(start.X, stackMidY), new(spine, stackMidY), new(spine, stackEnd.Y), stackEnd];
             }
@@ -828,21 +860,13 @@ public sealed class TreeRenderer : IDiagramRenderer
             {
                 var downEnd = new Pt(child.X + child.Width / 2, child.Y);
                 var midY = bandStart[child.Depth] - depthGap / 2;
-                // Rounded parent/child centres can differ by ~1px; snap near-aligned stems to a shared x.
-                if (Math.Abs(start.X - downEnd.X) < 2)
-                {
-                    var x = Js.Round((start.X + downEnd.X) / 2);
-                    return [new(x, start.Y), new(x, downEnd.Y)];
-                }
+                if (start.X == downEnd.X) return [start, downEnd];
                 return [start, new(start.X, midY), new(downEnd.X, midY), downEnd];
             }
             var end = new Pt(child.X, child.Y + child.Height / 2);
             var midX = bandStart[child.Depth] - depthGap / 2;
-            if (Math.Abs(start.Y - end.Y) < 2)
-            {
-                var y = Js.Round((start.Y + end.Y) / 2);
-                return [new(start.X, y), new(end.X, y)];
-            }
+            // Rounding just the straight branch would cut across the crossbar.
+            if (Math.Abs(start.Y - end.Y) < 2) return [start, new(end.X, start.Y)];
             return [start, new(midX, start.Y), new(midX, end.Y), end];
         }
 
@@ -977,12 +1001,37 @@ public sealed class TreeRenderer : IDiagramRenderer
                 + "        </g>");
         }
 
+        // The paint of a branch: links out of the root share one trunk, so they stay neutral.
+        string BranchPaint(string kind, Edge edge) => edge.From == rootId ? $"tree-{kind}-trunk" : $"tree-{kind}-hued {HueClass(edge.To)}";
+
+        string RenderJunctions()
+        {
+            bool IsStackedLeafJunction(IEnumerable<Edge> members) => members.All(edge => placed.Get(edge.To)!.Stacked);
+            // A parent whose children are one stacked leaf list draws no branch dots, so skip junction discovery for it. Mixed groups keep
+            // their stacked edges for junctions they share.
+            var siblings = edges.ToLookup(edge => edge.From, StringComparer.Ordinal);   // lookup only
+            var painted = new List<ConnectorJunction>();
+            foreach (var junction in ConnectorStyle.ConnectorJunctions(edges.Where(edge => !IsStackedLeafJunction(siblings[edge.From]))
+                .Select(edge => new ConnectorRoute(edge.Points, "default", N(edge.Index), Approach: 0))))
+            {
+                var members = junction.Keys.Select(key => edges[int.Parse(key, System.Globalization.CultureInfo.InvariantCulture)]).ToList();
+                if (IsStackedLeafJunction(members)) continue;
+                var names = members.Select(edge => BranchPaint("junction", edge)).Distinct().ToList();
+                var chains = members.Select(edge => AncestorsOf(edge.To)).ToList();
+                var shared = chains[0].Where(id => chains.All(chain => chain.Contains(id))).ToList();
+                painted.Add(junction with
+                {
+                    ClassName = names.Count == 1 ? names[0] : "tree-junction-trunk",
+                    Attrs = shared.Count > 0 ? $"data-tree-ancestors=\"{Utils.Esc(string.Join(" ", shared))}\"" : null,
+                });
+            }
+            return ConnectorStyle.RenderConnectorJunctions(painted);
+        }
+
         string RenderEdge(Edge edge)
         {
-            // Links out of the root share one trunk, so they stay neutral; inside a subtree every link shares its branch's hue.
-            var hued = edge.From != rootId;
-            var d = Geometry.RoundedPath(edge.Points, 10);
-            return $"        <path {SvgAttrs.FocusEdgeAttrs(edge.From, edge.To, null, N(edge.Index), null)}{ChangeMarks.ChangeEdgeAttrs(changeReview, reviewEdges[edge.Index])}{TreeAttrs(edge.To)} data-composition-points=\"{Geometry.RoutePointsValue(edge.Points)}\" d=\"{d}\" class=\"a-default tree-edge{(hued ? $" tree-edge-hued {HueClass(edge.To)}" : " tree-edge-trunk")}\"{SvgAttrs.AnimateAttr(meta, "edge", placed.Get(edge.To)!.Depth)} stroke-width=\"{N(hued ? 1.5 : 1.8)}\"/>";
+            var d = ConnectorStyle.ConnectorPath(edge.Points, approach: 0);
+            return $"        <path {SvgAttrs.FocusEdgeAttrs(edge.From, edge.To, null, N(edge.Index), null)}{ChangeMarks.ChangeEdgeAttrs(changeReview, reviewEdges[edge.Index])}{TreeAttrs(edge.To)} data-composition-points=\"{Geometry.RoutePointsValue(edge.Points)}\" d=\"{d}\" class=\"a-default tree-edge {BranchPaint("edge", edge)}\"{SvgAttrs.AnimateAttr(meta, "edge", placed.Get(edge.To)!.Depth)} stroke-width=\"{N(edge.From != rootId ? 1.5 : 1.8)}\"/>";
         }
 
         public string RenderSvg()
@@ -1000,6 +1049,8 @@ public sealed class TreeRenderer : IDiagramRenderer
             sb.Append("          svg[data-tree-ui] .tree-edge { stroke-linejoin: round; stroke-linecap: round; }\n");
             sb.Append("          svg[data-tree-ui] .tree-edge-trunk { stroke: color-mix(in srgb, var(--text) 18%, var(--arrow)); }\n");
             sb.Append("          svg[data-tree-ui] .tree-edge-hued { stroke: color-mix(in srgb, var(--tree-hue) 42%, var(--arrow)); }\n");
+            sb.Append("          svg[data-tree-ui] [data-connector-junction].tree-junction-trunk { fill: color-mix(in srgb, var(--text) 18%, var(--arrow)); }\n");
+            sb.Append("          svg[data-tree-ui] [data-connector-junction].tree-junction-hued { fill: color-mix(in srgb, var(--tree-hue) 42%, var(--arrow)); }\n");
             sb.Append("          svg[data-tree-ui] .tree-root { fill: var(--text); stroke: none; }\n");
             sb.Append("          svg[data-tree-ui] [data-tree-depth=\"0\"] .tree-label { fill: var(--mask); }\n");
             sb.Append("          svg[data-tree-ui] [data-tree-depth=\"0\"] .tree-sublabel { fill: var(--mask); opacity: 0.68; }\n");
@@ -1053,6 +1104,7 @@ public sealed class TreeRenderer : IDiagramRenderer
             sb.Append("\n");
             sb.Append("        <!-- Containment links -->\n");
             sb.Append(string.Join("\n", edges.Select(RenderEdge))).Append('\n');
+            if (RenderJunctions() is { Length: > 0 } junctions) sb.Append(junctions).Append('\n');
             sb.Append('\n');
             sb.Append("        <!-- Nodes -->\n");
             sb.Append(string.Join("\n", all.Select(RenderNode))).Append('\n');

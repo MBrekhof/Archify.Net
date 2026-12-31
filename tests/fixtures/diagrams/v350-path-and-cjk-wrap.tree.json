@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Payment platform capabilities",
+    "subtitle": "Illustrative decomposition: each capability belongs to exactly one parent. Links show containment, not calls.",
+    "output": "payment-platform-tree.html",
+    "quality_profile": "showcase"
+  },
+  "nodes": [
+    {
+      "id": "root",
+      "label": "Source",
+      "sublabel": "packages/runtime/Serializers 결제 플랫폼 internationalization-and-localization"
+    },
+    {
+      "id": "n7_0_0",
+      "parent": "root",
+      "label": "デプロイ完了"
+    }
+  ]
+}

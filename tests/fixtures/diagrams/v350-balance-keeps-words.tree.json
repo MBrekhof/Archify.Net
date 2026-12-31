@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Stacked leaves"
+  },
+  "layout": {
+    "direction": "down"
+  },
+  "nodes": [
+    {
+      "id": "root",
+      "label": "Root"
+    },
+    {
+      "id": "one",
+      "label": "src/renderers/shared/connector-style.mjs src/renderers/shared/connector-style.",
+      "parent": "root"
+    },
+    {
+      "id": "two",
+      "label": "Two",
+      "parent": "root"
+    },
+    {
+      "id": "three",
+      "label": "Three",
+      "parent": "root",
+      "sublabel": "release.v3.5.0 src/a/b/index.ts src/c.ts src/renderers/shared/connector-style.mjs"
+    },
+    {
+      "id": "n8_2_0",
+      "parent": "three",
+      "label": "API v2,",
+      "sublabel": "internationalization-and-localization release.v3.5.0 x"
+    },
+    {
+      "id": "n8_2_1",
+      "parent": "three",
+      "label": "API v2, 支付平台核心服务 デプロイ完了"
+    },
+    {
+      "id": "n8_2_2",
+      "parent": "three",
+      "label": "internationalization-and-localization"
+    }
+  ]
+}

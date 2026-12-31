@@ -958,5 +958,599 @@
     }
    ]
   }
+ },
+ {
+  "type": "tree",
+  "name": "path-and-cjk-wrap",
+  "source": "edit of a document of upstream's test suite; a Han label, a path and an identifier that wrap (balanced, the split after / . ·)",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "tree",
+   "meta": {
+    "title": "Payment platform capabilities",
+    "subtitle": "Illustrative decomposition: each capability belongs to exactly one parent. Links show containment, not calls.",
+    "output": "payment-platform-tree.html",
+    "quality_profile": "showcase"
+   },
+   "nodes": [
+    {
+     "id": "root",
+     "label": "Source",
+     "sublabel": "packages/runtime/Serializers 결제 플랫폼 internationalization-and-localization"
+    },
+    {
+     "id": "n7_0_0",
+     "parent": "root",
+     "label": "デプロイ完了"
+    }
+   ]
+  }
+ },
+ {
+  "type": "tree",
+  "name": "fractional-line-limit",
+  "source": "edit of a document of upstream's test suite; a label that fits only because lineLimit is not floored",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "tree",
+   "nodes": [
+    {
+     "id": "root",
+     "label": "Customers"
+    },
+    {
+     "id": "ab",
+     "label": "Accounts",
+     "parent": "root"
+    },
+    {
+     "id": "bax",
+     "label": "Billing 결제 플랫폼 デプロイ完了",
+     "parent": "root"
+    },
+    {
+     "id": "leaf",
+     "label": "Leaf",
+     "parent": "bax"
+    }
+   ],
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   }
+  }
+ },
+ {
+  "type": "tree",
+  "name": "balance-keeps-words",
+  "source": "edit of a document of upstream's test suite; balanceLines takes the candidate that joins back to the label",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "tree",
+   "meta": {
+    "title": "Stacked leaves"
+   },
+   "layout": {
+    "direction": "down"
+   },
+   "nodes": [
+    {
+     "id": "root",
+     "label": "Root"
+    },
+    {
+     "id": "one",
+     "label": "src/renderers/shared/connector-style.mjs src/renderers/shared/connector-style.",
+     "parent": "root"
+    },
+    {
+     "id": "two",
+     "label": "Two",
+     "parent": "root"
+    },
+    {
+     "id": "three",
+     "label": "Three",
+     "parent": "root",
+     "sublabel": "release.v3.5.0 src/a/b/index.ts src/c.ts src/renderers/shared/connector-style.mjs"
+    },
+    {
+     "id": "n8_2_0",
+     "parent": "three",
+     "label": "API v2,",
+     "sublabel": "internationalization-and-localization release.v3.5.0 x"
+    },
+    {
+     "id": "n8_2_1",
+     "parent": "three",
+     "label": "API v2, 支付平台核心服务 デプロイ完了"
+    },
+    {
+     "id": "n8_2_2",
+     "parent": "three",
+     "label": "internationalization-and-localization"
+    }
+   ]
+  }
+ },
+ {
+  "type": "tree",
+  "name": "split-stack-not-shorter",
+  "source": "edit of a document of upstream's test suite; balancedLeafStacks tries a split that does not shorten the drawing",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "tree",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "nodes": [
+    {
+     "id": "root",
+     "label": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+     "sublabel": "src/a/b/index.ts src/c.ts 支付平台核心服务"
+    },
+    {
+     "id": "branch",
+     "parent": "root",
+     "label": "Branch"
+    },
+    {
+     "id": "a",
+     "parent": "branch",
+     "label": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+    },
+    {
+     "id": "b",
+     "parent": "branch",
+     "label": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+    },
+    {
+     "id": "c",
+     "parent": "branch",
+     "label": "release.v3.5.0 API v2,"
+    },
+    {
+     "id": "n7_0_0",
+     "parent": "b",
+     "label": "API v2,"
+    },
+    {
+     "id": "n7_0_1",
+     "parent": "b",
+     "label": "支付平台核心服务"
+    },
+    {
+     "id": "n7_0_2",
+     "parent": "b",
+     "label": "デプロイ完了"
+    },
+    {
+     "id": "n7_0_3",
+     "parent": "b",
+     "label": "API v2,"
+    },
+    {
+     "id": "n7_0_4",
+     "parent": "b",
+     "label": "and the last word src/a/b/index.ts src/c.ts internationalization-and-localizat"
+    },
+    {
+     "id": "n7_0_5",
+     "parent": "b",
+     "label": "internationalization-and-localization"
+    },
+    {
+     "id": "n7_0_6",
+     "parent": "b",
+     "label": "and the last word"
+    },
+    {
+     "id": "n7_1_0",
+     "parent": "n7_0_0",
+     "label": "payment platform 支付平台核心服务"
+    },
+    {
+     "id": "n7_1_1",
+     "parent": "n7_0_0",
+     "label": "x"
+    },
+    {
+     "id": "n7_1_2",
+     "parent": "n7_0_0",
+     "label": "支付平台核心服务"
+    },
+    {
+     "id": "n7_1_3",
+     "parent": "n7_0_0",
+     "label": "team-a·team-b"
+    },
+    {
+     "id": "n7_1_4",
+     "parent": "n7_0_0",
+     "label": "API v2,"
+    },
+    {
+     "id": "n7_1_5",
+     "parent": "n7_0_0",
+     "label": "src/renderers/shared/connector-style.mjs API v2,"
+    }
+   ]
+  }
+ },
+ {
+  "type": "timeline",
+  "name": "date-only-ticks",
+  "source": "edit of a document of upstream's test suite; calendar dates close enough for ticks below a day, a title through identifierLines",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Payment failure incident",
+    "subtitle": "Illustrative incident: release, monitoring, and response events on one clock.",
+    "output": "payment-incident-timeline.html",
+    "evidence": "illustrative",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release"
+    }
+   ],
+   "events": [
+    {
+     "id": "deploy",
+     "at": "2026-09-30",
+     "title": "Deploy v2.4",
+     "detail": "New version starts serving payment requests.",
+     "kind": "change",
+     "lane": "release"
+    },
+    {
+     "id": "alert",
+     "at": "2026-10-01",
+     "title": "Payment failure alert デプロイ完了",
+     "detail": "Error rate on /pay rises above the paging threshold.",
+     "lane": "release",
+     "kind": "alert"
+    }
+   ]
+  }
+ },
+ {
+  "type": "timeline",
+  "name": "date-only-years",
+  "source": "upstream test/timeline-date-only.test.mjs; calendar dates across years without a quality profile",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Project plan",
+    "evidence": "illustrative"
+   },
+   "lanes": [
+    {
+     "id": "build",
+     "label": "Build"
+    },
+    {
+     "id": "docs",
+     "label": "Docs"
+    }
+   ],
+   "events": [
+    {
+     "id": "kickoff",
+     "at": "2026-03-02",
+     "title": "Kickoff",
+     "lane": "build"
+    },
+    {
+     "id": "beta",
+     "at": "2026-06-30",
+     "title": "Beta",
+     "lane": "build",
+     "kind": "change"
+    },
+    {
+     "id": "guide",
+     "at": "2026-08-14",
+     "title": "User guide",
+     "lane": "docs"
+    },
+    {
+     "id": "launch",
+     "at": "2027-02-26",
+     "title": "Launch",
+     "lane": "build",
+     "kind": "action"
+    }
+   ]
+  }
+ },
+ {
+  "type": "timeline",
+  "name": "stem-gap-fallback",
+  "source": "upstream test suite; a stem that finds no route with the wider end gap and falls back to the clearance",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Settlement",
+    "quality_profile": "showcase",
+    "evidence": "illustrative"
+   },
+   "layout": {
+    "breaks": "none"
+   },
+   "events": [
+    {
+     "id": "accept",
+     "at": "2026-10-01T10:00:00Z",
+     "title": "Request accepted"
+    },
+    {
+     "id": "queue",
+     "at": "2026-10-01T10:00:00Z",
+     "title": "Queue settlement"
+    },
+    {
+     "id": "check",
+     "at": "2026-10-01T10:00:00Z",
+     "title": "Check current payment status and sync transaction history"
+    },
+    {
+     "id": "review",
+     "at": "2026-10-01T10:00:00Z",
+     "title": "Review requested"
+    },
+    {
+     "id": "delay",
+     "at": "2026-10-01T10:00:00Z",
+     "title": "Transfer delayed"
+    },
+    {
+     "id": "sync",
+     "at": "2026-10-01T10:15:00Z",
+     "title": "Sync transfers with the bank"
+    },
+    {
+     "id": "fetch",
+     "at": "2026-10-01T10:15:00Z",
+     "title": "Fetch the latest bank statement"
+    },
+    {
+     "id": "compare",
+     "at": "2026-10-01T10:18:00Z",
+     "title": "Compare bank statement against each transaction and verify the total with the clearing service"
+    },
+    {
+     "id": "restore",
+     "at": "2026-10-01T11:00:00Z",
+     "title": "Balance restored"
+    }
+   ]
+  }
+ },
+ {
+  "type": "timeline",
+  "name": "compact-placement",
+  "source": "edit of a document of upstream's test suite; chooseTimelinePlacement takes the compact canvas",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Payment failure incident",
+    "subtitle": "Illustrative incident: release, monitoring, and response events on one clock.",
+    "output": "payment-incident-timeline.html",
+    "evidence": "illustrative",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release"
+    },
+    {
+     "id": "monitoring",
+     "label": "Monitoring"
+    },
+    {
+     "id": "response",
+     "label": "Response"
+    }
+   ],
+   "events": [
+    {
+     "id": "release-0",
+     "title": "release milestone",
+     "lane": "release",
+     "at": "2026-01-01",
+     "kind": "action"
+    },
+    {
+     "id": "monitoring-0",
+     "title": "monitoring milestone",
+     "lane": "monitoring",
+     "at": "2026-01-01",
+     "kind": "action"
+    },
+    {
+     "id": "release-1",
+     "title": "release milestone",
+     "lane": "release",
+     "at": "2026-02-05",
+     "kind": "change"
+    },
+    {
+     "id": "monitoring-1",
+     "title": "monitoring milestone",
+     "lane": "monitoring",
+     "at": "2026-02-05",
+     "kind": "change"
+    },
+    {
+     "id": "release-2",
+     "title": "release milestone",
+     "lane": "release",
+     "at": "2026-02-06",
+     "kind": "change"
+    },
+    {
+     "id": "monitoring-2",
+     "title": "デプロイ完了",
+     "lane": "monitoring",
+     "at": "2026-02-06",
+     "kind": "change"
+    }
+   ]
+  }
+ },
+ {
+  "type": "timeline",
+  "name": "impossible-date",
+  "source": "edit of a document of upstream's test suite; a calendar date that does not exist among timestamps",
+  "reach": "timeline/invalid-timestamp",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Project plan",
+    "evidence": "illustrative"
+   },
+   "lanes": [
+    {
+     "id": "build",
+     "label": "Build"
+    },
+    {
+     "id": "docs",
+     "label": "Docs"
+    }
+   ],
+   "events": [
+    {
+     "id": "kickoff",
+     "at": "2026-08-14T00:00:03.460Z",
+     "title": "Kickoff",
+     "lane": "build"
+    },
+    {
+     "id": "beta",
+     "at": "2026-02-30",
+     "title": "Beta",
+     "lane": "build",
+     "kind": "change"
+    },
+    {
+     "id": "guide",
+     "at": "2026-08-14",
+     "title": "User guide",
+     "lane": "docs"
+    },
+    {
+     "id": "launch",
+     "at": "2027-02-26",
+     "title": "Launch",
+     "lane": "build",
+     "kind": "action"
+    }
+   ]
+  }
+ },
+ {
+  "type": "timeline",
+  "name": "compact-taller-legend",
+  "source": "edit of compact-placement: the legend wraps on the compact canvas, so chooseTimelinePlacement keeps the wide one",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "timeline",
+   "meta": {
+    "title": "Payment failure incident",
+    "subtitle": "Illustrative incident: release, monitoring, and response events on one clock.",
+    "output": "payment-incident-timeline.html",
+    "evidence": "illustrative",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "translations": {
+     "legend.timeline.default": "default events o",
+     "legend.timeline.change": "change events of",
+     "legend.timeline.alert": "alert events of ",
+     "legend.timeline.action": "action events of",
+     "legend.timeline.recovery": "recovery events "
+    }
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release"
+    },
+    {
+     "id": "monitoring",
+     "label": "Monitoring"
+    },
+    {
+     "id": "response",
+     "label": "Response"
+    }
+   ],
+   "events": [
+    {
+     "id": "release-0",
+     "title": "release milestone",
+     "lane": "release",
+     "at": "2026-01-01",
+     "kind": "default"
+    },
+    {
+     "id": "monitoring-0",
+     "title": "monitoring milestone",
+     "lane": "monitoring",
+     "at": "2026-01-01",
+     "kind": "change"
+    },
+    {
+     "id": "release-1",
+     "title": "release milestone",
+     "lane": "release",
+     "at": "2026-02-05",
+     "kind": "alert"
+    },
+    {
+     "id": "monitoring-1",
+     "title": "monitoring milestone",
+     "lane": "monitoring",
+     "at": "2026-02-05",
+     "kind": "action"
+    },
+    {
+     "id": "release-2",
+     "title": "release milestone",
+     "lane": "release",
+     "at": "2026-02-06",
+     "kind": "recovery"
+    },
+    {
+     "id": "monitoring-2",
+     "title": "デプロイ完了",
+     "lane": "monitoring",
+     "at": "2026-02-06",
+     "kind": "default"
+    }
+   ]
+  }
  }
 ]

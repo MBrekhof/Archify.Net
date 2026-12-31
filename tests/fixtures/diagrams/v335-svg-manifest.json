@@ -2317,6 +2317,69 @@
     "card": "v350 C4"
   },
   {
+    "name": "v350-path-and-cjk-wrap.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v350-path-and-cjk-wrap.tree.json",
+    "svg": "tests/goldens/v350-svg/path-and-cjk-wrap.tree.svg",
+    "card": "v350 C4"
+  },
+  {
+    "name": "v350-fractional-line-limit.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v350-fractional-line-limit.tree.json",
+    "svg": "tests/goldens/v350-svg/fractional-line-limit.tree.svg",
+    "card": "v350 C4"
+  },
+  {
+    "name": "v350-balance-keeps-words.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v350-balance-keeps-words.tree.json",
+    "svg": "tests/goldens/v350-svg/balance-keeps-words.tree.svg",
+    "card": "v350 C4"
+  },
+  {
+    "name": "v350-split-stack-not-shorter.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v350-split-stack-not-shorter.tree.json",
+    "svg": "tests/goldens/v350-svg/split-stack-not-shorter.tree.svg",
+    "card": "v350 C4"
+  },
+  {
+    "name": "v350-date-only-ticks.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v350-date-only-ticks.timeline.json",
+    "svg": "tests/goldens/v350-svg/date-only-ticks.timeline.svg",
+    "card": "v350 C4"
+  },
+  {
+    "name": "v350-date-only-years.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v350-date-only-years.timeline.json",
+    "svg": "tests/goldens/v350-svg/date-only-years.timeline.svg",
+    "card": "v350 C4"
+  },
+  {
+    "name": "v350-stem-gap-fallback.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v350-stem-gap-fallback.timeline.json",
+    "svg": "tests/goldens/v350-svg/stem-gap-fallback.timeline.svg",
+    "card": "v350 C4"
+  },
+  {
+    "name": "v350-compact-placement.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v350-compact-placement.timeline.json",
+    "svg": "tests/goldens/v350-svg/compact-placement.timeline.svg",
+    "card": "v350 C4"
+  },
+  {
+    "name": "v350-compact-taller-legend.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v350-compact-taller-legend.timeline.json",
+    "svg": "tests/goldens/v350-svg/compact-taller-legend.timeline.svg",
+    "card": "v350 C4"
+  },
+  {
     "name": "v350-96aa4a.sequence",
     "type": "sequence",
     "input": "tests/fixtures/diagrams/v350-96aa4a.sequence.json",

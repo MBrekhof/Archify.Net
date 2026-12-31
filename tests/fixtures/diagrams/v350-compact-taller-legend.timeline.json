@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Payment failure incident",
+    "subtitle": "Illustrative incident: release, monitoring, and response events on one clock.",
+    "output": "payment-incident-timeline.html",
+    "evidence": "illustrative",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "translations": {
+      "legend.timeline.default": "default events o",
+      "legend.timeline.change": "change events of",
+      "legend.timeline.alert": "alert events of ",
+      "legend.timeline.action": "action events of",
+      "legend.timeline.recovery": "recovery events "
+    }
+  },
+  "lanes": [
+    {
+      "id": "release",
+      "label": "Release"
+    },
+    {
+      "id": "monitoring",
+      "label": "Monitoring"
+    },
+    {
+      "id": "response",
+      "label": "Response"
+    }
+  ],
+  "events": [
+    {
+      "id": "release-0",
+      "title": "release milestone",
+      "lane": "release",
+      "at": "2026-01-01",
+      "kind": "default"
+    },
+    {
+      "id": "monitoring-0",
+      "title": "monitoring milestone",
+      "lane": "monitoring",
+      "at": "2026-01-01",
+      "kind": "change"
+    },
+    {
+      "id": "release-1",
+      "title": "release milestone",
+      "lane": "release",
+      "at": "2026-02-05",
+      "kind": "alert"
+    },
+    {
+      "id": "monitoring-1",
+      "title": "monitoring milestone",
+      "lane": "monitoring",
+      "at": "2026-02-05",
+      "kind": "action"
+    },
+    {
+      "id": "release-2",
+      "title": "release milestone",
+      "lane": "release",
+      "at": "2026-02-06",
+      "kind": "recovery"
+    },
+    {
+      "id": "monitoring-2",
+      "title": "デプロイ完了",
+      "lane": "monitoring",
+      "at": "2026-02-06",
+      "kind": "default"
+    }
+  ]
+}

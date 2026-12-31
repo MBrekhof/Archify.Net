@@ -1575,7 +1575,8 @@ const parameterLists = ['a: int, b: string', 'a,b', 'a,  b, c', 'single', '', '
 write('fixtures/js/text-wrap.json', {
   trim: wsTexts.map((s) => ({ s, trimStart: s.trimStart(), trimEnd: s.trimEnd() })),
   splitOnSpaces: wrapTexts.map((s) => ({ s, parts: s.split(/\s+/) })),                                   // render-tree.mjs:201
-  splitKeepingSpaces: wrapTexts.map((s) => ({ s, parts: s.split(/(\s+)/) })),                            // render-timeline.mjs:282
+  spacedWords: wrapTexts.map((s) => ({ s, words: s.match(/\S+\s*/gu) ?? [] })),                            // render-timeline.mjs:547, render-tree.mjs:210
+  splitAfterSeparators: [...wrapTexts, 'src/api.v2/index.ts', '/a//b.', 'a/ b', 'x\u00b7y\u00b7', '../..', '\u5b9f\u88c5/\ud83d\ude00.a'].map((s) => ({ s, parts: s.split(/(?<=[/.\u00b7])(?=\S)/u) })),   // render-tree.mjs:211
   cjkWrapTokens: wrapTexts.map((s) => ({ s, tokens: s.match(/[⺀-鿿가-힯豈-﫿＀-￯]|[^\s⺀-鿿가-힯豈-﫿＀-￯]+\s*|\s+/g) || [s] })),   // render-tree.mjs:126
   splitSignature: signatures.map((s) => ({ s, parts: s.split(/(?<=\(|, )|(?=\): )/) })),                 // render-class.mjs:176
   splitAfterCommaSpace: signatures.map((s) => ({ s, parts: s.split(/(?<=, )/) })),                       // render-class.mjs:181

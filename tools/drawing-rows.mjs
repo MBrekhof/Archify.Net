@@ -158,7 +158,8 @@ export async function drawingRows(imp, { all = false } = {}) {
   // --- unicode properties the scanners of WrappedLines and TextFit use, as ranges ---
   const ranges = (regex) => { const out = []; let start = -1; for (let cp = 0; cp <= 0x110000; cp += 1) { const ok = cp <= 0x10FFFF && regex.test(String.fromCodePoint(cp)); if (ok && start < 0) start = cp; if (!ok && start >= 0) { out.push(`${start}-${cp - 1}`); start = -1; } } return out.join(' '); };
   const unicode = { decimal: ranges(/^\p{Nd}$/u), punctuation: ranges(/^\p{P}$/u),
-    unspaced: ranges(/^[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\u3000-\u30ff\uff70\uff9e\uff9f]$/u) };
+    unspaced: ranges(/^[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\u3000-\u30ff\uff70\uff9e\uff9f]$/u),
+    kanaHangul: ranges(/^[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]$/u) };
 
   // --- text-fit and node-card ---
   const fonts = [

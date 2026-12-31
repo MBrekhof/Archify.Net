@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "nodes": [
+    {
+      "id": "root",
+      "label": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "sublabel": "src/a/b/index.ts src/c.ts 支付平台核心服务"
+    },
+    {
+      "id": "branch",
+      "parent": "root",
+      "label": "Branch"
+    },
+    {
+      "id": "a",
+      "parent": "branch",
+      "label": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+    },
+    {
+      "id": "b",
+      "parent": "branch",
+      "label": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+    },
+    {
+      "id": "c",
+      "parent": "branch",
+      "label": "release.v3.5.0 API v2,"
+    },
+    {
+      "id": "n7_0_0",
+      "parent": "b",
+      "label": "API v2,"
+    },
+    {
+      "id": "n7_0_1",
+      "parent": "b",
+      "label": "支付平台核心服务"
+    },
+    {
+      "id": "n7_0_2",
+      "parent": "b",
+      "label": "デプロイ完了"
+    },
+    {
+      "id": "n7_0_3",
+      "parent": "b",
+      "label": "API v2,"
+    },
+    {
+      "id": "n7_0_4",
+      "parent": "b",
+      "label": "and the last word src/a/b/index.ts src/c.ts internationalization-and-localizat"
+    },
+    {
+      "id": "n7_0_5",
+      "parent": "b",
+      "label": "internationalization-and-localization"
+    },
+    {
+      "id": "n7_0_6",
+      "parent": "b",
+      "label": "and the last word"
+    },
+    {
+      "id": "n7_1_0",
+      "parent": "n7_0_0",
+      "label": "payment platform 支付平台核心服务"
+    },
+    {
+      "id": "n7_1_1",
+      "parent": "n7_0_0",
+      "label": "x"
+    },
+    {
+      "id": "n7_1_2",
+      "parent": "n7_0_0",
+      "label": "支付平台核心服务"
+    },
+    {
+      "id": "n7_1_3",
+      "parent": "n7_0_0",
+      "label": "team-a·team-b"
+    },
+    {
+      "id": "n7_1_4",
+      "parent": "n7_0_0",
+      "label": "API v2,"
+    },
+    {
+      "id": "n7_1_5",
+      "parent": "n7_0_0",
+      "label": "src/renderers/shared/connector-style.mjs API v2,"
+    }
+  ]
+}

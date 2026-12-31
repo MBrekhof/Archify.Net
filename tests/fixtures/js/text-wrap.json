@@ -176,51 +176,149 @@
       ]
     }
   ],
-  "splitKeepingSpaces": [
+  "spacedWords": [
     {
       "s": "Payment platform",
-      "parts": [
-        "Payment",
-        " ",
+      "words": [
+        "Payment ",
         "platform"
       ]
     },
     {
       "s": "  two  spaces  ",
-      "parts": [
-        "",
-        "  ",
-        "two",
-        "  ",
-        "spaces",
-        "  ",
-        ""
+      "words": [
+        "two  ",
+        "spaces  "
       ]
     },
     {
       "s": "trailing ",
-      "parts": [
-        "trailing",
-        " ",
-        ""
+      "words": [
+        "trailing "
       ]
     },
     {
       "s": " leading",
-      "parts": [
-        "",
-        " ",
+      "words": [
         "leading"
       ]
     },
     {
       "s": "a b c",
-      "parts": [
-        "a",
-        " ",
-        "b",
-        " ",
+      "words": [
+        "a ",
+        "b ",
         "c"
+      ]
+    },
+    {
+      "s": "",
+      "words": []
+    },
+    {
+      "s": "x",
+      "words": [
+        "x"
+      ]
+    },
+    {
+      "s": "支付平台核心服务",
+      "words": [
+        "支付平台核心服务"
+      ]
+    },
+    {
+      "s": "결제 플랫폼 코어",
+      "words": [
+        "결제 ",
+        "플랫폼 ",
+        "코어"
+      ]
+    },
+    {
+      "s": "ＡＢＣ　ｄｅｆ",
+      "words": [
+        "ＡＢＣ　",
+        "ｄｅｆ"
+      ]
+    },
+    {
+      "s": "mixed 漢字 text 한글 ok",
+      "words": [
+        "mixed ",
+        "漢字 ",
+        "text ",
+        "한글 ",
+        "ok"
+      ]
+    },
+    {
+      "s": "URL https://api.example.com/v2/users",
+      "words": [
+        "URL ",
+        "https://api.example.com/v2/users"
+      ]
+    },
+    {
+      "s": "tab\tsep\nline",
+      "words": [
+        "tab\t",
+        "sep\n",
+        "line"
+      ]
+    },
+    {
+      "s": "éé combining",
+      "words": [
+        "éé ",
+        "combining"
+      ]
+    },
+    {
+      "s": "⺀鿿가힯豈﫿＀￯ edges",
+      "words": [
+        "⺀鿿가힯豈﫿＀￯ ",
+        "edges"
+      ]
+    },
+    {
+      "s": "😀 emoji 😀",
+      "words": [
+        "😀 ",
+        "emoji ",
+        "😀"
+      ]
+    }
+  ],
+  "splitAfterSeparators": [
+    {
+      "s": "Payment platform",
+      "parts": [
+        "Payment platform"
+      ]
+    },
+    {
+      "s": "  two  spaces  ",
+      "parts": [
+        "  two  spaces  "
+      ]
+    },
+    {
+      "s": "trailing ",
+      "parts": [
+        "trailing "
+      ]
+    },
+    {
+      "s": " leading",
+      "parts": [
+        " leading"
+      ]
+    },
+    {
+      "s": "a b c",
+      "parts": [
+        "a b c"
       ]
     },
     {
@@ -244,77 +342,105 @@
     {
       "s": "결제 플랫폼 코어",
       "parts": [
-        "결제",
-        " ",
-        "플랫폼",
-        " ",
-        "코어"
+        "결제 플랫폼 코어"
       ]
     },
     {
       "s": "ＡＢＣ　ｄｅｆ",
       "parts": [
-        "ＡＢＣ",
-        "　",
-        "ｄｅｆ"
+        "ＡＢＣ　ｄｅｆ"
       ]
     },
     {
       "s": "mixed 漢字 text 한글 ok",
       "parts": [
-        "mixed",
-        " ",
-        "漢字",
-        " ",
-        "text",
-        " ",
-        "한글",
-        " ",
-        "ok"
+        "mixed 漢字 text 한글 ok"
       ]
     },
     {
       "s": "URL https://api.example.com/v2/users",
       "parts": [
-        "URL",
-        " ",
-        "https://api.example.com/v2/users"
+        "URL https:/",
+        "/",
+        "api.",
+        "example.",
+        "com/",
+        "v2/",
+        "users"
       ]
     },
     {
       "s": "tab\tsep\nline",
       "parts": [
-        "tab",
-        "\t",
-        "sep",
-        "\n",
-        "line"
+        "tab\tsep\nline"
       ]
     },
     {
       "s": "éé combining",
       "parts": [
-        "éé",
-        " ",
-        "combining"
+        "éé combining"
       ]
     },
     {
       "s": "⺀鿿가힯豈﫿＀￯ edges",
       "parts": [
-        "⺀鿿가힯豈﫿＀￯",
-        " ",
-        "edges"
+        "⺀鿿가힯豈﫿＀￯ edges"
       ]
     },
     {
       "s": "😀 emoji 😀",
       "parts": [
-        "😀",
-        " ",
-        "emoji",
-        " ",
-        "😀"
+        "😀 emoji 😀"
+      ]
+    },
+    {
+      "s": "src/api.v2/index.ts",
+      "parts": [
+        "src/",
+        "api.",
+        "v2/",
+        "index.",
+        "ts"
+      ]
+    },
+    {
+      "s": "/a//b.",
+      "parts": [
+        "/",
+        "a/",
+        "/",
+        "b."
+      ]
+    },
+    {
+      "s": "a/ b",
+      "parts": [
+        "a/ b"
+      ]
+    },
+    {
+      "s": "x·y·",
+      "parts": [
+        "x·",
+        "y·"
+      ]
+    },
+    {
+      "s": "../..",
+      "parts": [
+        ".",
+        ".",
+        "/",
+        ".",
+        "."
+      ]
+    },
+    {
+      "s": "実装/😀.a",
+      "parts": [
+        "実装/",
+        "😀.",
+        "a"
       ]
     }
   ],

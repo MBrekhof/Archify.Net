@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "nodes": [
+    {
+      "id": "root",
+      "label": "Customers"
+    },
+    {
+      "id": "ab",
+      "label": "Accounts",
+      "parent": "root"
+    },
+    {
+      "id": "bax",
+      "label": "Billing 결제 플랫폼 デプロイ完了",
+      "parent": "root"
+    },
+    {
+      "id": "leaf",
+      "label": "Leaf",
+      "parent": "bax"
+    }
+  ],
+  "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  }
+}

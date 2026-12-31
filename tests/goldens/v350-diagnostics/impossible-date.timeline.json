@@ -1,0 +1,36 @@
+[
+  {
+    "code": "timeline/mixed-time-precision",
+    "severity": "error",
+    "message": "Event \"beta\" has only a date, but event \"kickoff\" has a date and time; a timeline uses one form for every event.",
+    "subject": {
+      "diagramType": "timeline",
+      "path": "/events/1/at",
+      "nodeId": "beta"
+    },
+    "evidence": {
+      "at": "2026-02-30",
+      "first": "2026-08-14T00:00:03.460Z"
+    },
+    "supportedFixes": [
+      "Write every event as a calendar date (YYYY-MM-DD).",
+      "Write every event as a date and time with an explicit offset, e.g. \"2026-10-01T10:05:00+08:00\"."
+    ]
+  },
+  {
+    "code": "timeline/invalid-timestamp",
+    "severity": "error",
+    "message": "Event \"beta\" timestamp \"2026-02-30\" is not a valid calendar date.",
+    "subject": {
+      "diagramType": "timeline",
+      "path": "/events/1/at",
+      "nodeId": "beta"
+    },
+    "evidence": {
+      "at": "2026-02-30"
+    },
+    "supportedFixes": [
+      "Use a real calendar date, e.g. \"2026-10-01\"."
+    ]
+  }
+]

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Project plan",
+    "evidence": "illustrative"
+  },
+  "lanes": [
+    {
+      "id": "build",
+      "label": "Build"
+    },
+    {
+      "id": "docs",
+      "label": "Docs"
+    }
+  ],
+  "events": [
+    {
+      "id": "kickoff",
+      "at": "2026-08-14T00:00:03.460Z",
+      "title": "Kickoff",
+      "lane": "build"
+    },
+    {
+      "id": "beta",
+      "at": "2026-02-30",
+      "title": "Beta",
+      "lane": "build",
+      "kind": "change"
+    },
+    {
+      "id": "guide",
+      "at": "2026-08-14",
+      "title": "User guide",
+      "lane": "docs"
+    },
+    {
+      "id": "launch",
+      "at": "2027-02-26",
+      "title": "Launch",
+      "lane": "build",
+      "kind": "action"
+    }
+  ]
+}

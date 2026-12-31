@@ -850,6 +850,13 @@
     "card": "v350 C4"
   },
   {
+    "name": "v350-impossible-date.timeline",
+    "type": "timeline",
+    "input": "tests/fixtures/diagrams/v350-impossible-date.timeline.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/impossible-date.timeline.json",
+    "card": "v350 C4"
+  },
+  {
     "name": "v350-6217fb.sequence",
     "type": "sequence",
     "input": "tests/fixtures/diagrams/v350-6217fb.sequence.json",

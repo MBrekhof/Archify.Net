@@ -214,6 +214,7 @@ public class SharedDrawingTests
         Same((string)fx["decimal"]!, Ranges(Js.IsDecimalDigit), "Nd");
         Same((string)fx["punctuation"]!, Ranges(Js.IsPunctuation), "P");
         Same((string)fx["unspaced"]!, Ranges(Js.IsUnspacedScript), "unspaced");
+        Same((string)fx["kanaHangul"]!, Ranges(Js.IsKanaOrHangul), "kana and Hangul");
     }
 
     static JsonNode? RowJson(CardRow? row) => row is null ? null : new JsonArray(row.X, row.Y, row.Text, row.Font, Fin(row.Limit), row.Advance, row.PreferredWidth, row.Length,

@@ -1,0 +1,129 @@
+<svg viewBox="0 0 1104 292" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-motion-choreography="sweep" data-timeline-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5">
+        <title id="archify-diagram-title">Payment failure incident</title>
+        <desc id="archify-diagram-description">Illustrative incident: release, monitoring, and response events on one clock.
+deploy · Deploy v2.4 — New version starts serving payment requests.
+alert · Payment failure alert デプロイ完了 — Error rate on /pay rises above the paging threshold.</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-timeline-ui] .tl-grid { stroke: var(--lane-stroke); stroke-dasharray: 2 4; opacity: .7; }
+          svg[data-timeline-ui] .tl-axis { stroke: var(--text-dim); }
+          svg[data-timeline-ui] .tl-lane { fill: var(--lane-fill); stroke: none; opacity: .75; }
+          svg[data-timeline-ui] .tl-lane-alt { opacity: 0; }
+          svg[data-timeline-ui] .tl-lane-line { stroke: var(--lane-stroke); }
+          svg[data-timeline-ui] .tl-stem { stroke: var(--text-dim); }
+          svg[data-timeline-ui] .tl-card { fill-opacity: .55; stroke-opacity: .5; }
+          svg[data-timeline-ui] .tl-card.c-external { fill: var(--mask); stroke: var(--lane-stroke); stroke-opacity: 1; }
+          svg[data-timeline-ui] .tl-dot { stroke: var(--mask); }
+          svg[data-timeline-ui] .tl-halo { fill: var(--mask); }
+          svg[data-timeline-ui] .tl-break-band { opacity: .55; }
+          svg[data-timeline-ui] .tl-break-chip { fill: var(--mask); stroke: var(--lane-stroke); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-hatch { stroke: var(--lane-stroke); }
+          svg[data-timeline-ui] .tl-break-zig { stroke: var(--text-dim); }
+          svg[data-timeline-ui] .tl-accent-external { stroke: var(--external-stroke); }
+          svg[data-timeline-ui] .tl-stem-external { stroke: color-mix(in srgb, var(--external-stroke) 45%, var(--lane-stroke)); }
+          svg[data-timeline-ui] .tl-pin-external { fill: var(--external-fill); stroke: color-mix(in srgb, var(--external-stroke) 35%, transparent); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-accent-frontend { stroke: var(--frontend-stroke); }
+          svg[data-timeline-ui] .tl-stem-frontend { stroke: color-mix(in srgb, var(--frontend-stroke) 45%, var(--lane-stroke)); }
+          svg[data-timeline-ui] .tl-pin-frontend { fill: var(--frontend-fill); stroke: color-mix(in srgb, var(--frontend-stroke) 35%, transparent); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-accent-security { stroke: var(--security-stroke); }
+          svg[data-timeline-ui] .tl-stem-security { stroke: color-mix(in srgb, var(--security-stroke) 45%, var(--lane-stroke)); }
+          svg[data-timeline-ui] .tl-pin-security { fill: var(--security-fill); stroke: color-mix(in srgb, var(--security-stroke) 35%, transparent); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-accent-messagebus { stroke: var(--messagebus-stroke); }
+          svg[data-timeline-ui] .tl-stem-messagebus { stroke: color-mix(in srgb, var(--messagebus-stroke) 45%, var(--lane-stroke)); }
+          svg[data-timeline-ui] .tl-pin-messagebus { fill: var(--messagebus-fill); stroke: color-mix(in srgb, var(--messagebus-stroke) 35%, transparent); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-accent-backend { stroke: var(--backend-stroke); }
+          svg[data-timeline-ui] .tl-stem-backend { stroke: color-mix(in srgb, var(--backend-stroke) 45%, var(--lane-stroke)); }
+          svg[data-timeline-ui] .tl-pin-backend { fill: var(--backend-fill); stroke: color-mix(in srgb, var(--backend-stroke) 35%, transparent); stroke-width: 1; }
+          svg[data-timeline-ui] .tl-tick, svg[data-timeline-ui] .tl-time { font-variant-numeric: tabular-nums; }
+          svg[data-timeline-ui] [data-node-id][data-emphasis] > .tl-card { stroke-opacity: 1; stroke-width: 2.4; }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <g data-timeline-evidence="illustrative">
+          <rect x="28" y="14" width="132" height="22" rx="11" class="c-messagebus" stroke-width="1"/>
+          <circle cx="39" cy="25" r="3" class="t-messagebus"/>
+          <text x="99" y="29" class="t-messagebus" font-size="10.5" font-weight="700" text-anchor="middle">Illustrative data</text>
+        </g>
+        <text data-timeline-axis-caption="" x="174" y="29.5" class="t-muted" font-size="11.5">Time: 2026-09-30 – 2026-10-01</text>
+
+        <!-- Lanes -->
+        <g data-timeline-lane="release">
+          <rect x="20" y="112" width="1056" height="118" rx="10" class="tl-lane" data-graph-role="structural-frame"/>
+          <line x1="124" y1="136" x2="1068" y2="136" class="tl-lane-line" stroke-width="1.5" stroke-linecap="round"/>
+          <text x="28" y="140.5" class="t-primary" font-size="13" font-weight="700">Release</text>
+        </g>
+
+        <!-- Time axis (proportional within each segment; breaks are disclosed) -->
+          <line x1="202" y1="102" x2="202" y2="230" class="tl-grid" stroke-width="1"/>
+          <line x1="202" y1="98" x2="202" y2="102" class="tl-axis" stroke-width="1"/>
+          <text x="202" y="92" class="t-muted tl-tick" font-size="10.5" text-anchor="middle">09-30</text>
+          <line x1="990" y1="102" x2="990" y2="230" class="tl-grid" stroke-width="1"/>
+          <line x1="990" y1="98" x2="990" y2="102" class="tl-axis" stroke-width="1"/>
+          <text x="990" y="92" class="t-muted tl-tick" font-size="10.5" text-anchor="middle">10-01</text>
+          <line x1="124" y1="102" x2="1068" y2="102" class="tl-axis" stroke-width="1"/>
+
+
+        <!-- Stems sit behind every card, so a stacked card is never crossed by
+             another event's connector -->
+        <line data-detail="context" data-timeline-stem="deploy" x1="202" y1="136" x2="202" y2="152" class="tl-stem tl-stem-frontend" stroke-width="1"/>
+        <line data-detail="context" data-timeline-stem="alert" x1="990" y1="136" x2="990" y2="152" class="tl-stem tl-stem-security" stroke-width="1"/>
+
+        <!-- One halo layer under every dot, so events seconds apart merge into
+             one outlined capsule instead of cutting crescents into each other -->
+        <circle data-detail="context" cx="202" cy="136" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="990" cy="136" r="7.5" class="tl-halo"/>
+        <circle data-detail="context" cx="202" cy="136" r="6.5" class="tl-pin tl-pin-frontend"/>
+        <circle data-detail="context" cx="990" cy="136" r="6.5" class="tl-pin tl-pin-security"/>
+
+        <!-- Events in time order -->
+        <g id="node-deploy" data-node-id="deploy" data-node-detail="New version starts serving payment requests." data-node-label="Deploy v2.4" tabindex="0" role="button" aria-label="Focus Deploy v2.4, New version starts serving payment requests., Release › 2026-09-30" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="New version starts serving payment requests." data-node-context="Release › 2026-09-30" data-timeline-at="2026-09-30" data-timeline-ms="1790726400000" data-timeline-x="202">
+          <title>Deploy v2.4 · New version starts serving payment requests. · Release › 2026-09-30</title>
+          <rect x="146.5" y="152" width="111" height="46" rx="7" class="c-mask"/>
+          <rect x="146.5" y="152" width="111" height="46" rx="7" class="c-frontend tl-card" data-animate="node" style="--step:0" stroke-width="1"/>
+          <line x1="152.5" y1="159" x2="152.5" y2="191" class="tl-accent tl-accent-frontend" stroke-width="3" stroke-linecap="round"/>
+          <text x="160.5" y="171" class="t-frontend tl-time" font-size="10.5" font-weight="600">09-30</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="160.5" y="191">Deploy v2.4</tspan></text>
+          <circle cx="202" cy="136" r="4.75" class="t-frontend"/>
+        </g>
+        <g id="node-alert" data-node-id="alert" data-node-detail="Error rate on /pay rises above the paging threshold." data-node-label="Payment failure alert デプロイ完了" tabindex="0" role="button" aria-label="Focus Payment failure alert デプロイ完了, Error rate on /pay rises above the paging threshold., Release › 2026-10-01" aria-pressed="false" data-node-kind="security" data-node-sublabel="Error rate on /pay rises above the paging threshold." data-node-context="Release › 2026-10-01" data-timeline-at="2026-10-01" data-timeline-ms="1790812800000" data-timeline-x="990">
+          <title>Payment failure alert デプロイ完了 · Error rate on /pay rises above the paging threshold. · Release › 2026-10-01</title>
+          <rect x="872" y="152" width="200" height="64" rx="7" class="c-mask"/>
+          <rect x="872" y="152" width="200" height="64" rx="7" class="c-security tl-card" data-animate="node" style="--step:1" stroke-width="1"/>
+          <line x1="878" y1="159" x2="878" y2="209" class="tl-accent tl-accent-security" stroke-width="3" stroke-linecap="round"/>
+          <text x="886" y="171" class="t-security tl-time" font-size="10.5" font-weight="600">10-01</text>
+          <text data-node-label="" class="t-primary" font-size="12.5" font-weight="650"><tspan x="886" y="191">Payment failure</tspan><tspan x="886" y="209">alert デプロイ完了</tspan></text>
+          <circle cx="990" cy="136" r="4.75" class="t-security"/>
+        </g>
+
+        <!-- Legend -->
+        <g data-legend="">
+          <text x="28" y="256" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="change" data-legend-x="28" data-legend-baseline="276" data-legend-width="71">
+            <circle cx="34" cy="272" r="4.5" class="t-frontend tl-dot" stroke-width="2"/>
+            <text x="50" y="276" class="t-muted" font-size="13" font-weight="500">Change</text>
+          </g>
+          <g data-legend-semantic-kind="alert" data-legend-x="121" data-legend-baseline="276" data-legend-width="63">
+            <circle cx="127" cy="272" r="4.5" class="t-security tl-dot" stroke-width="2"/>
+            <text x="143" y="276" class="t-muted" font-size="13" font-weight="500">Alert</text>
+          </g>
+        </g>
+      </svg>

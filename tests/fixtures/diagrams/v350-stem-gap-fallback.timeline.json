@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Settlement",
+    "quality_profile": "showcase",
+    "evidence": "illustrative"
+  },
+  "layout": {
+    "breaks": "none"
+  },
+  "events": [
+    {
+      "id": "accept",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Request accepted"
+    },
+    {
+      "id": "queue",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Queue settlement"
+    },
+    {
+      "id": "check",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Check current payment status and sync transaction history"
+    },
+    {
+      "id": "review",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Review requested"
+    },
+    {
+      "id": "delay",
+      "at": "2026-10-01T10:00:00Z",
+      "title": "Transfer delayed"
+    },
+    {
+      "id": "sync",
+      "at": "2026-10-01T10:15:00Z",
+      "title": "Sync transfers with the bank"
+    },
+    {
+      "id": "fetch",
+      "at": "2026-10-01T10:15:00Z",
+      "title": "Fetch the latest bank statement"
+    },
+    {
+      "id": "compare",
+      "at": "2026-10-01T10:18:00Z",
+      "title": "Compare bank statement against each transaction and verify the total with the clearing service"
+    },
+    {
+      "id": "restore",
+      "at": "2026-10-01T11:00:00Z",
+      "title": "Balance restored"
+    }
+  ]
+}
