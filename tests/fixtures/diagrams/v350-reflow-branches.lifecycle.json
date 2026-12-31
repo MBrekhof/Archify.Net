@@ -1,0 +1,144 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "standard"
+  },
+  "mainPath": [
+    "m0",
+    "m1",
+    "m2"
+  ],
+  "states": [
+    {
+      "id": "m0",
+      "type": "start",
+      "label": "On hold"
+    },
+    {
+      "id": "m1",
+      "type": "active",
+      "label": "Cancelled"
+    },
+    {
+      "id": "m2",
+      "type": "active",
+      "label": "On hold",
+      "tag": "retry later"
+    },
+    {
+      "id": "x0",
+      "type": "decision",
+      "label": "Queued"
+    },
+    {
+      "id": "x1",
+      "type": "waiting",
+      "label": "Archived"
+    },
+    {
+      "id": "x2",
+      "type": "waiting",
+      "label": "Queued",
+      "sublabel": "all checks pass resumed"
+    },
+    {
+      "id": "x3",
+      "type": "external",
+      "label": "Cancelled",
+      "sublabel": "user cancels"
+    },
+    {
+      "id": "x4",
+      "type": "neutral",
+      "label": "Queued"
+    },
+    {
+      "id": "x5",
+      "type": "external",
+      "label": "Waiting"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "m0",
+      "to": "m1",
+      "label": "approved"
+    },
+    {
+      "from": "m1",
+      "to": "m2",
+      "change": "modified"
+    },
+    {
+      "from": "m1",
+      "to": "x0",
+      "label": "user cancels",
+      "variant": "security"
+    },
+    {
+      "from": "m1",
+      "to": "x1",
+      "label": "retry later",
+      "note": "ok timeout all checks pass"
+    },
+    {
+      "from": "x1",
+      "to": "m1",
+      "label": "quota reached"
+    },
+    {
+      "from": "m1",
+      "to": "x2",
+      "label": "ok",
+      "note": "needs changes quota reached"
+    },
+    {
+      "from": "m0",
+      "to": "x3",
+      "label": "manual review"
+    },
+    {
+      "from": "x3",
+      "to": "m0",
+      "label": "retry later"
+    },
+    {
+      "from": "m2",
+      "to": "x4",
+      "label": "needs changes",
+      "change": "added"
+    },
+    {
+      "from": "x4",
+      "to": "m1",
+      "label": "approved"
+    },
+    {
+      "from": "m1",
+      "to": "x5",
+      "label": "expired"
+    },
+    {
+      "from": "x5",
+      "to": "m1",
+      "label": "expired"
+    },
+    {
+      "from": "x4",
+      "to": "x5"
+    },
+    {
+      "from": "x1",
+      "to": "x4",
+      "label": "ok"
+    },
+    {
+      "from": "x2",
+      "to": "x1",
+      "label": "budget exceeded"
+    }
+  ]
+}

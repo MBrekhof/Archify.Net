@@ -1,0 +1,142 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html"
+  },
+  "mainPath": [
+    "m0",
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+  ],
+  "states": [
+    {
+      "id": "m0",
+      "type": "start",
+      "label": "Waiting"
+    },
+    {
+      "id": "m1",
+      "type": "active",
+      "label": "In review",
+      "change": "modified"
+    },
+    {
+      "id": "m2",
+      "type": "active",
+      "label": "Failed"
+    },
+    {
+      "id": "m3",
+      "type": "active",
+      "label": "Approved"
+    },
+    {
+      "id": "m4",
+      "type": "active",
+      "label": "Cancelled"
+    },
+    {
+      "id": "f3",
+      "type": "failure",
+      "label": "On hold",
+      "step": "3"
+    },
+    {
+      "id": "f2",
+      "type": "failure",
+      "label": "Cancelled",
+      "sublabel": "budget exceeded quota reached",
+      "tag": "needs changes"
+    },
+    {
+      "id": "f1",
+      "type": "success",
+      "label": "Published",
+      "sublabel": "user cancels budget exceeded",
+      "tag": "approved retry later all checks pass"
+    },
+    {
+      "id": "x2",
+      "type": "external",
+      "label": "Draft",
+      "sublabel": "all checks pass budget exceeded",
+      "tag": "timeout"
+    },
+    {
+      "id": "x1",
+      "type": "success",
+      "label": "Failed",
+      "tag": "ok expired"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "m0",
+      "to": "m1",
+      "label": "budget exceeded"
+    },
+    {
+      "from": "m1",
+      "to": "m2"
+    },
+    {
+      "from": "m2",
+      "to": "m3",
+      "label": "budget exceeded",
+      "variant": "security"
+    },
+    {
+      "from": "m3",
+      "to": "m4"
+    },
+    {
+      "from": "m1",
+      "to": "f3",
+      "label": "user cancels"
+    },
+    {
+      "from": "m2",
+      "to": "f3",
+      "label": "user cancels"
+    },
+    {
+      "from": "m3",
+      "to": "f2",
+      "label": "needs changes"
+    },
+    {
+      "from": "m4",
+      "to": "f2",
+      "label": "needs changes"
+    },
+    {
+      "from": "f2",
+      "to": "m1",
+      "note": "resumed approved timeout budget exceeded"
+    },
+    {
+      "from": "m3",
+      "to": "f1",
+      "label": "needs changes"
+    },
+    {
+      "from": "m4",
+      "to": "f1",
+      "label": "needs changes"
+    },
+    {
+      "from": "m2",
+      "to": "x2",
+      "label": "quota reached"
+    },
+    {
+      "from": "m0",
+      "to": "x1",
+      "label": "timeout"
+    }
+  ]
+}

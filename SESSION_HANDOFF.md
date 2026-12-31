@@ -48,11 +48,13 @@ Updated 2026-12-31 (after PORT-052): **PORT-053 (C4: timeline, waterfall, tree)*
 
 Updated 2026-12-31 (after PORT-053): **PORT-054 (C5: sequence, with self-messages)** is built, reviewed and pushed on `repin-350`.
 
+Updated 2026-12-31 (after PORT-054): **PORT-055 (C6: lifecycle)** is built, reviewed and pushed on `repin-350`.
+
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-055 (C6: lifecycle) is next**, on `repin-350`. The cards C6, C7, C13, C14, C17 and C19 do
+- **PORT-056 (C7: architecture router and authored positions) is next**, on `repin-350`. The cards C7, C13, C14, C17 and C19 do
   not depend on each other. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
   `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`. `master` stays at v3.3.5 until the chain closes.
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
@@ -62,6 +64,14 @@ Updated 2026-12-31 (after PORT-053): **PORT-054 (C5: sequence, with self-message
 - Open: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), and UPSTREAM-020 (to reproduce first).
+
+## State: PORT-055 (2026-12-31)
+
+- **The branch is red by design: 1,377 of 9,249 tests** (without the Browser category). No test that was green turned red. One lifecycle row
+  waits for PORT-065 (`guide/draft-lifecycle-json`).
+- The lifecycle renderer tries other layouts when the normal one is too wide or a caption finds no room (rows, narrower cards, a compact main
+  path). Upstream's layouts behind `ARCHIFY_AUTOMATIC_REFLOW` are not ported.
+- For the next renderer card: list the names of the switched conditions without `\r`, or every switch stays off and the check finds nothing.
 
 ## State: PORT-054 (2026-12-31)
 

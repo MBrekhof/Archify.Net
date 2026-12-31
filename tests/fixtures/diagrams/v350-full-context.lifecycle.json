@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-49.html"
+  },
+  "mainPath": [
+    "created",
+    "ready",
+    "queued",
+    "running",
+    "reported",
+    "saved"
+  ],
+  "states": [
+    {
+      "id": "created",
+      "type": "waiting",
+      "label": "created",
+      "sublabel": "state = created"
+    },
+    {
+      "id": "ready",
+      "type": "waiting",
+      "label": "ready",
+      "sublabel": "state = ready"
+    },
+    {
+      "id": "queued",
+      "type": "waiting",
+      "label": "queued",
+      "sublabel": "state = queued"
+    },
+    {
+      "id": "running",
+      "type": "waiting",
+      "label": "running",
+      "sublabel": "status = submitted · worker = working"
+    },
+    {
+      "id": "reported",
+      "type": "waiting",
+      "label": "reported",
+      "sublabel": "state = reported"
+    },
+    {
+      "id": "saved",
+      "type": "waiting",
+      "label": "saved",
+      "sublabel": "state = saved"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "created",
+      "to": "ready",
+      "label": "validate"
+    },
+    {
+      "from": "ready",
+      "to": "queued",
+      "label": "enqueue"
+    },
+    {
+      "from": "queued",
+      "to": "running",
+      "label": "start worker"
+    },
+    {
+      "from": "running",
+      "to": "reported",
+      "label": "return result"
+    },
+    {
+      "from": "reported",
+      "to": "saved",
+      "label": "save record"
+    }
+  ]
+}

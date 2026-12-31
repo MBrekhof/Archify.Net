@@ -1,0 +1,135 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-25.html"
+  },
+  "mainPath": [
+    "stopped",
+    "idle",
+    "queued",
+    "submitted",
+    "review",
+    "reported"
+  ],
+  "states": [
+    {
+      "id": "stopped",
+      "type": "active",
+      "label": "stopped"
+    },
+    {
+      "id": "idle",
+      "type": "active",
+      "label": "idle"
+    },
+    {
+      "id": "queued",
+      "type": "active",
+      "label": "queued"
+    },
+    {
+      "id": "submitted",
+      "type": "active",
+      "label": "submitted"
+    },
+    {
+      "id": "review",
+      "type": "active",
+      "label": "review"
+    },
+    {
+      "id": "reported",
+      "type": "active",
+      "label": "reported"
+    },
+    {
+      "id": "question",
+      "type": "active",
+      "label": "question"
+    },
+    {
+      "id": "interrupted",
+      "type": "active",
+      "label": "interrupted"
+    },
+    {
+      "id": "cancelled",
+      "type": "active",
+      "label": "cancelled"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "step0",
+      "from": "stopped",
+      "to": "idle"
+    },
+    {
+      "id": "step1",
+      "from": "idle",
+      "to": "queued"
+    },
+    {
+      "id": "step2",
+      "from": "queued",
+      "to": "submitted",
+      "label": "就绪并认领"
+    },
+    {
+      "id": "step3",
+      "from": "submitted",
+      "to": "review"
+    },
+    {
+      "id": "step4",
+      "from": "review",
+      "to": "reported"
+    },
+    {
+      "id": "step5",
+      "from": "submitted",
+      "to": "question"
+    },
+    {
+      "id": "step6",
+      "from": "submitted",
+      "to": "interrupted"
+    },
+    {
+      "id": "step7",
+      "from": "interrupted",
+      "to": "submitted",
+      "label": "重启且已有投递记录"
+    },
+    {
+      "id": "step8",
+      "from": "interrupted",
+      "to": "queued"
+    },
+    {
+      "id": "step9",
+      "from": "queued",
+      "to": "cancelled"
+    },
+    {
+      "id": "step10",
+      "from": "submitted",
+      "to": "cancelled",
+      "label": "协调者取消"
+    },
+    {
+      "id": "step11",
+      "from": "queued",
+      "to": "cancelled",
+      "label": "初投等待启动失败"
+    },
+    {
+      "id": "step12",
+      "from": "submitted",
+      "to": "cancelled"
+    }
+  ]
+}

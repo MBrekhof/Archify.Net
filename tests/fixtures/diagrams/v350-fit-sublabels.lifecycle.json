@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Build lifecycle",
+    "quality_profile": "standard",
+    "output": "case-3.html"
+  },
+  "mainPath": [
+    "Queued",
+    "Build",
+    "Test",
+    "Deploy",
+    "Complete"
+  ],
+  "states": [
+    {
+      "id": "Queued",
+      "type": "active",
+      "label": "Queued",
+      "sublabel": "Wait for worker capacity and approval."
+    },
+    {
+      "id": "Build",
+      "type": "active",
+      "label": "Build",
+      "sublabel": "Wait for worker capacity and approval."
+    },
+    {
+      "id": "Test",
+      "type": "active",
+      "label": "Test",
+      "sublabel": "Wait for worker capacity and approval."
+    },
+    {
+      "id": "Deploy",
+      "type": "active",
+      "label": "Deploy",
+      "sublabel": "Wait for worker capacity and approval."
+    },
+    {
+      "id": "Complete",
+      "type": "active",
+      "label": "Complete",
+      "sublabel": "Wait for worker capacity and approval."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "Queued",
+      "to": "Build"
+    },
+    {
+      "from": "Build",
+      "to": "Test"
+    },
+    {
+      "from": "Test",
+      "to": "Deploy"
+    },
+    {
+      "from": "Deploy",
+      "to": "Complete"
+    }
+  ]
+}

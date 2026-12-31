@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": [
+    "m0",
+    "m1",
+    "m2",
+    "m3",
+    "m4",
+    "m5"
+  ],
+  "states": [
+    {
+      "id": "m0",
+      "type": "start",
+      "label": "Archived",
+      "sublabel": "needs changes",
+      "tag": "timeout",
+      "brand": "github"
+    },
+    {
+      "id": "m1",
+      "type": "active",
+      "label": "Approved",
+      "sublabel": "approved"
+    },
+    {
+      "id": "m2",
+      "type": "active",
+      "label": "Running",
+      "sublabel": "quota reached timeout"
+    },
+    {
+      "id": "m3",
+      "type": "active",
+      "label": "Failed",
+      "sublabel": "budget exceeded resumed"
+    },
+    {
+      "id": "m4",
+      "type": "active",
+      "label": "Queued",
+      "sublabel": "manual review resumed"
+    },
+    {
+      "id": "m5",
+      "type": "active",
+      "label": "Queued"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "m0",
+      "to": "m1"
+    },
+    {
+      "from": "m1",
+      "to": "m2"
+    },
+    {
+      "from": "m2",
+      "to": "m3"
+    },
+    {
+      "from": "m3",
+      "to": "m4",
+      "label": "expired",
+      "variant": "security"
+    },
+    {
+      "from": "m4",
+      "to": "m5",
+      "label": "quota reached"
+    },
+    {
+      "from": "m5",
+      "to": "m5"
+    }
+  ]
+}

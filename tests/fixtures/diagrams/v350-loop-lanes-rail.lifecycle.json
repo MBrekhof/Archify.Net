@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-12.html"
+  },
+  "mainPath": [
+    "a",
+    "b"
+  ],
+  "states": [
+    {
+      "id": "a",
+      "type": "active",
+      "label": "A"
+    },
+    {
+      "id": "b",
+      "type": "active",
+      "label": "B"
+    },
+    {
+      "id": "hold",
+      "type": "waiting",
+      "label": "hold"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "a",
+      "to": "hold",
+      "label": "Defer"
+    },
+    {
+      "id": "again",
+      "from": "b",
+      "to": "b",
+      "label": "Retry pending items"
+    },
+    {
+      "id": "wait",
+      "from": "b",
+      "to": "b",
+      "label": "Wait for changes"
+    },
+    {
+      "id": "recheck",
+      "from": "hold",
+      "to": "hold",
+      "label": "Review pending files"
+    }
+  ]
+}

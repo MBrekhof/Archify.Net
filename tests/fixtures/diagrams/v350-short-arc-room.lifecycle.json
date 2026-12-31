@@ -1,0 +1,47 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Lifecycle",
+    "output": "case-45.html"
+  },
+  "mainPath": [
+    "a",
+    "b"
+  ],
+  "states": [
+    {
+      "id": "a",
+      "type": "start",
+      "label": "a"
+    },
+    {
+      "id": "b",
+      "type": "success",
+      "label": "b",
+      "brand": "redis"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "a",
+      "to": "b",
+      "note": "审批 <通过> & \"复核\""
+    },
+    {
+      "from": "a",
+      "to": "a",
+      "label": "デプロイ完了 src/app/main.ts",
+      "note": "quota reached; wait user cancels timeout after 30s quota reached; wait"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "slate",
+      "title": "quota reached; wait",
+      "items": [
+        "quota reached; wait needs review (manual)"
+      ]
+    }
+  ]
+}

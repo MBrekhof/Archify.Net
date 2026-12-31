@@ -1,0 +1,120 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": [
+    "m0",
+    "m1",
+    "m2",
+    "m3"
+  ],
+  "states": [
+    {
+      "id": "m0",
+      "type": "start",
+      "label": "Archived"
+    },
+    {
+      "id": "m1",
+      "type": "active",
+      "label": "Archived"
+    },
+    {
+      "id": "m2",
+      "type": "active",
+      "label": "Archived",
+      "tag": "budget exceeded timeout"
+    },
+    {
+      "id": "m3",
+      "type": "active",
+      "label": "Archived",
+      "sublabel": "approved"
+    },
+    {
+      "id": "x0",
+      "type": "waiting",
+      "label": "Published",
+      "sublabel": "timeout ok"
+    },
+    {
+      "id": "x1",
+      "type": "neutral",
+      "label": "Published",
+      "change": "removed"
+    },
+    {
+      "id": "x2",
+      "type": "success",
+      "label": "Queued"
+    },
+    {
+      "id": "x3",
+      "type": "decision",
+      "label": "Archived",
+      "sublabel": "all checks pass retry later"
+    },
+    {
+      "id": "x4",
+      "type": "decision",
+      "label": "On hold"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "m0",
+      "to": "m1",
+      "label": "budget exceeded"
+    },
+    {
+      "from": "m1",
+      "to": "m2",
+      "label": "needs changes"
+    },
+    {
+      "from": "m2",
+      "to": "m3",
+      "label": "expired"
+    },
+    {
+      "from": "m0",
+      "to": "x0",
+      "label": "quota reached"
+    },
+    {
+      "from": "m2",
+      "to": "x1"
+    },
+    {
+      "from": "m3",
+      "to": "x2",
+      "label": "retry later",
+      "variant": "security"
+    },
+    {
+      "from": "m0",
+      "to": "x2",
+      "label": "manual review",
+      "variant": "security"
+    },
+    {
+      "from": "m1",
+      "to": "x3"
+    },
+    {
+      "from": "m2",
+      "to": "x3",
+      "label": "resumed"
+    },
+    {
+      "from": "m0",
+      "to": "x4",
+      "label": "resumed",
+      "note": "retry later manual review retry later approved"
+    }
+  ]
+}

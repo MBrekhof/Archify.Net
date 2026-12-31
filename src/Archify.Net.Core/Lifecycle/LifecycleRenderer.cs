@@ -3,12 +3,13 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// render-lifecycle.mjs at v3.3.5. compileLifecycle becomes one Scene built per compile (the compactSpine retry and every
-// repair probe build another); its inner functions are the Scene's methods. No layout report (C9).
+// render-lifecycle.mjs at v3.5.0, with lifecycle-captions.mjs, lifecycle-underpasses.mjs and terminal-grid.mjs. compileLifecycle
+// becomes one Scene built per compile (every fit mode and every repair probe builds another); its inner functions are the Scene's methods.
+// Not ported: everything that needs ARCHIFY_AUTOMATIC_REFLOW=1 (leader captions, serpentine, stacked routes, the `layered` fit, badges).
 //
 // Lifecycle v3 draws one shape: the main path as a left-to-right row, loops
 // back to earlier phases as arcs above it, and every other state (exits,
-// waiting or recovery states) in one row below the phase it branches from.
+// waiting or recovery states) below its source, packing wide terminal fans into a grid.
 // Geometry is derived from that structure alone; there are no routing controls.
 public sealed class LifecycleRenderer : IDiagramRenderer
 {
@@ -20,21 +21,24 @@ public sealed class LifecycleRenderer : IDiagramRenderer
 
     static class Layout
     {
-        public const double LabelPreferred = 12, LabelMinimum = 10, SublabelPreferred = 9, SublabelMinimum = 8, TagPreferred = 8, TagMinimum = 7, StepFont = 8;
+        public const double LabelPreferred = 12, LabelMinimum = 12, SublabelPreferred = 10, SublabelMinimum = 10, TagPreferred = 10, TagMinimum = 10, StepFont = 10;
         public const double LABEL_FONT = 10;
-        public const double NOTE_FONT = 9;
-        public const double STATE_H = 64;
+        public const double NOTE_FONT = 10;
+        public const double LINE_STEP = 12;
+        public const double MAX_WRAP_WIDTH = 320;
+        public const int MAX_LINES = 6;
+        public const double BASE_STATE_HEIGHT = 64;
         public const double STATE_MIN_W = 140;
         public const double STATE_MAX_W = 220;
-        public const double MARGIN_X = 56;
         public const double MARGIN_TOP = 28;
         public const double PORT_PAD = 22;
         public const double PORT_STEP = 26;
-        public const double CORNER = 12;
+        public const double CORNER = ConnectorStyle.CornerRadius;
         public const double FRAME_PAD = 10;
         public const double ARC_BASE = 30;
         public const double ARC_STEP = 24;
         public const double TRACK_STEP = 18;
+        public const double ROW_GAP = 44;
         public const double LABEL_GAP = 6;
         public const double CLEARANCE = 5;
         public const int SPACING_ROUNDS = 5;
@@ -45,7 +49,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         ["start"] = "c-frontend", ["active"] = "c-frontend", ["waiting"] = "c-cloud", ["decision"] = "c-database",
         ["success"] = "c-backend", ["failure"] = "c-security", ["neutral"] = "c-external", ["external"] = "c-external",
     };
-    // Ordinary states carry no default corner sigil, so the ones a reader should
+    // Ordinary states carry no default sigil, so the ones a reader should
     // notice (waiting, decision, outcomes, external) stand out. An ordinary state
     // that ends the lifecycle is still an outcome and gets a stop sigil.
     static readonly HashSet<string> QuietTypes = new(StringComparer.Ordinal) { "start", "active", "neutral" };   // lookup only
@@ -65,9 +69,6 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         public required string Id { get; init; }
         public string? Type => Source.Str("type");
         public string? Label => Source.Str("label");
-        public string? Sublabel => Source.Str("sublabel");
-        public string? Tag => Source.Str("tag");
-        public string? Step => Source.Str("step");
         public string? Icon => Source.Str("icon");
         public ResolvedBrand? Brand;
         public double Width, Height, X, Cx, Y, Cy, Offset;
@@ -96,6 +97,20 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         public (int Lo, int Hi)? Frame;
     }
 
+    // A connector that passes the row and enters its state from below: the lane, its x and the run under the row.
+    sealed class Underpass
+    {
+        public double Low, High, X;
+        public Run? Run;
+    }
+
+    // One dashed frame: around main-path phases, or around a terminal grid (then with its direction). Compared by reference.
+    sealed record FrameBox(Rect Rect, string? Direction = null)
+    {
+        public bool Equals(FrameBox? other) => ReferenceEquals(this, other);
+        public override int GetHashCode() => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
+    }
+
     sealed class Connector
     {
         public required string Kind;
@@ -104,8 +119,9 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         public string? UpperId, LowerId;
         public int Gap, Order;
         public Bracket? Bracket;
-        public Rect Rect;
+        public FrameBox? Frame;
         public double? ExitX;
+        public Underpass? Underpass;
     }
 
     sealed class Port
@@ -124,6 +140,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         public double Rank;
         public double? Rise;   // null = unassigned (`other.rise !== undefined`)
         public double LabelHeight;
+        public bool Short;
     }
 
     sealed class Run
@@ -141,13 +158,26 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         public int Segment;
         public required string LabelMode;
         public Bracket? Bracket;
+        public FrameBox? SourceFrame;
         public bool AlignLoopLabel;
     }
 
-    readonly record struct Placed(double X, double Y, double Width, double Height, double Cx, double Cy)
+    readonly record struct Placed(double X, double Y, double Width, double Height, double Cx, double Cy, bool OnRoute, int Side = 0, bool OutsideReturn = false)
     {
         public static implicit operator Rect(Placed p) => new(p.X, p.Y, p.Width, p.Height);
     }
+
+    // measureCaption's result: the full plate and the part of it that shows the trigger alone.
+    sealed record Caption(double Width, double Height, List<string> Labels, List<string> Notes, double ReadWidth, double ReadHeight);
+
+    sealed class GridSlot
+    {
+        public required State State;
+        public int Col, Row;
+        public double X, Y, Inset;
+    }
+
+    sealed record Grid(List<GridSlot> Slots, double Width, double Height, string Direction, double Score);
 
     sealed class Block
     {
@@ -160,7 +190,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
 
     readonly record struct Spacing(double SpineGap, double RowGap, double Drop, double FirstTrack);
 
-    // layout()'s options object. `SpineGaps` null is the default argument (minimumSpineGaps).
+    // layout()'s options object. `SpineGaps` and `AvoidMarkers` null are the default arguments.
     sealed class LayoutOptions
     {
         public required Spacing Spacing;
@@ -169,14 +199,17 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         public bool ClearanceRetry, LoopLanes;
         public JsSet<Transition>? TopSelfLoops;
         public double LeftPad, RightPad;
+        public JsSet<Transition>? Blocked;
+        public bool? AvoidMarkers;
+        public LayoutOptions With(string ports) { var copy = (LayoutOptions)MemberwiseClone(); copy.Ports = ports; return copy; }
+        public LayoutOptions With(Spacing spacing, bool avoidMarkers) { var copy = (LayoutOptions)MemberwiseClone(); (copy.Spacing, copy.AvoidMarkers) = (spacing, avoidMarkers); return copy; }
     }
 
     sealed class Geometry2
     {
-        public required string Ports;
         public required JsMap<Transition, Route> Routes;
-        public required List<(Pt Point, Bracket Bracket)> Junctions;   // `[x, y, bracket]`
-        public required List<Rect> Frames;
+        public required List<(Pt Point, Bracket Bracket, JsSet<Transition> Members)> Junctions;   // `[x, y, bracket, members]`
+        public required List<FrameBox> Frames;
         public double ContentBottom, ContentRight;
         public required JsMap<Transition, Placed> PlacedLabels;
         public required List<Transition> UnplacedLabels;
@@ -204,6 +237,14 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         readonly double smallestText;
         readonly double readableWidthBudget;
         readonly JsMap<int, Transition> spineEdges = new();
+        readonly JsMap<string, string?> groupLabels = new();
+        readonly JsMap<string, JsMap<string, CardRow>> wrapped = new();
+        readonly JsMap<Transition, Caption> captions = new();
+        readonly bool needsSpineClearance;
+        readonly Grid? grid;
+        readonly JsMap<string, GridSlot> slots = new();
+        readonly List<(int Lo, int Hi)> frameSpans = [];
+        double stateHeight = Layout.BASE_STATE_HEIGHT;   // STATE_H
         readonly double mainPathStateWidth;
         readonly List<double> minimumSpineGaps;
         readonly JsMap<string, int> depth = new();
@@ -215,7 +256,10 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         readonly JsMap<Transition, Bracket> bracketOf = new();
         readonly JsMap<string, Bracket> bracketTargets = new();
         readonly JsSet<string> outgoing = new();
-        readonly bool compactSpine;
+        // The fit mode: normal, compact, reflow, packed, shortRows, fullContext or fitSublabels.
+        readonly bool compactSpine, packed, shortRows, fitSublabels, fullContext, reflow, canReflow, tightRows;
+        readonly double marginX, framePad;
+        readonly CardFonts fonts;
         readonly string? qualityProfile;
         readonly double spineFloorPx;
         readonly Spacing baseSpacing;
@@ -227,6 +271,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         readonly JsMap<string, double> transitionMarkerScales;
         double[] viewBox = [];
         readonly JsMap<string, int> stateSteps = new();
+        readonly double length;
         // `{ renderSvg: () => svg }`: a recovered render keeps the SVG that passed its checks.
         readonly string? recoveredSvg;
         // compileLifecycle's `return null` (a compact-spine candidate whose scene is not clear).
@@ -250,13 +295,23 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         static bool HasLabel(Transition t) => Truthy(t.Label) || Truthy(t.Note);
         // `transition.label || transition.note`
         static string? LabelOrNote(Transition t) => Truthy(t.Label) ? t.Label : Truthy(t.Note) ? t.Note : null;
-        // sourceEvidence?.nodes?.[state.id]?.length — null until phase 4 ports repository evidence.
-        bool SourceBadgeFor(string id) => ctx.SourceEvidence.Obj("nodes").Arr(id) is { Count: > 0 };
+        Caption LabelBox(Transition transition) => captions.Get(transition)!;
+        // Leave eight visible pixels on both sides of an inline return caption.
+        static double InlineReturnSpan(double width) => width + 2 * (Layout.CORNER + 8);
 
-        public Scene(RenderContext ctx, bool compactSpine = false, bool discoverFixes = true)
+        public Scene(RenderContext ctx, bool discoverFixes = true, string fit = "normal")
         {
             this.ctx = ctx;
-            this.compactSpine = compactSpine;
+            compactSpine = fit != "normal";
+            packed = fit == "packed";
+            shortRows = fit == "shortRows";
+            fitSublabels = fit == "fitSublabels";
+            fonts = new(Layout.LabelPreferred, Layout.LabelMinimum, fitSublabels ? 9 : Layout.SublabelPreferred, fitSublabels ? 8 : Layout.SublabelMinimum,
+                Layout.TagPreferred, Layout.TagMinimum, Layout.StepFont);
+            fullContext = fit == "fullContext" || fitSublabels;
+            reflow = fit == "reflow" || fullContext || packed || shortRows;
+            marginX = fullContext ? 40 : 56;
+            framePad = reflow ? 18 : Layout.FRAME_PAD;
             this.discoverFixes = discoverFixes;
             lifecycle = ctx.Diagram;
             meta = ctx.Meta!;
@@ -268,26 +323,45 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             authoredStates = lifecycle["states"].AsArrayOrEmpty().Select(node => (JsonObject)node!)
                 .Select(state => new State { Source = state, Id = state.Str("id") ?? "undefined", Brand = ctx.Brands.BrandMarkFor(state) }).ToList();
             foreach (var state in authoredStates) states.Set(state.Id, state);
+            foreach (var group in lifecycle["groups"].AsArrayOrEmpty()) groupLabels.Set(group.Str("id") ?? "undefined", group.Str("label"));
             for (var index = 0; index < mainPath.Count; index++) spineIndex.Set(mainPath[index], index);
             foreach (var transition in transitions) outgoing.Add(transition.From);
             changeReview = ChangeMarks.ChangeReviewFor(lifecycle["states"].AsArrayOrEmpty(), lifecycle["transitions"].AsArrayOrEmpty());
             legendEntries = LegendCatalog();
-            transitionMarkerScales = Arrowhead.FixedArrowheadScales(ChangeMarks.ChangeMarkerDefinitions(changeReview));
+            transitionMarkerScales = Arrowhead.FixedArrowheadScales(ChangeMarks.ChangeMarkerDefinitions(changeReview, connector: true));
 
             ValidateStructure();
 
             // ---------------------------------------------------------------- measure
+            // Keep three-row cards within their usual width by wrapping details at
+            // whole words. Reserve the extra baselines before computing any ports.
+            foreach (var state in states.Values)
+            {
+                if (!Truthy(state.Source.Str("tag"))) continue;
+                var rows = StateLabels(state, Layout.STATE_MAX_W, Layout.BASE_STATE_HEIGHT).Rows;
+                var lines = new JsMap<string, CardRow>();
+                foreach (var (key, row) in (ValueTuple<string, CardRow?>[])[("sublabel", rows.Sublabel), ("tag", rows.Tag)])
+                {
+                    if (row?.Length is null) continue;
+                    if (TextFit.TwoLineText(row, row.Font, row.Font, row.Font) is { } split) lines.Set(key, split);
+                }
+                if (lines.Count > 0)
+                {
+                    wrapped.Set(state.Id, lines);
+                    stateHeight = Math.Max(stateHeight, Layout.BASE_STATE_HEIGHT + 17 * lines.Count);
+                }
+            }
             foreach (var state in states.Values)
             {
                 state.Width = PreferredWidth(state);
-                state.Height = Layout.STATE_H;
+                state.Height = stateHeight;
             }
-            smallestText = Js.MinOf(states.Values.SelectMany(state =>
-            {
-                var fitted = Fonts(state, state.Width);
-                return (double[])[fitted.Label, Truthy(state.Sublabel) ? fitted.Sublabel : double.PositiveInfinity];
-            }), Layout.LABEL_FONT);
-            readableWidthBudget = Math.Floor(DesktopReadability.DESKTOP_READER_DIAGRAM_WIDTH * smallestText / DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX);
+            smallestText = fitSublabels
+                ? Js.MinOf(states.Values.Select(state => StateLabels(state).Rows.Sublabel?.Font ?? double.PositiveInfinity), Layout.LABEL_FONT)
+                : Math.Min(Layout.LABEL_FONT, Layout.SublabelMinimum);
+            // State text is already at its minimum, so the reader cannot scale it down.
+            readableWidthBudget = DesktopReadability.DESKTOP_READABILITY_VIEWPORT.Width - DesktopReadability.DECLARED_WIDE_REFERENCE_BODY_HORIZONTAL_PX
+                - DesktopReadability.DECLARED_WIDE_REFERENCE_DIAGRAM_HORIZONTAL_PX;
 
             // ---------------------------------------------------------------- classify
 
@@ -301,12 +375,30 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 if (to == from + 1 && !spineEdges.Has(from)) spineEdges.Set(from, transition);
             }
             mainPathStateWidth = mainPath.Sum(id => Get(id).Width);
+            var roomPerStep = Math.Floor((readableWidthBudget - 2 * marginX - mainPathStateWidth) / Math.Max(1, mainPath.Count - 1)) - 26;
+            foreach (var edge in transitions)
+            {
+                var isStep = spineIndex.Has(edge.From) && spineEdges.Get(spineIndex.Get(edge.From)) == edge;
+                if (!reflow)
+                {
+                    var natural = MeasureCaption(edge);
+                    // Keep the visible trigger intact. Notes between states have less room
+                    // than branch notes, which only need wrapping to prevent long detours.
+                    var limit = Math.Max(isStep ? 160 : Layout.MAX_WRAP_WIDTH, natural.ReadWidth);
+                    captions.Set(edge, Truthy(edge.Note) && natural.Width > limit ? MeasureCaption(edge, limit) : natural);
+                    continue;
+                }
+                captions.Set(edge, MeasureCaption(edge, isStep ? Math.Min(200, Math.Max(84, roomPerStep))
+                    : OnSpine(edge.From) && OnSpine(edge.To) ? 200
+                        : Math.Min(200, Math.Max(104, 36 + (Utils.TextUnits(edge.Note ?? "") / 5.0) * Layout.NOTE_FONT * 0.6))));
+            }
+            needsSpineClearance = reflow || spineEdges.Values.Any(edge => LabelBox(edge).Notes.Count > 1);
             minimumSpineGaps = mainPath.Take(Math.Max(0, mainPath.Count - 1)).Select((_, index) =>
             {
                 var edge = spineEdges.Get(index);
                 return (edge is not null && HasLabel(edge) ? LabelBox(edge).Width : 0) + 26;
             }).ToList();
-            spineFloorPx = 2 * Layout.MARGIN_X + mainPathStateWidth + minimumSpineGaps.Sum();
+            spineFloorPx = 2 * marginX + mainPathStateWidth + minimumSpineGaps.Sum();
 
             // Every other state sits in a row below the main path at its distance from
             // it, so each transition stays within one row or joins two adjacent rows.
@@ -334,6 +426,10 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 ? mainPath.Select(Get).ToList()
                 : states.Values.Where(state => DepthOf(state.Id) == row).ToList()).ToList();
             offStates = rows.Skip(1).SelectMany(row => row).ToList();
+            var lowerBudget = readableWidthBudget - 2 * marginX;
+            grid = !compactSpine && rows.Count > 1 && rows[1].Aggregate(-Layout.ROW_GAP, (sum, state) => sum + state.Width + Layout.ROW_GAP) > lowerBudget
+                ? TerminalGrid(rows[1], lowerBudget) : null;
+            foreach (var slot in grid?.Slots ?? []) slots.Set(slot.State.Id, slot);
 
             foreach (var transition in transitions)
             {
@@ -379,7 +475,6 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             // Consecutive main-path phases form a composite state: one frame around them
             // and one exit per target, like a UML superstate transition. Frames never
             // partially overlap; such a bracket keeps a shared bus under its phases.
-            var frameSpans = new List<(int Lo, int Hi)>();
             foreach (var bracket in brackets.Values)
             {
                 var indexes = bracket.Sources.Select(id => spineIndex.Get(id)).ToList();
@@ -395,38 +490,42 @@ public sealed class LifecycleRenderer : IDiagramRenderer
 
             // Each round tries ports pulled toward their partners and ports spread evenly,
             // and keeps the placed layout with the fewest bends and short jogs.
-            baseSpacing = new(compactSpine ? 40 : 72, 44, 58, 34);
-            spacing = baseSpacing;
-            // Labels that could not be placed at tighter spacing and prompted retries.
-            Geometry2? chosen = null;
-            Geometry2? round0Geometry = null;
-            for (var round = 0; round < Layout.SPACING_ROUNDS; round += 1)
+            canReflow = !compactSpine && transitions.Count <= 80;
+            // Do not widen rows five times when even the minimum spine cannot fit.
+            if (canReflow && spineFloorPx > readableWidthBudget && FitBranches() is { } narrow)
             {
-                var candidates = PortModes.Select(ports => LayoutScene(new LayoutOptions { Spacing = spacing, Ports = ports })).ToList();
-                var placed = candidates.Where(candidate => candidate.UnplacedLabels.Count == 0).ToList();
-                Js.Sort(placed, (a, b) => RouteCost(a.Routes) - RouteCost(b.Routes));
-                var best = placed.Count > 0 ? placed[0] : candidates[0];
-                // layout() positions the shared states, so the winner is laid out again.
-                chosen = best == candidates[^1] ? best : LayoutScene(new LayoutOptions { Spacing = spacing, Ports = best.Ports });
-                if (round == 0) round0Geometry = chosen;
-                if (placed.Count > 0) break;
-                if (round == 0)
-                {
-                    var closest = candidates.ToList();
-                    Js.Sort(closest, (a, b) => a.UnplacedLabels.Count - b.UnplacedLabels.Count);
-                    foreach (var transition in closest[0].UnplacedLabels) spacingWideners.Add(transition);
-                }
+                (recoveredSvg, HasVisibleLegend) = (narrow.RenderSvg(), narrow.HasVisibleLegend);
+                return;
+            }
+            tightRows = grid is not null || shortRows || (rowCount >= 4 && lifecycle.Arr("cards") is { Count: > 0 });
+            baseSpacing = CompactTracks(new(compactSpine ? 40 : 72, Layout.ROW_GAP, 58, 34), tightRows);
+            spacing = baseSpacing;
+            Geometry2? round0Geometry = null;
+            for (var round = 0; round < (shortRows ? 3 : Layout.SPACING_ROUNDS); round += 1)
+            {
+                geometry = LayoutWithPorts(new LayoutOptions { Spacing = spacing, Ports = "" }, round == 0);
+                if (round == 0) round0Geometry = geometry;
+                if (geometry.UnplacedLabels.Count == 0) break;
                 var nextSpineGap = spacing.SpineGap + 28;
                 // The canvas includes this whole row. Widening beyond its text budget
                 // cannot succeed; keep its current gaps while other spacing still grows.
-                var nextMainPathWidth = Layout.MARGIN_X * 2 + mainPathStateWidth
+                var nextMainPathWidth = marginX * 2 + mainPathStateWidth
                     + minimumSpineGaps.Sum(minimum => Math.Max(nextSpineGap, minimum));
                 spacing = new(nextMainPathWidth > readableWidthBudget ? spacing.SpineGap : nextSpineGap,
-                    spacing.RowGap + 28, spacing.Drop + 14, spacing.FirstTrack + 6);
+                    spacing.RowGap + 28, spacing.Drop + 14, spacing.FirstTrack + (shortRows ? 0 : 6));
             }
-            geometry = chosen!;
 
-            if (geometry.UnplacedLabels.Count > 0)
+            // More vertical spacing cannot free a caption trapped between parallel
+            // legs. Before discarding a compact layout, offset just those branches
+            // at the original row spacing. The full scene still has to pass below.
+            if (reflow && geometry.UnplacedLabels.Any(edge => kindOf.Get(edge) == "between"))
+            {
+                var blocked = new JsSet<Transition>();
+                foreach (var edge in geometry.UnplacedLabels) blocked.Add(edge);
+                geometry = LayoutWithPorts(new LayoutOptions { Spacing = baseSpacing, Ports = "", Blocked = blocked });
+            }
+
+            if (!reflow && geometry.UnplacedLabels.Count > 0)
             {
                 var originalFailureGeometry = geometry;
                 var originalStates = SnapshotStates();
@@ -442,37 +541,17 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             double HeightFor(double bottom) => HeightWithLegend(bottom, legend);
             viewBox = [canvasWidth, HeightFor(geometry.ContentBottom)];
             HasVisibleLegend = legendEntries.Count > 0 && meta.Obj("legend").Str("mode") != "hidden";
-            if (!compactSpine && canvasWidth > readableWidthBudget && spineFloorPx <= readableWidthBudget
-                && geometry.UnplacedLabels.Count == 0)
-            {
-                var recovered = ctx.Diagnostics.WithIsolatedRecording(() =>
-                {
-                    try
-                    {
-                        // Each compile measures and positions its own states. A rejected
-                        // candidate leaves the original width failure and geometry intact.
-                        var candidate = new Scene(ctx, compactSpine: true, discoverFixes: false);
-                        if (candidate.Rejected) return null;
-                        var svg = candidate.RenderSvg();
-                        if (candidate.HasVisibleLegend && !svg.Contains(" data-legend=\"\"", StringComparison.Ordinal)) return null;
-                        if (!RepairOutputIsClean(RenderDiagramHtml(svg))) return null;
-                        return ((string Svg, bool HasVisibleLegend)?)(svg, candidate.HasVisibleLegend);
-                    }
-                    catch (ArchifyDiagnosticException error) when (error.Diagnostics.Count > 0)
-                    {
-                        return null;
-                    }
-                });
-                if (recovered is { } kept)
-                {
-                    (recoveredSvg, HasVisibleLegend) = kept;
-                    return;
-                }
-            }
             for (var index = 0; index < mainPath.Count; index++) stateSteps.Set(mainPath[index], index);
             foreach (var transition in transitions)
             {
                 if (!stateSteps.Has(transition.To)) stateSteps.Set(transition.To, transition.Index + 1);
+            }
+
+            if (!compactSpine && canvasWidth > readableWidthBudget && spineFloorPx <= readableWidthBudget
+                && geometry.UnplacedLabels.Count == 0 && FitCandidate("compact") is { } compact)
+            {
+                (recoveredSvg, HasVisibleLegend) = (compact.RenderSvg(), compact.HasVisibleLegend);
+                return;
             }
 
             var failedLoops = geometry.UnplacedLabels.Where(IsSelfLoopArc).ToList();
@@ -495,6 +574,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                             geometry = TerminalExitBypass(candidate, [width, Height(candidate.ContentBottom)], Height) ?? candidate;
                             viewBox = [width, Height(geometry.ContentBottom)];
                             if (!RouteSceneIsClear(geometry, viewBox, DrawnRoutes(geometry.Routes))) return null;
+                            ExposeReturnRails(Height);
                             var rendered = RenderScene();
                             if (legendEntries.Count > 0 && !rendered.Contains(" data-legend=\"\"", StringComparison.Ordinal)) return null;
                             if (!RepairOutputIsClean(RenderDiagramHtml(rendered))) return null;
@@ -517,6 +597,20 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 viewBox = originalViewBox;
                 RestoreStates(originalStates);
             }
+            if (canReflow && spineFloorPx <= readableWidthBudget
+                && (canvasWidth > readableWidthBudget || geometry.UnplacedLabels.Count > 0) && FitBranches() is { } fitted)
+            {
+                (recoveredSvg, HasVisibleLegend) = (fitted.RenderSvg(), fitted.HasVisibleLegend);
+                return;
+            }
+            // Preserve the preferred detail size through every normal layout. Only
+            // Standard may fit long sublabels within the original v3 card width.
+            if (!compactSpine && qualityProfile != "showcase" && canvasWidth > readableWidthBudget
+                && states.Values.Any(state => Truthy(state.Source.Str("sublabel"))) && FitCandidate("fitSublabels") is { } smaller)
+            {
+                (recoveredSvg, HasVisibleLegend) = (smaller.RenderSvg(), smaller.HasVisibleLegend);
+                return;
+            }
             ValidateLayout();
             var bypass = TerminalExitBypass(geometry, viewBox, HeightFor);
             if (bypass is not null)
@@ -524,7 +618,95 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 geometry = bypass;
                 viewBox = [canvasWidth, HeightFor(geometry.ContentBottom)];
             }
-            if (compactSpine && !RouteSceneIsClear(geometry, viewBox, DrawnRoutes(geometry.Routes))) Rejected = true;
+            if (compactSpine && !RouteSceneIsClear(geometry, viewBox, DrawnRoutes(geometry.Routes)))
+            {
+                Rejected = true;
+                return;
+            }
+
+            if (canReflow && rowCount > 1 && bypass is null)
+            {
+                var paths = OfKind("between").Where(edge => !bracketOf.Has(edge)).Select(edge => DrawnTransition(edge, geometry.Routes.Get(edge)!.Points).Path).ToList();
+                var crossings = 0;
+                for (var i = 0; i < paths.Count && crossings < 2; i++)
+                {
+                    for (var j = 0; j < i; j++) crossings += RouteCrossings.VisibleCrossings(paths[i], paths[j], 2).Count;
+                }
+                // When the original already fits, avoid trading a crossing for a
+                // diagram full of long detours. Try tighter rows only when necessary.
+                if (crossings >= 2 && FitBranches(RouteLength(geometry.Routes) * 1.5) is { } tighter)
+                {
+                    (recoveredSvg, HasVisibleLegend) = (tighter.RenderSvg(), tighter.HasVisibleLegend);
+                    return;
+                }
+            }
+
+            // Apply these moves last. Allocating space for a long retry label
+            // first can push another caption out of an otherwise clear scene.
+            ExposeReturnRails(HeightFor);
+            length = reflow ? RouteLength(geometry.Routes) : 0;
+        }
+
+        // With three or more gaps, budgeting for a long vertical caption in
+        // every gap can push a whole row off screen. Try the shorter tracks
+        // first, with the same ink, label and arrowhead checks as full spacing.
+        Scene? FitBranches(double maxLength = double.PositiveInfinity)
+        {
+            var modes = new List<string>();
+            if (rowCount >= 4) modes.Add("shortRows");
+            if (states.Values.Any(state => Truthy(state.Source.Str("sublabel")))) modes.Add("fullContext");
+            modes.AddRange(["reflow", "packed"]);
+            foreach (var mode in modes)
+            {
+                if (FitCandidate(mode) is { } candidate && candidate.length <= maxLength) return candidate;
+            }
+            return null;
+        }
+
+        Scene? FitCandidate(string mode) => ctx.Diagnostics.WithIsolatedRecording(() =>
+        {
+            try
+            {
+                // Each compile measures and positions its own states. A rejected
+                // candidate leaves the original width failure and geometry intact.
+                var candidate = new Scene(ctx, discoverFixes: false, fit: mode);
+                if (candidate.Rejected) return null;
+                var svg = candidate.RenderSvg();
+                if (candidate.HasVisibleLegend && !svg.Contains(" data-legend=\"\"", StringComparison.Ordinal)) return null;
+                return RepairOutputIsClean(RenderDiagramHtml(svg)) ? candidate : null;
+            }
+            catch (ArchifyDiagnosticException error) when (error.Diagnostics.Count > 0)
+            {
+                return null;
+            }
+        });
+
+        // `{ ...spacing, ...compactTracks }`
+        Spacing CompactTracks(Spacing original, bool apply = true) => apply ? original with { Drop = stateHeight / 2, FirstTrack = Layout.PORT_PAD } : original;
+
+        Geometry2 LayoutWithPorts(LayoutOptions options, bool firstRound = false)
+        {
+            var candidates = PortModes.Select(ports => (Ports: ports, Scene: LayoutScene(options.With(ports)))).ToList();
+            var placed = candidates.Where(candidate => candidate.Scene.UnplacedLabels.Count == 0).ToList();
+            Js.Sort(placed, (a, b) => RouteCost(a.Scene.Routes) - RouteCost(b.Scene.Routes));
+            var best = placed.Count > 0 ? placed[0] : candidates[0];
+            if (firstRound && placed.Count == 0)
+            {
+                var closest = candidates.ToList();
+                Js.Sort(closest, (a, b) => a.Scene.UnplacedLabels.Count - b.Scene.UnplacedLabels.Count);
+                foreach (var transition in closest[0].Scene.UnplacedLabels) spacingWideners.Add(transition);
+            }
+            // Try only a shorter descent on multi-row branches. Reuse the winning
+            // ports and horizontal spacing so straight rollback paths stay straight.
+            if (firstRound && canReflow && !tightRows && rowCount >= 3 && placed.Count > 0)
+            {
+                var shorter = LayoutScene(options.With(best.Ports).With(CompactTracks(options.Spacing), avoidMarkers: true));
+                if (shorter.ContentBottom < best.Scene.ContentBottom && WidthFor(shorter) <= WidthFor(best.Scene)
+                    && RouteCost(shorter.Routes) <= RouteCost(best.Scene.Routes) && ClearLayout(shorter)) return shorter;
+                return LayoutScene(options.With(best.Ports));
+            }
+            // layout() positions the shared states, so restore the first plan if it won.
+            return best.Scene == candidates[^1].Scene ? best.Scene : LayoutScene(options.With(best.Ports));
         }
 
         static readonly string[] PortModes = ["partner", "even"];
@@ -542,7 +724,15 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             }
         }
 
-        double WidthFor(Geometry2 scene) => Math.Max(640, Math.Ceiling(scene.ContentRight + Layout.MARGIN_X));
+        double WidthFor(Geometry2 scene)
+        {
+            var width = Math.Max(640, Math.Ceiling(scene.ContentRight + marginX));
+            if (!reflow || width <= readableWidthBudget) return width;
+            // An outer caption can extend past the last state. Keep at least
+            // half the right margin instead of widening past the desktop limit
+            // for empty space alone. The complete ink still has to fit.
+            return Math.Max(readableWidthBudget, Math.Ceiling(scene.ContentRight + marginX / 2));
+        }
         LegendFootprintResult LegendFor(double width) => Legend.LegendFootprint(legendEntries, width - 80);
         double HeightWithLegend(double bottom, LegendFootprintResult legend) => Math.Ceiling(bottom + (legendEntries.Count > 0 ? 78 + legend.ExtraHeight : 32));
 
@@ -568,37 +758,128 @@ public sealed class LifecycleRenderer : IDiagramRenderer
 
         // ---------------------------------------------------------------- measure
 
-        (double Label, double Sublabel, double Tag) Fonts(State state, double width) => (
-            TextFit.FittedNodeFontSize(state.Label, BrandMarks.BrandLabelFitWidth(state.Brand, width), Layout.LabelPreferred, Layout.LabelMinimum),
-            TextFit.FittedNodeFontSize(state.Sublabel, width, Layout.SublabelPreferred, Layout.SublabelMinimum),
-            TextFit.FittedNodeFontSize(state.Tag, width, Layout.TagPreferred, Layout.TagMinimum));
+        CardLayout StateLabels(State state) => StateLabels(state, state.Width, state.Height);
 
-        // Wide enough for every row at its preferred size; the label also clears the
-        // top-rail decorations (sigil or step, brand, source badge) that share its row.
-        double PreferredWidth(State state)
+        CardLayout StateLabels(State state, double width, double height)
         {
-            static double Need(string? text, double font) => Truthy(text) ? Utils.TextUnits(text) * font * NodeTextFit.WidthFactor + NodeTextFit.HorizontalPadding + 36 : 0;
-            var left = Math.Max(Utils.SemanticSigilFootprint + 2, Truthy(state.Step) ? 26 + TextFit.MinimumNodeTextWidth(state.Step, Layout.StepFont) : 0);
-            var right = (state.Brand is not null ? 26 : 4) + (SourceBadgeFor(state.Id) ? Utils.SourceBadgeFootprint : 0);
-            var label = TextFit.MinimumNodeTextWidth(state.Label, Layout.LabelPreferred) + left + right + 4;
-            return Math.Ceiling(Math.Min(Layout.STATE_MAX_W, Math.Max(Math.Max(Layout.STATE_MIN_W, label),
-                Math.Max(Need(state.Sublabel, Layout.SublabelPreferred), Need(state.Tag, Layout.TagPreferred)))));
+            var icon = state.Icon ?? (state.Type is { } type && QuietTypes.Contains(type) ? (IsFinal(state) ? "stop" : "none") : null);
+            var layout = TextFit.NodeLabelLayout(state.Source, width, height, fonts, icon: icon);
+            var rows = layout.Rows;
+            // Detail rows need a full line of clearance at fractional zoom.
+            if (rows.Sublabel is { } above && rows.Tag is { } below) rows = rows with { Tag = below with { Y = above.Y + 1.5 * below.Font } };
+            if (wrapped.Get(state.Id) is { } lines)
+            {
+                var offset = -lines.Count * 8.5;
+                CardRow? Move(string key, CardRow? row)
+                {
+                    if (row is null) return null;
+                    var y = row.Y;
+                    if (lines.Get(key) is { } split)
+                    {
+                        row = row with { Parts = split.Parts, Leading = 17, PreferredWidth = split.PreferredWidth, Advance = split.Advance, Length = null };
+                        y += 8.5;
+                    }
+                    row = row with { Y = y + offset };
+                    if (lines.Has(key)) offset += 17;
+                    return row;
+                }
+                var title = Move("title", rows.Title)!;
+                var sublabel = Move("sublabel", rows.Sublabel);
+                rows = rows with { Title = title, Sublabel = sublabel, Tag = Move("tag", rows.Tag) };
+            }
+            return layout with { Rows = rows };
         }
 
-        static (double Width, double Height) LabelBox(Transition transition)
+        double PreferredWidth(State state)
         {
-            var text = transition.Label ?? "";
-            var note = transition.Note ?? "";
-            var width = Math.Ceiling(Math.Max(
-                text.Length > 0 ? Utils.TextUnits(text) * Layout.LABEL_FONT * 0.6 : 0,
-                note.Length > 0 ? Utils.TextUnits(note) * Layout.NOTE_FONT * 0.6 : 0) + 12
-                + ChangeMarks.ChangeEdgeLabelExtraWidth(transition.Source));
-            return (width, text.Length > 0 && note.Length > 0 ? 28 : 16);
+            var layout = StateLabels(state, Layout.STATE_MAX_W, stateHeight);
+            // A main path keeps its compact width: a long context line may use the
+            // space below the icon rather than widen every gap.
+            static double Need(CardRow? row, double inset = 0) => row is null ? 0 : row.PreferredWidth + Layout.STATE_MAX_W - row.Limit - inset;
+            double minWidth = !reflow ? Layout.STATE_MIN_W : OnSpine(state.Id) && !packed && !fullContext ? 124 : 104;
+            var inset = fullContext ? layout.SecondaryInset : 0;
+            var detail = Need(layout.Rows.Sublabel, inset);
+            return Math.Ceiling(Math.Max(Math.Max(minWidth, Need(layout.Rows.Title)),
+                Math.Max(Need(layout.Rows.Tag, inset), fitSublabels ? Math.Min(Layout.STATE_MAX_W, detail) : detail)));
+        }
+
+        // lifecycle-captions.mjs. Break at word boundaries, keeping code identifiers, paths and closing
+        // punctuation together. An indivisible token still costs its full width.
+        static List<string>? Wrap(string? text, double limit)
+        {
+            if (!Truthy(text)) return [];
+            var units = Utils.TextUnits(text);
+            if (units <= limit) return [text!];
+            if (units > Layout.MAX_LINES * limit) return null;
+            static bool Path(char c) => char.IsAsciiLetterOrDigit(c) || c is '_' or '.' or '/' or '-';
+            var breaks = new List<int> { 0 };
+            var index = 0;
+            foreach (var segment in Js.WordBreaks(text!))
+            {
+                var at = index;
+                index += segment.Length;
+                if (at == 0 || Js.IsSpace(text![at]) || ".,;:!?，。；、：！？）)]】".Contains(text[at]) || "（([【".Contains(text[at - 1])) continue;
+                if (Path(text[at - 1]) && Path(text[at])) continue;
+                breaks.Add(at);
+            }
+            breaks.Add(text!.Length);
+            // Fewest lines first. Among equal counts minimise raggedness, including
+            // the last line, so a long condition doesn't end on a single character.
+            var best = new (int Count, double Cost, int Start, string Line)?[breaks.Count];
+            best[0] = (0, 0, 0, "");
+            for (var end = 1; end < breaks.Count; end++)
+            {
+                for (var start = end - 1; start >= 0; start--)
+                {
+                    var line = text[breaks[start]..breaks[end]];
+                    double width = Utils.TextUnits(line);
+                    if (width > limit && start != end - 1) break;
+                    var count = best[start]!.Value.Count + 1;
+                    var cost = best[start]!.Value.Cost + (width - limit) * (width - limit);
+                    if (best[end] is not { } known || count < known.Count || (count == known.Count && cost < known.Cost)) best[end] = (count, cost, start, line);
+                }
+            }
+            var lines = new List<string>();
+            for (var i = breaks.Count - 1; i > 0; i = best[i]!.Value.Start) lines.Insert(0, best[i]!.Value.Line);
+            return lines;
+        }
+
+        // ponytail: upstream's `identifiers` and `lines` arguments are only used by the reflow that is not ported.
+        static Caption MeasureCaption(Transition edge, double maxWidth = double.PositiveInfinity)
+        {
+            var padding = 12 + ChangeMarks.ChangeEdgeLabelExtraWidth(edge.Source);
+            var available = maxWidth - padding;
+            var labels = Wrap(edge.Label, Math.Floor(available / (Layout.LABEL_FONT * 0.6)));
+            var notes = Wrap(edge.Note, Math.Floor(available / (Layout.NOTE_FONT * 0.6)));
+            if (labels is null || notes is null || labels.Count + notes.Count > Layout.MAX_LINES)
+            {
+                // Give a dense caption extra horizontal room before falling back to its
+                // natural width. Bound both the number of trials and the text we segment.
+                return MeasureCaption(edge, available > 0 && maxWidth < Layout.MAX_WRAP_WIDTH
+                    ? Math.Min(Layout.MAX_WRAP_WIDTH, Math.Ceiling(maxWidth * 1.25)) : double.PositiveInfinity);
+            }
+            var labelWidth = Math.Ceiling(padding + Js.MaxOf(labels.Select(line => Utils.TextUnits(line) * Layout.LABEL_FONT * 0.6), 0));
+            // Reserve 0.4em for spaces in proportional notes, 0.6em per other unit.
+            static double NoteWidth(string line) => (Utils.TextUnits(line) * 0.6 - line.Count(c => c == ' ') * 0.2) * Layout.NOTE_FONT;
+            var width = Math.Max(labelWidth, Math.Ceiling(padding + Js.MaxOf(notes.Select(NoteWidth), 0)));
+            static double Height(int count) => 16 + Math.Max(0, count - 1) * Layout.LINE_STEP;
+            return new(width, Height(labels.Count + notes.Count), labels, notes, labelWidth, Height(labels.Count));
         }
 
         string ExitSignature(Transition transition) => string.Join(NUL, (string[])[transition.Label ?? "", transition.Note ?? "", VariantOf(transition)]);
 
         // ---------------------------------------------------------------- layout
+
+        static double RouteLength(JsMap<Transition, Route> routes)
+        {
+            double total = 0;
+            foreach (var route in routes.Values)
+            {
+                for (var i = 1; i < route.Points.Count; i++)
+                    total += Math.Abs(route.Points[i].X - route.Points[i - 1].X) + Math.Abs(route.Points[i].Y - route.Points[i - 1].Y);
+            }
+            return total;
+        }
 
         static double RouteCost(JsMap<Transition, Route> routes)
         {
@@ -618,7 +899,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
 
         Geometry2? RetryLabelClearance(Geometry2 initialGeometry)
         {
-            var minMainPathWidth = 2 * Layout.MARGIN_X + mainPathStateWidth
+            var minMainPathWidth = 2 * marginX + mainPathStateWidth
                 + minimumSpineGaps.Sum(gap => Math.Max(baseSpacing.SpineGap, gap));
             if (minMainPathWidth > readableWidthBudget) return null;
 
@@ -637,7 +918,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 var baseGap = Math.Max(spineGap, minimumSpineGaps[index]);
                 var requiredGap = Math.Ceiling(baseGap + delta);
                 var widerGap = Math.Max(spineGaps[index], requiredGap);
-                var width = 2 * Layout.MARGIN_X + mainPathStateWidth
+                var width = 2 * marginX + mainPathStateWidth
                     + spineGaps.Select((gap, i) => Math.Max(spineGap, i == index ? widerGap : gap)).Sum();
                 if (width <= readableWidthBudget) spineGaps[index] = widerGap;
             }
@@ -648,11 +929,11 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 LayoutOptions Options(string ports) => new() { Spacing = retrySpacing, Ports = ports, SpineGaps = spineGaps, ClearanceRetry = true };
                 var candidates = PortModes.Select(ports => LayoutScene(Options(ports))).ToList();
                 var fitting = candidates.Where(candidate => candidate.UnplacedLabels.Count == 0
-                    && Math.Max(640, Math.Ceiling(candidate.ContentRight + Layout.MARGIN_X)) <= readableWidthBudget).ToList();
+                    && Math.Max(640, Math.Ceiling(candidate.ContentRight + marginX)) <= readableWidthBudget).ToList();
                 Js.Sort(fitting, (a, b) => RouteCost(a.Routes) - RouteCost(b.Routes));
-                if (fitting.Count > 0) return fitting[0] == candidates[^1] ? fitting[0] : LayoutScene(Options(fitting[0].Ports));
+                if (fitting.Count > 0) return fitting[0] == candidates[^1] ? fitting[0] : LayoutScene(Options(PortModes[candidates.IndexOf(fitting[0])]));
                 var nextSpineGap = retrySpacing.SpineGap + 28;
-                var nextWidth = 2 * Layout.MARGIN_X + mainPathStateWidth
+                var nextWidth = 2 * marginX + mainPathStateWidth
                     + spineGaps.Sum(gap => Math.Max(nextSpineGap, gap));
                 retrySpacing = new(nextWidth <= readableWidthBudget ? nextSpineGap : retrySpacing.SpineGap,
                     retrySpacing.RowGap + 28, retrySpacing.Drop + 14, retrySpacing.FirstTrack + 6);
@@ -678,14 +959,19 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                         return null;
                     }
                 });
-                if (candidate is null || candidate.UnplacedLabels.Count > 0) continue;
-                var width = WidthFor(candidate);
-                if (width > readableWidthBudget) continue;
-                var height = HeightWithLegend(candidate.ContentBottom, LegendFor(width));
-                if (RouteSceneIsClear(candidate, [width, height], DrawnRoutes(candidate.Routes))) return candidate;
+                if (candidate is not null && ClearLayout(candidate)) return candidate;
             }
             RestoreStates(originalStates);
             return original;
+        }
+
+        bool ClearLayout(Geometry2 candidate)
+        {
+            if (candidate.UnplacedLabels.Count > 0) return false;
+            var width = WidthFor(candidate);
+            if (width > readableWidthBudget) return false;
+            var height = HeightWithLegend(candidate.ContentBottom, LegendFor(width));
+            return RouteSceneIsClear(candidate, [width, height], DrawnRoutes(candidate.Routes));
         }
 
         Geometry2 LayoutTopSelfLoop(string ports, List<Transition> failedLoops)
@@ -703,7 +989,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 var (a, b) = (spineIndex.Get(edge.From), spineIndex.Get(edge.To));
                 if (Math.Abs(a - b) != 1) continue;
                 var (p, q) = (route.Points[1], route.Points[2]);
-                var shortfall = Math.Ceiling(LabelBox(edge).Width + Layout.CORNER * 2 + 16 - Math.Abs(q.X - p.X));
+                var shortfall = Math.Ceiling(InlineReturnSpan(LabelBox(edge).Width) - Math.Abs(q.X - p.X));
                 if (shortfall <= 0) continue;
                 var gap = Math.Min(a, b);
                 var baselineGap = Math.Max(baseSpacing.SpineGap, minimumSpineGaps[gap]);
@@ -736,7 +1022,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 {
                     var (x, width) = (scene.PlacedLabels.Get(edge).X, scene.PlacedLabels.Get(edge).Width);
                     leftDelta = Math.Max(leftDelta, Math.Ceiling(8 - x));
-                    rightDelta = Math.Max(rightDelta, Math.Ceiling(x + width + 8 - right - Layout.MARGIN_X - options.RightPad));
+                    rightDelta = Math.Max(rightDelta, Math.Ceiling(x + width + 8 - right - marginX - options.RightPad));
                 }
                 if (round == 0)
                 {
@@ -747,7 +1033,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                         if (Math.Abs(from - to) != 1) continue;
                         var gap = Math.Min(from, to);
                         var (start, end) = (route.Points[1], route.Points[2]);
-                        var deficit = Math.Ceiling(LabelBox(edge).Width + 2 * Layout.CORNER + 16 - Math.Abs(start.X - end.X));
+                        var deficit = Math.Ceiling(InlineReturnSpan(LabelBox(edge).Width) - Math.Abs(start.X - end.X));
                         nextGaps[gap] = Math.Max(nextGaps[gap], options.SpineGaps[gap] + deficit);
                     }
                 }
@@ -815,7 +1101,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             {
                 var routes = CopyOf(scene.Routes);
                 routes.Set(transition, new Route { Points = points, Segment = 1, LabelMode = "above" });
-                var placed = PlaceLabels(routes, stateRight);
+                var placed = PlaceLabels(routes, stateRight, compactSpine);
                 if (placed.UnplacedLabels.Count > 0) continue;
                 var labels = placed.PlacedLabels.Values.ToList();
                 var contentRight = Js.MaxOf(labels.Select(label => label.X + label.Width), stateRight);
@@ -846,7 +1132,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             var (_, marker) = Geometry.ArrowClassMap.TryGetValue(VariantOf(transition), out var arrow) ? arrow : Geometry.ArrowClassMap["default"];
             var markerId = ChangeMarks.ChangeMarkerFor(transition.Source, marker, changeReview)!;
             var markerScale = transitionMarkerScales.Has(markerId) ? transitionMarkerScales.Get(markerId) : stroke;
-            return RouteProposalClearance.PrepareRouteInk(Geometry.RoundedPathSegments(points, Layout.CORNER), stroke + 4, markerScale);
+            return RouteProposalClearance.PrepareRouteInk(ConnectorStyle.ConnectorPathSegments(points, Layout.CORNER), stroke + 4, markerScale);
         }
 
         // The `id`-less boxes routeInkStaysClear receives next to the states (`node.id === from` is never true for them).
@@ -866,7 +1152,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             var initial = Get(mainPath[0]);
             var initialMarker = new Rect(initial.X - 30.5, initial.Cy - 4.5, 29.5, 9);
             List<Rect> labelObstacles = [.. boxes.Select(state => state.Rect), .. junctions.Select(junction => junction.Rect), initialMarker];
-            if (labelObstacles.Concat(scene.Frames).Any(box => !Contains(box))) return false;
+            if (labelObstacles.Concat(scene.Frames.Select(frame => frame.Rect)).Any(box => !Contains(box))) return false;
             var routedRelations = scene.Routes.Entries.Select(entry =>
             {
                 // `{ ...edge, junction: route.bracket?.key }`
@@ -898,10 +1184,13 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 var edgeRoute = scene.Routes.Get(edge)!;
                 var foreignJunctions = edgeRoute.Bracket is not null ? junctions.Where(junction => junction.Bracket != edgeRoute.Bracket).ToList() : junctions;
                 List<Box> obstacles = [.. boxes.Select(state => Obstacle(state.Rect, state.Id)), .. foreignJunctions.Select(junction => Obstacle(junction.Rect)),
-                    Obstacle(initialMarker), .. (changedRoute is not null ? scene.Frames : []).Select(frame => Obstacle(frame))];
+                    Obstacle(initialMarker), .. (changedRoute is not null ? scene.Frames : []).Select(frame => Obstacle(frame.Rect))];
+                // A shared exit starts on the frame itself. Test it as an endpoint,
+                // including the full clearance check on every segment after the first.
+                if (edgeRoute.SourceFrame is { } sourceFrame) obstacles.Add(Obstacle(sourceFrame.Rect, edge.From));
                 if (!RouteProposalClearance.RouteInkStaysClear(ink, edge.From, edge.To, obstacles,
-                    changedRoute is not null ? [] : scene.Frames.Select(frame => new Frame(frame.X, frame.Y, frame.Width, frame.Height)),
-                    labels.Select(label => new RouteInkLabel(label.Value, OwnsLabel(edge, label.Key), scene.Routes.Get(label.Key)!.LabelMode == "on")))) return false;
+                    changedRoute is not null ? [] : scene.Frames.Where(frame => frame != edgeRoute.SourceFrame).Select(frame => new Frame(frame.Rect.X, frame.Rect.Y, frame.Rect.Width, frame.Rect.Height)),
+                    labels.Select(label => new RouteInkLabel(label.Value, OwnsLabel(edge, label.Key), label.Value.OnRoute)))) return false;
                 var peers = changedRoute is not null ? entries : entries.Skip(index + 1).ToList();
                 foreach (var (other, peer) in peers)
                 {
@@ -922,10 +1211,9 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 Rect rect = placed;
                 if (!Contains(rect) || labelObstacles.Any(box => Geometry.RectsOverlap(rect, box, 4))
                     || labels.Skip(index + 1).Any(other => Geometry.RectsOverlap(rect, other.Value, 4))) return false;
-                var route = scene.Routes.Get(owner)!;
                 foreach (var (edge, ink) in paths.Entries)
                 {
-                    if (Arrowhead.MaskCoversArrowhead(rect, ink.Marker) || ((!OwnsLabel(edge, owner) || route.LabelMode != "on") && !Clears(ink.Path, rect, 4))) return false;
+                    if (Arrowhead.MaskCoversArrowhead(rect, ink.Marker) || ((!OwnsLabel(edge, owner) || !placed.OnRoute) && !Clears(ink.Path, rect, 4))) return false;
                 }
             }
             return true;
@@ -938,9 +1226,9 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             var (spineGap, rowGap, drop, firstTrack) = options.Spacing;
             var portMode = options.Ports;
             var spineGaps = options.SpineGaps ?? minimumSpineGaps;
-            var (clearanceRetry, topSelfLoops, loopLanes) = (options.ClearanceRetry, options.TopSelfLoops, options.LoopLanes);
+            var (clearanceRetry, topSelfLoops, loopLanes, leftPad) = (options.ClearanceRetry, options.TopSelfLoops, options.LoopLanes, options.LeftPad);
             // Main-path x positions: each gap fits its row label.
-            var cursor = Layout.MARGIN_X;
+            var cursor = marginX;
             for (var index = 0; index < mainPath.Count; index++)
             {
                 var state = Get(mainPath[index]);
@@ -948,17 +1236,37 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 state.Cx = cursor + state.Width / 2;
                 cursor += state.Width + Math.Max(spineGap, index < spineGaps.Count ? spineGaps[index] : 26);
             }
-            for (var row = 1; row < rowCount; row += 1) PlaceRow(row, rowGap);
+            for (var row = 1; row < rowCount; row += 1) PlaceRow(row, rowGap, options.Blocked);
 
             // Shift horizontally so the leftmost element keeps the margin.
             var minX = Js.MinOf(states.Values.Select(state => state.X));
-            var dx = Layout.MARGIN_X - minX + options.LeftPad;
+            if (reflow)
+            {
+                // Offset the diagram only within spare horizontal room. An outer
+                // return can then carry a short caption on its left.
+                var slack = readableWidthBudget - Js.MaxOf(states.Values.Select(state => state.X + state.Width)) - marginX;
+                leftPad = Math.Max(0, Math.Min(14, slack / 2));
+            }
+            var dx = marginX - minX + leftPad;
             foreach (var state in states.Values) { state.X += dx; state.Cx += dx; }
 
+            if (reflow)
+            {
+                topSelfLoops = new JsSet<Transition>();
+                foreach (var edge in OfKind("arc")) if (edge.From == edge.To && HasLabel(edge)) topSelfLoops.Add(edge);
+                loopLanes = true;
+                clearanceRetry = true;
+            }
             var arcs = AssignArcHeights(clearanceRetry, topSelfLoops, loopLanes);
-            var arcRise = Js.MaxOf(arcs.Select(arc => arc.Rise!.Value), 0);
-            var arcLabelReserve = arcs.Any(arc => HasLabel(arc.Transition)) ? 12 : 0;
-            var spineTop = Layout.MARGIN_TOP + arcRise + arcLabelReserve;
+            var spineClearance = needsSpineClearance
+                ? Js.MaxOf(OfKind("spine").Select(edge => LabelBox(edge).Height + Layout.LABEL_GAP - stateHeight / 2), 0) : 0;
+            var frameClearance = reflow && frameSpans.Count > 0 ? framePad : 0;
+            foreach (var arc in arcs) arc.Rise += spineClearance + frameClearance;
+            var minSpineTop = needsSpineClearance
+                ? Layout.MARGIN_TOP + Js.MaxOf(arcs.Select(arc => arc.Rise!.Value
+                    + (topSelfLoops is not null && topSelfLoops.Has(arc.Transition) ? Layout.LABEL_GAP + arc.LabelHeight : arc.LabelHeight / 2)), spineClearance)
+                : Layout.MARGIN_TOP + Js.MaxOf(arcs.Select(arc => arc.Rise!.Value), 0) + (arcs.Any(arc => HasLabel(arc.Transition)) ? 12 : 0);
+            var spineTop = Js.MaxOf(arcs.Where(arc => arc.Short).Select(arc => arc.Rise!.Value + arc.LabelHeight + Layout.LABEL_GAP + 4), minSpineTop);
 
             var ports = new JsMap<string, JsMap<object, Port>>();
             Port? PortOf(string id, string side, object key) => ports.Get(Slot(id, side))?.Get(key);
@@ -981,7 +1289,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 var lowerId = down ? transition.To : transition.From;
                 connectors.Add(new Connector { Kind = "single", Transition = transition, Down = down, UpperId = upperId, LowerId = lowerId, Gap = DepthOf(upperId), Order = transition.Index });
             }
-            var frames = new List<Rect>();
+            var frames = new List<FrameBox>();
             foreach (var bracket in brackets.Values)
             {
                 var order = bracket.Transitions[0].Index;
@@ -992,9 +1300,10 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 }
                 var first = Get(mainPath[frame.Lo]);
                 var last = Get(mainPath[frame.Hi]);
-                var rect = new Rect(first.X - Layout.FRAME_PAD, spineTop - Layout.FRAME_PAD, last.X + last.Width - first.X + Layout.FRAME_PAD * 2, Layout.STATE_H + Layout.FRAME_PAD * 2);
-                frames.Add(rect);
-                foreach (var target in bracket.Targets) connectors.Add(new Connector { Kind = "frame", Bracket = bracket, Rect = rect, LowerId = target, Gap = 0, Order = order });
+                var box = new FrameBox(new(first.X - framePad, spineTop - framePad - spineClearance,
+                    last.X + last.Width - first.X + framePad * 2, stateHeight + framePad * 2 + spineClearance));
+                frames.Add(box);
+                foreach (var target in bracket.Targets) connectors.Add(new Connector { Kind = "frame", Bracket = bracket, Frame = box, LowerId = target, Gap = 0, Order = order });
             }
             // Neighbours in one lower row connect side to side; others loop underneath.
             var rowOrder = rows.Select(list =>
@@ -1003,23 +1312,38 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 Js.Sort(sorted, (a, b) => a.X - b.X);
                 return sorted.Select(state => state.Id).ToList();
             }).ToList();
-            bool Adjacent(Transition transition) => transition.From != transition.To
-                && Math.Abs(rowOrder[DepthOf(transition.From)].IndexOf(transition.From) - rowOrder[DepthOf(transition.From)].IndexOf(transition.To)) == 1;
-            var sides = OfKind("same").Where(Adjacent).ToList();
+            bool Adjacent(Transition transition)
+            {
+                var order = rowOrder[DepthOf(transition.From)];
+                if (Math.Abs(order.IndexOf(transition.From) - order.IndexOf(transition.To)) != 1) return false;
+                if (!reflow || !HasLabel(transition)) return true;
+                // A compact row can still have room between two neighbours.
+                // Keeping both directions on their facing sides avoids interleaved
+                // loops and leaves the bottom ports free for the next row.
+                var (a, b) = (Get(transition.From), Get(transition.To));
+                var gap = Math.Abs(a.Cx - b.Cx) - (a.Width + b.Width) / 2;
+                return gap >= LabelBox(transition).Width + 2 * Layout.CORNER;
+            }
             // Side labels ride on the line for groups of three or more. Reserve their
             // actual height before placing rows: horizontal gap growth cannot clear a
             // label trapped between two full-width parallel strokes.
             var sideGroups = new JsMap<string, List<Transition>>();
-            foreach (var transition in sides)
+            void AddLoop(Transition transition, int row) => connectors.Add(new Connector { Kind = "loop", Transition = transition, Gap = row, Order = transition.Index });
+            foreach (var transition in OfKind("same"))
             {
+                if (!Adjacent(transition))
+                {
+                    AddLoop(transition, DepthOf(transition.From));
+                    continue;
+                }
                 var pair = new List<string> { transition.From, transition.To };
                 Js.SortDefault(pair);
                 var key = string.Join(NUL, pair);
                 if (!sideGroups.Has(key)) sideGroups.Set(key, []);
                 sideGroups.Get(key)!.Add(transition);
             }
-            var sideLanes = new List<(List<Transition> Ordered, double Step)>();
-            var rowHeights = rows.Select(_ => Layout.STATE_H).ToList();
+            var sideLanes = new List<(List<Transition> Ordered, List<double> Offsets)>();
+            var rowHeights = rows.Select(_ => stateHeight).ToList();
             foreach (var group in sideGroups.Values)
             {
                 bool Rightward(Transition transition) => Get(transition.From).X < Get(transition.To).X;
@@ -1033,34 +1357,50 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                             new JsonObject { ["collection"] = "transitions", ["from"] = ordered[0].From, ["to"] = ordered[0].To },
                             ["merge the triggers into one transition label"])]);
                 }
-                var step = Math.Min(20, 48 / (double)(ordered.Count - 1));
-                if (ordered.Count > 2)
+                // A tall note only needs clearance from its immediate neighbours.
+                // Send overflow down a separate return rail instead of stretching
+                // every card in the row to accommodate the largest caption.
+                var row = DepthOf(ordered[0].From);
+                var limit = Js.MinOf(rows[row].Select(HeightLimit));
+                var offsets = new List<double> { 0 };
+                var heights = ordered.Select(edge => HasLabel(edge) ? LabelBox(edge).Height : 0).ToList();
+                for (var i = 1; i < heights.Count; i++)
                 {
-                    var heights = ordered.Select(transition => HasLabel(transition) ? LabelBox(transition).Height : 0).ToList();
-                    step = Math.Max(step, Math.Max(
-                        Js.MaxOf(heights.Select(height => height != 0 ? height / 2 + Layout.CLEARANCE : 0)),
-                        Js.MaxOf(heights.Skip(1).Select((height, index) => height != 0 && heights[index] != 0 ? (height + heights[index]) / 2 + 4 : 0))));
-                    var row = DepthOf(ordered[0].From);
-                    // Keep every side port eight pixels inside the rounded state corners.
-                    rowHeights[row] = Math.Max(rowHeights[row], step * (ordered.Count - 1) + 16);
+                    var (a, b) = (heights[i - 1], heights[i]);
+                    var pitch = ordered.Count == 2 ? 20 : Math.Max(Math.Max(Math.Min(20, 48 / (double)(ordered.Count - 1)),
+                        Math.Max(a, b) / 2 + Layout.CLEARANCE), a != 0 && b != 0 ? (a + b) / 2 + 4 : 0);
+                    if (offsets[^1] + pitch + 16 > limit)
+                    {
+                        foreach (var transition in ordered.Skip(i)) AddLoop(transition, row);
+                        ordered.RemoveRange(i, ordered.Count - i);
+                        break;
+                    }
+                    offsets.Add(offsets[^1] + pitch);
                 }
-                sideLanes.Add((ordered, step));
+                rowHeights[row] = Math.Max(rowHeights[row], offsets[^1] + 16);
+                sideLanes.Add((ordered, offsets));
             }
-            foreach (var transition in OfKind("same").Where(transition => !Adjacent(transition)))
+            if (reflow)
             {
-                connectors.Add(new Connector { Kind = "loop", Transition = transition, Gap = DepthOf(transition.From), Order = transition.Index });
+                for (var row = 1; row < rowCount; row++) PlanUnderpasses(connectors, rows[row], row);
             }
 
             foreach (var connector in connectors)
             {
-                if (connector.Kind == "single")
+                if (connector.Underpass is { } lane)
                 {
-                    RequestPort(connector.UpperId!, "bottom", connector, CxOf(connector.LowerId!), connector.Order);
+                    RequestPort(connector.UpperId!, "bottom", connector, lane.X, connector.Order);
+                    RequestPort(connector.LowerId!, "bottom", connector, lane.X, connector.Order);
+                }
+                else if (connector.Kind == "single")
+                {
+                    var slot = slots.Get(connector.LowerId!);
+                    RequestPort(connector.UpperId!, "bottom", connector, slot is { Row: > 0 } ? slot.State.X - slot.Inset : CxOf(connector.LowerId!), connector.Order);
                     RequestPort(connector.LowerId!, "top", connector, CxOf(connector.UpperId!), connector.Order);
                 }
                 else if (connector.Kind == "frame")
                 {
-                    RequestPort(connector.LowerId!, "top", connector, connector.Rect.X + connector.Rect.Width / 2, connector.Order);
+                    RequestPort(connector.LowerId!, "top", connector, connector.Frame!.Rect.X + connector.Frame.Rect.Width / 2, connector.Order);
                 }
                 else if (connector.Kind == "loop")
                 {
@@ -1120,20 +1460,56 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                     return new Run { Connector = connector, Tops = tops, Bottoms = bottoms, Lo = Js.MinOf(xs), Hi = Js.MaxOf(xs), Straight = false };
                 }
                 var top = connector.Kind == "frame" ? connector.ExitX!.Value : PortOf(connector.UpperId!, "bottom", connector)!.X;
-                var bottom = PortOf(connector.LowerId!, "top", connector)!.X;
+                var pass = connector.Underpass;
+                if (pass is not null)
+                {
+                    pass.X = Math.Max(pass.Low, Math.Min(pass.High, top));
+                    if (pass.X != top && Math.Abs(pass.X - top) < 16) pass.X = Math.Max(pass.Low, Math.Min(pass.High, top + Math.Sign(pass.X - top) * 16));
+                }
+                var slot = slots.Get(connector.LowerId!);
+                var bottom = slot is { Row: > 0 } ? slot.State.X - slot.Inset : pass is not null ? pass.X : PortOf(connector.LowerId!, "top", connector)!.X;
                 return new Run { Connector = connector, Tops = [top], Bottoms = [bottom], Lo = Math.Min(top, bottom), Hi = Math.Max(top, bottom), Straight = Math.Abs(top - bottom) < 0.5 };
             }).ToList();
+            foreach (var connector in connectors.Where(connector => connector.Underpass is not null))
+            {
+                var a = connector.Underpass!.X;
+                var b = PortOf(connector.LowerId!, "bottom", connector)!.X;
+                var run = new Run
+                {
+                    Connector = new Connector { Kind = "underpass", Transition = connector.Transition, Gap = connector.Gap + 1 },
+                    Tops = [a, b], Bottoms = [], Lo = Math.Min(a, b), Hi = Math.Max(a, b), Straight = false,
+                };
+                connector.Underpass.Run = run;
+                runs.Add(run);
+            }
+            // A separate branch can descend beside a terminal fan. Keep the full
+            // frame clearance if a state or a horizontal track enters its columns.
+            bool BesideFan()
+            {
+                var left = grid!.Slots[0].State.X - grid.Slots[0].X - framePad;
+                var right = left + grid.Width + 2 * framePad;
+                bool Outside(double lo, double hi) => hi + Layout.CLEARANCE <= left || lo - Layout.CLEARANCE >= right;
+                return rows[2].All(state => Outside(state.X, state.X + state.Width))
+                    && runs.All(run => run.Connector.Gap < 1 || Outside(run.Lo, run.Hi));
+            }
             var rowTop = new List<double> { spineTop };
             var trackY = new List<Func<int, double>>();
             for (var row = 0; row < rowCount; row += 1)
             {
                 foreach (var state in rows[row])
                 {
-                    state.Y = rowTop[row];
-                    state.Height = rowHeights[row];
-                    state.Cy = rowTop[row] + state.Height / 2;
+                    var slot = slots.Get(state.Id);
+                    state.Y = rowTop[row] + (slot?.Y ?? 0);
+                    // Only branch cards need the extra side lanes. Grid offsets and
+                    // the enclosing frame were both packed with STATE_H.
+                    state.Height = slot is not null ? stateHeight : rowHeights[row];
+                    state.Cy = state.Y + state.Height / 2;
                 }
-                var bottom = rowTop[row] + rowHeights[row];
+                var besideFan = row == 1 && grid is not null && rowCount == 3 && BesideFan();
+                var bottom = rowTop[row] + Math.Max(rowHeights[row], row == 1 && grid is not null && !besideFan ? grid.Height : 0);
+                // The compact option reserves frame padding only below the main
+                // path. Lower tracks already reserve the measured caption heights.
+                var inset = firstTrack + (shortRows && row > 0 ? 0 : frameClearance);
                 var active = runs.Where(run => run.Connector.Gap == row).ToList();
                 var count = AssignTracks(active);
                 if (clearanceRetry && count != 0)
@@ -1141,12 +1517,13 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                     var heights = new double[count];
                     foreach (var run in active)
                     {
-                        if (run.Connector.Kind == "loop" && HasLabel(run.Connector.Transition!))
+                        // `heights[undefined]` of a straight run: upstream writes a property that nothing reads.
+                        if (run.Track is { } track && (run.Connector.Kind is "loop" or "underpass" || (reflow && run.Connector.Kind == "single")) && HasLabel(run.Connector.Transition!))
                         {
-                            heights[run.Track!.Value] = Math.Max(heights[run.Track.Value], LabelBox(run.Connector.Transition!).Height);
+                            heights[track] = Math.Max(heights[track], LabelBox(run.Connector.Transition!).Height);
                         }
                     }
-                    var y = new List<double> { bottom + Math.Max(firstTrack, heights[0] / 2 + Layout.CLEARANCE) };
+                    var y = new List<double> { bottom + Math.Max(inset, heights[0] / 2 + Layout.CLEARANCE) };
                     for (var i = 1; i < count; i += 1)
                     {
                         y.Add(y[i - 1] + Math.Max(Math.Max(Layout.TRACK_STEP, (heights[i - 1] + heights[i]) / 2 + 4),
@@ -1156,14 +1533,20 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                     if (row + 1 < rowCount) rowTop.Add(y[^1] + Math.Max(drop, heights[^1] / 2 + Layout.CLEARANCE));
                     continue;
                 }
-                trackY.Add(track => bottom + firstTrack + track * Layout.TRACK_STEP);
-                if (row + 1 < rowCount) rowTop.Add((count != 0 ? trackY[row](count - 1) : bottom + firstTrack) + drop);
+                trackY.Add(track => bottom + inset + track * Layout.TRACK_STEP);
+                if (row + 1 < rowCount) rowTop.Add((count != 0 ? trackY[row](count - 1) : bottom + inset) + drop);
+            }
+            if (grid is not null)
+            {
+                var first = grid.Slots[0].State;
+                frames.Add(new(new(first.X - grid.Slots[0].X - framePad, first.Y - framePad,
+                    grid.Width + 2 * framePad, grid.Height + 2 * framePad), grid.Direction));
             }
             double RowBottom(int row) => rowTop[row] + rowHeights[row];
 
             // Routes, keyed by transition.
             var routes = new JsMap<Transition, Route>();
-            var junctions = new List<(Pt Point, Bracket Bracket)>();
+            var junctions = new List<(Pt Point, Bracket Bracket, JsSet<Transition> Members)>();
             foreach (var (index, transition) in spineEdges.Entries)
             {
                 var from = Get(mainPath[index]);
@@ -1188,6 +1571,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             foreach (var run in runs)
             {
                 var connector = run.Connector;
+                if (connector.Kind == "underpass") continue;
                 var gap = connector.Gap;
                 var y = trackY[gap](run.Track ?? 0);
                 var upper = RowBottom(gap);
@@ -1202,11 +1586,28 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 {
                     var top = run.Tops[0];
                     var bottom = run.Bottoms[0];
-                    var start = connector.Kind == "frame" ? connector.Rect.Y + connector.Rect.Height : upper;
+                    var start = connector.Frame is { } box ? box.Rect.Y + box.Rect.Height : upper;
                     List<Pt> down = run.Straight
                         ? [new Pt(top, start), new Pt(top, lower)]
                         : [new Pt(top, start), new Pt(top, y), new Pt(bottom, y), new Pt(bottom, lower)];
-                    if (connector.Kind == "single")
+                    var slot = slots.Get(connector.LowerId!);
+                    if (slot is { Row: > 0 })
+                    {
+                        down.RemoveAt(down.Count - 1);
+                        down.AddRange([new Pt(bottom, slot.State.Cy), new Pt(slot.State.X, slot.State.Cy)]);
+                        routes.Set(connector.Transition!, new Route { Points = down, Segment = down.Count - 3, LabelMode = "beside" });
+                    }
+                    else if (connector.Underpass is { } pass)
+                    {
+                        var last = pass.Run!;
+                        var endX = last.Tops[1];
+                        var railY = trackY[gap + 1](last.Track!.Value);
+                        down.RemoveAt(down.Count - 1);
+                        down.AddRange([new Pt(bottom, railY), new Pt(endX, railY), new Pt(endX, RowBottom(gap + 1))]);
+                        var points = connector.Down ? down : Enumerable.Reverse(down).ToList();
+                        routes.Set(connector.Transition!, new Route { Points = points, Segment = connector.Down ? points.Count - 3 : 1, LabelMode = "on" });
+                    }
+                    else if (connector.Kind == "single")
                     {
                         var points = connector.Down ? down : Enumerable.Reverse(down).ToList();
                         routes.Set(connector.Transition!, new Route { Points = points, Segment = connector.Down ? points.Count - 2 : 0, LabelMode = "beside" });
@@ -1216,7 +1617,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                         var index = 0;
                         foreach (var transition in connector.Bracket!.Transitions.Where(transition => transition.To == connector.LowerId))
                         {
-                            routes.Set(transition, new Route { Points = down, Segment = down.Count - 2, LabelMode = index != 0 ? "none" : "beside", Bracket = connector.Bracket });
+                            routes.Set(transition, new Route { Points = down, Segment = down.Count - 2, LabelMode = index != 0 ? "none" : "beside", Bracket = connector.Bracket, SourceFrame = connector.Frame });
                             index++;
                         }
                     }
@@ -1224,10 +1625,17 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 }
                 var bracket = connector.Bracket!;
                 var labelled = new JsSet<string>();
+                var junctionMembers = new JsMap<double, JsSet<Transition>>();
+                foreach (var x in run.Tops.Concat(run.Bottoms))
+                {
+                    if (x > run.Lo + 0.5 && x < run.Hi - 0.5) junctionMembers.Set(x, new JsSet<Transition>());
+                }
                 foreach (var transition in bracket.Transitions)
                 {
                     var tick = PortOf(transition.From, "bottom", connector)!.X;
                     var dropX = PortOf(transition.To, "top", connector)!.X;
+                    junctionMembers.Get(tick)?.Add(transition);
+                    junctionMembers.Get(dropX)?.Add(transition);
                     List<Pt> points = Math.Abs(tick - dropX) < 0.5
                         ? [new Pt(tick, upper), new Pt(tick, lower)]
                         : [new Pt(tick, upper), new Pt(tick, y), new Pt(dropX, y), new Pt(dropX, lower)];
@@ -1235,21 +1643,18 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                     labelled.Add(transition.To);
                     routes.Set(transition, new Route { Points = points, Segment = points.Count - 2, LabelMode = owner ? "beside" : "none", Bracket = bracket });
                 }
-                foreach (var x in run.Tops.Concat(run.Bottoms))
-                {
-                    if (x > run.Lo + 0.5 && x < run.Hi - 0.5) junctions.Add((new Pt(x, y), bracket));
-                }
+                foreach (var (x, members) in junctionMembers.Entries) junctions.Add((new Pt(x, y), bracket, members));
             }
             // Parallel transitions between two neighbours spread symmetrically around
             // the shared edge, left-to-right ones first; a reciprocal pair lands at ±10.
-            foreach (var (ordered, step) in sideLanes)
+            foreach (var (ordered, offsets) in sideLanes)
             {
                 for (var index = 0; index < ordered.Count; index++)
                 {
                     var transition = ordered[index];
                     var from = Get(transition.From);
                     var to = Get(transition.To);
-                    var y = from.Cy + (index - (ordered.Count - 1) / 2.0) * step;
+                    var y = from.Cy + offsets[index] - offsets[^1] / 2;
                     List<Pt> points = from.X < to.X ? [new Pt(from.X + from.Width, y), new Pt(to.X, y)] : [new Pt(from.X, y), new Pt(to.X + to.Width, y)];
                     // With three or more parallels the inner strokes leave no lane for a
                     // floating label, so their labels ride on the line like arc labels.
@@ -1258,15 +1663,16 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             }
 
             var stateRight = Js.MaxOf(states.Values.Select(state => state.X + state.Width));
-            var (placedLabels, unplacedLabels, horizontalOnly) = PlaceLabelsWithOutsideReturn(routes, frames, stateRight + options.RightPad);
+            var (placedLabels, unplacedLabels, horizontalOnly) = PlaceLabelsWithOutsideReturn(routes, frames, stateRight + options.RightPad,
+                options.AvoidMarkers ?? (compactSpine || needsSpineClearance));
             var boxes = states.Values.Select(state => state.Rect).Concat(placedLabels.Values.Select(placed => (Rect)placed)).ToList();
             var contentBottom = Math.Max(
-                Js.MaxOf(boxes.Select(box => box.Y + box.Height)),
+                Math.Max(Js.MaxOf(boxes.Select(box => box.Y + box.Height)), Js.MaxOf((grid is not null ? frames : []).Select(frame => frame.Rect.Y + frame.Rect.Height))),
                 Js.MaxOf(routes.Values.SelectMany(route => route.Points.Select(point => point.Y))));
             var contentRight = Js.MaxOf(boxes.Select(box => box.X + box.Width));
             return new Geometry2
             {
-                Ports = portMode, Routes = routes, Junctions = junctions, Frames = frames, ContentBottom = contentBottom, ContentRight = contentRight,
+                Routes = routes, Junctions = junctions, Frames = frames, ContentBottom = contentBottom, ContentRight = contentRight,
                 PlacedLabels = placedLabels, UnplacedLabels = unplacedLabels, HorizontalOnly = horizontalOnly,
             };
         }
@@ -1274,15 +1680,15 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         // A return from the last row to the initial state can avoid crossing the
         // branches by using the outside margin. Keep ordinary returns in their gap.
         (JsMap<Transition, Placed> PlacedLabels, List<Transition> UnplacedLabels, JsSet<Transition> HorizontalOnly) PlaceLabelsWithOutsideReturn(
-            JsMap<Transition, Route> routes, List<Rect> frames, double contentRight)
+            JsMap<Transition, Route> routes, List<FrameBox> frames, double contentRight, bool avoidMarkers)
         {
-            if (rowCount < 2) return PlaceLabels(routes, contentRight);
+            if (rowCount < 2) return PlaceLabels(routes, contentRight, avoidMarkers);
             var initial = Get(mainPath[0]);
             var returns = OfKind("between").Where(transition => transition.To == initial.Id && DepthOf(transition.From) == rowCount - 1).ToList();
-            if (returns.Count != 1) return PlaceLabels(routes, contentRight);
+            if (returns.Count != 1) return PlaceLabels(routes, contentRight, avoidMarkers);
             var transition = returns[0];
             var original = routes.Get(transition);
-            if (original is null || original.Points.Count < 4) return PlaceLabels(routes, contentRight);
+            if (original is null || original.Points.Count < 4) return PlaceLabels(routes, contentRight, avoidMarkers);
 
             // `new Set(points)`: the routes of one frame exit share a points array.
             var distinctPoints = new List<List<Pt>>();
@@ -1294,7 +1700,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             var originalSegments = Geometry.PolylineSegments(original.Points);
             var crossed = obstacles.Count(route => originalSegments.Any(a =>
                 route.Any(b => Geometry.ProperSegmentIntersection(a.Start, a.End, b.Start, b.End) is not null)));
-            if (crossed < 3) return PlaceLabels(routes, contentRight);
+            if (crossed < 3) return PlaceLabels(routes, contentRight, avoidMarkers);
 
             var from = Get(transition.From);
             var routeBoxes = obstacles.SelectMany(route => route).Select(segment => new Rect(
@@ -1303,21 +1709,21 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             var lowest = Js.MaxOf(routeBoxes.Select(box => box.Y + box.Height), from.Y + from.Height);
             var bottom = lowest + 28;
             const double rail = 18;
-            if (HasLabel(transition) && from.Cx - rail < LabelBox(transition).Width + 2 * Layout.CORNER) return PlaceLabels(routes, contentRight);
+            if (HasLabel(transition) && from.Cx - rail < LabelBox(transition).Width + 2 * Layout.CORNER) return PlaceLabels(routes, contentRight, avoidMarkers);
             // Enter below the UML initial marker; the left rail is outside its dot.
             var entry = initial.Cy + 18;
             List<Pt> points = [new Pt(from.Cx, from.Y + from.Height), new Pt(from.Cx, bottom), new Pt(rail, bottom), new Pt(rail, entry), new Pt(initial.X, entry)];
             var obstaclesOutside = states.Values.Where(state => state != from && state != initial).Select(state => state.Rect)
-                .Concat(frames).Concat(routeBoxes).ToList();
+                .Concat(frames.Select(frame => frame.Rect)).Concat(routeBoxes).ToList();
             // `segmentRectClearance(segment, box) < CLEARANCE`: a null clearance compares as 0.
             if (Geometry.PolylineSegments(points).Any(segment => obstaclesOutside.Any(box => (Geometry.SegmentRectClearance(segment, box) ?? 0) < Layout.CLEARANCE)))
-                return PlaceLabels(routes, contentRight);
+                return PlaceLabels(routes, contentRight, avoidMarkers);
 
             routes.Set(transition, new Route { Points = points, Segment = 1, LabelMode = "on" });
-            var placed = PlaceLabels(routes, contentRight);
+            var placed = PlaceLabels(routes, contentRight, avoidMarkers);
             if (placed.UnplacedLabels.Count == 0) return placed;
             routes.Set(transition, original);
-            return PlaceLabels(routes, contentRight);
+            return PlaceLabels(routes, contentRight, avoidMarkers);
         }
 
         // A composite exit leaves the frame directly above its target when possible,
@@ -1327,11 +1733,10 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             var frameConnectors = connectors.Where(connector => connector.Kind == "frame").ToList();
             foreach (var connector in frameConnectors)
             {
-                var (rect, bracket) = (connector.Rect, connector.Bracket!);
+                var (rect, bracket) = (connector.Frame!.Rect, connector.Bracket!);
                 var inner = mainPath.Skip(bracket.Frame!.Value.Lo).Take(bracket.Frame.Value.Hi - bracket.Frame.Value.Lo + 1)
                     .SelectMany(id => (ports.Get(Slot(id, "bottom"))?.Values ?? []).Select(port => port.X)).ToList();
-                // `other.rect === rect`: frame connectors of one bracket share its rect object.
-                var taken = inner.Concat(frameConnectors.Where(other => other.Bracket == bracket && other.ExitX is not null).Select(other => other.ExitX!.Value)).ToList();
+                var taken = inner.Concat(frameConnectors.Where(other => other.Frame == connector.Frame && other.ExitX is not null).Select(other => other.ExitX!.Value)).ToList();
                 var target = portOf(connector.LowerId!, "top", connector)!;
                 var low = rect.X + 16;
                 var high = rect.X + rect.Width - 16;
@@ -1358,14 +1763,29 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                         connector.ExitX = ((double[])[target.X, exitX + Math.Sign(Js.Or(exitX - target.X, 1)) * (16 - delta)]).Cast<double?>().FirstOrDefault(x => Free(x!.Value)) ?? exitX;
                     }
                 }
+                // The exit now has a real x, which can be on the other side of
+                // a single transition from the same group. Match the existing
+                // receiving ports to that order without changing their spacing.
+                if (reflow)
+                {
+                    var group = ports.Get(Slot(connector.LowerId!, "top"))!.Values.ToList();
+                    double Source(Port port) => port.Key == connector ? connector.ExitX!.Value : portOf(((Connector)port.Key).UpperId!, "bottom", port.Key)!.X;
+                    var xs = group.Select(port => port.X).ToList();
+                    Js.Sort(xs, (a, b) => a - b);
+                    Js.Sort(group, (a, b) => Source(a) - Source(b));
+                    for (var i = 0; i < group.Count; i++) group[i].X = xs[i];
+                }
             }
         }
 
         // Each lower row starts every state under the states it connects to in the
         // row above; overlapping blocks merge and centre on their combined ideal.
-        void PlaceRow(int row, double rowGap)
+        void PlaceRow(int row, double rowGap, JsSet<Transition>? blocked)
         {
-            var members = rows[row];
+            var members = rows[row].Where(state => !slots.Has(state.Id)).ToList();
+            // Lay out the frame as one block alongside its neighbours.
+            var gridBlock = grid is not null && row == 1 ? new State { Source = new JsonObject(), Id = grid.Slots[0].State.Id, Width = grid.Width } : null;
+            if (gridBlock is not null) members.Add(gridBlock);
             var ideal = new JsMap<string, double>();
             foreach (var state in members)
             {
@@ -1395,12 +1815,20 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 foreach (var member in list) grouped.Add(member.Id);
                 blocks.Add(new Block { Members = list, Ideal = ideal.Has(state.Id) ? ideal.Get(state.Id) : fallback, Weight = ideal.Has(state.Id) ? list.Count : 0.05, Order = members.IndexOf(state) });
             }
+            Js.Sort(blocks, (a, b) => Js.Or(a.Ideal - b.Ideal, a.Order - b.Order));
+            if (reflow)
+            {
+                var free = readableWidthBudget - 2 * marginX - members.Sum(state => state.Width);
+                // Keep two port widths open on crowded rows. Sparse rows with long
+                // captions benefit from room between whole states.
+                var cap = packed ? 20 : members.Count > 5 ? Layout.PORT_STEP * 2 : Layout.STATE_MIN_W;
+                rowGap = Math.Max(20, Math.Min(cap, Math.Floor(free / (members.Count + 3))));
+            }
             // Neighbours joined by a labelled transition keep room for its label.
-            double GapBetween(State left, State right) => Js.MaxOf(transitions
+            double GapBetween(State left, State right) => reflow ? rowGap : Js.MaxOf(transitions
                 .Where(transition => HasLabel(transition) && ((transition.From == left.Id && transition.To == right.Id)
                     || (transition.From == right.Id && transition.To == left.Id)))
                 .Select(transition => LabelBox(transition).Width + 32), rowGap);
-            Js.Sort(blocks, (a, b) => Js.Or(a.Ideal - b.Ideal, a.Order - b.Order));
             // Lay a cluster of blocks side by side and return each block's centre offset.
             (double Width, List<double> Offsets) Arrange(List<Block> list)
             {
@@ -1428,6 +1856,52 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 var (width, offsets) = Arrange(list);
                 var weight = list.Sum(block => block.Weight);
                 return (width, list.Select((block, index) => block.Weight * (block.Ideal - offsets[index])).Sum() / weight);
+            }
+            if (reflow)
+            {
+                var (width, _) = Arrange(blocks);
+                var ordered = blocks.SelectMany(block => block.Members).ToList();
+                var targets = blocks.SelectMany(block => block.Members.Select(member => block.Ideal - member.Offset - member.Width / 2)).ToList();
+                var high = readableWidthBudget - marginX - width;
+                var positions = FitPorts(targets, 0, marginX, high);
+                // A third parallel arrow cannot use either outside vertical for
+                // its label. Leave a horizontal run long enough for the middle text.
+                var parallel = new JsMap<(string Upper, string Lower), List<Transition>>();
+                foreach (var edge in OfKind("between"))
+                {
+                    if (bracketOf.Has(edge)) continue;
+                    var key = DepthOf(edge.From) < DepthOf(edge.To) ? (edge.From, edge.To) : (edge.To, edge.From);
+                    if (DepthOf(key.Item2) != row) continue;
+                    if (!parallel.Has(key)) parallel.Set(key, []);
+                    parallel.Get(key)!.Add(edge);
+                }
+                foreach (var ((upper, lower), edges) in parallel.Entries)
+                {
+                    var pair = edges.Count == 2 && blocked is not null && edges.Any(blocked.Has);
+                    if (!pair && edges.Count < 3) continue;
+                    var span = Js.MaxOf(edges.Select(edge => LabelBox(edge).Width))
+                        + (pair ? 2 * Layout.PORT_STEP : 2 * Layout.CORNER + Layout.PORT_STEP * (edges.Count + 1));
+                    var member = Get(lower);
+                    var index = ordered.IndexOf(member);
+                    var center = Get(upper).Cx - member.Offset - member.Width / 2;
+                    var moreRoomOnRight = center - marginX < span && high - center > center - marginX;
+                    if ((pair && positions[index] >= center) || ((packed || pair) && moreRoomOnRight))
+                    {
+                        var right = Math.Min(center + span, high);
+                        for (var i = index; i < positions.Count; i++) positions[i] = Math.Max(positions[i], right);
+                    }
+                    else
+                    {
+                        var left = Math.Max(center - span, marginX);
+                        for (var i = 0; i <= index; i++) positions[i] = Math.Min(positions[i], left);
+                    }
+                }
+                for (var i = 0; i < ordered.Count; i++)
+                {
+                    ordered[i].X = positions[i] + ordered[i].Offset;
+                    ordered[i].Cx = ordered[i].X + ordered[i].Width / 2;
+                }
+                return;
             }
             var clusters = new List<List<Block>>();
             foreach (var block in blocks)
@@ -1457,6 +1931,142 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                     }
                 }
             }
+            if (gridBlock is not null)
+            {
+                foreach (var slot in grid!.Slots)
+                {
+                    slot.State.X = gridBlock.X + slot.X;
+                    slot.State.Cx = slot.State.X + slot.State.Width / 2;
+                }
+            }
+        }
+
+        // terminal-grid.mjs. A terminal fan has no outgoing edges to thread through its columns. Give
+        // each deeper row its own vertical lane, outermost lane to deepest state.
+        Grid? TerminalGrid(List<State> row, double budget)
+        {
+            var incoming = new JsMap<string, string?>();
+            foreach (var edge in transitions) incoming.Set(edge.To, incoming.Has(edge.To) ? null : edge.From);
+            var fans = new JsMap<string, List<State>>();
+            foreach (var state in row)
+            {
+                if (incoming.Get(state.Id) is not { Length: > 0 } source || outgoing.Has(state.Id)) continue;
+                if (!fans.Has(source)) fans.Set(source, []);
+                fans.Get(source)!.Add(state);
+            }
+            var sorted = fans.Values.ToList();
+            Js.Sort(sorted, (a, b) => b.Count - a.Count);
+            if (sorted.Count == 0 || sorted[0].Count < 3) return null;
+            var members = sorted[0];
+            var otherWidth = row.Aggregate(0.0, (sum, state) => sum + (members.Contains(state) ? 0 : state.Width + Layout.ROW_GAP));
+            const double lane = 20;
+            var maxColumns = Math.Floor((budget - otherWidth + lane) / (Js.MinOf(members.Select(state => state.Width)) + lane));
+            Grid? best = null;
+            foreach (var direction in (string[])["RIGHT", "DOWN"])
+            {
+                for (var columns = 1; columns <= Math.Min(Math.Ceiling(members.Count / 2.0), maxColumns); columns++)
+                {
+                    var rowsNeeded = (int)Math.Ceiling(members.Count / (double)columns);
+                    var gridSlots = members.Select((state, i) => new GridSlot
+                    {
+                        State = state,
+                        Col = direction == "RIGHT" ? i % columns : i / rowsNeeded,
+                        Row = direction == "RIGHT" ? i / columns : i % rowsNeeded,
+                    }).ToList();
+                    var reserve = (rowsNeeded - 1) * lane;
+                    double width = 0;
+                    for (var col = 0; col < columns; col++)
+                    {
+                        var stack = gridSlots.Where(slot => slot.Col == col).ToList();
+                        if (stack.Count == 0) break;
+                        foreach (var slot in stack)
+                        {
+                            slot.X = width + reserve;
+                            slot.Y = slot.Row * (stateHeight + lane);
+                            slot.Inset = slot.Row * lane;
+                        }
+                        width += reserve + Js.MaxOf(stack.Select(slot => slot.State.Width)) + lane;
+                    }
+                    width -= lane;
+                    if (width + otherWidth > budget) continue;
+                    var gridHeight = rowsNeeded * (stateHeight + lane) - lane;
+                    // Balance the terminal block against the horizontal path. A single
+                    // column always flows down even when both enumerations coincide.
+                    var score = Math.Max(width + otherWidth, gridHeight * 3);
+                    if (best is null || score < best.Score || (score == best.Score && width < best.Width))
+                        best = new(gridSlots, width, gridHeight, columns == 1 ? "DOWN" : direction, score);
+                }
+            }
+            return best;
+        }
+
+        // lifecycle-underpasses.mjs. A pair of transitions in opposite endpoint order must cross somewhere in
+        // the strip between rows. Extend one through a free gap and let it approach
+        // the lower row from below. Its return must nest with all existing loops.
+        void PlanUnderpasses(List<Connector> connectors, List<State> lowerRow, int rowIndex)
+        {
+            static bool Interleaves((double Lo, double Hi) a, (double Lo, double Hi) b) =>
+                (a.Lo < b.Lo && b.Lo < a.Hi && a.Hi < b.Hi) || (b.Lo < a.Lo && a.Lo < b.Hi && b.Hi < a.Hi);
+            static (double Lo, double Hi) Interval(double a, double b) => (Math.Min(a, b), Math.Max(a, b));
+            var edges = connectors.Where(c => c.Kind == "single" && c.Gap == rowIndex - 1).ToList();
+            var fixedLoops = connectors.Where(c => c.Kind == "loop" && c.Gap == rowIndex)
+                .Select(c => Interval(CxOf(c.Transition!.From), CxOf(c.Transition.To))).ToList();
+            // A drop to the next row has to pass through this same strip. Shared
+            // exits originate on the spine only, so these drops are all singles.
+            var drops = connectors.Where(c => c.Kind == "single" && c.Gap == rowIndex).Select(c => CxOf(c.UpperId!)).ToList();
+            bool Inverted(Connector a, double ax, Connector b, double bx) => (CxOf(a.UpperId!) - CxOf(b.UpperId!)) * (ax - bx) < 0;
+            var conflicts = new List<Connector[]>();
+            for (var i = 0; i < edges.Count; i++)
+            {
+                foreach (var b in edges.Skip(i + 1))
+                {
+                    if (Inverted(edges[i], CxOf(edges[i].LowerId!), b, CxOf(b.LowerId!))) conflicts.Add([edges[i], b]);
+                }
+            }
+            if (conflicts.Count == 0) return;
+
+            var row = lowerRow.ToList();
+            Js.Sort(row, (a, b) => a.X - b.X);
+            var lanes = new List<(double Low, double High)>();
+            for (var i = 0; i <= row.Count; i++)
+            {
+                var low = i > 0 ? row[i - 1].X + row[i - 1].Width + 10 : marginX / 2;
+                var high = i < row.Count ? row[i].X - 10 : readableWidthBudget - marginX / 2;
+                if (low <= high) lanes.Add((low, high));
+            }
+
+            (double Cost, List<(Connector Edge, int Lane, double X, (double Lo, double Hi) Span)> Plan)? best = null;
+            void Assign(List<Connector> moved, List<(Connector Edge, int Lane, double X, (double Lo, double Hi) Span)> plan, double cost)
+            {
+                if (plan.Count == moved.Count)
+                {
+                    if (best is null || cost < best.Value.Cost) best = (cost, plan);
+                    return;
+                }
+                var edge = moved[plan.Count];
+                var (from, to) = (CxOf(edge.UpperId!), CxOf(edge.LowerId!));
+                for (var lane = 0; lane < lanes.Count; lane++)
+                {
+                    var x = Math.Max(lanes[lane].Low, Math.Min(lanes[lane].High, from));
+                    var span = Interval(x, to);
+                    if (drops.Any(drop => span.Lo < drop && drop < span.Hi) || fixedLoops.Any(loop => Interleaves(loop, span))
+                        || plan.Any(item => item.Lane == lane || Interleaves(item.Span, span) || Inverted(edge, x, item.Edge, item.X))
+                        || edges.Any(other => !moved.Contains(other) && Inverted(edge, x, other, CxOf(other.LowerId!)))) continue;
+                    var extra = Math.Abs(x - from) + Math.Abs(x - to) - Math.Abs(from - to);
+                    Assign(moved, [.. plan, (edge, lane, x, span)], cost + 100 + extra + Math.Abs(x - from) / 4);
+                }
+            }
+
+            // Only an endpoint of the first remaining inversion can resolve it.
+            // Two moves bound the search at four subsets, even on a dense graph.
+            void Cover(List<Connector> moved)
+            {
+                var first = conflicts.FirstOrDefault(pair => pair.All(edge => !moved.Contains(edge)));
+                if (first is null) Assign(moved, [], 0);
+                else if (moved.Count < 2) foreach (var edge in first) Cover([.. moved, edge]);
+            }
+            Cover([]);
+            foreach (var (edge, lane, x, _) in best?.Plan ?? []) edge.Underpass = new() { Low = lanes[lane].Low, High = lanes[lane].High, X = x };
         }
 
         // Arcs nest by span: a shorter arc stays lower; overlapping spans never share a level.
@@ -1496,13 +2106,20 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                         || (clearanceRetry && ((other.Lo == other.Hi && !IsRaised(other) && arc.Lo <= other.Lo && other.Lo <= arc.Hi)
                             || ((other.Hi == arc.Lo || arc.Hi == other.Lo) && HasLabel(other.Transition) && HasLabel(arc.Transition)))))).ToList();
                 arc.LabelHeight = HasLabel(arc.Transition) ? LabelBox(arc.Transition).Height : 0;
+                // Ports can slide towards one another. Reserve vertical room
+                // when even an adjacent return might need its caption outside.
+                var (from, to) = (Get(arc.Transition.From), Get(arc.Transition.To));
+                var minimum = Math.Abs(from.Cx - to.Cx) - (from.Width + to.Width) / 2 + 2 * Layout.PORT_PAD;
+                arc.Short = arc.LabelHeight > 0 && !IsRaised(arc) && minimum < InlineReturnSpan(LabelBox(arc.Transition).Width);
                 arc.Rise = Js.MaxOf(blocking.Select(other =>
                 {
-                    var centeredClearance = (other.LabelHeight + arc.LabelHeight) / 2 + 4;
+                    var routeGap = reflow ? 7 : Layout.CLEARANCE;
+                    var centeredClearance = (other.LabelHeight + arc.LabelHeight) / 2 + routeGap;
                     // A raised loop reserves its entire mask above the lower rail.
                     var aboveClearance = loopLanes && IsRaised(other) ? Layout.LABEL_GAP + other.LabelHeight + arc.LabelHeight / 2 + Layout.CORNER : 0;
-                    return other.Rise!.Value + Math.Max(Math.Max(Layout.ARC_STEP, centeredClearance), aboveClearance);
-                }), Layout.ARC_BASE);
+                    var outside = other.Short ? Layout.LABEL_GAP + other.LabelHeight + Math.Max(7, arc.LabelHeight / 2 + routeGap) : 0;
+                    return other.Rise!.Value + Math.Max(Math.Max(Layout.ARC_STEP, centeredClearance), Math.Max(aboveClearance, outside));
+                }), Math.Max(Layout.ARC_BASE, reflow ? arc.LabelHeight / 2 + Layout.CORNER : 0));
             }
             return arcs;
         }
@@ -1537,6 +2154,14 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                     var leftDirection = Math.Sign(left.OtherX - state.Cx);
                     var rightDirection = Math.Sign(right.OtherX - state.Cx);
                     if (leftDirection != rightDirection) return leftDirection - rightDirection;
+                    // A shorter bottom loop must sit inside a longer one on the
+                    // same side. A through port sits between the two groups of loops.
+                    if (reflow && !OnSpine(id) && slot.EndsWith("|bottom", StringComparison.Ordinal))
+                    {
+                        bool Inner(Port port) => port.Key is Connector through && through.UpperId == id;
+                        if (Inner(left) != Inner(right)) return Inner(left) ? -leftDirection : leftDirection;
+                        if (!Inner(left)) return Js.Or(right.OtherX - left.OtherX, left.Order - right.Order);
+                    }
                     double? leftRise = left.Key is string leftKey && arcRise.Has(leftKey) ? arcRise.Get(leftKey) : null;
                     double? rightRise = right.Key is string rightKey && arcRise.Has(rightKey) ? arcRise.Get(rightKey) : null;
                     if (leftRise is { } ll && rightRise is { } rl && ll != rl)
@@ -1591,7 +2216,16 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             }
             foreach (var (slot, entries) in ports.Entries)
             {
-                if (!slot.EndsWith("|top", StringComparison.Ordinal)) continue;
+                if (!slot.EndsWith("|top", StringComparison.Ordinal))
+                {
+                    foreach (var port in entries.Values)
+                    {
+                        if (port.Key is not Connector { Underpass: { } lane } through || slot != Slot(through.UpperId!, "bottom")) continue;
+                        var vertical = Math.Max(lane.Low, Math.Min(lane.High, port.X));
+                        if (Fits(through.UpperId!, "bottom", port, vertical)) port.X = vertical;
+                    }
+                    continue;
+                }
                 var lowerId = slot.Split('|')[0];
                 if (OnSpine(lowerId)) continue;
                 // Validate the final group, since neighboring ports may move together.
@@ -1600,6 +2234,26 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 var state = Get(lowerId);
                 var targets = group.Select(port => port.Key is Connector { Kind: "single" } connector
                     ? ports.Get(Slot(connector.UpperId!, "bottom"))?.Get(port.Key)?.X : null).ToList();
+                // Move a complete bundle within the overlap of both cards before
+                // introducing bends. Keep the upper ports clear of unrelated exits.
+                if (group.Count > 1 && targets.All(x => x is { } value && double.IsFinite(value))
+                    && group.All(port => ((Connector)port.Key).UpperId == ((Connector)group[0].Key).UpperId))
+                {
+                    var upperId = ((Connector)group[0].Key).UpperId!;
+                    var shift = Math.Max(state.X + Layout.PORT_PAD - targets[0]!.Value,
+                        Math.Min(0, state.X + state.Width - Layout.PORT_PAD - targets[^1]!.Value));
+                    var upperPorts = ports.Get(Slot(upperId, "bottom"))!;
+                    var upper = Get(upperId);
+                    if (shift != 0 && targets.Select((target, i) => target!.Value is var x
+                        && x + shift >= upper.X + Layout.PORT_PAD && x + shift <= upper.X + upper.Width - Layout.PORT_PAD
+                        && x + shift >= state.X + Layout.PORT_PAD && x + shift <= state.X + state.Width - Layout.PORT_PAD
+                        && upperPorts.Values.All(port => group.Any(own => own.Key == port.Key) || Math.Abs(port.X - x - shift) >= 12)
+                        && (i == 0 || x - targets[i - 1]!.Value >= 12)).All(ok => ok))
+                    {
+                        for (var i = 0; i < group.Count; i++) group[i].X = upperPorts.Get(group[i].Key)!.X = targets[i]!.Value + shift;
+                        continue;
+                    }
+                }
                 if (targets.Select((x, index) => x is { } value && double.IsFinite(value)
                     && value >= state.X + Layout.PORT_PAD - 8 && value <= state.X + state.Width - Layout.PORT_PAD + 8
                     && (index == 0 || value - targets[index - 1]!.Value >= 12)).All(ok => ok))
@@ -1638,7 +2292,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
 
         // Greedy interval tracks for one gap, trying several orderings and keeping
         // the one with the fewest crossings.
-        static int AssignTracks(List<Run> runs)
+        int AssignTracks(List<Run> runs)
         {
             var needs = runs.Where(run => !run.Straight).ToList();
             if (needs.Count == 0) return 0;
@@ -1668,7 +2322,14 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 foreach (var run in ordering)
                 {
                     var track = 0;
-                    while (track < tracks.Count && tracks[track].Any(other => other.Lo - 10 < run.Hi && run.Lo < other.Hi + 10)) track += 1;
+                    bool Overlaps(Run other) => other.Lo - 10 < run.Hi && run.Lo < other.Hi + 10;
+                    // Backfilling a track above an overlapping peer can cross both
+                    // of its risers. Preserve the chosen order when reflowing.
+                    if (reflow)
+                    {
+                        foreach (var (peer, earlier) in assignment.Entries) if (Overlaps(peer)) track = Math.Max(track, earlier + 1);
+                    }
+                    else while (track < tracks.Count && tracks[track].Any(Overlaps)) track += 1;
                     if (track == tracks.Count) tracks.Add([]);
                     tracks[track].Add(run);
                     assignment.Set(run, track);
@@ -1715,13 +2376,14 @@ public sealed class LifecycleRenderer : IDiagramRenderer
         // Labels sit beside the segment that enters the target (or leaves the lower
         // row), above main-path arrows, and on arc and lower-loop runs. Every
         // candidate keeps clear of other routes, states and labels.
-        (JsMap<Transition, Placed> PlacedLabels, List<Transition> UnplacedLabels, JsSet<Transition> HorizontalOnly) PlaceLabels(JsMap<Transition, Route> routes, double contentRight)
+        (JsMap<Transition, Placed> PlacedLabels, List<Transition> UnplacedLabels, JsSet<Transition> HorizontalOnly) PlaceLabels(
+            JsMap<Transition, Route> routes, double contentRight, bool avoidMarkers)
         {
             var placedLabels = new JsMap<Transition, Placed>();
             var unplacedLabels = new List<Transition>();
             var horizontalOnly = new JsSet<Transition>();
             JsMap<Transition, ArrowheadMarker?>? arrowheads = null;
-            if (compactSpine)
+            if (avoidMarkers)
             {
                 arrowheads = new();
                 foreach (var (edge, route) in routes.Entries) arrowheads.Set(edge, DrawnTransition(edge, route.Points).Marker);
@@ -1742,10 +2404,13 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             {
                 var route = routes.Get(transition);
                 if (route is null || route.LabelMode == "none" || !HasLabel(transition)) continue;
-                var (width, height) = LabelBox(transition);
+                var box = LabelBox(transition);
+                var (width, height) = (box.Width, box.Height);
                 var (start, end) = (route.Points[route.Segment], route.Points[route.Segment + 1]);
                 var candidates = new List<Placed>();
-                Placed At(double cx, double cy) => new(cx - width / 2, cy - height / 2, width, height, cx, cy);
+                // A route may be shared with a rejected bypass candidate. Keep the
+                // plate's permission to cover its own stroke local to this placement.
+                Placed At(double cx, double cy, bool? onRoute = null) => new(cx - width / 2, cy - height / 2, width, height, cx, cy, onRoute ?? route.LabelMode == "on");
                 if (route.LabelMode == "above")
                 {
                     var mid = (start.X + end.X) / 2;
@@ -1790,22 +2455,34 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                         var sides = x <= rowState.Cx ? (int[])[-1, 1] : [1, -1];
                         foreach (var side in sides)
                         {
-                            foreach (var shift in (double[])[0, -10, 10]) candidates.Add(At(x + side * (Layout.LABEL_GAP + width / 2), mid + shift));
+                            foreach (var shift in reflow ? (double[])[0, -10, 10, -22, 22, -36, 36, -52, 52, -68, 68] : [0, -10, 10])
+                            {
+                                if (reflow && Math.Abs(shift) > Math.Abs(b.Y - a.Y) / 2 - Layout.LABEL_GAP) continue;
+                                candidates.Add(At(x + side * (Layout.LABEL_GAP + width / 2), mid + shift) with { Side = side });
+                            }
                         }
                     }
                     var horizontal = route.Points.Skip(1).Select((point, index) => (A: route.Points[index], B: point)).Cast<(Pt A, Pt B)?>()
                         .FirstOrDefault(pair => Math.Abs(pair!.Value.A.Y - pair.Value.B.Y) < 0.5 && Math.Abs(pair.Value.A.X - pair.Value.B.X) > width + 8);
-                    if (horizontal is { } h) candidates.Add(At((h.A.X + h.B.X) / 2, h.A.Y));
+                    if (horizontal is var (from, to) && reflow && route.Bracket is null && Math.Abs(from.X - to.X) > width + 2 * Layout.CORNER)
+                    {
+                        foreach (var fraction in (double[])[0.5, 0.35, 0.65, 0.2, 0.8])
+                        {
+                            var cx = from.X + (to.X - from.X) * fraction;
+                            if (Math.Min(Math.Abs(from.X - cx), Math.Abs(to.X - cx)) < width / 2 + Layout.CORNER) continue;
+                            candidates.Add(At(cx, from.Y, true));
+                        }
+                    }
                 }
                 var otherSegments = Others(transition).SelectMany(SegmentsOf).ToList();
                 var ownSegments = Siblings(transition).SelectMany(SegmentsOf).ToList();
-                bool InX(Placed rect) => rect.X >= 8 && rect.X + rect.Width <= contentRight + Layout.MARGIN_X - 8;
+                bool InX(Placed rect) => rect.X >= 8 && rect.X + rect.Width <= contentRight + marginX - 8;
                 bool Clear(Placed rect) => rect.Y >= 4
                     && states.Values.All(state => !Geometry.RectsOverlap(rect, state.Rect, 4))
                     && placedLabels.Values.All(other => !Geometry.RectsOverlap(rect, other, 4))
                     && !(markers?.Any(marker => Arrowhead.MaskCoversArrowhead(rect, marker)) ?? false)
-                    && otherSegments.All(segment => (Geometry.SegmentRectClearance(segment, rect) ?? double.PositiveInfinity) >= Layout.CLEARANCE)
-                    && (route.LabelMode == "on" || ownSegments.All(segment => (Geometry.SegmentRectClearance(segment, rect) ?? double.PositiveInfinity) >= Layout.LABEL_GAP - 1));
+                    && otherSegments.All(segment => (Geometry.SegmentRectClearance(segment, rect) ?? double.PositiveInfinity) >= (reflow ? 7 : Layout.CLEARANCE))
+                    && (rect.OnRoute || ownSegments.All(segment => (Geometry.SegmentRectClearance(segment, rect) ?? double.PositiveInfinity) >= Layout.LABEL_GAP - 1));
                 var chosen = candidates.Cast<Placed?>().FirstOrDefault(candidate => InX(candidate!.Value) && Clear(candidate.Value));
                 var clearLoopLabel = chosen is null && route.AlignLoopLabel ? candidates.Cast<Placed?>().FirstOrDefault(candidate => Clear(candidate!.Value)) : null;
                 if (chosen is { } placed) placedLabels.Set(transition, placed);
@@ -1840,19 +2517,22 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 diagnostics.Add(diagnostic);
                 problems.Add(diagnostic.Message);
             }
-            if (states.Count != authoredStates.Count)
+            void AddDuplicates(string collection, string code, string rule, string fix, List<string?> ids)
             {
-                foreach (var duplicate in DiagnosticSink.DuplicateDeclarationDiagnostics("lifecycle", "states",
-                    [.. authoredStates.Select(state => state.Source.Str("id"))], _ => "State ids must be unique."))
+                foreach (var duplicate in DiagnosticSink.DuplicateDeclarationDiagnostics("lifecycle", collection, ids, _ => rule))
                 {
                     var evidence = new JsonObject();
                     if (duplicate.Evidence["duplicateId"] is { } duplicateId) evidence["id"] = duplicateId.DeepClone();
                     evidence["firstPath"] = duplicate.Evidence["firstPath"]!.DeepClone();
                     evidence["duplicatePath"] = duplicate.Evidence["duplicatePath"]!.DeepClone();
-                    Add("lifecycle/duplicate-state", duplicate.Message, new JsonObject { ["collection"] = "states", ["path"] = duplicate.Path },
-                        ["give every state a unique id"], evidence);
+                    Add(code, duplicate.Message, new JsonObject { ["collection"] = collection, ["path"] = duplicate.Path }, [fix], evidence);
                 }
             }
+            if (states.Count != authoredStates.Count)
+                AddDuplicates("states", "lifecycle/duplicate-state", "State ids must be unique.", "give every state a unique id", [.. authoredStates.Select(state => state.Source.Str("id"))]);
+            var authoredGroups = lifecycle["groups"].AsArrayOrEmpty().ToList();
+            if (groupLabels.Count != authoredGroups.Count)
+                AddDuplicates("groups", "lifecycle/duplicate-group", "Group ids must be unique.", "give every group a unique id", [.. authoredGroups.Select(group => group.Str("id"))]);
             for (var index = 0; index < mainPath.Count; index++)
             {
                 var id = mainPath[index];
@@ -1904,9 +2584,17 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             for (var index = 0; index < authoredStates.Count; index++)
             {
                 var state = authoredStates[index];
+                if (state.Source.ContainsKey("group") && !groupLabels.Has(state.Source.Str("group") ?? "undefined"))
+                {
+                    Add("lifecycle/unknown-group", $"State \"{state.Id}\" uses unknown group \"{state.Source.Str("group")}\".",
+                        new JsonObject { ["collection"] = "states", ["path"] = $"/states/{N(index)}/group" },
+                        ["declare the group in groups[], or remove the group reference from this state"],
+                        new JsonObject { ["unknownGroupId"] = state.Source["group"]?.DeepClone() });
+                }
                 var brandRail = BrandMarks.BrandTopRailProblem(state.Brand, state.Id, state.Label, PreferredWidth(state), Layout.LabelMinimum, "State");
                 if (brandRail is not null) problems.Add(brandRail);
-                foreach (var (field, name, minimum) in (ValueTuple<string, string, double>[])[("label", "Label", Layout.LabelMinimum), ("sublabel", "Sublabel", Layout.SublabelMinimum), ("tag", "Tag", Layout.TagMinimum)])
+                // Preserve the v3 input limits independently of the larger rendered cards.
+                foreach (var (field, name, minimum) in (ValueTuple<string, string, double>[])[("label", "Label", 10), ("sublabel", "Sublabel", 8), ("tag", "Tag", 7)])
                 {
                     var value = state.Source.Str(field);
                     var needed = Math.Ceiling(TextFit.MinimumNodeTextWidth(value ?? "", minimum));
@@ -2003,10 +2691,21 @@ public sealed class LifecycleRenderer : IDiagramRenderer
                 (changes, mutate) => verifyReference.Verify(changes, mutate));
         }
 
+        double ContentHeight(State state) => Layout.BASE_STATE_HEIGHT + 17 * (wrapped.Get(state.Id)?.Count ?? 0);
+
+        double HeightLimit(State state) => Math.Max(ContentHeight(state) * 1.6, ContentHeight(state) + 2 * Layout.PORT_STEP);
+
         void ValidateLayout()
         {
             var problems = new List<string>();
             var diagnostics = new List<Diagnostic>();
+            if (states.Values.FirstOrDefault(state => state.Height > HeightLimit(state)) is { } tall)
+            {
+                var message = $"Transition ports exceed the height budget for state \"{tall.Id}\".";
+                problems.Add(message);
+                diagnostics.Add(new("lifecycle/crowded-side-transitions", Severity.Error, message,
+                    new JsonObject { ["diagramType"] = "lifecycle", ["collection"] = "states", ["id"] = tall.Id }, new JsonObject(), [], null));
+            }
             // The common width factor cancels when comparing the two text lines.
             static string WidthDriver(Transition transition)
             {
@@ -2063,9 +2762,11 @@ public sealed class LifecycleRenderer : IDiagramRenderer
 
         List<LegendEntry> LegendCatalog()
         {
-            var catalog = LegendKinds.Select(kind => new LegendEntry(kind, ctx.Locale.Translate(locale, $"legend.lifecycle.{kind}"), SwatchWidth: kind == "start" ? 26 : null)).ToList();
             var presentKinds = new JsSet<string>();
             foreach (var state in states.Values) if (state.Type is { } type) presentKinds.Add(type);
+            // The initial marker is always present, but only a real state can drive a Lens.
+            var catalog = LegendKinds.Select(kind => new LegendEntry(kind, ctx.Locale.Translate(locale, $"legend.lifecycle.{kind}"),
+                Interactive: presentKinds.Has(kind), SwatchWidth: kind == "start" ? 26 : null)).ToList();
             presentKinds.Add("start");
             var config = meta.Obj("legend");
             // The start marker and final ring remain meaningful in a change review.
@@ -2086,58 +2787,49 @@ public sealed class LifecycleRenderer : IDiagramRenderer
 
         // ---------------------------------------------------------------- render
 
+        void ExposeReturnRails(Func<double, double> heightForBottom)
+        {
+            var (placedLabels, routes) = (geometry.PlacedLabels, geometry.Routes);
+            List<RouteInk>? paths = null;
+            foreach (var (edge, rect) in placedLabels.Entries.ToList())
+            {
+                if (!rect.OnRoute) continue;
+                var route = routes.Get(edge)!;
+                if (route.Points.Count != 4 || route.Segment != 1) continue;
+                var (a, b, c, d) = (route.Points[0], route.Points[1], route.Points[2], route.Points[3]);
+                var side = Math.Sign(b.Y - a.Y);
+                if (side == 0 || side != Math.Sign(c.Y - d.Y) || Math.Abs(b.X - c.X) >= InlineReturnSpan(rect.Width)) continue;
+                var cy = b.Y + side * (Layout.LABEL_GAP + rect.Height / 2);
+                var next = rect with { Cy = cy, Y = cy - rect.Height / 2, OnRoute = false, OutsideReturn = true };
+                if (next.Y < 4 || states.Values.Select(state => state.Rect).Concat(geometry.Frames.Select(frame => frame.Rect)).Any(box => Geometry.RectsOverlap(next, box, 4))
+                    || placedLabels.Entries.Any(other => other.Key != edge && Geometry.RectsOverlap(next, other.Value, 4))) continue;
+                paths ??= routes.Entries.Select(entry => DrawnTransition(entry.Key, entry.Value.Points)).ToList();
+                if (paths.Any(ink => Arrowhead.MaskCoversArrowhead(next, ink.Marker)
+                    || RouteCrossings.DrawnPathRectClearance(ink.Path, next, Layout.LABEL_GAP) < Layout.LABEL_GAP - 0.0001)) continue;
+                placedLabels.Set(edge, next);
+                if (next.Y + next.Height > geometry.ContentBottom)
+                {
+                    geometry.ContentBottom = next.Y + next.Height;
+                    viewBox = [viewBox[0], heightForBottom(geometry.ContentBottom)];
+                }
+            }
+        }
+
         string RenderState(State state)
         {
             var fill = state.Type is { } fillType && TypeClass.TryGetValue(fillType, out var f) ? f : TypeClass["neutral"];
             var accent = state.Type is { } accentType && TextClass.TryGetValue(accentType, out var a) ? a : "t-muted";
-            var hasSub = state.Sublabel is not null && state.Sublabel != "";
-            var (labelFont, sublabelFont, tagFont) = Fonts(state, state.Width);
-            // Baselines keep each row's full glyph box (ascent and descent) separate.
-            var (labelY, sublabelY, tagY) = hasSub && Truthy(state.Tag) ? (23.0, 40.0, 55.0) : hasSub ? (27, 45, 0) : Truthy(state.Tag) ? (29, 0, 50) : (37, 0, 0);
-            var textOffset = (state.Height - Layout.STATE_H) / 2;
-            var textRows = new List<LabelRow> { new(state.Label ?? "", labelFont, labelY + textOffset) };
-            if (hasSub) textRows.Add(new(state.Sublabel!, sublabelFont, sublabelY + textOffset));
-            if (Truthy(state.Tag)) textRows.Add(new(state.Tag!, tagFont, tagY + textOffset));
-            var labelLayout = TextFit.NodeLabelLayout(state.Width, state.Height, textRows, "left",
-                brand: state.Brand is not null, source: SourceBadgeFor(state.Id), step: state.Step ?? "");
-            var sub = hasSub
-                ? $"\n          <text data-detail=\"context\" x=\"{N(state.Cx)}\" y=\"{N(state.Y + labelLayout.Ys[1])}\" class=\"t-muted\" font-size=\"{N(sublabelFont)}\" text-anchor=\"middle\">{Utils.Esc(state.Sublabel)}</text>"
-                : "";
-            var tag = Truthy(state.Tag)
-                ? $"\n          <text data-detail=\"fine\" x=\"{N(state.Cx)}\" y=\"{N(state.Y + labelLayout.Ys[hasSub ? 2 : 1])}\" class=\"{accent}\" font-size=\"{N(tagFont)}\" text-anchor=\"middle\">{Utils.Esc(state.Tag)}</text>"
-                : "";
-            var icon = state.Icon ?? (state.Type is { } quietType && QuietTypes.Contains(quietType) ? (IsFinal(state) ? "stop" : "none") : null);
-            var step = Truthy(state.Step)
-                ? $"\n          <text data-detail=\"fine\" x=\"{N(state.X + 23)}\" y=\"{N(state.Y + 14)}\" class=\"{accent}\" font-size=\"{N(Layout.StepFont)}\" font-weight=\"700\">{Utils.Esc(state.Step)}</text>"
-                : "";
-            var brand = state.Brand is { } mark ? BrandMarks.RenderBrandMark(mark, state.X + state.Width - 22, state.Y + 6) : "";
-            var initial = state.Id == (mainPath.Count > 0 ? mainPath[0] : null)
+            var initial = state.Id == mainPath[0]
                 ? $"\n          <g aria-hidden=\"true\" data-lifecycle-initial-marker=\"\">{InitialMarkerShape(state.X - 26, state.X - 1, state.Cy)}</g>"
                 : "";
             var finalBorder = IsFinal(state)
-                ? $"\n          <rect x=\"{N(state.X + 3)}\" y=\"{N(state.Y + 3)}\" width=\"{N(state.Width - 6)}\" height=\"{N(state.Height - 6)}\" rx=\"5\" class=\"{fill}\" style=\"fill: none\" stroke-width=\"1\"/>"
+                ? $"\n          <rect data-lifecycle-final-ring=\"\" x=\"{N(state.X + 3)}\" y=\"{N(state.Y + 3)}\" width=\"{N(state.Width - 6)}\" height=\"{N(state.Height - 6)}\" rx=\"5\" class=\"{fill}\" style=\"fill: none\" stroke-width=\"1\"/>"
                 : "";
-            var drilldowns = SvgAttrs.ResolveNodeDrilldowns(state.Source["drilldowns"], state.Source["href"], state.Source["label"]);
-            var passport = new JsonObject { ["drilldowns"] = drilldowns.DeepClone() };
-            if (state.Source["href"] is { } href) passport["href"] = href.DeepClone();
-            if (state.Source["type"] is { } kind) passport["kind"] = kind.DeepClone();
-            if (state.Source["sublabel"] is { } sublabelNode) passport["sublabel"] = sublabelNode.DeepClone();
-            if (state.Source["tag"] is { } tagNode) passport["tag"] = tagNode.DeepClone();
-            passport["context"] = ctx.Locale.Translate(locale, "node.context.lifecycle");
-            if (BrandMarks.BrandMetadataFor(state.Brand) is { } brandMetadata)
-                foreach (var (key, value) in brandMetadata) passport[key] = value?.DeepClone();
-            var drilldownMark = drilldowns.Count > 0 ? $"\n          {SvgAttrs.RenderDrilldownMark(state.X, state.Y, state.Width, state.Height)}" : "";
-            var badgePos = ChangeMarks.NodeChangeBadgePos(new Rect(state.X, state.Y, state.Width, state.Height), rx: 8, rightInset: brand.Length > 0 ? 26 : 0);
-            var changeBadge = ChangeMarks.RenderChangeBadge(state.Source, badgePos.X, badgePos.Y);
-            var badge = changeBadge.Length > 0 ? $"\n          {changeBadge}" : "";
-            var label = state.Label ?? "";
-            return SvgAttrs.WrapSingleChildAnchor($"        <g {SvgAttrs.FocusNodeAttrs(state.Id, label, passport, locale, ctx)}{ChangeMarks.ChangeNodeAttrs(changeReview, state.Source)}>\n"
-                + $"          {SvgAttrs.FocusNodeTitle(label, passport)}\n"
-                + $"          <rect x=\"{N(state.X)}\" y=\"{N(state.Y)}\" width=\"{N(state.Width)}\" height=\"{N(state.Height)}\" rx=\"8\" class=\"c-mask\"/>\n"
-                + $"          <rect x=\"{N(state.X)}\" y=\"{N(state.Y)}\" width=\"{N(state.Width)}\" height=\"{N(state.Height)}\" rx=\"8\" class=\"{fill}\"{SvgAttrs.AnimateAttr(meta, "node", stateSteps.Has(state.Id) ? stateSteps.Get(state.Id) : null)} stroke-width=\"1.5\"/>{finalBorder}{initial}\n"
-                + $"          {Utils.RenderSemanticSigil(state.Type ?? "", state.X + 6, state.Y + labelLayout.SigilY, labelLayout.SigilSize, icon)}{(brand.Length > 0 ? $"\n          {brand}" : "")}{step}\n"
-                + $"          <text data-node-label=\"\"{(hasSub ? " data-detail-anchor=\"\"" : "")} x=\"{N(state.X + labelLayout.X)}\" y=\"{N(state.Y + labelLayout.Ys[0])}\" class=\"t-primary\" font-size=\"{N(labelFont)}\" font-weight=\"600\" text-anchor=\"middle\">{Utils.Esc(state.Label)}</text>{sub}{tag}{drilldownMark}{badge}\n"
-                + "        </g>", drilldowns);
+            var group = state.Source.Str("group") is { } id ? groupLabels.Get(id) : null;
+            return NodeCard.Render(ctx, state.Source, state.Rect, StateLabels(state), changeReview,
+                Truthy(group) ? group : ctx.Locale.Translate(locale, "node.context.lifecycle"),
+                stateSteps.Has(state.Id) ? stateSteps.Get(state.Id) : null, state.Brand,
+                extra: finalBorder + initial, stepDetail: "context", fill: fill, accent: accent);
         }
 
         string VariantOf(Transition transition)
@@ -2148,15 +2840,16 @@ public sealed class LifecycleRenderer : IDiagramRenderer
 
         double TransitionStrokeWidth(Transition transition) => VariantOf(transition) == "emphasis" ? 1.8 : 1.2;
 
-        string RenderTransition(Transition transition, int index)
+        string RenderTransition(Transition transition, int index, IReadOnlySet<int> ports)
         {
             var route = geometry.Routes.Get(transition)!;
             var variant = VariantOf(transition);
-            var (cls, marker) = Geometry.ArrowClassMap.TryGetValue(variant, out var arrow) ? arrow : Geometry.ArrowClassMap["default"];
+            var (cls, fallback) = Geometry.ArrowClassMap.TryGetValue(variant, out var arrow) ? arrow : Geometry.ArrowClassMap["default"];
+            var marker = ChangeMarks.ChangeMarkerFor(transition.Source, fallback, changeReview);
             var strokeWidth = TransitionStrokeWidth(transition);
-            var d = Geometry.RoundedPath(route.Points, Layout.CORNER);
+            var d = ConnectorStyle.ConnectorPath(route.Points, Layout.CORNER);
             var junction = route.Bracket is not null ? $" data-composition-junction=\"{Utils.Esc(route.Bracket.Key.Replace(NUL, '+'))}\"" : "";
-            var edge = $"          <path {SvgAttrs.FocusEdgeAttrs(transition.From, transition.To, LabelOrNote(transition), N(index), transition.Id)}{ChangeMarks.ChangeEdgeAttrs(changeReview, transition.Source)} data-composition-points=\"{Geometry.RoutePointsValue(route.Points)}\" data-composition-crossover=\"halo\" data-composition-independent=\"true\"{junction} d=\"{d}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"{N(strokeWidth)}\" marker-end=\"url(#{ChangeMarks.ChangeMarkerFor(transition.Source, marker, changeReview)})\"/>";
+            var edge = $"          <path {SvgAttrs.FocusEdgeAttrs(transition.From, transition.To, LabelOrNote(transition), N(index), transition.Id)}{ChangeMarks.ChangeEdgeAttrs(changeReview, transition.Source)} data-composition-points=\"{Geometry.RoutePointsValue(route.Points)}\" data-composition-crossover=\"halo\" data-composition-independent=\"true\"{junction} d=\"{d}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(meta, "edge", index)} stroke-width=\"{N(strokeWidth)}\"{ConnectorStyle.PortMarkerAttr(ports, index, marker)} marker-end=\"url(#{marker})\"/>";
             var underlay = $"          <path data-graph-role=\"automatic-crossover-underlay\" d=\"{d}\" fill=\"none\" stroke=\"var(--mask)\" stroke-width=\"{N(strokeWidth + 4)}\" stroke-linecap=\"round\" stroke-linejoin=\"round\" pointer-events=\"none\"/>";
             return $"        <g data-graph-role=\"automatic-crossover\" style=\"--step:{N(index)}\">\n{underlay}\n{edge}\n        </g>";
         }
@@ -2169,15 +2862,31 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             var accent = variant == "default" ? "t-muted" : Geometry.EdgeLabelAccent(variant);
             var baseline = rect.Y + (Truthy(transition.Label) ? 11.5 : 11);
             var prefix = ChangeMarks.RenderChangeEdgePrefix(transition.Source);
-            var label = Truthy(transition.Label)
-                ? $"\n          <text x=\"{N(rect.Cx)}\" y=\"{N(baseline)}\" class=\"{accent}\" font-size=\"{N(Layout.LABEL_FONT)}\" text-anchor=\"middle\">{prefix}{Utils.Esc(transition.Label)}</text>"
+            var box = LabelBox(transition);
+            var (labels, notes) = (box.Labels, box.Notes);
+            var both = labels.Count > 0 && notes.Count > 0;
+            var label = labels.Count > 0
+                ? $"\n          <text x=\"{N(rect.Cx)}\" y=\"{N(baseline)}\" class=\"{accent}\" font-size=\"{N(Layout.LABEL_FONT)}\" text-anchor=\"middle\">{WrappedLines.LineSpans(labels, rect.Cx, Layout.LINE_STEP, prefix)}</text>"
                 : "";
-            var note = Truthy(transition.Note)
-                ? $"\n          <text data-detail=\"fine\" x=\"{N(rect.Cx)}\" y=\"{N(baseline + (Truthy(transition.Label) ? 12 : 0))}\" class=\"t-muted\" font-size=\"{N(Layout.NOTE_FONT)}\" text-anchor=\"middle\">{(!Truthy(transition.Label) ? prefix : "")}{Utils.Esc(transition.Note)}</text>"
+            var note = notes.Count > 0
+                ? $"\n          <text data-detail=\"fine\" x=\"{N(rect.Cx)}\" y=\"{N(baseline + labels.Count * Layout.LINE_STEP)}\" class=\"t-muted\" font-size=\"{N(Layout.NOTE_FONT)}\" text-anchor=\"middle\">{WrappedLines.LineSpans(notes, rect.Cx, Layout.LINE_STEP, labels.Count > 0 ? "" : prefix)}</text>"
                 : "";
-            return $"        <g data-detail=\"{(Truthy(transition.Label) ? "context" : "fine")}\" {SvgAttrs.FocusEdgeAttrs(transition.From, transition.To, LabelOrNote(transition), N(index), transition.Id)}{ChangeMarks.ChangeEdgeAttrs(changeReview, transition.Source)}>\n"
-                + $"          <rect x=\"{N(rect.X)}\" y=\"{N(rect.Y)}\" width=\"{N(rect.Width)}\" height=\"{N(rect.Height)}\" rx=\"4\" class=\"c-mask\"/>{label}{note}\n"
+            var clip = both ? SvgAttrs.ReadLabelClipAttr(rect.Width, rect.Height, box.ReadWidth, box.ReadHeight,
+                reflow || notes.Count > 1 || rect.OutsideReturn ? ReadOffset(geometry.Routes.Get(transition)!, rect, box) : null) : "";
+            var readPill = both ? SvgAttrs.ReadLabelPillAttr(rect, box.ReadWidth, box.ReadHeight) : "";
+            var pill = ConnectorStyle.EdgeLabelPillAttrs(rect.Height, variant);
+            return $"        <g data-detail=\"{(Truthy(transition.Label) ? "context" : "fine")}\" {SvgAttrs.FocusEdgeAttrs(transition.From, transition.To, LabelOrNote(transition), N(index), transition.Id)}{ChangeMarks.ChangeEdgeAttrs(changeReview, transition.Source)}{clip}>\n"
+                + $"          <rect x=\"{N(rect.X)}\" y=\"{N(rect.Y)}\" width=\"{N(rect.Width)}\" height=\"{N(rect.Height)}\" rx=\"{N(pill.Rx)}\" class=\"{pill.ClassName}\"{readPill}/>{label}{note}\n"
                 + "        </g>";
+        }
+
+        // Hide the note without leaving the trigger floating several lines from
+        // the stroke. The read plate always remains inside the full measured box.
+        static Pt ReadOffset(Route route, Placed rect, Caption box)
+        {
+            var dy = rect.Height - box.ReadHeight;
+            if (route.LabelMode == "above" || rect.OutsideReturn) return new(0, rect.Cy < route.Points[route.Segment].Y ? dy : 0);
+            return new(-rect.Side * (rect.Width - box.ReadWidth) / 2, dy / 2);
         }
 
         static string InitialMarkerShape(double dotX, double tipX, double y) =>
@@ -2207,13 +2916,17 @@ public sealed class LifecycleRenderer : IDiagramRenderer
 
         string RenderScene()
         {
-            var junctions = string.Join("\n", geometry.Junctions.Select(junction => $"        <circle cx=\"{N(junction.Point.X)}\" cy=\"{N(junction.Point.Y)}\" r=\"2.6\" data-lifecycle-junction=\"\" style=\"fill: var(--arrow)\" aria-hidden=\"true\"/>"));
-            var frames = string.Join("\n", geometry.Frames.Select(rect => $"        <rect x=\"{N(rect.X)}\" y=\"{N(rect.Y)}\" width=\"{N(rect.Width)}\" height=\"{N(rect.Height)}\" rx=\"14\" data-lifecycle-frame=\"\" fill=\"none\" stroke=\"var(--arrow)\" stroke-opacity=\"0.55\" stroke-width=\"1\" stroke-dasharray=\"1.5 3.5\" stroke-linecap=\"round\" aria-hidden=\"true\"/>"));
-            var fitCards = lifecycle.Arr("cards") is { Count: > 0 } ? " data-reader-fit-cards=\"\"" : "";
+            var junctions = string.Join("\n", geometry.Junctions.Select(junction => $"        <circle cx=\"{N(junction.Point.X)}\" cy=\"{N(junction.Point.Y)}\" r=\"{N(ConnectorStyle.JunctionDotRadius)}\" data-lifecycle-junction=\"\" data-connector-junction=\"branch\" data-junction-keys=\"{string.Join(" ", junction.Members.Select(member => N(member.Index)))}\" class=\"m-default\" stroke=\"var(--mask)\" stroke-width=\"{N(ConnectorStyle.JunctionHaloWidth * 2)}\" paint-order=\"stroke\" aria-hidden=\"true\"/>"));
+            var ports = ConnectorStyle.PortDotRoutes([.. transitions.Select(transition => geometry.Routes.Get(transition)?.Points)]);
+            var frames = string.Join("\n", geometry.Frames.Select(frame => $"        <rect x=\"{N(frame.Rect.X)}\" y=\"{N(frame.Rect.Y)}\" width=\"{N(frame.Rect.Width)}\" height=\"{N(frame.Rect.Height)}\" rx=\"14\" data-lifecycle-frame=\"\"{(frame.Direction is { } direction ? $" data-terminal-flow=\"{direction}\"" : "")} fill=\"none\" stroke=\"var(--arrow)\" stroke-opacity=\"0.55\" stroke-width=\"1\" stroke-dasharray=\"1.5 3.5\" stroke-linecap=\"round\" aria-hidden=\"true\"/>"));
+            var fitCards = grid is null && lifecycle.Arr("cards") is { Count: > 0 } ? " data-reader-fit-cards=\"\"" : "";
+            var reading = $" data-reader-min-text=\"{N(smallestText)}\" data-reader-primary-text=\"{N(Layout.LabelMinimum)}\"";
             var sb = new StringBuilder();
-            sb.Append($"      <svg viewBox=\"0 0 {N(viewBox[0])} {N(viewBox[1])}\" data-reader-fit=\"intrinsic-height\"{fitCards} data-lifecycle-layout=\"main-path-v3\" {SvgAttrs.SvgRootAttrs(ctx)} data-motion-choreography=\"walk\">\n");
+            sb.Append($"      <svg viewBox=\"0 0 {N(viewBox[0])} {N(viewBox[1])}\" data-reader-fit=\"width-first\"{fitCards}{reading} data-lifecycle-layout=\"main-path-v3\" {SvgAttrs.SvgRootAttrs(ctx)} data-motion-choreography=\"walk\">\n");
+            if (legendEntries.Count > 0) sb.Append("        <style>svg[data-lifecycle-layout] [data-legend-count-badge] text { font-size: 10px }</style>");
+            sb.Append('\n');
             sb.Append(SvgAttrs.SvgAccessibleText(ctx, "lifecycle")).Append('\n');
-            sb.Append(Utils.RenderDefinitions(ChangeMarks.ChangeMarkerDefinitions(changeReview))).Append('\n');
+            sb.Append(Utils.RenderDefinitions(ChangeMarks.ChangeMarkerDefinitions(changeReview, connector: true), connector: true)).Append('\n');
             sb.Append('\n');
             sb.Append("        <!-- Background Grid -->\n");
             sb.Append("        <rect width=\"100%\" height=\"100%\" fill=\"url(#grid)\" />\n");
@@ -2222,7 +2935,7 @@ public sealed class LifecycleRenderer : IDiagramRenderer
             sb.Append(frames).Append('\n');
             sb.Append('\n');
             sb.Append("        <!-- Transition paths -->\n");
-            sb.Append(string.Join("\n", transitions.Select(RenderTransition))).Append('\n');
+            sb.Append(string.Join("\n", transitions.Select((transition, index) => RenderTransition(transition, index, ports)))).Append('\n');
             sb.Append(junctions).Append('\n');
             sb.Append('\n');
             sb.Append("        <!-- States -->\n");

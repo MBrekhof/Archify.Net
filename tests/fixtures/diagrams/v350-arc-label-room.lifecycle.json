@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-27.html"
+  },
+  "mainPath": [
+    "a",
+    "b",
+    "c"
+  ],
+  "states": [
+    {
+      "id": "a",
+      "type": "active",
+      "label": "A"
+    },
+    {
+      "id": "b",
+      "type": "active",
+      "label": "B",
+      "tag": "timeout after 30s"
+    },
+    {
+      "id": "c",
+      "type": "active",
+      "label": "C"
+    },
+    {
+      "id": "x",
+      "type": "failure",
+      "label": "Aborted"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c",
+      "label": "retry with backoff timeout after 30s"
+    },
+    {
+      "from": "b",
+      "to": "a",
+      "label": "rollback if the review deadline expires",
+      "note": "confirm expiry"
+    },
+    {
+      "id": "review",
+      "from": "b",
+      "to": "b",
+      "label": "resolve after request review",
+      "note": "check request"
+    },
+    {
+      "from": "a",
+      "to": "x",
+      "label": "abort"
+    },
+    {
+      "from": "c",
+      "to": "x",
+      "label": "abort"
+    }
+  ]
+}

@@ -2464,6 +2464,153 @@
     "card": "v350 C6"
   },
   {
+    "name": "v350-blocked-pair.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-blocked-pair.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/blocked-pair.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-reflow-self-loops.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-reflow-self-loops.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/reflow-self-loops.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-reflow-branches.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-reflow-branches.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/reflow-branches.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-underpass-nesting.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-underpass-nesting.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/underpass-nesting.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-full-context.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-full-context.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/full-context.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-parallel-bundle.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-parallel-bundle.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/parallel-bundle.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-half-margin.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-half-margin.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/half-margin.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-short-rows.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-short-rows.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/short-rows.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-fit-sublabels.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-fit-sublabels.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/fit-sublabels.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-grid-beside-side-lanes.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-grid-beside-side-lanes.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/grid-beside-side-lanes.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-loop-lanes-rail.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-loop-lanes-rail.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/loop-lanes-rail.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-side-overflow.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-side-overflow.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/side-overflow.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-underpass-order.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-underpass-order.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/underpass-order.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-tight-short-rows.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-tight-short-rows.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/tight-short-rows.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-crossing-retry.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-crossing-retry.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/crossing-retry.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-frame-above-loops.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-frame-above-loops.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/frame-above-loops.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-short-arc-room.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-short-arc-room.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/short-arc-room.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-arc-label-room.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-arc-label-room.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/arc-label-room.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-outside-return-note.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-outside-return-note.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/outside-return-note.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-compact-row.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-compact-row.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/compact-row.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
+    "name": "v350-three-row-cards.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-three-row-cards.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/three-row-cards.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
     "name": "v350-tones.architecture",
     "type": "architecture",
     "input": "tests/fixtures/diagrams/v350-tones.architecture.json",

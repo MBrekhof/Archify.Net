@@ -1,0 +1,106 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-22.html"
+  },
+  "mainPath": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "states": [
+    {
+      "id": "a",
+      "type": "active",
+      "label": "A"
+    },
+    {
+      "id": "b",
+      "type": "active",
+      "label": "B"
+    },
+    {
+      "id": "c",
+      "type": "active",
+      "label": "C"
+    },
+    {
+      "id": "d",
+      "type": "active",
+      "label": "D"
+    },
+    {
+      "id": "x",
+      "type": "active",
+      "label": "x"
+    },
+    {
+      "id": "y",
+      "type": "active",
+      "label": "y"
+    },
+    {
+      "id": "z",
+      "type": "active",
+      "label": "z"
+    },
+    {
+      "id": "end",
+      "type": "success",
+      "label": "Done"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c"
+    },
+    {
+      "from": "c",
+      "to": "d"
+    },
+    {
+      "from": "a",
+      "to": "x",
+      "label": "Pause"
+    },
+    {
+      "from": "x",
+      "to": "b",
+      "label": "Resume"
+    },
+    {
+      "from": "b",
+      "to": "z",
+      "label": "Timeout"
+    },
+    {
+      "from": "a",
+      "to": "z",
+      "label": "Fail"
+    },
+    {
+      "from": "a",
+      "to": "y",
+      "label": "Close"
+    },
+    {
+      "from": "b",
+      "to": "y",
+      "label": "Cancel"
+    },
+    {
+      "from": "x",
+      "to": "end",
+      "label": "Stop"
+    }
+  ]
+}

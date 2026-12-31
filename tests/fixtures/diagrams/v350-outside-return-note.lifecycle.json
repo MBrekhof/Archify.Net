@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-15.html"
+  },
+  "mainPath": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "states": [
+    {
+      "id": "a",
+      "type": "active",
+      "label": "A"
+    },
+    {
+      "id": "b",
+      "type": "active",
+      "label": "B"
+    },
+    {
+      "id": "c",
+      "type": "active",
+      "label": "C"
+    },
+    {
+      "id": "d",
+      "type": "active",
+      "label": "D"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c"
+    },
+    {
+      "from": "c",
+      "to": "d"
+    },
+    {
+      "from": "a",
+      "to": "b",
+      "label": "retry",
+      "note": "condition 0"
+    },
+    {
+      "from": "a",
+      "to": "c",
+      "label": "resolve after request review",
+      "note": "condition 1"
+    },
+    {
+      "id": "audit",
+      "from": "c",
+      "to": "c",
+      "label": "Audit",
+      "note": "ID",
+      "variant": "dashed"
+    },
+    {
+      "id": "rollback",
+      "from": "c",
+      "to": "c",
+      "label": "rollback if the review deadline expires",
+      "note": "condition 2"
+    }
+  ]
+}

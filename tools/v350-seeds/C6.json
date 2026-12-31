@@ -681,5 +681,2828 @@
     }
    ]
   }
+ },
+ {
+  "type": "lifecycle",
+  "name": "blocked-pair",
+  "source": "upstream test suite; reflow: a pair of parallel transitions whose caption finds no room gets one more layout; frame padding 18",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-25.html"
+   },
+   "mainPath": [
+    "stopped",
+    "idle",
+    "queued",
+    "submitted",
+    "review",
+    "reported"
+   ],
+   "states": [
+    {
+     "id": "stopped",
+     "type": "active",
+     "label": "stopped"
+    },
+    {
+     "id": "idle",
+     "type": "active",
+     "label": "idle"
+    },
+    {
+     "id": "queued",
+     "type": "active",
+     "label": "queued"
+    },
+    {
+     "id": "submitted",
+     "type": "active",
+     "label": "submitted"
+    },
+    {
+     "id": "review",
+     "type": "active",
+     "label": "review"
+    },
+    {
+     "id": "reported",
+     "type": "active",
+     "label": "reported"
+    },
+    {
+     "id": "question",
+     "type": "active",
+     "label": "question"
+    },
+    {
+     "id": "interrupted",
+     "type": "active",
+     "label": "interrupted"
+    },
+    {
+     "id": "cancelled",
+     "type": "active",
+     "label": "cancelled"
+    }
+   ],
+   "transitions": [
+    {
+     "id": "step0",
+     "from": "stopped",
+     "to": "idle"
+    },
+    {
+     "id": "step1",
+     "from": "idle",
+     "to": "queued"
+    },
+    {
+     "id": "step2",
+     "from": "queued",
+     "to": "submitted",
+     "label": "就绪并认领"
+    },
+    {
+     "id": "step3",
+     "from": "submitted",
+     "to": "review"
+    },
+    {
+     "id": "step4",
+     "from": "review",
+     "to": "reported"
+    },
+    {
+     "id": "step5",
+     "from": "submitted",
+     "to": "question"
+    },
+    {
+     "id": "step6",
+     "from": "submitted",
+     "to": "interrupted"
+    },
+    {
+     "id": "step7",
+     "from": "interrupted",
+     "to": "submitted",
+     "label": "重启且已有投递记录"
+    },
+    {
+     "id": "step8",
+     "from": "interrupted",
+     "to": "queued"
+    },
+    {
+     "id": "step9",
+     "from": "queued",
+     "to": "cancelled"
+    },
+    {
+     "id": "step10",
+     "from": "submitted",
+     "to": "cancelled",
+     "label": "协调者取消"
+    },
+    {
+     "id": "step11",
+     "from": "queued",
+     "to": "cancelled",
+     "label": "初投等待启动失败"
+    },
+    {
+     "id": "step12",
+     "from": "submitted",
+     "to": "cancelled"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "reflow-self-loops",
+  "source": "upstream test suite; reflow: labelled self-loops go above; a caption widens step by step; more than six lines",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-19.html"
+   },
+   "mainPath": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e"
+   ],
+   "states": [
+    {
+     "id": "a",
+     "type": "active",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "type": "active",
+     "label": "B"
+    },
+    {
+     "id": "c",
+     "type": "active",
+     "label": "C"
+    },
+    {
+     "id": "d",
+     "type": "active",
+     "label": "D"
+    },
+    {
+     "id": "e",
+     "type": "active",
+     "label": "E"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "c",
+     "id": "claim",
+     "label": "retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retainlease retain"
+    },
+    {
+     "from": "c",
+     "to": "d"
+    },
+    {
+     "from": "d",
+     "to": "e"
+    },
+    {
+     "from": "e",
+     "to": "e",
+     "label": "resolve after request review",
+     "note": "condition 0"
+    },
+    {
+     "from": "a",
+     "to": "a",
+     "label": "audit"
+    },
+    {
+     "from": "c",
+     "to": "e",
+     "label": "resolve after request review"
+    },
+    {
+     "from": "a",
+     "to": "c",
+     "label": "retry",
+     "note": "condition 3"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "reflow-branches",
+  "source": "random search; reflow: neighbours without room become loops, crowded rows use smaller gaps, more label positions",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "standard"
+   },
+   "mainPath": [
+    "m0",
+    "m1",
+    "m2"
+   ],
+   "states": [
+    {
+     "id": "m0",
+     "type": "start",
+     "label": "On hold"
+    },
+    {
+     "id": "m1",
+     "type": "active",
+     "label": "Cancelled"
+    },
+    {
+     "id": "m2",
+     "type": "active",
+     "label": "On hold",
+     "tag": "retry later"
+    },
+    {
+     "id": "x0",
+     "type": "decision",
+     "label": "Queued"
+    },
+    {
+     "id": "x1",
+     "type": "waiting",
+     "label": "Archived"
+    },
+    {
+     "id": "x2",
+     "type": "waiting",
+     "label": "Queued",
+     "sublabel": "all checks pass resumed"
+    },
+    {
+     "id": "x3",
+     "type": "external",
+     "label": "Cancelled",
+     "sublabel": "user cancels"
+    },
+    {
+     "id": "x4",
+     "type": "neutral",
+     "label": "Queued"
+    },
+    {
+     "id": "x5",
+     "type": "external",
+     "label": "Waiting"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "m0",
+     "to": "m1",
+     "label": "approved"
+    },
+    {
+     "from": "m1",
+     "to": "m2",
+     "change": "modified"
+    },
+    {
+     "from": "m1",
+     "to": "x0",
+     "label": "user cancels",
+     "variant": "security"
+    },
+    {
+     "from": "m1",
+     "to": "x1",
+     "label": "retry later",
+     "note": "ok timeout all checks pass"
+    },
+    {
+     "from": "x1",
+     "to": "m1",
+     "label": "quota reached"
+    },
+    {
+     "from": "m1",
+     "to": "x2",
+     "label": "ok",
+     "note": "needs changes quota reached"
+    },
+    {
+     "from": "m0",
+     "to": "x3",
+     "label": "manual review"
+    },
+    {
+     "from": "x3",
+     "to": "m0",
+     "label": "retry later"
+    },
+    {
+     "from": "m2",
+     "to": "x4",
+     "label": "needs changes",
+     "change": "added"
+    },
+    {
+     "from": "x4",
+     "to": "m1",
+     "label": "approved"
+    },
+    {
+     "from": "m1",
+     "to": "x5",
+     "label": "expired"
+    },
+    {
+     "from": "x5",
+     "to": "m1",
+     "label": "expired"
+    },
+    {
+     "from": "x4",
+     "to": "x5"
+    },
+    {
+     "from": "x1",
+     "to": "x4",
+     "label": "ok"
+    },
+    {
+     "from": "x2",
+     "to": "x1",
+     "label": "budget exceeded"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "underpass-nesting",
+  "source": "upstream test suite; underpasses that may not cross or invert each other; tracks in the chosen order",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-22.html"
+   },
+   "mainPath": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "states": [
+    {
+     "id": "a",
+     "type": "active",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "type": "active",
+     "label": "B"
+    },
+    {
+     "id": "c",
+     "type": "active",
+     "label": "C"
+    },
+    {
+     "id": "d",
+     "type": "active",
+     "label": "D"
+    },
+    {
+     "id": "x",
+     "type": "active",
+     "label": "x"
+    },
+    {
+     "id": "y",
+     "type": "active",
+     "label": "y"
+    },
+    {
+     "id": "z",
+     "type": "active",
+     "label": "z"
+    },
+    {
+     "id": "end",
+     "type": "success",
+     "label": "Done"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "c"
+    },
+    {
+     "from": "c",
+     "to": "d"
+    },
+    {
+     "from": "a",
+     "to": "x",
+     "label": "Pause"
+    },
+    {
+     "from": "x",
+     "to": "b",
+     "label": "Resume"
+    },
+    {
+     "from": "b",
+     "to": "z",
+     "label": "Timeout"
+    },
+    {
+     "from": "a",
+     "to": "z",
+     "label": "Fail"
+    },
+    {
+     "from": "a",
+     "to": "y",
+     "label": "Close"
+    },
+    {
+     "from": "b",
+     "to": "y",
+     "label": "Cancel"
+    },
+    {
+     "from": "x",
+     "to": "end",
+     "label": "Stop"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "full-context",
+  "source": "upstream test suite; full context: every sublabel on narrower cards with a margin of 40",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-49.html"
+   },
+   "mainPath": [
+    "created",
+    "ready",
+    "queued",
+    "running",
+    "reported",
+    "saved"
+   ],
+   "states": [
+    {
+     "id": "created",
+     "type": "waiting",
+     "label": "created",
+     "sublabel": "state = created"
+    },
+    {
+     "id": "ready",
+     "type": "waiting",
+     "label": "ready",
+     "sublabel": "state = ready"
+    },
+    {
+     "id": "queued",
+     "type": "waiting",
+     "label": "queued",
+     "sublabel": "state = queued"
+    },
+    {
+     "id": "running",
+     "type": "waiting",
+     "label": "running",
+     "sublabel": "status = submitted · worker = working"
+    },
+    {
+     "id": "reported",
+     "type": "waiting",
+     "label": "reported",
+     "sublabel": "state = reported"
+    },
+    {
+     "id": "saved",
+     "type": "waiting",
+     "label": "saved",
+     "sublabel": "state = saved"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "created",
+     "to": "ready",
+     "label": "validate"
+    },
+    {
+     "from": "ready",
+     "to": "queued",
+     "label": "enqueue"
+    },
+    {
+     "from": "queued",
+     "to": "running",
+     "label": "start worker"
+    },
+    {
+     "from": "running",
+     "to": "reported",
+     "label": "return result"
+    },
+    {
+     "from": "reported",
+     "to": "saved",
+     "label": "save record"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "parallel-bundle",
+  "source": "upstream test suite; three and more parallel transitions; labels on horizontal runs",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "会话授权",
+    "locale": "zh-CN",
+    "output": "case-20.html",
+    "quality_profile": "showcase"
+   },
+   "mainPath": [
+    "start",
+    "session",
+    "token",
+    "active"
+   ],
+   "states": [
+    {
+     "id": "start",
+     "type": "start",
+     "label": "发起请求"
+    },
+    {
+     "id": "session",
+     "type": "active",
+     "label": "已登录"
+    },
+    {
+     "id": "token",
+     "type": "active",
+     "label": "已签发"
+    },
+    {
+     "id": "active",
+     "type": "success",
+     "label": "授权生效"
+    },
+    {
+     "id": "closed",
+     "type": "neutral",
+     "label": "已退出"
+    },
+    {
+     "id": "revoked",
+     "type": "failure",
+     "label": "已撤销"
+    },
+    {
+     "id": "expired",
+     "type": "failure",
+     "label": "已过期"
+    }
+   ],
+   "transitions": [
+    {
+     "id": "login",
+     "from": "start",
+     "to": "session",
+     "label": "Confirm sign in and start a new session",
+     "note": "验证完成后记录 session_created_at，并在响应中写入新的会话标识。"
+    },
+    {
+     "id": "issue",
+     "from": "session",
+     "to": "token",
+     "label": "签发令牌",
+     "note": "用户必须有有效会话，签发令牌前必须核对 auth_session_key 所属账号。"
+    },
+    {
+     "id": "grant",
+     "from": "token",
+     "to": "active",
+     "label": "核对授权范围",
+     "note": "Check the requested permissions against the scopes listed in the token."
+    },
+    {
+     "id": "close",
+     "from": "session",
+     "to": "closed",
+     "label": "退出"
+    },
+    {
+     "id": "role",
+     "from": "token",
+     "to": "revoked",
+     "label": "修改角色",
+     "note": "管理员变更成员角色时，撤销应用登录权限和全部 API 访问授权。"
+    },
+    {
+     "id": "remove",
+     "from": "token",
+     "to": "revoked",
+     "label": "删除成员",
+     "note": "删除成员时会话记录和全部 API 授权也会被移除。"
+    },
+    {
+     "id": "reset",
+     "from": "token",
+     "to": "revoked",
+     "label": "重置访问码",
+     "note": "管理员或成员重置访问码时保留所有活动会话的审计信息。"
+    },
+    {
+     "id": "timeout",
+     "from": "session",
+     "to": "expired",
+     "label": "会话超时"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "half-margin",
+  "source": "random search; the canvas borrows from the right margin; a label clear of another label",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase"
+   },
+   "mainPath": [
+    "m0",
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+   ],
+   "states": [
+    {
+     "id": "m0",
+     "type": "start",
+     "label": "Waiting",
+     "sublabel": "user cancels budget exceeded"
+    },
+    {
+     "id": "m1",
+     "type": "active",
+     "label": "Waiting"
+    },
+    {
+     "id": "m2",
+     "type": "active",
+     "label": "Escalated"
+    },
+    {
+     "id": "m3",
+     "type": "active",
+     "label": "Queued",
+     "sublabel": "budget exceeded"
+    },
+    {
+     "id": "m4",
+     "type": "active",
+     "label": "Running",
+     "sublabel": "budget exceeded"
+    },
+    {
+     "id": "r0s2",
+     "type": "success",
+     "label": "On hold"
+    },
+    {
+     "id": "r0s1",
+     "type": "success",
+     "label": "Approved"
+    },
+    {
+     "id": "r1s2",
+     "type": "decision",
+     "label": "Draft"
+    },
+    {
+     "id": "r1s1",
+     "type": "failure",
+     "label": "Draft",
+     "sublabel": "timeout resumed"
+    },
+    {
+     "id": "r2s2",
+     "type": "decision",
+     "label": "Archived",
+     "sublabel": "resumed",
+     "tag": "quota reached"
+    },
+    {
+     "id": "r2s1",
+     "type": "waiting",
+     "label": "In review"
+    },
+    {
+     "id": "r3s1",
+     "type": "external",
+     "label": "Waiting"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "m0",
+     "to": "m1",
+     "label": "expired"
+    },
+    {
+     "from": "m1",
+     "to": "m2",
+     "label": "manual review"
+    },
+    {
+     "from": "m2",
+     "to": "m3",
+     "label": "budget exceeded"
+    },
+    {
+     "from": "m3",
+     "to": "m4",
+     "label": "manual review"
+    },
+    {
+     "from": "m1",
+     "to": "r0s2",
+     "note": "expired"
+    },
+    {
+     "from": "r0s2",
+     "to": "m1",
+     "label": "user cancels",
+     "variant": "dashed"
+    },
+    {
+     "from": "m4",
+     "to": "r0s1",
+     "label": "manual review"
+    },
+    {
+     "from": "r0s2",
+     "to": "r0s1",
+     "label": "resumed"
+    },
+    {
+     "from": "r0s1",
+     "to": "r1s2",
+     "label": "manual review",
+     "variant": "emphasis"
+    },
+    {
+     "from": "r0s1",
+     "to": "r1s1",
+     "note": "user cancels user cancels",
+     "variant": "dashed"
+    },
+    {
+     "from": "r1s1",
+     "to": "r1s1",
+     "label": "approved"
+    },
+    {
+     "from": "r1s1",
+     "to": "r2s2"
+    },
+    {
+     "from": "r2s2",
+     "to": "r1s1",
+     "label": "expired"
+    },
+    {
+     "from": "r1s2",
+     "to": "r2s1",
+     "label": "quota reached"
+    },
+    {
+     "from": "r1s1",
+     "to": "r2s1",
+     "label": "budget exceeded"
+    },
+    {
+     "from": "r2s1",
+     "to": "r3s1"
+    },
+    {
+     "from": "r3s1",
+     "to": "r2s1",
+     "label": "budget exceeded"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "short-rows",
+  "source": "random search; four rows: tight rows with three spacing rounds",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase"
+   },
+   "mainPath": [
+    "m0",
+    "m1",
+    "m2"
+   ],
+   "states": [
+    {
+     "id": "m0",
+     "type": "start",
+     "label": "Escalated",
+     "sublabel": "expired"
+    },
+    {
+     "id": "m1",
+     "type": "active",
+     "label": "Archived"
+    },
+    {
+     "id": "m2",
+     "type": "active",
+     "label": "Waiting",
+     "sublabel": "retry later ok"
+    },
+    {
+     "id": "r0s4",
+     "type": "external",
+     "label": "In review",
+     "sublabel": "all checks pass expired"
+    },
+    {
+     "id": "r0s3",
+     "type": "external",
+     "label": "On hold"
+    },
+    {
+     "id": "r0s2",
+     "type": "failure",
+     "label": "Approved",
+     "sublabel": "budget exceeded"
+    },
+    {
+     "id": "r0s1",
+     "type": "decision",
+     "label": "Failed",
+     "sublabel": "quota reached all checks pass",
+     "brand": "docker"
+    },
+    {
+     "id": "r1s2",
+     "type": "failure",
+     "label": "On hold",
+     "sublabel": "all checks pass timeout"
+    },
+    {
+     "id": "r1s1",
+     "type": "failure",
+     "label": "Queued"
+    },
+    {
+     "id": "r2s4",
+     "type": "waiting",
+     "label": "Archived"
+    },
+    {
+     "id": "r2s3",
+     "type": "decision",
+     "label": "On hold",
+     "brand": "github"
+    },
+    {
+     "id": "r2s2",
+     "type": "neutral",
+     "label": "On hold"
+    },
+    {
+     "id": "r2s1",
+     "type": "neutral",
+     "label": "Escalated",
+     "sublabel": "manual review all checks pass"
+    },
+    {
+     "id": "r3s4",
+     "type": "success",
+     "label": "Published",
+     "change": "modified"
+    },
+    {
+     "id": "r3s3",
+     "type": "failure",
+     "label": "Published",
+     "sublabel": "expired"
+    },
+    {
+     "id": "r3s2",
+     "type": "decision",
+     "label": "Published"
+    },
+    {
+     "id": "r3s1",
+     "type": "decision",
+     "label": "Queued"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "m0",
+     "to": "m1",
+     "label": "retry later"
+    },
+    {
+     "from": "m1",
+     "to": "m2",
+     "label": "approved"
+    },
+    {
+     "from": "m1",
+     "to": "r0s4",
+     "label": "all checks pass"
+    },
+    {
+     "from": "r0s4",
+     "to": "m1",
+     "note": "user cancels manual review all checks pass approved needs changes manual review all checks pass quota reached",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m0",
+     "to": "r0s3"
+    },
+    {
+     "from": "r0s3",
+     "to": "m0"
+    },
+    {
+     "from": "m0",
+     "to": "r0s2",
+     "note": "all checks pass quota reached"
+    },
+    {
+     "from": "r0s2",
+     "to": "m0",
+     "label": "expired",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m0",
+     "to": "r0s1",
+     "label": "timeout",
+     "note": "budget exceeded user cancels"
+    },
+    {
+     "from": "r0s3",
+     "to": "r1s2",
+     "label": "ok",
+     "note": "budget exceeded quota reached approved timeout"
+    },
+    {
+     "from": "r0s4",
+     "to": "r1s1",
+     "label": "resumed",
+     "note": "approved timeout approved quota reached resumed approved all checks pass budget exceeded"
+    },
+    {
+     "from": "r1s2",
+     "to": "r2s4"
+    },
+    {
+     "from": "r1s2",
+     "to": "r2s3"
+    },
+    {
+     "from": "r1s2",
+     "to": "r2s2"
+    },
+    {
+     "from": "r1s1",
+     "to": "r2s2",
+     "label": "retry later"
+    },
+    {
+     "from": "r1s1",
+     "to": "r2s1",
+     "label": "all checks pass"
+    },
+    {
+     "from": "r2s1",
+     "to": "r1s1",
+     "label": "retry later"
+    },
+    {
+     "from": "r2s2",
+     "to": "r2s1",
+     "label": "timeout"
+    },
+    {
+     "from": "r2s3",
+     "to": "r3s4",
+     "label": "user cancels",
+     "variant": "emphasis"
+    },
+    {
+     "from": "r3s4",
+     "to": "r2s3",
+     "note": "retry later retry later"
+    },
+    {
+     "from": "r2s1",
+     "to": "r3s3",
+     "label": "quota reached",
+     "note": "budget exceeded resumed all checks pass manual review ok expired",
+     "variant": "dashed"
+    },
+    {
+     "from": "r2s1",
+     "to": "r3s2",
+     "label": "all checks pass",
+     "variant": "security"
+    },
+    {
+     "from": "r2s4",
+     "to": "r3s1"
+    },
+    {
+     "from": "r3s2",
+     "to": "r3s3"
+    },
+    {
+     "from": "r3s1",
+     "to": "r3s4",
+     "label": "ok"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "slate",
+     "title": "Notes",
+     "items": [
+      "timeout budget exceeded timeout"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "fit-sublabels",
+  "source": "upstream test suite; Standard: smaller sublabels as the last try",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Build lifecycle",
+    "quality_profile": "standard",
+    "output": "case-3.html"
+   },
+   "mainPath": [
+    "Queued",
+    "Build",
+    "Test",
+    "Deploy",
+    "Complete"
+   ],
+   "states": [
+    {
+     "id": "Queued",
+     "type": "active",
+     "label": "Queued",
+     "sublabel": "Wait for worker capacity and approval."
+    },
+    {
+     "id": "Build",
+     "type": "active",
+     "label": "Build",
+     "sublabel": "Wait for worker capacity and approval."
+    },
+    {
+     "id": "Test",
+     "type": "active",
+     "label": "Test",
+     "sublabel": "Wait for worker capacity and approval."
+    },
+    {
+     "id": "Deploy",
+     "type": "active",
+     "label": "Deploy",
+     "sublabel": "Wait for worker capacity and approval."
+    },
+    {
+     "id": "Complete",
+     "type": "active",
+     "label": "Complete",
+     "sublabel": "Wait for worker capacity and approval."
+    }
+   ],
+   "transitions": [
+    {
+     "from": "Queued",
+     "to": "Build"
+    },
+    {
+     "from": "Build",
+     "to": "Test"
+    },
+    {
+     "from": "Test",
+     "to": "Deploy"
+    },
+    {
+     "from": "Deploy",
+     "to": "Complete"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "grid-beside-side-lanes",
+  "source": "upstream test suite; a terminal grid keeps the card height while parallel side lanes raise the row",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-60.html"
+   },
+   "mainPath": [
+    "start",
+    "work",
+    "done"
+   ],
+   "states": [
+    {
+     "id": "start",
+     "type": "active",
+     "label": "start"
+    },
+    {
+     "id": "work",
+     "type": "active",
+     "label": "work"
+    },
+    {
+     "id": "done",
+     "type": "active",
+     "label": "done"
+    },
+    {
+     "id": "exit0",
+     "type": "active",
+     "label": "exit0"
+    },
+    {
+     "id": "exit1",
+     "type": "active",
+     "label": "exit1"
+    },
+    {
+     "id": "exit2",
+     "type": "active",
+     "label": "exit2"
+    },
+    {
+     "id": "exit3",
+     "type": "active",
+     "label": "exit3"
+    },
+    {
+     "id": "exit4",
+     "type": "active",
+     "label": "exit4"
+    },
+    {
+     "id": "exit5",
+     "type": "active",
+     "label": "exit5"
+    },
+    {
+     "id": "hold",
+     "type": "active",
+     "label": "hold"
+    },
+    {
+     "id": "retry",
+     "type": "active",
+     "label": "retry"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "start",
+     "to": "work"
+    },
+    {
+     "from": "work",
+     "to": "done"
+    },
+    {
+     "from": "start",
+     "to": "exit0"
+    },
+    {
+     "from": "start",
+     "to": "exit1"
+    },
+    {
+     "from": "start",
+     "to": "exit2"
+    },
+    {
+     "from": "start",
+     "to": "exit3"
+    },
+    {
+     "from": "start",
+     "to": "exit4"
+    },
+    {
+     "from": "start",
+     "to": "exit5"
+    },
+    {
+     "from": "work",
+     "to": "hold"
+    },
+    {
+     "from": "work",
+     "to": "retry"
+    },
+    {
+     "from": "hold",
+     "to": "retry",
+     "label": "try 0",
+     "note": "case 0"
+    },
+    {
+     "from": "hold",
+     "to": "retry",
+     "label": "try 1",
+     "note": "case 1"
+    },
+    {
+     "from": "hold",
+     "to": "retry",
+     "label": "try 2",
+     "note": "case 2"
+    },
+    {
+     "from": "hold",
+     "to": "retry",
+     "label": "try 3",
+     "note": "case 3"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "loop-lanes-rail",
+  "source": "upstream test suite; the retry with loop lanes moves a caption off a short return rail and grows the canvas",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-12.html"
+   },
+   "mainPath": [
+    "a",
+    "b"
+   ],
+   "states": [
+    {
+     "id": "a",
+     "type": "active",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "type": "active",
+     "label": "B"
+    },
+    {
+     "id": "hold",
+     "type": "waiting",
+     "label": "hold"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "a",
+     "to": "hold",
+     "label": "Defer"
+    },
+    {
+     "id": "again",
+     "from": "b",
+     "to": "b",
+     "label": "Retry pending items"
+    },
+    {
+     "id": "wait",
+     "from": "b",
+     "to": "b",
+     "label": "Wait for changes"
+    },
+    {
+     "id": "recheck",
+     "from": "hold",
+     "to": "hold",
+     "label": "Review pending files"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "side-overflow",
+  "source": "random search; side lanes over the height limit: the last ones become return rails",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "standard"
+   },
+   "mainPath": [
+    "m0",
+    "m1",
+    "m2"
+   ],
+   "states": [
+    {
+     "id": "m0",
+     "type": "start",
+     "label": "Approved"
+    },
+    {
+     "id": "m1",
+     "type": "active",
+     "label": "Cancelled",
+     "sublabel": "needs changes",
+     "tag": "manual review retry later"
+    },
+    {
+     "id": "m2",
+     "type": "active",
+     "label": "Failed"
+    },
+    {
+     "id": "a",
+     "type": "waiting",
+     "label": "Draft",
+     "brand": "github"
+    },
+    {
+     "id": "b",
+     "type": "failure",
+     "label": "Waiting",
+     "sublabel": "expired",
+     "tag": "timeout"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "m0",
+     "to": "m1",
+     "label": "timeout"
+    },
+    {
+     "from": "m1",
+     "to": "m2",
+     "label": "quota reached",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m1",
+     "to": "a",
+     "label": "needs changes"
+    },
+    {
+     "from": "m0",
+     "to": "b",
+     "label": "quota reached"
+    },
+    {
+     "from": "b",
+     "to": "a"
+    },
+    {
+     "from": "a",
+     "to": "b",
+     "label": "approved"
+    },
+    {
+     "from": "b",
+     "to": "a",
+     "label": "approved",
+     "note": "ok resumed all checks pass"
+    },
+    {
+     "from": "b",
+     "to": "a",
+     "label": "user cancels",
+     "note": "needs changes ok expired manual review retry later retry later"
+    },
+    {
+     "from": "b",
+     "to": "a",
+     "label": "all checks pass",
+     "variant": "emphasis"
+    },
+    {
+     "from": "a",
+     "to": "m1"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "underpass-order",
+  "source": "random search; an underpass that would invert the order of two others; a label run too short beside its corner",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase"
+   },
+   "mainPath": [
+    "m0",
+    "m1",
+    "m2",
+    "m3"
+   ],
+   "states": [
+    {
+     "id": "m0",
+     "type": "start",
+     "label": "Archived"
+    },
+    {
+     "id": "m1",
+     "type": "active",
+     "label": "Archived"
+    },
+    {
+     "id": "m2",
+     "type": "active",
+     "label": "Archived",
+     "tag": "budget exceeded timeout"
+    },
+    {
+     "id": "m3",
+     "type": "active",
+     "label": "Archived",
+     "sublabel": "approved"
+    },
+    {
+     "id": "x0",
+     "type": "waiting",
+     "label": "Published",
+     "sublabel": "timeout ok"
+    },
+    {
+     "id": "x1",
+     "type": "neutral",
+     "label": "Published",
+     "change": "removed"
+    },
+    {
+     "id": "x2",
+     "type": "success",
+     "label": "Queued"
+    },
+    {
+     "id": "x3",
+     "type": "decision",
+     "label": "Archived",
+     "sublabel": "all checks pass retry later"
+    },
+    {
+     "id": "x4",
+     "type": "decision",
+     "label": "On hold"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "m0",
+     "to": "m1",
+     "label": "budget exceeded"
+    },
+    {
+     "from": "m1",
+     "to": "m2",
+     "label": "needs changes"
+    },
+    {
+     "from": "m2",
+     "to": "m3",
+     "label": "expired"
+    },
+    {
+     "from": "m0",
+     "to": "x0",
+     "label": "quota reached"
+    },
+    {
+     "from": "m2",
+     "to": "x1"
+    },
+    {
+     "from": "m3",
+     "to": "x2",
+     "label": "retry later",
+     "variant": "security"
+    },
+    {
+     "from": "m0",
+     "to": "x2",
+     "label": "manual review",
+     "variant": "security"
+    },
+    {
+     "from": "m1",
+     "to": "x3"
+    },
+    {
+     "from": "m2",
+     "to": "x3",
+     "label": "resumed"
+    },
+    {
+     "from": "m0",
+     "to": "x4",
+     "label": "resumed",
+     "note": "retry later manual review retry later approved"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "tight-short-rows",
+  "source": "upstream test suite; the short rows as a fit mode",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-24.html"
+   },
+   "mainPath": [
+    "queued",
+    "submitted",
+    "reported"
+   ],
+   "states": [
+    {
+     "id": "queued",
+     "type": "active",
+     "label": "queued"
+    },
+    {
+     "id": "submitted",
+     "type": "active",
+     "label": "submitted"
+    },
+    {
+     "id": "reported",
+     "type": "active",
+     "label": "reported"
+    },
+    {
+     "id": "working",
+     "type": "active",
+     "label": "working"
+    },
+    {
+     "id": "idle",
+     "type": "active",
+     "label": "idle"
+    },
+    {
+     "id": "stopped",
+     "type": "active",
+     "label": "stopped"
+    },
+    {
+     "id": "starting",
+     "type": "active",
+     "label": "starting"
+    },
+    {
+     "id": "running",
+     "type": "active",
+     "label": "running"
+    }
+   ],
+   "transitions": [
+    {
+     "id": "step0",
+     "from": "queued",
+     "to": "submitted",
+     "label": "启动就绪，认领成功"
+    },
+    {
+     "id": "step1",
+     "from": "submitted",
+     "to": "reported"
+    },
+    {
+     "id": "step2",
+     "from": "submitted",
+     "to": "submitted",
+     "label": "确认序号不符，拒收汇报"
+    },
+    {
+     "id": "step3",
+     "from": "submitted",
+     "to": "queued"
+    },
+    {
+     "id": "step4",
+     "from": "queued",
+     "to": "working"
+    },
+    {
+     "id": "step5",
+     "from": "working",
+     "to": "idle"
+    },
+    {
+     "id": "step6",
+     "from": "working",
+     "to": "stopped"
+    },
+    {
+     "id": "step7",
+     "from": "idle",
+     "to": "stopped",
+     "label": "终端退出且无替代进程"
+    },
+    {
+     "id": "step8",
+     "from": "stopped",
+     "to": "idle",
+     "label": "启动成功，无未结单"
+    },
+    {
+     "id": "step9",
+     "from": "stopped",
+     "to": "starting",
+     "label": "启动新进程"
+    },
+    {
+     "id": "step10",
+     "from": "starting",
+     "to": "running",
+     "label": "首段有效输出"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "crossing-retry",
+  "source": "random search; visible crossings that try tighter rows; shared brackets do not count",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html"
+   },
+   "mainPath": [
+    "m0",
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+   ],
+   "states": [
+    {
+     "id": "m0",
+     "type": "start",
+     "label": "Waiting"
+    },
+    {
+     "id": "m1",
+     "type": "active",
+     "label": "In review",
+     "change": "modified"
+    },
+    {
+     "id": "m2",
+     "type": "active",
+     "label": "Failed"
+    },
+    {
+     "id": "m3",
+     "type": "active",
+     "label": "Approved"
+    },
+    {
+     "id": "m4",
+     "type": "active",
+     "label": "Cancelled"
+    },
+    {
+     "id": "f3",
+     "type": "failure",
+     "label": "On hold",
+     "step": "3"
+    },
+    {
+     "id": "f2",
+     "type": "failure",
+     "label": "Cancelled",
+     "sublabel": "budget exceeded quota reached",
+     "tag": "needs changes"
+    },
+    {
+     "id": "f1",
+     "type": "success",
+     "label": "Published",
+     "sublabel": "user cancels budget exceeded",
+     "tag": "approved retry later all checks pass"
+    },
+    {
+     "id": "x2",
+     "type": "external",
+     "label": "Draft",
+     "sublabel": "all checks pass budget exceeded",
+     "tag": "timeout"
+    },
+    {
+     "id": "x1",
+     "type": "success",
+     "label": "Failed",
+     "tag": "ok expired"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "m0",
+     "to": "m1",
+     "label": "budget exceeded"
+    },
+    {
+     "from": "m1",
+     "to": "m2"
+    },
+    {
+     "from": "m2",
+     "to": "m3",
+     "label": "budget exceeded",
+     "variant": "security"
+    },
+    {
+     "from": "m3",
+     "to": "m4"
+    },
+    {
+     "from": "m1",
+     "to": "f3",
+     "label": "user cancels"
+    },
+    {
+     "from": "m2",
+     "to": "f3",
+     "label": "user cancels"
+    },
+    {
+     "from": "m3",
+     "to": "f2",
+     "label": "needs changes"
+    },
+    {
+     "from": "m4",
+     "to": "f2",
+     "label": "needs changes"
+    },
+    {
+     "from": "f2",
+     "to": "m1",
+     "note": "resumed approved timeout budget exceeded"
+    },
+    {
+     "from": "m3",
+     "to": "f1",
+     "label": "needs changes"
+    },
+    {
+     "from": "m4",
+     "to": "f1",
+     "label": "needs changes"
+    },
+    {
+     "from": "m2",
+     "to": "x2",
+     "label": "quota reached"
+    },
+    {
+     "from": "m0",
+     "to": "x1",
+     "label": "timeout"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "grid-down",
+  "source": "random search; a terminal grid read downward; two orders with the same score",
+  "reach": "lifecycle/label-unplaced",
+  "fails": true,
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html"
+   },
+   "mainPath": [
+    "m0",
+    "m1",
+    "m2"
+   ],
+   "states": [
+    {
+     "id": "m0",
+     "type": "start",
+     "label": "Running"
+    },
+    {
+     "id": "m1",
+     "type": "active",
+     "label": "On hold"
+    },
+    {
+     "id": "m2",
+     "type": "active",
+     "label": "Failed"
+    },
+    {
+     "id": "e7",
+     "type": "success",
+     "label": "On hold",
+     "sublabel": "retry later"
+    },
+    {
+     "id": "e6",
+     "type": "neutral",
+     "label": "Cancelled",
+     "sublabel": "approved"
+    },
+    {
+     "id": "e5",
+     "type": "failure",
+     "label": "Queued",
+     "sublabel": "all checks pass"
+    },
+    {
+     "id": "e4",
+     "type": "neutral",
+     "label": "Failed",
+     "tag": "quota reached budget exceeded approved"
+    },
+    {
+     "id": "e3",
+     "type": "external",
+     "label": "Queued",
+     "sublabel": "budget exceeded retry later"
+    },
+    {
+     "id": "e2",
+     "type": "external",
+     "label": "In review",
+     "sublabel": "timeout manual review"
+    },
+    {
+     "id": "e1",
+     "type": "external",
+     "label": "Archived",
+     "sublabel": "expired resumed"
+    },
+    {
+     "id": "y2",
+     "type": "success",
+     "label": "In review"
+    },
+    {
+     "id": "y1",
+     "type": "failure",
+     "label": "Approved",
+     "sublabel": "timeout ok"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "m0",
+     "to": "m1",
+     "label": "retry later"
+    },
+    {
+     "from": "m1",
+     "to": "m2",
+     "label": "all checks pass"
+    },
+    {
+     "from": "m0",
+     "to": "e7",
+     "label": "quota reached"
+    },
+    {
+     "from": "m0",
+     "to": "e6",
+     "label": "expired"
+    },
+    {
+     "from": "m0",
+     "to": "e5",
+     "label": "budget exceeded",
+     "note": "resumed retry later manual review"
+    },
+    {
+     "from": "m0",
+     "to": "e4",
+     "label": "needs changes"
+    },
+    {
+     "from": "m0",
+     "to": "e3",
+     "label": "manual review",
+     "note": "user cancels expired expired quota reached"
+    },
+    {
+     "from": "m0",
+     "to": "e2",
+     "label": "resumed"
+    },
+    {
+     "from": "m0",
+     "to": "e1",
+     "label": "expired",
+     "change": "added"
+    },
+    {
+     "from": "m1",
+     "to": "y2",
+     "label": "user cancels"
+    },
+    {
+     "from": "m0",
+     "to": "y1",
+     "label": "expired",
+     "variant": "security"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "slate",
+     "title": "Notes",
+     "items": [
+      "user cancels"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "frame-above-loops",
+  "source": "edit of a document of upstream's test suite; a frame above wrapped captions; a path that may not break",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Deployment Release Lifecycle",
+    "output": "examples/deployment-release.html",
+    "visual_preset": "blueprint",
+    "quality_profile": "showcase"
+   },
+   "mainPath": [
+    "queued",
+    "building",
+    "verifying",
+    "ready",
+    "live"
+   ],
+   "states": [
+    {
+     "id": "queued",
+     "type": "start",
+     "label": "Queued",
+     "sublabel": "change accepted",
+     "tag": "pending",
+     "step": "01"
+    },
+    {
+     "id": "building",
+     "type": "active",
+     "label": "Building",
+     "sublabel": "immutable image",
+     "tag": "running",
+     "step": "02"
+    },
+    {
+     "id": "verifying",
+     "type": "decision",
+     "label": "Verifying",
+     "sublabel": "tests + policy",
+     "tag": "gate",
+     "step": "03"
+    },
+    {
+     "id": "ready",
+     "type": "waiting",
+     "label": "Ready",
+     "sublabel": "promotion pending",
+     "tag": "approved",
+     "step": "04"
+    },
+    {
+     "id": "live",
+     "type": "success",
+     "label": "Live",
+     "sublabel": "production healthy",
+     "tag": "success",
+     "step": "05"
+    },
+    {
+     "id": "approval",
+     "type": "waiting",
+     "label": "Needs Approval",
+     "sublabel": "release owner",
+     "tag": "pause"
+    },
+    {
+     "id": "cancelled",
+     "type": "failure",
+     "label": "Cancelled",
+     "sublabel": "approval denied",
+     "tag": "terminal"
+    },
+    {
+     "id": "paused",
+     "type": "waiting",
+     "label": "Health Paused",
+     "sublabel": "SLO regression",
+     "tag": "observe"
+    },
+    {
+     "id": "rollback",
+     "type": "active",
+     "label": "Rolling Back",
+     "sublabel": "last good image",
+     "tag": "automatic"
+    },
+    {
+     "id": "rolled_back",
+     "type": "success",
+     "label": "Rolled Back",
+     "sublabel": "service restored",
+     "tag": "terminal"
+    },
+    {
+     "id": "failed",
+     "type": "failure",
+     "label": "Failed",
+     "sublabel": "rollback failed",
+     "tag": "terminal"
+    },
+    {
+     "id": "aborted",
+     "type": "neutral",
+     "label": "Aborted",
+     "sublabel": "change withdrawn",
+     "tag": "terminal"
+    }
+   ],
+   "transitions": [
+    {
+     "id": "edge-label-default",
+     "from": "queued",
+     "to": "building",
+     "label": "L0",
+     "variant": "default"
+    },
+    {
+     "id": "edge-label-security",
+     "from": "building",
+     "to": "verifying",
+     "label": "L2",
+     "variant": "security"
+    },
+    {
+     "id": "verifying-ready",
+     "from": "verifying",
+     "to": "ready",
+     "label": "checks pass",
+     "note": "src/app/main.ts src/app/main.ts a/b.c retry with backoff retry with backoff"
+    },
+    {
+     "id": "ready-live",
+     "from": "ready",
+     "to": "live",
+     "label": "promote"
+    },
+    {
+     "id": "edge-label-dashed",
+     "from": "verifying",
+     "to": "building",
+     "label": "L3",
+     "variant": "dashed"
+    },
+    {
+     "id": "edge-label-emphasis",
+     "from": "verifying",
+     "to": "approval",
+     "label": "L1",
+     "variant": "emphasis"
+    },
+    {
+     "id": "approval-ready",
+     "from": "approval",
+     "to": "ready",
+     "label": "approved"
+    },
+    {
+     "id": "approval-cancelled",
+     "from": "approval",
+     "to": "cancelled",
+     "label": "denied",
+     "variant": "security"
+    },
+    {
+     "id": "live-paused",
+     "from": "live",
+     "to": "paused",
+     "label": "SLO alert",
+     "variant": "dashed"
+    },
+    {
+     "id": "paused-live",
+     "from": "paused",
+     "to": "live",
+     "label": "recovered"
+    },
+    {
+     "id": "paused-rollback",
+     "from": "paused",
+     "to": "rollback",
+     "label": "breach persists",
+     "variant": "security"
+    },
+    {
+     "id": "rollback-rolled-back",
+     "from": "rollback",
+     "to": "rolled_back",
+     "label": "restored",
+     "variant": "emphasis"
+    },
+    {
+     "id": "rollback-failed",
+     "from": "rollback",
+     "to": "failed",
+     "label": "rollback error",
+     "variant": "security"
+    },
+    {
+     "id": "building-aborted",
+     "from": "building",
+     "to": "aborted",
+     "label": "abort"
+    },
+    {
+     "id": "verifying-aborted",
+     "from": "verifying",
+     "to": "aborted",
+     "label": "abort"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "cyan",
+     "title": "Promotion Path",
+     "items": [
+      "The release object moves through five ordered phases",
+      "Verification and approval remain distinct states",
+      "Live means production health is currently proven"
+     ]
+    },
+    {
+     "dot": "amber",
+     "title": "Wait States",
+     "items": [
+      "Human approval can pause without consuming a worker",
+      "A health regression pauses further rollout",
+      "Every wait exposes the event required to continue"
+     ]
+    },
+    {
+     "dot": "rose",
+     "title": "Explicit Endings",
+     "items": [
+      "Denied approval ends as Cancelled",
+      "Rollback controller failure ends as Failed",
+      "Successful rollback is a terminal restored outcome"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "short-arc-room",
+  "source": "edit of a document of upstream's test suite; a short arc reserves room above for its caption",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "output": "case-45.html"
+   },
+   "mainPath": [
+    "a",
+    "b"
+   ],
+   "states": [
+    {
+     "id": "a",
+     "type": "start",
+     "label": "a"
+    },
+    {
+     "id": "b",
+     "type": "success",
+     "label": "b",
+     "brand": "redis"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "a",
+     "to": "b",
+     "note": "审批 <通过> & \"复核\""
+    },
+    {
+     "from": "a",
+     "to": "a",
+     "label": "デプロイ完了 src/app/main.ts",
+     "note": "quota reached; wait user cancels timeout after 30s quota reached; wait"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "slate",
+     "title": "quota reached; wait",
+     "items": [
+      "quota reached; wait needs review (manual)"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "arc-label-room",
+  "source": "edit of a document of upstream's test suite; reflow: an arc rises by half its caption and the corner",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-27.html"
+   },
+   "mainPath": [
+    "a",
+    "b",
+    "c"
+   ],
+   "states": [
+    {
+     "id": "a",
+     "type": "active",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "type": "active",
+     "label": "B",
+     "tag": "timeout after 30s"
+    },
+    {
+     "id": "c",
+     "type": "active",
+     "label": "C"
+    },
+    {
+     "id": "x",
+     "type": "failure",
+     "label": "Aborted"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "c",
+     "label": "retry with backoff timeout after 30s"
+    },
+    {
+     "from": "b",
+     "to": "a",
+     "label": "rollback if the review deadline expires",
+     "note": "confirm expiry"
+    },
+    {
+     "id": "review",
+     "from": "b",
+     "to": "b",
+     "label": "resolve after request review",
+     "note": "check request"
+    },
+    {
+     "from": "a",
+     "to": "x",
+     "label": "abort"
+    },
+    {
+     "from": "c",
+     "to": "x",
+     "label": "abort"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "outside-return-note",
+  "source": "upstream test suite; a caption beside a return rail with its own read plate",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-15.html"
+   },
+   "mainPath": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "states": [
+    {
+     "id": "a",
+     "type": "active",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "type": "active",
+     "label": "B"
+    },
+    {
+     "id": "c",
+     "type": "active",
+     "label": "C"
+    },
+    {
+     "id": "d",
+     "type": "active",
+     "label": "D"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "c"
+    },
+    {
+     "from": "c",
+     "to": "d"
+    },
+    {
+     "from": "a",
+     "to": "b",
+     "label": "retry",
+     "note": "condition 0"
+    },
+    {
+     "from": "a",
+     "to": "c",
+     "label": "resolve after request review",
+     "note": "condition 1"
+    },
+    {
+     "id": "audit",
+     "from": "c",
+     "to": "c",
+     "label": "Audit",
+     "note": "ID",
+     "variant": "dashed"
+    },
+    {
+     "id": "rollback",
+     "from": "c",
+     "to": "c",
+     "label": "rollback if the review deadline expires",
+     "note": "condition 2"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "compact-row",
+  "source": "random search; the compact main path",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase"
+   },
+   "mainPath": [
+    "m0",
+    "m1",
+    "m2",
+    "m3",
+    "m4",
+    "m5"
+   ],
+   "states": [
+    {
+     "id": "m0",
+     "type": "start",
+     "label": "Archived",
+     "sublabel": "needs changes",
+     "tag": "timeout",
+     "brand": "github"
+    },
+    {
+     "id": "m1",
+     "type": "active",
+     "label": "Approved",
+     "sublabel": "approved"
+    },
+    {
+     "id": "m2",
+     "type": "active",
+     "label": "Running",
+     "sublabel": "quota reached timeout"
+    },
+    {
+     "id": "m3",
+     "type": "active",
+     "label": "Failed",
+     "sublabel": "budget exceeded resumed"
+    },
+    {
+     "id": "m4",
+     "type": "active",
+     "label": "Queued",
+     "sublabel": "manual review resumed"
+    },
+    {
+     "id": "m5",
+     "type": "active",
+     "label": "Queued"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "m0",
+     "to": "m1"
+    },
+    {
+     "from": "m1",
+     "to": "m2"
+    },
+    {
+     "from": "m2",
+     "to": "m3"
+    },
+    {
+     "from": "m3",
+     "to": "m4",
+     "label": "expired",
+     "variant": "security"
+    },
+    {
+     "from": "m4",
+     "to": "m5",
+     "label": "quota reached"
+    },
+    {
+     "from": "m5",
+     "to": "m5"
+    }
+   ]
+  }
+ },
+ {
+  "type": "lifecycle",
+  "name": "three-row-cards",
+  "source": "upstream test suite; label, sublabel and tag on wrapped rows raise every card",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Agent Run Lifecycle",
+    "output": "lifecycle-layout-rules.html",
+    "animation": "trace",
+    "quality_profile": "showcase"
+   },
+   "mainPath": [
+    "queued",
+    "planning",
+    "executing",
+    "reviewing",
+    "completed"
+   ],
+   "states": [
+    {
+     "id": "queued",
+     "type": "start",
+     "label": "Queued",
+     "sublabel": "request accepted, validated, then queued now",
+     "tag": "entry",
+     "step": "01"
+    },
+    {
+     "id": "planning",
+     "type": "active",
+     "label": "Planning",
+     "sublabel": "build task graph",
+     "tag": "model",
+     "step": "02"
+    },
+    {
+     "id": "executing",
+     "type": "active",
+     "label": "Executing",
+     "sublabel": "tool calls",
+     "tag": "work",
+     "step": "03"
+    },
+    {
+     "id": "reviewing",
+     "type": "decision",
+     "label": "Reviewing",
+     "sublabel": "quality gate",
+     "tag": "check",
+     "step": "04"
+    },
+    {
+     "id": "completed",
+     "type": "success",
+     "label": "Completed",
+     "sublabel": "final response",
+     "tag": "done",
+     "step": "05"
+    },
+    {
+     "id": "approval",
+     "type": "waiting",
+     "label": "Needs Approval",
+     "sublabel": "human gate",
+     "tag": "pause"
+    },
+    {
+     "id": "failed",
+     "type": "failure",
+     "label": "Failed",
+     "sublabel": "recoverable error",
+     "tag": "retryable"
+    },
+    {
+     "id": "blocked",
+     "type": "waiting",
+     "label": "Blocked",
+     "sublabel": "missing input",
+     "tag": "wait"
+    },
+    {
+     "id": "cancelled",
+     "type": "failure",
+     "label": "Cancelled",
+     "sublabel": "user stopped",
+     "tag": "terminal"
+    },
+    {
+     "id": "expired",
+     "type": "failure",
+     "label": "Expired",
+     "sublabel": "timeout",
+     "tag": "terminal"
+    }
+   ],
+   "transitions": [
+    {
+     "id": "queued-planning",
+     "from": "queued",
+     "to": "planning",
+     "label": "start"
+    },
+    {
+     "id": "planning-executing",
+     "from": "planning",
+     "to": "executing",
+     "label": "plan ready"
+    },
+    {
+     "id": "executing-reviewing",
+     "from": "executing",
+     "to": "reviewing",
+     "label": "steps done"
+    },
+    {
+     "id": "reviewing-completed",
+     "from": "reviewing",
+     "to": "completed",
+     "label": "pass"
+    },
+    {
+     "id": "executing-approval",
+     "from": "executing",
+     "to": "approval",
+     "label": "risky tool",
+     "variant": "security"
+    },
+    {
+     "id": "approval-executing",
+     "from": "approval",
+     "to": "executing",
+     "label": "approved"
+    },
+    {
+     "id": "approval-cancelled",
+     "from": "approval",
+     "to": "cancelled",
+     "label": "user denies",
+     "variant": "security"
+    },
+    {
+     "id": "executing-failed",
+     "from": "executing",
+     "to": "failed",
+     "label": "tool error",
+     "variant": "security"
+    },
+    {
+     "id": "failed-executing",
+     "from": "failed",
+     "to": "executing",
+     "label": "retry",
+     "variant": "dashed"
+    },
+    {
+     "id": "reviewing-blocked",
+     "from": "reviewing",
+     "to": "blocked",
+     "label": "needs input"
+    },
+    {
+     "id": "blocked-reviewing",
+     "from": "blocked",
+     "to": "reviewing",
+     "label": "input given"
+    },
+    {
+     "id": "blocked-expired",
+     "from": "blocked",
+     "to": "expired",
+     "label": "no reply 24h",
+     "variant": "security"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "emerald",
+     "title": "Main Path + Waits",
+     "items": [
+      "The run has five ordered phases from queue to completion",
+      "Approval and missing input pause the run without ending it"
+     ]
+    },
+    {
+     "dot": "rose",
+     "title": "Recovery + Terminal Exits",
+     "items": [
+      "Failed loops back while retry budget remains",
+      "Cancelled and Expired are terminal exits with no return path"
+     ]
+    }
+   ]
+  }
  }
 ]

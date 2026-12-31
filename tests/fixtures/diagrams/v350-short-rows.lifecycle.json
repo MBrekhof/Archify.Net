@@ -1,0 +1,250 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": [
+    "m0",
+    "m1",
+    "m2"
+  ],
+  "states": [
+    {
+      "id": "m0",
+      "type": "start",
+      "label": "Escalated",
+      "sublabel": "expired"
+    },
+    {
+      "id": "m1",
+      "type": "active",
+      "label": "Archived"
+    },
+    {
+      "id": "m2",
+      "type": "active",
+      "label": "Waiting",
+      "sublabel": "retry later ok"
+    },
+    {
+      "id": "r0s4",
+      "type": "external",
+      "label": "In review",
+      "sublabel": "all checks pass expired"
+    },
+    {
+      "id": "r0s3",
+      "type": "external",
+      "label": "On hold"
+    },
+    {
+      "id": "r0s2",
+      "type": "failure",
+      "label": "Approved",
+      "sublabel": "budget exceeded"
+    },
+    {
+      "id": "r0s1",
+      "type": "decision",
+      "label": "Failed",
+      "sublabel": "quota reached all checks pass",
+      "brand": "docker"
+    },
+    {
+      "id": "r1s2",
+      "type": "failure",
+      "label": "On hold",
+      "sublabel": "all checks pass timeout"
+    },
+    {
+      "id": "r1s1",
+      "type": "failure",
+      "label": "Queued"
+    },
+    {
+      "id": "r2s4",
+      "type": "waiting",
+      "label": "Archived"
+    },
+    {
+      "id": "r2s3",
+      "type": "decision",
+      "label": "On hold",
+      "brand": "github"
+    },
+    {
+      "id": "r2s2",
+      "type": "neutral",
+      "label": "On hold"
+    },
+    {
+      "id": "r2s1",
+      "type": "neutral",
+      "label": "Escalated",
+      "sublabel": "manual review all checks pass"
+    },
+    {
+      "id": "r3s4",
+      "type": "success",
+      "label": "Published",
+      "change": "modified"
+    },
+    {
+      "id": "r3s3",
+      "type": "failure",
+      "label": "Published",
+      "sublabel": "expired"
+    },
+    {
+      "id": "r3s2",
+      "type": "decision",
+      "label": "Published"
+    },
+    {
+      "id": "r3s1",
+      "type": "decision",
+      "label": "Queued"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "m0",
+      "to": "m1",
+      "label": "retry later"
+    },
+    {
+      "from": "m1",
+      "to": "m2",
+      "label": "approved"
+    },
+    {
+      "from": "m1",
+      "to": "r0s4",
+      "label": "all checks pass"
+    },
+    {
+      "from": "r0s4",
+      "to": "m1",
+      "note": "user cancels manual review all checks pass approved needs changes manual review all checks pass quota reached",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m0",
+      "to": "r0s3"
+    },
+    {
+      "from": "r0s3",
+      "to": "m0"
+    },
+    {
+      "from": "m0",
+      "to": "r0s2",
+      "note": "all checks pass quota reached"
+    },
+    {
+      "from": "r0s2",
+      "to": "m0",
+      "label": "expired",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m0",
+      "to": "r0s1",
+      "label": "timeout",
+      "note": "budget exceeded user cancels"
+    },
+    {
+      "from": "r0s3",
+      "to": "r1s2",
+      "label": "ok",
+      "note": "budget exceeded quota reached approved timeout"
+    },
+    {
+      "from": "r0s4",
+      "to": "r1s1",
+      "label": "resumed",
+      "note": "approved timeout approved quota reached resumed approved all checks pass budget exceeded"
+    },
+    {
+      "from": "r1s2",
+      "to": "r2s4"
+    },
+    {
+      "from": "r1s2",
+      "to": "r2s3"
+    },
+    {
+      "from": "r1s2",
+      "to": "r2s2"
+    },
+    {
+      "from": "r1s1",
+      "to": "r2s2",
+      "label": "retry later"
+    },
+    {
+      "from": "r1s1",
+      "to": "r2s1",
+      "label": "all checks pass"
+    },
+    {
+      "from": "r2s1",
+      "to": "r1s1",
+      "label": "retry later"
+    },
+    {
+      "from": "r2s2",
+      "to": "r2s1",
+      "label": "timeout"
+    },
+    {
+      "from": "r2s3",
+      "to": "r3s4",
+      "label": "user cancels",
+      "variant": "emphasis"
+    },
+    {
+      "from": "r3s4",
+      "to": "r2s3",
+      "note": "retry later retry later"
+    },
+    {
+      "from": "r2s1",
+      "to": "r3s3",
+      "label": "quota reached",
+      "note": "budget exceeded resumed all checks pass manual review ok expired",
+      "variant": "dashed"
+    },
+    {
+      "from": "r2s1",
+      "to": "r3s2",
+      "label": "all checks pass",
+      "variant": "security"
+    },
+    {
+      "from": "r2s4",
+      "to": "r3s1"
+    },
+    {
+      "from": "r3s2",
+      "to": "r3s3"
+    },
+    {
+      "from": "r3s1",
+      "to": "r3s4",
+      "label": "ok"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "slate",
+      "title": "Notes",
+      "items": [
+        "timeout budget exceeded timeout"
+      ]
+    }
+  ]
+}

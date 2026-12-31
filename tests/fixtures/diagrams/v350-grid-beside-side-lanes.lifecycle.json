@@ -1,0 +1,137 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-60.html"
+  },
+  "mainPath": [
+    "start",
+    "work",
+    "done"
+  ],
+  "states": [
+    {
+      "id": "start",
+      "type": "active",
+      "label": "start"
+    },
+    {
+      "id": "work",
+      "type": "active",
+      "label": "work"
+    },
+    {
+      "id": "done",
+      "type": "active",
+      "label": "done"
+    },
+    {
+      "id": "exit0",
+      "type": "active",
+      "label": "exit0"
+    },
+    {
+      "id": "exit1",
+      "type": "active",
+      "label": "exit1"
+    },
+    {
+      "id": "exit2",
+      "type": "active",
+      "label": "exit2"
+    },
+    {
+      "id": "exit3",
+      "type": "active",
+      "label": "exit3"
+    },
+    {
+      "id": "exit4",
+      "type": "active",
+      "label": "exit4"
+    },
+    {
+      "id": "exit5",
+      "type": "active",
+      "label": "exit5"
+    },
+    {
+      "id": "hold",
+      "type": "active",
+      "label": "hold"
+    },
+    {
+      "id": "retry",
+      "type": "active",
+      "label": "retry"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "start",
+      "to": "work"
+    },
+    {
+      "from": "work",
+      "to": "done"
+    },
+    {
+      "from": "start",
+      "to": "exit0"
+    },
+    {
+      "from": "start",
+      "to": "exit1"
+    },
+    {
+      "from": "start",
+      "to": "exit2"
+    },
+    {
+      "from": "start",
+      "to": "exit3"
+    },
+    {
+      "from": "start",
+      "to": "exit4"
+    },
+    {
+      "from": "start",
+      "to": "exit5"
+    },
+    {
+      "from": "work",
+      "to": "hold"
+    },
+    {
+      "from": "work",
+      "to": "retry"
+    },
+    {
+      "from": "hold",
+      "to": "retry",
+      "label": "try 0",
+      "note": "case 0"
+    },
+    {
+      "from": "hold",
+      "to": "retry",
+      "label": "try 1",
+      "note": "case 1"
+    },
+    {
+      "from": "hold",
+      "to": "retry",
+      "label": "try 2",
+      "note": "case 2"
+    },
+    {
+      "from": "hold",
+      "to": "retry",
+      "label": "try 3",
+      "note": "case 3"
+    }
+  ]
+}

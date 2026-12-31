@@ -1,0 +1,172 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "showcase"
+  },
+  "mainPath": [
+    "m0",
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+  ],
+  "states": [
+    {
+      "id": "m0",
+      "type": "start",
+      "label": "Waiting",
+      "sublabel": "user cancels budget exceeded"
+    },
+    {
+      "id": "m1",
+      "type": "active",
+      "label": "Waiting"
+    },
+    {
+      "id": "m2",
+      "type": "active",
+      "label": "Escalated"
+    },
+    {
+      "id": "m3",
+      "type": "active",
+      "label": "Queued",
+      "sublabel": "budget exceeded"
+    },
+    {
+      "id": "m4",
+      "type": "active",
+      "label": "Running",
+      "sublabel": "budget exceeded"
+    },
+    {
+      "id": "r0s2",
+      "type": "success",
+      "label": "On hold"
+    },
+    {
+      "id": "r0s1",
+      "type": "success",
+      "label": "Approved"
+    },
+    {
+      "id": "r1s2",
+      "type": "decision",
+      "label": "Draft"
+    },
+    {
+      "id": "r1s1",
+      "type": "failure",
+      "label": "Draft",
+      "sublabel": "timeout resumed"
+    },
+    {
+      "id": "r2s2",
+      "type": "decision",
+      "label": "Archived",
+      "sublabel": "resumed",
+      "tag": "quota reached"
+    },
+    {
+      "id": "r2s1",
+      "type": "waiting",
+      "label": "In review"
+    },
+    {
+      "id": "r3s1",
+      "type": "external",
+      "label": "Waiting"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "m0",
+      "to": "m1",
+      "label": "expired"
+    },
+    {
+      "from": "m1",
+      "to": "m2",
+      "label": "manual review"
+    },
+    {
+      "from": "m2",
+      "to": "m3",
+      "label": "budget exceeded"
+    },
+    {
+      "from": "m3",
+      "to": "m4",
+      "label": "manual review"
+    },
+    {
+      "from": "m1",
+      "to": "r0s2",
+      "note": "expired"
+    },
+    {
+      "from": "r0s2",
+      "to": "m1",
+      "label": "user cancels",
+      "variant": "dashed"
+    },
+    {
+      "from": "m4",
+      "to": "r0s1",
+      "label": "manual review"
+    },
+    {
+      "from": "r0s2",
+      "to": "r0s1",
+      "label": "resumed"
+    },
+    {
+      "from": "r0s1",
+      "to": "r1s2",
+      "label": "manual review",
+      "variant": "emphasis"
+    },
+    {
+      "from": "r0s1",
+      "to": "r1s1",
+      "note": "user cancels user cancels",
+      "variant": "dashed"
+    },
+    {
+      "from": "r1s1",
+      "to": "r1s1",
+      "label": "approved"
+    },
+    {
+      "from": "r1s1",
+      "to": "r2s2"
+    },
+    {
+      "from": "r2s2",
+      "to": "r1s1",
+      "label": "expired"
+    },
+    {
+      "from": "r1s2",
+      "to": "r2s1",
+      "label": "quota reached"
+    },
+    {
+      "from": "r1s1",
+      "to": "r2s1",
+      "label": "budget exceeded"
+    },
+    {
+      "from": "r2s1",
+      "to": "r3s1"
+    },
+    {
+      "from": "r3s1",
+      "to": "r2s1",
+      "label": "budget exceeded"
+    }
+  ]
+}

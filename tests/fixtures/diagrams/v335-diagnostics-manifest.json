@@ -1046,6 +1046,13 @@
     "card": "v350 C6"
   },
   {
+    "name": "v350-grid-down.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-grid-down.lifecycle.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/grid-down.lifecycle.json",
+    "card": "v350 C6"
+  },
+  {
     "name": "v350-6e1fbb.architecture",
     "type": "architecture",
     "input": "tests/fixtures/diagrams/v350-6e1fbb.architecture.json",

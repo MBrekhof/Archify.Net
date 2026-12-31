@@ -1,0 +1,119 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-24.html"
+  },
+  "mainPath": [
+    "queued",
+    "submitted",
+    "reported"
+  ],
+  "states": [
+    {
+      "id": "queued",
+      "type": "active",
+      "label": "queued"
+    },
+    {
+      "id": "submitted",
+      "type": "active",
+      "label": "submitted"
+    },
+    {
+      "id": "reported",
+      "type": "active",
+      "label": "reported"
+    },
+    {
+      "id": "working",
+      "type": "active",
+      "label": "working"
+    },
+    {
+      "id": "idle",
+      "type": "active",
+      "label": "idle"
+    },
+    {
+      "id": "stopped",
+      "type": "active",
+      "label": "stopped"
+    },
+    {
+      "id": "starting",
+      "type": "active",
+      "label": "starting"
+    },
+    {
+      "id": "running",
+      "type": "active",
+      "label": "running"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "step0",
+      "from": "queued",
+      "to": "submitted",
+      "label": "启动就绪，认领成功"
+    },
+    {
+      "id": "step1",
+      "from": "submitted",
+      "to": "reported"
+    },
+    {
+      "id": "step2",
+      "from": "submitted",
+      "to": "submitted",
+      "label": "确认序号不符，拒收汇报"
+    },
+    {
+      "id": "step3",
+      "from": "submitted",
+      "to": "queued"
+    },
+    {
+      "id": "step4",
+      "from": "queued",
+      "to": "working"
+    },
+    {
+      "id": "step5",
+      "from": "working",
+      "to": "idle"
+    },
+    {
+      "id": "step6",
+      "from": "working",
+      "to": "stopped"
+    },
+    {
+      "id": "step7",
+      "from": "idle",
+      "to": "stopped",
+      "label": "终端退出且无替代进程"
+    },
+    {
+      "id": "step8",
+      "from": "stopped",
+      "to": "idle",
+      "label": "启动成功，无未结单"
+    },
+    {
+      "id": "step9",
+      "from": "stopped",
+      "to": "starting",
+      "label": "启动新进程"
+    },
+    {
+      "id": "step10",
+      "from": "starting",
+      "to": "running",
+      "label": "首段有效输出"
+    }
+  ]
+}

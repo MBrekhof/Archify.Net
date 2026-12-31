@@ -1,0 +1,153 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html"
+  },
+  "mainPath": [
+    "m0",
+    "m1",
+    "m2"
+  ],
+  "states": [
+    {
+      "id": "m0",
+      "type": "start",
+      "label": "Running"
+    },
+    {
+      "id": "m1",
+      "type": "active",
+      "label": "On hold"
+    },
+    {
+      "id": "m2",
+      "type": "active",
+      "label": "Failed"
+    },
+    {
+      "id": "e7",
+      "type": "success",
+      "label": "On hold",
+      "sublabel": "retry later"
+    },
+    {
+      "id": "e6",
+      "type": "neutral",
+      "label": "Cancelled",
+      "sublabel": "approved"
+    },
+    {
+      "id": "e5",
+      "type": "failure",
+      "label": "Queued",
+      "sublabel": "all checks pass"
+    },
+    {
+      "id": "e4",
+      "type": "neutral",
+      "label": "Failed",
+      "tag": "quota reached budget exceeded approved"
+    },
+    {
+      "id": "e3",
+      "type": "external",
+      "label": "Queued",
+      "sublabel": "budget exceeded retry later"
+    },
+    {
+      "id": "e2",
+      "type": "external",
+      "label": "In review",
+      "sublabel": "timeout manual review"
+    },
+    {
+      "id": "e1",
+      "type": "external",
+      "label": "Archived",
+      "sublabel": "expired resumed"
+    },
+    {
+      "id": "y2",
+      "type": "success",
+      "label": "In review"
+    },
+    {
+      "id": "y1",
+      "type": "failure",
+      "label": "Approved",
+      "sublabel": "timeout ok"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "m0",
+      "to": "m1",
+      "label": "retry later"
+    },
+    {
+      "from": "m1",
+      "to": "m2",
+      "label": "all checks pass"
+    },
+    {
+      "from": "m0",
+      "to": "e7",
+      "label": "quota reached"
+    },
+    {
+      "from": "m0",
+      "to": "e6",
+      "label": "expired"
+    },
+    {
+      "from": "m0",
+      "to": "e5",
+      "label": "budget exceeded",
+      "note": "resumed retry later manual review"
+    },
+    {
+      "from": "m0",
+      "to": "e4",
+      "label": "needs changes"
+    },
+    {
+      "from": "m0",
+      "to": "e3",
+      "label": "manual review",
+      "note": "user cancels expired expired quota reached"
+    },
+    {
+      "from": "m0",
+      "to": "e2",
+      "label": "resumed"
+    },
+    {
+      "from": "m0",
+      "to": "e1",
+      "label": "expired",
+      "change": "added"
+    },
+    {
+      "from": "m1",
+      "to": "y2",
+      "label": "user cancels"
+    },
+    {
+      "from": "m0",
+      "to": "y1",
+      "label": "expired",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "slate",
+      "title": "Notes",
+      "items": [
+        "user cancels"
+      ]
+    }
+  ]
+}

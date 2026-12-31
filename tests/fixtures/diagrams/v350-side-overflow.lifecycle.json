@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Sample",
+    "output": "sample.html",
+    "quality_profile": "standard"
+  },
+  "mainPath": [
+    "m0",
+    "m1",
+    "m2"
+  ],
+  "states": [
+    {
+      "id": "m0",
+      "type": "start",
+      "label": "Approved"
+    },
+    {
+      "id": "m1",
+      "type": "active",
+      "label": "Cancelled",
+      "sublabel": "needs changes",
+      "tag": "manual review retry later"
+    },
+    {
+      "id": "m2",
+      "type": "active",
+      "label": "Failed"
+    },
+    {
+      "id": "a",
+      "type": "waiting",
+      "label": "Draft",
+      "brand": "github"
+    },
+    {
+      "id": "b",
+      "type": "failure",
+      "label": "Waiting",
+      "sublabel": "expired",
+      "tag": "timeout"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "m0",
+      "to": "m1",
+      "label": "timeout"
+    },
+    {
+      "from": "m1",
+      "to": "m2",
+      "label": "quota reached",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m1",
+      "to": "a",
+      "label": "needs changes"
+    },
+    {
+      "from": "m0",
+      "to": "b",
+      "label": "quota reached"
+    },
+    {
+      "from": "b",
+      "to": "a"
+    },
+    {
+      "from": "a",
+      "to": "b",
+      "label": "approved"
+    },
+    {
+      "from": "b",
+      "to": "a",
+      "label": "approved",
+      "note": "ok resumed all checks pass"
+    },
+    {
+      "from": "b",
+      "to": "a",
+      "label": "user cancels",
+      "note": "needs changes ok expired manual review retry later retry later"
+    },
+    {
+      "from": "b",
+      "to": "a",
+      "label": "all checks pass",
+      "variant": "emphasis"
+    },
+    {
+      "from": "a",
+      "to": "m1"
+    }
+  ]
+}

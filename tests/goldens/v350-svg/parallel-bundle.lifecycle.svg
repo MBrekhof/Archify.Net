@@ -1,0 +1,216 @@
+<svg viewBox="0 0 1194 515" data-reader-fit="width-first" data-reader-min-text="10" data-reader-primary-text="12" data-lifecycle-layout="main-path-v3" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-motion-choreography="walk">
+        <style>svg[data-lifecycle-layout] [data-legend-count-badge] text { font-size: 10px }</style>
+        <title id="archify-diagram-title">会话授权</title>
+        <desc id="archify-diagram-description">由 Archify 生成的生命周期图。</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed" />
+          </marker>
+          <marker id="edge-port-default" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-default" />
+          </marker>
+          <marker id="edge-port-emphasis" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-emphasis" />
+          </marker>
+          <marker id="edge-port-security" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-security" />
+          </marker>
+          <marker id="edge-port-dashed" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Composite phases -->
+
+
+        <!-- Transition paths -->
+        <g data-graph-role="automatic-crossover" style="--step:0">
+          <path data-graph-role="automatic-crossover-underlay" d="M 194 98 L 376 98" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="start" data-edge-to="session" data-edge-label="Confirm sign in and start a new session" data-edge-key="0" data-edge-id="login" data-composition-points="194,98;376,98" data-composition-crossover="halo" data-composition-independent="true" d="M 194 98 L 376 98" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:1">
+          <path data-graph-role="automatic-crossover-underlay" d="M 500 98 L 698 98" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="session" data-edge-to="token" data-edge-label="签发令牌" data-edge-key="1" data-edge-id="issue" data-composition-points="500,98;698,98" data-composition-crossover="halo" data-composition-independent="true" d="M 500 98 L 698 98" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:2">
+          <path data-graph-role="automatic-crossover-underlay" d="M 822 98 L 1014 98" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="token" data-edge-to="active" data-edge-label="核对授权范围" data-edge-key="2" data-edge-id="grant" data-composition-points="822,98;1014,98" data-composition-crossover="halo" data-composition-independent="true" d="M 822 98 L 1014 98" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:3">
+          <path data-graph-role="automatic-crossover-underlay" d="M 425 130 L 425 161 Q 425 173 413 173 L 134 173 Q 122 173 122 185 L 122 373" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="session" data-edge-to="closed" data-edge-label="退出" data-edge-key="3" data-edge-id="close" data-composition-points="425,130;425,173;122,173;122,373" data-composition-crossover="halo" data-composition-independent="true" d="M 425 130 L 425 161 Q 425 173 413 173 L 134 173 Q 122 173 122 185 L 122 373" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.2" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:4">
+          <path data-graph-role="automatic-crossover-underlay" d="M 734 130 L 734 161 Q 734 173 722 173 L 596 173 Q 584 173 584 185 L 584 373" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="token" data-edge-to="revoked" data-edge-label="修改角色" data-edge-key="4" data-edge-id="role" data-composition-points="734,130;734,173;584,173;584,373" data-composition-crossover="halo" data-composition-independent="true" d="M 734 130 L 734 161 Q 734 173 722 173 L 596 173 Q 584 173 584 185 L 584 373" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.2" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:5">
+          <path data-graph-role="automatic-crossover-underlay" d="M 760 130 L 760 235 Q 760 247 748 247 L 622 247 Q 610 247 610 259 L 610 373" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="token" data-edge-to="revoked" data-edge-label="删除成员" data-edge-key="5" data-edge-id="remove" data-composition-points="760,130;760,247;610,247;610,373" data-composition-crossover="halo" data-composition-independent="true" d="M 760 130 L 760 235 Q 760 247 748 247 L 622 247 Q 610 247 610 259 L 610 373" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.2" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:6">
+          <path data-graph-role="automatic-crossover-underlay" d="M 786 130 L 786 303 Q 786 315 774 315 L 648 315 Q 636 315 636 327 L 636 373" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="token" data-edge-to="revoked" data-edge-label="重置访问码" data-edge-key="6" data-edge-id="reset" data-composition-points="786,130;786,315;636,315;636,373" data-composition-crossover="halo" data-composition-independent="true" d="M 786 130 L 786 303 Q 786 315 774 315 L 648 315 Q 636 315 636 327 L 636 373" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.2" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:7">
+          <path data-graph-role="automatic-crossover-underlay" d="M 451 130 L 451 235 Q 451 247 439 247 L 378 247 Q 366 247 366 259 L 366 373" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="session" data-edge-to="expired" data-edge-label="会话超时" data-edge-key="7" data-edge-id="timeout" data-composition-points="451,130;451,247;366,247;366,373" data-composition-crossover="halo" data-composition-independent="true" d="M 451 130 L 451 235 Q 451 247 439 247 L 378 247 Q 366 247 366 259 L 366 373" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.2" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+        </g>
+
+
+        <!-- States -->
+        <g id="node-start" data-node-id="start" data-node-label="发起请求" tabindex="0" role="button" aria-label="聚焦发起请求，生命周期状态" aria-pressed="false" data-node-kind="start" data-node-context="生命周期状态" data-node-card="">
+          <title>发起请求 · 生命周期状态</title>
+          <rect x="70" y="66" width="124" height="64" rx="8" class="c-mask"/>
+          <rect x="70" y="66" width="124" height="64" rx="8" class="c-frontend" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-lifecycle-initial-marker=""><circle cx="44" cy="98" r="4.5" style="fill: var(--arrow-emphasis)"/><path d="M 48.5 98 L 63 98" class="a-emphasis" stroke-width="1.4"/><path d="M 62 94.5 L 69 98 L 62 101.5 Z" style="fill: var(--arrow-emphasis)"/></g>
+          <text data-node-label="" x="82" y="102" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="106">发起请求</text>
+        </g>
+
+        <g id="node-session" data-node-id="session" data-node-label="已登录" tabindex="0" role="button" aria-label="聚焦已登录，生命周期状态" aria-pressed="false" data-node-kind="active" data-node-context="生命周期状态" data-node-card="">
+          <title>已登录 · 生命周期状态</title>
+          <rect x="376" y="66" width="124" height="64" rx="8" class="c-mask"/>
+          <rect x="376" y="66" width="124" height="64" rx="8" class="c-frontend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <text data-node-label="" x="388" y="102" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="106">已登录</text>
+        </g>
+
+        <g id="node-token" data-node-id="token" data-node-label="已签发" tabindex="0" role="button" aria-label="聚焦已签发，生命周期状态" aria-pressed="false" data-node-kind="active" data-node-context="生命周期状态" data-node-card="">
+          <title>已签发 · 生命周期状态</title>
+          <rect x="698" y="66" width="124" height="64" rx="8" class="c-mask"/>
+          <rect x="698" y="66" width="124" height="64" rx="8" class="c-frontend" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <text data-node-label="" x="710" y="102" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="106">已签发</text>
+        </g>
+
+        <g id="node-active" data-node-id="active" data-node-label="授权生效" tabindex="0" role="button" aria-label="聚焦授权生效，生命周期状态" aria-pressed="false" data-node-kind="success" data-node-context="生命周期状态" data-node-card="">
+          <title>授权生效 · 生命周期状态</title>
+          <rect x="1014" y="66" width="124" height="64" rx="8" class="c-mask"/>
+          <rect x="1014" y="66" width="124" height="64" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <rect data-lifecycle-final-ring="" x="1017" y="69" width="118" height="58" rx="5" class="c-backend" style="fill: none" stroke-width="1"/>
+          <g aria-hidden="true" data-semantic-sigil="success" class="semantic-sigil s-backend" transform="translate(1026 90) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <circle cx="8" cy="8" r="5.3"/>
+            <path d="m5.2 8 1.8 1.8 3.8-4"/>
+          </g>
+          <text data-node-label="" x="1052" y="102" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="80">授权生效</text>
+        </g>
+
+        <g id="node-closed" data-node-id="closed" data-node-label="已退出" tabindex="0" role="button" aria-label="聚焦已退出，生命周期状态" aria-pressed="false" data-node-kind="neutral" data-node-context="生命周期状态" data-node-card="">
+          <title>已退出 · 生命周期状态</title>
+          <rect x="70" y="373" width="104" height="64" rx="8" class="c-mask"/>
+          <rect x="70" y="373" width="104" height="64" rx="8" class="c-external" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <rect data-lifecycle-final-ring="" x="73" y="376" width="98" height="58" rx="5" class="c-external" style="fill: none" stroke-width="1"/>
+          <g aria-hidden="true" data-semantic-sigil="stop" class="semantic-sigil s-external" transform="translate(82 397) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <circle cx="8" cy="8" r="5.3"/>
+            <rect x="6.1" y="6.1" width="3.8" height="3.8" rx=".5" class="sigil-fill"/>
+          </g>
+          <text data-node-label="" x="108" y="409" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="60">已退出</text>
+        </g>
+
+        <g id="node-revoked" data-node-id="revoked" data-node-label="已撤销" tabindex="0" role="button" aria-label="聚焦已撤销，生命周期状态" aria-pressed="false" data-node-kind="failure" data-node-context="生命周期状态" data-node-card="">
+          <title>已撤销 · 生命周期状态</title>
+          <rect x="558" y="373" width="104" height="64" rx="8" class="c-mask"/>
+          <rect x="558" y="373" width="104" height="64" rx="8" class="c-security" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <rect data-lifecycle-final-ring="" x="561" y="376" width="98" height="58" rx="5" class="c-security" style="fill: none" stroke-width="1"/>
+          <g aria-hidden="true" data-semantic-sigil="failure" class="semantic-sigil s-security" transform="translate(570 397) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <circle cx="8" cy="8" r="5.3"/>
+            <path d="m5.7 5.7 4.6 4.6m0-4.6-4.6 4.6"/>
+          </g>
+          <text data-node-label="" x="596" y="409" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="60">已撤销</text>
+        </g>
+
+        <g id="node-expired" data-node-id="expired" data-node-label="已过期" tabindex="0" role="button" aria-label="聚焦已过期，生命周期状态" aria-pressed="false" data-node-kind="failure" data-node-context="生命周期状态" data-node-card="">
+          <title>已过期 · 生命周期状态</title>
+          <rect x="314" y="373" width="104" height="64" rx="8" class="c-mask"/>
+          <rect x="314" y="373" width="104" height="64" rx="8" class="c-security" data-animate="node" style="--step:8" stroke-width="1.5"/>
+          <rect data-lifecycle-final-ring="" x="317" y="376" width="98" height="58" rx="5" class="c-security" style="fill: none" stroke-width="1"/>
+          <g aria-hidden="true" data-semantic-sigil="failure" class="semantic-sigil s-security" transform="translate(326 397) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <circle cx="8" cy="8" r="5.3"/>
+            <path d="m5.7 5.7 4.6 4.6m0-4.6-4.6 4.6"/>
+          </g>
+          <text data-node-label="" x="352" y="409" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="60">已过期</text>
+        </g>
+
+        <!-- Transition labels -->
+        <g data-detail="context" data-edge-from="start" data-edge-to="session" data-edge-label="Confirm sign in and start a new session" data-edge-key="0" data-edge-id="login" style="--archify-read-clip:inset(0px 12px 36px round 14px) fill-box;translate:calc(0px * var(--archify-read-pill, 0)) calc(36px * var(--archify-read-pill, 0))">
+          <rect x="207" y="26.700000000000003" width="156" height="64" rx="32" class="c-mask c-pill c-pill-emphasis" data-read-pill="" style="--archify-pill-x:207px;--archify-pill-y:26.700000000000003px;--archify-pill-w:156px;--archify-pill-h:64px;--archify-read-dx:12px;--archify-read-dh:36px"/>
+          <text x="285" y="38.2" class="t-edge-emphasis" font-size="10" text-anchor="middle"><tspan x="285" dy="0">Confirm sign in and </tspan><tspan x="285" dy="12">start a new session</tspan></text>
+          <text data-detail="fine" x="285" y="62.2" class="t-muted" font-size="10" text-anchor="middle"><tspan x="285" dy="0">验证完成后记录 </tspan><tspan x="285" dy="12">session_created_at，并在</tspan><tspan x="285" dy="12">响应中写入新的会话标识。</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="session" data-edge-to="token" data-edge-label="签发令牌" data-edge-key="1" data-edge-id="issue" style="--archify-read-clip:inset(0px 56px 36px round 8px) fill-box;translate:calc(0px * var(--archify-read-pill, 0)) calc(36px * var(--archify-read-pill, 0))">
+          <rect x="513" y="38.7" width="172" height="52" rx="26" class="c-mask c-pill c-pill-emphasis" data-read-pill="" style="--archify-pill-x:513px;--archify-pill-y:38.7px;--archify-pill-w:172px;--archify-pill-h:52px;--archify-read-dx:56px;--archify-read-dh:36px"/>
+          <text x="599" y="50.2" class="t-edge-emphasis" font-size="10" text-anchor="middle">签发令牌</text>
+          <text data-detail="fine" x="599" y="62.2" class="t-muted" font-size="10" text-anchor="middle"><tspan x="599" dy="0">用户必须有有效会话，</tspan><tspan x="599" dy="12">签发令牌前必须核对 </tspan><tspan x="599" dy="12">auth_session_key 所属账号。</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="token" data-edge-to="active" data-edge-label="核对授权范围" data-edge-key="2" data-edge-id="grant" style="--archify-read-clip:inset(0px 41px 36px round 8px) fill-box;translate:calc(0px * var(--archify-read-pill, 0)) calc(36px * var(--archify-read-pill, 0))">
+          <rect x="835" y="38.7" width="166" height="52" rx="26" class="c-mask c-pill c-pill-emphasis" data-read-pill="" style="--archify-pill-x:835px;--archify-pill-y:38.7px;--archify-pill-w:166px;--archify-pill-h:52px;--archify-read-dx:41px;--archify-read-dh:36px"/>
+          <text x="918" y="50.2" class="t-edge-emphasis" font-size="10" text-anchor="middle">核对授权范围</text>
+          <text data-detail="fine" x="918" y="62.2" class="t-muted" font-size="10" text-anchor="middle"><tspan x="918" dy="0">Check the requested </tspan><tspan x="918" dy="12">permissions against the </tspan><tspan x="918" dy="12">scopes listed in the token.</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="session" data-edge-to="closed" data-edge-label="退出" data-edge-key="3" data-edge-id="close">
+          <rect x="80" y="265" width="36" height="16" rx="8" class="c-mask c-pill c-pill-default"/>
+          <text x="98" y="276.5" class="t-muted" font-size="10" text-anchor="middle">退出</text>
+        </g>
+        <g data-detail="context" data-edge-from="token" data-edge-to="revoked" data-edge-label="修改角色" data-edge-key="4" data-edge-id="role" style="--archify-read-clip:inset(0px 18px 60px round 8px) fill-box;translate:calc(18px * var(--archify-read-pill, 0)) calc(30px * var(--archify-read-pill, 0))">
+          <rect x="482" y="235" width="96" height="76" rx="38" class="c-mask c-pill c-pill-default" data-read-pill="" style="--archify-pill-x:482px;--archify-pill-y:235px;--archify-pill-w:96px;--archify-pill-h:76px;--archify-read-dx:18px;--archify-read-dh:60px"/>
+          <text x="530" y="246.5" class="t-muted" font-size="10" text-anchor="middle">修改角色</text>
+          <text data-detail="fine" x="530" y="258.5" class="t-muted" font-size="10" text-anchor="middle"><tspan x="530" dy="0">管理员变更成员</tspan><tspan x="530" dy="12">角色时，撤销</tspan><tspan x="530" dy="12">应用登录权限</tspan><tspan x="530" dy="12">和全部 API </tspan><tspan x="530" dy="12">访问授权。</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="token" data-edge-to="revoked" data-edge-label="删除成员" data-edge-key="5" data-edge-id="remove" style="--archify-read-clip:inset(0px 13px 48px round 8px) fill-box;translate:calc(0px * var(--archify-read-pill, 0)) calc(24px * var(--archify-read-pill, 0))">
+          <rect x="642" y="215" width="86" height="64" rx="32" class="c-mask c-pill c-pill-default" data-read-pill="" style="--archify-pill-x:642px;--archify-pill-y:215px;--archify-pill-w:86px;--archify-pill-h:64px;--archify-read-dx:13px;--archify-read-dh:48px"/>
+          <text x="685" y="226.5" class="t-muted" font-size="10" text-anchor="middle">删除成员</text>
+          <text data-detail="fine" x="685" y="238.5" class="t-muted" font-size="10" text-anchor="middle"><tspan x="685" dy="0">删除成员时</tspan><tspan x="685" dy="12">会话记录和</tspan><tspan x="685" dy="12">全部 API 授权</tspan><tspan x="685" dy="12">也会被移除。</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="token" data-edge-to="revoked" data-edge-label="重置访问码" data-edge-key="6" data-edge-id="reset" style="--archify-read-clip:inset(0px 12px 48px round 8px) fill-box;translate:calc(-12px * var(--archify-read-pill, 0)) calc(24px * var(--archify-read-pill, 0))">
+          <rect x="792" y="190.5" width="96" height="64" rx="32" class="c-mask c-pill c-pill-default" data-read-pill="" style="--archify-pill-x:792px;--archify-pill-y:190.5px;--archify-pill-w:96px;--archify-pill-h:64px;--archify-read-dx:12px;--archify-read-dh:48px"/>
+          <text x="840" y="202" class="t-muted" font-size="10" text-anchor="middle">重置访问码</text>
+          <text data-detail="fine" x="840" y="214" class="t-muted" font-size="10" text-anchor="middle"><tspan x="840" dy="0">管理员或成员重</tspan><tspan x="840" dy="12">置访问码时保留</tspan><tspan x="840" dy="12">所有活动会话</tspan><tspan x="840" dy="12">的审计信息。</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="session" data-edge-to="expired" data-edge-label="会话超时" data-edge-key="7" data-edge-id="timeout">
+          <rect x="300" y="302" width="60" height="16" rx="8" class="c-mask c-pill c-pill-default"/>
+          <text x="330" y="313.5" class="t-muted" font-size="10" text-anchor="middle">会话超时</text>
+        </g>
+
+        <!-- Legend -->
+        <g data-legend="" data-legend-bridge="">
+          <text x="40" y="463" class="t-primary" font-size="12" font-weight="650">图例</text>
+          <g data-legend-semantic-kind="start" data-legend-kind="start" data-legend-label="起点" data-legend-x="40" data-legend-baseline="483" data-legend-width="80">
+            <circle cx="44.5" cy="479.5" r="4.5" style="fill: var(--arrow-emphasis)"/><path d="M 49 479.5 L 58 479.5" class="a-emphasis" stroke-width="1.4"/><path d="M 57 476 L 64 479.5 L 57 483 Z" style="fill: var(--arrow-emphasis)"/>
+            <text x="74" y="483" class="t-muted" font-size="10" font-weight="500">起点</text>
+          </g>
+          <g data-legend-semantic-kind="active" data-legend-kind="active" data-legend-label="进行中" data-legend-x="142" data-legend-baseline="483" data-legend-width="81">
+            <rect x="142" y="475" width="14" height="9" rx="2" class="c-frontend" stroke-width="1"/>
+            <text x="164" y="483" class="t-muted" font-size="10" font-weight="500">进行中</text>
+          </g>
+          <g data-legend-semantic-kind="success" data-legend-kind="success" data-legend-label="成功" data-legend-x="245" data-legend-baseline="483" data-legend-width="68">
+            <rect x="245" y="475" width="14" height="9" rx="2" class="c-backend" stroke-width="1"/>
+            <text x="267" y="483" class="t-muted" font-size="10" font-weight="500">成功</text>
+          </g>
+          <g data-legend-semantic-kind="failure" data-legend-kind="failure" data-legend-label="失败 / 退出" data-legend-x="335" data-legend-baseline="483" data-legend-width="112">
+            <rect x="335" y="475" width="14" height="9" rx="2" class="c-security" stroke-width="1"/>
+            <text x="357" y="483" class="t-muted" font-size="10" font-weight="500">失败 / 退出</text>
+          </g>
+          <g data-legend-semantic-kind="neutral" data-legend-kind="neutral" data-legend-label="中性状态" data-legend-x="469" data-legend-baseline="483" data-legend-width="93">
+            <rect x="469" y="475" width="14" height="9" rx="2" class="c-external" stroke-width="1"/>
+            <text x="491" y="483" class="t-muted" font-size="10" font-weight="500">中性状态</text>
+          </g>
+          <g data-legend-semantic-kind="final" data-legend-x="584" data-legend-baseline="483" data-legend-width="49">
+            <rect x="584" y="475" width="14" height="9" rx="2" class="c-external" stroke-width="1"/><rect x="586.5" y="477.5" width="9" height="4" rx="1" class="c-external" style="fill: none" stroke-width="0.8"/>
+            <text x="608" y="483" class="t-muted" font-size="10" font-weight="500">终态</text>
+          </g>
+        </g>
+      </svg>
