@@ -37,21 +37,32 @@ Updated 2026-12-27 (after MCP-002): **DIST-004 (version 1.2.0)**: the version is
 
 Updated 2026-12-31: **the re-pin to upstream v3.5.0 is planned (PORT-049)** on branch `repin-350`, cut from `master` `c9e55ae`. No code yet.
 
+Updated 2026-12-31 (later): **PORT-050 (C1: the oracle is at v3.5.0)** is built, reviewed and pushed on `repin-350`.
+
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-050 (CARD-3793), the first card of the re-pin to v3.5.0, is next**; Martin's go-signal in a new session starts it. Claude
-  carries it out itself in one session, with a Gemini review of the diff at the end (Martin, 2026-12-31). Its six tasks are in
-  `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`, with the chain of 21 cards (PORT-050 to PORT-070) and the decisions.
-  Work stays on `repin-350`; `master` stays at v3.3.5 until the chain closes. Reviews: Gemini (agy) (Martin, 2026-12-31).
+- **PORT-051 (CARD-3794, shared drawing) is next**, on `repin-350`; Martin's go-signal in a new session starts it. It writes its own card
+  plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
+  `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`. `master` stays at v3.3.5 until the chain closes.
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
 - The area surveys behind the plan are git-ignored, on this machine only: `.superpowers/sdd/2026-12-31-port049/`.
-- `C:\projects\archify` is still at v3.3.5; PORT-050 moves it. The untracked `excalidraw.log` there is not ours: leave it.
+- `C:\projects\archify` is checked out at v3.5.0 (`e34325a0`). The untracked `excalidraw.log` there is not ours: leave it.
 - Read CARD-3642 before adding text about languages to this repository.
 - Open: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), and UPSTREAM-020 (to reproduce first).
+
+## State: PORT-050 (2026-12-31)
+
+- **The branch is red by design: 1,792 of 9,158 tests** (without the Browser category). Every one belongs to a later card; the list per card
+  is `.superpowers/sdd/2026-12-31-port049/red-list.md` (git-ignored, this machine only), the counts are on the cards. A card is done when
+  its rows are green and no row outside the list is red.
+- `upstream/`, the fixtures and the goldens are at v3.5.0, except Code Analysis (v3.3.5 until PORT-068).
+- Three capture scripts mint the fixtures: `tools/capture-fixtures.mjs` (12 minutes), `tools/capture-cli-fixtures.mjs` (14 minutes) and
+  `tools/v335-seeds/capture-c14.mjs`. After a new dataflow seed, run the first one twice.
+- New seeds: `tools/v350-seeds/` (README there: what they reach, and what no document reaches).
 
 ## State: MCP-002 (2026-12-27)
 
