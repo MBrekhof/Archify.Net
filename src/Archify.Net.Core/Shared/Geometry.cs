@@ -160,7 +160,7 @@ public static class Geometry
     // own receipt has the pair `793.6 + 160 + 8` read as 2**-43 past a5's left edge
     // at 961.5999999999999 — one ulp at that magnitude. 0.0001 is the numeric
     // tolerance the route and layout geometry in this file already compares with.
-    const double NumericClearancePx = 0.0001;
+    public const double NumericClearancePx = 0.0001;
 
     public static bool RectsOverlap(Rect a, Rect b, double gap = 0)
     {
@@ -184,6 +184,11 @@ public static class Geometry
     {
         var box = new GapBox(rect.X - gap, rect.Y - gap, rect.X + rect.Width + gap, rect.Y + rect.Height + gap);
         var (a, b) = (segment.Start, segment.End);
+        // For orthogonal segments at least one pixel long, a separating gap above the orientation tolerance stays above it
+        // after multiplying by either edge length. Keep the original tests near contact and for tiny or diagonal geometry.
+        if (box.X2 - box.X1 >= 1 && box.Y2 - box.Y1 >= 1 && OrthogonalPixelLong(a, b)
+            && (box.X1 - Math.Max(a.X, b.X) > NumericClearancePx || Math.Min(a.X, b.X) - box.X2 > NumericClearancePx
+                || box.Y1 - Math.Max(a.Y, b.Y) > NumericClearancePx || Math.Min(a.Y, b.Y) - box.Y2 > NumericClearancePx)) return false;
         if (PointInBox(a, box) || PointInBox(b, box)) return true;
         return
             SegmentsIntersect(a, b, new(box.X1, box.Y1), new(box.X2, box.Y1)) ||
@@ -191,6 +196,8 @@ public static class Geometry
             SegmentsIntersect(a, b, new(box.X2, box.Y2), new(box.X1, box.Y2)) ||
             SegmentsIntersect(a, b, new(box.X1, box.Y2), new(box.X1, box.Y1));
     }
+
+    static bool OrthogonalPixelLong(Pt a, Pt b) => (a.X == b.X && Math.Abs(a.Y - b.Y) >= 1) || (a.Y == b.Y && Math.Abs(a.X - b.X) >= 1);
 
     public static double? SegmentRectClearance(Segment segment, Rect rect)
     {
@@ -219,14 +226,22 @@ public static class Geometry
         var (start, end) = (segment.Start, segment.End);
         if (!IsFinitePoint(start.X, start.Y, end.X, end.Y, rect.X, rect.Y, rect.Width, rect.Height)) return null;
         if (rect.Width < 0 || rect.Height < 0) return null;
-        if (SegmentIntersectsRect(segment, rect)) return 0;
         var minX = Math.Min(start.X, end.X);
         var maxX = Math.Max(start.X, end.X);
         var minY = Math.Min(start.Y, end.Y);
         var maxY = Math.Max(start.Y, end.Y);
         var gapX = Math.Max(rect.X - maxX, minX - (rect.X + rect.Width));
         var gapY = Math.Max(rect.Y - maxY, minY - (rect.Y + rect.Height));
-        if (Math.Max(gapX, gapY) > limit) return double.PositiveInfinity;
+        var maxGap = Math.Max(gapX, gapY);
+        if (maxGap > limit && limit >= NumericClearancePx && rect.Width >= 1 && rect.Height >= 1 && OrthogonalPixelLong(start, end)) return double.PositiveInfinity;
+        if (SegmentIntersectsRect(segment, rect)) return 0;
+        if (maxGap > limit) return double.PositiveInfinity;
+        // An endpoint projecting onto a parallel edge attains the axis lower
+        // bound exactly. Leave corner projections and degenerate cases alone.
+        if (start.X == end.X && gapX > 0 && ((start.Y >= rect.Y && start.Y <= rect.Y + rect.Height)
+            || (end.Y >= rect.Y && end.Y <= rect.Y + rect.Height))) return gapX;
+        if (start.Y == end.Y && gapY > 0 && ((start.X >= rect.X && start.X <= rect.X + rect.Width)
+            || (end.X >= rect.X && end.X <= rect.X + rect.Width))) return gapY;
         return SegmentRectClearance(segment, rect);
     }
 
@@ -1247,16 +1262,20 @@ public static class Geometry
     public static List<string> CleanLabelRouteClearanceProblems(DiagnosticSink sink, JsonNode? relations, IEnumerable<LabelRect>? labels, JsSet<string>? endpointIds,
         Func<JsonObject, List<Pt>?> pathFor, string diagramType, string relationCollection, string? profile, bool profileIsAuthoritative = false,
         double threshold = 4,
-        string routeHint = "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel") =>
+        string routeHint = "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel",
+        bool showcaseOnly = true) =>
         CleanLabelRouteClearanceProblems(sink, AsArray(relations), labels, endpointIds, pathFor, diagramType, relationCollection, profile, profileIsAuthoritative,
-            threshold, routeHint);
+            threshold, routeHint, showcaseOnly);
 
     public static List<string> CleanLabelRouteClearanceProblems(DiagnosticSink sink, IEnumerable<JsonNode?>? relations, IEnumerable<LabelRect>? labels, JsSet<string>? endpointIds,
         Func<JsonObject, List<Pt>?> pathFor, string diagramType, string relationCollection, string? profile, bool profileIsAuthoritative = false,
         double threshold = 4,
-        string routeHint = "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel")
+        string routeHint = "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel",
+        bool showcaseOnly = true)
     {
-        if (QualityProfileForGate(profile, profileIsAuthoritative) != "showcase") return [];
+        var activeProfile = QualityProfileForGate(profile, profileIsAuthoritative);
+        if (showcaseOnly && activeProfile != "showcase") return [];
+        var profileName = Truthy(activeProfile) ? activeProfile : "standard";
         var routedRelations = CollectEligibleRoutedRelations(relations, endpointIds, pathFor);
         var problems = new List<string>();
         foreach (var hit in CollectLabelRouteClearance(labels, routedRelations, threshold))
@@ -1278,7 +1297,7 @@ public static class Geometry
             IReadOnlyList<string> supportedFixes = canReleaseLabelAt
                 ? [$"If the label position is optional, remove labelAt from {relationCollection}[{N(hit.LabelRelationIndex)}] and validate again.", hint]
                 : [hint];
-            var message = $"[composition/label-route-clearance] showcase {diagramType} label \"{labelText}\" on {Describe(hit.LabelRelation, hit.LabelRelationIndex)} is {N(clearance)}px from {Describe(hit.OtherRelation, hit.OtherRelationIndex)} segment {N(hit.SegmentIndex)} [{from}] -> [{to}] (label rect {FormatRect(hit.Rect)}; minimum {N(threshold)}px) — {hint}.";
+            var message = $"[composition/label-route-clearance] {profileName} {diagramType} label \"{labelText}\" on {Describe(hit.LabelRelation, hit.LabelRelationIndex)} is {N(clearance)}px from {Describe(hit.OtherRelation, hit.OtherRelationIndex)} segment {N(hit.SegmentIndex)} [{from}] -> [{to}] (label rect {FormatRect(hit.Rect)}; minimum {N(threshold)}px) — {hint}.";
             sink.Record(new Diagnostic("composition/label-route-clearance", Severity.Error, message,
                 RelationshipSubject(diagramType, relationCollection, hit.LabelRelationIndex, hit.LabelRelation),
                 new JsonObject
@@ -1524,7 +1543,7 @@ public static class Geometry
         return sides.Where(s => Js.Hypot(s.End.X - s.Start.X, s.End.Y - s.Start.Y) > 0.0001).ToList();
     }
 
-    readonly record struct Overlap(double Length, Pt Start, Pt End);
+    public readonly record struct Overlap(double Length, Pt Start, Pt End);
     readonly record struct MergedOverlap(double Low, double High, double Length, Pt Start, Pt End);
 
     static List<MergedOverlap> MergeBorderOverlaps(List<Overlap> overlaps, BorderSegment border)
@@ -1545,6 +1564,31 @@ public static class Geometry
             horizontal ? new(interval.Low, fixedCoord) : new(fixedCoord, interval.Low),
             horizontal ? new(interval.High, fixedCoord) : new(fixedCoord, interval.High))).ToList();
     }
+
+    // Where a route runs against the final segment of another route.
+    public static List<Overlap> ReversedEntryOverlaps(IEnumerable<Pt>? points, IEnumerable<Pt>? otherPoints)
+    {
+        var route = NormalizeRoutePoints(points);
+        var other = NormalizeRoutePoints(otherPoints);
+        if (route.Count < 2 || other.Count < 2) return [];
+        var (entryStart, entryEnd) = (other[^2], other[^1]);
+        var overlaps = new List<Overlap>();
+        for (var index = 0; index < route.Count - 1; index += 1)
+        {
+            var (start, end) = (route[index], route[index + 1]);
+            if (CollinearAxisOverlap(start, end, entryStart, entryEnd) is not { } overlap) continue;
+            if ((end.X - start.X) * (entryEnd.X - entryStart.X) + (end.Y - start.Y) * (entryEnd.Y - entryStart.Y) >= 0) continue;
+            overlaps.Add(overlap);
+        }
+        return overlaps;
+    }
+
+    public static bool SameReversedEntrySpan(Overlap? a, Overlap? b) =>
+        a is { } left && b is { } right
+        && Math.Abs(left.Start.X - right.Start.X) <= 0.0001
+        && Math.Abs(left.Start.Y - right.Start.Y) <= 0.0001
+        && Math.Abs(left.End.X - right.End.X) <= 0.0001
+        && Math.Abs(left.End.Y - right.End.Y) <= 0.0001;
 
     static Overlap? CollinearAxisOverlap(Pt a, Pt b, Pt c, Pt d)
     {
@@ -1642,7 +1686,7 @@ public static class Geometry
     // Reuse the same bounded alignment for facing automatic ports; callers own
     // obstacle and occupied-port checks for their renderer. Spread slots stay fixed.
     public static (Pt Start, Pt End) AlignAutomaticFacingPorts(JsonObject conn, Box from, Box to, Pt start, Pt end, string? fromSide, string? toSide,
-        SpreadPorts? ports, Func<List<Pt>, bool>? accept = null)
+        SpreadPorts? ports, Func<List<Pt>, bool>? accept = null, double maxDelta = 16)
     {
         var hasExplicitGeometry =
             conn["via"].Truthy()
@@ -1669,7 +1713,7 @@ public static class Geometry
         var alignmentDelta = horizontallyFacing
             ? Math.Abs(start.Y - end.Y)
             : Math.Abs(start.X - end.X);
-        if (alignmentDelta >= 16) return (start, end);
+        if (alignmentDelta >= maxDelta) return (start, end);
 
         // Keep the shared endpoint's distinct spread slot and move only the
         // relationship's unshared endpoint onto that axis. With no spread endpoint,
@@ -1770,13 +1814,13 @@ public static class Geometry
     // contains endpoints that belong to a shared automatic midpoint anchor.
     public static JsMap<JsonObject, SpreadPorts> AutomaticPortSpread(JsonNode? relations, JsMap<string, Box> boxes, double gutter = 16, double maxSpacing = 14,
         Func<JsonObject, string, string?>? sideFor = null, Func<JsonObject, JsonObject, double>? spacingFor = null,
-        Func<JsonObject, string, string, double?>? orderFor = null) =>
-        AutomaticPortSpread(AsArray(relations), boxes, gutter, maxSpacing, sideFor, spacingFor, orderFor);
+        Func<JsonObject, string, string, double?>? orderFor = null, Func<JsonObject, JsonObject, double>? compareTies = null) =>
+        AutomaticPortSpread(AsArray(relations), boxes, gutter, maxSpacing, sideFor, spacingFor, orderFor, compareTies);
 
     // The router holds its connections as a list of already-parented JsonObjects, which cannot be re-wrapped in a JsonArray.
     public static JsMap<JsonObject, SpreadPorts> AutomaticPortSpread(IEnumerable<JsonNode?> relations, JsMap<string, Box> boxes, double gutter = 16, double maxSpacing = 14,
         Func<JsonObject, string, string?>? sideFor = null, Func<JsonObject, JsonObject, double>? spacingFor = null,
-        Func<JsonObject, string, string, double?>? orderFor = null)
+        Func<JsonObject, string, string, double?>? orderFor = null, Func<JsonObject, JsonObject, double>? compareTies = null)
     {
         var groups = new JsMap<string, List<PortItem>>();
         var spread = new JsMap<JsonObject, SpreadPorts>();
@@ -1817,6 +1861,7 @@ public static class Geometry
                 var aCoordinate = Order(a);
                 var bCoordinate = Order(b);
                 if (aCoordinate != bCoordinate) return aCoordinate - bCoordinate;
+                if (compareTies?.Invoke(a.Relation, b.Relation) is { } rank && rank != 0 && !double.IsNaN(rank)) return rank;
                 var aKey = $"{a.Relation.Str("id") ?? ""}\u0000{a.Relation.Str("from")}\u0000{a.Relation.Str("to")}\u0000{a.Relation.Str("label") ?? ""}";
                 var bKey = $"{b.Relation.Str("id") ?? ""}\u0000{b.Relation.Str("from")}\u0000{b.Relation.Str("to")}\u0000{b.Relation.Str("label") ?? ""}";
                 return string.CompareOrdinal(aKey, bKey) is var c && c < 0 ? -1 : c > 0 ? 1 : 0;
@@ -1928,21 +1973,25 @@ public static class Geometry
             : "";
     }
 
-    public static string RoundedPath(IReadOnlyList<Pt> points, double radius)
+    // `clamp` bounds each corner by that fraction of its shorter neighbouring
+    // segment. The default 0.5 lets two corners meet at a segment midpoint.
+    // `approach` (upstream's object form `{ segment, approach }`) also keeps up to that many px of straight
+    // final run before the arrowhead (never less than a quarter of that run).
+    public static string RoundedPath(IReadOnlyList<Pt> points, double radius, double clamp = 0.5, double approach = 0)
     {
         if (points.Count < 3 || radius <= 0) return PolylinePath(points);
 
         var commands = new List<string> { $"M {N(points[0].X)} {N(points[0].Y)}" };
-        WalkRoundedPath(points, radius, (end, control, _, _) =>
+        WalkRoundedPath(points, radius, clamp, approach, (end, control, _, _) =>
             commands.Add(control is { } c ? $"Q {N(c.X)} {N(c.Y)} {N(end.X)} {N(end.Y)}" : $"L {N(end.X)} {N(end.Y)}"));
         return string.Join(" ", commands);
     }
 
-    public static List<PathCommand> RoundedPathSegments(IReadOnlyList<Pt> points, double radius)
+    public static List<PathCommand> RoundedPathSegments(IReadOnlyList<Pt> points, double radius, double clamp = 0.5, double approach = 0)
     {
         var segments = new List<PathCommand>();
         var start = points.Count > 0 ? points[0] : default;
-        WalkRoundedPath(points, radius, (end, control, sourceSegment, nextSourceSegment) =>
+        WalkRoundedPath(points, radius, clamp, approach, (end, control, sourceSegment, nextSourceSegment) =>
         {
             segments.Add(new(start, end, control, sourceSegment, nextSourceSegment));
             start = end;
@@ -1950,7 +1999,7 @@ public static class Geometry
         return segments;
     }
 
-    static void WalkRoundedPath(IReadOnlyList<Pt> points, double radius, Action<Pt, Pt?, int, int?> append)
+    static void WalkRoundedPath(IReadOnlyList<Pt> points, double radius, double clamp, double approach, Action<Pt, Pt?, int, int?> append)
     {
         for (var i = 1; i < points.Count - 1; i += 1)
         {
@@ -1959,7 +2008,8 @@ public static class Geometry
             var (nx, ny) = points[i + 1];
             var prevLen = Js.Hypot(cx - px, cy - py);
             var nextLen = Js.Hypot(nx - cx, ny - cy);
-            var r = Math.Min(Math.Min(radius, prevLen / 2), nextLen / 2);
+            var r = Math.Min(Math.Min(radius, prevLen * clamp), nextLen * clamp);
+            if (approach != 0 && i == points.Count - 2) r = Math.Min(r, Math.Max(nextLen - approach, nextLen * 0.25));
             if (r < 1)
             {
                 append(points[i], null, i - 1, null);
@@ -1980,9 +2030,15 @@ public static class Geometry
         return segments;
     }
 
+    static readonly string[] LabelPlacementKeys = ["labelAt", "labelDx", "labelDy", "labelSegment"];
+
     // `!== undefined`: an authored JSON null still counts as placed.
-    public static bool HasAuthoredLabelPlacement(JsonObject? edge) =>
-        edge is not null && (edge.ContainsKey("labelAt") || edge.ContainsKey("labelDx") || edge.ContainsKey("labelDy") || edge.ContainsKey("labelSegment"));
+    public static bool HasAuthoredLabelPlacement(JsonObject? edge) => edge is not null && LabelPlacementKeys.Any(edge.ContainsKey);
+
+    // Match LabelPoint: an absolute anchor wins and a direct line has no segment choice.
+    public static List<string> LabelPlacementControls(JsonObject edge, IReadOnlyList<Pt> points) => edge["labelAt"].Truthy()
+        ? ["labelAt"]
+        : [.. LabelPlacementKeys.Where(key => edge.ContainsKey(key) && (key != "labelSegment" || points.Count > 2))];
 
     // Shared by edges/flows/transitions: all carry the same optional
     // labelAt/labelDx/labelDy/labelSegment knobs.
@@ -2004,6 +2060,20 @@ public static class Geometry
         var b = points[segmentIndex + 1];
         return new((a.X + b.X) / 2 + labelDx, (a.Y + b.Y) / 2 - 10 + labelDy);
     }
+
+    public static readonly IReadOnlyDictionary<string, string> NodeToneKind = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["cyan"] = "frontend",
+        ["emerald"] = "backend",
+        ["violet"] = "database",
+        ["amber"] = "cloud",
+        ["rose"] = "security",
+        ["orange"] = "messagebus",
+        ["slate"] = "external",
+    };
+
+    public static string? NodeVisualKind(JsonObject? node) =>
+        node.Str("tone") is { } tone && NodeToneKind.TryGetValue(tone, out var kind) ? kind : node.Str("type");
 
     public static readonly IReadOnlyDictionary<string, string> ComponentFill = new Dictionary<string, string>(StringComparer.Ordinal)
     {
@@ -2096,10 +2166,13 @@ public static class Geometry
     /// for its neighbor would fail the same rule again when applied.
     /// The strictObstacles option disallows even partial overlap, including after
     /// rounding relative offsets. Other callers keep their two-pixel tolerance.
+    /// `repairFits` receives one candidate edit, `{ labelAt }` or the relative
+    /// `{ labelDy }` / `{ labelDx, labelDy }`, and keeps that form on its own.
+    /// A rejected `labelAt` does not drop the relative replacement for the same slot.
     /// </summary>
     public static LabelObstacleFix MeasureLabelObstacleFix(LabelRect labelRect, double lx, double ly, Box obstacle, string obstacleKind = "component",
         IReadOnlyList<double>? viewBox = null, IEnumerable<Box>? obstacles = null,
-        bool strictObstacles = false, Func<double, double, bool>? placementFits = null, bool exactOnly = false)
+        bool strictObstacles = false, Func<double, double, bool>? placementFits = null, bool exactOnly = false, Func<JsonObject, bool>? repairFits = null)
     {
         // Renderer canvases are origin-zero [width, height] by schema, but read a
         // 4-number [min-x, min-y, width, height] the same way the containment
@@ -2115,39 +2188,64 @@ public static class Geometry
         // single-line rect and lands a 27px two-line rect (dataflow classification,
         // lifecycle note) back on the obstacle it must clear.
         var blockers = obstacles is not null ? obstacles.ToList() : [obstacle];
+        double clearance = strictObstacles ? 0 : -2;
+        Rect RectAt(double x, double y) => new(x + xOffset, y + yOffset, labelRect.Width, labelRect.Height);
         bool ClearsObstacles(double x, double y)
         {
-            var rect = new Rect(x + xOffset, y + yOffset, labelRect.Width, labelRect.Height);
-            return blockers.All(blocker => !RectsOverlap(rect, blocker, strictObstacles ? 0 : -2));
+            var rect = RectAt(x, y);
+            return blockers.All(blocker => !RectsOverlap(rect, blocker, clearance));
         }
+        bool FitsAt(double y) => anchorX is { } ax
+            && AnchorFitsCanvas(y, yOffset, labelRect.Height, canvasHeight)
+            && ClearsObstacles(ax, y);
+        double Below(Box blocker, double gap) => blocker.Y + blocker.Height + gap - yOffset;
+        double Above(Box blocker, double gap) => blocker.Y - gap - labelRect.Height - yOffset;
+        const double padding = 4;
         var placements = new List<(string Name, double Y)>
         {
-            ("below", Js.Round(obstacle.Y + obstacle.Height + 4 - yOffset)),
-            ("above", Js.Round(obstacle.Y - 4 - labelRect.Height - yOffset)),
-        }.Where(p => anchorX is { } ax
-            && AnchorFitsCanvas(p.Y, yOffset, labelRect.Height, canvasHeight)
-            && ClearsObstacles(ax, p.Y)
-            && (placementFits is null || placementFits(ax, p.Y))).ToList();
+            ("below", Js.Round(Below(obstacle, padding))),
+            ("above", Js.Round(Above(obstacle, padding))),
+        }.Where(p => FitsAt(p.Y)).ToList();
+        // Padding is a preference for edits. Start flush and move just past any
+        // blockers there, keeping fractional edges for this geometry-only check.
+        bool TighterSlotFits(Func<Box, double, double> anchor, Func<double, double, double> farther)
+        {
+            var flush = anchor(obstacle, clearance);
+            var rect = RectAt(anchorX!.Value, flush);
+            var y = flush;
+            foreach (var blocker in blockers)
+            {
+                if (!RectsOverlap(rect, blocker, clearance)) continue;
+                y = farther(y, anchor(blocker, clearance));
+                if (Math.Abs(y - flush) > padding - clearance) return false;
+            }
+            return FitsAt(y);
+        }
         var lines = new List<string>
         {
             $"  label rect: {FormatRect(labelRect)}",
             $"  {obstacleKind} \"{obstacle.Id}\" rect: {FormatRect(obstacle)}",
         };
-        if (placements.Count == 0)
+        LabelObstacleFix Unavailable(bool unverified)
         {
             // Only the vertical slots beside the named obstacle were tried, so an
             // unclaimed spot elsewhere may still exist — never assert that none does.
             lines.Add(anchorX is null
                 ? $"  Suggested fix: the {N(Js.Round(labelRect.Width))}px label rect cannot fit the {N(canvasWidth)}x{N(canvasHeight)} viewBox at any anchor — shorten the label or enlarge meta.viewBox"
-                : exactOnly
+                : exactOnly || unverified || TighterSlotFits(Below, Math.Max) || TighterSlotFits(Above, Math.Min)
                     ? $"  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the {obstacleKind}, or enlarge meta.viewBox"
                 : $"  Suggested fix: no placement directly above or below \"{obstacle.Id}\" stays clear inside the {N(canvasWidth)}x{N(canvasHeight)} viewBox — move the label to an open area with labelAt, shorten the label, move the {obstacleKind}, or enlarge meta.viewBox");
             return new(string.Join("\n", lines), []);
         }
+        if (placements.Count == 0) return Unavailable(false);
+        // A scene check can reject every edit even when a vertical slot is clear.
+        var candidates = repairFits is not null || placementFits is null
+            ? placements
+            : placements.Where(p => placementFits(anchorX!.Value, p.Y)).ToList();
         var authored = labelRect.Relation;
         var authoredDx = authored.Num("labelDx") is { } adx && double.IsFinite(adx) ? adx : 0;
         var authoredDy = authored.Num("labelDy") is { } ady && double.IsFinite(ady) ? ady : 0;
-        string? RelativeHint(double y)
+        (JsonObject Edit, string Text)? RelativeCandidate(double y)
         {
             if (exactOnly || authored.Arr("labelAt") is not null) return null;
             // Both replacements are measured from the automatic label point that the
@@ -2164,17 +2262,28 @@ public static class Geometry
             if (!AnchorFitsCanvas(landsAtY, yOffset, labelRect.Height, canvasHeight)) return null;
             if (strictObstacles && !ClearsObstacles(landsAtX, landsAtY)) return null;
             if (placementFits is not null && !placementFits(landsAtX, landsAtY)) return null;
+            // dx and dy are integers: Number(formatValue(d)) is d itself.
             return movesX
-                ? $"set labelDx {FormatValue(dx)} with labelDy {FormatValue(dy)}"
-                : $"set labelDy {FormatValue(dy)}";
+                ? (new() { ["labelDx"] = dx, ["labelDy"] = dy }, $"set labelDx {FormatValue(dx)} with labelDy {FormatValue(dy)}")
+                : (new() { ["labelDy"] = dy }, $"set labelDy {FormatValue(dy)}");
         }
-        var hint = string.Join("; or ", placements.Select(p =>
+        var keptPlacements = new List<Pt>();
+        var hints = new List<string>();
+        foreach (var (name, y) in candidates)
         {
-            var relative = RelativeHint(p.Y);
-            return $"set labelAt [{N(anchorX!.Value)}, {N(p.Y)}]{(relative is not null ? $" or {relative}" : "")} ({p.Name})";
-        }));
-        lines.Add($"  Suggested fix: {hint}");
-        return new(string.Join("\n", lines), [.. placements.Select(p => new Pt(anchorX!.Value, p.Y))]);
+            var relative = RelativeCandidate(y);
+            var parts = new List<string>();
+            if (repairFits is null || repairFits(new() { ["labelAt"] = new JsonArray(anchorX!.Value, y) }))
+            {
+                keptPlacements.Add(new(anchorX!.Value, y));
+                parts.Add($"set labelAt [{N(anchorX.Value)}, {N(y)}]");
+            }
+            if (relative is { } candidate && (repairFits is null || repairFits(candidate.Edit))) parts.Add(candidate.Text);
+            if (parts.Count > 0) hints.Add($"{string.Join(" or ", parts)} ({name})");
+        }
+        if (hints.Count == 0) return Unavailable(true);
+        lines.Add($"  Suggested fix: {string.Join("; or ", hints)}");
+        return new(string.Join("\n", lines), keptPlacements);
     }
 
     public static string SuggestLabelObstacleFix(LabelRect labelRect, double lx, double ly, Box obstacle, string obstacleKind = "component",

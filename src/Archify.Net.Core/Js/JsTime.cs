@@ -99,6 +99,40 @@ public static partial class Js
         [DllImport("icu.dll", CallingConvention = CallingConvention.Cdecl), DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         static extern void ucal_close(IntPtr calendar);
 
+        [DllImport("icu.dll", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi), DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        static extern IntPtr ubrk_open(int type, string locale, IntPtr text, int length, ref int status);
+        [DllImport("icu.dll", CallingConvention = CallingConvention.Cdecl), DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        static extern int ubrk_next(IntPtr iterator);
+        [DllImport("icu.dll", CallingConvention = CallingConvention.Cdecl), DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        static extern void ubrk_close(IntPtr iterator);
+
+        static bool wordBreaksFailed = !OperatingSystem.IsWindows();
+
+        // Intl.Segmenter word granularity with ICU's dictionaries (WB-001); null when the OS has no usable icu.dll. Opened per call: an
+        // iterator is not thread-safe, and it points into the text, which stays pinned until it is closed.
+        internal static List<string>? WordBreaks(string text)
+        {
+            if (wordBreaksFailed) return null;
+            var pin = GCHandle.Alloc(text, GCHandleType.Pinned);
+            var iterator = IntPtr.Zero;
+            try
+            {
+                var status = 0;
+                iterator = ubrk_open(1 /* UBRK_WORD */, "", pin.AddrOfPinnedObject(), text.Length, ref status);
+                if (status > 0 || iterator == IntPtr.Zero) { wordBreaksFailed = true; return null; }
+                var words = new List<string>();
+                var start = 0;
+                for (var end = ubrk_next(iterator); end >= 0; end = ubrk_next(iterator)) { words.Add(text[start..end]); start = end; }
+                return words;
+            }
+            catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException) { wordBreaksFailed = true; return null; }
+            finally
+            {
+                if (iterator != IntPtr.Zero) ubrk_close(iterator);
+                pin.Free();
+            }
+        }
+
         internal delegate double Query(IntPtr calendar, ref int status);
 
         // One question to a calendar of `zone` (an id from IcuZones: ucal_open answers an unknown id with Etc/Unknown and no error)

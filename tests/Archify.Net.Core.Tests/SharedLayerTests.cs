@@ -154,10 +154,15 @@ public class SharedLayerTests
             {
                 "never" => (_, _) => false, "below" => (_, y) => y > obstacle.Y, "evenX" => (x, _) => Js.Round(x) % 2 == 0, _ => null,
             };
+            Func<JsonObject, bool>? repairs = (string?)options["repairs"] switch
+            {
+                "none" => _ => false, "absolute" => edit => edit.ContainsKey("labelAt"), "relative" => edit => !edit.ContainsKey("labelAt"), "all" => _ => true,
+                "low" => edit => edit["labelAt"] is { } at ? (double)at[1]! > 110 : (double)edit["labelDy"]! < 0, _ => null,
+            };
             double[] viewBox = [.. row["viewBox"]!.AsArray().Select(v => (double)v!)];
             var obstacles = row["obstacles"]?.AsArray().Select(BoxOf).ToList();
             var got = Geometry.MeasureLabelObstacleFix(label, (double)row["lx"]!, (double)row["ly"]!, obstacle, "component", viewBox, obstacles,
-                options["strictObstacles"] is not null, fits, options["exactOnly"] is not null);
+                options["strictObstacles"] is not null, fits, options["exactOnly"] is not null, repairs);
             var name = $"{row["name"]} {options.ToJsonString()}";
             Assert.True((string)row["out"]!["message"]! == got.Message, $"{name}\n{row["out"]!["message"]}\n{got.Message}");
             Assert.True(Js.Stringify(row["out"]!["placements"]) == Js.Stringify(Points(got.Placements)), name);
@@ -470,7 +475,7 @@ public class SharedLayerTests
 
     [Fact] public void Arrowhead_marker_definitions_match_node()
     {
-        var (valid, invalid, empty, clipped) = (0, 0, 0, 0);
+        var (valid, invalid, empty, clipped, chevrons) = (0, 0, 0, 0, 0);
         foreach (var row in Fx("arrowhead")["markers"]!.AsArray())
         {
             var svg = (string)row![0]!;
@@ -480,10 +485,11 @@ public class SharedLayerTests
                 JsonNode? json = null;
                 if (marker is { Empty: true }) { json = new JsonObject { ["empty"] = true }; empty++; }
                 else if (marker is not null)
-                {   // { ...geometry, refX, refY, markerUnits, angle }
+                {   // { ...geometry, refX, refY, markerUnits, angle, [hull] }
                     var o = new JsonObject { ["scaleX"] = marker.ScaleX, ["scaleY"] = marker.ScaleY };
                     if (marker.Points is { } points) { o["points"] = Points(points); clipped++; }
                     (o["refX"], o["refY"], o["markerUnits"], o["angle"]) = (marker.RefX, marker.RefY, marker.MarkerUnits, marker.Angle);
+                    if (marker.Hull is { } hull) { o["hull"] = Points(hull); chevrons++; }
                     json = o;
                     valid++;
                 }
@@ -494,7 +500,7 @@ public class SharedLayerTests
             var scales = new JsonArray([.. Arrowhead.FixedArrowheadScales(svg).Entries.Select(e => (JsonNode)new JsonArray(e.Key, e.Value))]);
             Assert.True(Js.Stringify(row[2]) == Js.Stringify(scales), svg);
         }
-        Assert.True(valid >= 60 && invalid >= 60 && empty >= 20 && clipped >= 8, $"valid {valid}, invalid {invalid}, empty {empty}, clipped {clipped}");
+        Assert.True(valid >= 60 && invalid >= 60 && empty >= 20 && clipped >= 8 && chevrons >= 6, $"valid {valid}, invalid {invalid}, empty {empty}, clipped {clipped}, chevrons {chevrons}");
     }
 
     [Fact] public void Route_ink_clearance_matches_node()

@@ -7,9 +7,10 @@ namespace Archify.Net;
 // `Lead` is the erd's own entry field (render-erd.mjs:473), carried through the spreads to its swatch renderer.
 // `Change`, `ClassName`, `Marker` and `Dash` are the renderers' catalog fields that change-marks.mjs reads and writes
 // (changeLegendEntries, reviewLegendEntries, renderChangeLegendSwatch); legend.mjs itself never reads them.
+// `StaticCount` above 0 draws the count beside the label (resolveVisualLegend).
 public sealed record LegendEntry(string Kind, string Label, bool Present = false, bool? Interactive = null, double? SwatchWidth = null,
     double? SwatchGap = null, double? TrailingWidth = null, double Width = 0, double X = 0, double Baseline = 0, int Row = 0, double Lead = 0,
-    string? Change = null, string? ClassName = null, string? Marker = null, string? Dash = null);
+    string? Change = null, string? ClassName = null, string? Marker = null, string? Dash = null, int StaticCount = 0);
 
 // `{ kind: 'relationship-segment', start, end }` or `{ kind: 'relationship-label', x, y, width, height }`.
 public sealed record LegendObstacle(string Kind, Segment? Segment, Rect? Rect);
@@ -22,6 +23,8 @@ public sealed record LegendLayout(double X, double BaselineY, double Width, doub
     double LineGap = Legend.DefaultLineGap, double SwatchGap = Legend.DefaultSwatchGap, double MinTitleY = 0, IReadOnlyList<LegendObstacle>? Obstacles = null,
     string Unfit = "error", string DiagramType = "diagram")
 {
+    // v3.5.0 `inlineTitle`: the translated `legend.title`, drawn on the first entry row under a footer rule; null keeps it above.
+    public string? InlineTitle { get; init; }
     // v3.3.5 repair options. FixedViewBox opts a fixed canvas with a bottom-anchored legend into the height repair.
     public IReadOnlyList<double>? FixedViewBox { get; init; }
     public double? FixedMinimumTextPx { get; init; }
@@ -46,6 +49,16 @@ public static class Legend
     public const double DefaultSwatchGap = 8;
     const double TextAdvanceEm = 0.62;
     const double InteractiveBadgeAllowance = 21;
+    const double TitleFontSize = 12;
+
+    // Routing needs the rendered text extent plus the two-pixel clearance
+    // used by the SVG check, including for long translated headings. `title` is the translated `legend.title`.
+    public static Rect LegendTitleRoutingRect(double x, double baseline, string title)
+    {
+        const double pad = 2;
+        var textWidth = Utils.TextUnits(title) * TitleFontSize * TextAdvanceEm;
+        return new(x - pad, baseline - TitleFontSize - pad, Math.Max(TitleFontSize, textWidth) + pad * 2, TitleFontSize * 1.25 + pad * 2);
+    }
 
     public static List<LegendObstacle> RelationshipLegendObstacles(JsonNode? relations, Func<JsonObject, int, IReadOnlyList<Pt>?>? pointsFor = null,
         Func<JsonObject, int, Rect?>? labelRectFor = null) => RelationshipLegendObstacles(relations.AsArrayOrEmpty(), pointsFor, labelRectFor);
@@ -96,6 +109,27 @@ public static class Legend
         return resolved;
     }
 
+    // Tone overrides decouple rendered palette color from semantic data-node-kind.
+    // Emit the exact visual card count statically whenever set membership differs
+    // (including equal-count tone swaps) so legend swatches and hover highlights never lie.
+    public static List<LegendEntry> ResolveVisualLegend(JsonObject? config, IReadOnlyList<LegendEntry> catalog, IEnumerable<JsonObject> items,
+        Func<JsonObject, string?>? visualKindOf = null)
+    {
+        var visualCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var mismatchedKinds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in items)
+        {
+            var semantic = item.Str("type");
+            var visual = visualKindOf is null ? semantic : visualKindOf(item);
+            if (string.IsNullOrEmpty(visual)) continue;
+            visualCounts[visual] = visualCounts.GetValueOrDefault(visual) + 1;
+            if (!string.IsNullOrEmpty(semantic) && semantic != visual) mismatchedKinds.UnionWith([semantic, visual]);
+        }
+        return [.. ResolveLegend(config, catalog, visualCounts.Keys).Select(entry => mismatchedKinds.Contains(entry.Kind)
+            ? entry with { Interactive = false, StaticCount = visualCounts.GetValueOrDefault(entry.Kind) }
+            : entry)];
+    }
+
     // Labels render slightly larger than the layout font size; measure the
     // rendered size so a long label cannot run into the next entry.
     static double RenderedLegendFontSize(double fontSize) => fontSize < 8 ? fontSize + 0.5 : fontSize + 2;
@@ -107,7 +141,7 @@ public static class Legend
             swatchWidth
             + swatchGap
             + Utils.TextUnits(entry.Label) * RenderedLegendFontSize(fontSize) * TextAdvanceEm
-            + (entry.Interactive == true ? InteractiveBadgeAllowance : 0)
+            + (entry.Interactive == true || entry.StaticCount > 0 ? InteractiveBadgeAllowance : 0)
             + (entry.TrailingWidth ?? 0));
     }
 
@@ -115,12 +149,13 @@ public static class Legend
     // placement. Callers must not maintain a second approximation of legend width
     // or row count; that would make generated geometry disagree with validation.
     public static LegendFootprintResult LegendFootprint(IReadOnlyList<LegendEntry> entries, double width, double fontSize = DefaultFontSize,
-        double itemGap = DefaultItemGap, double lineGap = DefaultLineGap, double swatchGap = DefaultSwatchGap)
+        double itemGap = DefaultItemGap, double lineGap = DefaultLineGap, double swatchGap = DefaultSwatchGap,
+        double inlineTitleWidth = 0)
     {
         if (entries.Count == 0) return new([], [], 0, 0, 0);
         var measured = entries.Select(entry => entry with { Width = MeasuredEntryWidth(entry, fontSize, entry.SwatchGap ?? swatchGap) }).ToList();
         var rows = new List<List<LegendEntry>> { new() };
-        double cursor = 0;
+        var cursor = inlineTitleWidth;
         foreach (var entry in measured)
         {
             var row = rows[^1];
@@ -138,7 +173,7 @@ public static class Legend
         }
         double minWidth = 0;
         foreach (var entry in measured) minWidth = Math.Max(minWidth, entry.Width);
-        return new(measured, rows, rows.Count, minWidth, (rows.Count - 1) * lineGap);
+        return new(measured, rows, rows.Count, minWidth + inlineTitleWidth, (rows.Count - 1) * lineGap);
     }
 
     // legend.mjs:120-161: the narrowest axis width whose measured canvas keeps the legend on it and stays readable on the
@@ -202,8 +237,10 @@ public static class Legend
         var (x, baselineY, width, fontSize, itemGap, lineGap, swatchGap, minTitleY, obstacles, unfit, diagramType) =
             (layout.X, layout.BaselineY, layout.Width, layout.FontSize, layout.ItemGap, layout.LineGap, layout.SwatchGap, layout.MinTitleY, layout.Obstacles ?? [], layout.Unfit, layout.DiagramType);
         if (entries.Count == 0) return new([], 0, null, fontSize);
-        var footprint = LegendFootprint(entries, width, fontSize, itemGap, lineGap, swatchGap);
-        var overflowingEntries = footprint.Measured.Where(entry => entry.Width > width).ToList();
+        var inlineTitle = layout.InlineTitle is not null;
+        var inlineTitleWidth = inlineTitle ? Math.Ceiling(Utils.TextUnits(layout.InlineTitle) * 11 * TextAdvanceEm) + 18 : 0;
+        var footprint = LegendFootprint(entries, width, fontSize, itemGap, lineGap, swatchGap, inlineTitleWidth);
+        var overflowingEntries = footprint.Measured.Where(entry => entry.Width + inlineTitleWidth > width).ToList();
         if (overflowingEntries.Count > 0)
         {
             var tooWide = overflowingEntries[0];
@@ -220,8 +257,8 @@ public static class Legend
                 [.. repair?.SupportedFixes ?? ["shorten the legend label or use a wider viewBox"]], null)]);
         }
 
-        var titleY = baselineY - footprint.ExtraHeight - 20;
-        var legendTopY = titleY - 10;
+        var titleY = inlineTitle ? baselineY - footprint.ExtraHeight : baselineY - footprint.ExtraHeight - 20;
+        var legendTopY = titleY - (inlineTitle ? 12 : 10);
         // Only callers with a fixed canvas and a bottom-anchored legend opt in.
         // Placing the entire band below real routes also clears a label or segment
         // that the title would otherwise meet at the proposed height.
@@ -266,7 +303,7 @@ public static class Legend
         var positioned = new List<LegendEntry>();
         for (var rowIndex = 0; rowIndex < footprint.Rows.Count; rowIndex++)
         {
-            var entryX = x;
+            var entryX = x + (rowIndex == 0 ? inlineTitleWidth : 0);
             var baseline = baselineY - (footprint.RowCount - rowIndex - 1) * lineGap;
             foreach (var entry in footprint.Rows[rowIndex])
             {
@@ -310,10 +347,16 @@ public static class Legend
         var hasInteractiveEntries = measured.Entries.Any(entry => entry.Interactive == true);
         var renderedFontSize = RenderedLegendFontSize(measured.FontSize);
         var rootAttributes = hasInteractiveEntries ? " data-legend=\"\" data-legend-bridge=\"\"" : " data-legend=\"\"";
+        // Keep any full-width footer divider OUTSIDE <g data-legend> so the legend
+        // bounding box stays strictly around its text/swatches and never collides
+        // with the viewer's bottom-right floating dock.
+        var titleY = measured.TitleY!.Value;
+        var divider = layout.InlineTitle is null ? ""
+            : $"        <line x1=\"{Js.Num(layout.X)}\" y1=\"{Js.Num(titleY - 28)}\" x2=\"{Js.Num(layout.X + layout.Width)}\" y2=\"{Js.Num(titleY - 28)}\" class=\"grid-footer-rule\"/>\n";
         var parts = new List<string>
         {
-            $"        <g{rootAttributes}>",
-            $"          <text x=\"{Js.Num(layout.X)}\" y=\"{Js.Num(measured.TitleY!.Value)}\" class=\"t-primary\" font-size=\"12\" font-weight=\"650\">{Utils.Esc(ctx.Locale.Translate(locale, "legend.title"))}</text>",
+            $"{divider}        <g{rootAttributes}>",
+            $"          <text x=\"{Js.Num(layout.X)}\" y=\"{Js.Num(titleY)}\" class=\"{(layout.InlineTitle is null ? "t-primary" : "t-muted")}\" font-size=\"12\" font-weight=\"650\">{Utils.Esc(ctx.Locale.Translate(locale, "legend.title"))}</text>",
         };
 
         foreach (var entry in measured.Entries)
@@ -321,9 +364,19 @@ public static class Legend
             var interactive = entry.Interactive == true
                 ? $" data-legend-kind=\"{Utils.Esc(entry.Kind)}\" data-legend-label=\"{Utils.Esc(entry.Label)}\""
                 : "";
+            var labelX = entry.X + (entry.SwatchWidth ?? 14) + (entry.SwatchGap ?? DefaultSwatchGap);
+            var staticBadge = "";
+            if (entry.StaticCount > 0)
+            {
+                var countText = Js.Num(entry.StaticCount);
+                var badgeW = Math.Max(14, countText.Length * 5 + 8);
+                var badgeX = labelX + Math.Ceiling(Utils.TextUnits(entry.Label) * renderedFontSize * 0.54) + 4;
+                staticBadge = $"\n            <g class=\"legend-static-badge\" data-legend-static-count=\"{countText}\" aria-hidden=\"true\"><rect x=\"{Js.Num(badgeX)}\" y=\"{Js.Num(entry.Baseline - 10)}\" width=\"{Js.Num(badgeW)}\" height=\"14\" rx=\"7\" fill=\"rgba(148,163,184,0.14)\" stroke=\"rgba(148,163,184,0.28)\" stroke-width=\"0.75\"/>"
+                    + $"<text x=\"{Js.ToFixed(badgeX + badgeW / 2.0, 1)}\" y=\"{Js.Num(entry.Baseline - 0.5)}\" class=\"t-muted\" font-size=\"9\" font-weight=\"600\" text-anchor=\"middle\">{countText}</text></g>";
+            }
             parts.Add($"          <g data-legend-semantic-kind=\"{Utils.Esc(entry.Kind)}\"{interactive} data-legend-x=\"{Js.Num(entry.X)}\" data-legend-baseline=\"{Js.Num(entry.Baseline)}\" data-legend-width=\"{Js.Num(entry.Width)}\">");
             parts.Add($"            {renderSwatch(entry)}");
-            parts.Add($"            <text x=\"{Js.Num(entry.X + (entry.SwatchWidth ?? 14) + (entry.SwatchGap ?? DefaultSwatchGap))}\" y=\"{Js.Num(entry.Baseline)}\" class=\"{labelClass}\" font-size=\"{Js.Num(renderedFontSize)}\" font-weight=\"{Js.Num(labelWeight)}\">{Utils.Esc(entry.Label)}</text>");
+            parts.Add($"            <text x=\"{Js.Num(labelX)}\" y=\"{Js.Num(entry.Baseline)}\" class=\"{labelClass}\" font-size=\"{Js.Num(renderedFontSize)}\" font-weight=\"{Js.Num(labelWeight)}\">{Utils.Esc(entry.Label)}</text>{staticBadge}");
             parts.Add("          </g>");
         }
         parts.Add("        </g>");

@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Archify.Net;
 
-// svg-semantics.mjs at v3.3.5 (cli.mjs:360-429 before the split).
+// svg-semantics.mjs at v3.5.0 (cli.mjs:360-429 before the split).
 public static class SvgAttrs
 {
     // A same-directory HTML target: name.html with an optional ?query / #fragment. Protocols, `//`, path segments and `..`
@@ -148,6 +148,25 @@ public static class SvgAttrs
             .Where(v => Present(v) is not null);
         return $"<title>{Js.EscapeHtml(string.Join(" · ", parts))}</title>";
     }
+
+    // Number(value.toFixed(2))
+    static double Fixed2(double value) => double.Parse(Js.ToFixed(value, 2), System.Globalization.CultureInfo.InvariantCulture);
+
+    // Keep one full-size mask for layout and export. Read hides the bottom row
+    // and centers the remaining plate on the same text anchor.
+    public static string ReadLabelClipAttr(double width, double height, double readWidth, double readHeight, Pt? offset = null)
+    {
+        // Move the complete label with the same read/focus switch as its pill.
+        var shift = offset is { } o && (o.X != 0 || o.Y != 0)
+            ? $";translate:calc({Js.Num(o.X)}px * var(--archify-read-pill, 0)) calc({Js.Num(o.Y)}px * var(--archify-read-pill, 0))" : "";
+        return $" style=\"--archify-read-clip:inset(0px {Js.Num(Fixed2((width - readWidth) / 2))}px {Js.Num(height - readHeight)}px round {Js.Num(readHeight / 2)}px) fill-box{shift}\"";
+    }
+
+    // A connector pill redraws at the read size instead of being clipped, so its
+    // outline stays a complete pill. The clip above remains the fallback.
+    public static string ReadLabelPillAttr(Rect rect, double readWidth, double readHeight) =>
+        $" data-read-pill=\"\" style=\"--archify-pill-x:{Js.Num(rect.X)}px;--archify-pill-y:{Js.Num(rect.Y)}px;--archify-pill-w:{Js.Num(rect.Width)}px;--archify-pill-h:{Js.Num(rect.Height)}px"
+        + $";--archify-read-dx:{Js.Num(Fixed2((rect.Width - readWidth) / 2))}px;--archify-read-dh:{Js.Num(Fixed2(rect.Height - readHeight))}px\"";
 
     public static string FocusEdgeAttrs(string from, string to, string? label, string key, string? id)
     {

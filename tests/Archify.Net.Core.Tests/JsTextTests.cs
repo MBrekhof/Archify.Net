@@ -11,13 +11,14 @@ public class JsTextTests
     {   // Not CJK-exempt: grapheme clustering is UAX #29 in both engines; Han rows included on purpose.
         foreach (var e in Fx) Assert.Equal(Strs(e!["graphemes"]), Js.Graphemes(e["text"]!.GetValue<string>()));
     }
-    [Fact] public void WordBreaks_concatenate_and_fall_back_to_graphemes_on_Han_runs()
-    {   // Parity-exempt by spec: the only upstream input is a Han+Mark run; `words` (ICU's dictionary segmentation) is recorded for information.
+    [Fact] public void WordBreaks_use_the_dictionary_on_Windows_and_graphemes_without_it()
+    {   // WB-001: icu.dll's dictionaries on Windows; elsewhere a Han run splits per grapheme (stated deviation).
         foreach (var e in Fx)
         {
             var text = e!["text"]!.GetValue<string>();
             Assert.Equal(text, string.Concat(Js.WordBreaks(text)));
-            foreach (var token in Js.HanTokens(text).Where(Js.HasHan)) Assert.Equal(Js.Graphemes(token), Js.WordBreaks(token));
+            if (OperatingSystem.IsWindows()) Assert.Equal(Strs(e["words"]), Js.WordBreaks(text));
+            foreach (var token in Js.HanTokens(text).Where(Js.HasHan)) Assert.Equal(Js.Graphemes(token), Js.WordBreaksWithoutDictionary(token));
         }
     }
     [Fact] public void Tokenizers_match_the_note_wrap_regexes()
@@ -88,16 +89,16 @@ public class JsTextTests
             .Select(r => new object[] { r!["text"]!.GetValue<string>(), r["dictionary"]!.GetValue<bool>(), Js.Stringify(r["words"]) });
 
     [Theory, MemberData(nameof(WordRows))]
-    public void WordBreaks_match_Intl_Segmenter_outside_dictionary_scripts(string text, bool dictionary, string v8Words)
+    public void WordBreaks_match_Intl_Segmenter(string text, bool dictionary, string v8Words)
     {
         var words = Js.WordBreaks(text);
         Assert.Equal(text, string.Concat(words));
-        if (!dictionary) Assert.Equal(v8Words, Js.Stringify(new JsonArray([.. words.Select(w => (JsonNode?)JsonValue.Create(w))])));
+        if (!dictionary || OperatingSystem.IsWindows()) Assert.Equal(v8Words, Js.Stringify(new JsonArray([.. words.Select(w => (JsonNode?)JsonValue.Create(w))])));
     }
 
     [Fact] public void WordBreaks_split_dictionary_runs_per_grapheme()
     {
-        Assert.Equal(["已", "持", "有", "：", "处", "理"], Js.WordBreaks("已持有：处理"));
+        Assert.Equal(["已", "持", "有", "：", "处", "理"], Js.WordBreaksWithoutDictionary("已持有：处理"));   // off Windows
         Assert.Equal(["clickstream", " ", "events"], Js.WordBreaks("clickstream events"));
         Assert.Equal(["Archify", "로"], Js.WordBreaks("Archify로"));   // Hangul never joins Latin (ICU tailoring)
     }

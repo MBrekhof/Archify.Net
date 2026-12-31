@@ -148,6 +148,10 @@ public static class ChangeMarks
         return $"<tspan class=\"t-change-badge-{change}\" font-weight=\"700\">{BadgeGlyph(change)} </tspan>";
     }
 
+    // Keep the same safety margin when fitting editable text and positioning
+    // the badge against existing text.
+    public static readonly Pt NodeBadgeClearance = new(NodeBadgeWidth / 2 + ChangeBadgeTextClearance, NodeBadgeHeight / 2 + ChangeBadgeTextClearance);
+
     // nodeChangeBadgePos (change-marks.mjs:105-127). Upstream's `minTop` default (2) applies to undefined only; a caller
     // passing null or a non-finite value gets the bare top here through NaN (`Number.isFinite`). `avoid` keeps upstream's
     // `false` entries as null.
@@ -166,10 +170,10 @@ public static class ChangeMarks
         if (avoid is not null && rect.Height >= NodeBadgeHeight * 2 + ChangeBadgeInset * 2)
         {
             var inside = Place(true);
-            const double pad = ChangeBadgeTextClearance;
+            var (x, y) = NodeBadgeClearance;
             var clear = avoid.All(entry => entry is not { } box
-                || inside.X + halfW + pad <= box.X || box.X + box.Width <= inside.X - halfW - pad
-                || inside.Y + halfH + pad <= box.Y || box.Y + box.Height <= inside.Y - halfH - pad);
+                || inside.X + x <= box.X || box.X + box.Width <= inside.X - x
+                || inside.Y + y <= box.Y || box.Y + box.Height <= inside.Y - y);
             if (clear) return inside;
         }
         return Place(false);
@@ -253,19 +257,21 @@ public static class ChangeMarks
 
     // fixedMarker (change-marks.mjs:231-236): the template literal's leading newline and indentation are part of the bytes,
     // and Arrowhead.FixedArrowheadScales parses them.
-    static string FixedMarker(string id, string tone) =>
+    static string FixedMarker(string id, string tone, bool connector) =>
         $"\n          <marker id=\"{id}\" markerUnits=\"userSpaceOnUse\" viewBox=\"0 0 10 7\" markerWidth=\"{Js.Num(FixedMarkerWidth)}\" markerHeight=\"{Js.Num(FixedMarkerHeight)}\" refX=\"9\" refY=\"3.5\" orient=\"auto\">\n"
-        + $"            <polygon points=\"0 0, 10 3.5, 0 7\" class=\"m-{tone}\" />\n"
+        + $"            {(connector ? ConnectorStyle.ChevronMarkerShape(tone) : Utils.TriangleMarkerShape(tone))}\n"
         + "          </marker>";
 
-    // changeMarkerDefinitions (change-marks.mjs:238-246)
-    public static string ChangeMarkerDefinitions(ChangeReview review)
+    // changeMarkerDefinitions (change-marks.mjs:238-246). Connector families draw chevrons and also need change-toned port dots.
+    public static string ChangeMarkerDefinitions(ChangeReview review, bool connector = false)
     {
+        string[] states = ["added", "modified", "removed"];
         var change = review.Active
-            ? string.Concat(new[] { "added", "modified", "removed" }.Select(state => FixedMarker($"arrowhead-change-{state}", $"change-{state}")))
+            ? string.Concat(states.Select(state => FixedMarker($"arrowhead-change-{state}", $"change-{state}", connector)))
+                + (connector ? ConnectorStyle.PortMarkerDefinitions(states.Select(state => $"change-{state}")) : "")
             : "";
         var emphasis = review.FixedEmphasisMarkers
-            ? string.Concat(FixedFallbackTones.Select(entry => FixedMarker($"{entry.Id}-fixed", entry.Tone)))
+            ? string.Concat(FixedFallbackTones.Select(entry => FixedMarker($"{entry.Id}-fixed", entry.Tone, connector)))
             : "";
         return change + emphasis;
     }

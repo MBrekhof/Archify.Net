@@ -151,7 +151,7 @@ The full suite (`dotnet test`) runs 8739 tests: 7274 in `Archify.Net.Core.Tests`
 - New parity groups: the `v335` manifest (example inputs, drilldowns, `ru`/`th`, auto layout), `v335-svg` (seed inputs per
   chain card, SVG compared byte for byte), `v335-diagnostics` (the real CLI's JSON receipts, verified repair included), the
   C14 receipts (`C14ReceiptTests`), and fixtures for the shared layer, the class/ERD router, change marks and the dataflow model.
-- One `v335-svg` row is a stated host deviation left out by name (`ParityTests.HostDeviationSvgs`): `v335-han-note` (WB-001).
+- One `v335-svg` row (`v335-han-note`) needs the OS dictionaries and is compared on Windows only (`ParityTests.HostDeviationSvgs`, WB-001).
 - Test totals at the close (`dotnet test`, Browser category included): Core 7272, Cli 1156, Mcp 17, 0 failed. Without the
   Browser category: Core 7272, Cli 1066, Mcp 14.
 

@@ -72,27 +72,6 @@ public sealed class ArtifactChecker
 
     static readonly HashSet<string> HtmlVoidElements = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"];
     static readonly HashSet<string> SvgHtmlIntegrationPoints = ["foreignobject", "desc", "title"];
-    static readonly HashSet<string> NumericAttrs =
-    [
-        "x", "y", "x1", "y1", "x2", "y2", "dx", "dy", "cx", "cy", "r", "rx", "ry", "fx", "fy",
-        "fr", "width", "height", "d", "points", "pathlength", "transform", "viewbox", "offset",
-        "opacity", "fill-opacity", "flood-opacity", "stop-opacity", "stroke-opacity", "font-size",
-        "font-size-adjust", "font-weight", "letter-spacing", "word-spacing", "kerning", "stroke-width",
-        "stroke-dasharray", "stroke-dashoffset", "stroke-miterlimit", "textlength", "startoffset",
-        "rotate", "markerwidth", "markerheight", "refx", "refy", "orient", "patterntransform",
-        "gradienttransform", "filterres", "stddeviation", "basefrequency", "numoctaves", "seed",
-        "surfacescale", "diffuseconstant", "specularconstant", "specularexponent",
-        "limitingconeangle", "azimuth", "elevation", "pointsatx", "pointsaty", "pointsatz",
-        "kernelmatrix", "order", "divisor", "bias", "targetx", "targety", "kernelunitlength",
-        "scale", "radius", "k1", "k2", "k3", "k4", "tablevalues", "slope", "intercept",
-        "amplitude", "exponent",
-    ];
-    static readonly Dictionary<string, HashSet<string>> ElementNumericAttrs = new()
-    {
-        ["fecolormatrix"] = ["values"],
-        ["fepointlight"] = ["z"],
-        ["fespotlight"] = ["z"],
-    };
 
     // ---- records --------------------------------------------------------------------------------------------------------
     // One `{ kind, index, raw, … }` arrow record. Identity fields live in `Rel`, the object geometry.mjs reads as
@@ -1843,7 +1822,7 @@ public sealed class ArtifactChecker
             {
                 foreach (var (name, value, sourceName) in HtmlSvgAttrEntries(match.Value))
                 {
-                    if (!(NumericAttrs.Contains(name) || (ElementNumericAttrs.TryGetValue(element, out var extra) && extra.Contains(name)))
+                    if (!IsNumericSvgAttribute(element, name)
                         || !NonFiniteToken.IsMatch(DecodeNumericReferences(value))) continue;
                     details.Add($"{match.Groups[2].Value} {sourceName}=\"{value}\"");
                 }

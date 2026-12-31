@@ -27,7 +27,15 @@ public class ValidationTests
     [Fact] public void Missing_schema_version() { var d = Example("cache-miss-request.sequence.json"); d.Remove("schema_version"); Assert.Contains("schema/required", Fails(DiagramType.Sequence, d).Diagnostics.Select(x => x.Code)); }
     [Fact] public void Node_id_starting_with_digit() { var d = Example("agent-tool-call.workflow.json"); d["nodes"]![0]!["id"] = "1bad"; var codes = Fails(DiagramType.Workflow, d).Diagnostics.Select(x => x.Code).ToList(); Assert.Contains("schema/pattern", codes); }
     [Fact] public void Zero_component_width() { var d = Example("web-app.architecture.json"); d["components"]![0]!["size"] = new JsonArray(0, 60); Assert.Contains("schema/exclusiveMinimum", Fails(DiagramType.Architecture, d).Diagnostics.Select(x => x.Code)); }
-    [Fact] public void Card_dot_outside_enum() { var d = Example("agent-tool-call.workflow.json"); d["cards"]![0]!["dot"] = "purple"; Assert.Contains("schema/enum", Fails(DiagramType.Workflow, d).Diagnostics.Select(x => x.Code)); }
+    [Fact] public void Card_dot_outside_enum() { var d = Example("agent-tool-call.workflow.json"); d["cards"]![0]!["dot"] = "pink"; Assert.Contains("schema/enum", Fails(DiagramType.Workflow, d).Diagnostics.Select(x => x.Code)); }
+    // v3.5.0 (validator.mjs:47-57): a common colour name is accepted and drawn as its palette colour; the document keeps its word.
+    [Fact] public void Card_dot_alias_accepted()
+    {
+        var d = Example("agent-tool-call.workflow.json"); d["cards"]![0]!["dot"] = " Purple ";
+        SchemaValidator.Validate(DiagramType.Workflow, d, new DiagnosticSink());
+        Assert.Equal(" Purple ", (string?)d["cards"]![0]!["dot"]);
+        Assert.Contains("card-dot violet", Utils.RenderCards(d["cards"]!.AsArray()));
+    }
     [Fact] public void Legacy_meta_views_accepted_and_ignored()
     {   // golden.mjs:135-146: retired guided views still render, without guided-view UI — byte for byte the example's golden
         var d = Example("agent-tool-call.workflow.json");
@@ -87,6 +95,8 @@ public class ValidationTests
         var expected = c["errors"]!.AsArray().Select(e => (e![0]!.GetValue<string>(), e[1]!.GetValue<string>())).ToHashSet();
         var sink = new DiagnosticSink();
         var actual = new HashSet<(string, string)>();
+        // The rows are raw ajv answers: `purple` on a card dot fails there and passes the check above it (Card_dot_alias_accepted).
+        if (name.EndsWith("card-dot-enum", StringComparison.Ordinal)) input["cards"]![0]!["dot"] = "pink";
         try { SchemaValidator.Validate(type, input, sink); }
         // subject.path is validator.mjs:7 annotatedPath: "/" for a root error, where the fixture records ajv's raw instancePath "".
         catch (ArchifyDiagnosticException ex) { foreach (var d in ex.Diagnostics) actual.Add((d.Code["schema/".Length..], d.Path is "/" ? "" : d.Path ?? "")); }

@@ -40,7 +40,7 @@ public static class ArchifyNet
     /// <remarks>
     /// Known deviations from upstream (full list in docs/deviations.md):
     /// Word breaks: <c>Js.WordBreaks</c> matches V8's <c>Intl.Segmenter</c> word granularity except that Han, Hiragana, Katakana, Thai, Lao,
-    /// Khmer and Myanmar runs split per grapheme (ICU uses a dictionary; visible in sequence notes and wrapped automatic-showcase dataflow
+    /// Khmer and Myanmar runs split per grapheme off Windows (on Windows its ICU dictionaries are used; visible in sequence notes and wrapped automatic-showcase dataflow
     /// labels), V8 splits inside grapheme clusters the port keeps whole (a Prepend such as U+0600 before a space, a jamo next to a Hangul
     /// syllable) while the port splits across clusters V8 joins (a ZWJ before a pictograph after a letter, UAX #29 WB3c; a Format/Prepend-led
     /// cluster after a letter), and a non-POSIX host locale is assumed (under <c>LANG=C</c> V8 splits <c>api.example.com</c>
@@ -80,7 +80,7 @@ public static class ArchifyNet
     {
         var root = ctx.Diagram;
         var meta = root["meta"]!.AsObject();
-        return TemplateWriter.Apply(Template, meta.Str("title")!, meta.Str("subtitle"), svg, cardsHtml,
+        return TemplateWriter.Apply(Template, meta.Str("title")!, meta.Str("subtitle"), ElementDetails.WithElementDetails(svg, ctx.Type, root), cardsHtml,
             meta.Str("locale"), string.IsNullOrEmpty(meta.Str("visual_preset")) ? "classic" : meta.Str("visual_preset")!, ctx.SourceEvidence, ctx.Locale,
             diagramButton: ctx.Type == DiagramType.Architecture && meta["repository"].Truthy(),   // cli.mjs:245
             feedbackLinks: TemplateWriter.FeedbackLinks(meta["feedback_links"]),

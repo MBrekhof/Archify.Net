@@ -39,12 +39,15 @@ Updated 2026-12-31: **the re-pin to upstream v3.5.0 is planned (PORT-049)** on b
 
 Updated 2026-12-31 (later): **PORT-050 (C1: the oracle is at v3.5.0)** is built, reviewed and pushed on `repin-350`.
 
+Updated 2026-12-31 (last): **PORT-051 (C2: shared drawing)** is built, reviewed and pushed on `repin-350`; WB-001 (dictionary word breaks)
+is built with it.
+
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-051 (CARD-3794, shared drawing) is next**, on `repin-350`; Martin's go-signal in a new session starts it. It writes its own card
-  plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
+- **PORT-052 (C3: shared routing, checker, evidence) is next**, on `repin-350`; Martin's go-signal in a new session starts it. It writes its
+  own card plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
   `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`. `master` stays at v3.3.5 until the chain closes.
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
 - The area surveys behind the plan are git-ignored, on this machine only: `.superpowers/sdd/2026-12-31-port049/`.
@@ -54,9 +57,20 @@ Updated 2026-12-31 (later): **PORT-050 (C1: the oracle is at v3.5.0)** is built,
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), and UPSTREAM-020 (to reproduce first).
 
+## State: PORT-051 (2026-12-31)
+
+- **The branch is red by design: 1,756 of 9,172 tests** (without the Browser category). No test that was green turned red.
+- The new shared modules have no caller in `src` yet; the renderer cards switch to them: `ConnectorStyle`, `WrappedLines`, `NodeCard`,
+  `TextFit.NodeLabelLayout` (the overload that takes the node), `Legend.ResolveVisualLegend`, `NodeCardStyle.AdaptiveGridStyle` and
+  `WorkflowCraftStyle`. Options of v3.5.0 are parameters whose default is the v3.3.5 behaviour, except the default arrowhead.
+- `SharedDrawingTests` compares them with Node (`tools/drawing-rows.mjs`). For every node and text of the examples and fixtures instead of
+  the thinned rows: `node tools/drawing-rows.mjs --all tests/fixtures/js/drawing-all.json`, run the class, delete the file.
+- Two rows moved: `v335-han-note` is compared on Windows again and is red until the sequence card (its line breaks are right already), and
+  the router test has one more row (`v350-37ef18`, a seed added after the last capture), red like its 71 neighbours until PORT-056.
+
 ## State: PORT-050 (2026-12-31)
 
-- **The branch is red by design: 1,792 of 9,158 tests** (without the Browser category). Every one belongs to a later card; the list per card
+- 1,792 of 9,158 tests were red after this card. Every one belongs to a later card; the list per card
   is `.superpowers/sdd/2026-12-31-port049/red-list.md` (git-ignored, this machine only), the counts are on the cards. A card is done when
   its rows are green and no row outside the list is red.
 - `upstream/`, the fixtures and the goldens are at v3.5.0, except Code Analysis (v3.3.5 until PORT-068).
@@ -184,8 +198,8 @@ Updated 2026-12-31 (later): **PORT-050 (C1: the oracle is at v3.5.0)** is built,
   its reviews in `docs/reviews/` (`summary.md`, one row per card). Martin's decisions are on PORT-014 and in the plans.
 - Not ported, each on its card: Code Analysis and `start` (PORT-017), stories (PORT-018), PR review packs (PORT-019),
   `export-svg` (PORT-036); the list of rare-input leftovers is "Not ported" in `docs/deviations.md`.
-- One v3.3.5 seed row is exempted by name (`ParityTests.HostDeviationSvgs`, Martin 2026-12-17): `v335-han-note` (WB-001,
-  CARD-3587, option (a) decided, not built). Whoever builds it takes the row back in.
+- One v3.3.5 seed row, `v335-han-note`, needs the OS dictionaries and is compared on Windows only (`ParityTests.HostDeviationSvgs`; WB-001,
+  CARD-3587, built with PORT-051).
 - Test totals at the close (`dotnet test`, Browser included): Core 7272, Cli 1156, Mcp 17, 0 failed.
 - Seams the test assemblies switch on in `UpstreamDefaults.cs`: `TemplateWriter.FeedbackLinksWhenAbsent` (the port's public
   default is no feedback footer, decision 8) and `SoftwareNotices.Override` (the port's pages carry the repo-root notices,
@@ -334,7 +348,6 @@ viewer stays JavaScript and is embedded verbatim. Correctness bar: rendered HTML
 
 0. PORT-042 (C3, CARD-3607, `prepare` and the page) or PORT-043 (C4, CARD-3608, Roslyn C# adapter); each writes its card
    plan and gets a plan round. Work stays on `code-analysis`.
-1. WB-001 (CARD-3587): ICU `ubrk` word breaks on Windows (decided (a)); takes `v335-han-note` back into the parity theory.
 
 ## State at end of phase 6
 
@@ -420,7 +433,7 @@ Listed in `docs/deviations.md`. Phases 2 to 4 add the items below, also restated
 of `ArchifyNet.Render`:
 
 - Word breaks: `Js.WordBreaks` matches V8's `Intl.Segmenter` word granularity except that Han, Hiragana, Katakana, Thai,
-  Lao, Khmer and Myanmar runs split per grapheme (ICU uses a dictionary; visible in sequence notes and wrapped
+  Lao, Khmer and Myanmar runs split per grapheme off Windows (on Windows its ICU dictionaries are used; visible in sequence notes and wrapped
   automatic-showcase dataflow labels); V8 splits inside grapheme clusters the port keeps whole (a Prepend such as U+0600 before a space,
   a jamo next to a Hangul syllable) while the port splits across clusters V8 joins (a ZWJ before a pictograph after a letter,
   UAX #29 WB3c: `"a‍😀"` is one word in V8, two in the port; a Format/Prepend-led cluster after a letter: `"a؀b"`); and a non-POSIX host locale is assumed (under

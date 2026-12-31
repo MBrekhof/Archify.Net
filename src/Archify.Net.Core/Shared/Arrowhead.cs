@@ -3,19 +3,32 @@ using System.Text.RegularExpressions;
 namespace Archify.Net;
 
 // A marker definition read from SVG (arrowhead.mjs markerDefinition): `{ scaleX, scaleY, [points], refX, refY, markerUnits,
-// angle }`, or `{ empty: true }` for a marker that paints nothing. Angle null is `orient="auto"`.
+// angle, [hull] }`, or `{ empty: true }` for a marker that paints nothing. Angle null is `orient="auto"`.
 public sealed record ArrowheadDefinition(double ScaleX, double ScaleY, double RefX, double RefY, string? MarkerUnits, double? Angle,
-    IReadOnlyList<Pt>? Points = null, bool Empty = false);
+    IReadOnlyList<Pt>? Points = null, bool Empty = false, IReadOnlyList<Pt>? Hull = null);
 
 // The drawn arrowhead: `{ points, bounds }`.
 public sealed record ArrowheadMarker(List<Pt> Points, Rect Bounds);
 
-// arrowhead.mjs at v3.3.5, whole. The renderers only feed the parser the fixed markers of change-marks.mjs; the checker
+// arrowhead.mjs at v3.5.0, whole. The renderers only feed the parser the fixed markers of change-marks.mjs; the checker
 // (C11) runs it on arbitrary SVG.
 public static class Arrowhead
 {
     static readonly Pt[] ArrowheadPoints = [new(0, 7), new(10, 3.5), new(0, 0)];
-    public static readonly ArrowheadDefinition StandardArrowhead = new(1, 1, 9, 3.5, "strokeWidth", null);
+    // The open chevron used by the connector families: a filled concave outline
+    // whose sharp tip sits on the marker reference point and whose rounded arm
+    // ends stay inside the 10 x 7 marker viewport. Geometry checks use its hull.
+    public static readonly IReadOnlyList<Pt> ChevronPoints =
+    [
+        new(9, 3.5), new(4.06, 0.17), new(3.55, 0.06), new(3.11, 0.35), new(3.01, 0.86), new(3.3, 1.29), new(6.57, 3.5),
+        new(3.3, 5.71), new(3.01, 6.14), new(3.11, 6.65), new(3.55, 6.94), new(4.06, 6.83),
+    ];
+    public static readonly string ChevronPolygon = string.Join(", ", ChevronPoints.Select(p => $"{Js.Num(p.X)} {Js.Num(p.Y)}"));
+    static readonly IReadOnlyList<Pt> ChevronHull = ConvexHull(ChevronPoints);
+    // Renderers predict collisions before choosing a marker family, so their
+    // standard shape covers both the legacy triangle and the chevron.
+    public static readonly ArrowheadDefinition StandardArrowhead = new(1, 1, 9, 3.5, "strokeWidth", null, Hull: ConvexHull([.. ArrowheadPoints, .. ChevronPoints]));
+    static readonly ArrowheadDefinition ChevronMarker = StandardArrowhead with { Hull = ChevronHull };
     static readonly Regex ArrowheadId = JsRegex.Rx(@"^arrowhead(?:-[\w-]+)?$");
     static readonly Regex SvgAngle = JsRegex.Rx(@"^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(deg|rad|grad|turn)?$", true);
     static readonly Regex SvgAlignment = JsRegex.Rx(@"^x(Min|Mid|Max)Y(Min|Mid|Max)$");
@@ -86,6 +99,25 @@ public static class Arrowhead
     static readonly Regex ColorFunction = JsRegex.Rx(@"^(rgba?|hsla?)\(([^()]*)\)$");
     static readonly Regex CssVariable = JsRegex.Rx(@"^var\([ \t\n\f\r]*--[\w-]+[ \t\n\f\r]*(?:,([\s\S]*))?\)$");
 
+    static List<Pt> ConvexHull(IEnumerable<Pt> points)
+    {
+        var sorted = points.ToList();
+        Js.Sort(sorted, (a, b) => a.X - b.X is var d && d != 0 ? d : a.Y - b.Y);
+        static double Cross(Pt o, Pt a, Pt b) => (a.X - o.X) * (b.Y - o.Y) - (a.Y - o.Y) * (b.X - o.X);
+        static List<Pt> Half(IEnumerable<Pt> list)
+        {
+            var half = new List<Pt>();
+            foreach (var point in list)
+            {
+                while (half.Count >= 2 && Cross(half[^2], half[^1], point) <= 0) half.RemoveAt(half.Count - 1);
+                half.Add(point);
+            }
+            half.RemoveAt(half.Count - 1);
+            return half;
+        }
+        return [.. Half(sorted), .. Half(Enumerable.Reverse(sorted))];
+    }
+
     // Work within one subpath. SVG uses the last direction reaching its endpoint,
     // even if the last command is stationary or its endpoint derivative vanishes.
     public static Segment? MarkerApproach(IReadOnlyList<PathCommand>? commands)
@@ -108,7 +140,7 @@ public static class Arrowhead
     public static ArrowheadMarker? ArrowheadTriangle(Pt? tip, Pt? before, double stroke, ArrowheadDefinition? definition)
     {
         if (tip is not { } tipPoint || before is not { } beforePoint || definition is null || definition.Empty) return null;
-        var visiblePoints = definition.Points ?? ArrowheadPoints;
+        var visiblePoints = definition.Points ?? definition.Hull ?? ArrowheadPoints;
         var unitFactor = definition.MarkerUnits == "userSpaceOnUse" ? 1 : stroke;
         var scaleX = definition.ScaleX * unitFactor;
         var scaleY = definition.ScaleY * unitFactor;
@@ -134,6 +166,9 @@ public static class Arrowhead
         }
         return new(points, new Rect(minX, minY, maxX - minX, maxY - minY));
     }
+
+    // Use the drawn chevron when the connector family is already known.
+    public static ArrowheadMarker? ChevronArrowhead(Pt? tip, Pt? before, double stroke) => ArrowheadTriangle(tip, before, stroke, ChevronMarker);
 
     public static ArrowheadMarker? ArrowheadForPath(IReadOnlyList<PathCommand>? commands, double stroke) =>
         MarkerApproach(commands) is { } approach ? ArrowheadTriangle(approach.End, approach.Start, stroke, StandardArrowhead) : null;
@@ -181,12 +216,15 @@ public static class Arrowhead
         return numbers?.Length == expected.Length && numbers.SequenceEqual(expected);
     }
 
-    static bool HasStandardPolygonPoints(string? value)
+    // The convex outline of a recognised standard marker shape; ArrowheadPoints itself for the triangle.
+    static IReadOnlyList<Pt>? StandardPolygonHull(string? value)
     {
         var points = SvgTags.ParseSvgNumberList(value);
         if (points?.Length == 8 && points[6] == points[0] && points[7] == points[1]) points = points[..6];
-        return points?.Length == 6 && ArrowheadPoints.All(p =>
-            new[] { 0, 2, 4 }.Any(index => points[index] == p.X && points[index + 1] == p.Y));
+        if (points?.Length == 6 && ArrowheadPoints.All(p =>
+            new[] { 0, 2, 4 }.Any(index => points[index] == p.X && points[index + 1] == p.Y))) return ArrowheadPoints;
+        return points?.Length == ChevronPoints.Count * 2
+            && ChevronPoints.Select((p, index) => points[index * 2] == p.X && points[index * 2 + 1] == p.Y).All(same => same) ? ChevronHull : null;
     }
 
     static bool HasUnsupportedMarkerEffect(string name)
@@ -391,7 +429,7 @@ public static class Arrowhead
 
     // The elements of a standard marker body: its <g> wrappers, then the polygon. One token cursor is shared by the
     // element reader and the descriptive-element skipper, as upstream's single matchAll iterator is.
-    static List<Dictionary<string, string>>? StandardPolygonElements(string contents)
+    static (List<Dictionary<string, string>> Elements, IReadOnlyList<Pt> Hull)? StandardPolygonElements(string contents)
     {
         var token = SvgTags.SvgTagToken.Match(contents);
         var started = false;
@@ -460,7 +498,7 @@ public static class Arrowhead
         }
         if (element is not { Name: "polygon", Closing: false } polygonElement) return null;
         var polygon = SvgTags.ParseHtmlSvgAttrs(polygonElement.Tag);
-        if (!HasStandardPolygonPoints(polygon.GetValueOrDefault("points"))) return null;
+        if (StandardPolygonHull(polygon.GetValueOrDefault("points")) is not { } hull) return null;
         if (!SvgTags.IsSelfClosingTag(polygonElement.Tag))
         {
             if (NextElement(true) is not { Closing: true, Name: "polygon" }) return null;
@@ -470,7 +508,7 @@ public static class Arrowhead
             if (NextElement() is not { Closing: true, Name: "g" }) return null;
         }
         elements.Add(polygon);
-        return NextElement() is { Closing: true, Name: "marker" } ? elements : null;
+        return NextElement() is { Closing: true, Name: "marker" } ? (elements, hull) : null;
     }
 
     // Clip against one side of the viewport in viewBox coordinates, preserving vertex order.
@@ -495,10 +533,11 @@ public static class Arrowhead
         return clipped;
     }
 
-    static List<double[]> StandardPoints() => [.. ArrowheadPoints.Select(p => new[] { p.X, p.Y })];
+    static List<double[]> AsArrays(IReadOnlyList<Pt> points) => [.. points.Select(p => new[] { p.X, p.Y })];
     static List<Pt> AsPoints(List<double[]> points) => [.. points.Select(p => new Pt(p[0], p[1]))];
 
-    static (double ScaleX, double ScaleY, List<Pt>? Points)? MarkerViewBoxGeometry(string preserveAspectRatio, double markerWidth, double markerHeight, bool overflowVisible)
+    static (double ScaleX, double ScaleY, List<Pt>? Points)? MarkerViewBoxGeometry(string preserveAspectRatio, double markerWidth, double markerHeight, bool overflowVisible,
+        IReadOnlyList<Pt> hull)
     {
         var tokens = JsWhitespaceRun.Split(Js.Trim(SvgTags.DecodeNumericReferences(preserveAspectRatio))).ToList();
         if (tokens[0] == "defer") tokens.RemoveAt(0);
@@ -520,15 +559,15 @@ public static class Arrowhead
         var viewportSize = (axis == 0 ? markerWidth : markerHeight) / scale;
         var viewBoxSize = axis == 0 ? 10 : 7;
         var start = (viewBoxSize - viewportSize) * AlignmentFraction(alignment.Groups[axis + 1].Value);
-        var points = ClipArrowhead(ClipArrowhead(StandardPoints(), axis, start, 1), axis, start + viewportSize, -1);
+        var points = ClipArrowhead(ClipArrowhead(AsArrays(hull), axis, start, 1), axis, start + viewportSize, -1);
         return points.Count >= 3 ? (scale, scale, AsPoints(points)) : null;
     }
 
-    static (double ScaleX, double ScaleY, List<Pt>? Points)? MarkerViewportGeometry(double markerWidth, double markerHeight, bool overflowVisible)
+    static (double ScaleX, double ScaleY, List<Pt>? Points)? MarkerViewportGeometry(double markerWidth, double markerHeight, bool overflowVisible, IReadOnlyList<Pt> hull)
     {
         if (overflowVisible || (markerWidth >= 10 && markerHeight >= 7)) return (1, 1, null);
-        // The standard polygon starts at zero on both axes. Only the far edges can clip it.
-        var points = ClipArrowhead(ClipArrowhead(StandardPoints(), 0, markerWidth, -1), 1, markerHeight, -1);
+        // The standard shapes start at or after zero on both axes. Only the far edges can clip it.
+        var points = ClipArrowhead(ClipArrowhead(AsArrays(hull), 0, markerWidth, -1), 1, markerHeight, -1);
         return points.Count >= 3 ? (1, 1, AsPoints(points)) : null;
     }
 
@@ -545,8 +584,7 @@ public static class Arrowhead
         var markerWidth = SvgTags.ParseSvgLength(attrs.GetValueOrDefault("markerwidth") ?? "3", viewportWidth);
         var markerHeight = SvgTags.ParseSvgLength(attrs.GetValueOrDefault("markerheight") ?? "3", viewportHeight);
         if (!(markerWidth > 0 && markerHeight > 0)) return null;
-        var elements = StandardPolygonElements(contents);
-        if (elements is null) return null;
+        if (StandardPolygonElements(contents) is not var (elements, hull)) return null;
         var ancestors = new List<(string? Name, Dictionary<string, string> Attrs)>();
         for (var ancestor = parent; ancestor is not null; ancestor = ancestor.Parent)
         {
@@ -556,8 +594,8 @@ public static class Arrowhead
         if (StandardMarkerPaint(ancestors, [attrs, .. elements]) is not { } paint) return null;
         if (paint.Empty) return new(double.NaN, double.NaN, double.NaN, double.NaN, null, null, Empty: true);
         var geometry = hasViewBox
-            ? MarkerViewBoxGeometry(attrs.GetValueOrDefault("preserveaspectratio") ?? "xMidYMid meet", markerWidth, markerHeight, paint.OverflowVisible)
-            : MarkerViewportGeometry(markerWidth, markerHeight, paint.OverflowVisible);
+            ? MarkerViewBoxGeometry(attrs.GetValueOrDefault("preserveaspectratio") ?? "xMidYMid meet", markerWidth, markerHeight, paint.OverflowVisible, hull)
+            : MarkerViewportGeometry(markerWidth, markerHeight, paint.OverflowVisible, hull);
         if (geometry is not { } shape) return null;
 
         // SVG 2 uses the marker viewBox when present. Without one, Chromium uses the enclosing SVG viewport.
@@ -566,7 +604,7 @@ public static class Arrowhead
         var refY = MarkerReference(attrs.GetValueOrDefault("refy") ?? "0", RefYKeywords, refHeight);
         var angle = MarkerAngle(attrs.GetValueOrDefault("orient") ?? "0");
         if (!double.IsFinite(refX) || !double.IsFinite(refY) || (angle is { } a && !double.IsFinite(a))) return null;
-        return new(shape.ScaleX, shape.ScaleY, refX, refY, markerUnits, angle, shape.Points);
+        return new(shape.ScaleX, shape.ScaleY, refX, refY, markerUnits, angle, shape.Points, Hull: ReferenceEquals(hull, ArrowheadPoints) ? null : hull);
     }
 
     // Every `arrowhead…` marker by id; the first definition of an id wins. A null value is an invalid definition, kept

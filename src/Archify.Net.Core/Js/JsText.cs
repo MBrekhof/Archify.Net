@@ -20,7 +20,8 @@ public static partial class Js
         while (e.MoveNext()) list.Add(e.GetTextElement());
         return list;
     }
-    // ponytail: V8 parity — UAX #29 subset; dictionary scripts per grapheme (stated deviation)
+    // ponytail: V8 parity — UAX #29 subset. On Windows each run of a dictionary script goes to the OS's ICU (WB-001); elsewhere, or when
+    // that fails, such a run splits per grapheme (stated deviation). Only the runs: Windows' ICU 72 breaks `a:b` where Node's joins it.
     // Intl.Segmenter word granularity (label-capacity.mjs:32-33) as WB3–WB13b over Graphemes, classed by first code point. Port of
     // uax29proto.mjs with three V8-measured corrections: WB4 attaches every Extend/Format-only cluster except after a Newline, WB3d and
     // the Hangul run look at the previous cluster's last code point, and only syllables form ICU's Hangul run (jamo are ALetter).
@@ -28,6 +29,32 @@ public static partial class Js
     // jamo next to a syllable) that the port keeps whole; the port splits across graphemes V8 joins (WB3c: ZWJ × pictograph after a letter;
     // a Format/Prepend-led grapheme after a letter); ubrk_* from icu.dll if that matters.
     public static List<string> WordBreaks(string s)
+    {
+        var words = new List<string>();
+        var run = new StringBuilder();
+        void EndRun()
+        {
+            if (run.Length == 0) return;
+            var text = run.ToString();
+            words.AddRange(Icu.WordBreaks(text) ?? WordBreaksWithoutDictionary(text));
+            run.Clear();
+        }
+        var tokens = WordBreaksWithoutDictionary(s);
+        for (var i = 0; i < tokens.Count; i++)
+        {
+            // An underscore can join a run to its neighbour (`api_テスト` is one word), so ICU decides about that token too.
+            var first = WordClass(CodePointAt(tokens[i], 0).cp);
+            var inRun = first == Wb.Dict || (first == Wb.ExtendNumLet && run.Length > 0)
+                || (LastClass(tokens[i]) == Wb.ExtendNumLet && i + 1 < tokens.Count && WordClass(CodePointAt(tokens[i + 1], 0).cp) == Wb.Dict);
+            if (inRun) { run.Append(tokens[i]); continue; }
+            EndRun();
+            words.Add(tokens[i]);
+        }
+        EndRun();
+        return words;
+    }
+
+    internal static List<string> WordBreaksWithoutDictionary(string s)
     {
         var cs = new List<(string S, Wb First, Wb Last)>();
         foreach (var g in Graphemes(s))
@@ -327,6 +354,25 @@ public static partial class Js
         0xFA21, 0xFA21, 0xFA23, 0xFA24, 0xFA27, 0xFA29, 0x20000, 0x2A6DF, 0x2A700, 0x2B739, 0x2B740, 0x2B81D,
         0x2B820, 0x2CEA1, 0x2CEB0, 0x2EBE0, 0x2EBF0, 0x2EE5D, 0x30000, 0x3134A, 0x31350, 0x323AF,
     ];
+    // PORT-051: the scripts wrapped-lines.mjs may break inside (`breakable`), Han left out: Hiragana, Katakana, Hangul, Thai, Lao, Khmer,
+    // Myanmar and the shared Japanese marks. Minted like the table above.
+    static readonly int[] UnspacedScriptRanges =
+    [
+        0x0E01, 0x0E3A, 0x0E40, 0x0E5B, 0x0E81, 0x0E82, 0x0E84, 0x0E84, 0x0E86, 0x0E8A, 0x0E8C, 0x0EA3,
+        0x0EA5, 0x0EA5, 0x0EA7, 0x0EBD, 0x0EC0, 0x0EC4, 0x0EC6, 0x0EC6, 0x0EC8, 0x0ECE, 0x0ED0, 0x0ED9,
+        0x0EDC, 0x0EDF, 0x1000, 0x109F, 0x1100, 0x11FF, 0x1780, 0x17DD, 0x17E0, 0x17E9, 0x17F0, 0x17F9,
+        0x19E0, 0x19FF, 0x3000, 0x30FF, 0x3131, 0x318E, 0x31F0, 0x321E, 0x3260, 0x327E, 0x32D0, 0x32FE,
+        0x3300, 0x3357, 0xA960, 0xA97C, 0xA9E0, 0xA9FE, 0xAA60, 0xAA7F, 0xAC00, 0xD7A3, 0xD7B0, 0xD7C6,
+        0xD7CB, 0xD7FB, 0xFF66, 0xFFBE, 0xFFC2, 0xFFC7, 0xFFCA, 0xFFCF, 0xFFD2, 0xFFD7, 0xFFDA, 0xFFDC,
+        0x116D0, 0x116E3, 0x1AFF0, 0x1AFF3, 0x1AFF5, 0x1AFFB, 0x1AFFD, 0x1AFFE, 0x1B000, 0x1B122, 0x1B132, 0x1B132,
+        0x1B150, 0x1B152, 0x1B155, 0x1B155, 0x1B164, 0x1B167, 0x1F200, 0x1F200,
+    ];
+    public static bool IsUnspacedScript(int cp) => InSorted(UnspacedScriptRanges, cp);
+    // \p{Nd} and \p{P}: V8's Unicode 16, as .NET 10's (drawing.json compares every code point).
+    public static bool IsDecimalDigit(int cp) => CharUnicodeInfo.GetUnicodeCategory(cp) == UnicodeCategory.DecimalDigitNumber;
+    public static bool IsPunctuation(int cp) => CharUnicodeInfo.GetUnicodeCategory(cp) is UnicodeCategory.ConnectorPunctuation or UnicodeCategory.DashPunctuation
+        or UnicodeCategory.OpenPunctuation or UnicodeCategory.ClosePunctuation or UnicodeCategory.InitialQuotePunctuation
+        or UnicodeCategory.FinalQuotePunctuation or UnicodeCategory.OtherPunctuation;
     public static bool IsUnifiedIdeograph(int cp) => InSorted(UnifiedIdeographRanges, cp);
     public static bool IsPictographic(int cp) => InSorted(PictographicRanges, cp);
     public static bool IsRegionalIndicator(int cp) => InSorted(RegionalIndicatorRanges, cp);
@@ -339,6 +385,7 @@ public static partial class Js
 
     // Code point at i and its UTF-16 length; a lone surrogate reads as U+FFFD (neither space, Han nor mark — as in JS) but is
     // sliced from the original string, so tokens always concatenate back to s.
+    public static int CodePointOf(string s) => CodePointAt(s, 0).cp;
     static (int cp, int len) CodePointAt(string s, int i) { Rune.DecodeFromUtf16(s.AsSpan(i), out var r, out var n); return (r.Value, n); }
     // Emits maximal runs where `same(first, next)` holds, by code point.
     static List<string> Runs(string s, Func<int, int, bool> same)

@@ -166,11 +166,12 @@ public partial class ParityTests
         Assert.Equal(Fixtures.Lf(Fixtures.Golden("five-stage.option-showcase-rendered.html")), r.Html);
     }
 
-    [Fact] public void Mixed_port_recovery_differs_from_upstream_only_in_the_dictionary_wrapped_label()   // R1 deviation
+    [Fact] public void Mixed_port_recovery_matches_upstream_but_for_the_dictionary_wrapped_label_off_Windows()   // R1 deviation, WB-001
     {
         var d = DiagramLoader.Parse(Fixtures.Lf(Fixtures.Fixture("diagrams/first-draft.mixed-port-recovery.dataflow.json")));
         var port = ArchifyNet.Render(DiagramType.Dataflow, d).Html.Split('\n');
         var node = Fixtures.Lf(Fixtures.Golden("first-draft.mixed-port-recovery-rendered.html")).Split('\n');
+        if (OperatingSystem.IsWindows()) { Assert.Equal(node, port); return; }
         Assert.Equal(node.Length, port.Length);
         var diff = Enumerable.Range(0, node.Length).Where(i => node[i] != port[i]).ToList();
         Assert.Single(diff);
@@ -414,9 +415,8 @@ public partial class ParityTests
 
     // PORT-021: inputs that reach v3.3.5 branches no example reaches (tools/v335-seeds). Only the diagram's <svg> element is
     // compared; the page around it is the template the other rows of the type already pin.
-    // PORT-033 (Martin, 2026-12-17, 1 (a)): a C3 row is a stated deviation (docs/deviations.md, word breaks) until its card lands;
-    // whoever builds WB-001 takes it out of this set.
-    public static readonly HashSet<string> HostDeviationSvgs =
+    // Rows that need the OS's dictionaries (docs/deviations.md, word breaks): compared on Windows only.
+    public static readonly HashSet<string> HostDeviationSvgs = OperatingSystem.IsWindows() ? [] :
     [
         "tests/goldens/v335-svg/han-note.sequence.svg",              // WB-001 (CARD-3587): ICU dictionary word breaks
     ];

@@ -29,6 +29,38 @@ public static class SvgTags
         ["q"] = 96 / 101.6, ["pt"] = 96.0 / 72, ["pc"] = 16,
     };
 
+    static readonly HashSet<string> NumericAttrs =
+    [
+        "x", "y", "x1", "y1", "x2", "y2", "dx", "dy", "cx", "cy", "r", "rx", "ry", "fx", "fy",
+        "fr", "width", "height", "d", "points", "pathlength", "transform", "viewbox", "offset",
+        "opacity", "fill-opacity", "flood-opacity", "stop-opacity", "stroke-opacity", "font-size",
+        "font-size-adjust", "font-weight", "letter-spacing", "word-spacing", "kerning", "stroke-width",
+        "stroke-dasharray", "stroke-dashoffset", "stroke-miterlimit", "textlength", "startoffset",
+        "rotate", "markerwidth", "markerheight", "refx", "refy", "orient", "patterntransform",
+        "gradienttransform", "filterres", "stddeviation", "basefrequency", "numoctaves", "seed",
+        "surfacescale", "diffuseconstant", "specularconstant", "specularexponent",
+        "limitingconeangle", "azimuth", "elevation", "pointsatx", "pointsaty", "pointsatz",
+        "kernelmatrix", "order", "divisor", "bias", "targetx", "targety", "kernelunitlength",
+        "scale", "radius", "k1", "k2", "k3", "k4", "tablevalues", "slope", "intercept",
+        "amplitude", "exponent",
+    ];
+    static readonly Dictionary<string, HashSet<string>> ElementNumericAttrs = new()
+    {
+        ["fecolormatrix"] = ["values"],
+        ["fepointlight"] = ["z"],
+        ["fespotlight"] = ["z"],
+    };
+
+    public static bool IsNumericSvgAttribute(string element, string name) =>
+        NumericAttrs.Contains(name) || (ElementNumericAttrs.TryGetValue(element, out var extra) && extra.Contains(name));
+
+    static readonly Regex SvgNumbers = JsRegex.Rx(SvgNumber, true);
+    static readonly Regex NonFiniteText = JsRegex.Rx("NaN|Infinity|undefined");
+
+    // A path command can touch its operand (e.g. MNaN). Also reject numeric overflow.
+    public static bool HasNonFiniteSvgNumber(string value) => NonFiniteText.IsMatch(value)
+        || SvgNumbers.Matches(value).Any(token => !double.IsFinite(double.Parse(token.Value, System.Globalization.CultureInfo.InvariantCulture)));
+
     static bool IsTagSpace(char ch) => ch is ' ' or '\t' or '\n' or '\f' or '\r';
 
     // A '/' that ends an unquoted attribute value (for example data-note=value/>)

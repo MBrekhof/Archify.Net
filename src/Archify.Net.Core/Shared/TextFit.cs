@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace Archify.Net;
 
 // text-fit.mjs. Single-line node text fitting, shared by every renderer.
@@ -29,6 +31,21 @@ public static class NodeTextFit
 
 public sealed record LabelRow(string Text, double Font, double Y);
 public sealed record NodeLabelLayoutResult(double X, List<double> Ys, double SigilY, double SigilSize);
+
+// A fitted text row of a node card (fitCardText plus its place in the card). Length is the SVG textLength when the text is squeezed.
+public sealed record CardRow(string Text, double Font, double Limit, double Advance, double PreferredWidth, double? Length,
+    double X = 0, double Y = 0, IReadOnlyList<string>? Parts = null, double Leading = 0);
+
+public sealed record CardRows(CardRow Title, CardRow? Sublabel = null, CardRow? Tag = null, CardRow? Step = null)
+{
+    public IEnumerable<CardRow> All => new[] { Title, Sublabel, Tag, Step }.OfType<CardRow>();
+}
+
+public sealed record CardSigil(string? Icon, double BadgeSize, double X, double Y, bool TitleAnchor = false);
+public sealed record CardFonts(double LabelPreferred, double LabelMinimum, double SublabelPreferred, double SublabelMinimum, double TagPreferred, double TagMinimum,
+    double Step = double.NaN);
+public sealed record CardLineLayout(bool Compact, int Lines, double Scale, IReadOnlyList<double> Baselines, bool Fits);
+public sealed record CardLayout(CardRows Rows, CardSigil Sigil, int Lines, bool Fits, JsonArray Drilldowns, double DrilldownOffset, double TopInset, double SecondaryInset);
 
 public static class TextFit
 {
@@ -92,6 +109,148 @@ public static class TextFit
     }
 
     static bool IsLoneSurrogate(string ch) => ch.Length == 1 && char.IsSurrogate(ch[0]);
+
+    public const double CardTextInset = 8 + Utils.SigilBadgeSize + 6;
+    static readonly (double[] Offsets, double Height, double Minimum)[] CardRowMetrics =
+        [([], 0, 0), ([4], 22, 14), ([-4.5, 12], 38, 22), ([-12, 4.5, 18], 54, 32)];
+
+    // Story can introduce a subtitle after the original card was rendered.
+    // Keep its reflow and the original renderer on the same baselines.
+    public static CardLineLayout CardLineLayout(double height, bool sublabel, bool tag)
+    {
+        // On short, fixed legacy boxes the two secondary fields share a baseline.
+        var compact = height < CardRowMetrics[3].Minimum && sublabel && tag;
+        var lines = compact ? 2 : 1 + (sublabel ? 1 : 0) + (tag ? 1 : 0);
+        var metrics = CardRowMetrics[lines];
+        var scale = Math.Min(1, height / metrics.Height);
+        return new(compact, lines, scale, [.. metrics.Offsets.Select(offset => height / 2 + Js.Round(offset * scale * 10) / 10)], height >= metrics.Minimum);
+    }
+
+    // The v3.5.0 card layout (text-fit.mjs nodeLabelLayout). A title-anchored tile leaves the full next line available on tall cards.
+    // Choose one column for all secondary rows, including the fine-detail tag.
+    // `spaciousTile` is upstream's `true` (the 36px tile); `spaciousTileSize` its number form, with other thresholds and gaps.
+    public static CardLayout NodeLabelLayout(JsonObject node, double width, double height, CardFonts fonts, bool alignRows = false, bool wrapTitle = false,
+        string? icon = null, double? maxTileScale = null, JsonArray? drilldowns = null, bool spaciousTile = false, double? spaciousTileSize = null)
+    {
+        icon ??= node.Str("icon");
+        drilldowns ??= SvgAttrs.ResolveNodeDrilldowns(node["drilldowns"], node["href"], node["label"]);
+        static string? Text(string? value) => string.IsNullOrEmpty(value) ? null : value;
+        var (label, sublabel, tag, step) = (node.Str("label") ?? "", Text(node.Str("sublabel")), Text(node.Str("tag")), Text(node.Str("step")));
+        var brand = node["brand"].Truthy();
+        var (compact, lines, scale, baselines, fits) = CardLineLayout(height, sublabel is not null, tag is not null);
+        var center = height / 2;
+        double topInset = brand ? 26 : 0;
+        double drilldownOffset = brand && height < 42 ? 20 : 0;
+        var sized = spaciousTileSize is not null;
+        var spaciousSize = spaciousTileSize ?? 36;
+        var useSpaciousTile = (spaciousTile || sized) && icon != "none" && step is null
+            && height >= (sized ? 60 : 68) && width >= (sized ? 144 : 176);
+        var canStack = !useSpaciousTile && !alignRows && (sublabel ?? tag) is not null && height >= (sublabel is not null && tag is not null ? 56 : 52)
+            && icon != "none" && step is null;
+        var spaciousScale = spaciousSize / Utils.SigilBadgeSize;
+        var tileScale = useSpaciousTile
+            ? Math.Min(maxTileScale ?? spaciousScale, spaciousScale)
+            : Math.Min(Math.Min(Math.Min(maxTileScale ?? 1, canStack ? 0.75 : 1), height / 46), Math.Max(0.25, (width - 16) / 76));
+        var badgeSize = Js.Round(Utils.SigilBadgeSize * tileScale);
+        var padding = useSpaciousTile ? (sized ? 10 : 12) : Math.Max(3, Js.Round(8 * tileScale));
+        double tileGap = sized ? 8 : 12;
+        var x = icon == "none" && step is null ? Math.Min(12, width / 6)
+            : useSpaciousTile ? padding + badgeSize + tileGap
+                : Math.Max(padding + badgeSize + 3, Js.Round(CardTextInset * tileScale));
+        var sigil = new CardSigil(icon, badgeSize, padding + badgeSize / 6, center - badgeSize / 3);
+
+        CardRow Row(string text, double preferred, double minimum, int index, bool isTag, double origin)
+        {
+            var y = useSpaciousTile && lines == 2
+                ? center + (index == 0 ? -4.5 : 12.5)
+                : baselines[index];
+            var cap = Math.Max(minimum, preferred * scale);
+            var top = y - cap * 1.1;
+            // A detail-level change can re-centre the title or the title + context.
+            var bottom = Math.Max(y, index == 0 ? center + 4 : center + 12) + cap * 0.35;
+            var right = Math.Max(Math.Max(
+                useSpaciousTile ? padding : Math.Min(padding, 6),
+                index == 0 || top < 24 ? topInset : 0),
+                drilldowns.Count > 0 && bottom > height - 19 ? 20 + drilldownOffset : 0);
+            var available = Math.Max(1, width - right - origin);
+            var paired = compact && index == 1;
+            var limit = paired ? Math.Max(1, (available - 4) / 2) : available;
+            var left = paired && isTag ? origin + limit + 4 : origin;
+            return FitCardText(text, limit, cap, minimum) with { X = left, Y = y };
+        }
+        CardRows WithDetails(CardRows rows, double origin) => rows with
+        {
+            Sublabel = sublabel is null ? null : Row(sublabel, fonts.SublabelPreferred, fonts.SublabelMinimum, 1, false, origin),
+            Tag = tag is null ? null : Row(tag, fonts.TagPreferred, fonts.TagMinimum, lines - 1, true, origin),
+        };
+        var rows = WithDetails(new(Row(label, fonts.LabelPreferred, fonts.LabelMinimum, 0, false, x)), x);
+        if (canStack && (rows.Title.Length is not null || new[] { rows.Sublabel, rows.Tag }.Any(row => row is not null && row.PreferredWidth > row.Limit)))
+        {
+            rows = WithDetails(rows, padding);
+            sigil = sigil with { TitleAnchor = true, Y = rows.Title.Y - 4 - badgeSize / 3 };
+        }
+        if (wrapTitle && canStack && sublabel is not null && tag is null && !node["change"].Truthy() && !brand && drilldowns.Count == 0
+            && height >= 58 && rows.Title.Font < 9.5
+            && TwoLineText(rows.Title, fonts.LabelPreferred, 10.5, 11.5) is { } wrapped)
+            rows = rows with { Title = wrapped, Sublabel = rows.Sublabel! with { Y = center + 19 } };
+        if (step is not null)
+        {
+            var ordinal = icon == "none";
+            var size = ordinal ? fonts.LabelMinimum : fonts.Step;
+            rows = rows with { Step = FitCardText(step, badgeSize, size, size) with { X = padding + (ordinal ? 4 : 0), Y = ordinal ? center + 3 : 14 } };
+        }
+        // A narrower card may reclaim the inset only if the rows still align
+        // with the title here. Stacked rows already use the full width.
+        var secondaryInset = canStack && !sigil.TitleAnchor ? x - padding : 0;
+        return new(rows, sigil, lines, fits, drilldowns, drilldownOffset, topInset, secondaryInset);
+    }
+
+    // Use two whole words or phrases only if both fit without compression.
+    // Keep the space in the first span so search, editing and export see
+    // exactly the authored string. Bound the search even for very long labels.
+    // ponytail: upstream's `breaks` argument is /\s+/gu in every call, so it is not a parameter here.
+    public static CardRow? TwoLineText(CardRow row, double preferred, double minimum, double cap)
+    {
+        if (row.PreferredWidth * minimum > 2 * row.Limit * preferred) return null;
+        CardRow? best = null;
+        var text = row.Text;
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (!Js.IsSpace(text[i]) || (i + 1 < text.Length && Js.IsSpace(text[i + 1]))) continue;   // the end of a run of spaces
+            string[] parts = [text[..(i + 1)], text[(i + 1)..]];
+            if (parts.Any(part => Utils.TextUnits(Js.Trim(part)) <= 2) || Js.IsPunctuation(Js.CodePointOf(parts[1]))) continue;
+            var fitted = parts.Select(part => FitCardText(part, row.Limit, cap, minimum)).ToList();
+            var longer = fitted[0].PreferredWidth >= fitted[1].PreferredWidth ? fitted[0] : fitted[1];
+            if (longer.Length is not null || (best is not null && longer.PreferredWidth >= best.PreferredWidth)) continue;
+            best = longer with { Text = text, X = row.X, Y = row.Y, Parts = parts, Leading = 17 };
+        }
+        return best;
+    }
+
+    // Use the wider of the bundled monospaced and proportional advances.
+    public static double CardTextWidth(string text, double font)
+    {
+        double mono = 0, proportional = 0;
+        foreach (var ch in Js.CodePoints(text))
+        {
+            if (!IsLoneSurrogate(ch) && ZeroWidthOrMark(ch)) continue;
+            var wide = Utils.TextUnits(ch) == 2;
+            mono += wide ? 1 : 0.61;
+            var c = ch.Length == 1 ? ch[0] : '\0';
+            proportional += wide || c is 'M' or 'W' or 'm' or 'w' or '@' or '%' ? 1 : c is >= 'A' and <= 'Z' ? 0.75
+                : c is 'i' or 'l' or 'j' or '\'' or ' ' or '.' or ',' or ':' or '!' or '|' ? 0.32 : 0.61;
+        }
+        return Math.Max(Math.Max(1, mono), proportional) * font;
+    }
+
+    // A fixed box can be too narrow even at the font floor. Only then
+    // constrain glyph advances with SVG textLength to preserve the text.
+    public static CardRow FitCardText(string text, double limit, double preferred, double minimum)
+    {
+        var units = CardTextWidth(text, 1);
+        var font = Math.Max(minimum, Math.Floor(Math.Min(preferred, limit / units) * 10) / 10);
+        return new(text, font, limit, Math.Min(limit, units * font), units * preferred, units * font > limit ? limit : null);
+    }
 
     // Adapted from Souptik Chakraborty's #220: shift only labels which reach a
     // corner icon. Unlike the original hard gate, a narrow valid node uses a

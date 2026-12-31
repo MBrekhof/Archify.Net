@@ -213,11 +213,17 @@ const fixScenes = [
     obstacles: [{ id: 'api', x: 90, y: 95, width: 80, height: 30 }, { id: 'db', x: 159, y: 130, width: 80, height: 30 }, { id: 'ui', x: 20, y: 60, width: 81.5, height: 20 }] },
   { name: 'four-number-viewbox', labelRect: { x: -4.5, y: 100, width: 60, height: 14, relation: { labelDx: 0.2 } }, lx: 25.5, ly: 110, obstacle: { id: 'api', x: 0, y: 95, width: 80, height: 30 }, viewBox: [10, 10, 400, 300] },
 ];
-const fixOptions = [{}, { strictObstacles: true }, { exactOnly: true }, { fits: 'never' }, { fits: 'below' }, { fits: 'evenX', strictObstacles: true }];
+// v3.5.0: slots of 14 px and a little more beside the obstacle, too tight for the padded edit but not for the flush one.
+const tight = (name, ...blockers) => ({ ...fixScenes[0], name, obstacles: [fixScenes[0].obstacle, ...blockers.map(([id, y, height]) => ({ id, x: 90, y, width: 80, height }))] });
+fixScenes.push(tight('tight-below', ['db', 140, 30], ['ui', 60, 34]), tight('tight-above', ['db', 128, 30], ['ui', 50, 30.5]), tight('tight-neither', ['db', 128, 30], ['ui', 60, 34]),
+  tight('tight-past-blocker', ['db', 120, 8], ['db2', 144, 30], ['ui', 60, 34]), tight('tight-past-tall-blocker', ['db', 120, 12], ['db2', 160, 30], ['ui', 60, 34]));
+const fixOptions = [{}, { strictObstacles: true }, { exactOnly: true }, { fits: 'never' }, { fits: 'below' }, { fits: 'evenX', strictObstacles: true },
+  { repairs: 'none' }, { repairs: 'absolute' }, { repairs: 'relative' }, { repairs: 'all', fits: 'never' }, { repairs: 'low' }];
+const repairsBy = { none: () => false, absolute: (edit) => 'labelAt' in edit, relative: (edit) => !('labelAt' in edit), all: () => true, low: (edit) => (edit.labelAt ? edit.labelAt[1] > 110 : edit.labelDy < 0) };
 const labelFix = fixScenes.flatMap((scene) => fixOptions.map((options) => {
-  const { fits, ...plain } = options;
+  const { fits, repairs, ...plain } = options;
   const args = [scene.labelRect, scene.lx, scene.ly, scene.obstacle, 'component', scene.viewBox, scene.obstacles];
-  return { ...scene, options, out: g.measureLabelObstacleFix(...args, { ...plain, ...(fits ? { placementFits: fitsBy[fits](scene.obstacle) } : {}) }),
+  return { ...scene, options, out: g.measureLabelObstacleFix(...args, { ...plain, ...(fits ? { placementFits: fitsBy[fits](scene.obstacle) } : {}), ...(repairs ? { repairFits: repairsBy[repairs] } : {}) }),
     suggest: g.suggestLabelObstacleFix(...args) };
 }));
 write('fixtures/js/label-fix.json', labelFix);
@@ -412,6 +418,7 @@ write('fixtures/js/svg-tags.json', {
 // arrowhead.mjs, whole: geometry of the drawn marker and the marker parser on a battery of SVG documents.
 const ah = await imp('renderers/shared/arrowhead.mjs');
 const POLY = '<polygon points="0 7, 10 3.5, 0 0"/>';
+const CHEVRON = ah.CHEVRON_POLYGON;
 const STD = 'id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"';
 const VB = 'id="arrowhead" viewBox="0 0 10 7" markerUnits="userSpaceOnUse" refX="9" refY="3.5" orient="auto"';
 const doc = (markerAttrs, body = POLY, { root = 'viewBox="0 0 800 600"', defs = '', close = '</marker>' } = {}) =>
@@ -460,6 +467,10 @@ const markerDocs = [
   doc(`${STD} visibility="hidden"`, '<polygon points="0 7, 10 3.5, 0 0" visibility="visible"/>'), doc(`${STD} fill="none"`, `<g fill="inherit"><g fill="red" display="none">${POLY}</g></g>`),
   doc(`${STD} display="none"`, `<g display="inherit">${POLY}</g>`), doc(`${STD} opacity="0"`, `<g opacity="1">${POLY}</g>`), doc(`${STD} color="transparent"`, `<g fill="currentcolor">${POLY}</g>`),
   `<svg width="400" height="200"><svg width="50%" height="50%"><marker id="arrowhead" markerWidth="10%" markerHeight="10%" refX="50%" refY="50%">${POLY}</marker></svg><marker id="arrowhead-b" markerWidth="5%" markerHeight="5%" refX="1%">${POLY}</marker></svg>`,
+  // v3.5.0: the chevron, whole, closed, one point off, in another order, clipped and scaled.
+  ...[CHEVRON, `${CHEVRON}, 9 3.5`, CHEVRON.replace('9 3.5', '9 3.6'), CHEVRON.split(', ').reverse().join(', '), CHEVRON.replaceAll(', ', ' ')].map((points) => doc(STD, `<polygon points="${points}" class="m-default" />`)),
+  ...['markerWidth="6" markerHeight="4"', 'markerWidth="2" markerHeight="2"', 'viewBox="0 0 10 7" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="5.6"', 'viewBox="0 0 10 7" markerWidth="20" markerHeight="7" preserveAspectRatio="xMidYMid slice"',
+    'viewBox="0 0 10 7" markerWidth="5" markerHeight="14" preserveAspectRatio="xMaxYMid slice"'].map((attrs) => doc(`id="arrowhead" ${attrs} refX="9" refY="3.5" orient="auto"`, `<g><polygon points="${CHEVRON}"/></g>`)),
   `<marker id="arrowhead" markerWidth="10" markerHeight="7">${POLY}</marker>`, `<marker id="arrowhead" markerWidth="10%" markerHeight="7">${POLY}</marker>`,
   `<div><svg><g><marker id="arrowhead" markerWidth="10" markerHeight="7" refX="50%">${POLY}</marker></g></svg></div>`, '',
 ];
@@ -1402,6 +1413,8 @@ async function changeMarksGrid() {
       probe: [rr.canProbeSceneRepairs(doc, { template: 't' }), rr.canProbeSceneRepairs(doc, { template: 't', discoverFixes: false })] })),
   });
 }
+// --- PORT-051: the shared drawing modules of v3.5.0. ---
+write('fixtures/js/drawing.json', await (await import('./drawing-rows.mjs')).drawingRows(imp));
 // --- PORT-020 shared layer: direct captures of the v3.3.5 shared modules are added above this line. ---
 // Dev shortcut: `--shared-only` stops here, so a shared-layer port iterates in seconds. A commit still needs one full run.
 if (process.argv.includes('--shared-only')) process.exit(0);

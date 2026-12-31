@@ -72,6 +72,7 @@ public static partial class SchemaValidator
     // IR and keeps only the errors under /components/N/sources.
     public static void Validate(DiagramType type, JsonObject data, DiagnosticSink sink, bool sourceReferencesOnly = false)
     {
+        if (!sourceReferencesOnly) data = WithNormalizedCardDots(type, data);
         var errors = Errors(type, data);
         if (sourceReferencesOnly) errors = [.. errors.Where(e => SourceReference().IsMatch(e.InstancePath))];
         if (errors.Count == 0) return;
@@ -89,6 +90,16 @@ public static partial class SchemaValidator
                 subject, evidence, [.. SupportedFixes(error, path)], null);
         }).ToList();
         throw sink.ThrowDiagnosticError($"{diagramType} schema validation failed:\n{FormatErrors(errors, data)}", diagnostics);
+    }
+
+    // validator.mjs:47-57: a common colour name on a card dot passes the check. The authored document keeps its word.
+    static JsonObject WithNormalizedCardDots(DiagramType type, JsonObject data)
+    {
+        static bool IsAlias(JsonNode? card) => card.Str("dot") is { } dot && Utils.NormalizeCardDot(dot) != dot;
+        if (type == DiagramType.Explainer || data.Arr("cards") is not { } cards || !cards.Any(IsAlias)) return data;
+        var copy = data.DeepClone().AsObject();
+        foreach (var card in copy.Arr("cards")!.Where(IsAlias)) card!["dot"] = Utils.NormalizeCardDot(card.Str("dot"));
+        return copy;
     }
 
     // The generated validator's `errors` (generate-validators.mjs:62-87): the schema's errors in ajv allErrors order, or, once
