@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "m0",
+      "type": "frontend",
+      "label": "Billing worker",
+      "sublabel": "HTTPS"
+    },
+    {
+      "id": "m1",
+      "type": "security",
+      "label": "Session store"
+    },
+    {
+      "id": "m2",
+      "type": "backend",
+      "label": "Orders"
+    },
+    {
+      "id": "m3",
+      "type": "cloud",
+      "label": "Orders"
+    },
+    {
+      "id": "o0",
+      "type": "frontend",
+      "label": "Feature flags",
+      "sublabel": "writes"
+    },
+    {
+      "id": "o1",
+      "type": "external",
+      "label": "Billing worker"
+    },
+    {
+      "id": "o2",
+      "type": "frontend",
+      "label": "O2"
+    }
+  ],
+  "connections": [
+    {
+      "from": "m1",
+      "to": "o0"
+    },
+    {
+      "from": "m3",
+      "to": "o2"
+    },
+    {
+      "from": "m0",
+      "to": "o2"
+    },
+    {
+      "from": "o2",
+      "to": "m3"
+    },
+    {
+      "from": "o0",
+      "to": "m3"
+    },
+    {
+      "from": "o2",
+      "to": "m1"
+    },
+    {
+      "from": "o1",
+      "to": "m1"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Private subnet 0",
+      "wraps": [
+        "m0",
+        "m1",
+        "m2",
+        "m3"
+      ]
+    }
+  ]
+}

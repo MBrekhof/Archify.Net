@@ -2966,5 +2966,187 @@
     "input": "tests/fixtures/diagrams/v350-5ef0ab.architecture.json",
     "svg": "tests/goldens/v350-svg/5ef0ab.architecture.svg",
     "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-client-row.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-client-row.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-client-row.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-attached-lanes.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-attached-lanes.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-attached-lanes.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-hub-trunks.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-hub-trunks.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-hub-trunks.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-shared-returns.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-shared-returns.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-shared-returns.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-frame-spine.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-frame-spine.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-frame-spine.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-shared-fan.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-shared-fan.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-shared-fan.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-stacked-returns.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-stacked-returns.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-stacked-returns.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-frame-rows.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-frame-rows.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-frame-rows.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-fold-frames.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-fold-frames.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-fold-frames.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-shared-hub.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-shared-hub.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-shared-hub.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-shared-sinks.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-shared-sinks.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-shared-sinks.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-peripheral.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-peripheral.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-peripheral.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-spine-fan.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-spine-fan.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-spine-fan.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-bands.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-bands.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-bands.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-adjacent-returns.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-adjacent-returns.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-adjacent-returns.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-hub-leaves.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-hub-leaves.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-hub-leaves.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-lane-drops.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-lane-drops.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-lane-drops.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-between-rows.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-between-rows.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-between-rows.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-leaf-attachments.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-leaf-attachments.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-leaf-attachments.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-return-order.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-return-order.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-return-order.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-trunk-spill.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-trunk-spill.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-trunk-spill.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-spine-bands.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-spine-bands.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-spine-bands.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-trunk-frames.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-trunk-frames.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-trunk-frames.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-sized-cards.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-sized-cards.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-sized-cards.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-fit-cards.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-fit-cards.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-fit-cards.architecture.svg",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-stacked-banks.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-stacked-banks.architecture.json",
+    "svg": "tests/goldens/v350-svg/auto-stacked-banks.architecture.svg",
+    "card": "v350 C9"
   }
 ]

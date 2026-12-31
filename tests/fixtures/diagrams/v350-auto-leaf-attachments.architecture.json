@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "m0",
+      "type": "messagebus",
+      "label": "Reporting database"
+    },
+    {
+      "id": "m1",
+      "type": "cloud",
+      "label": "CDN"
+    },
+    {
+      "id": "m2",
+      "type": "database",
+      "label": "Audit log"
+    },
+    {
+      "id": "m3",
+      "type": "messagebus",
+      "label": "Orders"
+    },
+    {
+      "id": "o0",
+      "type": "security",
+      "label": "O0"
+    },
+    {
+      "id": "o1",
+      "type": "database",
+      "label": "O1"
+    },
+    {
+      "id": "o2",
+      "type": "backend",
+      "label": "O2"
+    },
+    {
+      "id": "x6",
+      "type": "backend",
+      "label": "Extra x6"
+    }
+  ],
+  "connections": [
+    {
+      "from": "o0",
+      "to": "m2"
+    },
+    {
+      "from": "m3",
+      "to": "o0",
+      "label": "writes"
+    },
+    {
+      "from": "o0",
+      "to": "m1"
+    },
+    {
+      "from": "m0",
+      "to": "o1"
+    },
+    {
+      "from": "o1",
+      "to": "m2"
+    },
+    {
+      "from": "o1",
+      "to": "m0"
+    },
+    {
+      "from": "m1",
+      "to": "o1",
+      "label": "reads"
+    },
+    {
+      "from": "m3",
+      "to": "o2",
+      "label": "async replication"
+    },
+    {
+      "from": "m1",
+      "to": "o2"
+    },
+    {
+      "from": "m0",
+      "to": "m1"
+    },
+    {
+      "from": "m2",
+      "to": "o0"
+    },
+    {
+      "from": "x6",
+      "to": "m2"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Data plane 0",
+      "wraps": [
+        "m0",
+        "m1"
+      ]
+    }
+  ]
+}

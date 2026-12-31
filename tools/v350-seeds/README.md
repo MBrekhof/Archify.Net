@@ -15,7 +15,8 @@ failing documents reached so far: a failing document leaves no drawing to compar
 The capture checks `reach`, not the coverage: repeat the measurement at the next re-pin.
 
 **After adding a dataflow seed, run the capture twice.** The label-routing recorder (`joint-label-routing.json`) reads the inputs
-folder before the seeds are written to it.
+folder before the seeds are written to it. The recorder of `architecture-router.json` does too: after an architecture seed without
+`layout.mode: auto`, a second run with `--shared-only` is enough.
 
 **Not covered**: no document reaches these.
 
@@ -28,10 +29,7 @@ folder before the seeds are written to it.
   `workflow-return-fan.mjs#blockedReturnBranch`.
 - `ordered-lanes.mjs` from `throughTracks` on, `row-bypasses.mjs#swapBranches`, `through-lanes.mjs#crowdedFork`,
   `dataflow-tracks.mjs#relayDiagonals`.
-- `banded-frames.mjs#packGrid` and its helpers, `hub-trunks.mjs#assignPorts` and `#assignLanes`,
-  `architecture-channels.mjs#arrangeBanks`, the shared and stacked returns of `frame-attachment-lanes.mjs`,
-  `frame-attachment-placement.mjs#placeIsolatedPeers`, `automatic-placement.mjs#sweepColumns`,
-  `automatic-placement-candidates.mjs#strongestLayerOrder`.
+- `architecture-channels.mjs#arrangeBanks`, `automatic-placement.mjs#sweepColumns`.
 - Sequence, 20 conditions of `render-sequence.mjs` that change no known document, 15,000 random ones included; the port was read against upstream there.
   Another 32 change some document, and three only a document from the PORT-054 review; those were compared with Node once and have no seed.
 - Lifecycle, 12 conditions of `render-lifecycle.mjs`, read against upstream as well. Another 25 were compared with Node once and have no seed.
@@ -40,5 +38,8 @@ folder before the seeds are written to it.
 - Architecture grids, 23 of 148 switched conditions change none of the documents tried (1,329 of the 5,116 compared with Node): limits against
   very large drawings, early returns that only save time, and rare corners of the route search. Read against upstream. Eleven more were compared
   with Node once and have no seed.
+- Automatic architecture diagrams, 444 of the 1,172 changed conditions that some document reaches: flipping them changes none of the (up to
+  nine) documents tried. Most are guards against input that is not valid or limits that only save time. Another 70 were compared with Node
+  once and have no seed. 219 of 2,913 outcomes were never reached: such guards, and options of PORT-059. Read against upstream.
 - Reached at v3.3.5 by a seed in `tools/v335-seeds`, and by no known document since: a simplified class route that is accepted
   (`simplify-accepted`), spread dataflow rows that the check then refuses (`spread-rejected-verifier`).

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Automatic",
+    "output": "auto.html"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "h0",
+      "type": "external",
+      "label": "Billing worker",
+      "sublabel": "publishes order events"
+    },
+    {
+      "id": "h1",
+      "type": "external",
+      "label": "Queue"
+    },
+    {
+      "id": "h2",
+      "type": "database",
+      "label": "Orders"
+    },
+    {
+      "id": "t0",
+      "type": "backend",
+      "label": "Session store"
+    },
+    {
+      "id": "t1",
+      "type": "database",
+      "label": "T1"
+    },
+    {
+      "id": "t2",
+      "type": "messagebus",
+      "label": "Orders"
+    }
+  ],
+  "connections": [
+    {
+      "from": "h0",
+      "to": "t1"
+    },
+    {
+      "from": "h1",
+      "to": "t2"
+    },
+    {
+      "from": "h2",
+      "to": "t1"
+    },
+    {
+      "from": "h1",
+      "to": "t0",
+      "variant": "dashed"
+    },
+    {
+      "from": "h1",
+      "to": "t1"
+    },
+    {
+      "from": "h0",
+      "to": "t2"
+    },
+    {
+      "from": "h2",
+      "to": "t0"
+    },
+    {
+      "from": "h0",
+      "to": "t0"
+    },
+    {
+      "from": "h2",
+      "to": "t2"
+    },
+    {
+      "from": "h1",
+      "to": "t1",
+      "label": "again"
+    }
+  ]
+}

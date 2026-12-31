@@ -245,7 +245,12 @@ public sealed partial class ArchitectureCompiler
         var readerPrimaryText = authoredViewBox ? "" : " data-reader-primary-text=\"14\"";
         var boundaries = composition.Titles.Boundaries;
         var sb = new StringBuilder();
-        sb.Append($"      <svg viewBox=\"0 0 {Js.Num(viewBox[0])} {Js.Num(viewBox[1])}\" {SvgAttrs.SvgRootAttrs(ctx)} {NodeCardStyle.NODE_CARD_ATTR}{(StudioCraft ? $" {NodeCardStyle.GRID_CRAFT_ATTR}" : "")}{readerFit}{readerMinimumText}{readerPrimaryText}>\n");
+        // A short automatic drawing can share the first screen with its notes.
+        // The Reader measures the actual bottom cards and enforces its text floor.
+        var fitCards = arch["cards"].AsArrayOrEmpty().Any() && viewBox[0] <= DesktopReadability.DESKTOP_READER_DIAGRAM_WIDTH
+            && viewBox[1] <= DesktopReadability.DESKTOP_READABILITY_VIEWPORT.Height / 2 && composition.Titles.Boundaries.Count == 0
+            && qualityProfile == "showcase" && AutomaticGeometry(arch) ? " data-reader-fit-cards=\"\"" : "";
+        sb.Append($"      <svg viewBox=\"0 0 {Js.Num(viewBox[0])} {Js.Num(viewBox[1])}\" {SvgAttrs.SvgRootAttrs(ctx)} {NodeCardStyle.NODE_CARD_ATTR}{(StudioCraft ? $" {NodeCardStyle.GRID_CRAFT_ATTR}" : "")}{readerFit}{readerMinimumText}{readerPrimaryText}{fitCards}>\n");
         sb.Append(SvgAttrs.SvgAccessibleText(ctx, "architecture")).Append('\n');
         sb.Append(Utils.RenderDefinitions(string.Concat(markerDefinitions), connector: true)).Append('\n');
         sb.Append(NodeCardStyle.Style()).Append('\n');

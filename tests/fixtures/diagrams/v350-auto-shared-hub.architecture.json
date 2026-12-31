@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Service groups",
+    "quality_profile": "standard",
+    "output": "services.html"
+  },
+  "components": [
+    {
+      "id": "client",
+      "label": "client",
+      "type": "backend",
+      "sublabel": "Local service"
+    },
+    {
+      "id": "api",
+      "label": "api",
+      "type": "backend",
+      "sublabel": "Local service"
+    },
+    {
+      "id": "runtime",
+      "label": "runtime",
+      "type": "backend",
+      "sublabel": "Local service"
+    },
+    {
+      "id": "coordinator",
+      "label": "coordinator",
+      "type": "backend",
+      "sublabel": "Local service"
+    },
+    {
+      "id": "worker",
+      "label": "worker",
+      "type": "backend",
+      "sublabel": "Local service"
+    },
+    {
+      "id": "dispatch",
+      "label": "dispatch",
+      "type": "backend"
+    },
+    {
+      "id": "store",
+      "label": "store",
+      "type": "backend",
+      "sublabel": "Local service"
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "api",
+      "label": "Request"
+    },
+    {
+      "from": "api",
+      "to": "client",
+      "label": "Reply"
+    },
+    {
+      "from": "api",
+      "to": "runtime",
+      "label": "Start process"
+    },
+    {
+      "from": "runtime",
+      "to": "api",
+      "label": "Publish updates"
+    },
+    {
+      "from": "runtime",
+      "to": "coordinator",
+      "label": "Request"
+    },
+    {
+      "from": "coordinator",
+      "to": "runtime",
+      "label": "Reply"
+    },
+    {
+      "from": "coordinator",
+      "to": "dispatch",
+      "label": "Start process"
+    },
+    {
+      "from": "dispatch",
+      "to": "runtime",
+      "label": "Publish updates"
+    },
+    {
+      "from": "runtime",
+      "to": "worker",
+      "label": "Request"
+    },
+    {
+      "from": "worker",
+      "to": "runtime",
+      "label": "Reply"
+    },
+    {
+      "from": "worker",
+      "to": "dispatch",
+      "label": "Start process"
+    },
+    {
+      "from": "dispatch",
+      "to": "store",
+      "label": "Publish updates"
+    },
+    {
+      "from": "runtime",
+      "to": "store",
+      "label": "Request"
+    }
+  ],
+  "boundaries": [
+    {
+      "label": "Group 0",
+      "kind": "region",
+      "wraps": [
+        "api",
+        "runtime",
+        "dispatch"
+      ]
+    },
+    {
+      "label": "Group 1",
+      "kind": "region",
+      "wraps": [
+        "coordinator",
+        "worker"
+      ]
+    }
+  ]
+}

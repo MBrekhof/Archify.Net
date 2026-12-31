@@ -235,6 +235,20 @@ public sealed partial class ArchitectureCompiler
         return after.Entries.All(entry => entry.Value <= (before.Has(entry.Key) ? before.Get(entry.Key) : 0) + labelSeverityTolerance);
     }
 
+    // A placement can expand a frame across a card without enclosing it.
+    // Nested and partially shared scopes may overlap each other by design.
+    static bool FrameConflicts(JsMap<string, Box> boxes, List<ArchBoundary> frames)
+    {
+        for (var index = 0; index < frames.Count; index++)
+        {
+            var frame = frames[index];
+            var members = frame.Wraps.ToHashSet();
+            if (boxes.Values.Any(box => !members.Contains(box.Id) && Geometry.RectsOverlap(frame, box))) return true;
+            if (frames.Take(index).Any(other => Geometry.RectsOverlap(frame, other) && !other.Wraps.Any(members.Contains))) return true;
+        }
+        return false;
+    }
+
     static List<(ArchBoundary Frame, Box Box)> FrameEnclosures(JsMap<string, Box> boxes, IEnumerable<ArchBoundary> boundaries) =>
         boundaries.SelectMany(frame => boxes.Values.Where(box => !frame.Wraps.Contains(box.Id) && RectContains(frame, box)).Select(box => (frame, box))).ToList();
 
@@ -296,13 +310,20 @@ public sealed partial class ArchitectureCompiler
         return minimumFont;
     }
 
+    bool MeetsDesktopTextFloor(ArchScene scene, double? requestedMinimumTextPx = ReaderMinimumTextPx, ArchScene? baselineScene = null)
+    {
+        var projected = ProjectedArchitectureTextPx(scene, requestedMinimumTextPx);
+        return projected >= DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX
+            || (baselineScene is not null && projected + 1e-9 >= ProjectedArchitectureTextPx(baselineScene, requestedMinimumTextPx));
+    }
+
     // `requestedMinimumTextPx` null (an authored canvas) fails declaredWideReadabilityBudget's finite check: NaN here.
-    bool MeetsDesktopTextFloor(ArchScene scene, double? requestedMinimumTextPx = ReaderMinimumTextPx)
+    double ProjectedArchitectureTextPx(ArchScene scene, double? requestedMinimumTextPx)
     {
         var (width, height) = (scene.ViewBox[0], scene.ViewBox[1]);
         var minimumFont = MinimumArchitectureSourceTextPx(scene);
         var declared = DesktopReadability.DeclaredWideReadabilityBudget(width, height, minimumFont, requestedMinimumTextPx ?? double.NaN);
-        return (declared?.ProjectedMinimumTextPx ?? DesktopReadability.ProjectedNodeTextPx(minimumFont, width)) >= DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX;
+        return declared?.ProjectedMinimumTextPx ?? DesktopReadability.ProjectedNodeTextPx(minimumFont, width);
     }
 
     static (double FontSize, string Fit) ConnectionLabelTextFit(JsonObject conn, double width, IReadOnlyList<string>? parts = null, double? leading = null,
@@ -492,10 +513,11 @@ public sealed partial class ArchitectureCompiler
         List<ArchBoundary>? measuredBoundaries = null, ArchScene? fixedScene = null)
     {
         measuredBoundaries ??= BoundsFor(boxes);
+        // A successful label takes a slot away from its neighbors. Keep both
+        // label passes and the candidate generators in the same planning order.
         var routes = new List<SceneRoute>();
-        for (var relationIndex = 0; relationIndex < connections.Count; relationIndex++)
+        foreach (var (relation, relationIndex) in plan)
         {
-            var relation = connections[relationIndex];
             if (relation.Str("from") is not { } from || !boxes.Has(from) || relation.Str("to") is not { } to || !boxes.Has(to)) continue;
             var routed = routeFor(relation);
             if (routed is null || routed.Points.Count < 2) continue;
@@ -555,7 +577,8 @@ public sealed partial class ArchitectureCompiler
     double[]? AuthoredViewBox() => meta["viewBox"].Truthy() ? [meta["viewBox"]![0]!.D(), meta["viewBox"]![1]!.D()] : null;
 
     ArchScene FinishAutomaticLabels(ArchScene scene, bool repairFixedCanvas = false, Func<LabelRect, bool>? canMove = null,
-        bool sideOnly = false, Func<LabelRect, bool>? requiresSlot = null, bool enforceSlot = false)
+        bool sideOnly = false, Func<LabelRect, bool>? requiresSlot = null, bool enforceSlot = false,
+        Func<LabelRect, IReadOnlyList<Pt>?>? preferredPositions = null)
     {
         if ((!auto && canMove is null) || scene.Labels.Count == 0) return scene;
         // A standard diagram with authored layout and canvas keeps its default
@@ -602,6 +625,7 @@ public sealed partial class ArchitectureCompiler
             viewBox: scene.ViewBox,
             protectedEndpoints: scene.ProtectedEndpoints,
             canMove: canMove,
+            preferredPositions: preferredPositions,
             allowsPlacement: requiresSlot is not null
                 ? rect => requiresSlot(rect) && (allowsGapPlacement is null || allowsGapPlacement(rect))
                 : allowsGapPlacement,

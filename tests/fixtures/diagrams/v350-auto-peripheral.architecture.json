@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "m0",
+      "type": "cloud",
+      "label": "Auth"
+    },
+    {
+      "id": "m1",
+      "type": "cloud",
+      "label": "CDN"
+    },
+    {
+      "id": "m2",
+      "type": "frontend",
+      "label": "Feature flags"
+    },
+    {
+      "id": "m3",
+      "type": "backend",
+      "label": "Payment orchestration"
+    },
+    {
+      "id": "m4",
+      "type": "security",
+      "label": "M4",
+      "sublabel": "async replication"
+    },
+    {
+      "id": "m5",
+      "type": "backend",
+      "label": "M5"
+    },
+    {
+      "id": "o0",
+      "type": "backend",
+      "label": "Notification service"
+    },
+    {
+      "id": "o1",
+      "type": "cloud",
+      "label": "O1",
+      "sublabel": "publishes order events"
+    }
+  ],
+  "connections": [
+    {
+      "from": "m0",
+      "to": "m1"
+    },
+    {
+      "from": "m0",
+      "to": "m2"
+    },
+    {
+      "from": "m0",
+      "to": "m3"
+    },
+    {
+      "from": "m0",
+      "to": "m4"
+    },
+    {
+      "from": "m4",
+      "to": "m5"
+    },
+    {
+      "from": "o0",
+      "to": "m4"
+    },
+    {
+      "from": "m0",
+      "to": "o1"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Private subnet 0",
+      "wraps": [
+        "m0",
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5"
+      ]
+    }
+  ]
+}

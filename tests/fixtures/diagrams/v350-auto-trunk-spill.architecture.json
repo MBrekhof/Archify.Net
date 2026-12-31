@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "trunks-standard",
+    "output": "x.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "WORKER"
+    },
+    {
+      "id": "cron",
+      "type": "backend",
+      "label": "CRON"
+    },
+    {
+      "id": "billing",
+      "type": "backend",
+      "label": "BILLING"
+    },
+    {
+      "id": "notify",
+      "type": "backend",
+      "label": "NOTIFY"
+    },
+    {
+      "id": "pg",
+      "type": "backend",
+      "label": "PG"
+    },
+    {
+      "id": "redis",
+      "type": "backend",
+      "label": "REDIS"
+    },
+    {
+      "id": "kafka",
+      "type": "backend",
+      "label": "KAFKA"
+    }
+  ],
+  "connections": [
+    {
+      "from": "api",
+      "to": "pg"
+    },
+    {
+      "from": "api",
+      "to": "redis"
+    },
+    {
+      "from": "api",
+      "to": "kafka"
+    },
+    {
+      "from": "worker",
+      "to": "pg"
+    },
+    {
+      "from": "worker",
+      "to": "redis"
+    },
+    {
+      "from": "worker",
+      "to": "kafka"
+    },
+    {
+      "from": "cron",
+      "to": "pg"
+    },
+    {
+      "from": "cron",
+      "to": "redis"
+    },
+    {
+      "from": "cron",
+      "to": "kafka"
+    },
+    {
+      "from": "billing",
+      "to": "pg"
+    },
+    {
+      "from": "billing",
+      "to": "redis"
+    },
+    {
+      "from": "billing",
+      "to": "kafka"
+    },
+    {
+      "from": "notify",
+      "to": "pg"
+    },
+    {
+      "from": "notify",
+      "to": "redis"
+    },
+    {
+      "from": "notify",
+      "to": "kafka"
+    }
+  ]
+}

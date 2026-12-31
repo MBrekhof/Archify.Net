@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "hub",
+      "type": "database",
+      "label": "Billing worker"
+    },
+    {
+      "id": "a0",
+      "type": "messagebus",
+      "label": "Session store"
+    },
+    {
+      "id": "a1",
+      "type": "frontend",
+      "label": "A1"
+    },
+    {
+      "id": "b0",
+      "type": "database",
+      "label": "B0"
+    },
+    {
+      "id": "b1",
+      "type": "cloud",
+      "label": "Search index",
+      "sublabel": "token exchange"
+    },
+    {
+      "id": "b2",
+      "type": "backend",
+      "label": "B2"
+    },
+    {
+      "id": "l0",
+      "type": "security",
+      "label": "CDN"
+    },
+    {
+      "id": "l1",
+      "type": "security",
+      "label": "Billing worker"
+    },
+    {
+      "id": "l2",
+      "type": "external",
+      "label": "Orders",
+      "sublabel": "publishes order events"
+    }
+  ],
+  "connections": [
+    {
+      "from": "hub",
+      "to": "b0"
+    },
+    {
+      "from": "b2",
+      "to": "hub"
+    },
+    {
+      "from": "hub",
+      "to": "a0"
+    },
+    {
+      "from": "a1",
+      "to": "hub"
+    },
+    {
+      "from": "b2",
+      "to": "l2"
+    },
+    {
+      "from": "l0",
+      "to": "b0",
+      "variant": "emphasis"
+    },
+    {
+      "from": "b1",
+      "to": "l1",
+      "variant": "security"
+    },
+    {
+      "from": "hub",
+      "to": "b1"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Data plane 0",
+      "wraps": [
+        "a0",
+        "a1"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Private subnet 1",
+      "wraps": [
+        "b0",
+        "b1",
+        "b2",
+        "l1"
+      ]
+    }
+  ]
+}

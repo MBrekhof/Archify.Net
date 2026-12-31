@@ -41,6 +41,9 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     readonly JsMap<string, double> componentSteps = new();
     readonly List<LegendEntry> architectureLegendEntries;
     readonly List<JsonObject> connections;
+    // An inferred structure routes and labels its relations in a planned order; everything declared keeps `connections`.
+    readonly List<PlannedRelation> plan;
+    readonly List<JsonObject> planningOrder;
     readonly JsSet<string> routedEndpointIds = new();
     readonly bool inferredStructure;
     readonly JsMap<string, Box>? inferredBoxes;
@@ -52,15 +55,19 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     // candidate counters and the automatic composition.
     List<ArchBoundary> rawBoundaries;
     Router router;
-    // Set when the grid planned every route itself (tryGridRoutes): `state.router = candidate; state.placementSettled = true`.
-    RouteSource? gridRoutes;
-    RouteSource Routes => gridRoutes ?? RouteSource.Of(router);
+    // `state.router` when the grid (tryGridRoutes) or the shared trunks (tryHubTrunks) planned every route without a Router.
+    RouteSource? plannedRoutes;
+    RouteSource Routes => plannedRoutes ?? RouteSource.Of(router);
+    // The initial placement is final: refinePlacement is skipped.
+    bool placementSettled;
     int remainingPlacementRoutes;
     int routedFrameLaneCandidates;
     int routedStructuredCandidates;
     int routedAuthoredSideCandidates;
     int routedPinnedLabelCandidates;
     ArchScene? automaticComposition;
+    // The finished scene in planning order; `composition` lists the same routes, labels and arrowheads as declared.
+    readonly ArchScene planned;
     readonly ArchScene composition;
     readonly double[] viewBox;
     readonly JsMap<JsonObject, LabelRect> labelBoxes = new();
@@ -92,25 +99,40 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
                     grid.CellH is null && c.Num("row") is { } row && grid.Rows!.Get(row) is { } line ? line.Size : Layout.DefaultH);
             sizedComponents.Add((c, w, h));
         }
+        connections = arch["connections"].AsArrayOrEmpty().Select(node => (JsonObject)node!).ToList();
+        var automaticRoutes = connections.All(conn => HasAutomaticRouteGeometry(conn)
+            && new[] { "fromSide", "toSide" }.All(key => !conn[key].Truthy() || conn.Str(key) == "auto")
+            && !Geometry.HasAuthoredLabelPlacement(conn));
+        inferredStructure = whollyInferred && automaticRoutes;
+        var declaredBoundaries = arch["boundaries"].AsArrayOrEmpty().OfType<JsonObject>().ToList();
         if (auto)
         {
-            // `{ ...arch, components: sizedComponents.map(([c, size]) => ({ ...c, size })) }`
+            // Retries and repair probes reuse this input. Keep the effective profile
+            // separate from the authored metadata that selects legacy boundary geometry.
+            // `{ ...arch, qualityProfile, components: sizedComponents.map(([c, size]) => ({ ...c, size })) }`
             placementInput = new JsonObject();
             foreach (var (key, value) in arch) placementInput[key] = value?.DeepClone();
-            placementInput["components"] = new JsonArray([.. sizedComponents.Select(entry =>
+            if (qualityProfile is not null) placementInput["qualityProfile"] = qualityProfile;
+            var cards = sizedComponents.Select(entry =>
             {
                 var copy = (JsonObject)entry.Component.DeepClone();
                 copy["size"] = entry.Component["size"] is { } authored ? authored.DeepClone() : new JsonArray(entry.Width, entry.Height);
-                return (JsonNode?)copy;
-            })]);
+                return copy;
+            }).ToList();
+            // Keep authored order for animation, diagnostics and output.
+            if (inferredStructure && qualityProfile == "showcase") cards = AutomaticPlacement.FrameComponentOrder(cards, declaredBoundaries, connections);
+            plan = AutomaticPlacement.ConnectionPlan(cards, declaredBoundaries, connections, inferredStructure);
+            placementInput["components"] = new JsonArray([.. cards]);
+            placementInput["connections"] = new JsonArray([.. plan.Select(entry => entry.Relation.DeepClone())]);
             automaticPositions = AutomaticPlacement.AutomaticComponentPositions(placementInput);
         }
+        plan ??= AutomaticPlacement.ConnectionPlan([], declaredBoundaries, connections, inferredStructure: false);
+        planningOrder = plan.Select(entry => entry.Relation).ToList();
         foreach (var (c, w, h) in sizedComponents) components.Set(c.Str("id") ?? "undefined", MeasureComponent(c, w, h));
         enforcesBoundaryTitleComposition = adaptiveGrid || !string.IsNullOrEmpty(meta.Str("quality_profile"));
         changeMarkedDiagram = arch["components"].AsArrayOrEmpty().Concat(arch["connections"].AsArrayOrEmpty())
             .Concat(arch["boundaries"].AsArrayOrEmpty()).Any(item => ChangeMarks.IsChangeMarked(item as JsonObject));
 
-        connections = arch["connections"].AsArrayOrEmpty().Select(node => (JsonObject)node!).ToList();
         for (var index = 0; index < connections.Count; index++)
         {
             var conn = connections[index];
@@ -134,14 +156,18 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         ];
 
         rawBoundaries = BoundsFor(components);
+        // Nested frames can extend past the padding reserved for individual scopes.
+        // Shift only overflowing axes before routing against the remeasured frames.
+        if (inferredStructure && rawBoundaries.Count > 1
+            && RefitBoxesToMargin(components, FrameRects(rawBoundaries), (0, 0), maximumShift: 0) is var refitted && !ReferenceEquals(refitted, components))
+        {
+            foreach (var (id, box) in refitted.Entries) components.Set(id, box);
+            rawBoundaries = BoundsFor(components);
+        }
         var routingFrames = ForRouting(rawBoundaries);
 
-        var automaticRoutes = connections.All(conn => HasAutomaticRouteGeometry(conn)
-            && new[] { "fromSide", "toSide" }.All(key => !conn[key].Truthy() || conn.Str(key) == "auto")
-            && !Geometry.HasAuthoredLabelPlacement(conn));
-        inferredStructure = whollyInferred && automaticRoutes;
         inferredBoxes = inferredStructure ? components.Clone() : null;
-        columnGroups = inferredBoxes is not null && rawBoundaries.Count == 0 ? AutomaticPlacement.DirectedColumns(inferredBoxes, connections) : [];
+        columnGroups = inferredBoxes is not null && rawBoundaries.Count == 0 ? AutomaticPlacement.DirectedColumns(inferredBoxes, planningOrder) : [];
         sharedSinks = columnGroups.SelectMany(group => group.SharedSinks).ToList();
 
         var routable = new JsMap<string, Box>();
@@ -163,8 +189,20 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         if (automaticPositions is not null && !meta["viewBox"].Truthy()) PlaceCrossedLeaves(routable, routingFrames);
         foreach (var id in routable.Keys) routedEndpointIds.Add(id);
 
-        // Settled grid routes own their ports and labels. Validation always runs.
-        composition = (automaticRoutes ? TryGridRoutes(stations, routable.Count) : null) ?? RefinePlacement();
+        // Settled frame plans own their ports and labels. Always run validation.
+        automaticComposition = automaticRoutes ? TryGridRoutes(stations, routable.Count) : null;
+        var trunks = automaticComposition is null && automaticRoutes ? TryHubTrunks() : null;
+        automaticComposition ??= trunks ?? ChooseAutomaticPlacement();
+        planned = placementSettled ? automaticComposition! : RefinePlacement();
+        // The caption is automatic even when a card or port has a fixed position.
+        if (trunks is null && auto && !meta["viewBox"].Truthy() && enforcesBoundaryTitleComposition && !changeMarkedDiagram) FinishFrameTitles(planned);
+        // Diagnostics, repair paths and serialized output use declaration order.
+        composition = !inferredStructure ? planned : planned with
+        {
+            Routes = planned.Routes.OrderBy(route => route.RelationIndex).ToList(),
+            Labels = planned.Labels.OrderBy(label => label.RelationIndex).ToList(),
+            Arrowheads = planned.Arrowheads.OrderBy(arrowhead => arrowhead.RelationIndex).ToList(),
+        };
         foreach (var (id, box) in composition.Boxes.Entries) components.Set(id, box);
         viewBox = composition.ViewBox;
         foreach (var rect in composition.Labels)
@@ -190,13 +228,25 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         var scene = ResolveConnectionComposition(components, candidate.PathFor, rawBoundaries);
         if (!changeMarkedDiagram) FinishFrameTitles(scene);
         if (!ValidatesCandidateScene(scene, candidate)) return null;
-        gridRoutes = candidate;
+        plannedRoutes = candidate;
+        placementSettled = true;
+        return scene;
+    }
+
+    ArchScene? TryHubTrunks()
+    {
+        if (!auto || meta["viewBox"].Truthy() || connections.Count > 64 || !connections.All(CanRoute) || components.Count != sizedComponents.Count) return null;
+        if (HubTrunks.Plan(components, rawBoundaries, connections, router) is not var (boxes, routes)) return null;
+        var scene = FinishAutomaticLabels(ResolveConnectionComposition(boxes, routes.PathFor));
+        if (enforcesBoundaryTitleComposition && !changeMarkedDiagram) FinishFrameTitles(scene);
+        if (FrameConflicts(boxes, scene.Titles.Boundaries) || !ValidatesCandidateScene(scene, routes)) return null;
+        plannedRoutes = routes;
+        placementSettled = true;
         return scene;
     }
 
     ArchScene RefinePlacement()
     {
-        automaticComposition = ChooseAutomaticPlacement();
         var placedComposition = automaticComposition is not null ? FinishAutomaticLabels(automaticComposition)
             : RepairFixedCanvasLabels(FixedCanvasComposition(ResolveConnectionComposition(components, PathFor, rawBoundaries)));
 
@@ -225,7 +275,9 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
 
         var refinedFaces = RefineAuthoredFaceOrder(finished);
         var refinedRoutes = auto ? RetryCompactFanOut(refinedFaces) : refinedFaces;
-        var (finalComposition, finishedRouter) = ClearPinnedLabelRoutes(refinedRoutes);
+        var resolved = inferredStructure ? ClearBypasses(refinedRoutes) : ClearPinnedLabelRoutes(refinedRoutes);
+        var finalPlacement = RecoverWideFrames(resolved.Next) ?? resolved;
+        var (finalComposition, finishedRouter) = inferredStructure ? AttachCaptions(finalPlacement) : finalPlacement;
         router = finishedRouter;
         return finalComposition;
     }
@@ -268,7 +320,7 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         boundaries ??= rawBoundaries;
         if (adaptiveGrid) routingOptions = (routingOptions ?? new RouterOptions()) with { SpaciousLabels = true, ReadablePorts = true, SpreadLanes = true };
         JsMap<string, double>? acceptedProblems = null;
-        return Routing.CreateArchitectureRouter(boxes, connections, ForRouting(boundaries), meta["viewBox"].Truthy(), (before, after) =>
+        return Routing.CreateArchitectureRouter(boxes, planningOrder, ForRouting(boundaries), meta["viewBox"].Truthy(), (before, after) =>
         {
             acceptedProblems ??= LabelProblems(ResolveConnectionComposition(boxes, before, boundaries));
             var candidateProblems = LabelProblems(ResolveConnectionComposition(boxes, after, boundaries));
@@ -493,5 +545,6 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     internal List<(ArchBoundary Frame, Box Box)> Enclosures() => FrameEnclosures(composition.Boxes, composition.Titles.Boundaries);
     internal int PredictedEnclosures(JsMap<string, Box> boxes) => FrameEnclosures(boxes, BoundsFor(boxes)).Count;
     internal List<LabelRect> FinishedLabels() =>
-        FinishAutomaticLabels(composition, true, sideOnly: true, canMove: label => !Geometry.HasAuthoredLabelPlacement(label.Relation)).Labels;
+        FinishAutomaticLabels(planned, true, sideOnly: true, canMove: label => !Geometry.HasAuthoredLabelPlacement(label.Relation)).Labels
+            .OrderBy(label => label.RelationIndex).ToList();
 }

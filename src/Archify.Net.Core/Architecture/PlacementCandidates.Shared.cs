@@ -550,6 +550,17 @@ public static partial class PlacementCandidates
             scope.Set(id, string.Concat(scene.Titles.Boundaries.Select(frame => frame.Wraps.Contains(id) ? "1" : "0")));
         bool SameScope(Box a, Box b) => scope.Get(a.Id) == scope.Get(b.Id);
         bool DirectlyLinked(Box a, Box b) => neighbors.Get(a.Id)!.Has(b.Id);
+        // Preserve a downward chain inside a frame when it ends at an external
+        // leaf. A single-row group does not imply a vertical reading direction.
+        var sources = connections.Select(conn => conn.Str("from")!).ToHashSet();
+        static bool Above(Box a, Box b) => a.Y + a.Height <= b.Y;
+        var drops = connections.Where(conn =>
+        {
+            var (from, to) = (boxes.Get(conn.Str("from")!)!, boxes.Get(conn.Str("to")!)!);
+            return !sources.Contains(to.Id) && neighbors.Get(to.Id)!.Count == 1 && !SameScope(from, to) && Above(from, to)
+                && connections.Any(edge => edge.Str("to") == from.Id && boxes.Get(edge.Str("from")!)! is var source
+                    && SameScope(source, from) && Above(source, from));
+        }).ToList();
         double Score(JsMap<string, Box> moved)
         {
             double cost = 0;
@@ -579,6 +590,7 @@ public static partial class PlacementCandidates
             {
                 var moved = current.Clone();
                 foreach (var box in replacements) moved.Set(box.Id, box);
+                if (drops.Any(edge => Above(moved.Get(edge.Str("to")!)!, moved.Get(edge.Str("from")!)!))) return;
                 foreach (var box in replacements)
                 {
                     if (box.X < 24 || box.Y < 24 || box.X + box.Width > viewBox[0] - 24 || box.Y + box.Height > viewBox[1] - 24
@@ -623,11 +635,13 @@ public static partial class PlacementCandidates
                     foreach (var peer in peers)
                     {
                         if (!frame.Wraps.Contains(peer.Id)) continue;
-                        Offer(Position(box, frame.X - gap - box.Width / 2, peer.Cy));
+                        var sideGap = Js.MaxOf(drops.Where(edge => edge.Str("from") == peer.Id && edge.Str("to") == id)
+                            .Select(RoutingGeometry.HorizontalLabelClearance), gap);
+                        Offer(Position(box, frame.X - sideGap - box.Width / 2, peer.Cy));
                         // Align along the existing side as well, keeping its label corridor.
                         if (box.X + box.Width <= frame.X || box.X >= frame.X + frame.Width) Offer(Position(box, box.Cx, peer.Cy));
                         if (box.Y + box.Height <= frame.Y || box.Y >= frame.Y + frame.Height) Offer(Position(box, peer.Cx, box.Cy));
-                        Offer(Position(box, frame.X + frame.Width + gap + box.Width / 2, peer.Cy));
+                        Offer(Position(box, frame.X + frame.Width + sideGap + box.Width / 2, peer.Cy));
                         Offer(Position(box, peer.Cx, frame.Y - gap - box.Height / 2));
                         Offer(Position(box, peer.Cx, frame.Y + frame.Height + gap + box.Height / 2));
                     }
@@ -645,6 +659,20 @@ public static partial class PlacementCandidates
             ordered.AddRange(beam);
         }
         Js.Sort(ordered, (a, b) => a.Cost - b.Cost);
-        return ordered.Select(move => move.Moved).ToList();
+        var ranked = ordered.Select(move => move.Moved).ToList();
+        if (drops.Count == 0) return ranked;
+        // Several nearly identical alignments of one leaf can consume the whole
+        // routing allowance. Try a different side or peer order before a third
+        // minor adjustment to the same arrangement.
+        var groups = new List<List<JsMap<string, Box>>>();
+        var later = new List<JsMap<string, Box>>();
+        foreach (var moved in ranked)
+        {
+            var peers = groups.Find(group => moved.Entries.All(entry =>
+                Math.Abs(entry.Value.Cx - group[0].Get(entry.Key)!.Cx) < gap && Math.Abs(entry.Value.Cy - group[0].Get(entry.Key)!.Cy) < gap));
+            if (peers is null) groups.Add([moved]);
+            else (peers.Count < 2 ? peers : later).Add(moved);
+        }
+        return [.. groups.SelectMany(group => group), .. later];
     }
 }

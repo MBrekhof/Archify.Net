@@ -1173,5 +1173,19 @@
     "input": "tests/fixtures/diagrams/v350-f46f46.architecture.json",
     "diagnostics": "tests/goldens/v350-diagnostics/f46f46.architecture.json",
     "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-unknown-wrap.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-unknown-wrap.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/auto-unknown-wrap.architecture.json",
+    "card": "v350 C9"
+  },
+  {
+    "name": "v350-auto-repeated-id.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-auto-repeated-id.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/auto-repeated-id.architecture.json",
+    "card": "v350 C9"
   }
 ]

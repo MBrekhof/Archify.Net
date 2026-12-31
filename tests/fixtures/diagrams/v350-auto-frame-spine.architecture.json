@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "database",
+      "label": "Gateway",
+      "sublabel": "HTTPS"
+    },
+    {
+      "id": "gw",
+      "type": "backend",
+      "label": "GW"
+    },
+    {
+      "id": "orch",
+      "type": "database",
+      "label": "Queue"
+    },
+    {
+      "id": "audit",
+      "type": "backend",
+      "label": "Reporting database"
+    },
+    {
+      "id": "w0",
+      "type": "messagebus",
+      "label": "Queue"
+    },
+    {
+      "id": "w1",
+      "type": "security",
+      "label": "Audit log"
+    }
+  ],
+  "connections": [
+    {
+      "from": "audit",
+      "to": "w1"
+    },
+    {
+      "from": "audit",
+      "to": "w0",
+      "label": "HTTPS"
+    },
+    {
+      "from": "w0",
+      "to": "audit"
+    },
+    {
+      "from": "w0",
+      "to": "client",
+      "label": "gRPC"
+    },
+    {
+      "from": "orch",
+      "to": "audit"
+    },
+    {
+      "from": "w1",
+      "to": "audit",
+      "label": "token exchange"
+    },
+    {
+      "from": "audit",
+      "to": "gw"
+    },
+    {
+      "from": "client",
+      "to": "gw"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Private subnet 0",
+      "wraps": [
+        "gw",
+        "orch",
+        "audit"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Core 1",
+      "wraps": [
+        "w0",
+        "w1"
+      ]
+    }
+  ]
+}

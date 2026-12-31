@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// architecture-placement.mjs at v3.3.5: the local refinement passes of an automatic composition (alignNearlyFacingCards,
+// architecture-placement.mjs at v3.5.0: the local refinement passes of an automatic composition (alignNearlyFacingCards,
 // improveFrameLanes, tryFacingLabelSpacing / reserveFacingLabelSpace, compactJunctions, reflowSmallDiagrams,
 // reduceDenseCrossings, balanceFanOutPlacement, compactLateralSubtrees). `state.router = candidate` is `router = ...` and
 // `components.set(id, box)` is `components.Set(...)`.
@@ -28,7 +28,9 @@ public sealed partial class ArchitectureCompiler
                 if (attempts == 0 || remainingPlacementRoutes == 0) break;
                 attempts -= 1;
                 var evaluation = EvaluateCandidateScene(boxes, checkLabels, routingOptions: initial.RoutingOptions, useAllowance: true,
-                    checkEnclosures: true);
+                    checkEnclosures: true, earlyReject: true,
+                    canFinish: composed => !composed.ViewBox.Where((size, axis) => size > before.ViewBox[axis]).Any());
+                if (evaluation is null) continue;
                 var after = evaluation.Next;
                 if (after.Routes.Find(route => ReferenceEquals(route.Relation, relation))!.Points.Count != 2
                     || after.Routes.Where((route, index) => route.Points.Count > before.Routes[index].Points.Count).Any()
@@ -54,7 +56,7 @@ public sealed partial class ArchitectureCompiler
         const double routeLengthTolerance = 0.0001;
         var frames = initial.Titles.Boundaries;
         if (automaticComposition is null || frames.Count == 0 || frames.Count > 4
-            || components.Count > 12 || connections.Count > 18) return initial;
+            || components.Count > 12 || planningOrder.Count > 18) return initial;
         var measured = MeasureCandidateScene(initial);
         var (baseline, pairs, before, initialArea) = (measured.Budget, measured.Crossings, measured.Spans, measured.Area);
         if (pairs.Count == 0 && baseline.RoutesOverSuggestedBends == 0) return initial;
@@ -77,7 +79,7 @@ public sealed partial class ArchitectureCompiler
         var framed = new JsSet<string>();
         foreach (var frame in frames)
             foreach (var id in frame.Wraps) framed.Add(id);
-        foreach (var conn in connections)
+        foreach (var conn in planningOrder)
         {
             var (from, to) = (conn.Str("from") ?? "undefined", conn.Str("to") ?? "undefined");
             if (framed.Has(from) && !framed.Has(to) && affected.Has(from)) affected.Add(to);
@@ -85,7 +87,7 @@ public sealed partial class ArchitectureCompiler
         }
         var incoming = new JsMap<string, int>();
         var outgoing = new JsMap<string, int>();
-        foreach (var conn in connections)
+        foreach (var conn in planningOrder)
         {
             var (from, to) = (conn.Str("from") ?? "undefined", conn.Str("to") ?? "undefined");
             incoming.Set(to, (incoming.Has(to) ? incoming.Get(to) : 0) + 1);
@@ -102,12 +104,19 @@ public sealed partial class ArchitectureCompiler
         var best = initial;
         Router? bestRouter = null;
         double[] score = [pairs.Count, baseline.RoutesOverSuggestedBends, before.Length];
-        var checkLabels = CandidateLabelCheck(initial, scene => LabelProblems(scene));
+        var (checkLabels, repairLabels) = CompactionLabels(initial, scene => LabelProblems(scene));
         // Keep a separate routing allowance for small framed scenes.
-        foreach (var boxes in PlacementCandidates.FrameLanePlacements(initial, connections, affected, boxes => BoundsFor(boxes)).Take(frameLaneAttemptLimit))
+        // Moving the last card out of the first row can leave that entire
+        // row empty. Reclaim the space before routing and checking the move.
+        var margin = PlacementOrigin(initial.Boxes, FrameRects(frames));
+        foreach (var moved in PlacementCandidates.FrameLanePlacements(initial, planningOrder, affected, boxes => BoundsFor(boxes)).Take(frameLaneAttemptLimit))
         {
+            var boxes = inferredStructure ? RefitBoxesToMargin(moved, FrameRects(BoundsFor(moved)), margin, minimumShift: Layout.Margin) : moved;
             routedFrameLaneCandidates += 1;
-            var evaluation = EvaluateCandidateScene(boxes, checkLabels, repairFixedCanvas: false, checkEnclosures: true);
+            var evaluation = EvaluateCandidateScene(boxes, checkLabels, repairFixedCanvas: false, checkEnclosures: true, repairLabels: repairLabels,
+                earlyReject: true, canFinish: composed => composed.ViewBox[0] * composed.ViewBox[1] <= initialArea
+                    && !composed.ViewBox.Where((size, axis) => size > initial.ViewBox[axis] * frameLaneExtentGrowthLimit).Any());
+            if (evaluation is null) continue;
             var (next, nextBudget, spans) = (evaluation.Next, evaluation.Budget, evaluation.Spans);
             var (length, nextSpans) = (spans.Length, spans.Spans);
             if (evaluation.Area > initialArea || next.ViewBox.Where((size, axis) => size > initial.ViewBox[axis] * frameLaneExtentGrowthLimit).Any()
@@ -136,7 +145,8 @@ public sealed partial class ArchitectureCompiler
         var (moved, relations) = (spacing.Moved, spacing.Relations);
         var hasSideFor = routingOptions?.SideFor is not null;
         var evaluation = EvaluateCandidateScene(moved, CandidateLabelCheck(current), bounds, routingOptions, useAllowance: true,
-            checkDesktopFloor: hasSideFor,
+            // Even ordinary gap expansion can shrink fitted text below the desktop floor.
+            checkDesktopFloor: true, desktopFloorBaseline: current,
             labelOptions: composed =>
             {
                 var routes = new JsMap<JsonObject, SceneRoute>();
@@ -145,7 +155,7 @@ public sealed partial class ArchitectureCompiler
                     RequiresSlot: label => !relations.Has(label.Relation)
                         || PlacementCandidates.LabelBesideStraightShaft(routes.Get(label.Relation), label),
                     EnforceSlot: hasSideFor);
-            });
+            })!;
         var next = evaluation.Next;
         var labels = new JsMap<JsonObject, LabelRect>();
         foreach (var label in next.Labels) labels.Set(label.Relation, label);
@@ -169,7 +179,7 @@ public sealed partial class ArchitectureCompiler
     ArchScene ReserveFacingLabelSpace(ArchScene initial)
     {
         if (!whollyInferred || remainingPlacementRoutes == 0 || initial.Labels.Count == 0
-            || connections.Any(conn => !CanRoute(conn) || !HasAutomaticRouteGeometry(conn)
+            || planningOrder.Any(conn => !CanRoute(conn) || !HasAutomaticRouteGeometry(conn)
                 || HasAuthoredSide(conn) || Geometry.HasAuthoredLabelPlacement(conn))) return initial;
         var current = initial;
         bool ApplySpacing(FacingLabelSpacing? spacing, RouterOptions? options)
@@ -206,8 +216,8 @@ public sealed partial class ArchitectureCompiler
         const double corridorLengthTolerance = 0.0001;
         // Compare with the finished ordinary layout so a rejected placement
         // cannot spend the routing attempts used by other repairs.
-        if (automaticComposition is null || components.Count > 16 || connections.Count > 24
-            || connections.Any(HasAuthoredSide)) return initial;
+        if (automaticComposition is null || components.Count > 16 || planningOrder.Count > 24
+            || planningOrder.Any(HasAuthoredSide)) return initial;
         var proposals = PlacementCandidates.JunctionCandidates(initial, 16);
         if (proposals.Count == 0) return initial;
         var baseline = MeasureCandidateScene(initial);
@@ -220,7 +230,7 @@ public sealed partial class ArchitectureCompiler
         var labelSlots = new JsSet<JsonObject>();
         foreach (var route in initial.Routes)
             if (PlacementCandidates.LabelBesideStraightShaft(route, labels.Get(route.Relation))) labelSlots.Add(route.Relation);
-        var checkLabels = CandidateLabelCheck(initial);
+        var (checkLabels, repairLabels) = CompactionLabels(initial);
         foreach (var (moved, junction, sideFor) in proposals)
         {
             var originalBounds = BoundsFor(moved);
@@ -228,8 +238,11 @@ public sealed partial class ArchitectureCompiler
             var boxes = RefitBoxesToMargin(moved, FrameRects(originalBounds), axes: [0], minimumShift: Layout.Margin);
             var bounds = ReferenceEquals(boxes, moved) ? originalBounds : BoundsFor(boxes);
             if (FrameEnclosures(boxes, bounds).Count > 0) continue;
+            if (!PreservesDirectedColumns(boxes) || MinimumFinalViewBox(boxes, bounds).Area > baseline.Area) continue;
             var evaluation = EvaluateCandidateScene(boxes, checkLabels, bounds, new RouterOptions(SeparateRuns: true, SideFor: sideFor),
-                checkDesktopFloor: true);
+                checkDesktopFloor: true, repairLabels: repairLabels, earlyReject: true,
+                canFinish: composed => composed.ViewBox[0] * composed.ViewBox[1] <= baseline.Area);
+            if (evaluation is null) continue;
             var next = evaluation.Next;
             var corridors = CorridorMeasures(next);
             var newLabels = new JsMap<JsonObject, LabelRect>();
@@ -262,8 +275,8 @@ public sealed partial class ArchitectureCompiler
     {
         const double maxReflowWidth = 1100;
         const double maxReflowHeight = 680;
-        if (automaticComposition is null || initial.Titles.Boundaries.Count > 0 || components.Count > 12 || connections.Count > 24
-            || connections.Any(HasAuthoredSide)) return initial;
+        if (automaticComposition is null || initial.Titles.Boundaries.Count > 0 || components.Count > 12 || planningOrder.Count > 24
+            || planningOrder.Any(HasAuthoredSide)) return initial;
         var proposals = new List<ReflowProposal>();
         if (direct)
         {
@@ -296,8 +309,19 @@ public sealed partial class ArchitectureCompiler
         foreach (var (moved, sideFor, fan, axis, links) in proposals)
         {
             var boxes = direct ? RefitBoxesToMargin(moved, []) : moved;
-            var evaluation = EvaluateCandidateScene(boxes, checkLabels, routingOptions: new RouterOptions(SeparateRuns: true, SideFor: sideFor),
-                checkDesktopFloor: true);
+            if (!PreservesDirectedColumns(boxes)) continue;
+            var bounds = BoundsFor(boxes);
+            var (axisLimit, otherLimit) = (initial.ViewBox[axis] * 0.8, axis != 0 ? maxReflowWidth : maxReflowHeight);
+            var checksReflowExtent = !direct && fan is null;
+            if (checksReflowExtent)
+            {
+                var least = MinimumFinalViewBox(boxes, bounds);
+                if ((axis != 0 ? least.Height : least.Width) >= axisLimit || (axis != 0 ? least.Width : least.Height) > otherLimit) continue;
+            }
+            var evaluation = EvaluateCandidateScene(boxes, checkLabels, bounds, new RouterOptions(SeparateRuns: true, SideFor: sideFor),
+                checkDesktopFloor: true, earlyReject: true, canFinish: checksReflowExtent
+                    ? composed => composed.ViewBox[axis] < axisLimit && composed.ViewBox[1 - axis] <= otherLimit : null);
+            if (evaluation is null) continue;
             var (next, spans) = (evaluation.Next, evaluation.Spans);
             if (evaluation.Crossings.Count > baseline.Crossings.Count || evaluation.Avoidable > baseline.Avoidable
                 || ExceedsRouteBudget(baseline.Budget, evaluation.Budget)) continue;
@@ -313,8 +337,7 @@ public sealed partial class ArchitectureCompiler
                     || blocked > oldBlocked
                     || next.Routes.Where((route, index) => links!.Contains(route.Relation) && spans.Spans[index].Bends != 0).Any()) continue;
             }
-            else if (evaluation.Bends > baseline.Bends || next.ViewBox[axis] >= initial.ViewBox[axis] * 0.8
-                || next.ViewBox[1 - axis] > (axis != 0 ? maxReflowWidth : maxReflowHeight)) continue;
+            else if (evaluation.Bends > baseline.Bends || next.ViewBox[axis] >= axisLimit || next.ViewBox[1 - axis] > otherLimit) continue;
             double[] nextScore = [evaluation.Crossings.Count, direct ? blocked : fan is not null ? spans.Length : next.ViewBox[axis],
                 evaluation.Bends, spans.Length, evaluation.Imbalance.Score];
             if ((score is not null && !BetterScore(nextScore, score)) || !evaluation.IsValid()) continue;
@@ -347,13 +370,35 @@ public sealed partial class ArchitectureCompiler
         const double uncrossedAreaGrowthLimit = 1.08;
         const double uncrossedWidthAllowance = 48;
         var current = new DenseCrossingState(initial, initialRouter);
-        if (automaticComposition is null || !whollyInferred || initial.Titles.Boundaries.Count > 2
-            || components.Count < 5 || components.Count > 16 || connections.Count < 6 || connections.Count > 24
-            || connections.Any(HasAuthoredSide)) return current;
+        if (automaticComposition is null || !whollyInferred || initial.Titles.Boundaries.Count > 4
+            || components.Count < 5 || components.Count > 16 || planningOrder.Count < 6 || planningOrder.Count > 24
+            || planningOrder.Any(HasAuthoredSide)) return current;
         var pairs = PlacementCandidates.MeasuredCrossingPairs(initial.Routes);
         if (pairs.Count == 0) return current;
         var baseline = MeasureCandidateScene(initial, pairs);
         var checkLabels = CandidateLabelCheck(initial);
+        if (pairs.Count >= 2 && beforeDirect is null)
+        {
+            var attempts = 0;
+            foreach (var boxes in PlacementCandidates.SharedFrameFanCandidates(initial, pairs))
+            {
+                if (attempts == 2) break;
+                if (!PlacementCandidates.CardsHaveClearance(boxes) || boxes.Values.Any(box => box.X < Layout.Margin || box.Y < Layout.Margin)) continue;
+                var bounds = BoundsFor(boxes);
+                if (FrameConflicts(boxes, bounds) || MinimumFinalViewBox(boxes, bounds).Area > baseline.Area) continue;
+                attempts++;
+                routedFrameLaneCandidates++;
+                var proposal = EvaluateCandidateScene(boxes, checkLabels, bounds, checkDesktopFloor: true, checkEnclosures: true, earlyReject: true,
+                    tryIncidentRepairs: true);
+                if (proposal is null || proposal.Crossings.Count > 0 || proposal.Area > baseline.Area || proposal.Bends > baseline.Bends
+                    || proposal.Spans.Length >= baseline.Spans.Length || ExceedsRouteBudget(baseline.Budget, proposal.Budget)
+                    || !proposal.IsValid()) continue;
+                if (ReferenceEquals(current.Next, initial) || proposal.Bends < current.Measures!.Bends
+                    || (proposal.Bends == current.Measures.Bends && proposal.Spans.Length < current.Measures.Spans.Length))
+                    current = new(proposal.Next, proposal.Candidate, proposal.Measures);
+            }
+        }
+        if (!ReferenceEquals(current.Next, initial) || initial.Titles.Boundaries.Count > 2) return current;
         var oldBlocked = beforeDirect is not null ? PlacementCandidates.BlockedLinkCount(initial) : 0;
         JsSet<JsonObject>? straightened = null;
         if (beforeDirect is not null)
@@ -376,8 +421,19 @@ public sealed partial class ArchitectureCompiler
             {
                 if (compactedSink && score[0] == 0) break;
                 if (!PreservesDirectedColumns(moved)) continue;
-                var proposal = EvaluateCandidateScene(RefitBoxesToMargin(moved, FrameRects(BoundsFor(moved))), checkLabels,
-                    routingOptions: new RouterOptions(SeparateRuns: true), checkDesktopFloor: true, checkEnclosures: true);
+                var boxes = RefitBoxesToMargin(moved, FrameRects(BoundsFor(moved)));
+                var bounds = BoundsFor(boxes);
+                double WidthLimit(double area) => maxWidth + (area <= baseline.Area * uncrossedAreaGrowthLimit ? uncrossedWidthAllowance : 0);
+                var sunkenRoots = current.Measures.Imbalance.SunkenRoots;
+                var least = MinimumFinalViewBox(boxes, bounds);
+                if (least.Width > WidthLimit(least.Area)) continue;
+                if (PlacementCandidates.CompositionImbalance(initial with { Boxes = boxes, ViewBox = [least.Width, least.Height] }).SunkenRoots
+                    > sunkenRoots) continue;
+                var proposal = EvaluateCandidateScene(boxes, checkLabels, bounds,
+                    new RouterOptions(SeparateRuns: true), checkDesktopFloor: true, checkEnclosures: true, earlyReject: true,
+                    canFinish: composed => composed.ViewBox[0] <= WidthLimit(composed.ViewBox[0] * composed.ViewBox[1])
+                        && PlacementCandidates.CompositionImbalance(composed).SunkenRoots <= sunkenRoots);
+                if (proposal is null) continue;
                 var (next, crossings, spans) = (proposal.Next, proposal.Crossings, proposal.Spans);
                 var nextScore = ScoreFor(proposal.Measures);
                 var widthLimit = maxWidth + (crossings.Count == 0 && proposal.Area <= baseline.Area * uncrossedAreaGrowthLimit ? uncrossedWidthAllowance : 0);
@@ -401,19 +457,29 @@ public sealed partial class ArchitectureCompiler
     {
         const double balancedFanOutWidth = 1060;
         const double leadingVoidPrecision = 1000;
-        if (automaticComposition is null || !whollyInferred || initial.Titles.Boundaries.Count > 0 || components.Count > 16
-            || connections.Any(HasAuthoredSide)) return ordinary;
+        if (automaticComposition is null || !whollyInferred || components.Count > 16
+            || planningOrder.Any(HasAuthoredSide)) return ordinary;
+        // A spine through the first or last local branch leaves a corner empty
+        // and sends longer links through that branch's row. Compare the whole
+        // incoming chain and its external peers on a centered set of ranks.
+        var frames = initial.Titles.Boundaries;
+        if (frames.Count > 0 && !inferredStructure) return ordinary;
+        var offset = FramedFanOffset(initial);
+        var initialOffset = offset(initial.Boxes);
+        if (frames.Count > 0 && initialOffset == 0) return ordinary;
         var pairs = PlacementCandidates.MeasuredCrossingPairs(initial.Routes);
         var initialImbalance = PlacementCandidates.CompositionImbalance(initial);
-        if (initialImbalance.Score == 0 && pairs.Count < 2) return ordinary;
-        var positions = AutomaticPlacement.AutomaticComponentPositions(placementInput!, balanceFanOut: true);
-        var boxes = new JsMap<string, Box>();
-        foreach (var (component, width, height) in sizedComponents)
-            boxes.Set(component.Str("id") ?? "undefined", MeasureComponent(component, width, height, positions));
+        if (initialOffset == 0 && initialImbalance.Score == 0 && pairs.Count < 2) return ordinary;
+        var boxes = MeasuredAt(AutomaticPlacement.AutomaticComponentPositions(placementInput!, balanceFanOut: true));
+        if (frames.Count > 0)
+        {
+            boxes = RefitBoxesToMargin(boxes, FrameRects(BoundsFor(boxes)), PlacementOrigin(initial.Boxes, FrameRects(frames)));
+            if (offset(boxes) >= initialOffset || FrameConflicts(boxes, BoundsFor(boxes))) return ordinary;
+        }
         if (boxes.Entries.All(entry => entry.Value.X == initial.Boxes.Get(entry.Key)!.X && entry.Value.Y == initial.Boxes.Get(entry.Key)!.Y))
             return ordinary;
         var checkLabels = CandidateLabelCheck(ordinary.Next);
-        var proposal = EvaluateCandidateScene(boxes, checkLabels, routingOptions: new RouterOptions(SeparateRuns: true), checkDesktopFloor: true);
+        var proposal = EvaluateCandidateScene(boxes, checkLabels, routingOptions: new RouterOptions(SeparateRuns: true), checkDesktopFloor: true)!;
         if (!proposal.IsValid()) return ordinary;
         var reduced = proposal.Crossings.Count > 0 ? DenseCrossings(proposal.Next, null, proposal.Candidate) : null;
         // `reduced.next === proposal.next ? proposal : reduced`: a reduction that moved on carries its proposal's measures.
@@ -428,11 +494,12 @@ public sealed partial class ArchitectureCompiler
         // ponytail: `ordinary.crossings ? ordinary : measureCandidateScene(ordinary.next)`; Placed carries no measures, and
         // reduceDenseCrossings' measures are measureCandidateScene of its `next`, so measuring again gives the same values.
         var ordinaryMetrics = MeasureCandidateScene(ordinary.Next);
-        static double[] ScoreFor(SceneMeasures scene) => [scene.Crossings.Count, scene.Imbalance.SunkenRoots,
-            Js.Round(scene.Imbalance.LeadingVoid * leadingVoidPrecision), scene.Avoidable, scene.Bends, scene.Spans.Length];
+        double[] ScoreFor(SceneMeasures measures, ArchScene scene) => [measures.Crossings.Count, measures.Imbalance.SunkenRoots,
+            Js.Round(measures.Imbalance.LeadingVoid * leadingVoidPrecision), measures.Avoidable, offset(scene.Boxes), measures.Bends, measures.Spans.Length];
         if (balanced.Next.ViewBox[0] > widthLimit || measures.Avoidable > ordinaryMetrics.Avoidable
             || ExceedsRouteBudget(ordinaryMetrics.Budget, measures.Budget)
-            || !BetterScore(ScoreFor(measures), ScoreFor(ordinaryMetrics))) return ordinary;
+            || (frames.Count > 0 && balanced.Next.ViewBox[1] > ordinary.Next.ViewBox[1])
+            || !BetterScore(ScoreFor(measures, balanced.Next), ScoreFor(ordinaryMetrics, ordinary.Next))) return ordinary;
         return new(balanced.Next, balanced.Candidate);
     }
 
@@ -441,8 +508,8 @@ public sealed partial class ArchitectureCompiler
         const double reducedBendAreaGrowthLimit = 1.04;
         const double unchangedBendAreaGrowthLimit = 1.0001;
         const double borderDebtTolerance = 0.0001;
-        if (automaticComposition is null || !whollyInferred || components.Count > 16 || connections.Count > 24
-            || connections.Any(HasAuthoredSide)) return initial;
+        if (automaticComposition is null || !whollyInferred || components.Count > 16 || planningOrder.Count > 24
+            || planningOrder.Any(HasAuthoredSide)) return initial;
         var current = initial;
         for (var step = 0; step < 2; step += 1)
         {
@@ -469,8 +536,11 @@ public sealed partial class ArchitectureCompiler
                 var boxes = RefitBoxesToMargin(moved, FrameRects(BoundsFor(moved)));
                 var bounds = BoundsFor(boxes);
                 if (FrameEnclosures(boxes, bounds).Count > 0) continue;
+                if (!PreservesDirectedColumns(boxes) || MinimumFinalViewBox(boxes, bounds).Area > baseline.Area * reducedBendAreaGrowthLimit) continue;
                 var evaluation = EvaluateCandidateScene(boxes, checkLabels, bounds, new RouterOptions(SeparateRuns: true), checkDesktopFloor: true,
-                    checkEnclosures: true);
+                    checkEnclosures: true, earlyReject: true,
+                    canFinish: composed => composed.ViewBox[0] * composed.ViewBox[1] <= baseline.Area * reducedBendAreaGrowthLimit);
+                if (evaluation is null) continue;
                 var (next, crossings, spans, bends) = (evaluation.Next, evaluation.Crossings, evaluation.Spans, evaluation.Bends);
                 var corridors = CorridorMeasures(next);
                 var newLabels = new JsMap<JsonObject, LabelRect>();

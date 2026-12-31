@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "o0",
+      "type": "cloud",
+      "label": "Auth"
+    },
+    {
+      "id": "s0",
+      "type": "cloud",
+      "label": "Search index"
+    },
+    {
+      "id": "s1",
+      "type": "backend",
+      "label": "Audit log",
+      "sublabel": "reads"
+    },
+    {
+      "id": "s2",
+      "type": "frontend",
+      "label": "Search index"
+    },
+    {
+      "id": "s3",
+      "type": "external",
+      "label": "Auth"
+    },
+    {
+      "id": "s4",
+      "type": "messagebus",
+      "label": "S4"
+    },
+    {
+      "id": "s5",
+      "type": "cloud",
+      "label": "Payment orchestration"
+    },
+    {
+      "id": "s6",
+      "type": "backend",
+      "label": "Search index"
+    },
+    {
+      "id": "s7",
+      "type": "database",
+      "label": "S7"
+    },
+    {
+      "id": "g0x0",
+      "type": "database",
+      "label": "Audit log"
+    },
+    {
+      "id": "g1x0",
+      "type": "backend",
+      "label": "Audit log"
+    },
+    {
+      "id": "o1",
+      "type": "messagebus",
+      "label": "O1",
+      "sublabel": "gRPC"
+    }
+  ],
+  "connections": [
+    {
+      "from": "g0x0",
+      "to": "s6",
+      "variant": "dashed"
+    },
+    {
+      "from": "s5",
+      "to": "g1x0"
+    },
+    {
+      "from": "s0",
+      "to": "s1"
+    },
+    {
+      "from": "s2",
+      "to": "s1"
+    },
+    {
+      "from": "s3",
+      "to": "s4"
+    },
+    {
+      "from": "s4",
+      "to": "s5"
+    },
+    {
+      "from": "s6",
+      "to": "s7"
+    },
+    {
+      "from": "o0",
+      "to": "g1x0"
+    },
+    {
+      "from": "s3",
+      "to": "o1"
+    },
+    {
+      "from": "s0",
+      "to": "s3"
+    },
+    {
+      "from": "s4",
+      "to": "s3"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Core 0",
+      "wraps": [
+        "s0",
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Data plane 1",
+      "wraps": [
+        "g0x0"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Edge zone 2",
+      "wraps": [
+        "g1x0"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Three-bank hub trunks",
+    "output": "out.html"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "c1",
+      "type": "frontend",
+      "label": "Web"
+    },
+    {
+      "id": "c2",
+      "type": "frontend",
+      "label": "Mobile"
+    },
+    {
+      "id": "s1",
+      "type": "backend",
+      "label": "Orders"
+    },
+    {
+      "id": "s2",
+      "type": "backend",
+      "label": "Billing"
+    },
+    {
+      "id": "d1",
+      "type": "database",
+      "label": "Primary DB"
+    },
+    {
+      "id": "d2",
+      "type": "database",
+      "label": "Cache"
+    },
+    {
+      "id": "d3",
+      "type": "messagebus",
+      "label": "Events"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Clients",
+      "wraps": [
+        "c1",
+        "c2"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Services",
+      "wraps": [
+        "s1",
+        "s2"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Data",
+      "wraps": [
+        "d1",
+        "d2",
+        "d3"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "c1",
+      "to": "s1",
+      "label": "HTTP"
+    },
+    {
+      "from": "c1",
+      "to": "s2",
+      "label": "HTTP"
+    },
+    {
+      "from": "c2",
+      "to": "s2",
+      "label": "gRPC"
+    },
+    {
+      "from": "s1",
+      "to": "d1",
+      "label": "SQL"
+    },
+    {
+      "from": "s1",
+      "to": "d2",
+      "label": "Get"
+    },
+    {
+      "from": "s1",
+      "to": "d3",
+      "label": "Pub"
+    },
+    {
+      "from": "s2",
+      "to": "d1",
+      "label": "SQL"
+    },
+    {
+      "from": "s2",
+      "to": "d2",
+      "label": "Get"
+    },
+    {
+      "from": "s2",
+      "to": "d3",
+      "label": "Pub"
+    }
+  ]
+}

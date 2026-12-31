@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Automatic",
+    "output": "auto.html"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "o1",
+      "type": "cloud",
+      "label": "Queue"
+    },
+    {
+      "id": "a0",
+      "type": "security",
+      "label": "Session store"
+    },
+    {
+      "id": "l2",
+      "type": "security",
+      "label": "Search index"
+    },
+    {
+      "id": "hub",
+      "type": "backend",
+      "label": "Billing worker"
+    },
+    {
+      "id": "o0",
+      "type": "external",
+      "label": "Orders"
+    },
+    {
+      "id": "l3",
+      "type": "database",
+      "label": "L3"
+    },
+    {
+      "id": "b1",
+      "type": "backend",
+      "label": "CDN"
+    },
+    {
+      "id": "b0",
+      "type": "frontend",
+      "label": "B0"
+    },
+    {
+      "id": "a1",
+      "type": "backend",
+      "label": "A1"
+    },
+    {
+      "id": "l1",
+      "type": "external",
+      "label": "L1",
+      "sublabel": "gRPC"
+    },
+    {
+      "id": "l0",
+      "type": "backend",
+      "label": "L0"
+    }
+  ],
+  "connections": [
+    {
+      "from": "hub",
+      "to": "a0"
+    },
+    {
+      "from": "hub",
+      "to": "a1"
+    },
+    {
+      "from": "b0",
+      "to": "hub"
+    },
+    {
+      "from": "b1",
+      "to": "hub"
+    },
+    {
+      "from": "o0",
+      "to": "hub"
+    },
+    {
+      "from": "hub",
+      "to": "o1"
+    },
+    {
+      "from": "l0",
+      "to": "a1"
+    },
+    {
+      "from": "b1",
+      "to": "l1"
+    },
+    {
+      "from": "b1",
+      "to": "l2"
+    },
+    {
+      "from": "l3",
+      "to": "o1"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Data plane 0",
+      "wraps": [
+        "a0",
+        "a1"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Core 1",
+      "wraps": [
+        "b0",
+        "b1",
+        "l3"
+      ]
+    }
+  ]
+}

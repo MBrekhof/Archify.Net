@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Service groups",
+    "quality_profile": "showcase",
+    "output": "services.html"
+  },
+  "components": [
+    {
+      "id": "capture",
+      "label": "capture",
+      "type": "backend",
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "tray",
+      "label": "tray",
+      "type": "backend",
+      "size": [
+        220,
+        60
+      ]
+    },
+    {
+      "id": "ui",
+      "label": "ui",
+      "type": "backend",
+      "size": [
+        210,
+        60
+      ]
+    },
+    {
+      "id": "db",
+      "label": "db",
+      "type": "backend",
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "etl",
+      "label": "Q",
+      "type": "backend",
+      "size": [
+        220,
+        60
+      ]
+    },
+    {
+      "id": "ingest",
+      "label": "ingest",
+      "type": "backend",
+      "size": [
+        200,
+        60
+      ]
+    },
+    {
+      "id": "worklog",
+      "label": "worklog",
+      "type": "backend",
+      "size": [
+        220,
+        60
+      ]
+    },
+    {
+      "id": "llm",
+      "label": "llm",
+      "type": "backend",
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "pm",
+      "label": "pm",
+      "type": "backend",
+      "size": [
+        210,
+        60
+      ]
+    },
+    {
+      "id": "cli",
+      "label": "cli",
+      "type": "backend",
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "mcp",
+      "label": "mcp",
+      "type": "backend",
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "skill",
+      "label": "skill",
+      "type": "backend",
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "agents",
+      "label": "agents",
+      "type": "backend",
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "provider",
+      "label": "provider",
+      "type": "backend",
+      "size": [
+        180,
+        60
+      ],
+      "sublabel": "async replication"
+    },
+    {
+      "id": "trackers",
+      "label": "trackers",
+      "type": "backend",
+      "size": [
+        260,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "capture",
+      "to": "db"
+    },
+    {
+      "from": "tray",
+      "to": "db"
+    },
+    {
+      "from": "ui",
+      "to": "tray"
+    },
+    {
+      "from": "etl",
+      "to": "db"
+    },
+    {
+      "from": "ingest",
+      "to": "agents"
+    },
+    {
+      "from": "ingest",
+      "to": "db"
+    },
+    {
+      "from": "worklog",
+      "to": "db"
+    },
+    {
+      "from": "worklog",
+      "to": "llm"
+    },
+    {
+      "from": "llm",
+      "to": "provider"
+    },
+    {
+      "from": "pm",
+      "to": "db"
+    },
+    {
+      "from": "pm",
+      "to": "trackers"
+    },
+    {
+      "from": "tray",
+      "to": "pm"
+    },
+    {
+      "from": "cli",
+      "to": "db"
+    },
+    {
+      "from": "cli",
+      "to": "skill"
+    }
+  ],
+  "boundaries": [
+    {
+      "label": "Group 0",
+      "kind": "region",
+      "wraps": [
+        "capture",
+        "tray",
+        "ui"
+      ]
+    },
+    {
+      "label": "Group 1",
+      "kind": "region",
+      "wraps": [
+        "etl",
+        "ingest",
+        "worklog",
+        "llm",
+        "pm"
+      ]
+    },
+    {
+      "label": "Group 2",
+      "kind": "region",
+      "wraps": [
+        "cli",
+        "mcp",
+        "skill"
+      ]
+    }
+  ]
+}

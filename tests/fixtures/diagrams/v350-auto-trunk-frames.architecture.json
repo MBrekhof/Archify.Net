@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "pre",
+      "type": "frontend",
+      "label": "PRE"
+    },
+    {
+      "id": "h0",
+      "type": "database",
+      "label": "Gateway"
+    },
+    {
+      "id": "h1",
+      "type": "messagebus",
+      "label": "H1"
+    },
+    {
+      "id": "t0",
+      "type": "database",
+      "label": "T0"
+    },
+    {
+      "id": "t1",
+      "type": "frontend",
+      "label": "Notification service"
+    },
+    {
+      "id": "t2",
+      "type": "messagebus",
+      "label": "Session store"
+    },
+    {
+      "id": "r0",
+      "type": "database",
+      "label": "R0"
+    }
+  ],
+  "connections": [
+    {
+      "from": "pre",
+      "to": "h0"
+    },
+    {
+      "from": "pre",
+      "to": "h1"
+    },
+    {
+      "from": "h0",
+      "to": "t0"
+    },
+    {
+      "from": "h0",
+      "to": "t1"
+    },
+    {
+      "from": "h0",
+      "to": "t2"
+    },
+    {
+      "from": "h1",
+      "to": "t0"
+    },
+    {
+      "from": "h1",
+      "to": "t1"
+    },
+    {
+      "from": "h1",
+      "to": "t2"
+    },
+    {
+      "from": "t1",
+      "to": "r0"
+    }
+  ]
+}

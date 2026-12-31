@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Task lookup",
+    "quality_profile": "showcase",
+    "output": "services.html"
+  },
+  "components": [
+    {
+      "id": "cli",
+      "type": "backend",
+      "label": "cli",
+      "sublabel": "Service"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "api",
+      "sublabel": "Service"
+    },
+    {
+      "id": "auth",
+      "type": "backend",
+      "label": "auth",
+      "sublabel": "Service"
+    },
+    {
+      "id": "file",
+      "type": "backend",
+      "label": "file",
+      "sublabel": "Service"
+    },
+    {
+      "id": "filter",
+      "type": "backend",
+      "label": "filter",
+      "sublabel": "Service"
+    }
+  ],
+  "connections": [
+    {
+      "from": "cli",
+      "to": "api",
+      "label": "Read"
+    },
+    {
+      "from": "api",
+      "to": "auth",
+      "label": "Read"
+    },
+    {
+      "from": "api",
+      "to": "file",
+      "label": "Read"
+    },
+    {
+      "from": "api",
+      "to": "filter",
+      "label": "Read"
+    },
+    {
+      "from": "api",
+      "to": "cli",
+      "label": "Read"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Lookup",
+      "items": [
+        "Read a task."
+      ]
+    }
+  ]
+}

@@ -1,7 +1,9 @@
+using System.Text.Json.Nodes;
+
 namespace Archify.Net;
 
-// frame-attachment-placement.mjs at v3.3.5: the placeFrameAttachments family (:66-285). sharedFrameTargetPlacements
-// (:7-64) is PORT-031 task D1's; `partial` so it can join this class.
+// frame-attachment-placement.mjs at v3.5.0: peripheralFramePlacement and the placeFrameAttachments family.
+// sharedFrameTargetPlacements is in StructuredCandidates.cs.
 static partial class FrameAttachmentPlacement
 {
     const double AttachmentGap = 40;
@@ -14,6 +16,110 @@ static partial class FrameAttachmentPlacement
 
     static double Sum(IEnumerable<double> values) => values.Aggregate(0.0, (sum, value) => sum + value);
 
+    // A card under the frame: `{ box, targets, neighbors }`.
+    sealed class Trailing(Box box)
+    {
+        public readonly Box Box = box;
+        public readonly List<Box> Targets = [];
+        public readonly List<Trailing> Neighbors = [];
+    }
+
+    // Fold a trailing group beside its frame. Only unambiguous exits choose
+    // the side. A shared sink can follow its peer without pulling it across
+    // the frame toward a second source.
+    public static JsMap<string, Box>? PeripheralFramePlacement(ArchScene scene)
+    {
+        var (boxes, frames) = (scene.Boxes, scene.Titles.Boundaries);
+        if (scene.ViewBox[0] >= scene.ViewBox[1] || frames.Count == 0) return null;
+        // Nested frames travel together. Never treat a sibling frame as loose cards.
+        var members = frames.SelectMany(item => item.Wraps).ToHashSet();
+        var frame = frames.Find(item => item.Wraps.Count() == members.Count);
+        if (frame is null || frame.Wraps.Any(id => !boxes.Has(id))) return null;
+        var outside = boxes.Values.Where(box => !members.Contains(box.Id)).ToList();
+        var below = new JsMap<string, Trailing>();
+        foreach (var box in outside) if (box.Y >= frame.Y + frame.Height) below.Set(box.Id, new(box));
+        if (below.Count == 0) return null;
+
+        var gap = ArchitectureCompiler.Layout.Margin;
+        void Attach(string id, string peer, JsonObject relation)
+        {
+            if (below.Get(id) is not { } entry) return;
+            if (below.Get(peer) is { } neighbor) entry.Neighbors.Add(neighbor);
+            if (!members.Contains(peer)) return;
+            entry.Targets.Add(boxes.Get(peer)!);
+            gap = Math.Max(gap, RoutingGeometry.HorizontalLabelClearance(relation));
+        }
+        foreach (var route in scene.Routes)
+        {
+            var (from, to) = (route.Relation.Str("from")!, route.Relation.Str("to")!);
+            Attach(from, to, route.Relation);
+            Attach(to, from, route.Relation);
+        }
+
+        var middle = frame.X + frame.Width / 2;
+        var exits = new List<(Trailing Entry, double Cy)>();
+        var side = 0;
+        foreach (var entry in below.Values)
+        {
+            var targets = entry.Targets;
+            if (targets.Count == 0) continue;
+            var direction = targets.All(box => box.X + box.Width <= middle) ? -1 : targets.All(box => box.X >= middle) ? 1 : 0;
+            if (direction == 0) continue;
+            if (side != 0 && side != direction) return null;
+            side = direction;
+            exits.Add((entry, Js.MinOf(targets.Select(box => box.Cy))));
+        }
+        if (exits.Count == 0) return null;
+        Js.Sort(exits, (a, b) => a.Cy - b.Cy);
+        // Walk from the frame outward. Leave unrelated cards in their own layout.
+        var stack = exits.Select(exit => exit.Entry).ToList();
+        for (var i = 0; i < stack.Count; i++)
+            foreach (var peer in stack[i].Neighbors) if (!stack.Contains(peer)) stack.Add(peer);
+        if (stack.Count != below.Count) return null;
+
+        var moved = boxes.Clone();
+        var width = Js.MaxOf(stack.Select(entry => entry.Box.Width));
+        var cx = middle + side * (frame.Width / 2 + gap + width / 2);
+        var bottom = Js.MaxOf(frame.Wraps.Select(id => boxes.Get(id)!.Cy));
+        var cy = exits[0].Cy;
+        var pitch = (bottom - cy) / Math.Max(1, stack.Count - 1);
+        foreach (var entry in stack)
+        {
+            moved.Set(entry.Box.Id, PlacementCandidates.Position(entry.Box, cx, cy));
+            cy += pitch;
+        }
+
+        var above = outside.Where(box => box.Y + box.Height <= frame.Y).ToList();
+        if (above.Count == 0) return moved;
+        var titleSpace = ArchitectureCompiler.Layout.BoundaryLabelFrameInset + frame.Title!.Height + ArchitectureCompiler.Layout.BoundaryLabelClearance;
+        var topGap = Math.Max(frame.MemberTop - frame.Y, titleSpace);
+        var shift = frame.Y - topGap - Js.MaxOf(above.Select(box => box.Y + box.Height));
+        if (shift > 0) foreach (var box in above) moved.Set(box.Id, PlacementCandidates.At(box, box.X, box.Y + shift, box.Cx, box.Cy + shift));
+        return moved;
+    }
+
+    static bool HasClearAttachment(AutoNode item, JsMap<AutoNode, List<Link>> links, Axes axes)
+    {
+        var (across, span, inset, along, depth) = axes;
+        // Edges leaving an enclosing frame live on the common ancestor.
+        for (var group = item.Parent?.Parent; group is not null; group = group.Parent)
+            if (group.Edges.Any(edge => edge.OriginalFrom == item || edge.OriginalTo == item)) return false;
+        var (_, endpoint, peer, _) = links.Get(item)![0];
+        var before = item[along] + item[depth] <= peer[along];
+        if (!before && item[along] < peer[along] + peer[depth]) return false;
+        if (links.Get(peer)!.Any(link => link.Member == endpoint && link.Peer != item
+            && link.Peer[along] < peer[along] == before)) return false;
+
+        var track = endpoint[across] + endpoint[span] / 2;
+        bool Covers(AutoNode box, double center) => center >= box[across] && center <= box[across] + box[span];
+        if (peer.Children!.Any(other => other != endpoint && Covers(other, track)
+            && (before ? other[along] < endpoint[along] : other[along] > endpoint[along]))) return false;
+        var near = before ? item[along] + item[depth] : peer[along] + peer[depth];
+        var far = before ? peer[along] : item[along];
+        return !links.Keys.Any(other => other[along] < far && other[along] + other[depth] > near
+            && Covers(other, peer[across] + peer[inset] + track));
+    }
+
     static void PlaceLeavesByAttachment(List<AutoNode> frames, JsMap<AutoNode, List<Link>> links, AutoLayout layout,
         HashSet<AutoNode> adjustedPeers, Axes axes)
     {
@@ -21,11 +127,13 @@ static partial class FrameAttachmentPlacement
         var ranks = new JsMap<AutoNode, JsMap<string, List<Leaf>>>();
         foreach (var (item, attachments) in links.Entries)
         {
-            if (item.Children is not null || attachments.Count != 1) continue;
+            if (item.Children is not null || attachments.Count == 0) continue;
             var (member, target, peer, _) = attachments[0];
-            if (!frames.Contains(peer) || adjustedPeers.Contains(peer) || member != item || target.Parent != peer) continue;
+            if (!frames.Contains(peer) || adjustedPeers.Contains(peer) || member != item || target.Parent != peer
+                || attachments.Any(link => link.Target != target)) continue;
             if (!ranks.Has(peer)) ranks.Set(peer, new JsMap<string, List<Leaf>>());
-            var key = $"{Js.Num(item[along])}:{Js.Num(item[depth])}:{Js.Num(item[span])}";
+            // Keep round trips out of the slot exchange for single connections.
+            var key = attachments.Count == 1 ? $"{Js.Num(item[along])}:{Js.Num(item[depth])}:{Js.Num(item[span])}" : $"#{Js.Num(item.Index)}";
             var byRank = ranks.Get(peer)!;
             if (!byRank.Has(key)) byRank.Set(key, []);
             var desired = peer[across] + peer[inset] + target[across] + (target[span] - item[span]) / 2;
@@ -37,7 +145,7 @@ static partial class FrameAttachmentPlacement
         var sameSizeRanks = ranks.Values.SelectMany(byRank => byRank.Values).ToList();
         foreach (var leaves in sameSizeRanks)
         {
-            if (leaves.Count < 2 || leaves.All(leaf => leaf.Desired == leaves[0].Desired)) continue;
+            if (leaves.Count > 1 && leaves.All(leaf => leaf.Desired == leaves[0].Desired)) continue;
             Js.Sort(leaves, (a, b) => a.Item[across] - b.Item[across]);
             var byPosition = leaves;
             var slots = byPosition.Select(leaf => leaf.Item[across]).ToList();
@@ -51,6 +159,21 @@ static partial class FrameAttachmentPlacement
 
             var lower = -slots[0];
             var upper = layout[span] - slots[^1] - item[span];
+            if (leaves.Count == 1)
+            {
+                var desired = leaves[0].Desired;
+                var offset = desired - item[across];
+                if (offset == 0 || double.IsNaN(offset) || offset < lower || offset > upper || item.HasSelfConnection
+                    || item.HasOmittedBoundary || !HasClearAttachment(item, links, axes)) continue;
+
+                // Check the whole slide, even when the destination itself is open.
+                var start = Math.Min(item[across], desired);
+                var end = Math.Max(item[across], desired) + item[span];
+                if (blockers.Any(other => start < other[across] + other[span] + AttachmentGap
+                    && end + AttachmentGap > other[across])) continue;
+                item[across] = desired;
+                continue;
+            }
             var candidates = new List<double> { 0, lower, upper };
             candidates.AddRange(ordered.Select((leaf, i) => leaf.Desired - slots[i]));
             foreach (var other in blockers)

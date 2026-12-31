@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Automatic",
+    "output": "auto.html"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "s0",
+      "type": "database",
+      "label": "S0"
+    },
+    {
+      "id": "s1",
+      "type": "messagebus",
+      "label": "Notification service",
+      "sublabel": "token exchange"
+    },
+    {
+      "id": "s2",
+      "type": "security",
+      "label": "CDN"
+    },
+    {
+      "id": "l0",
+      "type": "database",
+      "label": "Search index"
+    },
+    {
+      "id": "l1",
+      "type": "database",
+      "label": "L1",
+      "sublabel": "publishes order events"
+    },
+    {
+      "id": "l2",
+      "type": "external",
+      "label": "L2"
+    }
+  ],
+  "connections": [
+    {
+      "from": "s0",
+      "to": "s1"
+    },
+    {
+      "from": "s1",
+      "to": "l0"
+    },
+    {
+      "from": "s1",
+      "to": "l1"
+    },
+    {
+      "from": "s2",
+      "to": "l2",
+      "variant": "security"
+    },
+    {
+      "from": "s2",
+      "to": "s0"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Edge zone 0",
+      "wraps": [
+        "s0",
+        "s1"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Edge zone 1",
+      "wraps": [
+        "s2",
+        "l2"
+      ]
+    }
+  ]
+}

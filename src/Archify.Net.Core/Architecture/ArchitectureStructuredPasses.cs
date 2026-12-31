@@ -2,16 +2,18 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// architecture-placement.mjs at v3.3.5: the structured passes refineStructuredPlacement and harmonizeColumnWidths.
+// architecture-placement.mjs at v3.5.0: the structured passes refineStructuredPlacement and harmonizeColumnWidths.
 public sealed partial class ArchitectureCompiler
 {
     Placed RefineStructuredPlacement(Placed finished)
     {
         const int structuredAttemptLimit = 8;
+        const double uncrossedLimit = 0.9;
         var initial = finished.Next;
-        if (!inferredStructure || automaticComposition is null || components.Count > 16 || connections.Count > 24) return finished;
+        if (!inferredStructure || automaticComposition is null || components.Count > 16 || planningOrder.Count > 24) return finished;
         var baseline = MeasureCandidateScene(initial);
-        if (baseline.Crossings.Count == 0) return finished;
+        var proposals = PlacementCandidates.SpineFanOutCandidates(initial).ToList();
+        if (baseline.Crossings.Count == 0 && proposals.Count == 0) return finished;
         var checkLabels = CandidateLabelCheck(initial);
         // Nested lanes may need the renderer's ordinary straight-shaft label
         // placement. The corners, arrowheads and other lanes still stay clear.
@@ -29,11 +31,10 @@ public sealed partial class ArchitectureCompiler
         ];
         var best = finished;
         var score = ScoreFor(baseline, initial.Boxes);
-        var proposals = PlacementCandidates.SharedFrameTargetPlacements(initial, baseline.Crossings).Select(boxes => new StructuredProposal(boxes))
+        if (baseline.Crossings.Count > 0) proposals.AddRange(PlacementCandidates.SharedFrameTargetPlacements(initial, baseline.Crossings).Select(boxes => new StructuredProposal(boxes))
             .Concat(PlacementCandidates.SpineShortcutCandidates(initial, baseline.Crossings))
             .Concat(columnGroups.SelectMany(group => PlacementCandidates.DirectedColumnCandidates(initial.Boxes, inferredBoxes!, group)))
-            .Concat(columnGroups.Count > 0 ? [] : PlacementCandidates.DualHubBipartiteCandidates(initial))
-            .ToList();
+            .Concat(columnGroups.Count > 0 ? [] : PlacementCandidates.DualHubBipartiteCandidates(initial)));
         foreach (var (moved, sideFor, portOrderFor) in proposals)
         {
             if (routedStructuredCandidates >= structuredAttemptLimit) break;
@@ -42,7 +43,12 @@ public sealed partial class ArchitectureCompiler
             routedStructuredCandidates += 1;
             var proposal = EvaluateCandidateScene(boxes, portOrderFor is not null ? checkNestedLabels : checkLabels,
                 routingOptions: new RouterOptions(SeparateRuns: true, SideFor: sideFor, PortOrderFor: portOrderFor),
-                checkDesktopFloor: true, checkEnclosures: true);
+                checkDesktopFloor: true, checkEnclosures: true, earlyReject: true);
+            if (proposal is null) continue;
+            // Replacing an uncrossed layout must save at least 10% in both measures.
+            if (baseline.Crossings.Count == 0 && (proposal.Crossings.Count > 0 || proposal.Bends > baseline.Bends
+                || proposal.Spans.Length > baseline.Spans.Length * uncrossedLimit
+                || proposal.Area > baseline.Area * uncrossedLimit)) continue;
             var nextScore = ScoreFor(proposal.Measures, proposal.Next.Boxes);
             if (ExceedsRouteBudget(baseline.Budget, proposal.Budget)
                 || !BetterScore(nextScore, score) || !proposal.IsValid()) continue;
@@ -64,7 +70,7 @@ public sealed partial class ArchitectureCompiler
         const double minColumnWidth = 128;
         var initial = finished.Next;
         if (automaticComposition is null || !whollyInferred || components.Count < 2 || components.Count > 24
-            || connections.Any(conn => conn.ContainsKey("fromSide") || conn.ContainsKey("toSide"))) return finished;
+            || planningOrder.Any(conn => conn.ContainsKey("fromSide") || conn.ContainsKey("toSide"))) return finished;
         var authoredSizedIds = new JsSet<string>();
         foreach (var node in arch["components"].AsArrayOrEmpty())
             if ((node as JsonObject)?["size"].Truthy() == true) authoredSizedIds.Add(node.Str("id") ?? "undefined");
@@ -164,10 +170,19 @@ public sealed partial class ArchitectureCompiler
             var labelSlots = new JsSet<JsonObject>();
             foreach (var route in cur.Routes)
                 if (PlacementCandidates.LabelBesideStraightShaft(route, oldLabels.Get(route.Relation))) labelSlots.Add(route.Relation);
+            // Growing cards around their centers consumes both neighboring label
+            // slots. Re-measure the facing gaps before rerouting the wider columns.
+            if (inferredStructure && cur.Labels.Count > 0
+                && PlacementCandidates.FacingLabelSpacingCandidate(cur with
+                {
+                    Boxes = moved, Routes = cur.Routes.Where(route => route.Points.Count == 2).ToList(),
+                    Titles = new(BoundsFor(moved), null),
+                }, true) is { } spacing) moved = spacing.Moved;
             var bounds = BoundsFor(moved);
             if (FrameEnclosures(moved, bounds).Count > 0) return null;
             var proposal = EvaluateCandidateScene(moved, CandidateLabelCheck(cur), bounds: bounds,
-                routingOptions: new RouterOptions(SeparateRuns: true), checkDesktopFloor: true, checkEnclosures: true);
+                routingOptions: new RouterOptions(SeparateRuns: true), checkDesktopFloor: true, checkEnclosures: true, earlyReject: true);
+            if (proposal is null) return null;
             var next = proposal.Next;
             var corridors = CorridorMeasures(next);
             var newLabels = new JsMap<JsonObject, LabelRect>();

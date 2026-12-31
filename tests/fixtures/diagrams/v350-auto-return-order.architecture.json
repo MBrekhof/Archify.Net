@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Service groups",
+    "quality_profile": "showcase",
+    "output": "services.html"
+  },
+  "components": [
+    {
+      "id": "app",
+      "label": "app",
+      "type": "backend"
+    },
+    {
+      "id": "site",
+      "label": "site",
+      "type": "backend"
+    },
+    {
+      "id": "api",
+      "label": "api",
+      "type": "backend"
+    },
+    {
+      "id": "jobs",
+      "label": "jobs",
+      "type": "backend"
+    },
+    {
+      "id": "read",
+      "label": "read",
+      "type": "backend"
+    },
+    {
+      "id": "post",
+      "label": "post",
+      "type": "backend"
+    },
+    {
+      "id": "send",
+      "label": "send",
+      "type": "backend"
+    },
+    {
+      "id": "query",
+      "label": "query",
+      "type": "backend"
+    },
+    {
+      "id": "publish",
+      "label": "publish",
+      "type": "backend"
+    },
+    {
+      "id": "store",
+      "label": "store",
+      "type": "backend"
+    },
+    {
+      "id": "cli",
+      "label": "cli",
+      "type": "backend"
+    },
+    {
+      "id": "archive",
+      "label": "archive",
+      "type": "backend"
+    }
+  ],
+  "connections": [
+    {
+      "from": "store",
+      "to": "app",
+      "label": "Event"
+    },
+    {
+      "from": "store",
+      "to": "site",
+      "label": "Event"
+    },
+    {
+      "from": "store",
+      "to": "api",
+      "label": "Event"
+    },
+    {
+      "from": "store",
+      "to": "jobs",
+      "label": "Event"
+    },
+    {
+      "from": "store",
+      "to": "read",
+      "label": "Event"
+    },
+    {
+      "from": "store",
+      "to": "post",
+      "label": "Event"
+    },
+    {
+      "from": "store",
+      "to": "send",
+      "label": "Event"
+    },
+    {
+      "from": "store",
+      "to": "query",
+      "label": "Event"
+    },
+    {
+      "from": "store",
+      "to": "publish",
+      "label": "Event"
+    },
+    {
+      "from": "publish",
+      "to": "archive",
+      "label": "Event"
+    },
+    {
+      "from": "query",
+      "to": "cli",
+      "label": "Event"
+    }
+  ],
+  "boundaries": [
+    {
+      "label": "Group 0",
+      "kind": "region",
+      "wraps": [
+        "app",
+        "site",
+        "api",
+        "jobs"
+      ]
+    },
+    {
+      "label": "Group 1",
+      "kind": "region",
+      "wraps": [
+        "read",
+        "post",
+        "send"
+      ]
+    }
+  ]
+}

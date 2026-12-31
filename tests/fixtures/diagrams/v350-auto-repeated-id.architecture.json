@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "g0x0",
+      "type": "backend",
+      "label": "Orders"
+    },
+    {
+      "id": "g0x1",
+      "type": "database",
+      "label": "CDN"
+    },
+    {
+      "id": "g0x2",
+      "type": "cloud",
+      "label": "Orders"
+    },
+    {
+      "id": "g1x0",
+      "type": "backend",
+      "label": "Billing worker"
+    },
+    {
+      "id": "g2x0",
+      "type": "cloud",
+      "label": "Session store"
+    },
+    {
+      "id": "g2x1",
+      "type": "security",
+      "label": "Search index"
+    },
+    {
+      "id": "g3x0",
+      "type": "external",
+      "label": "CDN"
+    },
+    {
+      "id": "g4x0",
+      "type": "frontend",
+      "label": "Notification service"
+    },
+    {
+      "id": "g4x1",
+      "type": "external",
+      "label": "Queue",
+      "sublabel": "gRPC"
+    },
+    {
+      "id": "g4x2",
+      "type": "frontend",
+      "label": "Feature flags"
+    },
+    {
+      "id": "g4x3",
+      "type": "messagebus",
+      "label": "Session store"
+    },
+    {
+      "id": "g0x1",
+      "type": "database",
+      "label": "CDN"
+    }
+  ],
+  "connections": [
+    {
+      "from": "g1x0",
+      "to": "g3x0"
+    },
+    {
+      "from": "g4x0",
+      "to": "g2x0"
+    },
+    {
+      "from": "g3x0",
+      "to": "g4x3"
+    },
+    {
+      "from": "g1x0",
+      "to": "g4x0"
+    },
+    {
+      "from": "g1x0",
+      "to": "g2x0"
+    },
+    {
+      "from": "g0x2",
+      "to": "g1x0"
+    },
+    {
+      "from": "g3x0",
+      "to": "g4x1"
+    },
+    {
+      "from": "g4x3",
+      "to": "g4x1"
+    },
+    {
+      "from": "g3x0",
+      "to": "g4x2"
+    },
+    {
+      "from": "g3x0",
+      "to": "g4x0"
+    },
+    {
+      "from": "g1x0",
+      "to": "g2x1"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Edge zone 0",
+      "wraps": [
+        "g0x0",
+        "g0x1",
+        "g0x2"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Private subnet 1",
+      "wraps": [
+        "g1x0"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Edge zone 2",
+      "wraps": [
+        "g2x0",
+        "g2x1"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Core 3",
+      "wraps": [
+        "g3x0"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Private subnet 4",
+      "wraps": [
+        "g4x0",
+        "g4x1",
+        "g4x2",
+        "g4x3"
+      ]
+    }
+  ]
+}

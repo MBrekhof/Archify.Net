@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Service groups",
+    "quality_profile": "standard",
+    "output": "services.html"
+  },
+  "components": [
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "api"
+    },
+    {
+      "id": "stream",
+      "type": "backend",
+      "label": "stream"
+    },
+    {
+      "id": "queue",
+      "type": "backend",
+      "label": "queue"
+    },
+    {
+      "id": "pool",
+      "type": "backend",
+      "label": "Q"
+    },
+    {
+      "id": "indexer",
+      "type": "external",
+      "label": "indexer"
+    },
+    {
+      "id": "checker",
+      "type": "external",
+      "label": "checker"
+    },
+    {
+      "id": "runs",
+      "type": "database",
+      "label": "runs"
+    },
+    {
+      "id": "files",
+      "type": "database",
+      "label": "files"
+    }
+  ],
+  "connections": [
+    {
+      "id": "c2",
+      "from": "api",
+      "to": "queue"
+    },
+    {
+      "id": "c3",
+      "from": "queue",
+      "to": "pool"
+    },
+    {
+      "id": "c4",
+      "from": "stream",
+      "to": "pool"
+    },
+    {
+      "id": "c5",
+      "from": "pool",
+      "to": "stream"
+    },
+    {
+      "id": "c6",
+      "from": "pool",
+      "to": "indexer"
+    },
+    {
+      "id": "c7",
+      "from": "pool",
+      "to": "checker"
+    },
+    {
+      "id": "c8",
+      "from": "indexer",
+      "to": "api"
+    },
+    {
+      "id": "c9",
+      "from": "checker",
+      "to": "api"
+    },
+    {
+      "id": "c10",
+      "from": "queue",
+      "to": "runs"
+    },
+    {
+      "id": "c11",
+      "from": "pool",
+      "to": "runs"
+    },
+    {
+      "id": "c12",
+      "from": "api",
+      "to": "files"
+    }
+  ],
+  "boundaries": [
+    {
+      "label": "Group 1",
+      "kind": "region",
+      "wraps": [
+        "api",
+        "stream",
+        "queue",
+        "pool"
+      ]
+    },
+    {
+      "label": "Group 2",
+      "kind": "region",
+      "wraps": [
+        "indexer",
+        "checker"
+      ]
+    },
+    {
+      "label": "Group 3",
+      "kind": "region",
+      "wraps": [
+        "runs",
+        "files"
+      ]
+    }
+  ]
+}

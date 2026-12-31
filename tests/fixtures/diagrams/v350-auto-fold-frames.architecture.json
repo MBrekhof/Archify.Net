@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Automatic",
+    "output": "auto.html"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "g0x1",
+      "type": "frontend",
+      "label": "G0X1"
+    },
+    {
+      "id": "g1x1",
+      "type": "cloud",
+      "label": "G1X1"
+    },
+    {
+      "id": "g1x0",
+      "type": "backend",
+      "label": "Orders",
+      "sublabel": "writes"
+    },
+    {
+      "id": "g2x0",
+      "type": "external",
+      "label": "Feature flags"
+    },
+    {
+      "id": "g3x1",
+      "type": "database",
+      "label": "CDN",
+      "sublabel": "HTTPS"
+    },
+    {
+      "id": "g3x0",
+      "type": "messagebus",
+      "label": "G3X0",
+      "sublabel": "reads"
+    },
+    {
+      "id": "g2x1",
+      "type": "cloud",
+      "label": "Gateway"
+    },
+    {
+      "id": "g0x0",
+      "type": "security",
+      "label": "G0X0"
+    }
+  ],
+  "connections": [
+    {
+      "from": "g0x0",
+      "to": "g0x1"
+    },
+    {
+      "from": "g0x1",
+      "to": "g1x0"
+    },
+    {
+      "from": "g1x0",
+      "to": "g1x1"
+    },
+    {
+      "from": "g1x1",
+      "to": "g2x0"
+    },
+    {
+      "from": "g2x0",
+      "to": "g2x1"
+    },
+    {
+      "from": "g2x1",
+      "to": "g3x0"
+    },
+    {
+      "from": "g3x0",
+      "to": "g3x1"
+    },
+    {
+      "from": "g0x1",
+      "to": "g3x0"
+    },
+    {
+      "from": "g2x0",
+      "to": "g0x0"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Data plane 0",
+      "wraps": [
+        "g1x0",
+        "g1x1"
+      ]
+    }
+  ]
+}

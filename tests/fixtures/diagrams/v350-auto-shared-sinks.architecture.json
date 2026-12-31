@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Service groups",
+    "quality_profile": "showcase",
+    "output": "services.html"
+  },
+  "components": [
+    {
+      "id": "desktop",
+      "type": "backend",
+      "label": "desktop",
+      "size": [
+        144,
+        60
+      ]
+    },
+    {
+      "id": "mobile",
+      "type": "backend",
+      "label": "mobile",
+      "size": [
+        144,
+        60
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "backend",
+      "label": "gateway",
+      "size": [
+        144,
+        60
+      ]
+    },
+    {
+      "id": "render",
+      "type": "backend",
+      "label": "render",
+      "size": [
+        144,
+        60
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "backend",
+      "label": "auth",
+      "size": [
+        144,
+        60
+      ]
+    },
+    {
+      "id": "store",
+      "type": "backend",
+      "label": "store",
+      "size": [
+        144,
+        60
+      ]
+    },
+    {
+      "id": "timer",
+      "type": "backend",
+      "label": "timer",
+      "size": [
+        144,
+        60
+      ]
+    },
+    {
+      "id": "batch",
+      "type": "backend",
+      "label": "batch",
+      "size": [
+        144,
+        60
+      ]
+    },
+    {
+      "id": "update",
+      "type": "backend",
+      "label": "update",
+      "size": [
+        144,
+        60
+      ]
+    },
+    {
+      "id": "objects",
+      "type": "backend",
+      "label": "objects",
+      "size": [
+        144,
+        60
+      ]
+    },
+    {
+      "id": "notify",
+      "type": "backend",
+      "label": "notify",
+      "size": [
+        144,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c0",
+      "from": "desktop",
+      "to": "gateway",
+      "label": "Fetch data"
+    },
+    {
+      "id": "c1",
+      "from": "mobile",
+      "to": "gateway",
+      "label": "Fetch data"
+    },
+    {
+      "id": "c2",
+      "from": "gateway",
+      "to": "render",
+      "label": "Fetch data"
+    },
+    {
+      "id": "c3",
+      "from": "gateway",
+      "to": "auth",
+      "label": "Fetch data"
+    },
+    {
+      "id": "c4",
+      "from": "render",
+      "to": "store",
+      "label": "Fetch data"
+    },
+    {
+      "id": "c5",
+      "from": "auth",
+      "to": "store",
+      "label": "Fetch data"
+    },
+    {
+      "id": "c6",
+      "from": "timer",
+      "to": "store",
+      "label": "Fetch data"
+    },
+    {
+      "id": "c8",
+      "from": "batch",
+      "to": "update",
+      "label": "Fetch data"
+    },
+    {
+      "id": "c9",
+      "from": "update",
+      "to": "objects",
+      "label": "Fetch data"
+    },
+    {
+      "id": "c10",
+      "from": "update",
+      "to": "store",
+      "label": "Fetch data"
+    },
+    {
+      "id": "c11",
+      "from": "update",
+      "to": "notify",
+      "label": "Fetch data"
+    },
+    {
+      "id": "c12",
+      "from": "render",
+      "to": "objects",
+      "label": "Fetch data"
+    },
+    {
+      "id": "c13",
+      "from": "timer",
+      "to": "notify",
+      "label": "Fetch data"
+    }
+  ],
+  "boundaries": [
+    {
+      "label": "Group 0",
+      "kind": "region",
+      "wraps": [
+        "gateway",
+        "render",
+        "auth",
+        "timer",
+        "batch",
+        "update",
+        "mobile"
+      ]
+    }
+  ]
+}

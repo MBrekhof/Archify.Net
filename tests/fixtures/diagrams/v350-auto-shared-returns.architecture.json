@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "m0",
+      "type": "messagebus",
+      "label": "Billing worker"
+    },
+    {
+      "id": "m1",
+      "type": "security",
+      "label": "M1"
+    },
+    {
+      "id": "m2",
+      "type": "backend",
+      "label": "Auth"
+    },
+    {
+      "id": "m3",
+      "type": "database",
+      "label": "M3",
+      "sublabel": "reads"
+    },
+    {
+      "id": "o0",
+      "type": "database",
+      "label": "Search index"
+    },
+    {
+      "id": "o1",
+      "type": "backend",
+      "label": "O1",
+      "sublabel": "async replication"
+    },
+    {
+      "id": "o2",
+      "type": "backend",
+      "label": "Audit log"
+    },
+    {
+      "id": "o3",
+      "type": "backend",
+      "label": "Search index"
+    }
+  ],
+  "connections": [
+    {
+      "from": "m2",
+      "to": "o0",
+      "label": "writes"
+    },
+    {
+      "from": "o0",
+      "to": "m2"
+    },
+    {
+      "from": "o0",
+      "to": "m0",
+      "label": "reads"
+    },
+    {
+      "from": "m0",
+      "to": "o1",
+      "label": "gRPC"
+    },
+    {
+      "from": "m2",
+      "to": "o1",
+      "variant": "emphasis"
+    },
+    {
+      "from": "o2",
+      "to": "m2",
+      "label": "gRPC"
+    },
+    {
+      "from": "m2",
+      "to": "o2",
+      "label": "publishes order events"
+    },
+    {
+      "from": "m1",
+      "to": "o2",
+      "label": "async replication"
+    },
+    {
+      "from": "o2",
+      "to": "m1",
+      "label": "async replication"
+    },
+    {
+      "from": "m2",
+      "to": "o3"
+    },
+    {
+      "from": "m3",
+      "to": "o3",
+      "label": "reads",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m0",
+      "to": "o3",
+      "label": "async replication"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Workers 0",
+      "wraps": [
+        "m0",
+        "m2",
+        "m3",
+        "o2"
+      ]
+    }
+  ]
+}

@@ -391,16 +391,23 @@ public static partial class PlacementCandidates
         return moves;
     }
 
-    internal static JsMap<string, Box>? FoldedChain(ArchScene scene)
+    static int FoldedRank(int index, int split, int length)
+    {
+        // Align the turn at the bottom even when the return lane is longer.
+        var rank = index < split ? index : 2 * split - index - 1;
+        return rank + Math.Max(0, length - 2 * split);
+    }
+
+    internal static IEnumerable<JsMap<string, Box>> FoldedChain(ArchScene scene)
     {
         var (boxes, routes, viewBox) = (scene.Boxes, scene.Routes, scene.ViewBox);
         if (boxes.Count < 7 || scene.Titles.Boundaries.Count > 0 || routes.Count != boxes.Count - 1
-            || viewBox[1] < foldedChainMinimumHeight || viewBox[1] < viewBox[0] * 2.6) return null;
+            || viewBox[1] < foldedChainMinimumHeight || viewBox[1] < viewBox[0] * 2.6) yield break;
         var outgoing = new JsMap<string, JsonObject>();
         foreach (var route in routes) outgoing.Set(From(route.Relation), route.Relation);
         var targets = new JsSet<string>();
         foreach (var route in routes) targets.Add(To(route.Relation));
-        if (outgoing.Count != routes.Count || targets.Count != routes.Count) return null;
+        if (outgoing.Count != routes.Count || targets.Count != routes.Count) yield break;
         var order = new List<Box>();
         var seen = new JsSet<string>();
         var id = boxes.Keys.FirstOrDefault(key => !targets.Has(key));
@@ -410,22 +417,24 @@ public static partial class PlacementCandidates
             order.Add(boxes.Get(id)!);
             id = outgoing.Get(id)?.Str("to");
         }
-        if (order.Count != boxes.Count) return null;
-        var split = (int)Math.Ceiling(order.Count / 2.0);
+        if (order.Count != boxes.Count) yield break;
+        var midpoint = (int)Math.Ceiling(order.Count / 2.0);
         var height = Js.MaxOf(order.Select(box => box.Height));
-        var leftWidth = Js.MaxOf(order.Take(split).Select(box => box.Width));
-        var rightWidth = Js.MaxOf(order.Skip(split).Select(box => box.Width));
-        var gap = Math.Max(72, RoutingGeometry.HorizontalLabelClearance(outgoing.Get(order[split - 1].Id)!));
-        var moved = boxes.Clone();
-        for (var index = 0; index < order.Count; index++)
+        foreach (var split in new[] { midpoint, midpoint - 1, midpoint + 1 })
         {
-            var box = order[index];
-            var left = index < split;
-            var y = left ? index : split * 2 - index - 1;
-            moved.Set(box.Id, Move(box, 48 + (left ? (leftWidth - box.Width) / 2
-                : leftWidth + gap + (rightWidth - box.Width) / 2), 48 + y * (height + 60)));
+            var leftWidth = Js.MaxOf(order.Take(split).Select(box => box.Width));
+            var rightWidth = Js.MaxOf(order.Skip(split).Select(box => box.Width));
+            var gap = Math.Max(72, RoutingGeometry.HorizontalLabelClearance(outgoing.Get(order[split - 1].Id)!));
+            var moved = boxes.Clone();
+            for (var index = 0; index < order.Count; index++)
+            {
+                var box = order[index];
+                var y = FoldedRank(index, split, order.Count);
+                moved.Set(box.Id, Move(box, 48 + (index < split ? (leftWidth - box.Width) / 2
+                    : leftWidth + gap + (rightWidth - box.Width) / 2), 48 + y * (height + 60)));
+            }
+            yield return moved;
         }
-        return moved;
     }
 
     internal static JsMap<string, Box>? CompactTerminalPlacement(JsMap<string, Box> boxes, IReadOnlyList<JsonObject> connections)

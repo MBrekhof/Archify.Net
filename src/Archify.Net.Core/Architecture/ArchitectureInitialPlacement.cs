@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// architecture-placement.mjs at v3.3.5: the initial automatic placement (chooseAutomaticPlacement, the
+// architecture-placement.mjs at v3.5.0: the initial automatic placement (chooseAutomaticPlacement, the
 // fixedCanvasComposition auto arm, repairFixedCanvasLabels), plus the compiler's crossed-leaf block (compiler:178-214).
 // The structured passes (refineStructuredPlacement, harmonizeColumnWidths) are in ArchitectureStructuredPasses.cs.
 public sealed partial class ArchitectureCompiler
@@ -21,8 +21,8 @@ public sealed partial class ArchitectureCompiler
     void PlaceCrossedLeaves(JsMap<string, Box> routable, List<Frame> routingFrames)
     {
         var frames = rawBoundaries;
-        var leaf = CrossedLeafPlacement.PlaceCrossedLeaf(routable, connections, frames, router, boxes => RoutePlacement(boxes));
-        var sinks = CrossedLeafPlacement.PlaceCrossedSinks(routable, connections, frames, router, boxes => RoutePlacement(boxes),
+        var leaf = CrossedLeafPlacement.PlaceCrossedLeaf(routable, planningOrder, frames, router, boxes => RoutePlacement(boxes));
+        var sinks = CrossedLeafPlacement.PlaceCrossedSinks(routable, planningOrder, frames, router, boxes => RoutePlacement(boxes),
             (boxes, before, after) => PreservesDirectedColumns(boxes) && PreservesLabels(
                 LabelProblems(ResolveConnectionComposition(routable, before)),
                 LabelProblems(ResolveConnectionComposition(boxes, after))));
@@ -35,14 +35,15 @@ public sealed partial class ArchitectureCompiler
         {
             var right = Math.Max(Js.MaxOf(routingFrames.Select(frame => frame.X + frame.Width)),
                 Js.MaxOf(routable.Values.Select(box => box.X + box.Width)));
-            foreach (var moved in CrossedLeafPlacement.FacingFramePlacements(routable, connections, frames, right))
+            foreach (var moved in CrossedLeafPlacement.FacingFramePlacements(routable, planningOrder, frames, right))
             {
                 var bounds = BoundsFor(moved);
-                if (bounds.Any(frame => moved.Values.Any(box => !frame.Wraps.Contains(box.Id) && Geometry.RectsOverlap(frame, box)))) continue;
+                if (FrameConflicts(moved, bounds)) continue;
                 var candidate = RoutePlacement(moved, bounds);
                 if (candidate is null) break;
                 var previous = ResolveConnectionComposition(routable, router.PathFor);
                 var next = ResolveConnectionComposition(moved, candidate.PathFor, bounds);
+                if (FrameConflicts(moved, next.Titles.Boundaries)) continue;
                 var before = SceneBudget(previous.Routes);
                 var after = SceneBudget(next.Routes);
                 if (candidate.CrossingPairs().Count < router.CrossingPairs().Count
@@ -76,13 +77,13 @@ public sealed partial class ArchitectureCompiler
 
     ArchScene? ChooseAutomaticPlacement()
     {
-        if (!auto || meta["viewBox"].Truthy() || components.Count > 40 || connections.Count > 64 || rawBoundaries.Count > 24
+        if (!auto || meta["viewBox"].Truthy() || components.Count > 40 || planningOrder.Count > 64 || rawBoundaries.Count > 24
             || components.Values.Any(box => box.Source["pos"].Truthy())
-            || connections.Any(conn => !CanRoute(conn) || !HasAutomaticRouteGeometry(conn)
+            || planningOrder.Any(conn => !CanRoute(conn) || !HasAutomaticRouteGeometry(conn)
                 || new[] { "fromSide", "toSide" }.Any(key => conn[key].Truthy() && conn.Str(key) != "auto")
                 || Geometry.HasAuthoredLabelPlacement(conn))) return null;
         var initial = ResolveConnectionComposition(components, PathFor, rawBoundaries);
-        var enclosures = meta.Str("quality_profile") == "showcase"
+        var enclosures = qualityProfile == "showcase"
             ? FrameEnclosures(components, initial.Titles.Boundaries) : [];
         const double spacingRouteGrowthLimit = 1.025;
         const double spacingSpanRatioAllowance = 0.025;
@@ -90,11 +91,22 @@ public sealed partial class ArchitectureCompiler
         const int terminalBranchAttemptLimit = 6;
         const int terminalBranchAttemptsPerAttachment = 3;
         const int sharedNeighborAttemptLimit = 4;
-        var small = components.Count <= 24 && connections.Count <= 36;
+        var small = components.Count <= 24 && planningOrder.Count <= 36;
         var crossings = PlacementCandidates.MeasuredCrossingPairs(initial.Routes);
+        // Bound speculative work on congested multi-frame plans. Once each
+        // edge averages over four crossing peers, rerouting every column for
+        // cosmetic width changes is expensive. Finish the original labels
+        // and let validation report any remaining conflicts.
+        if (inferredStructure && rawBoundaries.Count > 1 && planningOrder.Count > 24
+            && crossings.Count > 2 * planningOrder.Count && LabelProblems(initial).Count > 3)
+        {
+            placementSettled = true;
+            return FinishAutomaticLabels(initial);
+        }
+        if (PlaceWholeFrames(initial, crossings, small) is { } placedFrames) return placedFrames;
         var canShorten = small && enclosures.Count == 0;
         var compactTerminals = largeScene && rawBoundaries.Count == 0 && !MeetsDesktopTextFloor(initial)
-            ? PlacementCandidates.CompactTerminalPlacement(components, connections) : null;
+            ? PlacementCandidates.CompactTerminalPlacement(components, planningOrder) : null;
         if (enclosures.Count == 0 && crossings.Count == 0 && !canShorten && compactTerminals is null) return initial;
         var labels = LabelProblems(initial);
         static SearchMeasure Measure(ArchScene scene, List<CrossingPair>? pairs = null)
@@ -106,14 +118,27 @@ public sealed partial class ArchitectureCompiler
         var baseline = Measure(initial, crossings);
         var best = new SearchBest(baseline, enclosures, initial, router, null);
 
+        bool FitsFold(double height, double area) => height < best.Scene.ViewBox[1] * 0.75 && area <= best.Measure.Area * 1.25;
+        Func<ArchScene, bool>? checkFoldLabels = null;
+        bool KeepsLabels(ArchScene scene, string kind)
+        {
+            if (kind != "fold") return PreservesLabels(labels, LabelProblems(scene));
+            // Compare settled labels on both sides. A label may cover its own straight shaft.
+            checkFoldLabels ??= CandidateLabelCheck(FinishAutomaticLabels(best.Scene), placed => DrawnLabelProblems(placed, allowOwnShaftMask: true));
+            return checkFoldLabels(scene);
+        }
+
         void Consider(JsMap<string, Box> moved, int enclosureLimit = 0, string kind = "", RouterOptions? routingOptions = null)
         {
             if (remainingPlacementRoutes == 0 || !PreservesDirectedColumns(moved)) return;
             var bounds = BoundsFor(moved);
+            // Only enclosure recovery may need several moves to clear all scopes.
+            if (enclosureLimit == 0 && FrameConflicts(moved, bounds)) return;
+            if (kind == "fold" && MinimumFinalViewBox(moved, bounds) is var least && !FitsFold(least.Height, least.Area)) return;
             var candidate = RoutePlacement(moved, bounds, routingOptions)!;
             var composed = ResolveConnectionComposition(moved, candidate.PathFor, bounds);
             // Compare the finished labels on rearranged branches and their new corridors.
-            var scene = kind is "fan-out" or "terminal" ? FinishAutomaticLabels(composed) : composed;
+            var scene = kind is "fan-out" or "terminal" or "fold" ? FinishAutomaticLabels(composed) : composed;
             var next = Measure(scene);
             var nextCrossings = next.Crossings;
             if (next.Bends > baseline.Bends || next.Stretch > baseline.Stretch) return;
@@ -166,14 +191,15 @@ public sealed partial class ArchitectureCompiler
             }
             else if (kind == "fold")
             {
-                if (nextCrossings.Count > b.Crossings.Count || next.Bends > b.Bends || next.Stretch > b.Stretch
-                    || scene.ViewBox[1] >= best.Scene.ViewBox[1] * 0.75 || next.Area > b.Area * 1.25) return;
+                if (AddsCrossings(b.Crossings, nextCrossings) || next.Bends > b.Bends || next.Stretch > b.Stretch
+                    || !FitsFold(scene.ViewBox[1], next.Area) || !MeetsDesktopTextFloor(scene)) return;
             }
             else if (order >= 0 || nextCrossings.Count >= crossings.Count || next.Length > baseline.Length + routeLengthTolerance
                 || scene.ViewBox.Select((size, axis) => size > initial.ViewBox[axis]).Any(grows => grows)) return;
-            if ((kind == "fan-out" && FrameEnclosures(moved, scene.Titles.Boundaries).Count > 0)
+            // Fitting readable titles can extend the frames beyond their routing bounds.
+            if ((nextEnclosures.Count == 0 && FrameConflicts(moved, scene.Titles.Boundaries))
                 || !candidate.PlanIsClear(scene.ViewBox, checkProvisionalLabels: false)
-                || !PreservesLabels(labels, LabelProblems(scene))) return;
+                || !KeepsLabels(scene, kind)) return;
             if (!ValidatesCandidateScene(scene, RouteSource.Of(candidate), d => nextEnclosures.Count > 0
                 && d.Code == "layout/boundary-encloses-non-member")) return;
             best = new SearchBest(next, nextEnclosures, scene, candidate, routingOptions);
@@ -189,7 +215,7 @@ public sealed partial class ArchitectureCompiler
             // composition and validation checks decide whether it is kept.
             if (enclosures.Count == 0 && best.Measure.Crossings.Count > 0)
             {
-                var moved = PlacementCandidates.StrongestLayerOrder(components, connections, rawBoundaries);
+                var moved = PlacementCandidates.StrongestLayerOrder(components, planningOrder, rawBoundaries);
                 if (moved is not null) Consider(moved);
             }
         }
@@ -218,10 +244,14 @@ public sealed partial class ArchitectureCompiler
                     Consider(moved);
                 }
             }
-            TryCrossingMoves(PlacementCandidates.CrossingPlacementCandidates(components, connections, rawBoundaries, crossings));
+            TryCrossingMoves(PlacementCandidates.CrossingPlacementCandidates(components, planningOrder, rawBoundaries, crossings));
             if (remainingPlacementRoutes != 0 && best.Measure.Crossings.Count > 0)
-                TryCrossingMoves(PlacementCandidates.FrameAttachmentCandidates(best.Scene.Boxes, connections, best.Scene.Titles.Boundaries,
+                TryCrossingMoves(PlacementCandidates.FrameAttachmentCandidates(best.Scene.Boxes, planningOrder, best.Scene.Titles.Boundaries,
                     best.Measure.Crossings));
+            // Around a single frame, local moves still have room on all sides.
+            // Keep an improving layout available for the subsequent lane pass.
+            if (rawBoundaries.Count == 1 && ReferenceEquals(best.Router, router)
+                && OrderedFramePlacement(initial, crossings) is { } ordered) return ordered;
         }
         if (canShorten)
         {
@@ -233,6 +263,10 @@ public sealed partial class ArchitectureCompiler
             // Reserve an alternative when the accepted scene has competing lanes.
             var corridor = CorridorMeasures(best.Scene);
             var reserve = best.Measure.Crossings.Count > 0 ? 0 : (Truthy(corridor.Length) || Truthy(corridor.Border) ? 2 : 1);
+            // The last branch can vacate an entire row. Restore only the original
+            // upper inset before routing, so the score describes the final canvas.
+            (double X, double Y)? origin = qualityProfile == "showcase" && rawBoundaries.Count == 0 && AutomaticGeometry(arch)
+                ? PlacementOrigin(components) : null;
             for (var pass = 0; pass < terminalBranchPassLimit && remainingPlacementRoutes > reserve; pass += 1)
             {
                 var start = best;
@@ -245,7 +279,7 @@ public sealed partial class ArchitectureCompiler
                     if (tried.Get(move.Attach) >= terminalBranchAttemptsPerAttachment) continue;
                     tried.Set(move.Attach, tried.Get(move.Attach) + 1);
                     attempts += 1;
-                    Consider(move.Moved, 0, "span");
+                    Consider(origin is not null ? RefitBoxesToMargin(move.Moved, [], origin, [1], 0) : move.Moved, 0, "span");
                 }
                 if (ReferenceEquals(start, best)) break;
             }
@@ -264,8 +298,16 @@ public sealed partial class ArchitectureCompiler
                 Consider(best.Scene.Boxes, 0, "spacing", new RouterOptions(FrameClearance: 8));
                 if (Truthy(debt.PortDebt)) Consider(best.Scene.Boxes, 0, "spacing", new RouterOptions(FrameClearance: 8, ReadablePorts: true));
             }
-            var folded = PlacementCandidates.FoldedChain(best.Scene);
-            if (folded is not null) Consider(folded, 0, "fold");
+            var peripheral = FrameAttachmentPlacement.PeripheralFramePlacement(best.Scene);
+            if (peripheral is not null && PlacementCandidates.CardsHaveClearance(peripheral))
+                Consider(RefitBoxesToMargin(peripheral, FrameRects(BoundsFor(peripheral))), 0, "fold");
+            var unfolded = best;
+            foreach (var moved in PlacementCandidates.FoldedChain(unfolded.Scene))
+            {
+                if (remainingPlacementRoutes == 0) break;
+                Consider(moved, 0, "fold");
+                if (!ReferenceEquals(best, unfolded)) break;
+            }
             var corridor = CorridorMeasures(best.Scene);
             if (Truthy(corridor.Length) || Truthy(corridor.Border))
                 Consider(best.Scene.Boxes, 0, "corridor", (best.RoutingOptions ?? new RouterOptions()) with { SeparateRuns = true });
@@ -301,6 +343,17 @@ public sealed partial class ArchitectureCompiler
         }
         static bool Truthy(double value) => value != 0 && !double.IsNaN(value);
     }
+
+    // layered-placement.mjs#automaticGeometry(arch).
+    static bool AutomaticGeometry(JsonObject arch) =>
+        arch["layout"].Str("mode") == "auto" && !arch["meta"]!["viewBox"].Truthy()
+        && ((JsonObject)arch["layout"]!).All(entry => entry.Key == "mode")
+        && !arch["boundaries"].AsArrayOrEmpty().Any(frame => ((JsonObject)frame!).ContainsKey("pad"))
+        && !arch["components"].AsArrayOrEmpty().Any(node => node is JsonObject c
+            && (c["pos"].Truthy() || c["size"].Truthy() || c.ContainsKey("row") || c.ContainsKey("col")))
+        && arch["connections"].AsArrayOrEmpty().All(node => node is JsonObject e && HasAutomaticRouteGeometry(e)
+            && new[] { "fromSide", "toSide" }.All(key => !e[key].Truthy() || e.Str(key) == "auto")
+            && !new[] { "width", "labelAt", "labelSegment" }.Any(e.ContainsKey) && !Geometry.HasAuthoredLabelPlacement(e));
 
     // fixedCanvasComposition's `passing` and `fewestErrors` entries.
     sealed record CanvasAssessment(ArchScene Scene, Router Candidate, int Errors);
@@ -384,11 +437,7 @@ public sealed partial class ArchitectureCompiler
         foreach (var fixedCanvasRecovery in new[] { "card-bounds", "insets", "packing" })
         {
             if (remainingPlacementRoutes == 0 || (passing is not null && fixedCanvasRecovery != "card-bounds")) break;
-            var positions = AutomaticPlacement.AutomaticComponentPositions(placementInput!, null, fixedCanvasRecovery);
-            var boxes = new JsMap<string, Box>();
-            foreach (var (component, width, height) in sizedComponents)
-                boxes.Set(component.Str("id") ?? "undefined", MeasureComponent(component, width, height, positions));
-            Consider(boxes);
+            Consider(MeasuredAt(AutomaticPlacement.AutomaticComponentPositions(placementInput!, null, fixedCanvasRecovery)));
         }
         // The first placement may have an enclosure we can repair even when a
         // different invalid placement has fewer errors. Keep that starting point.
@@ -424,7 +473,7 @@ public sealed partial class ArchitectureCompiler
 
     ArchScene RepairFixedCanvasLabels(ArchScene scene)
     {
-        if (!auto || !meta["viewBox"].Truthy() || connections.Any(relation => relation["labelAt"].Truthy())) return scene;
+        if (!auto || !meta["viewBox"].Truthy() || planningOrder.Any(relation => relation["labelAt"].Truthy())) return scene;
         var repaired = FinishAutomaticLabels(scene, true);
         var boxes = scene.Boxes.Values.ToList();
         static ArrowheadMarker? OwnMarker(ArchScene composition, LabelRect label) =>

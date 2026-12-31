@@ -1633,5 +1633,3681 @@
     }
    ]
   }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-client-row",
+  "source": "random edits of a document of the upstream test suite; banded-frames.mjs: clients and sinks on opposite sides of a service frame",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Service groups",
+    "quality_profile": "standard",
+    "output": "services.html"
+   },
+   "components": [
+    {
+     "id": "api",
+     "type": "backend",
+     "label": "api"
+    },
+    {
+     "id": "stream",
+     "type": "backend",
+     "label": "stream"
+    },
+    {
+     "id": "queue",
+     "type": "backend",
+     "label": "queue"
+    },
+    {
+     "id": "pool",
+     "type": "backend",
+     "label": "Q"
+    },
+    {
+     "id": "indexer",
+     "type": "external",
+     "label": "indexer"
+    },
+    {
+     "id": "checker",
+     "type": "external",
+     "label": "checker"
+    },
+    {
+     "id": "runs",
+     "type": "database",
+     "label": "runs"
+    },
+    {
+     "id": "files",
+     "type": "database",
+     "label": "files"
+    }
+   ],
+   "connections": [
+    {
+     "id": "c2",
+     "from": "api",
+     "to": "queue"
+    },
+    {
+     "id": "c3",
+     "from": "queue",
+     "to": "pool"
+    },
+    {
+     "id": "c4",
+     "from": "stream",
+     "to": "pool"
+    },
+    {
+     "id": "c5",
+     "from": "pool",
+     "to": "stream"
+    },
+    {
+     "id": "c6",
+     "from": "pool",
+     "to": "indexer"
+    },
+    {
+     "id": "c7",
+     "from": "pool",
+     "to": "checker"
+    },
+    {
+     "id": "c8",
+     "from": "indexer",
+     "to": "api"
+    },
+    {
+     "id": "c9",
+     "from": "checker",
+     "to": "api"
+    },
+    {
+     "id": "c10",
+     "from": "queue",
+     "to": "runs"
+    },
+    {
+     "id": "c11",
+     "from": "pool",
+     "to": "runs"
+    },
+    {
+     "id": "c12",
+     "from": "api",
+     "to": "files"
+    }
+   ],
+   "boundaries": [
+    {
+     "label": "Group 1",
+     "kind": "region",
+     "wraps": [
+      "api",
+      "stream",
+      "queue",
+      "pool"
+     ]
+    },
+    {
+     "label": "Group 2",
+     "kind": "region",
+     "wraps": [
+      "indexer",
+      "checker"
+     ]
+    },
+    {
+     "label": "Group 3",
+     "kind": "region",
+     "wraps": [
+      "runs",
+      "files"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-attached-lanes",
+  "source": "random edits of a document of the upstream test suite; frame-attachment-lanes.mjs: slots along one frame, a return behind the row; clearBypasses",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Service groups",
+    "quality_profile": "standard",
+    "output": "services.html"
+   },
+   "components": [
+    {
+     "id": "client",
+     "label": "client",
+     "type": "backend"
+    },
+    {
+     "id": "gateway",
+     "label": "gateway",
+     "type": "backend"
+    },
+    {
+     "id": "engine",
+     "label": "engine",
+     "type": "backend"
+    },
+    {
+     "id": "broker",
+     "label": "broker",
+     "type": "backend"
+    },
+    {
+     "id": "cache",
+     "label": "cache",
+     "type": "backend"
+    },
+    {
+     "id": "editor",
+     "label": "editor",
+     "type": "backend"
+    },
+    {
+     "id": "viewer",
+     "label": "viewer",
+     "type": "backend"
+    }
+   ],
+   "connections": [
+    {
+     "from": "client",
+     "to": "gateway"
+    },
+    {
+     "from": "gateway",
+     "to": "client"
+    },
+    {
+     "from": "gateway",
+     "to": "engine"
+    },
+    {
+     "from": "engine",
+     "to": "broker"
+    },
+    {
+     "from": "engine",
+     "to": "cache"
+    },
+    {
+     "from": "broker",
+     "to": "gateway"
+    },
+    {
+     "from": "broker",
+     "to": "editor"
+    },
+    {
+     "from": "editor",
+     "to": "broker"
+    },
+    {
+     "from": "editor",
+     "to": "gateway"
+    },
+    {
+     "from": "viewer",
+     "to": "broker"
+    },
+    {
+     "from": "broker",
+     "to": "viewer"
+    },
+    {
+     "from": "viewer",
+     "to": "gateway"
+    }
+   ],
+   "boundaries": [
+    {
+     "label": "Group 0",
+     "kind": "region",
+     "wraps": [
+      "gateway",
+      "engine",
+      "broker"
+     ]
+    },
+    {
+     "label": "Group 1",
+     "kind": "region",
+     "wraps": [
+      "editor",
+      "viewer"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-hub-trunks",
+  "source": "random search; hub-trunks.mjs: banks, ports and lanes of shared services",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Automatic",
+    "output": "auto.html"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "h0",
+     "type": "external",
+     "label": "Billing worker",
+     "sublabel": "publishes order events"
+    },
+    {
+     "id": "h1",
+     "type": "external",
+     "label": "Queue"
+    },
+    {
+     "id": "h2",
+     "type": "database",
+     "label": "Orders"
+    },
+    {
+     "id": "t0",
+     "type": "backend",
+     "label": "Session store"
+    },
+    {
+     "id": "t1",
+     "type": "database",
+     "label": "T1"
+    },
+    {
+     "id": "t2",
+     "type": "messagebus",
+     "label": "Orders"
+    }
+   ],
+   "connections": [
+    {
+     "from": "h0",
+     "to": "t1"
+    },
+    {
+     "from": "h1",
+     "to": "t2"
+    },
+    {
+     "from": "h2",
+     "to": "t1"
+    },
+    {
+     "from": "h1",
+     "to": "t0",
+     "variant": "dashed"
+    },
+    {
+     "from": "h1",
+     "to": "t1"
+    },
+    {
+     "from": "h0",
+     "to": "t2"
+    },
+    {
+     "from": "h2",
+     "to": "t0"
+    },
+    {
+     "from": "h0",
+     "to": "t0"
+    },
+    {
+     "from": "h2",
+     "to": "t2"
+    },
+    {
+     "from": "h1",
+     "to": "t1",
+     "label": "again"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-shared-returns",
+  "source": "random edits of a document of the upstream test suite; frame-attachment-lanes.mjs: returns between two frames through a shared card",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "m0",
+     "type": "messagebus",
+     "label": "Billing worker"
+    },
+    {
+     "id": "m1",
+     "type": "security",
+     "label": "M1"
+    },
+    {
+     "id": "m2",
+     "type": "backend",
+     "label": "Auth"
+    },
+    {
+     "id": "m3",
+     "type": "database",
+     "label": "M3",
+     "sublabel": "reads"
+    },
+    {
+     "id": "o0",
+     "type": "database",
+     "label": "Search index"
+    },
+    {
+     "id": "o1",
+     "type": "backend",
+     "label": "O1",
+     "sublabel": "async replication"
+    },
+    {
+     "id": "o2",
+     "type": "backend",
+     "label": "Audit log"
+    },
+    {
+     "id": "o3",
+     "type": "backend",
+     "label": "Search index"
+    }
+   ],
+   "connections": [
+    {
+     "from": "m2",
+     "to": "o0",
+     "label": "writes"
+    },
+    {
+     "from": "o0",
+     "to": "m2"
+    },
+    {
+     "from": "o0",
+     "to": "m0",
+     "label": "reads"
+    },
+    {
+     "from": "m0",
+     "to": "o1",
+     "label": "gRPC"
+    },
+    {
+     "from": "m2",
+     "to": "o1",
+     "variant": "emphasis"
+    },
+    {
+     "from": "o2",
+     "to": "m2",
+     "label": "gRPC"
+    },
+    {
+     "from": "m2",
+     "to": "o2",
+     "label": "publishes order events"
+    },
+    {
+     "from": "m1",
+     "to": "o2",
+     "label": "async replication"
+    },
+    {
+     "from": "o2",
+     "to": "m1",
+     "label": "async replication"
+    },
+    {
+     "from": "m2",
+     "to": "o3"
+    },
+    {
+     "from": "m3",
+     "to": "o3",
+     "label": "reads",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m0",
+     "to": "o3",
+     "label": "async replication"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Workers 0",
+     "wraps": [
+      "m0",
+      "m2",
+      "m3",
+      "o2"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-frame-spine",
+  "source": "random edits of a document of the upstream test suite; frame-spine.mjs: a path through the frames with bands around it",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "client",
+     "type": "database",
+     "label": "Gateway",
+     "sublabel": "HTTPS"
+    },
+    {
+     "id": "gw",
+     "type": "backend",
+     "label": "GW"
+    },
+    {
+     "id": "orch",
+     "type": "database",
+     "label": "Queue"
+    },
+    {
+     "id": "audit",
+     "type": "backend",
+     "label": "Reporting database"
+    },
+    {
+     "id": "w0",
+     "type": "messagebus",
+     "label": "Queue"
+    },
+    {
+     "id": "w1",
+     "type": "security",
+     "label": "Audit log"
+    }
+   ],
+   "connections": [
+    {
+     "from": "audit",
+     "to": "w1"
+    },
+    {
+     "from": "audit",
+     "to": "w0",
+     "label": "HTTPS"
+    },
+    {
+     "from": "w0",
+     "to": "audit"
+    },
+    {
+     "from": "w0",
+     "to": "client",
+     "label": "gRPC"
+    },
+    {
+     "from": "orch",
+     "to": "audit"
+    },
+    {
+     "from": "w1",
+     "to": "audit",
+     "label": "token exchange"
+    },
+    {
+     "from": "audit",
+     "to": "gw"
+    },
+    {
+     "from": "client",
+     "to": "gw"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Private subnet 0",
+     "wraps": [
+      "gw",
+      "orch",
+      "audit"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Core 1",
+     "wraps": [
+      "w0",
+      "w1"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-shared-fan",
+  "source": "random edits of a document of the upstream test suite; structured-subtree-candidates.mjs#sharedFrameFanCandidates in reduceDenseCrossings",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Service groups",
+    "quality_profile": "showcase",
+    "output": "services.html"
+   },
+   "components": [
+    {
+     "id": "capture",
+     "label": "capture",
+     "type": "backend",
+     "size": [
+      250,
+      60
+     ]
+    },
+    {
+     "id": "tray",
+     "label": "tray",
+     "type": "backend",
+     "size": [
+      220,
+      60
+     ]
+    },
+    {
+     "id": "ui",
+     "label": "ui",
+     "type": "backend",
+     "size": [
+      210,
+      60
+     ]
+    },
+    {
+     "id": "db",
+     "label": "db",
+     "type": "backend",
+     "size": [
+      260,
+      60
+     ]
+    },
+    {
+     "id": "etl",
+     "label": "Q",
+     "type": "backend",
+     "size": [
+      220,
+      60
+     ]
+    },
+    {
+     "id": "ingest",
+     "label": "ingest",
+     "type": "backend",
+     "size": [
+      200,
+      60
+     ]
+    },
+    {
+     "id": "worklog",
+     "label": "worklog",
+     "type": "backend",
+     "size": [
+      220,
+      60
+     ]
+    },
+    {
+     "id": "llm",
+     "label": "llm",
+     "type": "backend",
+     "size": [
+      180,
+      60
+     ]
+    },
+    {
+     "id": "pm",
+     "label": "pm",
+     "type": "backend",
+     "size": [
+      210,
+      60
+     ]
+    },
+    {
+     "id": "cli",
+     "label": "cli",
+     "type": "backend",
+     "size": [
+      250,
+      60
+     ]
+    },
+    {
+     "id": "mcp",
+     "label": "mcp",
+     "type": "backend",
+     "size": [
+      170,
+      60
+     ]
+    },
+    {
+     "id": "skill",
+     "label": "skill",
+     "type": "backend",
+     "size": [
+      180,
+      60
+     ]
+    },
+    {
+     "id": "agents",
+     "label": "agents",
+     "type": "backend",
+     "size": [
+      250,
+      60
+     ]
+    },
+    {
+     "id": "provider",
+     "label": "provider",
+     "type": "backend",
+     "size": [
+      180,
+      60
+     ],
+     "sublabel": "async replication"
+    },
+    {
+     "id": "trackers",
+     "label": "trackers",
+     "type": "backend",
+     "size": [
+      260,
+      60
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "capture",
+     "to": "db"
+    },
+    {
+     "from": "tray",
+     "to": "db"
+    },
+    {
+     "from": "ui",
+     "to": "tray"
+    },
+    {
+     "from": "etl",
+     "to": "db"
+    },
+    {
+     "from": "ingest",
+     "to": "agents"
+    },
+    {
+     "from": "ingest",
+     "to": "db"
+    },
+    {
+     "from": "worklog",
+     "to": "db"
+    },
+    {
+     "from": "worklog",
+     "to": "llm"
+    },
+    {
+     "from": "llm",
+     "to": "provider"
+    },
+    {
+     "from": "pm",
+     "to": "db"
+    },
+    {
+     "from": "pm",
+     "to": "trackers"
+    },
+    {
+     "from": "tray",
+     "to": "pm"
+    },
+    {
+     "from": "cli",
+     "to": "db"
+    },
+    {
+     "from": "cli",
+     "to": "skill"
+    }
+   ],
+   "boundaries": [
+    {
+     "label": "Group 0",
+     "kind": "region",
+     "wraps": [
+      "capture",
+      "tray",
+      "ui"
+     ]
+    },
+    {
+     "label": "Group 1",
+     "kind": "region",
+     "wraps": [
+      "etl",
+      "ingest",
+      "worklog",
+      "llm",
+      "pm"
+     ]
+    },
+    {
+     "label": "Group 2",
+     "kind": "region",
+     "wraps": [
+      "cli",
+      "mcp",
+      "skill"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-stacked-returns",
+  "source": "upstream test suite; frame-attachment-lanes.mjs#stackedFrameReturns",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Service groups",
+    "quality_profile": "showcase",
+    "output": "services.html"
+   },
+   "components": [
+    {
+     "id": "capture",
+     "label": "capture",
+     "type": "backend"
+    },
+    {
+     "id": "store",
+     "label": "store",
+     "type": "backend"
+    },
+    {
+     "id": "index",
+     "label": "index",
+     "type": "backend"
+    },
+    {
+     "id": "import",
+     "label": "import",
+     "type": "backend"
+    },
+    {
+     "id": "reader",
+     "label": "reader",
+     "type": "backend"
+    },
+    {
+     "id": "publish",
+     "label": "publish",
+     "type": "backend"
+    },
+    {
+     "id": "query",
+     "label": "query",
+     "type": "backend"
+    },
+    {
+     "id": "archive",
+     "label": "archive",
+     "type": "backend"
+    },
+    {
+     "id": "cli",
+     "label": "cli",
+     "type": "backend"
+    }
+   ],
+   "connections": [
+    {
+     "from": "cli",
+     "to": "query",
+     "label": "Event"
+    },
+    {
+     "from": "publish",
+     "to": "archive",
+     "label": "Event"
+    },
+    {
+     "from": "query",
+     "to": "store",
+     "label": "Event"
+    },
+    {
+     "from": "store",
+     "to": "publish",
+     "label": "Event"
+    },
+    {
+     "from": "reader",
+     "to": "store",
+     "label": "Event"
+    },
+    {
+     "from": "import",
+     "to": "store",
+     "label": "Event"
+    },
+    {
+     "from": "index",
+     "to": "store",
+     "label": "Event"
+    },
+    {
+     "from": "capture",
+     "to": "store",
+     "label": "Event"
+    }
+   ],
+   "boundaries": [
+    {
+     "label": "Group 0",
+     "kind": "region",
+     "wraps": [
+      "capture",
+      "reader"
+     ]
+    },
+    {
+     "label": "Group 1",
+     "kind": "region",
+     "wraps": [
+      "index",
+      "import"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-frame-rows",
+  "source": "random edits of a document of the upstream test suite; compress-frames.mjs#alignFrameRows after refinement (recoverWideFrames)",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Retention policy",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "stage-0",
+     "type": "backend",
+     "label": "stage-0",
+     "size": [
+      525,
+      86
+     ]
+    },
+    {
+     "id": "stage-1",
+     "type": "backend",
+     "label": "stage-1",
+     "size": [
+      525,
+      86
+     ],
+     "sublabel": "HTTPS"
+    },
+    {
+     "id": "stage-2",
+     "type": "backend",
+     "label": "stage-2",
+     "size": [
+      525,
+      86
+     ]
+    },
+    {
+     "id": "stage-3",
+     "type": "backend",
+     "label": "stage-3",
+     "size": [
+      525,
+      86
+     ]
+    },
+    {
+     "id": "stage-4",
+     "type": "backend",
+     "label": "stage-4",
+     "size": [
+      525,
+      86
+     ]
+    },
+    {
+     "id": "stage-6",
+     "type": "backend",
+     "label": "stage-6",
+     "size": [
+      525,
+      86
+     ]
+    },
+    {
+     "id": "stage-7",
+     "type": "backend",
+     "label": "stage-7",
+     "size": [
+      525,
+      86
+     ]
+    },
+    {
+     "id": "stage-8",
+     "type": "backend",
+     "label": "stage-8",
+     "size": [
+      525,
+      86
+     ]
+    },
+    {
+     "id": "stage-9",
+     "type": "backend",
+     "label": "stage-9",
+     "size": [
+      525,
+      86
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "stage-0",
+     "to": "stage-1",
+     "variant": "emphasis"
+    },
+    {
+     "from": "stage-1",
+     "to": "stage-2",
+     "variant": "emphasis"
+    },
+    {
+     "from": "stage-2",
+     "to": "stage-3",
+     "variant": "emphasis"
+    },
+    {
+     "from": "stage-3",
+     "to": "stage-4",
+     "variant": "emphasis"
+    },
+    {
+     "from": "stage-6",
+     "to": "stage-7",
+     "variant": "emphasis"
+    },
+    {
+     "from": "stage-7",
+     "to": "stage-8",
+     "variant": "emphasis"
+    },
+    {
+     "from": "stage-8",
+     "to": "stage-9",
+     "variant": "emphasis"
+    },
+    {
+     "from": "stage-9",
+     "to": "stage-8"
+    }
+   ],
+   "boundaries": [
+    {
+     "label": "Policy scope",
+     "kind": "region",
+     "wraps": [
+      "stage-2",
+      "stage-3",
+      "stage-7"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-fold-frames",
+  "source": "random edits of a document of the upstream test suite; banded-frames.mjs#packGrid: a tall chain of frames folded into a grid",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Automatic",
+    "output": "auto.html"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "g0x1",
+     "type": "frontend",
+     "label": "G0X1"
+    },
+    {
+     "id": "g1x1",
+     "type": "cloud",
+     "label": "G1X1"
+    },
+    {
+     "id": "g1x0",
+     "type": "backend",
+     "label": "Orders",
+     "sublabel": "writes"
+    },
+    {
+     "id": "g2x0",
+     "type": "external",
+     "label": "Feature flags"
+    },
+    {
+     "id": "g3x1",
+     "type": "database",
+     "label": "CDN",
+     "sublabel": "HTTPS"
+    },
+    {
+     "id": "g3x0",
+     "type": "messagebus",
+     "label": "G3X0",
+     "sublabel": "reads"
+    },
+    {
+     "id": "g2x1",
+     "type": "cloud",
+     "label": "Gateway"
+    },
+    {
+     "id": "g0x0",
+     "type": "security",
+     "label": "G0X0"
+    }
+   ],
+   "connections": [
+    {
+     "from": "g0x0",
+     "to": "g0x1"
+    },
+    {
+     "from": "g0x1",
+     "to": "g1x0"
+    },
+    {
+     "from": "g1x0",
+     "to": "g1x1"
+    },
+    {
+     "from": "g1x1",
+     "to": "g2x0"
+    },
+    {
+     "from": "g2x0",
+     "to": "g2x1"
+    },
+    {
+     "from": "g2x1",
+     "to": "g3x0"
+    },
+    {
+     "from": "g3x0",
+     "to": "g3x1"
+    },
+    {
+     "from": "g0x1",
+     "to": "g3x0"
+    },
+    {
+     "from": "g2x0",
+     "to": "g0x0"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Data plane 0",
+     "wraps": [
+      "g1x0",
+      "g1x1"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-shared-hub",
+  "source": "random edits of a document of the upstream test suite; frame-attachment-lanes.mjs#sharedHubPlacement, both sides, compact",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Service groups",
+    "quality_profile": "standard",
+    "output": "services.html"
+   },
+   "components": [
+    {
+     "id": "client",
+     "label": "client",
+     "type": "backend",
+     "sublabel": "Local service"
+    },
+    {
+     "id": "api",
+     "label": "api",
+     "type": "backend",
+     "sublabel": "Local service"
+    },
+    {
+     "id": "runtime",
+     "label": "runtime",
+     "type": "backend",
+     "sublabel": "Local service"
+    },
+    {
+     "id": "coordinator",
+     "label": "coordinator",
+     "type": "backend",
+     "sublabel": "Local service"
+    },
+    {
+     "id": "worker",
+     "label": "worker",
+     "type": "backend",
+     "sublabel": "Local service"
+    },
+    {
+     "id": "dispatch",
+     "label": "dispatch",
+     "type": "backend"
+    },
+    {
+     "id": "store",
+     "label": "store",
+     "type": "backend",
+     "sublabel": "Local service"
+    }
+   ],
+   "connections": [
+    {
+     "from": "client",
+     "to": "api",
+     "label": "Request"
+    },
+    {
+     "from": "api",
+     "to": "client",
+     "label": "Reply"
+    },
+    {
+     "from": "api",
+     "to": "runtime",
+     "label": "Start process"
+    },
+    {
+     "from": "runtime",
+     "to": "api",
+     "label": "Publish updates"
+    },
+    {
+     "from": "runtime",
+     "to": "coordinator",
+     "label": "Request"
+    },
+    {
+     "from": "coordinator",
+     "to": "runtime",
+     "label": "Reply"
+    },
+    {
+     "from": "coordinator",
+     "to": "dispatch",
+     "label": "Start process"
+    },
+    {
+     "from": "dispatch",
+     "to": "runtime",
+     "label": "Publish updates"
+    },
+    {
+     "from": "runtime",
+     "to": "worker",
+     "label": "Request"
+    },
+    {
+     "from": "worker",
+     "to": "runtime",
+     "label": "Reply"
+    },
+    {
+     "from": "worker",
+     "to": "dispatch",
+     "label": "Start process"
+    },
+    {
+     "from": "dispatch",
+     "to": "store",
+     "label": "Publish updates"
+    },
+    {
+     "from": "runtime",
+     "to": "store",
+     "label": "Request"
+    }
+   ],
+   "boundaries": [
+    {
+     "label": "Group 0",
+     "kind": "region",
+     "wraps": [
+      "api",
+      "runtime",
+      "dispatch"
+     ]
+    },
+    {
+     "label": "Group 1",
+     "kind": "region",
+     "wraps": [
+      "coordinator",
+      "worker"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-shared-sinks",
+  "source": "random edits of a document of the upstream test suite; banded-frames.mjs: one service frame with shared targets beside it",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Service groups",
+    "quality_profile": "showcase",
+    "output": "services.html"
+   },
+   "components": [
+    {
+     "id": "desktop",
+     "type": "backend",
+     "label": "desktop",
+     "size": [
+      144,
+      60
+     ]
+    },
+    {
+     "id": "mobile",
+     "type": "backend",
+     "label": "mobile",
+     "size": [
+      144,
+      60
+     ]
+    },
+    {
+     "id": "gateway",
+     "type": "backend",
+     "label": "gateway",
+     "size": [
+      144,
+      60
+     ]
+    },
+    {
+     "id": "render",
+     "type": "backend",
+     "label": "render",
+     "size": [
+      144,
+      60
+     ]
+    },
+    {
+     "id": "auth",
+     "type": "backend",
+     "label": "auth",
+     "size": [
+      144,
+      60
+     ]
+    },
+    {
+     "id": "store",
+     "type": "backend",
+     "label": "store",
+     "size": [
+      144,
+      60
+     ]
+    },
+    {
+     "id": "timer",
+     "type": "backend",
+     "label": "timer",
+     "size": [
+      144,
+      60
+     ]
+    },
+    {
+     "id": "batch",
+     "type": "backend",
+     "label": "batch",
+     "size": [
+      144,
+      60
+     ]
+    },
+    {
+     "id": "update",
+     "type": "backend",
+     "label": "update",
+     "size": [
+      144,
+      60
+     ]
+    },
+    {
+     "id": "objects",
+     "type": "backend",
+     "label": "objects",
+     "size": [
+      144,
+      60
+     ]
+    },
+    {
+     "id": "notify",
+     "type": "backend",
+     "label": "notify",
+     "size": [
+      144,
+      60
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "id": "c0",
+     "from": "desktop",
+     "to": "gateway",
+     "label": "Fetch data"
+    },
+    {
+     "id": "c1",
+     "from": "mobile",
+     "to": "gateway",
+     "label": "Fetch data"
+    },
+    {
+     "id": "c2",
+     "from": "gateway",
+     "to": "render",
+     "label": "Fetch data"
+    },
+    {
+     "id": "c3",
+     "from": "gateway",
+     "to": "auth",
+     "label": "Fetch data"
+    },
+    {
+     "id": "c4",
+     "from": "render",
+     "to": "store",
+     "label": "Fetch data"
+    },
+    {
+     "id": "c5",
+     "from": "auth",
+     "to": "store",
+     "label": "Fetch data"
+    },
+    {
+     "id": "c6",
+     "from": "timer",
+     "to": "store",
+     "label": "Fetch data"
+    },
+    {
+     "id": "c8",
+     "from": "batch",
+     "to": "update",
+     "label": "Fetch data"
+    },
+    {
+     "id": "c9",
+     "from": "update",
+     "to": "objects",
+     "label": "Fetch data"
+    },
+    {
+     "id": "c10",
+     "from": "update",
+     "to": "store",
+     "label": "Fetch data"
+    },
+    {
+     "id": "c11",
+     "from": "update",
+     "to": "notify",
+     "label": "Fetch data"
+    },
+    {
+     "id": "c12",
+     "from": "render",
+     "to": "objects",
+     "label": "Fetch data"
+    },
+    {
+     "id": "c13",
+     "from": "timer",
+     "to": "notify",
+     "label": "Fetch data"
+    }
+   ],
+   "boundaries": [
+    {
+     "label": "Group 0",
+     "kind": "region",
+     "wraps": [
+      "gateway",
+      "render",
+      "auth",
+      "timer",
+      "batch",
+      "update",
+      "mobile"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-peripheral",
+  "source": "random search; frame-attachment-placement.mjs#peripheralFramePlacement; the rim refitted by clearBypasses",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "m0",
+     "type": "cloud",
+     "label": "Auth"
+    },
+    {
+     "id": "m1",
+     "type": "cloud",
+     "label": "CDN"
+    },
+    {
+     "id": "m2",
+     "type": "frontend",
+     "label": "Feature flags"
+    },
+    {
+     "id": "m3",
+     "type": "backend",
+     "label": "Payment orchestration"
+    },
+    {
+     "id": "m4",
+     "type": "security",
+     "label": "M4",
+     "sublabel": "async replication"
+    },
+    {
+     "id": "m5",
+     "type": "backend",
+     "label": "M5"
+    },
+    {
+     "id": "o0",
+     "type": "backend",
+     "label": "Notification service"
+    },
+    {
+     "id": "o1",
+     "type": "cloud",
+     "label": "O1",
+     "sublabel": "publishes order events"
+    }
+   ],
+   "connections": [
+    {
+     "from": "m0",
+     "to": "m1"
+    },
+    {
+     "from": "m0",
+     "to": "m2"
+    },
+    {
+     "from": "m0",
+     "to": "m3"
+    },
+    {
+     "from": "m0",
+     "to": "m4"
+    },
+    {
+     "from": "m4",
+     "to": "m5"
+    },
+    {
+     "from": "o0",
+     "to": "m4"
+    },
+    {
+     "from": "m0",
+     "to": "o1"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Private subnet 0",
+     "wraps": [
+      "m0",
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m5"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-spine-fan",
+  "source": "random edits of a document of the upstream test suite; structured-subtree-candidates.mjs#spineFanOutCandidates",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Independent branches",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "caller",
+     "label": "caller",
+     "type": "backend"
+    },
+    {
+     "id": "entry",
+     "label": "entry",
+     "type": "backend"
+    },
+    {
+     "id": "hub",
+     "label": "hub",
+     "type": "backend"
+    },
+    {
+     "id": "a",
+     "label": "a",
+     "type": "backend"
+    },
+    {
+     "id": "peer",
+     "label": "peer",
+     "type": "backend"
+    },
+    {
+     "id": "c",
+     "label": "c",
+     "type": "backend"
+    },
+    {
+     "id": "queue",
+     "label": "queue",
+     "type": "backend"
+    },
+    {
+     "id": "worker",
+     "label": "worker",
+     "type": "backend"
+    },
+    {
+     "id": "channel",
+     "label": "channel",
+     "type": "backend"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Application",
+     "wraps": [
+      "entry",
+      "hub",
+      "a",
+      "peer",
+      "c",
+      "queue",
+      "worker"
+     ],
+     "pad": 272
+    }
+   ],
+   "connections": [
+    {
+     "from": "caller",
+     "to": "entry",
+     "label": "Request",
+     "variant": "emphasis"
+    },
+    {
+     "from": "entry",
+     "to": "hub",
+     "label": "Dispatch",
+     "variant": "emphasis"
+    },
+    {
+     "from": "entry",
+     "to": "caller",
+     "label": "Result"
+    },
+    {
+     "from": "hub",
+     "to": "a",
+     "label": "Check",
+     "variant": "emphasis"
+    },
+    {
+     "from": "hub",
+     "to": "c",
+     "label": "Reserve"
+    },
+    {
+     "from": "hub",
+     "to": "peer",
+     "label": "Start",
+     "variant": "emphasis"
+    },
+    {
+     "from": "peer",
+     "to": "channel",
+     "label": "Send",
+     "variant": "emphasis"
+    },
+    {
+     "from": "channel",
+     "to": "peer",
+     "label": "Response",
+     "variant": "dashed"
+    },
+    {
+     "from": "peer",
+     "to": "hub",
+     "label": "Done",
+     "variant": "dashed"
+    },
+    {
+     "from": "hub",
+     "to": "queue",
+     "label": "Publish",
+     "variant": "dashed"
+    },
+    {
+     "from": "queue",
+     "to": "worker",
+     "label": "Consume",
+     "variant": "dashed"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-bands",
+  "source": "random search; banded-frames.mjs: front groups and cards above and below a service frame",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "o0",
+     "type": "cloud",
+     "label": "Auth"
+    },
+    {
+     "id": "s0",
+     "type": "cloud",
+     "label": "Search index"
+    },
+    {
+     "id": "s1",
+     "type": "backend",
+     "label": "Audit log",
+     "sublabel": "reads"
+    },
+    {
+     "id": "s2",
+     "type": "frontend",
+     "label": "Search index"
+    },
+    {
+     "id": "s3",
+     "type": "external",
+     "label": "Auth"
+    },
+    {
+     "id": "s4",
+     "type": "messagebus",
+     "label": "S4"
+    },
+    {
+     "id": "s5",
+     "type": "cloud",
+     "label": "Payment orchestration"
+    },
+    {
+     "id": "s6",
+     "type": "backend",
+     "label": "Search index"
+    },
+    {
+     "id": "s7",
+     "type": "database",
+     "label": "S7"
+    },
+    {
+     "id": "g0x0",
+     "type": "database",
+     "label": "Audit log"
+    },
+    {
+     "id": "g1x0",
+     "type": "backend",
+     "label": "Audit log"
+    },
+    {
+     "id": "o1",
+     "type": "messagebus",
+     "label": "O1",
+     "sublabel": "gRPC"
+    }
+   ],
+   "connections": [
+    {
+     "from": "g0x0",
+     "to": "s6",
+     "variant": "dashed"
+    },
+    {
+     "from": "s5",
+     "to": "g1x0"
+    },
+    {
+     "from": "s0",
+     "to": "s1"
+    },
+    {
+     "from": "s2",
+     "to": "s1"
+    },
+    {
+     "from": "s3",
+     "to": "s4"
+    },
+    {
+     "from": "s4",
+     "to": "s5"
+    },
+    {
+     "from": "s6",
+     "to": "s7"
+    },
+    {
+     "from": "o0",
+     "to": "g1x0"
+    },
+    {
+     "from": "s3",
+     "to": "o1"
+    },
+    {
+     "from": "s0",
+     "to": "s3"
+    },
+    {
+     "from": "s4",
+     "to": "s3"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Core 0",
+     "wraps": [
+      "s0",
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5",
+      "s6",
+      "s7"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Data plane 1",
+     "wraps": [
+      "g0x0"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Edge zone 2",
+     "wraps": [
+      "g1x0"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-adjacent-returns",
+  "source": "random edits of a document of the upstream test suite; frame-attachment-lanes.mjs#adjacentFrameReturns",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "client",
+     "type": "security",
+     "label": "Feature flags"
+    },
+    {
+     "id": "gw",
+     "type": "cloud",
+     "label": "Order fulfilment service"
+    },
+    {
+     "id": "auth",
+     "type": "security",
+     "label": "Session store"
+    },
+    {
+     "id": "orch",
+     "type": "backend",
+     "label": "CDN",
+     "sublabel": "gRPC"
+    },
+    {
+     "id": "w0",
+     "type": "external",
+     "label": "W0"
+    },
+    {
+     "id": "w1",
+     "type": "security",
+     "label": "Session store"
+    }
+   ],
+   "connections": [
+    {
+     "from": "client",
+     "to": "gw"
+    },
+    {
+     "from": "gw",
+     "to": "auth"
+    },
+    {
+     "from": "auth",
+     "to": "orch"
+    },
+    {
+     "from": "orch",
+     "to": "w0"
+    },
+    {
+     "from": "w0",
+     "to": "orch"
+    },
+    {
+     "from": "w0",
+     "to": "auth"
+    },
+    {
+     "from": "orch",
+     "to": "w1"
+    },
+    {
+     "from": "w1",
+     "to": "orch"
+    },
+    {
+     "from": "w1",
+     "to": "auth"
+    },
+    {
+     "from": "auth",
+     "to": "gw"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Workers 0",
+     "wraps": [
+      "gw",
+      "auth",
+      "orch"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Private subnet 1",
+     "wraps": [
+      "w0",
+      "w1"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-hub-leaves",
+  "source": "random search; frame-attachment-lanes.mjs#sharedHubPlacement with leaves outside the frames",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "hub",
+     "type": "database",
+     "label": "Billing worker"
+    },
+    {
+     "id": "a0",
+     "type": "messagebus",
+     "label": "Session store"
+    },
+    {
+     "id": "a1",
+     "type": "frontend",
+     "label": "A1"
+    },
+    {
+     "id": "b0",
+     "type": "database",
+     "label": "B0"
+    },
+    {
+     "id": "b1",
+     "type": "cloud",
+     "label": "Search index",
+     "sublabel": "token exchange"
+    },
+    {
+     "id": "b2",
+     "type": "backend",
+     "label": "B2"
+    },
+    {
+     "id": "l0",
+     "type": "security",
+     "label": "CDN"
+    },
+    {
+     "id": "l1",
+     "type": "security",
+     "label": "Billing worker"
+    },
+    {
+     "id": "l2",
+     "type": "external",
+     "label": "Orders",
+     "sublabel": "publishes order events"
+    }
+   ],
+   "connections": [
+    {
+     "from": "hub",
+     "to": "b0"
+    },
+    {
+     "from": "b2",
+     "to": "hub"
+    },
+    {
+     "from": "hub",
+     "to": "a0"
+    },
+    {
+     "from": "a1",
+     "to": "hub"
+    },
+    {
+     "from": "b2",
+     "to": "l2"
+    },
+    {
+     "from": "l0",
+     "to": "b0",
+     "variant": "emphasis"
+    },
+    {
+     "from": "b1",
+     "to": "l1",
+     "variant": "security"
+    },
+    {
+     "from": "hub",
+     "to": "b1"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Data plane 0",
+     "wraps": [
+      "a0",
+      "a1"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Private subnet 1",
+     "wraps": [
+      "b0",
+      "b1",
+      "b2",
+      "l1"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-lane-drops",
+  "source": "random search; frame-lane-placement.mjs: drops and side gaps",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Automatic",
+    "output": "auto.html"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "o1",
+     "type": "cloud",
+     "label": "Queue"
+    },
+    {
+     "id": "a0",
+     "type": "security",
+     "label": "Session store"
+    },
+    {
+     "id": "l2",
+     "type": "security",
+     "label": "Search index"
+    },
+    {
+     "id": "hub",
+     "type": "backend",
+     "label": "Billing worker"
+    },
+    {
+     "id": "o0",
+     "type": "external",
+     "label": "Orders"
+    },
+    {
+     "id": "l3",
+     "type": "database",
+     "label": "L3"
+    },
+    {
+     "id": "b1",
+     "type": "backend",
+     "label": "CDN"
+    },
+    {
+     "id": "b0",
+     "type": "frontend",
+     "label": "B0"
+    },
+    {
+     "id": "a1",
+     "type": "backend",
+     "label": "A1"
+    },
+    {
+     "id": "l1",
+     "type": "external",
+     "label": "L1",
+     "sublabel": "gRPC"
+    },
+    {
+     "id": "l0",
+     "type": "backend",
+     "label": "L0"
+    }
+   ],
+   "connections": [
+    {
+     "from": "hub",
+     "to": "a0"
+    },
+    {
+     "from": "hub",
+     "to": "a1"
+    },
+    {
+     "from": "b0",
+     "to": "hub"
+    },
+    {
+     "from": "b1",
+     "to": "hub"
+    },
+    {
+     "from": "o0",
+     "to": "hub"
+    },
+    {
+     "from": "hub",
+     "to": "o1"
+    },
+    {
+     "from": "l0",
+     "to": "a1"
+    },
+    {
+     "from": "b1",
+     "to": "l1"
+    },
+    {
+     "from": "b1",
+     "to": "l2"
+    },
+    {
+     "from": "l3",
+     "to": "o1"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Data plane 0",
+     "wraps": [
+      "a0",
+      "a1"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Core 1",
+     "wraps": [
+      "b0",
+      "b1",
+      "l3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-between-rows",
+  "source": "random search; frame-attachment-lanes.mjs: peers above and below one frame",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "m0",
+     "type": "frontend",
+     "label": "Billing worker",
+     "sublabel": "HTTPS"
+    },
+    {
+     "id": "m1",
+     "type": "security",
+     "label": "Session store"
+    },
+    {
+     "id": "m2",
+     "type": "backend",
+     "label": "Orders"
+    },
+    {
+     "id": "m3",
+     "type": "cloud",
+     "label": "Orders"
+    },
+    {
+     "id": "o0",
+     "type": "frontend",
+     "label": "Feature flags",
+     "sublabel": "writes"
+    },
+    {
+     "id": "o1",
+     "type": "external",
+     "label": "Billing worker"
+    },
+    {
+     "id": "o2",
+     "type": "frontend",
+     "label": "O2"
+    }
+   ],
+   "connections": [
+    {
+     "from": "m1",
+     "to": "o0"
+    },
+    {
+     "from": "m3",
+     "to": "o2"
+    },
+    {
+     "from": "m0",
+     "to": "o2"
+    },
+    {
+     "from": "o2",
+     "to": "m3"
+    },
+    {
+     "from": "o0",
+     "to": "m3"
+    },
+    {
+     "from": "o2",
+     "to": "m1"
+    },
+    {
+     "from": "o1",
+     "to": "m1"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Private subnet 0",
+     "wraps": [
+      "m0",
+      "m1",
+      "m2",
+      "m3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-leaf-attachments",
+  "source": "random edits of a document of the upstream test suite; frame-attachment-placement.mjs: several attachments and a single leaf",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "m0",
+     "type": "messagebus",
+     "label": "Reporting database"
+    },
+    {
+     "id": "m1",
+     "type": "cloud",
+     "label": "CDN"
+    },
+    {
+     "id": "m2",
+     "type": "database",
+     "label": "Audit log"
+    },
+    {
+     "id": "m3",
+     "type": "messagebus",
+     "label": "Orders"
+    },
+    {
+     "id": "o0",
+     "type": "security",
+     "label": "O0"
+    },
+    {
+     "id": "o1",
+     "type": "database",
+     "label": "O1"
+    },
+    {
+     "id": "o2",
+     "type": "backend",
+     "label": "O2"
+    },
+    {
+     "id": "x6",
+     "type": "backend",
+     "label": "Extra x6"
+    }
+   ],
+   "connections": [
+    {
+     "from": "o0",
+     "to": "m2"
+    },
+    {
+     "from": "m3",
+     "to": "o0",
+     "label": "writes"
+    },
+    {
+     "from": "o0",
+     "to": "m1"
+    },
+    {
+     "from": "m0",
+     "to": "o1"
+    },
+    {
+     "from": "o1",
+     "to": "m2"
+    },
+    {
+     "from": "o1",
+     "to": "m0"
+    },
+    {
+     "from": "m1",
+     "to": "o1",
+     "label": "reads"
+    },
+    {
+     "from": "m3",
+     "to": "o2",
+     "label": "async replication"
+    },
+    {
+     "from": "m1",
+     "to": "o2"
+    },
+    {
+     "from": "m0",
+     "to": "m1"
+    },
+    {
+     "from": "m2",
+     "to": "o0"
+    },
+    {
+     "from": "x6",
+     "to": "m2"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Data plane 0",
+     "wraps": [
+      "m0",
+      "m1"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-return-order",
+  "source": "random edits of a document of the upstream test suite; frame-attachment-lanes.mjs: the order of the returns",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Service groups",
+    "quality_profile": "showcase",
+    "output": "services.html"
+   },
+   "components": [
+    {
+     "id": "app",
+     "label": "app",
+     "type": "backend"
+    },
+    {
+     "id": "site",
+     "label": "site",
+     "type": "backend"
+    },
+    {
+     "id": "api",
+     "label": "api",
+     "type": "backend"
+    },
+    {
+     "id": "jobs",
+     "label": "jobs",
+     "type": "backend"
+    },
+    {
+     "id": "read",
+     "label": "read",
+     "type": "backend"
+    },
+    {
+     "id": "post",
+     "label": "post",
+     "type": "backend"
+    },
+    {
+     "id": "send",
+     "label": "send",
+     "type": "backend"
+    },
+    {
+     "id": "query",
+     "label": "query",
+     "type": "backend"
+    },
+    {
+     "id": "publish",
+     "label": "publish",
+     "type": "backend"
+    },
+    {
+     "id": "store",
+     "label": "store",
+     "type": "backend"
+    },
+    {
+     "id": "cli",
+     "label": "cli",
+     "type": "backend"
+    },
+    {
+     "id": "archive",
+     "label": "archive",
+     "type": "backend"
+    }
+   ],
+   "connections": [
+    {
+     "from": "store",
+     "to": "app",
+     "label": "Event"
+    },
+    {
+     "from": "store",
+     "to": "site",
+     "label": "Event"
+    },
+    {
+     "from": "store",
+     "to": "api",
+     "label": "Event"
+    },
+    {
+     "from": "store",
+     "to": "jobs",
+     "label": "Event"
+    },
+    {
+     "from": "store",
+     "to": "read",
+     "label": "Event"
+    },
+    {
+     "from": "store",
+     "to": "post",
+     "label": "Event"
+    },
+    {
+     "from": "store",
+     "to": "send",
+     "label": "Event"
+    },
+    {
+     "from": "store",
+     "to": "query",
+     "label": "Event"
+    },
+    {
+     "from": "store",
+     "to": "publish",
+     "label": "Event"
+    },
+    {
+     "from": "publish",
+     "to": "archive",
+     "label": "Event"
+    },
+    {
+     "from": "query",
+     "to": "cli",
+     "label": "Event"
+    }
+   ],
+   "boundaries": [
+    {
+     "label": "Group 0",
+     "kind": "region",
+     "wraps": [
+      "app",
+      "site",
+      "api",
+      "jobs"
+     ]
+    },
+    {
+     "label": "Group 1",
+     "kind": "region",
+     "wraps": [
+      "read",
+      "post",
+      "send"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-trunk-spill",
+  "source": "PORT-058 plan review; five services on three stores: hub-trunks.mjs#assignPorts with spill, #assignLanes",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "trunks-standard",
+    "output": "x.html",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "api",
+     "type": "backend",
+     "label": "API"
+    },
+    {
+     "id": "worker",
+     "type": "backend",
+     "label": "WORKER"
+    },
+    {
+     "id": "cron",
+     "type": "backend",
+     "label": "CRON"
+    },
+    {
+     "id": "billing",
+     "type": "backend",
+     "label": "BILLING"
+    },
+    {
+     "id": "notify",
+     "type": "backend",
+     "label": "NOTIFY"
+    },
+    {
+     "id": "pg",
+     "type": "backend",
+     "label": "PG"
+    },
+    {
+     "id": "redis",
+     "type": "backend",
+     "label": "REDIS"
+    },
+    {
+     "id": "kafka",
+     "type": "backend",
+     "label": "KAFKA"
+    }
+   ],
+   "connections": [
+    {
+     "from": "api",
+     "to": "pg"
+    },
+    {
+     "from": "api",
+     "to": "redis"
+    },
+    {
+     "from": "api",
+     "to": "kafka"
+    },
+    {
+     "from": "worker",
+     "to": "pg"
+    },
+    {
+     "from": "worker",
+     "to": "redis"
+    },
+    {
+     "from": "worker",
+     "to": "kafka"
+    },
+    {
+     "from": "cron",
+     "to": "pg"
+    },
+    {
+     "from": "cron",
+     "to": "redis"
+    },
+    {
+     "from": "cron",
+     "to": "kafka"
+    },
+    {
+     "from": "billing",
+     "to": "pg"
+    },
+    {
+     "from": "billing",
+     "to": "redis"
+    },
+    {
+     "from": "billing",
+     "to": "kafka"
+    },
+    {
+     "from": "notify",
+     "to": "pg"
+    },
+    {
+     "from": "notify",
+     "to": "redis"
+    },
+    {
+     "from": "notify",
+     "to": "kafka"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-spine-bands",
+  "source": "random edits of a document of the upstream test suite; frame-spine.mjs: placed bands",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Automatic",
+    "output": "auto.html"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "s0",
+     "type": "database",
+     "label": "S0"
+    },
+    {
+     "id": "s1",
+     "type": "messagebus",
+     "label": "Notification service",
+     "sublabel": "token exchange"
+    },
+    {
+     "id": "s2",
+     "type": "security",
+     "label": "CDN"
+    },
+    {
+     "id": "l0",
+     "type": "database",
+     "label": "Search index"
+    },
+    {
+     "id": "l1",
+     "type": "database",
+     "label": "L1",
+     "sublabel": "publishes order events"
+    },
+    {
+     "id": "l2",
+     "type": "external",
+     "label": "L2"
+    }
+   ],
+   "connections": [
+    {
+     "from": "s0",
+     "to": "s1"
+    },
+    {
+     "from": "s1",
+     "to": "l0"
+    },
+    {
+     "from": "s1",
+     "to": "l1"
+    },
+    {
+     "from": "s2",
+     "to": "l2",
+     "variant": "security"
+    },
+    {
+     "from": "s2",
+     "to": "s0"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Edge zone 0",
+     "wraps": [
+      "s0",
+      "s1"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Edge zone 1",
+     "wraps": [
+      "s2",
+      "l2"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-trunk-frames",
+  "source": "random search; hub-trunks.mjs with frames",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "pre",
+     "type": "frontend",
+     "label": "PRE"
+    },
+    {
+     "id": "h0",
+     "type": "database",
+     "label": "Gateway"
+    },
+    {
+     "id": "h1",
+     "type": "messagebus",
+     "label": "H1"
+    },
+    {
+     "id": "t0",
+     "type": "database",
+     "label": "T0"
+    },
+    {
+     "id": "t1",
+     "type": "frontend",
+     "label": "Notification service"
+    },
+    {
+     "id": "t2",
+     "type": "messagebus",
+     "label": "Session store"
+    },
+    {
+     "id": "r0",
+     "type": "database",
+     "label": "R0"
+    }
+   ],
+   "connections": [
+    {
+     "from": "pre",
+     "to": "h0"
+    },
+    {
+     "from": "pre",
+     "to": "h1"
+    },
+    {
+     "from": "h0",
+     "to": "t0"
+    },
+    {
+     "from": "h0",
+     "to": "t1"
+    },
+    {
+     "from": "h0",
+     "to": "t2"
+    },
+    {
+     "from": "h1",
+     "to": "t0"
+    },
+    {
+     "from": "h1",
+     "to": "t1"
+    },
+    {
+     "from": "h1",
+     "to": "t2"
+    },
+    {
+     "from": "t1",
+     "to": "r0"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-sized-cards",
+  "source": "random edits of a document of the upstream test suite; architecture-output.mjs: authored sizes, so no data-reader-fit-cards",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Task lookup",
+    "quality_profile": "showcase",
+    "output": "services.html"
+   },
+   "components": [
+    {
+     "id": "api",
+     "type": "backend",
+     "label": "api",
+     "sublabel": "Service"
+    },
+    {
+     "id": "auth",
+     "type": "backend",
+     "label": "Reporting database",
+     "sublabel": "Service",
+     "size": [
+      128,
+      60
+     ]
+    },
+    {
+     "id": "file",
+     "type": "backend",
+     "label": "file",
+     "sublabel": "Service",
+     "size": [
+      150,
+      70
+     ]
+    },
+    {
+     "id": "filter",
+     "type": "backend",
+     "label": "filter",
+     "sublabel": "Service"
+    }
+   ],
+   "connections": [
+    {
+     "from": "api",
+     "to": "auth"
+    },
+    {
+     "from": "api",
+     "to": "file"
+    },
+    {
+     "from": "api",
+     "to": "filter"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "cyan",
+     "title": "Lookup",
+     "items": [
+      "Read a task."
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-fit-cards",
+  "source": "upstream test suite; architecture-output.mjs: data-reader-fit-cards",
+  "reach": "data-reader-fit-cards",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Task lookup",
+    "quality_profile": "showcase",
+    "output": "services.html"
+   },
+   "components": [
+    {
+     "id": "cli",
+     "type": "backend",
+     "label": "cli",
+     "sublabel": "Service"
+    },
+    {
+     "id": "api",
+     "type": "backend",
+     "label": "api",
+     "sublabel": "Service"
+    },
+    {
+     "id": "auth",
+     "type": "backend",
+     "label": "auth",
+     "sublabel": "Service"
+    },
+    {
+     "id": "file",
+     "type": "backend",
+     "label": "file",
+     "sublabel": "Service"
+    },
+    {
+     "id": "filter",
+     "type": "backend",
+     "label": "filter",
+     "sublabel": "Service"
+    }
+   ],
+   "connections": [
+    {
+     "from": "cli",
+     "to": "api",
+     "label": "Read"
+    },
+    {
+     "from": "api",
+     "to": "auth",
+     "label": "Read"
+    },
+    {
+     "from": "api",
+     "to": "file",
+     "label": "Read"
+    },
+    {
+     "from": "api",
+     "to": "filter",
+     "label": "Read"
+    },
+    {
+     "from": "api",
+     "to": "cli",
+     "label": "Read"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "cyan",
+     "title": "Lookup",
+     "items": [
+      "Read a task."
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-unknown-wrap",
+  "source": "PORT-058 implementation review; compress-frames.mjs#stackFrames with a boundary around a card that does not exist",
+  "reach": "architecture/unknown-boundary-member",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "g0x0",
+     "type": "security",
+     "label": "Notification service"
+    },
+    {
+     "id": "g1x0",
+     "type": "security",
+     "label": "Billing worker"
+    },
+    {
+     "id": "g2x0",
+     "type": "frontend",
+     "label": "Gateway"
+    },
+    {
+     "id": "g2x1",
+     "type": "external",
+     "label": "CDN"
+    },
+    {
+     "id": "g3x0",
+     "type": "security",
+     "label": "Billing worker",
+     "sublabel": "writes"
+    },
+    {
+     "id": "g3x1",
+     "type": "backend",
+     "label": "G3X1"
+    },
+    {
+     "id": "g3x2",
+     "type": "backend",
+     "label": "Auth"
+    }
+   ],
+   "connections": [
+    {
+     "from": "g0x0",
+     "to": "g1x0",
+     "label": "token exchange"
+    },
+    {
+     "from": "g1x0",
+     "to": "g2x0",
+     "label": "async replication"
+    },
+    {
+     "from": "g1x0",
+     "to": "g2x1"
+    },
+    {
+     "from": "g1x0",
+     "to": "g3x0",
+     "label": "reads"
+    },
+    {
+     "from": "g1x0",
+     "to": "g3x1",
+     "label": "reads"
+    },
+    {
+     "from": "g1x0",
+     "to": "g3x2",
+     "label": "HTTPS"
+    },
+    {
+     "from": "g2x1",
+     "to": "g3x0"
+    },
+    {
+     "from": "g3x2",
+     "to": "g3x1",
+     "variant": "emphasis"
+    },
+    {
+     "from": "g2x1",
+     "to": "g1x0",
+     "label": "token exchange"
+    },
+    {
+     "from": "g0x0",
+     "to": "g2x0",
+     "label": "gRPC"
+    },
+    {
+     "from": "g3x1",
+     "to": "g0x0",
+     "label": "token exchange"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Core 0",
+     "wraps": [
+      "g0x0"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Core 1",
+     "wraps": [
+      "g1x0",
+      "missing"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Core 2",
+     "wraps": [
+      "g2x0",
+      "g2x1"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Data plane 3",
+     "wraps": [
+      "g3x0",
+      "g3x1",
+      "g3x2"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-repeated-id",
+  "source": "PORT-058 implementation review; compress-frames.mjs#stackFrames with two cards with one id",
+  "reach": "layout/constraint",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "g0x0",
+     "type": "backend",
+     "label": "Orders"
+    },
+    {
+     "id": "g0x1",
+     "type": "database",
+     "label": "CDN"
+    },
+    {
+     "id": "g0x2",
+     "type": "cloud",
+     "label": "Orders"
+    },
+    {
+     "id": "g1x0",
+     "type": "backend",
+     "label": "Billing worker"
+    },
+    {
+     "id": "g2x0",
+     "type": "cloud",
+     "label": "Session store"
+    },
+    {
+     "id": "g2x1",
+     "type": "security",
+     "label": "Search index"
+    },
+    {
+     "id": "g3x0",
+     "type": "external",
+     "label": "CDN"
+    },
+    {
+     "id": "g4x0",
+     "type": "frontend",
+     "label": "Notification service"
+    },
+    {
+     "id": "g4x1",
+     "type": "external",
+     "label": "Queue",
+     "sublabel": "gRPC"
+    },
+    {
+     "id": "g4x2",
+     "type": "frontend",
+     "label": "Feature flags"
+    },
+    {
+     "id": "g4x3",
+     "type": "messagebus",
+     "label": "Session store"
+    },
+    {
+     "id": "g0x1",
+     "type": "database",
+     "label": "CDN"
+    }
+   ],
+   "connections": [
+    {
+     "from": "g1x0",
+     "to": "g3x0"
+    },
+    {
+     "from": "g4x0",
+     "to": "g2x0"
+    },
+    {
+     "from": "g3x0",
+     "to": "g4x3"
+    },
+    {
+     "from": "g1x0",
+     "to": "g4x0"
+    },
+    {
+     "from": "g1x0",
+     "to": "g2x0"
+    },
+    {
+     "from": "g0x2",
+     "to": "g1x0"
+    },
+    {
+     "from": "g3x0",
+     "to": "g4x1"
+    },
+    {
+     "from": "g4x3",
+     "to": "g4x1"
+    },
+    {
+     "from": "g3x0",
+     "to": "g4x2"
+    },
+    {
+     "from": "g3x0",
+     "to": "g4x0"
+    },
+    {
+     "from": "g1x0",
+     "to": "g2x1"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Edge zone 0",
+     "wraps": [
+      "g0x0",
+      "g0x1",
+      "g0x2"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Private subnet 1",
+     "wraps": [
+      "g1x0"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Edge zone 2",
+     "wraps": [
+      "g2x0",
+      "g2x1"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Core 3",
+     "wraps": [
+      "g3x0"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Private subnet 4",
+     "wraps": [
+      "g4x0",
+      "g4x1",
+      "g4x2",
+      "g4x3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "auto-stacked-banks",
+  "source": "PORT-058 implementation review; clients, services and three stores in frames: hub-trunks.mjs#stackBanks",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Three-bank hub trunks",
+    "output": "out.html"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "c1",
+     "type": "frontend",
+     "label": "Web"
+    },
+    {
+     "id": "c2",
+     "type": "frontend",
+     "label": "Mobile"
+    },
+    {
+     "id": "s1",
+     "type": "backend",
+     "label": "Orders"
+    },
+    {
+     "id": "s2",
+     "type": "backend",
+     "label": "Billing"
+    },
+    {
+     "id": "d1",
+     "type": "database",
+     "label": "Primary DB"
+    },
+    {
+     "id": "d2",
+     "type": "database",
+     "label": "Cache"
+    },
+    {
+     "id": "d3",
+     "type": "messagebus",
+     "label": "Events"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Clients",
+     "wraps": [
+      "c1",
+      "c2"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Services",
+     "wraps": [
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Data",
+     "wraps": [
+      "d1",
+      "d2",
+      "d3"
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "c1",
+     "to": "s1",
+     "label": "HTTP"
+    },
+    {
+     "from": "c1",
+     "to": "s2",
+     "label": "HTTP"
+    },
+    {
+     "from": "c2",
+     "to": "s2",
+     "label": "gRPC"
+    },
+    {
+     "from": "s1",
+     "to": "d1",
+     "label": "SQL"
+    },
+    {
+     "from": "s1",
+     "to": "d2",
+     "label": "Get"
+    },
+    {
+     "from": "s1",
+     "to": "d3",
+     "label": "Pub"
+    },
+    {
+     "from": "s2",
+     "to": "d1",
+     "label": "SQL"
+    },
+    {
+     "from": "s2",
+     "to": "d2",
+     "label": "Get"
+    },
+    {
+     "from": "s2",
+     "to": "d3",
+     "label": "Pub"
+    }
+   ]
+  }
  }
 ]

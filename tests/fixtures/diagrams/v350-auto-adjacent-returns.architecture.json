@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Automatic",
+    "output": "auto.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "security",
+      "label": "Feature flags"
+    },
+    {
+      "id": "gw",
+      "type": "cloud",
+      "label": "Order fulfilment service"
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Session store"
+    },
+    {
+      "id": "orch",
+      "type": "backend",
+      "label": "CDN",
+      "sublabel": "gRPC"
+    },
+    {
+      "id": "w0",
+      "type": "external",
+      "label": "W0"
+    },
+    {
+      "id": "w1",
+      "type": "security",
+      "label": "Session store"
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "gw"
+    },
+    {
+      "from": "gw",
+      "to": "auth"
+    },
+    {
+      "from": "auth",
+      "to": "orch"
+    },
+    {
+      "from": "orch",
+      "to": "w0"
+    },
+    {
+      "from": "w0",
+      "to": "orch"
+    },
+    {
+      "from": "w0",
+      "to": "auth"
+    },
+    {
+      "from": "orch",
+      "to": "w1"
+    },
+    {
+      "from": "w1",
+      "to": "orch"
+    },
+    {
+      "from": "w1",
+      "to": "auth"
+    },
+    {
+      "from": "auth",
+      "to": "gw"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Workers 0",
+      "wraps": [
+        "gw",
+        "auth",
+        "orch"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Private subnet 1",
+      "wraps": [
+        "w0",
+        "w1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Service groups",
+    "quality_profile": "standard",
+    "output": "services.html"
+  },
+  "components": [
+    {
+      "id": "client",
+      "label": "client",
+      "type": "backend"
+    },
+    {
+      "id": "gateway",
+      "label": "gateway",
+      "type": "backend"
+    },
+    {
+      "id": "engine",
+      "label": "engine",
+      "type": "backend"
+    },
+    {
+      "id": "broker",
+      "label": "broker",
+      "type": "backend"
+    },
+    {
+      "id": "cache",
+      "label": "cache",
+      "type": "backend"
+    },
+    {
+      "id": "editor",
+      "label": "editor",
+      "type": "backend"
+    },
+    {
+      "id": "viewer",
+      "label": "viewer",
+      "type": "backend"
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "gateway"
+    },
+    {
+      "from": "gateway",
+      "to": "client"
+    },
+    {
+      "from": "gateway",
+      "to": "engine"
+    },
+    {
+      "from": "engine",
+      "to": "broker"
+    },
+    {
+      "from": "engine",
+      "to": "cache"
+    },
+    {
+      "from": "broker",
+      "to": "gateway"
+    },
+    {
+      "from": "broker",
+      "to": "editor"
+    },
+    {
+      "from": "editor",
+      "to": "broker"
+    },
+    {
+      "from": "editor",
+      "to": "gateway"
+    },
+    {
+      "from": "viewer",
+      "to": "broker"
+    },
+    {
+      "from": "broker",
+      "to": "viewer"
+    },
+    {
+      "from": "viewer",
+      "to": "gateway"
+    }
+  ],
+  "boundaries": [
+    {
+      "label": "Group 0",
+      "kind": "region",
+      "wraps": [
+        "gateway",
+        "engine",
+        "broker"
+      ]
+    },
+    {
+      "label": "Group 1",
+      "kind": "region",
+      "wraps": [
+        "editor",
+        "viewer"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Component ids must be unique.",
+    "subject": {
+      "diagramType": "architecture",
+      "path": "/components/11/id"
+    },
+    "evidence": {
+      "duplicateId": "g0x1",
+      "firstPath": "/components/1/id",
+      "duplicatePath": "/components/11/id"
+    },
+    "supportedFixes": []
+  }
+]

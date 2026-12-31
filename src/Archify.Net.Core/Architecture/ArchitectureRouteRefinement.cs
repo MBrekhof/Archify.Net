@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// architecture-route-refinement.mjs at v3.3.5 (createRouteRefinements): the route refinements after placement.
+// architecture-route-refinement.mjs at v3.5.0 (createRouteRefinements): the route refinements after placement.
 public sealed partial class ArchitectureCompiler
 {
     // A route that obscures pinned labels: `{ relation, points, blocked }`.
@@ -18,6 +18,47 @@ public sealed partial class ArchitectureCompiler
     Func<ArchScene, bool> FinishedLabelCheck(ArchScene scene) =>
         CandidateLabelCheck(scene, next => DrawnLabelProblems(next, checkDrawnOwnership: true, checkTitleStrokes: true));
 
+    // Measure the settled widths, including columns widened for their text.
+    // Try the existing port and grid search with a full bypass lane only when
+    // needed. Keep the valid baseline if the graph has no such corridor.
+    Placed ClearBypasses(Placed finished)
+    {
+        const double gap = RoutingGeometry.READABLE_FRAME_GAP;
+        var (initial, candidate) = finished;
+        bool ClearsCards(SceneRoute route) => RoutingGeometry.ClearsBypass(initial.Boxes, route.Relation, route.Points);
+        static bool Inside(List<ArchBoundary> frames, JsonObject relation, List<Pt> points) => frames.All(frame =>
+            !frame.Wraps.Contains(relation.Str("from")!) || !frame.Wraps.Contains(relation.Str("to")!)
+            || points.All(p => p.X >= frame.X + gap && p.Y >= frame.Y + gap
+                && p.X <= frame.X + frame.Width - gap && p.Y <= frame.Y + frame.Height - gap));
+        bool Contained(List<ArchBoundary> frames) => initial.Routes.All(route => Inside(frames, route.Relation, route.Points));
+        var clear = initial.Routes.All(ClearsCards);
+        if (clear && Contained(initial.Titles.Boundaries)) return finished;
+        var frames = BoundsFor(initial.Boxes, initial.Routes);
+        var checkLabels = FinishedLabelCheck(initial);
+        if (clear && Contained(frames) && !FrameConflicts(initial.Boxes, frames))
+        {
+            // Keep a clear path in its existing lane when only the enclosing rim
+            // needs to move. Refit the title and legend before accepting the frame.
+            var refitted = ResolveConnectionComposition(initial.Boxes, candidate.PathFor, frames);
+            var next = initial with { Titles = refitted.Titles, ViewBox = refitted.ViewBox };
+            if (MeetsDesktopTextFloor(next) && checkLabels(next) && ValidatesCandidateScene(next, RouteSource.Of(candidate))) return new(next, candidate);
+        }
+        // Preserve direct links when another edge needs to change faces.
+        var reservedSides = new JsMap<JsonObject, Sides>();
+        foreach (var route in initial.Routes)
+            if (route.Points.Count == 2 && ClearsCards(route)) reservedSides.Set(route.Relation, new(
+                candidate.ConnectionEndpointSide(route.Relation, "source"), candidate.ConnectionEndpointSide(route.Relation, "target")));
+        var proposal = EvaluateCandidateScene(initial.Boxes, checkLabels, frames, (initial.RoutingOptions ?? new()) with
+        {
+            AcceptsBypass = (conn, points) => RoutingGeometry.ClearsBypass(initial.Boxes, conn, points) && Inside(frames, conn, points),
+            ReservedSides = reservedSides,
+        }, checkDesktopFloor: true, checkEnclosures: true, checkRoundedComponents: true, tryIncidentRepairs: true, earlyReject: true);
+        if (proposal is null || AddsCrossings(PlacementCandidates.MeasuredCrossingPairs(initial.Routes), proposal.Crossings)
+            || proposal.Next.Routes.Any(route => reservedSides.Has(route.Relation) && route.Points.Count > 2)
+            || !PreservesEdgeBudgets(initial, proposal.Next) || !proposal.IsValid()) return finished;
+        return proposal;
+    }
+
     Placed RetryCompactFanOut(Placed finished)
     {
         var initial = finished.Next;
@@ -26,7 +67,7 @@ public sealed partial class ArchitectureCompiler
         if (oldBudget.RoutesOverSuggestedBends == 0) return finished;
         var proposal = EvaluateCandidateScene(initial.Boxes, FinishedLabelCheck(initial),
             routingOptions: (initial.RoutingOptions ?? new()) with { SeparateRuns = true, CompactFanOutChannels = true },
-            checkDesktopFloor: true, checkEnclosures: true, checkRoundedComponents: true, tryIncidentRepairs: true);
+            checkDesktopFloor: true, checkEnclosures: true, checkRoundedComponents: true, tryIncidentRepairs: true)!;
         if (ExceedsRouteBudget(oldBudget, proposal.Budget)
             || (proposal.Budget.RoutesOverSuggestedBends == oldBudget.RoutesOverSuggestedBends
                 && proposal.Bends >= PlacementCandidates.JunctionBends(initial).Bends)
@@ -43,7 +84,7 @@ public sealed partial class ArchitectureCompiler
         if (conflicts.Count == 0) return finished;
         var proposal = EvaluateCandidateScene(initial.Boxes, FinishedLabelCheck(initial),
             routingOptions: (initial.RoutingOptions ?? new()) with { MoveLoopsFromSpine = true },
-            checkDesktopFloor: true, checkEnclosures: true, checkRoundedComponents: true);
+            checkDesktopFloor: true, checkEnclosures: true, checkRoundedComponents: true)!;
         var clearsSpine = conflicts.Any(conflict =>
         {
             var (fromSide, toSide) = proposal.Candidate.ConnectionSides(conflict.Loop);
@@ -95,7 +136,7 @@ public sealed partial class ArchitectureCompiler
         {
             routedAuthoredSideCandidates += 1;
             return EvaluateCandidateScene(boxes, checkLabels, routingOptions: new RouterOptions(SeparateRuns: true),
-                checkDesktopFloor: true, checkEnclosures: true, checkRoundedComponents: true);
+                checkDesktopFloor: true, checkEnclosures: true, checkRoundedComponents: true)!;
         }
         if (crossings.Count > 0)
         {
@@ -125,7 +166,7 @@ public sealed partial class ArchitectureCompiler
             if (remainingSideMoves-- == 0 || best.Crossings.Count == 0) break;
             routedAuthoredSideCandidates += 1;
             var proposal = EvaluateCandidateScene(sideBaseline.Next.Boxes, checkLabels, routingOptions: new RouterOptions(SeparateRuns: true, SideFor: sideFor),
-                checkDesktopFloor: true, checkEnclosures: true, checkRoundedComponents: true);
+                checkDesktopFloor: true, checkEnclosures: true, checkRoundedComponents: true)!;
             if (proposal.Crossings.Count < best.Crossings.Count && Acceptable(proposal)) best = proposal;
         }
         static double[] FoldScore(CandidateEvaluation scene) =>
@@ -217,7 +258,7 @@ public sealed partial class ArchitectureCompiler
                 routedAuthoredSideCandidates += 1;
                 var proposal = EvaluateCandidateScene(boxes, checkLabels,
                     routingOptions: (initial.RoutingOptions ?? new()) with { SeparateRuns = true }, checkDesktopFloor: true,
-                    checkEnclosures: true, checkRoundedComponents: true, tryIncidentRepairs: true, countAllCrossings: true);
+                    checkEnclosures: true, checkRoundedComponents: true, tryIncidentRepairs: true, countAllCrossings: true)!;
                 if (proposal.Budget.RoutesOverSuggestedBends >= measured.Budget.RoutesOverSuggestedBends
                     || proposal.Budget.RoutesOverSuggestedStretch > measured.Budget.RoutesOverSuggestedStretch
                     || proposal.Budget.ShortInteriorSegmentCount > measured.Budget.ShortInteriorSegmentCount

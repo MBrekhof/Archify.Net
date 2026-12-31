@@ -15,8 +15,8 @@ sealed record Placed(ArchScene Next, Router Candidate);
 // architecture-placement.mjs at v3.5.0: simplifyFinishedComposition. The other passes of createPlacementPasses are split
 // by owner: ArchitectureInitialPlacement.cs (chooseAutomaticPlacement, fixedCanvasComposition, repairFixedCanvasLabels,
 // refineStructuredPlacement, harmonizeColumnWidths), ArchitecturePasses.cs (the local refinement passes),
-// ArchitectureRouteRefinement.cs (architecture-route-refinement.mjs); evaluateCandidateScene and candidateLabelCheck are in
-// ArchitectureSceneEvaluation.cs. A pass not yet ported returns its input.
+// ArchitectureFramePasses.cs (whole frames and captions), ArchitectureRouteRefinement.cs (architecture-route-refinement.mjs);
+// evaluateCandidateScene and candidateLabelCheck are in ArchitectureSceneEvaluation.cs.
 public sealed partial class ArchitectureCompiler
 {
     // A finished-route trial changes at most two relationships. If a third
@@ -45,9 +45,10 @@ public sealed partial class ArchitectureCompiler
             : initial;
         // Route trials must pass scene validation and cannot move boxes or frame bounds.
         if (qualityProfile == "showcase" && FrameEnclosures(current.Boxes, current.Titles.Boundaries).Count > 0) return current;
-        if (largeScene && TooManyBlockedRoutes(current)) return current;
-        JsMap<string, double>? beforeProblems = null;
         var borders = ForRouting(initial.Titles.Boundaries).SelectMany(frame => Geometry.FrameBorderSegments(frame)).ToList();
+        if (largeScene && TooManyBlockedRoutes(current))
+            return tryIncidentRepairs && inferredStructure ? ImproveCaptions(current, boxes, borders) : current;
+        JsMap<string, double>? beforeProblems = null;
         List<CrossingPath>? outlines = null;
         // `null` reads as 0 in the comparisons below.
         static double LabelGap(SceneRoute route, Rect label) =>
@@ -167,6 +168,6 @@ public sealed partial class ArchitectureCompiler
         if (repaired == true && (!auto || tryIncidentRepairs))
             sceneRouter.SimplifyFinishedRoutes(current.ViewBox, borders, (conn, routed, sides, clearsFrame, _) =>
                 AcceptRoutes([new RouteChange(conn, sides, routed)], clearsFrame), shouldConsider: (_, points) => points.Count >= 4, repeat: true);
-        return current;
+        return tryIncidentRepairs && inferredStructure ? ImproveCaptions(current, boxes, borders) : current;
     }
 }

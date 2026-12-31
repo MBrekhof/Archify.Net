@@ -95,9 +95,9 @@ public sealed partial class ArchitectureCompiler
         return (x, y);
     }
 
-    // `refitBoxesToMargin(boxes, boundaries, { margin = [40, 40], axes = [0, 1], minimumShift = -Infinity })`.
+    // `refitBoxesToMargin(boxes, boundaries, { margin = [40, 40], axes = [0, 1], minimumShift = -Infinity, maximumShift = Infinity })`.
     static JsMap<string, Box> RefitBoxesToMargin(JsMap<string, Box> boxes, IEnumerable<Rect> boundaries, (double X, double Y)? margin = null,
-        int[]? axes = null, double minimumShift = double.NegativeInfinity)
+        int[]? axes = null, double minimumShift = double.NegativeInfinity, double maximumShift = double.PositiveInfinity)
     {
         var (marginX, marginY) = margin ?? (Layout.Margin, Layout.Margin);
         axes ??= [0, 1];
@@ -105,7 +105,7 @@ public sealed partial class ArchitectureCompiler
         double Shift(double start, double offset, int axis)
         {
             var shift = start - offset;
-            return axes.Contains(axis) && shift >= minimumShift ? shift : 0;
+            return axes.Contains(axis) && shift >= minimumShift && shift <= maximumShift ? shift : 0;
         }
         var dx = Shift(originX, marginX, 0);
         var dy = Shift(originY, marginY, 1);
@@ -136,7 +136,7 @@ public sealed partial class ArchitectureCompiler
         || after.RoutesOverSuggestedStretch > before.RoutesOverSuggestedStretch;
 
     // The first differing entry decides; a missing entry of `previous` differs and never compares lower.
-    static bool BetterScore(IReadOnlyList<double> next, IReadOnlyList<double> previous)
+    internal static bool BetterScore(IReadOnlyList<double> next, IReadOnlyList<double> previous)
     {
         for (var index = 0; index < next.Count; index++)
         {

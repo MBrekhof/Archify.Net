@@ -1,0 +1,19 @@
+[
+  {
+    "code": "architecture/unknown-boundary-member",
+    "severity": "error",
+    "message": "Boundary \"Core 1\" wraps unknown component \"missing\".",
+    "subject": {
+      "diagramType": "architecture",
+      "boundary": "Core 1",
+      "path": "/boundaries/1/wraps/1"
+    },
+    "evidence": {
+      "unknownComponentId": "missing",
+      "candidates": []
+    },
+    "supportedFixes": [
+      "Check the source for the intended member of this boundary."
+    ]
+  }
+]

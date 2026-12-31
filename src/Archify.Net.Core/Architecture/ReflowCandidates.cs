@@ -274,9 +274,8 @@ public static partial class PlacementCandidates
                     {
                         var box = order[index];
                         var firstLane = index < split;
-                        var rank = firstLane ? index : 2 * split - index - 1;
-                        var offset = Math.Max(0, order.Count - 2 * split);
-                        moved.Set(box.Id, Place(box, 48 + (rank + offset) * step + (slotDepth - Depth(box)) / 2,
+                        var rank = FoldedRank(index, split, order.Count);
+                        moved.Set(box.Id, Place(box, 48 + rank * step + (slotDepth - Depth(box)) / 2,
                             48 + (firstLane ? 0 : laneBreadth + laneGap) + (laneBreadth - Breadth(box)) / 2));
                     }
                     for (var i = 0; i < sides.Count; i++)
@@ -439,6 +438,14 @@ public static partial class PlacementCandidates
                         var blockerAcross = near + direction * spacing;
                         moved.Set(blocker.Id, Place(blocker, blockerAlong, blockerAcross));
                         foreach (var proposal in Fit(moved.Clone(), direction)) yield return proposal;
+                        // Overlap the first two cards along the flow so the first hop can run straight.
+                        if (links.Count == 2 && targetGap == minimumGap
+                            && neighbors.Get(leading.Id)!.Has(blocker.Id) && neighbors.Get(blocker.Id)!.Has(trailing.Id))
+                        {
+                            var start = Pos(leading, alongAxis) + Size(leading, alongAxis) - Size(blocker, alongAxis) / 2;
+                            var aligned = moved.With(blocker.Id, Place(blocker, start, blockerAcross));
+                            if (CardsHaveClearance(aligned)) yield return new(aligned, Links: links);
+                        }
                         if (partner is null) continue;
                         var beyond = direction > 0 ? blockerAcross + Size(blocker, acrossAxis) : blockerAcross - Size(partner, acrossAxis);
                         moved.Set(partner.Id, Place(partner, blockerAlong + (Size(blocker, alongAxis) - Size(partner, alongAxis)) / 2,

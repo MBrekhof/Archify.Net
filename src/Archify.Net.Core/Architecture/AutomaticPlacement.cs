@@ -18,6 +18,10 @@ sealed class AutoNode
     public JsSet<AutoNode>? Members;    // frames only
     public double Pad, TopPad = double.NaN, TitleWidth, LeftInset = double.NaN;
     public bool Parallel, Vertical, HasSelfConnection;
+    // The authored boundary of a frame group and its kind; a member of a boundary the tree cannot hold.
+    public JsonObject? Frame;
+    public string? Kind;
+    public bool HasOmittedBoundary;
 
     public Rect Rect => new(X, Y, Width, Height);
 
@@ -69,13 +73,18 @@ sealed class AutoLayout
 
 // layOutIsland's options bag.
 readonly record struct IslandOptions(bool AlternateTies = false, bool CenterDependency = false, bool AlignExternalSource = false,
-    bool BalanceFanOut = false, bool OrderTerminalSources = false);
+    bool BalanceFanOut = false, bool OrderTerminalSources = false, bool OrderFrames = false, bool AlternateAxis = false,
+    bool MedianOrder = false, bool CompactLayers = false);
 
-// automatic-placement.mjs at v3.3.5, all but boundaryInsets (ArchitectureBoundaries.cs). The result records
+// One entry of the plan: the relation with the index it was declared at.
+public sealed record PlannedRelation(JsonObject Relation, int RelationIndex);
+
+// automatic-placement.mjs at v3.5.0, all but boundaryInsets (ArchitectureBoundaries.cs). The result records
 // (DirectedColumnGroup, SharedSink) live in ArchitectureMeasures.cs.
 public static class AutomaticPlacement
 {
     const double CanvasMargin = 48;
+    const double FrameBottomReserve = 50;
     const double HorizontalGap = 92;
     const double VerticalGap = 96;
     const double IslandGap = 72;
@@ -165,19 +174,158 @@ public static class AutomaticPlacement
         return groups;
     }
 
-    static double EdgePriority(AutoEdge edge) => edge.Variant switch
+    static double EdgePriority(AutoEdge edge) => EdgePriority(edge.Conn);
+
+    static double EdgePriority(JsonObject edge) => edge.Str("variant") switch
     {
         "emphasis" => EmphasisPriority,
         "dashed" => 0,
         _ => 1,
     };
 
+    static List<string> WrapsOf(JsonObject boundary) => boundary["wraps"].AsArrayOrEmpty().Select(id => id.Str0() ?? "undefined").ToList();
+
+    // When the frames partition the graph they give us a second reading order.
+    // Prefer the one with fewer backward links. Preserve ties and leave nested
+    // or partial frames to the normal ranking pass.
+    public static List<JsonObject> FrameComponentOrder(List<JsonObject> components, List<JsonObject> boundaries, IReadOnlyList<JsonObject> connections)
+    {
+        if (boundaries.Count is < 4 or > 6 || components.Count > 20 || connections.Count > 28) return components;
+        var ids = boundaries.SelectMany(WrapsOf).ToList();
+        if (ids.Count != components.Count || ids.Distinct().Count() != ids.Count) return components;
+        var byId = new Dictionary<string, JsonObject>();
+        foreach (var c in components) byId[c.Str("id")!] = c;
+        if (ids.Any(id => !byId.ContainsKey(id))) return components;
+        var grouped = ids.Select(id => byId[id]).ToList();
+        int Backward(List<JsonObject> order)
+        {
+            var rank = new Dictionary<string, int>();
+            for (var i = 0; i < order.Count; i++) rank[order[i].Str("id")!] = i;
+            return connections.Count(edge => rank.TryGetValue(edge.Str("from") ?? "", out var from)
+                && rank.TryGetValue(edge.Str("to") ?? "", out var to) && from > to);
+        }
+        return Backward(grouped) < Backward(components) ? grouped : components;
+    }
+
+    // Keep each source index attached to its relation through placement, routing
+    // and label search. Only the private plan may change order.
+    public static List<PlannedRelation> ConnectionPlan(IEnumerable<JsonObject> components, List<JsonObject> boundaries,
+        List<JsonObject> connections, bool inferredStructure)
+    {
+        var plan = connections.Select((relation, relationIndex) => new PlannedRelation(relation, relationIndex)).ToList();
+        if (!inferredStructure) return plan;
+
+        var positions = new Dictionary<string, int>();
+        foreach (var (id, index) in components.Select((c, index) => (c.Str("id")!, index))) positions[id] = index;
+        double CompareIds(string a, string b) => Js.Or(positions.GetValueOrDefault(a, positions.Count) - positions.GetValueOrDefault(b, positions.Count),
+            string.CompareOrdinal(a, b));
+        var framed = boundaries.SelectMany(WrapsOf).ToHashSet();
+        var incoming = new Dictionary<string, int>();
+        foreach (var conn in connections)
+        {
+            var (from, to) = (conn.Str("from")!, conn.Str("to")!);
+            if (framed.Count > 0 && (!framed.Contains(from) || framed.Contains(to))) continue;
+            incoming[to] = incoming.GetValueOrDefault(to) + 1;
+        }
+
+        // A frame can collapse several sources into one placement vertex. Keep
+        // individual attachments ahead of shared ones, then prefer the target
+        // reached by more frame members.
+        double CompareAttachments(JsonObject a, JsonObject b)
+        {
+            var left = incoming.GetValueOrDefault(a.Str("to")!);
+            var right = incoming.GetValueOrDefault(b.Str("to")!);
+            if (left > 1 && right > 1) return right - left;
+            return (left > 1 ? 1 : 0) - (right > 1 ? 1 : 0);
+        }
+
+        // Reverse postorder puts the last child on the main path. Visit a fork
+        // of independent leaves backwards so its first component continues it.
+        var sources = connections.Select(edge => edge.Str("from")!).ToHashSet();
+        var nonTerminalForks = connections.Where(edge => sources.Contains(edge.Str("to")!) || incoming.GetValueOrDefault(edge.Str("to")!) > 1)
+            .Select(edge => edge.Str("from")!).ToHashSet();
+        static string ParallelKey(JsonObject edge) => Js.Stringify(new JsonArray(
+            [.. new[] { "variant", "label", "width", "change", "emphasis", "id" }.Select(key => edge[key]?.DeepClone())]));
+        Js.Sort(plan, (p, q) =>
+        {
+            var (a, b) = (p.Relation, q.Relation);
+            var (from, to) = (a.Str("from")!, a.Str("to")!);
+            var bySource = Js.Or(framed.Count > 0 ? CompareAttachments(a, b) : 0, CompareIds(from, b.Str("from")!));
+            if (bySource != 0) return bySource;
+            var byTarget = CompareIds(to, b.Str("to")!);
+            if (byTarget != 0) return framed.Count > 0 || nonTerminalForks.Contains(from) ? byTarget : -byTarget;
+            return Js.Or(EdgePriority(b) - EdgePriority(a), string.CompareOrdinal(ParallelKey(a), ParallelKey(b)));
+        });
+        if (framed.Count == 0) PrioritizeReciprocalPairs(plan);
+        return plan;
+    }
+
+    // A reciprocal pair competes for both ranking direction and the first free port.
+    // Plan the stronger direction first. Break ties by following a one-way path
+    // before preferring the endpoint fed by a stronger one-way link.
+    static void PrioritizeReciprocalPairs(List<PlannedRelation> plan)
+    {
+        var connections = plan.Select(entry => entry.Relation).ToList();
+        var pairs = new JsMap<(string, string), List<int>>();
+        for (var index = 0; index < connections.Count; index++)
+        {
+            var (from, to) = (connections[index].Str("from")!, connections[index].Str("to")!);
+            if (from == to) continue;
+            var key = string.CompareOrdinal(from, to) <= 0 ? (from, to) : (to, from);
+            if (!pairs.Has(key)) pairs.Set(key, []);
+            pairs.Get(key)!.Add(index);
+        }
+        var incoming = new Dictionary<string, double>();
+        var oneWay = new Dictionary<string, List<string>>();
+        var reciprocal = new List<List<int>>();
+        foreach (var indices in pairs.Values)
+        {
+            var edge = connections[indices[0]];
+            var (from, to) = (edge.Str("from")!, edge.Str("to")!);
+            if (indices.Count == 2 && RoutingGeometry.ReciprocalPair(edge, connections[indices[1]])) reciprocal.Add(indices);
+            else if (indices.All(index => connections[index].Str("from") == from))
+            {
+                if (!oneWay.ContainsKey(from)) oneWay[from] = [];
+                oneWay[from].Add(to);
+                var best = Js.MaxOf(indices.Select(index => EdgePriority(connections[index])));
+                incoming[to] = Math.Max(incoming.GetValueOrDefault(to, -1), best);
+            }
+        }
+
+        int HasOneWayPath(JsonObject edge)
+        {
+            var (from, to) = (edge.Str("from")!, edge.Str("to")!);
+            // The walk visits nodes added on the way, each one only once.
+            var visited = new List<string> { from };
+            for (var i = 0; i < visited.Count; i++)
+            {
+                foreach (var next in oneWay.GetValueOrDefault(visited[i]) ?? [])
+                {
+                    if (next == to) return 1;
+                    if (!visited.Contains(next)) visited.Add(next);
+                }
+            }
+            return 0;
+        }
+
+        foreach (var pair in reciprocal)
+        {
+            var (i, j) = (pair[0], pair[1]);
+            var first = connections[i];
+            var second = connections[j];
+            var priority = Js.Or(Js.Or(EdgePriority(second) - EdgePriority(first), HasOneWayPath(second) - HasOneWayPath(first)),
+                incoming.GetValueOrDefault(second.Str("from")!, -1) - incoming.GetValueOrDefault(first.Str("from")!, -1));
+            if (priority > 0) (plan[i], plan[j]) = (plan[j], plan[i]);
+        }
+    }
+
     sealed record Relationships(Dictionary<AutoNode, List<AutoEdge>> Outgoing, Dictionary<AutoNode, List<AutoEdge>> Incoming,
         Dictionary<AutoNode, List<AutoNode>> Neighbors);
 
-    static Relationships DirectedRelationships(List<AutoNode> items, List<AutoEdge> edges)
+    static Relationships DirectedRelationships(List<AutoNode> items, List<AutoEdge> edges, bool orderFrames)
     {
         var pairs = new JsMap<string, AutoEdge>();
+        var balance = new Dictionary<string, int>();
         foreach (var edge in edges)
         {
             if (edge.From == edge.To) continue;
@@ -185,7 +333,19 @@ public static class AutomaticPlacement
             var b = Math.Max(edge.From.Index, edge.To.Index);
             var key = $"{Js.Num(a)}:{Js.Num(b)}";
             var previous = pairs.Get(key);
-            if (previous is null || EdgePriority(edge) > EdgePriority(previous)) pairs.Set(key, edge);
+            if (previous is null || EdgePriority(edge) > EdgePriority(previous))
+            {
+                pairs.Set(key, edge);
+                balance[key] = 1;
+            }
+            else if (orderFrames && (edge.From.Children ?? edge.To.Children) is not null && EdgePriority(edge) == EdgePriority(previous))
+            {
+                // Several distinct attachments can collapse to the same pair of
+                // sibling frames. Rank by the prevailing direction at equal priority.
+                var votes = balance[key] + (previous.From == edge.From ? 1 : -1);
+                if (votes < 0) pairs.Set(key, edge);
+                balance[key] = Math.Abs(votes);
+            }
         }
 
         var outgoing = items.ToDictionary(item => item, _ => new List<AutoEdge>());
@@ -270,6 +430,39 @@ public static class AutomaticPlacement
         return true;
     }
 
+    // Alternate median sweeps across neighbouring ranks. Each island is
+    // scoped to one parent frame. Reuse the existing gaps and total height
+    // even when exchanging cards of unlike sizes.
+    static void SweepColumns(List<List<AutoNode>> columns, Dictionary<AutoNode, List<AutoEdge>> incoming,
+        Dictionary<AutoNode, List<AutoEdge>> outgoing, Dictionary<AutoNode, int> rank)
+    {
+        static double Center(AutoNode item) => item.Y + item.Height / 2;
+        foreach (var forward in new[] { true, false, true, false })
+        {
+            foreach (var column in forward ? columns : Enumerable.Reverse(columns).ToList())
+            {
+                if (column.Count < 2) continue;
+                var gaps = column.Select((item, i) => i > 0 ? item.Y - column[i - 1].Y - column[i - 1].Height : 0).ToList();
+                var target = new Dictionary<AutoNode, double>();
+                foreach (var item in column)
+                {
+                    var neighbors = (forward ? incoming : outgoing)[item].Select(edge => forward ? edge.From : edge.To)
+                        .Where(peer => forward ? rank[peer] < rank[item] : rank[peer] > rank[item]).Select(Center).ToList();
+                    Js.Sort(neighbors, (a, b) => a - b);
+                    target[item] = neighbors.Count > 0
+                        ? (neighbors[neighbors.Count / 2] + neighbors[(neighbors.Count + 1) / 2 - 1]) / 2 : Center(item);
+                }
+                var y = column[0].Y;
+                Js.Sort(column, (a, b) => target[a] - target[b]);
+                for (var i = 0; i < column.Count; i++)
+                {
+                    column[i].Y = y + gaps[i];
+                    y = column[i].Y + column[i].Height;
+                }
+            }
+        }
+    }
+
     static AutoLayout LayOutIsland(List<AutoNode> items, List<AutoEdge> edges, Dictionary<AutoNode, List<AutoEdge>> incoming,
         Dictionary<AutoNode, List<AutoEdge>> outgoing, bool vertical, IslandOptions options)
     {
@@ -307,6 +500,21 @@ public static class AutomaticPlacement
 
         var spine = new HashSet<AutoNode>();
         for (var item = last; item is not null; item = predecessor.GetValueOrDefault(item)) spine.Add(item);
+        if (options.OrderFrames)
+        {
+            // A source used by just one frame needn't cross every earlier layer.
+            foreach (var item in columns[0].ToList())
+            {
+                var exits = outgoing[item];
+                if (item.Children is not null || spine.Contains(item) || incoming[item].Count > 0
+                    || exits.Count != 1 || exits[0].To.Children is null) continue;
+                var target = rank[exits[0].To] - 1;
+                if (target <= 0) continue;
+                columns[0].Remove(item);
+                columns[target].Add(item);
+                rank[item] = target;
+            }
+        }
         var roots = columns[0];
         var terminalTargets = options.OrderTerminalSources && roots.Count >= 6
             && roots.All(item => incoming[item].Count == 0 && outgoing[item].Count == 1 && spine.Contains(outgoing[item][0].To))
@@ -321,7 +529,7 @@ public static class AutomaticPlacement
             orderSources = documentOrder.Where((item, index) =>
                 index > 0 && terminalTargets[item] < terminalTargets[documentOrder[index - 1]]).Any();
         }
-        var gaps = Enumerable.Repeat(vertical ? 68 : HorizontalGap, columns.Count).ToArray();
+        var gaps = Enumerable.Repeat(options.CompactLayers ? 52 : vertical ? 68 : HorizontalGap, columns.Count).ToArray();
         foreach (var edge in vertical ? new List<AutoEdge>() : edges)
         {
             if (!edge.Label) continue;
@@ -330,7 +538,7 @@ public static class AutomaticPlacement
             gaps[first] = Math.Max(gaps[first], RoutingGeometry.HorizontalLabelClearance(edge.Conn));
         }
 
-        var crossGap = vertical ? 64 : VerticalGap;
+        var crossGap = options.CompactLayers ? 40 : vertical ? 64 : VerticalGap;
         double columnX = 0;
         double right = 0;
         for (var index = 0; index < columns.Count; index++)
@@ -406,6 +614,7 @@ public static class AutomaticPlacement
             right = columnX + columnWidth;
             columnX = right + gaps[index];
         }
+        if (options.MedianOrder) SweepColumns(columns, incoming, outgoing, rank);
         if (options.BalanceFanOut)
         {
             for (var index = columns.Count - 2; index >= 0; index--)
@@ -448,26 +657,6 @@ public static class AutomaticPlacement
         const double clearance = 24;
         var space = new Rect(x - clearance, dependency.Y - clearance, dependency.Width + clearance * 2, dependency.Height + clearance * 2);
         if (items.All(item => item == dependency || !Geometry.RectsOverlap(item.Rect, space))) dependency.X = x;
-    }
-
-    static int DirectRouteInterference(List<AutoNode> items, List<AutoEdge> edges)
-    {
-        var segments = edges.Select(edge => (edge.From, edge.To, Segment: new Segment(
-            new Pt(edge.From.X + edge.From.Width / 2, edge.From.Y + edge.From.Height / 2),
-            new Pt(edge.To.X + edge.To.Width / 2, edge.To.Y + edge.To.Height / 2)))).ToList();
-        var score = 0;
-        for (var index = 0; index < segments.Count; index++)
-        {
-            var segment = segments[index];
-            foreach (var item in items)
-                if (item != segment.From && item != segment.To && Geometry.SegmentIntersectsRect(segment.Segment, item.Rect)) score++;
-            for (var i = 0; i < index; i++)
-            {
-                var other = segments[i];
-                if (Geometry.ProperSegmentIntersection(segment.Segment.Start, segment.Segment.End, other.Segment.Start, other.Segment.End) is not null) score++;
-            }
-        }
-        return score;
     }
 
     // Math.sign: NaN for NaN.
@@ -516,7 +705,20 @@ public static class AutomaticPlacement
         var allowsAlternatives = allowAlternate && (small || threeNodeCandidate)
             && items.All(item => item.Children is null && item.Parent!.Members is null);
         var smallUnframed = small && allowsAlternatives;
-        var options = new IslandOptions(CenterDependency: smallUnframed, BalanceFanOut: given.BalanceFanOut);
+        // For an unframed merge, keep the branch nearest the terminal in component
+        // order on the spine when both the column and path weight tie.
+        if (smallUnframed)
+        {
+            foreach (var target in items)
+            {
+                var parents = incoming[target];
+                if (outgoing[target].Count > 0 || parents.Count < 2) continue;
+                double Distance(AutoEdge edge) => Math.Abs(edge.From.Index - target.Index);
+                Js.Sort(parents, (a, b) => Distance(a) - Distance(b));
+            }
+        }
+        var options = new IslandOptions(CenterDependency: smallUnframed, BalanceFanOut: given.BalanceFanOut,
+            OrderFrames: given.OrderFrames, MedianOrder: given.MedianOrder, CompactLayers: given.CompactLayers);
         var layout = LayOutIsland(items, edges, incoming, outgoing, vertical, options);
         if (allowsAlternatives && threeNodeCandidate)
         {
@@ -525,7 +727,8 @@ public static class AutomaticPlacement
         }
         var tryTerminalOrder = given.OrderTerminalSources && !vertical && items.Count >= 24;
         if (!smallUnframed && !tryTerminalOrder) return layout;
-        var score = DirectRouteInterference(items, edges);
+        int Interference() => FrameRowOrder.DirectRouteInterference(items, edges.Select(edge => (edge.From, edge.To)), item => item.Rect);
+        var score = Interference();
         if (score < (tryTerminalOrder ? 1 : 2)) return layout;
         var positions = items.Select(item => (item.X, item.Y)).ToList();
         var alternatives = new List<IslandOptions>();
@@ -540,7 +743,7 @@ public static class AutomaticPlacement
             var alternate = LayOutIsland(items, edges, incoming, outgoing, vertical, alternative);
             var minimumImprovement = alternative.OrderTerminalSources ? 1 : 2;
             if (alternate.Width <= layout.Width && alternate.Height <= layout.Height
-                && DirectRouteInterference(items, edges) <= score - minimumImprovement) return alternate;
+                && Interference() <= score - minimumImprovement) return alternate;
         }
         for (var index = 0; index < items.Count; index++) (items[index].X, items[index].Y) = positions[index];
         return layout;
@@ -550,7 +753,7 @@ public static class AutomaticPlacement
         IslandOptions options)
     {
         if (items.Count == 0) return new AutoLayout();
-        var (outgoing, incoming, neighbors) = DirectedRelationships(items, edges);
+        var (outgoing, incoming, neighbors) = DirectedRelationships(items, edges, options.OrderFrames);
         var islands = MembersOf(items, item => neighbors[item]).Select(group => (Group: group, Edges: new List<AutoEdge>())).ToList();
         var islandFor = new Dictionary<AutoNode, List<AutoEdge>>();
         foreach (var island in islands)
@@ -626,12 +829,16 @@ public static class AutomaticPlacement
         var allowedWidth = viewBox is not null ? viewBox[0] - CanvasMargin : ComfortableWidth;
         var allowedHeight = viewBox is not null ? viewBox[1] - CanvasMargin : double.PositiveInfinity;
         double Overflow(AutoLayout layout) => Math.Max(0, layout.Width - allowedWidth) + Math.Max(0, layout.Height - allowedHeight);
+        // A wide fan inside a frame can face its upstream and downstream groups
+        // directly, instead of running a second axis across their attachments.
+        if (options.OrderFrames && items.Count > 0 && items[0].Parent!.Members is not null && edges.Count > 1)
+            return LayOutSiblings(items, edges, true, allowParallel, allowedWidth, options);
         var horizontal = LayOutSiblings(items, edges, false, allowParallel, allowedWidth, options);
-        if (!IsTruthy(Overflow(horizontal))) return horizontal;
+        if (!IsTruthy(Overflow(horizontal)) && !options.AlternateAxis) return horizontal;
 
         var positions = items.Select(item => (item.X, item.Y)).ToList();
         var vertical = LayOutSiblings(items, edges, true, allowParallel, allowedWidth, options);
-        if (Overflow(vertical) < Overflow(horizontal)) return vertical;
+        if (Overflow(vertical) < Overflow(horizontal) != options.AlternateAxis) return vertical;
         for (var index = 0; index < items.Count; index++) (items[index].X, items[index].Y) = positions[index];
         return horizontal;
     }
@@ -643,7 +850,8 @@ public static class AutomaticPlacement
     // Build boxes for disjoint/nested frames first, then place those boxes among
     // their peer components. A boundary that shares only some members with another
     // can still be rendered, but cannot be represented in this packing tree.
-    static AutoNode BoundaryHierarchy(List<JsonObject> boundaries, JsMap<string, AutoNode> byId)
+    // With `strict` (speculative tiers) anything but an exact partition gives null.
+    internal static AutoNode? BoundaryHierarchy(List<JsonObject> boundaries, JsMap<string, AutoNode> byId, bool strict = false)
     {
         var root = new AutoNode { Children = [], Pad = 0, TopPad = 0, TitleWidth = 0 };
         var groups = boundaries.Select(boundary =>
@@ -653,6 +861,8 @@ public static class AutomaticPlacement
                 if (Member(byId, id) is { } item) members.Add(item);
             return new AutoNode
             {
+                Frame = boundary,
+                Kind = boundary.Str("kind") ?? "region",
                 Members = members,
                 Children = [],
                 Index = double.PositiveInfinity,
@@ -660,15 +870,24 @@ public static class AutomaticPlacement
                 TitleWidth = Utils.TextUnits(boundary.Str("label")) * 5.4 + 18,
             };
         }).Where(group => group.Members!.Count > 0).ToList();
+        if (strict && (groups.Count != boundaries.Count
+            || groups.Any(group => group.Members!.Count != group.Frame!["wraps"].AsArrayOrEmpty().Count()))) return null;
         Js.Sort(groups, (a, b) => b.Members!.Count - a.Members!.Count);
         var owners = new Dictionary<AutoNode, AutoNode>();
         foreach (var group in groups)
         {
             var first = group.Members!.First();
             var parent = owners.GetValueOrDefault(first) ?? root;
-            if (group.Members!.Any(item => (owners.GetValueOrDefault(item) ?? root) != parent)) continue;
+            if (group.Members!.Any(item => (owners.GetValueOrDefault(item) ?? root) != parent))
+            {
+                if (strict) return null;
+                // Moving a member can still expand the rendered boundary around a non-member.
+                foreach (var item in group.Members!) item.HasOmittedBoundary = true;
+                continue;
+            }
             if (parent.Members?.Count == group.Members!.Count)
             {
+                if (strict) return null;
                 parent.Pad = Math.Max(parent.Pad, group.Pad);
                 parent.TopPad = Math.Max(parent.Pad, 24);
                 parent.TitleWidth = Math.Max(parent.TitleWidth, group.TitleWidth);
@@ -754,7 +973,17 @@ public static class AutomaticPlacement
         return (Math.Max(inner.X + inner.Width, peer.X + peer.Width), Math.Max(inner.Y + inner.Height, peer.Y + peer.Height));
     }
 
-    static void IdealPositions(AutoNode root, bool allowParallel, double[]? viewBox, bool relocatesLabels, IslandOptions options)
+    // Sibling regions in the packing tree are disjoint. Anchoring the spine
+    // on another target can push the upstream center outside the downstream span.
+    static bool RegionsOutOfProjection(List<AutoEdge> edges) => edges.Any(edge =>
+    {
+        var (from, to) = (edge.From, edge.To);
+        if (from.Kind != "region" || to.Kind != "region" || from.Y + from.Height > to.Y) return false;
+        var center = from.X + from.Width / 2;
+        return center < to.X || center > to.X + to.Width;
+    });
+
+    static void IdealPositions(AutoNode root, bool allowParallel, double[]? viewBox, bool relocatesLabels, bool balanceRegions, IslandOptions options)
     {
         var groups = new List<AutoNode> { root };
         for (var i = 0; i < groups.Count; i++)
@@ -764,6 +993,13 @@ public static class AutomaticPlacement
         {
             Js.Sort(group.Children!, (a, b) => a.Index - b.Index);
             var layout = FitSiblingLayout(group.Children!, group.Edges, allowParallel, viewBox, options);
+            if (group == root && balanceRegions && layout.Vertical && RegionsOutOfProjection(group.Edges))
+            {
+                var positions = group.Children!.Select(item => (item.X, item.Y)).ToList();
+                var balanced = FitSiblingLayout(group.Children!, group.Edges, allowParallel, viewBox, options with { BalanceFanOut = true });
+                if (balanced.Width < layout.Width && balanced.Height <= layout.Height && !RegionsOutOfProjection(group.Edges)) layout = balanced;
+                else for (var index = 0; index < positions.Count; index++) (group.Children![index].X, group.Children[index].Y) = positions[index];
+            }
             group.Parallel = layout.Parallel;
             group.Vertical = layout.Vertical;
             var parallelPeer = PlaceParallelPeer(group);
@@ -772,19 +1008,28 @@ public static class AutomaticPlacement
             var (width, height) = parallelPeer ?? (layout.Width, layout.Height);
             group.Width = Math.Max(width + group.Pad * 2, group.TitleWidth);
             group.LeftInset = (group.Width - width) / 2;
-            group.Height = height + group.TopPad + (group == root ? 0 : 50);
+            group.Height = height + group.TopPad + (group == root ? 0 : FrameBottomReserve);
         }
 
         root.X = CanvasMargin;
         root.Y = CanvasMargin;
+        static bool OneRow(List<AutoNode> children) => children.All(item =>
+            item.Y + item.Height / 2 == children[0].Y + children[0].Height / 2);
         foreach (var group in groups)
         {
+            var singleRow = OneRow(group.Children!);
             foreach (var child in group.Children!)
             {
+                // Parent ranks use the center of the reserved frame, including its
+                // trailing routing space. Align the visible row with that center.
+                if (allowParallel && child.Frame is not null && !child.Frame.ContainsKey("pad")
+                    && (options.BalanceFanOut || (singleRow && OneRow(child.Children!))))
+                    child.TopPad = (child.TopPad + FrameBottomReserve) / 2;
                 child.X += group.X + group.LeftInset;
                 child.Y += group.Y + group.TopPad;
             }
         }
+        if (options.OrderFrames) FrameRowOrder.OrderFrameRows(groups);
     }
 
     readonly record struct Interval(double Left, double Right, double Top, double Bottom);
@@ -972,7 +1217,7 @@ public static class AutomaticPlacement
                 var left = Math.Min(has ? existing.X : double.PositiveInfinity, x - group.Pad);
                 var top = Math.Min(has ? existing.Y : double.PositiveInfinity, y - group.TopPad);
                 var right = Math.Max(has ? existing.X + existing.Width : double.NegativeInfinity, x + item.Width + group.Pad);
-                var bottom = Math.Max(has ? existing.Y + existing.Height : double.NegativeInfinity, y + item.Height + 50);
+                var bottom = Math.Max(has ? existing.Y + existing.Height : double.NegativeInfinity, y + item.Height + FrameBottomReserve);
                 frames.Set(group, new Rect(left, top, right - left, bottom - top));
             }
         }
@@ -990,7 +1235,7 @@ public static class AutomaticPlacement
             Interval BlockedBy(Rect other, AutoNode? group = null) => new(
                 other.X - item.Width - clearance - (group?.Pad ?? 0),
                 other.X + other.Width + clearance + (group?.Pad ?? 0),
-                other.Y - item.Height - clearance - (group is not null ? 50 : 0),
+                other.Y - item.Height - clearance - (group is not null ? FrameBottomReserve : 0),
                 other.Y + other.Height + clearance + (group?.TopPad ?? 0));
             var basic = placed.Values.Concat(authoredGeometry).Select(box => BlockedBy(box)).ToList();
             var obstacles = new List<Interval>(basic);
@@ -1044,11 +1289,12 @@ public static class AutomaticPlacement
         }
     }
 
-    // `automaticComponentPositions(arch, defaultSize = [120, 60], { fixedCanvasRecovery, balanceFanOut = false })`: id to
+    // `automaticComponentPositions(arch, defaultSize = [120, 60], { fixedCanvasRecovery, balanceFanOut, .. })`: id to
     // `[x, y]`. `arch` is the placement input (`{ ...arch, components: [{ ...c, size }] }`); fixedCanvasRecovery is
     // undefined, 'card-bounds', 'insets' or 'packing'.
     public static JsMap<string, Pt> AutomaticComponentPositions(JsonObject arch, double[]? defaultSize = null,
-        string? fixedCanvasRecovery = null, bool balanceFanOut = false)
+        string? fixedCanvasRecovery = null, bool balanceFanOut = false, bool orderFrames = false, bool alternateAxis = false,
+        bool medianOrder = false, bool compactLayers = false)
     {
         defaultSize ??= [DefaultComponentWidth, 60];
         var byId = new JsMap<string, AutoNode>();
@@ -1071,7 +1317,7 @@ public static class AutomaticPlacement
             return pins;
         }
         var boundaries = arch["boundaries"].AsArrayOrEmpty().Where(boundary => boundary.Truthy()).OfType<JsonObject>().ToList();
-        var root = BoundaryHierarchy(boundaries, byId);
+        var root = BoundaryHierarchy(boundaries, byId)!;
         var connections = arch["connections"].AsArrayOrEmpty().Select(edge => edge as JsonObject).ToList();
         DistributeEdges(byId, connections);
         var meta = arch["meta"] as JsonObject;
@@ -1080,11 +1326,15 @@ public static class AutomaticPlacement
                 && !IsTruthy(edge, "labelAt") && edge?["labelDx"] is null && edge?["labelDy"] is null && edge?["labelSegment"] is null
                 && (!IsTruthy(edge, "route") || edge!.Str("route") == "auto"));
         var viewBox = IsPoint(meta?["viewBox"]) ? new[] { meta!["viewBox"]![0]!.D(), meta["viewBox"]![1]!.D() } : null;
-        var orderTerminalSources = allowParallel && boundaries.Count == 0 && !balanceFanOut
-            && byId.Count >= 24 && byId.Count <= 40 && connections.Count <= 64
+        var unconstrained = allowParallel && !balanceFanOut
             && connections.All(edge => edge is null || (!edge.ContainsKey("channelX") && !edge.ContainsKey("channelY")));
-        IdealPositions(root, allowParallel, viewBox, meta.Str("quality_profile") == "showcase",
-            new IslandOptions(BalanceFanOut: balanceFanOut, OrderTerminalSources: orderTerminalSources));
+        var orderTerminalSources = unconstrained && boundaries.Count == 0 && byId.Count >= 24 && byId.Count <= 40 && connections.Count <= 64;
+        var completeHierarchy = !byId.Values.Any(item => item.HasOmittedBoundary);
+        IdealPositions(root, allowParallel, viewBox, (arch.Str("qualityProfile") ?? meta.Str("quality_profile")) == "showcase",
+            balanceRegions: unconstrained && boundaries.Count > 1 && completeHierarchy,
+            new IslandOptions(BalanceFanOut: balanceFanOut, OrderTerminalSources: orderTerminalSources,
+                OrderFrames: orderFrames && unconstrained && completeHierarchy && boundaries.Count > 0,
+                AlternateAxis: alternateAxis, MedianOrder: medianOrder, CompactLayers: compactLayers));
         AvoidPinnedComponents(byId, connections, boundaries, viewBox, IsTruthy(meta, "quality_profile"),
             viewBox is not null ? fixedCanvasRecovery : null);
         var positions = new JsMap<string, Pt>();
