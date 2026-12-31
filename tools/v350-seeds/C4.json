@@ -911,5 +911,52 @@
     }
    ]
   }
+ },
+ {
+  "type": "tree",
+  "name": "33a5e9",
+  "source": "upstream test suite; renders, and covers tree/render-tree.mjs#fitsCanvas, #fitsWidth, which only failing seeds reached",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "tree",
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html",
+    "viewBox": [
+     910,
+     298
+    ]
+   },
+   "layout": {
+    "direction": "right"
+   },
+   "nodes": [
+    {
+     "id": "release",
+     "label": "Release"
+    },
+    {
+     "id": "dev",
+     "label": "dev",
+     "parent": "release"
+    },
+    {
+     "id": "staging",
+     "label": "staging",
+     "parent": "release"
+    },
+    {
+     "id": "production",
+     "label": "production",
+     "parent": "release"
+    },
+    {
+     "id": "history",
+     "label": "history",
+     "parent": "release"
+    }
+   ]
+  }
  }
 ]

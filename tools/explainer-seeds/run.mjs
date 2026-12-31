@@ -27,10 +27,12 @@ const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 const temps = [];
 process.on('exit', () => { process.chdir(ROOT); for (const d of temps) fs.rmSync(d, { recursive: true, force: true }); });
 const temp = (prefix) => { const d = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), prefix))); temps.push(d); return d; };
+// The error of a call under test is a seed's golden, so a fault of the seed or of its setup ends the run instead of throwing.
+const stop = (message) => { console.error(message); process.exit(1); };
+const setup = async (what, step) => { try { return await step(); } catch (error) { return stop(`${what}: setup failed: ${error.stack}`); } };
 // `from` must occur exactly once; `to` is inserted literally (no `$` patterns).
 const replaceOnce = (text, from, to, what) => {
-  // Not a throw: a thrown error is a seed's golden, so a stale edit would be minted as one.
-  if (text.split(from).length !== 2) { console.error(`${what}: ${JSON.stringify(from)} does not occur exactly once`); process.exit(1); }
+  if (text.split(from).length !== 2) stop(`${what}: ${JSON.stringify(from)} does not occur exactly once`);
   return text.replace(from, () => to);
 };
 
@@ -53,7 +55,7 @@ const MODULES = {
   checkExplainerHtml: 'check', scanHtml: 'check', isExplainerHtml: 'check', preparePanelPatch: 'patch',
 };
 const fn = async (call) => {
-  if (!MODULES[call]) throw new Error(`unknown call ${JSON.stringify(call)}`);
+  if (!MODULES[call]) stop(`unknown call ${JSON.stringify(call)}`);
   return (await import(pathToFileURL(path.join(SKILL, 'explainer', `${MODULES[call]}.mjs`)).href))[call];
 };
 
@@ -173,8 +175,7 @@ function deliver(seed, dir) {
   const [pinned, where] = seed.showcase
     ? [fs.readFileSync(path.join(ROOT, 'showcase', 'explainer', `${seed.name}.archify.md`), 'utf8'), `showcase/explainer/${seed.name}.archify.md`]
     : [execFileSync('git', ['-C', 'C:/projects/archify', 'show', `${TAG}:docs/cases/explainer/${seed.name}.archify.md`], { encoding: 'utf8' }), `${TAG}:docs/cases/explainer/${seed.name}.archify.md`];
-  // Not a throw: a thrown error is a seed's golden.
-  if (seed.draft.text !== pinned) { console.error(`${seed.name}: the draft differs from ${where}`); process.exit(1); }
+  if (seed.draft.text !== pinned) stop(`${seed.name}: the draft differs from ${where}`);
   fs.writeFileSync(path.join(dir, file), seed.draft.text);
   execFileSync(process.execPath, [path.join(SKILL, 'bin', 'archify.mjs'), 'deliver', 'explainer', file, `${seed.name}.html`, '--quality', 'standard'], { cwd: dir, stdio: 'pipe' });
   return fs.readFileSync(path.join(dir, `${seed.name}.html`), 'utf8');
@@ -182,12 +183,12 @@ function deliver(seed, dir) {
 const digest = (bundle) => sha256(JSON.stringify({ ...bundle, digest: undefined }));   // prepare.mjs:14
 // {draft, mutate, read}: prepare draft A, write its bundle, apply one mutation, read it back against draft B.
 async function readPrepared(seed, dir) {
-  const { inputPath, bundle: prepared } = await prepareDraft(seed, seed.draft, dir);
+  const { inputPath, bundle: prepared } = await setup(seed.name, () => prepareDraft(seed, seed.draft, dir));
   const bundle = JSON.parse(JSON.stringify(prepared));
   const mutate = seed.mutate ?? {};
   const kinds = Object.keys(mutate);
   if (kinds.length > 1 || kinds.some((k) => !['path', 'bytes', 'quality', 'writingMode', 'document', 'signed', 'dependency'].includes(k))) {
-    throw new Error(`${seed.name}: mutate is one of path, bytes, quality, writingMode, document, signed, dependency`);
+    stop(`${seed.name}: mutate is one of path, bytes, quality, writingMode, document, signed, dependency`);
   }
   if ('path' in mutate) bundle.sourcePath = path.join(dir, mutate.path);
   if ('quality' in mutate) bundle.quality = mutate.quality;
@@ -253,23 +254,23 @@ for (const f of fs.readdirSync(SEEDS).filter((f) => f.endsWith('.json') && (!ONL
     process.chdir(dir);   // relative paths resolve inside the seed's directory
     let result;
     try {
-      if (seed.call === 'deliver') result = deliver(seed, dir);
+      if (seed.call === 'deliver') result = await setup(seed.name, () => deliver(seed, dir));
       else if (seed.call === 'readPreparedBundle') result = await readPrepared(seed, dir);
       else if (seed.call === 'renderExplainer' && seed.draft) result = await renderDraft(seed, { draft: seed.draft }, dir);
       else {
         const args = substitute(seed.args ?? [], dir);
         if (seed.repo) {
-          if (!args.length || !args.at(-1) || typeof args.at(-1) !== 'object' || Array.isArray(args.at(-1))) throw new Error(`${f}/${seed.name}: repo needs an options object as the last argument`);
+          if (!args.length || !args.at(-1) || typeof args.at(-1) !== 'object' || Array.isArray(args.at(-1))) stop(`${f}/${seed.name}: repo needs an options object as the last argument`);
           args.at(-1).repoRoot = REPO;
         }
         if (seed.page) {
-          const html = await renderDraft(seed, seed.page, dir);
+          const html = await setup(`${f}/${seed.name}`, () => renderDraft(seed, seed.page, dir));
           if (seed.call === 'checkExplainerHtml') args.unshift(html);
         }
         // `parsed`: a draft text parsed first; its document and source map lead the arguments (args[0] adds options).
         if (typeof seed.parsed === 'string') {
           const draft = (await fn('parseExplainer'))(seed.parsed, { inputPath: args[0]?.inputPath });
-          if (!draft.document) throw new Error(`${f}/${seed.name}: parsed draft does not parse: ${JSON.stringify(draft.diagnostics)}`);
+          if (!draft.document) stop(`${f}/${seed.name}: parsed draft does not parse: ${JSON.stringify(draft.diagnostics)}`);
           args.splice(0, 1, draft.document, { sourceMap: draft.sourceMap, ...(args[0] ?? {}) });
         }
         // `texts`: one call per text with the same context object (args[0]), as render.mjs shares footnotes and citations.

@@ -606,5 +606,80 @@
     }
    ]
   }
+ },
+ {
+  "type": "lifecycle",
+  "name": "c7b90c",
+  "source": "upstream test suite; renders, and covers lifecycle/render-lifecycle.mjs#rightward, which only failing seeds reached",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 3,
+   "diagram_type": "lifecycle",
+   "meta": {
+    "title": "Lifecycle",
+    "quality_profile": "showcase",
+    "output": "case-32.html"
+   },
+   "mainPath": [
+    "a",
+    "b",
+    "c"
+   ],
+   "states": [
+    {
+     "id": "a",
+     "type": "start",
+     "label": "a"
+    },
+    {
+     "id": "b",
+     "type": "active",
+     "label": "b"
+    },
+    {
+     "id": "c",
+     "type": "success",
+     "label": "c"
+    },
+    {
+     "id": "w",
+     "type": "waiting",
+     "label": "w"
+    },
+    {
+     "id": "f",
+     "type": "failure",
+     "label": "f"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "c"
+    },
+    {
+     "from": "b",
+     "to": "w"
+    },
+    {
+     "from": "b",
+     "to": "f"
+    },
+    {
+     "from": "w",
+     "to": "f",
+     "label": "retry"
+    },
+    {
+     "from": "w",
+     "to": "f",
+     "label": "fail"
+    }
+   ]
+  }
  }
 ]

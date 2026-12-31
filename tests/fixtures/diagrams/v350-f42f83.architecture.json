@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Request processing",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "server",
+      "label": "server",
+      "type": "backend",
+      "size": [
+        174,
+        72
+      ]
+    },
+    {
+      "id": "dispatch",
+      "label": "dispatch",
+      "type": "backend",
+      "size": [
+        192,
+        72
+      ]
+    },
+    {
+      "id": "table",
+      "label": "table",
+      "type": "backend",
+      "size": [
+        192,
+        72
+      ]
+    },
+    {
+      "id": "register",
+      "label": "register",
+      "type": "backend",
+      "size": [
+        210,
+        72
+      ]
+    },
+    {
+      "id": "handle",
+      "label": "handle",
+      "type": "backend",
+      "size": [
+        210,
+        72
+      ]
+    },
+    {
+      "id": "decode",
+      "label": "decode",
+      "type": "backend",
+      "size": [
+        178,
+        72
+      ]
+    },
+    {
+      "id": "format",
+      "label": "format",
+      "type": "backend",
+      "size": [
+        210,
+        72
+      ]
+    },
+    {
+      "id": "reply",
+      "label": "reply",
+      "type": "backend",
+      "size": [
+        192,
+        72
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "server",
+      "to": "dispatch",
+      "label": "Start HTTP",
+      "variant": "emphasis"
+    },
+    {
+      "from": "dispatch",
+      "to": "table",
+      "label": "Find matching path"
+    },
+    {
+      "from": "register",
+      "to": "table",
+      "label": "Install rules"
+    },
+    {
+      "from": "dispatch",
+      "to": "handle",
+      "label": "Run matched handler",
+      "variant": "emphasis"
+    },
+    {
+      "from": "handle",
+      "to": "decode",
+      "label": "Bind data"
+    },
+    {
+      "from": "handle",
+      "to": "format",
+      "label": "Render now",
+      "variant": "emphasis"
+    },
+    {
+      "from": "handle",
+      "to": "reply",
+      "label": "Direct write"
+    },
+    {
+      "from": "dispatch",
+      "to": "reply",
+      "label": "Redirect canonical URL"
+    },
+    {
+      "from": "format",
+      "to": "reply",
+      "label": "Send body",
+      "variant": "emphasis"
+    },
+    {
+      "from": "reply",
+      "to": "server",
+      "label": "HTTP reply",
+      "variant": "emphasis"
+    }
+  ]
+}

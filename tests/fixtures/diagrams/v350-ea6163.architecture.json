@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Record management",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "client",
+      "label": "client",
+      "type": "backend",
+      "size": [
+        135,
+        60
+      ]
+    },
+    {
+      "id": "entry",
+      "label": "entry",
+      "type": "backend",
+      "size": [
+        156,
+        60
+      ]
+    },
+    {
+      "id": "collect",
+      "label": "collect",
+      "type": "backend",
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "search",
+      "label": "search",
+      "type": "backend",
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "update",
+      "label": "update",
+      "type": "backend",
+      "size": [
+        128,
+        60
+      ]
+    },
+    {
+      "id": "samples",
+      "label": "samples",
+      "type": "backend",
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "files",
+      "label": "files",
+      "type": "backend",
+      "size": [
+        156,
+        60
+      ]
+    },
+    {
+      "id": "index",
+      "label": "index",
+      "type": "backend",
+      "size": [
+        142,
+        60
+      ]
+    },
+    {
+      "id": "history",
+      "label": "history",
+      "type": "backend",
+      "size": [
+        135,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "entry",
+      "label": "Start request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "entry",
+      "to": "collect",
+      "label": "Scan"
+    },
+    {
+      "from": "entry",
+      "to": "search",
+      "label": "Find records"
+    },
+    {
+      "from": "entry",
+      "to": "update",
+      "label": "Prepare and confirm"
+    },
+    {
+      "from": "collect",
+      "to": "samples",
+      "label": "Sample data"
+    },
+    {
+      "from": "collect",
+      "to": "files",
+      "label": "Read files"
+    },
+    {
+      "from": "collect",
+      "to": "index",
+      "label": "Commit records and index"
+    },
+    {
+      "from": "search",
+      "to": "index",
+      "label": "Find and save results"
+    },
+    {
+      "from": "search",
+      "to": "files",
+      "label": "Verify and read files"
+    },
+    {
+      "from": "update",
+      "to": "index",
+      "label": "Read and write receipts"
+    },
+    {
+      "from": "update",
+      "to": "files",
+      "label": "Apply verified changes"
+    },
+    {
+      "from": "update",
+      "to": "history",
+      "label": "Write audit records"
+    }
+  ]
+}

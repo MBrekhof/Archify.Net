@@ -1057,5 +1057,66 @@
     }
    ]
   }
+ },
+ {
+  "type": "dataflow",
+  "name": "b273df",
+  "source": "upstream test suite; renders, and covers dataflow/dataflow-validation.mjs#hasExplicitSelfLoopDetour, which only failing seeds reached",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "stages": [
+    {
+     "label": "Sources"
+    },
+    {
+     "label": "Processing"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "orders",
+     "type": "backend",
+     "label": "orders",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "orders2",
+     "type": "database",
+     "label": "orders2",
+     "stage": 1,
+     "row": 0
+    }
+   ],
+   "flows": [
+    {
+     "from": "orders",
+     "to": "orders",
+     "label": "Retry",
+     "fromSide": "bottom",
+     "toSide": "right",
+     "via": [
+      [
+       100,
+       224
+      ],
+      [
+       208,
+       224
+      ],
+      [
+       208,
+       157
+      ]
+     ]
+    }
+   ],
+   "meta": {
+    "title": "Diagnostic repair",
+    "output": "diagram.html"
+   }
+  }
  }
 ]

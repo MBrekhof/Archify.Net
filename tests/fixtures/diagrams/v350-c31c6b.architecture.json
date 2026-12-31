@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Services",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "hook",
+      "type": "frontend",
+      "label": "HOOK",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "client",
+      "type": "frontend",
+      "label": "CLIENT",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "input",
+      "type": "external",
+      "label": "INPUT",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "history",
+      "type": "external",
+      "label": "HISTORY",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "worker",
+      "type": "external",
+      "label": "WORKER",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "decode",
+      "type": "backend",
+      "label": "DECODE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "merge",
+      "type": "backend",
+      "label": "MERGE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "describe",
+      "type": "backend",
+      "label": "DESCRIBE",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "find",
+      "type": "backend",
+      "label": "FIND",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "query",
+      "type": "backend",
+      "label": "QUERY",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "report",
+      "type": "database",
+      "label": "REPORT",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "edges",
+      "type": "database",
+      "label": "EDGES",
+      "sublabel": "Read data"
+    },
+    {
+      "id": "notes",
+      "type": "database",
+      "label": "NOTES",
+      "sublabel": "Read data"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Records",
+      "wraps": [
+        "report",
+        "edges",
+        "notes"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "hook",
+      "to": "client",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "client",
+      "to": "decode",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "input",
+      "to": "decode",
+      "label": "Request"
+    },
+    {
+      "from": "decode",
+      "to": "merge",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "history",
+      "to": "merge",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "merge",
+      "to": "report",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "merge",
+      "to": "edges",
+      "label": "Request"
+    },
+    {
+      "from": "report",
+      "to": "find",
+      "label": "Request"
+    },
+    {
+      "from": "history",
+      "to": "find",
+      "label": "Request"
+    },
+    {
+      "from": "client",
+      "to": "describe",
+      "label": "Request"
+    },
+    {
+      "from": "report",
+      "to": "describe",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "describe",
+      "to": "worker",
+      "label": "Request"
+    },
+    {
+      "from": "describe",
+      "to": "notes",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "notes",
+      "to": "query",
+      "label": "Request",
+      "variant": "emphasis"
+    }
+  ]
+}

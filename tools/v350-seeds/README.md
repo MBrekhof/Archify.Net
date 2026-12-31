@@ -10,7 +10,8 @@ A seed is `{type, name, source, reach, fails?, doc}`; `reach` is a regex on the 
 
 **How they were picked.** Every document upstream's own test suite hands to a renderer was collected (about 4,400) and
 rendered under V8 function coverage. A greedy pick then took the fewest documents that run every renderer function the
-older fixtures do not, plus the first input for each diagnostic code they never produce. The retry seeds in C13 and C14 come from a random search. `source` names the functions.
+older fixtures do not, plus the first input for each diagnostic code they never produce. A second pick covers the functions that only
+failing documents reached so far: a failing document leaves no drawing to compare. The retry seeds in C13 and C14 come from a random search. `source` names the functions.
 The capture checks `reach`, not the coverage: repeat the measurement at the next re-pin.
 
 **After adding a dataflow seed, run the capture twice.** The label-routing recorder (`joint-label-routing.json`) reads the inputs
@@ -30,5 +31,6 @@ folder before the seeds are written to it.
 - `banded-frames.mjs#packGrid` and its helpers, `hub-trunks.mjs#assignPorts` and `#assignLanes`,
   `architecture-channels.mjs#arrangeBanks`, the shared and stacked returns of `frame-attachment-lanes.mjs`,
   `frame-attachment-placement.mjs#placeIsolatedPeers`, `automatic-placement.mjs#sweepColumns`,
-  `automatic-placement-candidates.mjs#strongestLayerOrder` and `#directedColumnCandidates`,
-  `component-ranks.mjs#adjacentToFrame`.
+  `automatic-placement-candidates.mjs#strongestLayerOrder`.
+- Reached at v3.3.5 by a seed in `tools/v335-seeds`, and by no known document since: a simplified class route that is accepted
+  (`simplify-accepted`), spread dataflow rows that the check then refuses (`spread-rejected-verifier`).

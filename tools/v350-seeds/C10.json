@@ -4998,5 +4998,587 @@
     }
    ]
   }
+ },
+ {
+  "type": "architecture",
+  "name": "c9778e",
+  "source": "upstream test suite; renders, and covers architecture/automatic-placement-candidates.mjs#frameEnclosureCandidates, #outside, which only failing seeds reached",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Overlapping architecture scopes",
+    "output": "frame.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "Card A",
+     "size": [
+      126,
+      64
+     ]
+    },
+    {
+     "id": "b",
+     "type": "backend",
+     "label": "Card B",
+     "size": [
+      126,
+      64
+     ]
+    },
+    {
+     "id": "c",
+     "type": "backend",
+     "label": "Card C",
+     "size": [
+      126,
+      64
+     ]
+    },
+    {
+     "id": "d",
+     "type": "backend",
+     "label": "Card D",
+     "size": [
+      126,
+      64
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "a",
+     "to": "b"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Runtime",
+     "wraps": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Support",
+     "wraps": [
+      "a",
+      "c"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "c31c6b",
+  "source": "upstream test suite; renders, and covers architecture/component-ranks.mjs#adjacentToFrame, #affinity, #neighbors, which only failing seeds reached",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Services",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "hook",
+     "type": "frontend",
+     "label": "HOOK",
+     "sublabel": "Read data"
+    },
+    {
+     "id": "client",
+     "type": "frontend",
+     "label": "CLIENT",
+     "sublabel": "Read data"
+    },
+    {
+     "id": "input",
+     "type": "external",
+     "label": "INPUT",
+     "sublabel": "Read data"
+    },
+    {
+     "id": "history",
+     "type": "external",
+     "label": "HISTORY",
+     "sublabel": "Read data"
+    },
+    {
+     "id": "worker",
+     "type": "external",
+     "label": "WORKER",
+     "sublabel": "Read data"
+    },
+    {
+     "id": "decode",
+     "type": "backend",
+     "label": "DECODE",
+     "sublabel": "Read data"
+    },
+    {
+     "id": "merge",
+     "type": "backend",
+     "label": "MERGE",
+     "sublabel": "Read data"
+    },
+    {
+     "id": "describe",
+     "type": "backend",
+     "label": "DESCRIBE",
+     "sublabel": "Read data"
+    },
+    {
+     "id": "find",
+     "type": "backend",
+     "label": "FIND",
+     "sublabel": "Read data"
+    },
+    {
+     "id": "query",
+     "type": "backend",
+     "label": "QUERY",
+     "sublabel": "Read data"
+    },
+    {
+     "id": "report",
+     "type": "database",
+     "label": "REPORT",
+     "sublabel": "Read data"
+    },
+    {
+     "id": "edges",
+     "type": "database",
+     "label": "EDGES",
+     "sublabel": "Read data"
+    },
+    {
+     "id": "notes",
+     "type": "database",
+     "label": "NOTES",
+     "sublabel": "Read data"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Records",
+     "wraps": [
+      "report",
+      "edges",
+      "notes"
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "hook",
+     "to": "client",
+     "label": "Request",
+     "variant": "emphasis"
+    },
+    {
+     "from": "client",
+     "to": "decode",
+     "label": "Request",
+     "variant": "emphasis"
+    },
+    {
+     "from": "input",
+     "to": "decode",
+     "label": "Request"
+    },
+    {
+     "from": "decode",
+     "to": "merge",
+     "label": "Request",
+     "variant": "emphasis"
+    },
+    {
+     "from": "history",
+     "to": "merge",
+     "label": "Request",
+     "variant": "emphasis"
+    },
+    {
+     "from": "merge",
+     "to": "report",
+     "label": "Request",
+     "variant": "emphasis"
+    },
+    {
+     "from": "merge",
+     "to": "edges",
+     "label": "Request"
+    },
+    {
+     "from": "report",
+     "to": "find",
+     "label": "Request"
+    },
+    {
+     "from": "history",
+     "to": "find",
+     "label": "Request"
+    },
+    {
+     "from": "client",
+     "to": "describe",
+     "label": "Request"
+    },
+    {
+     "from": "report",
+     "to": "describe",
+     "label": "Request",
+     "variant": "emphasis"
+    },
+    {
+     "from": "describe",
+     "to": "worker",
+     "label": "Request"
+    },
+    {
+     "from": "describe",
+     "to": "notes",
+     "label": "Request",
+     "variant": "emphasis"
+    },
+    {
+     "from": "notes",
+     "to": "query",
+     "label": "Request",
+     "variant": "emphasis"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "ea6163",
+  "source": "upstream test suite; renders, and covers architecture/automatic-placement-candidates.mjs#directedColumnCandidates, #centerPorts, #incoming, which only failing seeds reached",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Record management",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "client",
+     "label": "client",
+     "type": "backend",
+     "size": [
+      135,
+      60
+     ]
+    },
+    {
+     "id": "entry",
+     "label": "entry",
+     "type": "backend",
+     "size": [
+      156,
+      60
+     ]
+    },
+    {
+     "id": "collect",
+     "label": "collect",
+     "type": "backend",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "search",
+     "label": "search",
+     "type": "backend",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "update",
+     "label": "update",
+     "type": "backend",
+     "size": [
+      128,
+      60
+     ]
+    },
+    {
+     "id": "samples",
+     "label": "samples",
+     "type": "backend",
+     "size": [
+      120,
+      60
+     ]
+    },
+    {
+     "id": "files",
+     "label": "files",
+     "type": "backend",
+     "size": [
+      156,
+      60
+     ]
+    },
+    {
+     "id": "index",
+     "label": "index",
+     "type": "backend",
+     "size": [
+      142,
+      60
+     ]
+    },
+    {
+     "id": "history",
+     "label": "history",
+     "type": "backend",
+     "size": [
+      135,
+      60
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "client",
+     "to": "entry",
+     "label": "Start request",
+     "variant": "emphasis"
+    },
+    {
+     "from": "entry",
+     "to": "collect",
+     "label": "Scan"
+    },
+    {
+     "from": "entry",
+     "to": "search",
+     "label": "Find records"
+    },
+    {
+     "from": "entry",
+     "to": "update",
+     "label": "Prepare and confirm"
+    },
+    {
+     "from": "collect",
+     "to": "samples",
+     "label": "Sample data"
+    },
+    {
+     "from": "collect",
+     "to": "files",
+     "label": "Read files"
+    },
+    {
+     "from": "collect",
+     "to": "index",
+     "label": "Commit records and index"
+    },
+    {
+     "from": "search",
+     "to": "index",
+     "label": "Find and save results"
+    },
+    {
+     "from": "search",
+     "to": "files",
+     "label": "Verify and read files"
+    },
+    {
+     "from": "update",
+     "to": "index",
+     "label": "Read and write receipts"
+    },
+    {
+     "from": "update",
+     "to": "files",
+     "label": "Apply verified changes"
+    },
+    {
+     "from": "update",
+     "to": "history",
+     "label": "Write audit records"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "f42f83",
+  "source": "upstream test suite; renders, and covers architecture/automatic-placement-candidates.mjs#portOrderFor, #put, #clear, which only failing seeds reached",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Request processing",
+    "output": "chart.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "server",
+     "label": "server",
+     "type": "backend",
+     "size": [
+      174,
+      72
+     ]
+    },
+    {
+     "id": "dispatch",
+     "label": "dispatch",
+     "type": "backend",
+     "size": [
+      192,
+      72
+     ]
+    },
+    {
+     "id": "table",
+     "label": "table",
+     "type": "backend",
+     "size": [
+      192,
+      72
+     ]
+    },
+    {
+     "id": "register",
+     "label": "register",
+     "type": "backend",
+     "size": [
+      210,
+      72
+     ]
+    },
+    {
+     "id": "handle",
+     "label": "handle",
+     "type": "backend",
+     "size": [
+      210,
+      72
+     ]
+    },
+    {
+     "id": "decode",
+     "label": "decode",
+     "type": "backend",
+     "size": [
+      178,
+      72
+     ]
+    },
+    {
+     "id": "format",
+     "label": "format",
+     "type": "backend",
+     "size": [
+      210,
+      72
+     ]
+    },
+    {
+     "id": "reply",
+     "label": "reply",
+     "type": "backend",
+     "size": [
+      192,
+      72
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "server",
+     "to": "dispatch",
+     "label": "Start HTTP",
+     "variant": "emphasis"
+    },
+    {
+     "from": "dispatch",
+     "to": "table",
+     "label": "Find matching path"
+    },
+    {
+     "from": "register",
+     "to": "table",
+     "label": "Install rules"
+    },
+    {
+     "from": "dispatch",
+     "to": "handle",
+     "label": "Run matched handler",
+     "variant": "emphasis"
+    },
+    {
+     "from": "handle",
+     "to": "decode",
+     "label": "Bind data"
+    },
+    {
+     "from": "handle",
+     "to": "format",
+     "label": "Render now",
+     "variant": "emphasis"
+    },
+    {
+     "from": "handle",
+     "to": "reply",
+     "label": "Direct write"
+    },
+    {
+     "from": "dispatch",
+     "to": "reply",
+     "label": "Redirect canonical URL"
+    },
+    {
+     "from": "format",
+     "to": "reply",
+     "label": "Send body",
+     "variant": "emphasis"
+    },
+    {
+     "from": "reply",
+     "to": "server",
+     "label": "HTTP reply",
+     "variant": "emphasis"
+    }
+   ]
+  }
  }
 ]

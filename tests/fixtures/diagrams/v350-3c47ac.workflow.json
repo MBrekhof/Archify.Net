@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Label ownership",
+    "output": "label.html"
+  },
+  "lanes": [
+    {
+      "id": "req",
+      "label": "Requests"
+    },
+    {
+      "id": "svc",
+      "label": "Services"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "lane": "req",
+      "col": 0,
+      "type": "external",
+      "label": "Client"
+    },
+    {
+      "id": "gateway",
+      "lane": "req",
+      "col": 1,
+      "type": "backend",
+      "label": "Gateway"
+    },
+    {
+      "id": "orders",
+      "lane": "svc",
+      "col": 0,
+      "type": "backend",
+      "label": "Orders"
+    },
+    {
+      "id": "pricing",
+      "lane": "svc",
+      "col": 1,
+      "type": "backend",
+      "label": "Pricing"
+    }
+  ],
+  "edges": [
+    {
+      "id": "client-gateway",
+      "from": "client",
+      "to": "gateway",
+      "label": "go",
+      "labelAt": [
+        165,
+        156
+      ]
+    },
+    {
+      "id": "gateway-orders",
+      "from": "gateway",
+      "to": "orders",
+      "label": "order",
+      "fromSide": "bottom",
+      "toSide": "left",
+      "via": [
+        [
+          224,
+          166
+        ],
+        [
+          32,
+          166
+        ],
+        [
+          32,
+          243
+        ]
+      ]
+    },
+    {
+      "id": "orders-pricing",
+      "from": "orders",
+      "to": "pricing",
+      "label": "next"
+    }
+  ]
+}

@@ -3035,8 +3035,8 @@ for (const [type, name, diagram] of evidenceGoldens.map(([type, name, d]) => [ty
   const html = fs.readFileSync(golden, 'utf8');
   if (!html.includes('<script id="archify-source-evidence-data" type="application/json">{')) throw new Error(`evidence golden ${name}: no payload`);
   if (tmpSpellings.some((t) => html.toLowerCase().includes(t))) throw new Error(`evidence golden ${name}: the temp root leaked into the HTML`);
-  if (name.startsWith('v350-all-') && !(html.includes('overview') && html.includes(` data-preset="${diagram.meta.visual_preset}">`)
-    && (type === 'waterfall' || type === 'timeline' || html.includes(' data-node-detail="')) && (!V350_RELATIONS[type] || html.includes(' data-edge-detail="')))) {
+  if (name.startsWith('v350-all-') && !(/ id="btn-return"[^>]*overview/.test(html) && html.includes(` data-preset="${diagram.meta.visual_preset}">`)
+    && (type === 'waterfall' || html.includes(' data-node-detail="')) && (!V350_RELATIONS[type] || (html.includes(' data-edge-detail="') && html.includes('src/store.js'))))) {
     throw new Error(`${name}: a v3.5.0 field is not on the page`);
   }
   writeCheckerReport(golden);

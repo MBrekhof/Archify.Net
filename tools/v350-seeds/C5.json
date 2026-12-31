@@ -514,5 +514,54 @@
     }
    ]
   }
+ },
+ {
+  "type": "sequence",
+  "name": "96aa4a",
+  "source": "upstream test suite; renders, and covers self-messages in both directions, with notes: sequence/render-sequence.mjs#selfMessageGeometry, #selfMessageBoundary, #simultaneousNotesOverlap, which only failing seeds reached",
+  "reach": "data-edge-from=\"right\" data-edge-to=\"right\"",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "sequence",
+   "meta": {
+    "title": "Internal processing",
+    "output": "self.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+     560,
+     480
+    ]
+   },
+   "participants": [
+    {
+     "id": "left",
+     "type": "backend",
+     "label": "left"
+    },
+    {
+     "id": "right",
+     "type": "backend",
+     "label": "right"
+    }
+   ],
+   "messages": [
+    {
+     "id": "retry",
+     "from": "left",
+     "to": "left",
+     "y": 200,
+     "label": "retry",
+     "note": "Retry active sessions now please"
+    },
+    {
+     "id": "flush",
+     "from": "right",
+     "to": "right",
+     "y": 200,
+     "label": "flush",
+     "note": "Record it"
+    }
+   ]
+  }
  }
 ]

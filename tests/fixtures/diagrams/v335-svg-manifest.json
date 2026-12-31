@@ -1988,6 +1988,34 @@
     "card": "v350 C10"
   },
   {
+    "name": "v350-c9778e.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-c9778e.architecture.json",
+    "svg": "tests/goldens/v350-svg/c9778e.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-c31c6b.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-c31c6b.architecture.json",
+    "svg": "tests/goldens/v350-svg/c31c6b.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-ea6163.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-ea6163.architecture.json",
+    "svg": "tests/goldens/v350-svg/ea6163.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-f42f83.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-f42f83.architecture.json",
+    "svg": "tests/goldens/v350-svg/f42f83.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
     "name": "v350-6f75ea.erd",
     "type": "erd",
     "input": "tests/fixtures/diagrams/v350-6f75ea.erd.json",
@@ -2093,6 +2121,13 @@
     "card": "v350 C13"
   },
   {
+    "name": "v350-b273df.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-b273df.dataflow.json",
+    "svg": "tests/goldens/v350-svg/b273df.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
     "name": "v350-8ae87e.workflow",
     "type": "workflow",
     "input": "tests/fixtures/diagrams/v350-8ae87e.workflow.json",
@@ -2146,6 +2181,20 @@
     "type": "workflow",
     "input": "tests/fixtures/diagrams/v350-retry-channels.workflow.json",
     "svg": "tests/goldens/v350-svg/retry-channels.workflow.svg",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-3c47ac.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-3c47ac.workflow.json",
+    "svg": "tests/goldens/v350-svg/3c47ac.workflow.svg",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-3db9a2.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-3db9a2.workflow.json",
+    "svg": "tests/goldens/v350-svg/3db9a2.workflow.svg",
     "card": "v350 C14"
   },
   {
@@ -2261,6 +2310,20 @@
     "card": "v350 C4"
   },
   {
+    "name": "v350-33a5e9.tree",
+    "type": "tree",
+    "input": "tests/fixtures/diagrams/v350-33a5e9.tree.json",
+    "svg": "tests/goldens/v350-svg/33a5e9.tree.svg",
+    "card": "v350 C4"
+  },
+  {
+    "name": "v350-96aa4a.sequence",
+    "type": "sequence",
+    "input": "tests/fixtures/diagrams/v350-96aa4a.sequence.json",
+    "svg": "tests/goldens/v350-svg/96aa4a.sequence.svg",
+    "card": "v350 C5"
+  },
+  {
     "name": "v350-9fda6b.lifecycle",
     "type": "lifecycle",
     "input": "tests/fixtures/diagrams/v350-9fda6b.lifecycle.json",
@@ -2289,10 +2352,24 @@
     "card": "v350 C6"
   },
   {
+    "name": "v350-c7b90c.lifecycle",
+    "type": "lifecycle",
+    "input": "tests/fixtures/diagrams/v350-c7b90c.lifecycle.json",
+    "svg": "tests/goldens/v350-svg/c7b90c.lifecycle.svg",
+    "card": "v350 C6"
+  },
+  {
     "name": "v350-tones.architecture",
     "type": "architecture",
     "input": "tests/fixtures/diagrams/v350-tones.architecture.json",
     "svg": "tests/goldens/v350-svg/tones.architecture.svg",
+    "card": "v350 C7"
+  },
+  {
+    "name": "v350-37ef18.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-37ef18.architecture.json",
+    "svg": "tests/goldens/v350-svg/37ef18.architecture.svg",
     "card": "v350 C7"
   },
   {
