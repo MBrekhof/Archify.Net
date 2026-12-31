@@ -186,7 +186,7 @@
     "type": "architecture",
     "name": "return-margin-f2ef0b",
     "source": "architecture-return-margin.test.mjs:13-26",
-    "reach": "d=\"M 330 503 L 396 503 Q 404 503 404 495 L 404 146 Q 404 138 412 138 L 532 138 Q 540 138 540 130 L 540 114\"",
+    "reach": "d=\"M 330 503 L 392 503 Q 404 503 404 491 L 404 150 Q 404 138 416 138 L 534 138 Q 540 138 540 132 L 540 114\"",
     "doc": {
       "schema_version": 1,
       "diagram_type": "architecture",
@@ -626,7 +626,7 @@
     "type": "architecture",
     "name": "component-diagnostics-60b2e2",
     "source": "architecture-component-diagnostics.test.mjs:135-149",
-    "reach": "<text data-node-label=\"\" x=\"72\" y=\"80\\.25\" class=\"t-primary\" font-size=\"8\" font-weight=\"600\" text-anchor=\"middle\">UI</text>",
+    "reach": "<text data-node-label=\"\" data-detail-anchor=\"\" x=\"49\" y=\"78\\.8\" class=\"t-primary\" font-size=\"8\\.4\" font-weight=\"600\" text-anchor=\"start\" data-card-width=\"61\">UI</text>",
     "doc": {
       "schema_version": 1,
       "diagram_type": "architecture",
@@ -817,7 +817,7 @@
     "type": "architecture",
     "name": "route-regressions-a906e5",
     "source": "architecture-route-regressions.test.mjs:42-72",
-    "reach": "<text data-node-label=\"\" x=\"140\" y=\"114\" class=\"t-primary\" font-size=\"14\" font-weight=\"600\" text-anchor=\"middle\">Source</text>",
+    "reach": "<text data-node-label=\"\" x=\"118\" y=\"114\" class=\"t-primary\" font-size=\"14\" font-weight=\"600\" text-anchor=\"start\" data-card-width=\"76\">Source</text>",
     "doc": {
       "schema_version": 1,
       "diagram_type": "architecture",
@@ -2161,7 +2161,7 @@
     "type": "architecture",
     "name": "first-draft-3e9336",
     "source": "architecture-first-draft.test.mjs:59-91",
-    "reach": "<text data-node-label=\"\" x=\"140\" y=\"81\" class=\"t-primary\" font-size=\"14\" font-weight=\"600\" text-anchor=\"middle\">Payment service</text>",
+    "reach": "<text data-node-label=\"\" x=\"78\" y=\"81\" class=\"t-primary\" font-size=\"14\" font-weight=\"600\" text-anchor=\"start\" data-card-width=\"156\">Payment service</text>",
     "doc": {
       "schema_version": 1,
       "diagram_type": "architecture",
@@ -2520,7 +2520,7 @@
     "type": "architecture",
     "name": "first-draft-1c7d75",
     "source": "architecture-first-draft.test.mjs:157-194",
-    "reach": "d=\"M 144 108 L 144 148 Q 144 156 152 156 L 600 156\"",
+    "reach": "d=\"M 144 108 L 144 144 Q 144 156 156 156 L 600 156\"",
     "doc": {
       "schema_version": 1,
       "diagram_type": "architecture",
@@ -2592,7 +2592,7 @@
     "type": "architecture",
     "name": "repair-evidence-b91e8a",
     "source": "architecture-repair-evidence.test.mjs:13-25",
-    "reach": "d=\"M 200 100 L 792 100 Q 800 100 800 108 L 800 262 Q 800 270 792 270 L 470 270\"",
+    "reach": "d=\"M 200 100 L 788 100 Q 800 100 800 112 L 800 258 Q 800 270 788 270 L 470 270\"",
     "doc": {
       "schema_version": 1,
       "diagram_type": "architecture",
@@ -2654,7 +2654,7 @@
     "type": "architecture",
     "name": "route-bends-e55290",
     "source": "architecture-route-bends.test.mjs:14-20",
-    "reach": "d=\"M 540 120 L 540 104 Q 540 96 532 96 L 148 96 Q 140 96 140 104 L 140 120\"",
+    "reach": "d=\"M 540 120 L 540 107\\.52 Q 540 96 528\\.48 96 L 146 96 Q 140 96 140 102 L 140 120\"",
     "doc": {
       "schema_version": 1,
       "diagram_type": "architecture",
@@ -3198,7 +3198,7 @@
     "type": "architecture",
     "name": "route-bends-104404",
     "source": "architecture-route-bends.test.mjs:122-146",
-    "reach": "<text data-node-label=\"\" x=\"90\" y=\"76\" class=\"t-primary\" font-size=\"14\" font-weight=\"600\" text-anchor=\"middle\">Cache</text>",
+    "reach": "<text data-node-label=\"\" x=\"78\" y=\"76\" class=\"t-primary\" font-size=\"14\" font-weight=\"600\" text-anchor=\"start\" data-card-width=\"56\">Cache</text>",
     "doc": {
       "schema_version": 1,
       "diagram_type": "architecture",
@@ -3293,7 +3293,7 @@
     "type": "architecture",
     "name": "automatic-labels-667833",
     "source": "route-detour.test.mjs:29-45",
-    "reach": "d=\"M 424 174 L 424 182 Q 424 190 432 190 L 568 190 Q 576 190 576 198 L 576 480\"",
+    "reach": "d=\"M 424 174 L 424 182\\.32 Q 424 190 431\\.68 190 L 564 190 Q 576 190 576 202 L 576 480\"",
     "doc": {
       "schema_version": 1,
       "diagram_type": "architecture",
@@ -3785,7 +3785,7 @@
     "type": "architecture",
     "name": "router-finished-jog",
     "source": "PORT-022 round 3 F1 (hand-made (fuzzed); covers routing-finished.mjs:92-97)",
-    "reach": "d=\"M 201 371 L 755 371 Q 763 371 763 363",
+    "reach": "d=\"M 201 371 L 751 371 Q 763 371 763 359",
     "doc": {
       "schema_version": 1,
       "diagram_type": "architecture",
@@ -3847,7 +3847,7 @@
     "type": "architecture",
     "name": "router-keep-sides-near-bypass",
     "source": "PORT-022 round 3 F1 (hand-made (fuzzed); covers routing-finished.mjs:214, routing-finished.mjs:295-316)",
-    "reach": "d=\"M 31 308 L 31 278\\.5 Q 31 270\\.5 23 270\\.5",
+    "reach": "d=\"M 31 308 L 31 282\\.5 Q 31 270\\.5 19 270\\.5",
     "doc": {
       "schema_version": 1,
       "diagram_type": "architecture",
@@ -3926,7 +3926,7 @@
     "type": "architecture",
     "name": "router-keep-sides-small",
     "source": "PORT-022 round 3 F1 (hand-made (fuzzed); covers routing-finished.mjs:214)",
-    "reach": "d=\"M 566 540 L 566 501\\.5 Q 566 493\\.5 558 493\\.5",
+    "reach": "d=\"M 566 540 L 566 505\\.5 Q 566 493\\.5 554 493\\.5",
     "doc": {
       "schema_version": 1,
       "diagram_type": "architecture",
@@ -3996,7 +3996,7 @@
     "type": "architecture",
     "name": "router-outside-channel-x",
     "source": "PORT-022 round 3 F1 (hand-made (zero-height boxes); covers routing.mjs:553-554)",
-    "reach": "d=\"M 220 100 L 232 100 Q 240 100 240 108 L 240 292",
+    "reach": "d=\"M 220 100 L 230\\.4 100 Q 240 100 240 109\\.6 L 240 296",
     "doc": {
       "schema_version": 1,
       "diagram_type": "architecture",
@@ -4046,7 +4046,7 @@
     "type": "architecture",
     "name": "router-outside-channel-y",
     "source": "PORT-022 round 3 F1 (hand-made (zero-width boxes); covers routing.mjs:570-571)",
-    "reach": "d=\"M 100 160 L 100 172 Q 100 180 108 180 L 292 180",
+    "reach": "d=\"M 100 160 L 100 170\\.4 Q 100 180 109\\.6 180 L 296 180",
     "doc": {
       "schema_version": 1,
       "diagram_type": "architecture",

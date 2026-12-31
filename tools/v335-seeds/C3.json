@@ -1318,7 +1318,7 @@
     "type": "timeline",
     "name": "narrow-axis",
     "source": "timeline-rendering.test.mjs:333-346",
-    "reach": "viewBox=\"0 0 1937 4396\"",
+    "reach": "viewBox=\"0 0 1937 4636\"",
     "doc": {
       "schema_version": 1,
       "diagram_type": "timeline",
@@ -2578,7 +2578,7 @@
     "type": "timeline",
     "name": "extra-single-instant",
     "source": "timeline-dst-ticks.test.mjs:325",
-    "reach": "viewBox=\"0 0 536 237\"",
+    "reach": "viewBox=\"0 0 536 240\"",
     "doc": {
       "schema_version": 1,
       "diagram_type": "timeline",
@@ -7823,7 +7823,7 @@
     "type": "lifecycle",
     "name": "tall-arc-labels",
     "source": "edit of test/lifecycle-layout.test.mjs:142-158 (two parallel returns c>a, label+note)",
-    "reach": "data-edge-from=\"c\" data-edge-to=\"a\"[^>]*data-composition-points=\"[\\d.]+,102;[\\d.]+,72;[\\d.]+,72;[\\d.]+,102\"",
+    "reach": "data-edge-from=\"c\" data-edge-to=\"a\"[^>]*data-composition-points=\"[\\d.]+,103;[\\d.]+,73;[\\d.]+,73;[\\d.]+,103\"",
     "doc": {
       "schema_version": 3,
       "diagram_type": "lifecycle",
@@ -8107,7 +8107,7 @@
     "type": "lifecycle",
     "name": "label-clearance-retry-wide-return",
     "source": "test/lifecycle-layout.test.mjs:778-813 (a wide one-hop return)",
-    "reach": "<svg viewBox=\"0 0 1011 236",
+    "reach": "<svg viewBox=\"0 0 1011 247",
     "doc": {
       "schema_version": 3,
       "diagram_type": "lifecycle",
@@ -8166,7 +8166,7 @@
     "type": "lifecycle",
     "name": "label-clearance-retry-return-endpoint",
     "source": "test/lifecycle-layout.test.mjs:778-813 (a self-loop at the endpoint of a return arc)",
-    "reach": "<svg viewBox=\"0 0 888 244",
+    "reach": "<svg viewBox=\"0 0 888 265",
     "doc": {
       "schema_version": 3,
       "diagram_type": "lifecycle",
@@ -8237,7 +8237,7 @@
     "type": "lifecycle",
     "name": "top-self-loop",
     "source": "test/lifecycle-layout.test.mjs:191-203",
-    "reach": "data-edge-from=\"b\" data-edge-to=\"b\"[^>]*data-composition-points=\"[\\d.]+,102;[\\d.]+,40;[\\d.]+,40;[\\d.]+,102\"",
+    "reach": "data-edge-from=\"b\" data-edge-to=\"b\"[^>]*data-composition-points=\"[\\d.]+,123;[\\d.]+,40;[\\d.]+,40;[\\d.]+,123\"",
     "doc": {
       "schema_version": 3,
       "diagram_type": "lifecycle",
@@ -8297,7 +8297,7 @@
     "type": "lifecycle",
     "name": "top-self-loop-even",
     "source": "found by explore-lc.mjs random search (seed 12), minimised with minimize-lc.mjs",
-    "reach": "<svg viewBox=\"0 0 922 392",
+    "reach": "<svg viewBox=\"0 0 922 403",
     "doc": {
       "schema_version": 3,
       "diagram_type": "lifecycle",
@@ -9041,7 +9041,7 @@
     "type": "lifecycle",
     "name": "compact-spine",
     "source": "test/lifecycle-layout.test.mjs:868-887",
-    "reach": "<svg viewBox=\"0 0 1522 170",
+    "reach": "<svg viewBox=\"0 0 1248 170",
     "doc": {
       "schema_version": 3,
       "diagram_type": "lifecycle",

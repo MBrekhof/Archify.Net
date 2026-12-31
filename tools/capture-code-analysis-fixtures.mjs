@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// NOT re-run at the v3.5.0 re-pin: its fixtures, and the Code Analysis files under upstream/, stay at v3.3.5 until PORT-068 (C19).
 // Dev-time only (PORT-040 to PORT-042, Code Analysis C1 to C3, and PORT-038). Two jobs, from the repo root with Node 24 and C:\projects\archify at tag v3.3.5:
 //   node tools/capture-code-analysis-fixtures.mjs          copies the module files the port embeds, then mints every case
 //   node tools/capture-code-analysis-fixtures.mjs --copy   copies only

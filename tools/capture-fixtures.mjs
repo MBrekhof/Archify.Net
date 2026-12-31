@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Dev-time only. Captures V8 behaviour and upstream renderer output as fixtures for the C# parity suite.
-// Usage: node tools/capture-fixtures.mjs   (from repo root; needs C:\projects\archify at tag v3.3.5, commit 9045d283)
+// Usage: node tools/capture-fixtures.mjs   (from repo root; needs C:\projects\archify at tag v3.5.0, commit e34325a0)
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -19,6 +19,10 @@ const imp = (rel) => import(pathToFileURL(path.join(UP, rel)).href);
 // developer's shell would change a golden. Strip them for every spawn below.
 const cleanEnv = { ...process.env };
 for (const k of Object.keys(cleanEnv)) if (k.startsWith('ARCHIFY_')) delete cleanEnv[k];
+// The tree renderer of v3.5.0 measures CJK glyphs in Chrome when a showcase tree overflows. The port starts no browser in a
+// render (PORT-049 decision 8): every render here runs as on a machine without Chrome, Chromium or Edge.
+cleanEnv.ARCHIFY_CHROME = process.env.ARCHIFY_CHROME = path.join(os.tmpdir(), 'archify-no-chrome', 'chrome.exe');
+if ((await imp('bin/visual-check-browser.mjs')).findChrome()) throw new Error('findChrome still finds a browser');
 // Child mode for the change-marks grid (changeMarksGrid, near the end of the shared layer): print it and stop.
 if (process.argv.includes('--change-marks-grid')) { process.stdout.write(JSON.stringify(await changeMarksGrid())); process.exit(0); }
 
@@ -767,8 +771,8 @@ console.log(`architecture-router: ${arRows.length} inputs, ${arRows.reduce((sum,
   + ['acceptSimplification', 'simplifyFinishedRoutes', 'repair'].map((kind) => `${kind} ${arCount(kind, true)}/${arCount(kind, false)}`).join(', '));
 if (arRows.length < 15) throw new Error(`architecture-router: thin coverage, ${arRows.length} inputs`);
 write('fixtures/js/architecture-router.json', { rows: arRows });
-// PORT-023 (C5): the router as the class and ERD renderers drive it. `?c5router` copies of render-erd.mjs (whose compileErd is
-// exported) and render-class.mjs hand each createRouter call to a hook. Per router it records the boxes, the connections it
+// PORT-023 (C5): the router as the class and ERD renderers drive it. `?c5router` copies of render-erd.mjs and
+// render-class.mjs hand each createRouter call to a hook. Per router it records the boxes, the connections it
 // was given, the scalar options, the answers of the pure callbacks (sideFor, portOrderFor, preferredCandidates) as a table
 // keyed by their arguments (preferredCandidates by conn, start, end and sides; the readability sweep's calls included), and
 // a log in call order of every top-level call with its result, every write to the returned `ports` map (erd-routing.mjs:239),
@@ -777,8 +781,7 @@ write('fixtures/js/architecture-router.json', { rows: arRows });
 // discoverFixes: false, as the port renders (plan decision 2).
 const c5Wrap = (kind) => `(globalThis.__c5Router ? (...routerArgs) => globalThis.__c5Router(createRouter, '${kind}', ...routerArgs) : createRouter)(`;
 const [{ compileErd: compileErdLogged }] = await taggedImport('c5router', ['renderers/erd/render-erd.mjs'], {
-  'render-erd.mjs': [['function compileErd(', 'export function compileErd(']],
-  'erd-routing.mjs': [['= createRouter(entities, relationships, {', `= ${c5Wrap('erd')}entities, relationships, {`]],
+  'erd-routing.mjs': [['= createRouter(entities, relationships.filter(', `= ${c5Wrap('erd')}entities, relationships.filter(`]],
 });
 const [{ compileClass: compileClassLogged }] = await taggedImport('c5router', ['renderers/class/render-class.mjs'], {
   'render-class.mjs': [['function compileClass(', 'export function compileClass('],
@@ -886,6 +889,8 @@ console.log(`class-erd-router: ${c5Rows.length} inputs, ${c5Rows.reduce((sum, ro
 if (c5Rows.length < 40) throw new Error(`class-erd-router: thin coverage, ${c5Rows.length} inputs`);
 write('fixtures/js/class-erd-router.json', { rows: c5Rows });
 // PORT-025 (C7): the dataflow model (plan decision 4), tests/fixtures/js/dataflow-model.json, replayed by DataflowModelTests.
+// v3.5.0 rebuilt this loop: a build takes a port plan instead of a boolean, the row compile recurses into refits, and more
+// searches call attempt() outside the bypass loop. The recorder keeps to the loop; DataflowModelRecorder.cs follows in PORT-062.
 // A `?c7model` instance of the compiler reports to globalThis.__dfModel while the real compile runs the port's way
 // (discoverFixes: false and the CLI's verifier, so the spread-rows fallback runs as under render-dataflow.mjs), over the
 // inputs of the dataflow render goldens and the C7 seeds. Two parts; `flow` is always an index into dataflow.flows, and a
@@ -896,12 +901,12 @@ write('fixtures/js/class-erd-router.json', { rows: c5Rows });
 //       no row, else the one measureNode(node),
 //     result: {baseline: [row per node], ordered: [row per node] | null} | {error: {code, searchStates?}},
 //     states: search states counted (stage-rows.mjs `states`, null if the search never finished), limited: bool | null }
-// bypass: one row per input that compiled at rows, { input, compiles }: one entry per compileAtRows call (:144), in order:
+// bypass: one row per input that compiled at rows, { input, compiles }: one entry per compileAtRows call (:637), in order:
 //   { rows: [row per node], compareRows, builds, result }
-//   result: {crossings, adjacentCrossings, routesOverSuggestedBends, maxStretch} when compareRows, {} otherwise,
+//   result: {crossings, bends, distance, maxBends, routesOverSuggestedBends, maxStretch} when compareRows, {} otherwise,
 //     {failed: [codes]} when it threw a layout failure.
-//   builds: one per buildWithBypass(rebalancePorts) (:276), false then (after a layout failure) true:
-//     { rebalancePorts, baseline, phases }
+//   builds: one per buildWithBypass(portPlan) (:835), whichever search asked for it:
+//     { plan: PLAN, baseline, phases }; PLAN is the port plan with a flow written as {flow: index}, a Map as its entries
 //     baseline: METRICS (the build's capture, proposals.mjs:257; {} when it captured nothing) | {null: true} (no rebalanced
 //       port, :216) | {failed: [codes]}
 //     phases: in order, { phase: 'options' | 'compact0' | 'compact1', options: [KEY] (the list tried), candidates }
@@ -925,20 +930,22 @@ const [{ compileDataflow: compileDataflowModel }] = await taggedImport('c7model'
     ['  if (failure) reportFailure(failure, false);', '  globalThis.__dfModel.searched(states, false);\n  if (failure) reportFailure(failure, false);'],
   ],
   'dataflow-compiler.mjs': [
-    ['  const { automaticShowcase, initialViewBox, contextFontMinimum, measureNode } = geometry;',
-      '  const { automaticShowcase, initialViewBox, contextFontMinimum, measureNode } = geometry;\n  const __model = globalThis.__dfModel.compile(dataflow, compareRows);'],
-    ['    let baseline = {};\n    let svg = attempt(rebalancePorts, null, baseline);',
-      '    const __build = __model.build(rebalancePorts);\n    let baseline = {};\n    let svg;\n    try { svg = attempt(rebalancePorts, null, baseline); } catch (error) { __build.failed(error); throw error; }\n    __build.baseline(baseline, svg);'],
-    ['          const proposalSvg = attempt(rebalancePorts, { ...proposal, baseline }, candidate);\n          if (proposalSvg === null) continue;',
-      '          const __candidate = __build.candidate(proposal);\n          const proposalSvg = attempt(rebalancePorts, { ...proposal, baseline }, candidate);\n          __candidate.measured(candidate);\n          if (proposalSvg === null) { __candidate.returnedNull(); continue; }'],
+    ['  const { automaticShowcase, initialViewBox, contextFontMinimum, measureNode, fitCaption, cardMinimum } = geometry;',
+      '  const { automaticShowcase, initialViewBox, contextFontMinimum, measureNode, fitCaption, cardMinimum } = geometry;\n  const __model = globalThis.__dfModel.compile(dataflow, compareRows);'],
+    ['    let baseline = {};\n    let svg = attempt(portPlan, null, baseline);',
+      '    const __build = __model.build(portPlan);\n    let baseline = {};\n    let svg;\n    try { svg = attempt(portPlan, null, baseline); } catch (error) { __build.failed(error); throw error; }\n    __build.baseline(baseline, svg);'],
+    ['          const proposalSvg = attempt(portPlan, { ...proposal, baseline }, candidate);\n          if (proposalSvg === null) continue;',
+      '          const __candidate = __build.candidate(proposal);\n          const proposalSvg = attempt(portPlan, { ...proposal, baseline }, candidate);\n          __candidate.measured(candidate);\n          if (proposalSvg === null) { __candidate.returnedNull(); continue; }'],
     ['          const before = baseline.routes.get(proposal.flow), after = candidate.routes.get(proposal.flow);',
       '          const before = baseline.routes.get(proposal.flow), after = candidate.routes.get(proposal.flow);\n          __candidate.judge(baseline, candidate, before, after, withinCrossingBudget);'],
     ['            svg = proposalSvg;\n            baseline = candidate;\n            return true;\n          }\n        } catch (error) {\n          if (!layoutFailure(error)) throw error;\n        }',
       '            __candidate.adopt(true);\n            svg = proposalSvg;\n            baseline = candidate;\n            return true;\n          }\n          __candidate.adopt(false);\n        } catch (error) {\n          if (!layoutFailure(error)) throw error;\n          __build.layoutFailure(error);\n        }'],
     ['    tryOptions(baseline.options, candidate =>', "    __build.phase('options', baseline.options);\n    tryOptions(baseline.options, candidate =>"],
     ['      if (!tryOptions(baseline.compactOptions, candidate =>', '      __build.phase(`compact${pass}`, baseline.compactOptions);\n      if (!tryOptions(baseline.compactOptions, candidate =>'],
-    ['    return buildWithBypass(false);', '    return __model.done(buildWithBypass(false));'],
-    ['      if (recovered !== null) return recovered;', '      if (recovered !== null) return __model.done(recovered);'],
+    ['      || dataflow.nodes.some(node => node.height !== undefined || node.yOffset !== undefined)) return svg;',
+      '      || dataflow.nodes.some(node => node.height !== undefined || node.yOffset !== undefined)) return __model.done(svg);'],
+    ['    return compareRows ? { ...svg, finishRouting } : finishRouting();', '    __model.done(svg);\n    return compareRows ? { ...svg, finishRouting } : finishRouting();'],
+    ['        if (recovered !== null) return recovered;', '        if (recovered !== null) return __model.done(recovered);'],
     ['    throw initial;\n  }\n}', '    __model.failed(initial);\n    throw initial;\n  }\n}'],
   ],
   'dataflow-proposals.mjs': [
@@ -950,7 +957,7 @@ const [{ compileDataflow: compileDataflowModel }] = await taggedImport('c7model'
 const { loadDiagramWithBrandMarks: loadDataflow, renderDiagramHtml: renderDataflowHtml } = await imp('renderers/shared/cli.mjs');
 const { checkRenderOutputHtml: checkDataflowHtml } = await imp('scripts/check-render-output.mjs');
 const { rowTops: dfRowTops } = await imp('renderers/dataflow/dataflow-layout.mjs');
-// render-dataflow.mjs:18-38: the verifier the CLI passes to compileDataflow.
+// render-dataflow.mjs:36-47: the verifier the CLI passes to compileDataflow.
 const dataflowVerifier = ({ diagram: dataflow, template, sourceEvidence }, qualityProfile) => {
   const artifact = { template, diagramType: 'dataflow', meta: dataflow.meta, cards: dataflow.cards, sourceEvidence, diagram: dataflow };
   return (candidateSvg, diagram, { complete = false, onViewportHeightIssue } = {}) => {
@@ -982,7 +989,7 @@ for (const [input, file] of dfModelInputs) {
     installProcessBoundary: false, argv: [process.execPath, 'render-dataflow.mjs', file, path.join(dfModelDir, 'out.html')] });
   const qualityProfile = cleanEnv.ARCHIFY_QUALITY_PROFILE || loaded.diagram.meta?.quality_profile;
   const compiles = [];
-  let rowsCall = null, current = null;
+  let rowsCall = null, current = {};   // a probe outside the bypass loop writes to a record nobody keeps
   globalThis.__dfModel = {
     stageRows(assign, nodes, flows, options) {
       const box = (node, row) => { const b = options.measureNode(node, row); return { row: b.row, x: b.x, y: b.y, width: b.width, height: b.height }; };
@@ -1016,18 +1023,22 @@ for (const [input, file] of dfModelInputs) {
           ...(full ? { points: r.points } : {}) })),
         ...(full ? { options: capture.options.map(key), compactOptions: capture.compactOptions.map(key) } : {}),
       });
+      const plan = (value) => value instanceof Map || value instanceof Set ? [...value].map(plan)
+        : flowIndex.has(value) ? { flow: flowIndex.get(value) }
+        : Array.isArray(value) ? value.map(plan)
+        : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, plan(v)])) : value;
       const entry = { rows: dataflow.nodes.map(({ row }) => row), compareRows, builds: [], result: null };
       compiles.push(entry);
       return {
-        build(rebalancePorts) {
-          const build = { rebalancePorts, baseline: null, phases: [] };
+        build(portPlan) {
+          const build = { plan: plan(portPlan), baseline: null, phases: [] };
           entry.builds.push(build);
           let phase = null;
           return {
             failed(error) { if (error?.archifyDiagnostics) build.baseline = { failed: dfCodes(error) }; },
             baseline(capture, svg) { build.baseline = svg === null ? { null: true } : metrics(capture, true) ?? {}; },
             phase(name, options) { phase = { phase: name, options: (options ?? []).map(key), candidates: [] }; build.phases.push(phase); },
-            layoutFailure(error) { current.verdict = { failed: dfCodes(error) }; },
+            layoutFailure(error) { current.verdict = { failed: dfCodes(error) }; current = {}; },
             candidate(proposal) {
               const c = { proposal: key(proposal), label: null, ink: null, metrics: null, verdict: null };
               phase.candidates.push(c);
@@ -1035,8 +1046,8 @@ for (const [input, file] of dfModelInputs) {
               let judged;
               return {
                 measured(capture) { c.metrics = metrics(capture, false); },
-                returnedNull() { c.verdict = 'null'; },
-                // dataflow-compiler.mjs:286-291 in its order, stopping at the first failing threshold.
+                returnedNull() { c.verdict = 'null'; current = {}; },
+                // fits() (dataflow-compiler.mjs:822) and :846-848 in their order, stopping at the first failing threshold.
                 judge(baseline, candidate, before, after, withinCrossingBudget) {
                   let rejected = !(candidate.width <= baseline.width) ? { rejected: 'width' }
                     : !(candidate.height <= baseline.height + 36) ? { rejected: 'height' } : null;
@@ -1054,13 +1065,14 @@ for (const [input, file] of dfModelInputs) {
                 adopt(accepted) {
                   if ((judged === 'accepted') !== accepted) throw new Error(`dataflow-model ${input}: verdict ${JSON.stringify(judged)}, upstream ${accepted ? 'adopted' : 'rejected'}`);
                   c.verdict = judged;
+                  current = {};
                 },
               };
             },
           };
         },
         done(result) {
-          entry.result = compareRows ? { crossings: result.crossings, adjacentCrossings: result.adjacentCrossings,
+          entry.result = compareRows && result ? { crossings: result.crossings, bends: result.bends, distance: result.distance, maxBends: result.budget.maxBends,
             routesOverSuggestedBends: result.budget.routesOverSuggestedBends, maxStretch: result.budget.maxStretch } : {};
           return result;
         },
@@ -2091,8 +2103,8 @@ for (const [name, fault] of sequenceFaults) {
   try {
     execFileSync(process.execPath, [path.join(UP, 'renderers/sequence/render-sequence.mjs'), out(`fixtures/diagrams/${name}.sequence.json`), out(`goldens/${name}.html`)],
       { env: { ...cleanEnv, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' }, stdio: ['ignore', 'pipe', 'pipe'] });
-    console.warn(`sequence fault ${name} unexpectedly rendered — no receipt written`);
     fs.rmSync(out(`goldens/${name}.html`), { force: true });
+    throw new Error(`sequence fault ${name} unexpectedly rendered`);
   } catch (e) { if (e.status !== 1 || !e.stderr) throw e; write(`fixtures/diagrams/${name}.sequence.expected.json`, JSON.parse(String(e.stderr))); }
 }
 // Lifecycle failure receipts: one injected fault per diagnostic code validateStructure/validateLayout can emit.
@@ -2104,8 +2116,7 @@ const lifecycleFaults = [
   ['main-path-gap', (d) => { d.transitions.splice(0, 1); }],
   ['state-text-too-long', (d) => { d.states[1].sublabel = 'x'.repeat(60); d.states[2].label = 'Executing every queued tool call'; }],
   ['crowded-side-transitions', (d) => { for (let i = 0; i < 6; i += 1) d.transitions.push({ from: 'approval', to: 'failed', label: `trigger ${i}` }); }],
-  ['too-wide', (d) => { for (let i = 0; i < 4; i += 1) d.transitions[i].label = `${d.transitions[i].label} once every precondition has been verified`; }],
-  ['label-unplaced', (d) => { d.transitions[8].label = 'retry after the exponential backoff window has fully elapsed and budget remains'; }],
+  // too-wide and label-unplaced: v3.5.0 wraps these labels and draws the page; tools/v350-seeds/C6.json 812d13 and 115198 reach the two codes.
 ];
 for (const [name, fault] of lifecycleFaults) {
   const diagram = JSON.parse(fs.readFileSync(path.join(EX, 'agent-run.lifecycle.json'), 'utf8'));
@@ -2115,8 +2126,8 @@ for (const [name, fault] of lifecycleFaults) {
   try {
     execFileSync(process.execPath, [path.join(UP, 'renderers/lifecycle/render-lifecycle.mjs'), out(`fixtures/diagrams/${name}.lifecycle.json`), out(`goldens/${name}.html`)],
       { env: { ...cleanEnv, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' }, stdio: ['ignore', 'pipe', 'pipe'] });
-    console.warn(`lifecycle fault ${name} unexpectedly rendered — no receipt written`);
     fs.rmSync(out(`goldens/${name}.html`), { force: true });
+    throw new Error(`lifecycle fault ${name} unexpectedly rendered`);
   } catch (e) { if (e.status !== 1 || !e.stderr) throw e; write(`fixtures/diagrams/${name}.lifecycle.expected.json`, JSON.parse(String(e.stderr))); }
 }
 // Class failure receipts: one injected fault per diagnostic code validateClassDiagram (and the module-load placement
@@ -2127,7 +2138,7 @@ const classFaults = [
   ['inheritance-kind', (d) => { d.relationships[2].kind = 'inheritance'; }],                             // class -> interface as inheritance
   ['inheritance-cycle', (d) => { d.relationships.push({ from: 'card_gateway', to: 'wallet_gateway', kind: 'inheritance' }, { from: 'wallet_gateway', to: 'card_gateway', kind: 'inheritance' }); }],
   ['title-text-capacity', (d) => { d.types[2].label = 'OrderAggregateRootEntity'; d.types[2].width = 120; }],
-  ['marker-capacity', (d) => { for (let i = 0; i < 4; i += 1) d.relationships.push({ from: 'order', to: 'card_gateway', kind: 'dependency' }); }],
+  // marker-capacity: v3.5.0 spreads these markers and draws the page; tools/v350-seeds/C12.json 4c8f62 reaches the code.
   ['unknown-type', (d) => { d.relationships[0].to = 'ghost'; }],
   ['unplaced-type', (d) => { delete d.types[0].row; }],
   ['duplicate-type-id', (d) => { d.types[4].id = d.types[3].id; d.relationships = d.relationships.filter((r) => r.from !== d.types[4].id && r.to !== d.types[4].id); }],   // probe cl-dup-type-id (TEST-001)
@@ -2140,8 +2151,8 @@ for (const [name, fault] of classFaults) {
   try {
     execFileSync(process.execPath, [path.join(UP, 'renderers/class/render-class.mjs'), out(`fixtures/diagrams/${name}.class.json`), out(`goldens/${name}.html`)],
       { env: { ...cleanEnv, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' }, stdio: ['ignore', 'pipe', 'pipe'] });
-    console.warn(`class fault ${name} unexpectedly rendered — no receipt written`);
     fs.rmSync(out(`goldens/${name}.html`), { force: true });
+    throw new Error(`class fault ${name} unexpectedly rendered`);
   } catch (e) { if (e.status !== 1 || !e.stderr) throw e; write(`fixtures/diagrams/${name}.class.expected.json`, JSON.parse(String(e.stderr))); }
 }
 // Class layout reports (`--layout-json` stdout) for the two upstream class goldens: the C# LayoutReport must stringify
@@ -2168,8 +2179,8 @@ for (const [name, fault] of treeFaults) {
   try {
     execFileSync(process.execPath, [path.join(UP, 'renderers/tree/render-tree.mjs'), out(`fixtures/diagrams/${name}.tree.json`), out(`goldens/${name}.html`)],
       { env: { ...cleanEnv, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' }, stdio: ['ignore', 'pipe', 'pipe'] });
-    console.warn(`tree fault ${name} unexpectedly rendered — no receipt written`);
     fs.rmSync(out(`goldens/${name}.html`), { force: true });
+    throw new Error(`tree fault ${name} unexpectedly rendered`);
   } catch (e) { if (e.status !== 1 || !e.stderr) throw e; write(`fixtures/diagrams/${name}.tree.expected.json`, JSON.parse(String(e.stderr))); }
 }
 // Tree layout reports (`--layout-json` stdout) for both upstream tree goldens and the rightward fixture.
@@ -2198,8 +2209,8 @@ for (const [name, fault] of timelineFaults) {
   try {
     execFileSync(process.execPath, [path.join(UP, 'renderers/timeline/render-timeline.mjs'), out(`fixtures/diagrams/${name}.timeline.json`), out(`goldens/${name}.html`)],
       { env: { ...cleanEnv, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' }, stdio: ['ignore', 'pipe', 'pipe'] });
-    console.warn(`timeline fault ${name} unexpectedly rendered — no receipt written`);
     fs.rmSync(out(`goldens/${name}.html`), { force: true });
+    throw new Error(`timeline fault ${name} unexpectedly rendered`);
   } catch (e) { if (e.status !== 1 || !e.stderr) throw e; write(`fixtures/diagrams/${name}.timeline.expected.json`, JSON.parse(String(e.stderr))); }
 }
 // Timeline layout reports (`--layout-json` stdout) for the timeline goldens and the tick probes.
@@ -2270,8 +2281,8 @@ for (const [name, fault] of waterfallFaults) {
   try {
     execFileSync(process.execPath, [path.join(UP, 'renderers/waterfall/render-waterfall.mjs'), out(`fixtures/diagrams/${name}.waterfall.json`), out(`goldens/${name}.html`)],
       { env: { ...cleanEnv, ARCHIFY_DIAGNOSTIC_FORMAT: 'json' }, stdio: ['ignore', 'pipe', 'pipe'] });
-    console.warn(`waterfall fault ${name} unexpectedly rendered — no receipt written`);
     fs.rmSync(out(`goldens/${name}.html`), { force: true });
+    throw new Error(`waterfall fault ${name} unexpectedly rendered`);
   } catch (e) { if (e.status !== 1 || !e.stderr) throw e; write(`fixtures/diagrams/${name}.waterfall.expected.json`, JSON.parse(String(e.stderr))); }
 }
 // Waterfall layout reports (`--layout-json` stdout) for the waterfall goldens and the axis probes.
@@ -2556,9 +2567,8 @@ for (const [name, target] of t2Faults) {
 // (arrays compared by JSON.stringify), and the dataflow rows also pin the diagnostic count (49 with the > 80 guard, 40 at the boundary).
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const t4Faults = [   // [type, name, code, test(diagnostic), receipt.diagnostics.length]
-  ['workflow', 't4-retry-feedback', 'composition/ambiguous-corridor', (x) => same(x.evidence?.from, [481, 278]) && same(x.evidence?.to, [526, 278])],
   ['workflow', 't4-interior-turn', PIN, (x) => x.evidence?.invariant === '16px interior turn clearance'],
-  ['workflow', 't4-viewbox-origin', PIN, (x) => x.subject?.path === '/meta/viewBox' && same(x.evidence?.contentBounds, [40, -21, 752, 218])],
+  ['workflow', 't4-viewbox-origin', PIN, (x) => x.subject?.path === '/meta/viewBox' && same(x.evidence?.contentBounds, [40, -21, 752, 222])],
   ['dataflow', 't4-label-guard', 'layout/constraint', (x) => x.message.includes('Label "N1 文文文" overlaps node "n03"'), 49],
   ['dataflow', 't4-label-guard-80', 'layout/constraint', () => true, 40],
 ];
@@ -2575,7 +2585,7 @@ for (const [type, name, code, test, count] of t4Faults) {
 }
 // PERF-003 failure receipts: committed perf3-wide-*.workflow.json inputs (two automatic edges, one very wide node). Upstream's port
 // probe walks millions of no-op 12px steps here (1e25 takes seconds); the port skips them and must give the same receipt.
-for (const [name, code] of [['perf3-wide-1e20', 'layout/constraint'], ['perf3-wide-1e22', 'workflow/solver-budget-exhausted'],
+for (const [name, code] of [['perf3-wide-1e20', 'workflow/solver-budget-exhausted'], ['perf3-wide-1e22', 'workflow/solver-budget-exhausted'],
   ['perf3-wide-1e25', 'workflow/solver-budget-exhausted']]) {
   let receipt;
   try {
@@ -2996,50 +3006,41 @@ const c8Seeds = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/v335-seeds/C8.
 const c8Evidence = c8Seeds.filter((seed) => seed.evidence);
 const evidenceCollections = Object.fromEntries(EVIDENCE_TYPES.map(([type, collection]) => [type, collection]));
 for (const seed of c8Evidence) evidenceGoldens.push([seed.type, `v335-${seed.name}`, withSources(structuredClone(seed.doc), evidenceCollections[seed.type], seed.evidence)]);
+// PORT-050 (v3.5.0): one page per type with what every type gained: meta.return, a detail on a node and on a relationship,
+// citations on a relationship, the visual presets sketch, pastel, playbook and notebook, and the locales ja and pt-BR; tone on the
+// two types that take it.
+const V350_RELATIONS = { architecture: 'connections', workflow: 'edges', sequence: 'messages', dataflow: 'flows', lifecycle: 'transitions', erd: 'relationships', class: 'relationships' };
+EVIDENCE_TYPES.forEach(([type, collection, example, first], i) => {
+  const d = withSources(ex(example), collection, first);
+  d.meta.return = i % 2 ? { href: 'https://example.com/docs/overview' } : { href: '../overview.html#services', label: 'Back <all> services' };
+  d.meta.visual_preset = ['sketch', 'pastel', 'playbook', 'notebook'][i % 4];
+  if (i % 3 < 2) d.meta.locale = ['ja', 'pt-BR'][i % 3];
+  if (type !== 'waterfall') d[collection][1].detail = 'Second line below.\n"Quoted" <detail> & more.';
+  if (type === 'architecture' || type === 'workflow') d[collection][1].tone = 'rose';
+  const relation = d[V350_RELATIONS[type]]?.[0];
+  if (relation) { relation.detail = 'Why this relationship exists.'; relation.citations = [{ path: 'src/store.js', line: 1 }]; }
+  evidenceGoldens.push([type, 'v350-all', d]);
+});
 const evidenceRoot = evidenceRepo(GH_ORIGIN);
-for (const [type, name, diagram] of evidenceGoldens) {
+for (const [type, name, diagram] of evidenceGoldens.map(([type, name, d]) => [type, name === 'v350-all' ? `v350-all-${type}` : name, d])) {
   write(`fixtures/diagrams/${name}.${type}.json`, diagram);
   const golden = out(`goldens/${name}-rendered.html`);
   renderEnv(type, out(`fixtures/diagrams/${name}.${type}.json`), golden, { ARCHIFY_REPO_ROOT: evidenceRoot });
   const html = fs.readFileSync(golden, 'utf8');
   if (!html.includes('<script id="archify-source-evidence-data" type="application/json">{')) throw new Error(`evidence golden ${name}: no payload`);
   if (tmpSpellings.some((t) => html.toLowerCase().includes(t))) throw new Error(`evidence golden ${name}: the temp root leaked into the HTML`);
+  if (name.startsWith('v350-all-') && !(html.includes('overview') && html.includes(` data-preset="${diagram.meta.visual_preset}">`)
+    && (type === 'waterfall' || type === 'timeline' || html.includes(' data-node-detail="')) && (!V350_RELATIONS[type] || html.includes(' data-edge-detail="')))) {
+    throw new Error(`${name}: a v3.5.0 field is not on the page`);
+  }
   writeCheckerReport(golden);
 }
 for (const seed of c8Evidence) {
   if (!new RegExp(seed.reach).test(fs.readFileSync(out(`goldens/v335-${seed.name}-rendered.html`), 'utf8'))) throw new Error(`v335-${seed.name}: branch not reached (${seed.source})`);
 }
-// Coverage probe: text-fit.mjs with a tag call at the compact block and at its return, served by a resolve hook from a data: URL
-// (relative imports made absolute) to the real lifecycle renderer in a child node. Upstream is never modified.
-const tfPath = path.join(UP, 'renderers/shared/text-fit.mjs');
-const tfUrl = pathToFileURL(tfPath).href;
-let tfProbeSrc = fs.readFileSync(tfPath, 'utf8').replace(/\r\n/g, '\n').replace(/from '(\.[^']+)'/g, (_, rel) => `from '${new URL(rel, tfUrl).href}'`);
-for (const [tag, anchor, before] of [['compact-block', '  if (source) {\n', false], ['compact-return', '      result.ys = compactYs;\n', true]]) {
-  const count = tfProbeSrc.split(anchor).length - 1;
-  if (count !== 1) throw new Error(`text-fit probe anchor ${tag}: ${count} occurrences, expected 1`);
-  const tagCall = `globalThis.__tfcov['${tag}'] = (globalThis.__tfcov['${tag}'] ?? 0) + 1;\n`;
-  tfProbeSrc = tfProbeSrc.replace(anchor, () => (before ? tagCall + anchor : anchor + tagCall));
-}
-const tfProbeChild = String.raw`
-import { registerHooks } from 'node:module';
-import { fileURLToPath } from 'node:url';
-const [tfUrl, dataUrl, renderer, input, output] = process.argv.slice(1);
-registerHooks({ resolve(specifier, context, next) { const r = next(specifier, context); return r.url === tfUrl ? { url: dataUrl, shortCircuit: true } : r; } });
-globalThis.__tfcov = {};
-process.argv = [process.argv[0], fileURLToPath(renderer), input, output];   // v3.3.5 renderers run only as the entry (sameEntry on argv[1])
-await import(renderer);
-process.stdout.write('\nTFCOV ' + JSON.stringify(globalThis.__tfcov) + '\n');`;
+// The compact-leading branch of text-fit.mjs that lifecycle.evidence-narrow and workflow.evidence-shift were probed for up to
+// v3.3.5 no longer exists: v3.5.0 lays card text out in nodeLabelLayout without it. The two inputs stay as ordinary goldens.
 const tfProbeOut = path.join(evidenceTemp(), 'probe.html');
-for (const [type, name] of [['lifecycle', 'lifecycle.evidence-narrow'], ['workflow', 'workflow.evidence-shift']]) {
-  const stdout = execFileSync(process.execPath, ['--input-type=module', '-e', tfProbeChild,
-    tfUrl, `data:text/javascript;base64,${Buffer.from(tfProbeSrc).toString('base64')}`, pathToFileURL(path.join(UP, `renderers/${type}/render-${type}.mjs`)).href,
-    out(`fixtures/diagrams/${name}.${type}.json`), tfProbeOut],
-  { encoding: 'utf8', env: { ...cleanEnv, ARCHIFY_REPO_ROOT: evidenceRoot }, stdio: ['ignore', 'pipe', 'inherit'] });
-  const tfCoverage = JSON.parse(/TFCOV (.*)/.exec(stdout)[1]);
-  if (!(tfCoverage['compact-return'] > 0)) throw new Error(`${name} misses the compact-leading return: ${JSON.stringify(tfCoverage)}`);
-  if (fs.readFileSync(tfProbeOut, 'utf8') !== fs.readFileSync(out(`goldens/${name}-rendered.html`), 'utf8')) throw new Error(`text-fit probe render of ${name} differs from the golden`);
-  console.log(`text-fit probe (${name}): ${JSON.stringify(tfCoverage)}`);
-}
 // A workflow fault whose node-overlap fixes are verified by recompiles (acceptsFix) while evidence is present: wf-node-overlap plus
 // meta.repository and a source on nodes[0]. Without both and a root, evidence fails first (repository-required / root-required).
 const overlapEvidence = withSources(JSON.parse(fs.readFileSync(out('fixtures/diagrams/wf-node-overlap.workflow.json'), 'utf8')), 'nodes', 'today',
@@ -3125,7 +3126,7 @@ Object.assign(classified.labels[0], lc.flowLabelSize(classified.labels[0].relati
 lcScenes.push(['classified', classified]);
 const exhausted = lcFixture(); exhausted.components.push({ x: 205, y: 0, width: 92, height: 300 });
 lcScenes.push(['exhausted', exhausted]);
-const LABEL_KEYS = new Set(['relation', 'relationIndex', 'label', 'x', 'y', 'width', 'height', 'lx', 'ly', 'lines']);
+const LABEL_KEYS = new Set(['relation', 'relationIndex', 'label', 'x', 'y', 'width', 'height', 'lx', 'ly', 'lines', 'reflow', 'fitCaption']);
 const labelJson = (rect) => {
   const extra = Object.keys(rect).filter((k) => !LABEL_KEYS.has(k));
   if (extra.length) throw new Error(`label rect carries unported keys: ${extra}`);
@@ -3352,6 +3353,47 @@ for (const f of fs.readdirSync(checkerDir).filter((f) => f.endsWith('.html')).so
   write(`fixtures/checker/${path.basename(f, '.html')}.expected.json`, res);
 }
 
+// --- PORT-050 (v3.5.0): the finalize hints that need no browser, through compactFinalizeReceipt (finalize.mjs:791) itself:
+// gridReleaseAdvice (:672) and largestWaterfallGap (:710). Rows: {name, receipt, candidate, frozen, visual, timing}. Inputs from
+// T/finalize.test.mjs:474-600. Read by PORT-065. ---
+{
+  const { compactFinalizeReceipt } = await imp('bin/finalize.mjs');
+  const relationship = { from: 'a', to: 'b' };
+  const checked = (type, metrics, routeReview) => ({ ok: true, type, stages: { check: { receipt: { composition: { metrics, routeReview } } } } });
+  const crossed = { crossings: [{ left: relationship, right: { from: 'c', to: 'd' } }], detours: [] }, detoured = { crossings: [], detours: [{ relationship, bends: 3 }] };
+  const gaps = (children, parent) => ({ meta: { unit: 'us', evidence: 'measured' }, spans: [{ id: 'root', name: 'Batch', ...parent },
+    ...children.map((child, i) => ({ id: `c${i}`, parent: 'root', ...child }))] });
+  const wide = { start: 0, end: 100 };
+  const rows = [
+    ['dataflow-rows', checked('dataflow', { resolvedCrossovers: 1 }, crossed), { nodes: [{ id: 'a', stage: 0, row: 0 }] }],
+    ['dataflow-no-rows', checked('dataflow', { resolvedCrossovers: 1 }, crossed), { nodes: [{ id: 'a', stage: 0 }] }],
+    ['class-cells', checked('class', { routesOverSuggestedBends: 1 }, detoured), { types: [{ id: 'a', row: 0, col: 0 }] }],
+    ['class-pos', checked('class', { routesOverSuggestedBends: 1 }, detoured), { types: [{ pos: [0, 0] }] }],
+    ['class-stretch', checked('class', { routesOverSuggestedStretch: 1 }, detoured), { types: [{ id: 'a', col: 0 }] }],
+    ['class-no-signal', checked('class', {}, detoured), { types: [{ id: 'a', row: 0, col: 0 }] }],
+    ['gap-default-unit', { ok: true, type: 'waterfall' }, { spans: [{ id: 'request', name: 'Read records', start: 0, end: 96 }, { id: 'close', name: 'Close', parent: 'request', start: 86, duration: 10 },
+      { id: 'read', name: 'Read', parent: 'request', start: 0, end: 40 }, { id: 'format', name: 'Format', parent: 'request', start: 40, duration: 12 }] }],
+    ...[
+      ['gap-quarter-clipped', [{ start: 0, end: 20 }, { start: 30, end: 50 }, { start: 75, end: 120 }, { start: 50, end: 75, parent: 'c1' }], { start: 10, duration: 100 }],
+      ['gap-incomplete-covers', [{ start: 0, end: 20 }, { start: 70, end: 100 }, { start: 20, status: 'incomplete' }], wide],
+      ['gap-incomplete-trims', [{ start: 0, end: 20 }, { start: 70, end: 100 }, { start: 50, status: 'incomplete' }], wide],
+      ['gap-instant', [{ start: 10, end: 10 }, { start: 75, end: 100 }], wide],
+      ['gap-later-larger', [{ start: 10, end: 20 }, { start: 45, end: 50 }, { start: 80, end: 100 }], { start: 10, duration: 100 }],
+      ['gap-nested', [{ start: 20, end: 60 }, { parent: 'c0', start: 20, end: 30 }, { parent: 'c0', start: 40, end: 60 }], { start: 10, duration: 100 }],
+      ['gap-fractional', [{ start: 5, end: 5.2 }, { start: 5.3, end: 5.4 }], { start: 5, end: 5.4 }],
+      ['gap-offset-quarter', [{ start: 5000, end: 5000.1 }, { start: 5000.2, end: 5000.4 }], { start: 5000, end: 5000.4 }],
+      ['gap-offset-below', [{ start: 5000, end: 5000.1001 }, { start: 5000.2, end: 5000.4 }], { start: 5000, end: 5000.4 }],
+      ['gap-large-offset', [{ start: 1e16, end: 1e16 + 2 }, { start: 1e16 + 4, end: 1e16 + 10 }], { start: 1e16, duration: 10 }],
+      ['gap-below-quarter', [{ start: 10, end: 40 }, { start: 64.99, end: 110 }], { start: 10, duration: 100 }],
+    ].map(([name, children, parent]) => [name, { ok: true, type: 'waterfall' }, gaps(children, parent)]),
+  ].flatMap((row) => [[...row, false], ...(/^(dataflow-rows|gap-default-unit)$/.test(row[0]) ? [[`${row[0]}-frozen`, row[1], row[2], true]] : [])])
+    .map(([name, receipt, candidate, frozen]) => {
+      const compact = compactFinalizeReceipt(receipt, { frozen, candidateBytes: Buffer.from(JSON.stringify(candidate)) });
+      return { name, receipt, candidate, frozen, visual: compact.visualReviewRecommendation ?? null, timing: compact.timingReviewRecommendation ?? null };
+    });
+  if (rows.filter((row) => row.timing).length < 7 || !rows.find((row) => row.name === 'class-cells').visual.repair.includes('types[].col')) throw new Error('finalize hints: a branch is not reached');
+  write('fixtures/js/finalize-hints.json', rows);
+}
 // --- PORT-008 charts: tools/chart-seeds/<group>.json -> tests/goldens/charts/<group>/<name>.json (layout: tools/chart-seeds/README.md) ---
 const { compileExplainerChart, chartFromData } = await import('file:///C:/projects/archify/archify/explainer/charts.mjs');
 const { PeleError } = await import('file:///C:/projects/archify/archify/explainer/vendor/pele/core.js');   // the instance charts.mjs uses
@@ -3786,7 +3828,8 @@ write('fixtures/js/pele-tokens.json', {
     waterfall: ['checkout-request.waterfall.json', 'spans', null],
   };
   const rows = [];
-  const svgOf = (html) => html.slice(html.indexOf('<svg viewBox='), html.indexOf('</svg>', html.indexOf('<svg viewBox=')));
+  const SVG_OPEN = /<svg (?:data-layout-choice="[^"]*" )?viewBox=/;   // v3.5.0: a chosen layout names its strategy first
+  const svgOf = (html) => { const at = html.search(SVG_OPEN); return html.slice(at, html.indexOf('</svg>', at)); };
   const has = (re) => (html) => re.test(svgOf(html));
   const script = (id) => (html) => html.includes(`<script id="${id}" type="application/json">{`);
   const add = (type, name, card, doc, reaches, what) => {
@@ -3932,14 +3975,15 @@ write('fixtures/js/pele-tokens.json', {
   // about 1 MB of template, so only the diagram's <svg> element is kept: ParityTests.V335_svg_is_byte_identical_to_upstream.
   const svgRows = [];
   const seedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-c3-'));
-  fs.mkdirSync(out('goldens/v335-svg'), { recursive: true });
+  // Emptied first: a seed that moved between rendering and failing leaves no golden behind.
+  for (const dir of ['v335-svg', 'v335-diagnostics', 'v350-svg', 'v350-diagnostics']) { fs.rmSync(out(`goldens/${dir}`), { recursive: true, force: true }); fs.mkdirSync(out(`goldens/${dir}`), { recursive: true }); }
   for (const seed of JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/v335-seeds/C3.json'), 'utf8'))) {
     const input = `tests/fixtures/diagrams/v335-${seed.name}.${seed.type}.json`, svg = `tests/goldens/v335-svg/${seed.name}.${seed.type}.svg`;
     write(`fixtures/diagrams/v335-${seed.name}.${seed.type}.json`, seed.doc);
     const page = path.join(seedDir, 'page.html');
     render(seed.type, path.join(ROOT, input), page);
     const drawn = svgOf(fs.readFileSync(page, 'utf8'));
-    if (!drawn.startsWith('<svg viewBox=') || (seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`v335-${seed.name}.${seed.type}: branch not reached (${seed.source})`);
+    if (drawn.search(SVG_OPEN) !== 0 || (seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`v335-${seed.name}.${seed.type}: branch not reached (${seed.source})`);
     fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
     svgRows.push({ name: `v335-${seed.name}.${seed.type}`, type: seed.type, input, svg, card: 'C3' });
   }
@@ -3956,7 +4000,6 @@ write('fixtures/js/pele-tokens.json', {
   // - C8: change marks, emphasis, drilldowns, explanations, payloads and legend modes in the ten renderers; an `evidence`
   //   seed rendered above.
   const diagnosticRows = [];
-  fs.mkdirSync(out('goldens/v335-diagnostics'), { recursive: true });
   const cliReceipt = (seed, input) => {
     try {
       execFileSync(process.execPath, [path.join(UP, `renderers/${seed.type}/render-${seed.type}.mjs`), path.join(ROOT, input), path.join(seedDir, 'page.html')],
@@ -3975,16 +4018,26 @@ write('fixtures/js/pele-tokens.json', {
     ...JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/v335-seeds/C6.json'), 'utf8')).map(seed => ({ ...seed, card: 'C6' })),
     ...c7Seeds.map(seed => ({ ...seed, card: 'C7' })),
     ...c8Seeds.filter(seed => !seed.evidence).map(seed => ({ ...seed, card: 'C8' })),
+    // PORT-050 (v3.5.0): tools/v350-seeds/<card>.json, card = the chain card of the PORT-049 plan that turns the row green
+    // (README.md there). Same rows and manifests; the files are named v350-….
+    ...fs.readdirSync(path.join(ROOT, 'tools/v350-seeds')).filter(f => f.endsWith('.json')).sort()
+      .flatMap(f => JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/v350-seeds', f), 'utf8')).map(seed => ({ ...seed, card: `v350 ${f.slice(0, -5)}`, era: 'v350' }))),
   ];
+  // ClassMarkerDefinitionTests: Node's own <svg> of two hand-written inputs whose markers it leaves undefined (PORT-026).
+  for (const name of ['class-bus-change-marker', 'class-legend-all-markers']) {
+    const page = path.join(seedDir, 'page.html');
+    render('class', out(`fixtures/diagrams/${name}.class.json`), page);
+    fs.writeFileSync(out(`fixtures/diagrams/${name}.class.svg`), `${svgOf(fs.readFileSync(page, 'utf8'))}</svg>\n`);
+  }
   for (const seed of v335Seeds) {
-    const id = `v335-${seed.name}.${seed.type}`, input = `tests/fixtures/diagrams/${id}.json`;
+    const era = seed.era ?? 'v335', id = `${era}-${seed.name}.${seed.type}`, input = `tests/fixtures/diagrams/${id}.json`;
     write(`fixtures/diagrams/${id}.json`, seed.doc);
     if (!seed.fails && !seed.loadFails) {
-      const svg = `tests/goldens/v335-svg/${seed.name}.${seed.type}.svg`;
+      const svg = `tests/goldens/${era}-svg/${seed.name}.${seed.type}.svg`;
       const page = path.join(seedDir, 'page.html');
       render(seed.type, path.join(ROOT, input), page);
       const drawn = svgOf(fs.readFileSync(page, 'utf8'));
-      if (!drawn.startsWith('<svg viewBox=') || (!seed.warns && seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`${id}: branch not reached (${seed.source})`);
+      if (drawn.search(SVG_OPEN) !== 0 || (!seed.warns && seed.reach && !new RegExp(seed.reach).test(drawn))) throw new Error(`${id}: branch not reached (${seed.source})`);
       fs.writeFileSync(path.join(ROOT, svg), `${drawn}</svg>\n`);
       svgRows.push({ name: id, type: seed.type, input, svg, card: seed.card });
       if (!seed.warns) continue;
@@ -4000,8 +4053,8 @@ write('fixtures/js/pele-tokens.json', {
       if (!diagnostics.length || diagnostics.some(({ severity }) => severity !== 'warning')) throw new Error(`${id}: no warning, or a non-warning (${seed.source})`);
     } else diagnostics = cliReceipt(seed, input);
     if (seed.reach && !diagnostics.some(({ code }) => new RegExp(seed.reach).test(code))) throw new Error(`${id}: expected diagnostic not reached (${seed.source})`);
-    const golden = `tests/goldens/v335-diagnostics/${seed.name}.${seed.type}.json`;
-    write(`goldens/v335-diagnostics/${seed.name}.${seed.type}.json`, diagnostics);
+    const golden = `tests/goldens/${era}-diagnostics/${seed.name}.${seed.type}.json`;
+    write(golden.slice('tests/'.length), diagnostics);
     diagnosticRows.push({ name: id, type: seed.type, input, diagnostics: golden, card: seed.card, ...(seed.warns ? { ok: true } : {}) });
   }
   write('fixtures/diagrams/v335-diagnostics-manifest.json', diagnosticRows);

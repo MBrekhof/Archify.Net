@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Dev-time only. The PORT-009 explainer seed runner (layout: README.md beside this file). tools/capture-fixtures.mjs runs it
-// twice: `--oracle node` is upstream archify 3.3.5 as is, `--oracle fixed` is a copy of it with Decision 3 written in (fixes.mjs).
+// twice: `--oracle node` is upstream archify 3.5.0 as is, `--oracle fixed` is a copy of it with Decision 3 written in (fixes.mjs).
 // Usage: node tools/explainer-seeds/run.mjs --oracle node|fixed --out <dir>
 import fs from 'node:fs';
 import os from 'node:os';
@@ -12,12 +12,16 @@ import { gunzipSync } from 'node:zlib';
 import { FIXES } from './fixes.mjs';
 
 const UP = 'C:/projects/archify/archify';
-const TAG = 'v3.3.5';   // the pin: every `git show` below reads this tag (execFileSync throws when git fails)
+const TAG = 'v3.5.0';   // the pin: every `git show` below reads this tag (execFileSync throws when git fails)
 const ROOT = path.resolve(fileURLToPath(import.meta.url), '..', '..', '..');
 const SEEDS = path.join(ROOT, 'tools', 'explainer-seeds');
 const flag = (name) => { const i = process.argv.indexOf(name); return i > 1 ? process.argv[i + 1] : undefined; };
 const ORACLE = flag('--oracle'), OUT = flag('--out'), ONLY = flag('--only');   // --only <group>: a dev shortcut, never used by the capture
 if (!['node', 'fixed'].includes(ORACLE) || !OUT) throw new Error('usage: run.mjs --oracle node|fixed --out <dir> [--only <group>]');
+
+// No browser in a render (PORT-049 decision 8); this process and its children read the variable.
+process.env.ARCHIFY_CHROME = path.join(os.tmpdir(), 'archify-no-chrome', 'chrome.exe');
+if ((await import(pathToFileURL(path.join(UP, 'bin/visual-check-browser.mjs')).href)).findChrome()) throw new Error('findChrome still finds a browser');
 
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 const temps = [];
@@ -25,7 +29,8 @@ process.on('exit', () => { process.chdir(ROOT); for (const d of temps) fs.rmSync
 const temp = (prefix) => { const d = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), prefix))); temps.push(d); return d; };
 // `from` must occur exactly once; `to` is inserted literally (no `$` patterns).
 const replaceOnce = (text, from, to, what) => {
-  if (text.split(from).length !== 2) throw new Error(`${what}: ${JSON.stringify(from)} does not occur exactly once`);
+  // Not a throw: a thrown error is a seed's golden, so a stale edit would be minted as one.
+  if (text.split(from).length !== 2) { console.error(`${what}: ${JSON.stringify(from)} does not occur exactly once`); process.exit(1); }
   return text.replace(from, () => to);
 };
 
@@ -168,7 +173,8 @@ function deliver(seed, dir) {
   const [pinned, where] = seed.showcase
     ? [fs.readFileSync(path.join(ROOT, 'showcase', 'explainer', `${seed.name}.archify.md`), 'utf8'), `showcase/explainer/${seed.name}.archify.md`]
     : [execFileSync('git', ['-C', 'C:/projects/archify', 'show', `${TAG}:docs/cases/explainer/${seed.name}.archify.md`], { encoding: 'utf8' }), `${TAG}:docs/cases/explainer/${seed.name}.archify.md`];
-  if (seed.draft.text !== pinned) throw new Error(`${seed.name}: the draft differs from ${where}`);
+  // Not a throw: a thrown error is a seed's golden.
+  if (seed.draft.text !== pinned) { console.error(`${seed.name}: the draft differs from ${where}`); process.exit(1); }
   fs.writeFileSync(path.join(dir, file), seed.draft.text);
   execFileSync(process.execPath, [path.join(SKILL, 'bin', 'archify.mjs'), 'deliver', 'explainer', file, `${seed.name}.html`, '--quality', 'standard'], { cwd: dir, stdio: 'pipe' });
   return fs.readFileSync(path.join(dir, `${seed.name}.html`), 'utf8');

@@ -82,7 +82,7 @@
   {
     "type": "workflow",
     "name": "card-sublabel",
-    "source": "upstream test/workflow-compiler.test.mjs:838-864",
+    "source": "upstream test/workflow-compiler.test.mjs:940-964",
     "reach": "optional-card-backed-sublabel",
     "doc": {
       "schema_version": 2,
@@ -125,7 +125,7 @@
           "col": 0,
           "type": "backend",
           "label": "Step 0",
-          "width": 132
+          "width": 138
         },
         {
           "id": "wide-2",
@@ -133,7 +133,7 @@
           "col": 2,
           "type": "backend",
           "label": "Step 2",
-          "width": 132
+          "width": 138
         },
         {
           "id": "wide-3",

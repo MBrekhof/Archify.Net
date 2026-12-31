@@ -907,8 +907,8 @@
       },
       "resign": [
         {
-          "from": "\"kind\":\"repository\",\"id\":\"router\",\"path\":\"src/router.js\",\"revision\":\"f691b4b9368318ae74b3c16e3bd96e9d33788e34\"",
-          "to": "\"kind\":\"repository\",\"id\":\"router\",\"path\":\"src/router.js\",\"revision\":\"0000000000000000000000000000000000000000\""
+          "from": "\"kind\":\"repository\",\"id\":\"router\",\"path\":\"src\\\\router.js\",\"revision\":\"f691b4b9368318ae74b3c16e3bd96e9d33788e34\"",
+          "to": "\"kind\":\"repository\",\"id\":\"router\",\"path\":\"src\\\\router.js\",\"revision\":\"0000000000000000000000000000000000000000\""
         }
       ]
     },
@@ -926,8 +926,8 @@
       },
       "tamper": [
         {
-          "from": "\"bytes\":54}],\"children\"",
-          "to": "\"bytes\":55}],\"children\""
+          "from": "\"bytes\":53}],\"children\"",
+          "to": "\"bytes\":54}],\"children\""
         }
       ]
     },

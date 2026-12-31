@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Dev-time only. Mints the expected outputs of upstream's `archify` CLI (bin/archify.mjs) for the C# CLI suite.
-// Usage: node tools/capture-cli-fixtures.mjs   (from repo root; needs C:\projects\archify at tag v3.3.5, commit 9045d283)
+// Usage: node tools/capture-cli-fixtures.mjs   (from repo root; needs C:\projects\archify at tag v3.5.0, commit e34325a0)
 // `--only explainer` is a development shortcut the capture never uses: it re-mints the explainer group alone and reads every
 // earlier fixture back from disk. `--only auto-repair` mints the finalize autoRepair fixtures alone (finalize and finalize-chromium
 // groups, names auto-repair-*) and deletes nothing.
@@ -43,14 +43,17 @@ const cli = path.join(SKILL, 'bin', 'archify.mjs');
 // The C# CLI reads no ARCHIFY_* variable (Q3); a stray one in the developer's shell must not reach the child either.
 const env = { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' };
 for (const k of Object.keys(env)) if (k.startsWith('ARCHIFY_') && k !== 'ARCHIFY_UPDATE_CHECK_DISABLED') delete env[k];
+// No browser unless a case asks for one (chromeEnv): a render that overflows measures glyphs in Chrome since v3.5.0, the port
+// does not (PORT-049 decision 8). ARCHIFY_CHROME names a file that does not exist (upstream's "Chrome unavailable"; the C#
+// tests use a factory that reports none).
+env.ARCHIFY_CHROME = path.join(tmpRoot, 'missing-chrome', 'chrome.exe');
+if ((await import(pathToFileURL(path.join(UP, 'bin/visual-check-browser.mjs')).href)).findChrome({ env })) throw new Error('findChrome still finds a browser');
 
 // Q7/Q8: browser-gate fixtures drive upstream with ARCHIFY_CHROME (child env only) at the headless shell `archify install-browser`
 // installs, the binary the C# inspector launches; its path is <CHROME> in every fixture.
 const CHROME = path.join(process.env.LOCALAPPDATA ?? '', 'ms-playwright', 'chromium_headless_shell-1243', 'chrome-headless-shell-win64', 'chrome-headless-shell.exe');
 const chromeEnv = { ...env, ARCHIFY_CHROME: CHROME };
-// Without a browser: ARCHIFY_CHROME names a file that does not exist (upstream's "Chrome unavailable"; the C# tests use a factory
-// that reports none).
-const noChrome = { ...env, ARCHIFY_CHROME: path.join(tmpRoot, 'missing-chrome', 'chrome.exe') };
+const noChrome = env;
 
 const escaped = (p) => p.replaceAll('\\', '\\\\');
 function tokenise(text, work) {
@@ -301,7 +304,7 @@ mint('arguments', 'guide-unknown-option', ['guide', '--bogus']);
 // --- validate: every example, json and human; standard-quality variants; failure receipts ---
 // The ten diagram types; the explainer example (a document, not a diagram) has its own group below.
 const EXAMPLES = fs.readdirSync(repo(EX)).filter((f) => f.endsWith('.json') && !f.endsWith('.explainer.json')).sort();
-expect(EXAMPLES.length === 33, `33 examples, found ${EXAMPLES.length}`);   // v3.2.0's 25, checkout-ledger x3, drilldown x5
+expect(EXAMPLES.length === 38, `38 examples, found ${EXAMPLES.length}`);   // v3.2.0's 25, checkout-ledger x3, drilldown x5, v3.5.0's auto and grid x4 and tool-approval
 const typeOf = (f) => f.split('.').at(-2);
 const stem = (f) => f.split('.').slice(0, -1).join('.');
 for (const f of EXAMPLES) {
@@ -392,6 +395,15 @@ mint('guide', 'list-en', ['guide']);
 mint('guide', 'list-zh', ['guide', '--lang', 'zh']);
 mint('guide', 'list-en-json', ['guide', '--json']);
 mint('guide', 'list-zh-json', ['guide', '--json', '--lang=zh']);
+// guide --draft (v3.5.0; T/cli.test.mjs:511-546): the ten types as JSON, one as text, and the refused forms.
+for (const type of ['architecture', 'workflow', 'sequence', 'dataflow', 'lifecycle', 'erd', 'tree', 'class', 'timeline', 'waterfall']) {
+  const { fixture } = mint('guide', `draft-${type}-json`, ['guide', '--draft', type, '--json']);
+  expect(fixture.exit === 0 && JSON.parse(fixture.stdout).example.diagram_type === type, `guide --draft ${type}`);
+}
+mint('guide', 'draft-sequence', ['guide', '--draft', 'sequence']);
+for (const [name, args] of [['no-type', []], ['explainer', ['explainer']], ['lang', ['architecture', '--lang', 'en']], ['extra', ['workflow', 'extra']]]) {
+  expect(mint('guide', `draft-${name}`, ['guide', '--draft', ...args]).fixture.exit === 2, `guide --draft ${name} is refused`);
+}
 const representative = ['Show an API request with Redis cache miss', 'Show CI/CD build deploy rollback', '展示 Kafka topic 消费者组和死信队列',
   '梳理 ETL 数仓 PII 数据血缘', 'deployment lifecycle approval rollback state', 'agent tool call approval gate MCP',
   'Show a system overview via an architecture diagram', 'Draw deployment topology with named boundary crossings',
@@ -1369,7 +1381,7 @@ async function explainerGroup() {
   craft('explainer/patch-front-matter.json', panel('A chart follows.', [{ id: 'ch', type: 'chart', text: '---\ntitle: [unclosed\n---\npie\n  "A" : 1' }]));
   // The four cases the CLI fixtures use, as the pinned tag holds them.
   const CASES = ['first-rental', 'finalize-delivery', 'p99-tail-latency', 'tls-first-visit'];
-  for (const c of CASES) craft(`explainer/${c}.archify.md`, execFileSync('git', ['-C', path.dirname(UP), 'show', `v3.3.5:docs/cases/explainer/${c}.archify.md`]));
+  for (const c of CASES) craft(`explainer/${c}.archify.md`, execFileSync('git', ['-C', path.dirname(UP), 'show', `v3.5.0:docs/cases/explainer/${c}.archify.md`]));
 
   // The fixed oracle: a copy of the skill with the decided fixes written in.
   const SKILL_FIXED = path.join(tmpRoot, 'skill-fixed');

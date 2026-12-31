@@ -1803,7 +1803,7 @@
      "label": "Blocking checks",
      "lane": "ci",
      "fromCol": 2,
-     "toCol": 3,
+     "toCol": 2,
      "variant": "emphasis"
     }
    ],
@@ -2084,7 +2084,7 @@
      "label": "If impact persists",
      "lane": "exceptions",
      "fromCol": 3,
-     "toCol": 5,
+     "toCol": 3,
      "variant": "security"
     },
     {
@@ -2092,7 +2092,7 @@
      "label": "Incident command",
      "lane": "responders",
      "fromCol": 1,
-     "toCol": 3,
+     "toCol": 1,
      "variant": "emphasis"
     }
    ],

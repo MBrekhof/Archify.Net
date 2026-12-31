@@ -910,8 +910,8 @@
  {
   "type": "dataflow",
   "name": "compact-second-pass",
-  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:309-312 a second compactOptions pass with candidates)",
-  "reach": "data-node-id=",
+  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:309-312 a second compactOptions pass with candidates); rendered until v3.3.5, fails since v3.5.0",
+  "reach": "composition/proper-crossing",
   "doc": {
    "schema_version": 1,
    "diagram_type": "dataflow",
@@ -1092,7 +1092,8 @@
      ]
     }
    ]
-  }
+  },
+  "fails": true
  },
  {
   "type": "dataflow",
@@ -1813,9 +1814,8 @@
  {
   "type": "dataflow",
   "name": "spread-rejected-verifier",
-  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:105-117 the spread rows render but the verifier refuses them (composition/desktop-readability))",
-  "reach": "composition/ambiguous-corridor",
-  "fails": true,
+  "source": "generated (seed search: V8 coverage of dataflow-compiler.mjs:105-117 the spread rows render but the verifier refuses them (composition/desktop-readability)); failed with composition/ambiguous-corridor until v3.3.5, renders since v3.5.0",
+  "reach": "data-node-id=",
   "doc": {
    "schema_version": 1,
    "diagram_type": "dataflow",

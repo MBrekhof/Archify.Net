@@ -1752,9 +1752,8 @@
  {
   "type": "class",
   "name": "simplify-accepted",
-  "source": "generated (seed search: V8 coverage of render-class.mjs:767 via :773, a simplified route accepted (no passing input found))",
-  "reach": "layout/marker-capacity",
-  "fails": true,
+  "source": "generated (seed search: V8 coverage of render-class.mjs:767 via :773, a simplified route accepted (no passing input found)); failed with layout/marker-capacity until v3.3.5, renders since v3.5.0",
+  "reach": "data-edge-from=",
   "doc": {
    "schema_version": 1,
    "diagram_type": "class",

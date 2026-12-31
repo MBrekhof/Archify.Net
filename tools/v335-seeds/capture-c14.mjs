@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // PORT-032 (C14): failure receipts of the verified-repair layer, from the real upstream renderer in JSON diagnostic mode.
-// Usage (repo root; needs C:\projects\archify at tag v3.3.5): node tools/v335-seeds/capture-c14.mjs [--only <name>]
+// Usage (repo root; needs C:\projects\archify at tag v3.5.0): node tools/v335-seeds/capture-c14.mjs [--only <name>]
 // Reads tools/v335-seeds/C14-<name>.json (every C14-*.json without --only): an array of
 //   { type, name, source, reach, doc }
 // `reach` is a text the receipt must contain (a code, a verifiedRepair kind, a fix phrase). Each seed is rendered twice and
@@ -19,6 +19,7 @@ const SEEDS = path.join(ROOT, 'tools/v335-seeds');
 const OUT = path.join(ROOT, 'tests/fixtures/diagrams');
 const cleanEnv = { ...process.env };
 for (const key of Object.keys(cleanEnv)) if (key.startsWith('ARCHIFY_')) delete cleanEnv[key];
+cleanEnv.ARCHIFY_CHROME = path.join(os.tmpdir(), 'archify-no-chrome', 'chrome.exe');   // v3.5.0 may start a browser inside a render
 
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
 const files = fs.readdirSync(SEEDS).filter((file) => /^C14-.+\.json$/.test(file) && (!only || file === `C14-${only}.json`));
