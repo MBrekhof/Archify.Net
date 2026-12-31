@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "external",
+      "label": "Fraud",
+      "row": 0,
+      "col": 0,
+      "sublabel": "service-gateway.internal.example",
+      "href": "child.html"
+    },
+    {
+      "id": "n01",
+      "type": "messagebus",
+      "label": "Queue",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "n02",
+      "type": "database",
+      "label": "Worker",
+      "row": 0,
+      "col": 2
+    },
+    {
+      "id": "n10",
+      "type": "security",
+      "label": "支付网关",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "n11",
+      "type": "backend",
+      "label": "CDN",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "n12",
+      "type": "cloud",
+      "label": "Queue",
+      "row": 1,
+      "col": 2
+    },
+    {
+      "id": "n20",
+      "type": "external",
+      "label": "Billing Service",
+      "row": 2,
+      "col": 0,
+      "tag": "beta",
+      "href": "child.html"
+    },
+    {
+      "id": "n21",
+      "type": "security",
+      "label": "Orders DB",
+      "row": 2,
+      "col": 1
+    },
+    {
+      "id": "n22",
+      "type": "messagebus",
+      "label": "Worker",
+      "row": 2,
+      "col": 2
+    }
+  ],
+  "connections": [
+    {
+      "from": "n02",
+      "to": "n00",
+      "label": "write order-events.v2 and audit log entries",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n22",
+      "to": "n20",
+      "variant": "dashed"
+    },
+    {
+      "from": "n12",
+      "to": "n01",
+      "variant": "security"
+    },
+    {
+      "from": "n01",
+      "to": "n02"
+    },
+    {
+      "from": "n00",
+      "to": "n10",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n21",
+      "to": "n01"
+    },
+    {
+      "from": "n02",
+      "to": "n12",
+      "label": "gRPC"
+    },
+    {
+      "from": "n22",
+      "to": "n11",
+      "label": "invalidate cached session tokens",
+      "variant": "security"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Kubernetes cluster (staging and production)",
+      "wraps": [
+        "n02",
+        "n12",
+        "n22"
+      ]
+    }
+  ]
+}

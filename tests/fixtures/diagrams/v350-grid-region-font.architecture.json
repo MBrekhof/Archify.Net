@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid",
+    "origin": [
+      80,
+      60
+    ]
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "external",
+      "label": "API Gateway",
+      "sublabel": "(manual) デプロイ完了",
+      "tag": "verify token cache miss",
+      "tone": "violet",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "n01",
+      "type": "messagebus",
+      "label": "Orders DB",
+      "sublabel": "(manual) retry with backoff 支付确认，请稍候",
+      "tag": "(manual) 支付确认，请稍候",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "n02",
+      "type": "external",
+      "label": "CDN",
+      "sublabel": "SSE stream",
+      "row": 0,
+      "col": 2
+    },
+    {
+      "id": "n10",
+      "type": "messagebus",
+      "label": "Auth",
+      "sublabel": "X",
+      "row": 1,
+      "col": 0
+    }
+  ],
+  "connections": [
+    {
+      "from": "n01",
+      "to": "n10"
+    },
+    {
+      "from": "n02",
+      "to": "n10",
+      "label": "budget_exceeded retry with backoff X JWT",
+      "variant": "dashed"
+    },
+    {
+      "from": "n01",
+      "to": "n00",
+      "label": "支付确认，请稍候 events cache miss X"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Kubernetes cluster",
+      "wraps": [
+        "n00",
+        "n01"
+      ],
+      "pad": 35
+    }
+  ]
+}

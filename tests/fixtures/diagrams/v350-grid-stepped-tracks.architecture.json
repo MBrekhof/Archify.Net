@@ -1,0 +1,251 @@
+{
+  "meta": {
+    "title": "Service grid",
+    "locale": "zh-CN",
+    "quality_profile": "standard",
+    "output": "x.html"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "reader",
+      "type": "frontend",
+      "row": 0,
+      "col": 0,
+      "label": "reader",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "admin",
+      "type": "frontend",
+      "row": 0,
+      "col": 1,
+      "label": "admin",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "editor",
+      "type": "frontend",
+      "row": 0,
+      "col": 2,
+      "label": "editor",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "stream",
+      "type": "backend",
+      "row": 1,
+      "col": 0,
+      "label": "stream",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "row": 2,
+      "col": 1,
+      "label": "api",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "docs",
+      "type": "backend",
+      "row": 1,
+      "col": 2,
+      "label": "docs",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "files",
+      "type": "database",
+      "row": 1,
+      "col": 3,
+      "label": "files",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "runtime",
+      "type": "backend",
+      "row": 2,
+      "col": 0,
+      "label": "runtime",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "row": 1,
+      "col": 1,
+      "label": "auth",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "jobs",
+      "type": "backend",
+      "row": 2,
+      "col": 2,
+      "label": "jobs",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "row": 2,
+      "col": 3,
+      "label": "db",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "runner",
+      "type": "external",
+      "row": 3,
+      "col": 0,
+      "label": "runner",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "row": 3,
+      "col": 1,
+      "label": "queue",
+      "sublabel": "处理请求与返回结果"
+    }
+  ],
+  "connections": [
+    {
+      "from": "reader",
+      "to": "stream",
+      "label": "订阅事件"
+    },
+    {
+      "from": "stream",
+      "to": "reader",
+      "label": "推送内容"
+    },
+    {
+      "from": "admin",
+      "to": "api",
+      "label": "HTTP 请求"
+    },
+    {
+      "from": "api",
+      "to": "admin",
+      "label": "返回主页"
+    },
+    {
+      "from": "editor",
+      "to": "docs",
+      "label": "GET / PUT"
+    },
+    {
+      "from": "docs",
+      "to": "editor",
+      "label": "通知更新"
+    },
+    {
+      "from": "stream",
+      "to": "runtime",
+      "label": "请求"
+    },
+    {
+      "from": "runtime",
+      "to": "stream",
+      "label": "输出"
+    },
+    {
+      "from": "docs",
+      "to": "files",
+      "label": "写入与替换"
+    },
+    {
+      "from": "files",
+      "to": "docs",
+      "label": "文件通知"
+    },
+    {
+      "from": "runtime",
+      "to": "runner",
+      "label": "运行"
+    },
+    {
+      "from": "runner",
+      "to": "runtime",
+      "label": "退出"
+    },
+    {
+      "from": "auth",
+      "to": "queue",
+      "label": "发送回执"
+    },
+    {
+      "from": "queue",
+      "to": "auth",
+      "label": "处理结果"
+    },
+    {
+      "from": "auth",
+      "to": "jobs",
+      "label": "验证后提交"
+    },
+    {
+      "from": "jobs",
+      "to": "db",
+      "label": "记录与提交"
+    },
+    {
+      "from": "runner",
+      "to": "queue",
+      "label": "发送"
+    },
+    {
+      "from": "api",
+      "to": "runtime",
+      "label": "启动"
+    },
+    {
+      "from": "jobs",
+      "to": "runtime",
+      "label": "分派与执行"
+    },
+    {
+      "from": "files",
+      "to": "docs",
+      "label": "デプロイ完了 デプロイ完了"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Application",
+      "wraps": [
+        "stream",
+        "api",
+        "docs",
+        "runtime",
+        "auth",
+        "jobs"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Storage",
+      "wraps": [
+        "files",
+        "db"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "src/app/main.ts POST /v1/uploads retry with backoff read",
+      "wraps": [
+        "runner",
+        "queue"
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "diagram_type": "architecture"
+}

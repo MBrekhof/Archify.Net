@@ -1,0 +1,12 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Component \"db\" col 12 exceeds layout.cols 12 (valid: 0..11).",
+    "subject": {
+      "diagramType": "architecture"
+    },
+    "evidence": {},
+    "supportedFixes": []
+  }
+]

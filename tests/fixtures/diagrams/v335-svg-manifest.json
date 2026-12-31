@@ -2765,6 +2765,139 @@
     "card": "v350 C8"
   },
   {
+    "name": "v350-grid-framed-pairs.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-framed-pairs.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-framed-pairs.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-dense-gaps.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-dense-gaps.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-dense-gaps.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-fork.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-fork.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-fork.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-stepped-tracks.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-stepped-tracks.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-stepped-tracks.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-change-tips.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-change-tips.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-change-tips.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-u-turn.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-u-turn.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-u-turn.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-edge-captions.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-edge-captions.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-edge-captions.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-brand-link.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-brand-link.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-brand-link.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-region-font.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-region-font.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-region-font.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-card-limit.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-card-limit.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-card-limit.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-label-at.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-label-at.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-label-at.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-via.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-via.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-via.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-title-font.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-title-font.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-title-font.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-edge-width.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-edge-width.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-edge-width.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-pair-offset.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-pair-offset.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-pair-offset.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-linked-sublabel.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-linked-sublabel.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-linked-sublabel.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-finished-titles.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-finished-titles.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-finished-titles.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-emphasis-first.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-emphasis-first.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-emphasis-first.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-rim-approach.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-rim-approach.architecture.json",
+    "svg": "tests/goldens/v350-svg/grid-rim-approach.architecture.svg",
+    "card": "v350 C8"
+  },
+  {
     "name": "v350-1ce771.architecture",
     "type": "architecture",
     "input": "tests/fixtures/diagrams/v350-1ce771.architecture.json",

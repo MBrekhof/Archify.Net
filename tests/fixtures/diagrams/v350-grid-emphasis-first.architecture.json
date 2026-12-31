@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "external",
+      "label": "Notification Fanout Worker",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "n02",
+      "type": "frontend",
+      "label": "CDN",
+      "row": 0,
+      "col": 2,
+      "sublabel": "订单验证与库存扣减",
+      "change": "added"
+    },
+    {
+      "id": "n03",
+      "type": "external",
+      "label": "Queue",
+      "row": 0,
+      "col": 3,
+      "sublabel": "reads user profile data"
+    },
+    {
+      "id": "n11",
+      "type": "database",
+      "label": "支付网关",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "n12",
+      "type": "security",
+      "label": "Queue",
+      "row": 1,
+      "col": 2,
+      "href": "child.html"
+    },
+    {
+      "id": "n13",
+      "type": "database",
+      "label": "API Gateway",
+      "row": 1,
+      "col": 3,
+      "sublabel": "service-gateway.internal.example",
+      "change": "added"
+    },
+    {
+      "id": "n21",
+      "type": "database",
+      "label": "Object Storage",
+      "row": 2,
+      "col": 1,
+      "sublabel": "invalidate cached session tokens"
+    },
+    {
+      "id": "n22",
+      "type": "backend",
+      "label": "Redis",
+      "row": 2,
+      "col": 2,
+      "change": "added"
+    },
+    {
+      "id": "n23",
+      "type": "frontend",
+      "label": "Billing Service",
+      "row": 2,
+      "col": 3,
+      "sublabel": "reads user profile data"
+    }
+  ],
+  "connections": [
+    {
+      "from": "n03",
+      "to": "n23",
+      "label": "gRPC"
+    },
+    {
+      "from": "n02",
+      "to": "n00",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n11",
+      "to": "n00",
+      "label": "write order-events.v2 and audit log entries"
+    },
+    {
+      "from": "n23",
+      "to": "n22",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n00",
+      "to": "n02"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "AWS us-west-2 production account",
+      "wraps": [
+        "n11",
+        "n12",
+        "n13"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "title": "Explicit via grid",
+    "locale": "en",
+    "output": "x.html"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "B",
+      "row": 0,
+      "col": 1
+    }
+  ],
+  "connections": [
+    {
+      "from": "a",
+      "to": "b",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          180,
+          110
+        ]
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "diagram_type": "architecture"
+}

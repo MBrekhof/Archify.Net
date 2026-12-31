@@ -1147,6 +1147,27 @@
     "card": "v350 C7"
   },
   {
+    "name": "v350-grid-fallback.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-fallback.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/grid-fallback.architecture.json",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-raw-width.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-raw-width.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/grid-raw-width.architecture.json",
+    "card": "v350 C8"
+  },
+  {
+    "name": "v350-grid-twelve-columns.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-grid-twelve-columns.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/grid-twelve-columns.architecture.json",
+    "card": "v350 C8"
+  },
+  {
     "name": "v350-f46f46.architecture",
     "type": "architecture",
     "input": "tests/fixtures/diagrams/v350-f46f46.architecture.json",

@@ -50,7 +50,7 @@ public sealed partial class ArchitectureCompiler
             && outer.Y + outer.Height + epsilon >= inner.Y + inner.Height;
     }
 
-    static class Layout
+    internal static class Layout
     {
         public const double DefaultW = 120;
         public const double DefaultH = 60;
@@ -71,13 +71,13 @@ public sealed partial class ArchitectureCompiler
         (pad, Math.Max(pad, composedTitle ? 24 : 22), 20);
 
     // gridBoundaryInsets (grid-metrics.mjs).
-    static (double Side, double Top, double Bottom) GridBoundaryInsets(double? pad) =>
+    internal static (double Side, double Top, double Bottom) GridBoundaryInsets(double? pad) =>
         pad is { } side ? (side, Math.Max(side, 24), 18) : (18, 26, 18);
 
     static double BoundaryLabelWidth(string? label, double fontSize, double padding = 10) =>
         Math.Max(30, Utils.TextUnits(label) * fontSize * 0.6 + padding);
 
-    static BoundaryTitle MeasureBoundaryTitle(ArchBoundary boundary, double minimumFontSize)
+    internal static BoundaryTitle MeasureBoundaryTitle(ArchBoundary boundary, double minimumFontSize)
     {
         double pillPad = boundary.StraddlesTop ? 32 : 10;
         var availableWidth = Math.Max(0, boundary.Width - Layout.BoundaryLabelFrameInset * 2);

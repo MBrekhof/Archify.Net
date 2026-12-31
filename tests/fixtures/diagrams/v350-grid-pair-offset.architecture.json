@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "standard",
+    "locale": "en",
+    "animation": "trace"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "frontend",
+      "label": "Web App",
+      "size": [
+        120,
+        48
+      ],
+      "tag": "SSE stream",
+      "icon": "database",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "n01",
+      "type": "external",
+      "label": "Orders DB",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "n10",
+      "type": "security",
+      "label": "API Gateway",
+      "size": [
+        110,
+        48
+      ],
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "n11",
+      "type": "backend",
+      "label": "Object Storage",
+      "sublabel": "POST /v1/uploads",
+      "tag": "a/b.c read",
+      "row": 1,
+      "col": 1
+    }
+  ],
+  "connections": [
+    {
+      "from": "n10",
+      "to": "n00",
+      "label": "SSE stream"
+    },
+    {
+      "from": "n01",
+      "to": "n11",
+      "label": "all checks pass all checks pass POST /v1/uploads デプロイ完了 支付确认，请稍候",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n11",
+      "to": "n01",
+      "label": "events 支付确认，请稍候"
+    },
+    {
+      "from": "n00",
+      "to": "n10",
+      "label": "verify token events"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Card",
+      "items": [
+        "(manual) retry with backoff デプロイ完了"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 40
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "cloud",
+      "label": "Fraud",
+      "sublabel": "a/b.c cache miss",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "n03",
+      "type": "external",
+      "label": "API Gateway",
+      "tag": "read verify token",
+      "icon": "person",
+      "row": 0,
+      "col": 3
+    },
+    {
+      "id": "n10",
+      "type": "security",
+      "label": "Worker",
+      "sublabel": "(manual) budget_exceeded",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "n11",
+      "type": "frontend",
+      "label": "Worker",
+      "brand": "github",
+      "href": "child.html",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "n12",
+      "type": "messagebus",
+      "label": "Orders DB",
+      "sublabel": "budget_exceeded",
+      "row": 1,
+      "col": 2
+    }
+  ],
+  "connections": [
+    {
+      "from": "n11",
+      "to": "n03",
+      "label": "POST /v1/uploads"
+    },
+    {
+      "from": "n12",
+      "to": "n10",
+      "id": "e920"
+    },
+    {
+      "from": "n10",
+      "to": "n12",
+      "label": "events"
+    },
+    {
+      "from": "n03",
+      "to": "n12",
+      "label": "cache miss"
+    }
+  ]
+}

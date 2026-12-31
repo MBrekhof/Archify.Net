@@ -684,6 +684,45 @@ internal static class JsMath
         return dk * Ln2Hi - ((s * (f - R) - dk * Ln2Lo) - f);
     }
 
+    // ---- cbrt ----
+    // Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved (see the head of this file).
+    // Optimized by Bruce D. Evans.
+    static readonly double
+        CbrtP0 = 1.87595182427177009643,
+        CbrtP1 = -1.88497979543377169875,
+        CbrtP2 = 1.621429720105354466140,
+        CbrtP3 = -0.758397934778766047437,
+        CbrtP4 = 0.145996192886612446982;
+
+    public static double Cbrt(double x)
+    {
+        const uint B1 = 715094163, B2 = 696219795;
+        var hx = Hi(x);
+        var low = Lo(x);
+        var sign = (uint)hx & 0x80000000;
+        hx = (int)((uint)hx ^ sign);
+        if (hx >= 0x7FF00000) return x + x; /* cbrt(NaN,INF) is itself */
+        double t;
+        if (hx < 0x00100000)
+        { /* zero or subnormal? */
+            if (((uint)hx | low) == 0) return x; /* cbrt(0) is itself */
+            t = W(0x43500000, 0) * x; /* t= 2**54 * x */
+            t = W(sign | (((uint)Hi(t) & 0x7FFFFFFF) / 3 + B2), 0);
+        }
+        else t = W(sign | ((uint)hx / 3 + B1), 0);
+        /* new cbrt to 23 bits */
+        var r = (t * t) * (t / x);
+        t = t * ((CbrtP0 + r * (CbrtP1 + r * CbrtP2)) + ((r * r) * r) * (CbrtP3 + r * CbrtP4));
+        /* Round t away from zero to 23 bits */
+        t = BitConverter.UInt64BitsToDouble((BitConverter.DoubleToUInt64Bits(t) + 0x80000000UL) & 0xFFFFFFFFC0000000UL);
+        /* one step Newton iteration to 53 bits with error < 0.667 ulps */
+        var s = t * t; /* t*t is exact */
+        r = x / s; /* error <= 0.5 ulps; |r| < |t| */
+        var w = t + t; /* t+t is exact */
+        r = (r - t) / (w + r); /* r-t is exact; w+r ~= 3*t */
+        return t + t * r; /* error <= 0.5 + 0.5/3 + epsilon */
+    }
+
     // ---- log10 ----
     static readonly double
         Ivln10 = W(0x3FDBCB7B, 0x1526E50E),

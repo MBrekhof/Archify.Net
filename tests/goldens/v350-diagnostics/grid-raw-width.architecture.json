@@ -1,0 +1,90 @@
+[
+  {
+    "code": "architecture/component-label-overflow",
+    "severity": "error",
+    "message": "Label \"Notification Fanout Worker\" (~164px required) is wider than component \"n02\" (120px) — shorten the label or widen size.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "n02"
+    },
+    "evidence": {
+      "text": "Notification Fanout Worker",
+      "estimatedWidthPx": 172,
+      "availableWidthPx": 120
+    },
+    "supportedFixes": [
+      "shorten component \"n02\" label \"Notification Fanout Worker\" while preserving its meaning",
+      "or widen component \"n02\" to at least 164px"
+    ]
+  },
+  {
+    "code": "architecture/component-tag-overflow",
+    "severity": "error",
+    "message": "Tag \"budget_exceeded retry with backoff\" needs ~123px at the 6px legible minimum, but component \"n02\" provides 112px — shorten the tag or widen size.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "n02"
+    },
+    "evidence": {
+      "text": "budget_exceeded retry with backoff",
+      "minimumFontPx": 6,
+      "requiredWidthPx": 123,
+      "availableWidthPx": 112
+    },
+    "supportedFixes": [
+      "shorten component \"n02\" tag \"budget_exceeded retry with backoff\" while preserving its meaning",
+      "or widen component \"n02\" so the tag keeps at least 123px of text width at the 6px legible minimum"
+    ]
+  },
+  {
+    "code": "architecture/component-label-overflow",
+    "severity": "error",
+    "message": "Label \"Notification Fanout Worker\" (~164px required) is wider than component \"n22\" (160px) — shorten the label or widen size.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "n22"
+    },
+    "evidence": {
+      "text": "Notification Fanout Worker",
+      "estimatedWidthPx": 172,
+      "availableWidthPx": 160
+    },
+    "supportedFixes": [
+      "shorten component \"n22\" label \"Notification Fanout Worker\" while preserving its meaning",
+      "or widen component \"n22\" to at least 164px"
+    ]
+  },
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"POST /v1/uploads\" overlaps component \"n12\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [390, 244, 108, 22]\n  component \"n12\" rect: [468, 218, 120, 80]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 2,
+      "from": "n02",
+      "to": "n22",
+      "path": "/connections/2"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 390,
+        "y": 243.5,
+        "width": 108,
+        "height": 22
+      },
+      "obstacle": {
+        "id": "n12",
+        "type": "backend",
+        "label": "CDN",
+        "x": 468,
+        "y": 218,
+        "width": 120,
+        "height": 80,
+        "row": 1,
+        "col": 2
+      }
+    },
+    "supportedFixes": []
+  }
+]

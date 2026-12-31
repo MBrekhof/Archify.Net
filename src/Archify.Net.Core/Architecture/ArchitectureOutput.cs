@@ -3,8 +3,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// architecture-output.mjs at v3.5.0. The reader fonts of an automatic layout or an adaptive grid (architecture-reading.mjs) come
-// with those layouts (PORT-057, PORT-058); `layout v2` with PORT-065.
+// architecture-output.mjs at v3.5.0. `layout v2` comes with PORT-065.
 public sealed partial class ArchitectureCompiler
 {
     LabelRect? ConnectionLabelBox(JsonObject conn) => labelBoxes.Get(conn);
@@ -49,6 +48,14 @@ public sealed partial class ArchitectureCompiler
         return report;
     }
 
+    // Keep failing authored geometry intact for the projection diagnostic
+    // and its repair receipt, including the exact text owner and advance.
+    ReadingFonts? ReaderFonts()
+    {
+        var isFixed = meta["viewBox"].Truthy();
+        return (!auto && !adaptiveGrid) || (isFixed && !MeetsDesktopTextFloor(composition, null)) ? null : ArchitectureReading.Fonts(viewBox, isFixed);
+    }
+
     static string FrameKind(ArchBoundary b) => string.IsNullOrEmpty(b.Kind) ? "boundary" : b.Kind;
 
     static double BoundaryRadius(ArchBoundary b) => b.Kind == "security-group" ? 8 : 12;
@@ -79,7 +86,7 @@ public sealed partial class ArchitectureCompiler
         return $"        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"{Utils.Esc(FrameKind(b))}\" data-composition-frame-id=\"{Js.Num(index)}\" data-composition-frame-label=\"{Utils.Esc(b.Label)}\"{BoundaryId(b)}{RegionTone(b)}{ChangeMarks.ChangeFrameAttrs(changeReview, b.Source)} x=\"{Js.Num(b.X)}\" y=\"{Js.Num(b.Y)}\" width=\"{Js.Num(b.Width)}\" height=\"{Js.Num(b.Height)}\" rx=\"{Js.Num(rx)}\" class=\"{cls}\" stroke-width=\"1\"/>";
     }
 
-    string RenderBoundaryLabel(ArchBoundary b, int index)
+    string RenderBoundaryLabel(ArchBoundary b, int index, ReadingFonts? fonts)
     {
         var labelCls = b.Kind == "security-group" ? "t-security" : "t-cloud";
         var title = b.Title!;
@@ -90,13 +97,22 @@ public sealed partial class ArchitectureCompiler
         var straddles = title.StraddlesTop;
         var x = straddles ? title.X + title.Width / 2 : title.X + 4;
         var anchor = straddles ? " text-anchor=\"middle\"" : "";
-        var baseline = straddles ? title.Y + title.Height / 2 + title.FontSize * 0.35 : title.Y + title.BaselineOffset;
+        var lineCount = title.Lines?.Count ?? 1;
+        var maxFont = Math.Max(title.FontSize, Math.Floor(title.Height / lineCount / 1.3 * 10) / 10);
+        var font = Math.Min(Math.Max(title.FontSize, fonts?.Region ?? 0), maxFont);
+        var leading = fonts is not null ? Math.Min(Math.Ceiling(font * 1.3), title.Height / lineCount) : title.LineHeight;
+        // Keep the painted mask inside the clearance-checked title box so reader
+        // scaling never grows over a route verified by finishFrameTitles.
+        var baseline = fonts is not null || straddles ? title.Y + (title.Height - leading * (lineCount - 1)) / 2 + font * 0.35
+            : title.Y + title.BaselineOffset;
+        string Fit(string? text) => font != title.FontSize && TextFit.FitCardText(text ?? "", title.Width - (straddles ? 20 : 8), font, font).Length is > 0 and var length
+            ? $" textLength=\"{Js.Num(length)}\" lengthAdjust=\"spacingAndGlyphs\"" : "";
         var label = title.Lines is { } lines
-            ? string.Concat(lines.Select((line, i) => $"<tspan x=\"{Js.Num(x)}\" dy=\"{Js.Num(i > 0 ? title.LineHeight : 0)}\">{Utils.Esc(line)}</tspan>"))
+            ? string.Concat(lines.Select((line, i) => $"<tspan x=\"{Js.Num(x)}\" dy=\"{Js.Num(i > 0 ? leading : 0)}\"{Fit(line)}>{Utils.Esc(line)}</tspan>"))
             : Utils.Esc(b.Label);
         return $"        <g data-graph-role=\"structural-frame-label\" data-composition-frame-id=\"{Js.Num(index)}\" data-composition-frame-kind=\"{Utils.Esc(FrameKind(b))}\" data-composition-frame-label=\"{Utils.Esc(b.Label)}\"{BoundaryId(b)}{RegionTone(b)}{ChangeMarks.ChangeFrameAttrs(changeReview, b.Source)}>\n"
             + $"          <rect data-graph-role=\"structural-frame-label-mask\" x=\"{Js.Num(title.X)}\" y=\"{Js.Num(title.Y)}\" width=\"{Js.Num(title.Width)}\" height=\"{Js.Num(title.Height)}\" rx=\"{(straddles ? 8 : 3)}\" class=\"c-mask\"/>\n"
-            + $"          <text data-boundary-label=\"\" x=\"{Js.Num(x)}\" y=\"{Js.Num(baseline)}\" class=\"{labelCls}\" font-size=\"{Js.Num(title.FontSize)}\"{anchor} font-weight=\"600\">{label}</text>{(badge.Length > 0 ? $"\n          {badge}" : "")}\n"
+            + $"          <text data-boundary-label=\"\" x=\"{Js.Num(x)}\" y=\"{Js.Num(baseline)}\" class=\"{labelCls}\" font-size=\"{Js.Num(font)}\"{anchor}{(title.Lines is null ? Fit(b.Label) : "")} font-weight=\"600\">{label}</text>{(badge.Length > 0 ? $"\n          {badge}" : "")}\n"
             + "        </g>";
     }
 
@@ -157,7 +173,8 @@ public sealed partial class ArchitectureCompiler
             + "        </g>";
     }
 
-    string RenderComponent(Box c) => NodeCard.Render(ctx, c.Source, c, ComponentTextRows(c), changeReview, ComponentContext(c),
+    string RenderComponent(Box c, ReadingFonts? fonts) => NodeCard.Render(ctx, c.Source, c,
+        fonts is null ? ComponentTextRows(c) : ArchitectureReading.Card(c, ComponentTextRows(c), fonts), changeReview, ComponentContext(c),
         componentSteps.Has(c.Id) ? componentSteps.Get(c.Id) : null, c.Brand, rx: SpaciousCard(c) ? 10 : NodeCard.Radius);
 
     // renderLegend(onFixedLegendFailure) (output:201-237). The callback gets (diagnostic, height, offersHeight) and returns the
@@ -205,6 +222,7 @@ public sealed partial class ArchitectureCompiler
 
     public string RenderSvg(Func<Diagnostic, double, bool, Diagnostic>? onFixedLegendFailure)
     {
+        var fonts = ReaderFonts();
         var markerDefinitions = new List<string> { ChangeMarks.ChangeMarkerDefinitions(changeReview, connector: true) };
         var routes = connections.Select(conn => PathFor(conn).Points).ToList();
         var ports = adaptiveGrid ? [] : ConnectorStyle.PortDotRoutes(routes);
@@ -223,7 +241,7 @@ public sealed partial class ArchitectureCompiler
         // A complete repository architecture is allowed to use normal page scroll;
         // keep its common-desktop text at a comfortable reading size instead of
         // shrinking a semantically rich graph to the universal emergency floor.
-        var readerMinimumText = authoredViewBox ? "" : $" data-reader-min-text=\"{Js.Num(ReaderMinimumTextPx)}\"";
+        var readerMinimumText = authoredViewBox ? "" : $" data-reader-min-text=\"{Js.Num(fonts is null ? ReaderMinimumTextPx : ArchitectureReading.DetailFloor)}\"";
         var readerPrimaryText = authoredViewBox ? "" : " data-reader-primary-text=\"14\"";
         var boundaries = composition.Titles.Boundaries;
         var sb = new StringBuilder();
@@ -237,6 +255,8 @@ public sealed partial class ArchitectureCompiler
                 + "          svg[data-node-ui] [data-frame-tone=\"database\"] { --cloud-stroke: var(--database-stroke); }\n"
                 + "          svg[data-node-ui] [data-frame-tone=\"external\"] { --cloud-stroke: var(--messagebus-stroke); }\n"
                 + "        </style>\n");
+        if (fonts is not null)
+            sb.Append($"        <style>svg[data-node-ui] [data-legend] text {{ font-size: {Js.Num(fonts.Detail)}px }} svg[data-node-ui] [data-legend] > text {{ font-size: {Js.Num(Math.Max(fonts.Detail, 12))}px }}</style>\n");
         sb.Append('\n');
         sb.Append("        <!-- Background Grid -->\n");
         sb.Append("        <rect width=\"100%\" height=\"100%\" fill=\"url(#grid)\" />\n");
@@ -249,13 +269,13 @@ public sealed partial class ArchitectureCompiler
         if (junctions.Length > 0) sb.Append(junctions).Append('\n');
         sb.Append('\n');
         sb.Append("        <!-- Components -->\n");
-        sb.Append(string.Join("\n\n", components.Values.Select(RenderComponent))).Append('\n');
+        sb.Append(string.Join("\n\n", components.Values.Select(c => RenderComponent(c, fonts)))).Append('\n');
         sb.Append('\n');
         sb.Append("        <!-- Connection labels -->\n");
         sb.Append(string.Join("\n", connections.Select(RenderConnectionLabel))).Append('\n');
         sb.Append('\n');
         sb.Append("        <!-- Boundary labels (foreground masks keep routes out of titles) -->\n");
-        sb.Append(string.Join("\n\n", boundaries.Select(RenderBoundaryLabel))).Append('\n');
+        sb.Append(string.Join("\n\n", boundaries.Select((b, index) => RenderBoundaryLabel(b, index, fonts)))).Append('\n');
         sb.Append('\n');
         sb.Append("        <!-- Legend -->\n");
         sb.Append(RenderLegend(onFixedLegendFailure)).Append('\n');

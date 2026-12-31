@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "external",
+      "label": "Object Storage",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "n01",
+      "type": "database",
+      "label": "Worker",
+      "row": 0,
+      "col": 1,
+      "href": "child.html"
+    },
+    {
+      "id": "n02",
+      "type": "database",
+      "label": "支付网关",
+      "row": 0,
+      "col": 2
+    },
+    {
+      "id": "n03",
+      "type": "frontend",
+      "label": "Fraud",
+      "row": 0,
+      "col": 3,
+      "sublabel": "service-gateway.internal.example",
+      "href": "child.html"
+    },
+    {
+      "id": "n10",
+      "type": "external",
+      "label": "Redis",
+      "row": 1,
+      "col": 0,
+      "sublabel": "write order-events.v2 and audit log entries"
+    },
+    {
+      "id": "n11",
+      "type": "messagebus",
+      "label": "API Gateway",
+      "row": 1,
+      "col": 1,
+      "sublabel": "service-gateway.internal.example"
+    },
+    {
+      "id": "n12",
+      "type": "messagebus",
+      "label": "Orders DB",
+      "row": 1,
+      "col": 2,
+      "sublabel": "invalidate cached session tokens"
+    },
+    {
+      "id": "n13",
+      "type": "external",
+      "label": "支付网关",
+      "row": 1,
+      "col": 3
+    },
+    {
+      "id": "n20",
+      "type": "database",
+      "label": "Web App",
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "n21",
+      "type": "external",
+      "label": "Queue",
+      "row": 2,
+      "col": 1,
+      "tag": "v2",
+      "href": "child.html"
+    },
+    {
+      "id": "n22",
+      "type": "external",
+      "label": "Queue",
+      "row": 2,
+      "col": 2
+    },
+    {
+      "id": "n23",
+      "type": "security",
+      "label": "支付网关",
+      "row": 2,
+      "col": 3
+    }
+  ],
+  "connections": [
+    {
+      "from": "n10",
+      "to": "n00",
+      "label": "订单验证与库存扣减"
+    },
+    {
+      "from": "n10",
+      "to": "n01",
+      "label": "write order-events.v2 and audit log entries"
+    },
+    {
+      "from": "n02",
+      "to": "n10",
+      "label": "service-gateway.internal.example"
+    },
+    {
+      "from": "n10",
+      "to": "n03"
+    },
+    {
+      "from": "n10",
+      "to": "n11"
+    },
+    {
+      "from": "n10",
+      "to": "n12"
+    },
+    {
+      "from": "n13",
+      "to": "n10",
+      "variant": "security"
+    },
+    {
+      "from": "n20",
+      "to": "n10",
+      "label": "ok"
+    },
+    {
+      "from": "n21",
+      "to": "n10",
+      "label": "service-gateway.internal.example"
+    },
+    {
+      "from": "n10",
+      "to": "n22",
+      "variant": "dashed"
+    },
+    {
+      "from": "n02",
+      "to": "n00"
+    },
+    {
+      "from": "n12",
+      "to": "n03",
+      "label": "invalidate cached session tokens",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n11",
+      "to": "n02",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n13",
+      "to": "n11",
+      "label": "publishes (batched) events"
+    },
+    {
+      "from": "n12",
+      "to": "n21"
+    },
+    {
+      "from": "n12",
+      "to": "n23",
+      "label": "invalidate cached session tokens"
+    },
+    {
+      "from": "n12",
+      "to": "n22",
+      "label": "service-gateway.internal.example"
+    },
+    {
+      "from": "n11",
+      "to": "n20",
+      "label": "service-gateway.internal.example"
+    },
+    {
+      "from": "n21",
+      "to": "n01",
+      "label": "gRPC"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "private subnet",
+      "wraps": [
+        "n02"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "生产环境",
+      "wraps": [
+        "n00"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Kubernetes cluster (staging and production)",
+      "wraps": [
+        "n03",
+        "n13",
+        "n23"
+      ]
+    }
+  ]
+}

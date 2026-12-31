@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "title": "Service grid",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "output": "x.html"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "db",
+      "type": "backend",
+      "row": 0,
+      "col": 12,
+      "label": "db",
+      "sublabel": "a/b.c a/b.c (manual)"
+    }
+  ],
+  "connections": [],
+  "boundaries": [],
+  "schema_version": 1,
+  "diagram_type": "architecture"
+}

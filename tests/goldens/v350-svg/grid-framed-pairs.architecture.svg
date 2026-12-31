@@ -1,0 +1,549 @@
+<svg viewBox="0 0 1383 707" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-grid-craft="" data-reader-fit="intrinsic-height" data-reader-min-text="10" data-reader-primary-text="14">
+        <title id="archify-diagram-title">Service grid</title>
+        <desc id="archify-diagram-description">由 Archify 生成的架构图。</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed" />
+          </marker>
+          <marker id="edge-port-default" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-default" />
+          </marker>
+          <marker id="edge-port-emphasis" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-emphasis" />
+          </marker>
+          <marker id="edge-port-security" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-security" />
+          </marker>
+          <marker id="edge-port-dashed" data-connector-port="" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <circle cx="3" cy="3" r="2.4" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-node-ui] [data-node-id] > rect:not(.c-mask) { stroke-width: 1.25px; }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend { fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-database { fill: color-mix(in srgb, var(--database-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-cloud { fill: color-mix(in srgb, var(--cloud-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-security { fill: color-mix(in srgb, var(--security-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-messagebus { fill: color-mix(in srgb, var(--messagebus-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-external { fill: color-mix(in srgb, var(--external-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 72%, var(--mask)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-region { fill: color-mix(in srgb, var(--cloud-stroke) 3%, transparent); stroke: color-mix(in srgb, var(--cloud-stroke) 42%, var(--lane-stroke)); stroke-dasharray: none; }
+          svg[data-node-ui] .c-security-group { stroke: color-mix(in srgb, var(--security-stroke) 58%, var(--lane-stroke)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-security-group { stroke-dasharray: 4 3; }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-lane { stroke: var(--lane-stroke); stroke-dasharray: none; }
+          svg[data-node-ui] [data-graph-role="structural-frame-label-mask"] { rx: 5px; fill: color-mix(in srgb, var(--cloud-stroke) 10%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 38%, var(--mask)); stroke-width: .8px; }
+          svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
+          svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
+          svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask:not(.c-pill) { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask:not(.c-pill), .phase-chip) { rx: 3px; }
+        </style>
+        <style>
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]), svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"])[data-theme="dark"]) { --frontend-stroke: #38bdf8; --cloud-stroke: #f59e0b; --security-stroke: #fb7185; --canvas-dot: rgba(148,163,184,0.09); }
+          svg[data-node-ui][data-grid-craft] [data-frame-tone="database"] { --cloud-stroke: var(--database-stroke); }
+          svg[data-node-ui][data-grid-craft] [data-frame-tone="external"] { --cloud-stroke: var(--messagebus-stroke); }
+          svg[data-node-ui][data-grid-craft] [data-frame-tone="frontend"] { --cloud-stroke: var(--frontend-stroke); }
+          svg[data-node-ui][data-grid-craft] [data-frame-tone="security"] { --cloud-stroke: var(--security-stroke); }
+          svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]) .c-region { fill: color-mix(in srgb, var(--cloud-stroke) 3.5%, transparent); stroke: color-mix(in srgb, var(--cloud-stroke) 48%, var(--lane-stroke)); stroke-dasharray: 5 4; stroke-width: 1.15px; }
+          svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]) .c-region:is([data-frame-tone="database"], [data-frame-tone="frontend"], [data-frame-tone="security"]) { stroke: color-mix(in srgb, var(--cloud-stroke) 56%, var(--lane-stroke)); }
+          svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]) [data-graph-role="structural-frame-label-mask"] { rx: 8px; fill: color-mix(in srgb, var(--cloud-stroke) 14%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 44%, var(--mask)); stroke-width: .95px; }
+          :is([data-theme="light"] svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]), svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"])[data-theme="light"]) [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--cloud-stroke) 10%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 36%, var(--mask)); }
+          svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]) [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 12%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 42%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]), svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"])[data-theme="dark"]) [data-node-card][data-node-id] > rect.c-frontend:not(.c-mask) { fill: color-mix(in srgb, var(--frontend-stroke) 11%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 78%, var(--mask)); stroke-width: 1.3px; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]), svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"])[data-theme="dark"]) [data-node-card][data-node-id] > rect.c-backend:not(.c-mask) { fill: color-mix(in srgb, var(--backend-stroke) 11%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 78%, var(--mask)); stroke-width: 1.3px; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]), svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"])[data-theme="dark"]) [data-node-card][data-node-id] > rect.c-database:not(.c-mask) { fill: color-mix(in srgb, var(--database-stroke) 11%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 78%, var(--mask)); stroke-width: 1.3px; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]), svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"])[data-theme="dark"]) [data-node-card][data-node-id] > rect.c-cloud:not(.c-mask) { fill: color-mix(in srgb, var(--cloud-stroke) 11%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 78%, var(--mask)); stroke-width: 1.3px; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]), svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"])[data-theme="dark"]) [data-node-card][data-node-id] > rect.c-security:not(.c-mask) { fill: color-mix(in srgb, var(--security-stroke) 11%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 78%, var(--mask)); stroke-width: 1.3px; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]), svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"])[data-theme="dark"]) [data-node-card][data-node-id] > rect.c-messagebus:not(.c-mask) { fill: color-mix(in srgb, var(--messagebus-stroke) 11%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 78%, var(--mask)); stroke-width: 1.3px; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]), svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"])[data-theme="dark"]) [data-node-card][data-node-id] > rect.c-external:not(.c-mask) { fill: color-mix(in srgb, var(--external-stroke) 11%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 78%, var(--mask)); stroke-width: 1.3px; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]), svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"])[data-theme="dark"]) [data-node-card] > text[data-node-label] { fill: #f1f5f9; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]), svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"])[data-theme="dark"]) [data-node-card] > text[data-detail="context"] { fill: #a6b7cc; }
+          svg[data-node-ui][data-grid-craft] [data-node-card] .semantic-sigil { stroke-width: 1.45; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft], svg[data-node-ui][data-grid-craft][data-theme="dark"]) [data-node-card] .s-frontend .sigil-badge { fill: color-mix(in srgb, var(--frontend-stroke) 24%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 58%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft], svg[data-node-ui][data-grid-craft][data-theme="dark"]) [data-node-card] .s-backend .sigil-badge { fill: color-mix(in srgb, var(--backend-stroke) 24%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 58%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft], svg[data-node-ui][data-grid-craft][data-theme="dark"]) [data-node-card] .s-database .sigil-badge { fill: color-mix(in srgb, var(--database-stroke) 24%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 58%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft], svg[data-node-ui][data-grid-craft][data-theme="dark"]) [data-node-card] .s-cloud .sigil-badge { fill: color-mix(in srgb, var(--cloud-stroke) 24%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 58%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft], svg[data-node-ui][data-grid-craft][data-theme="dark"]) [data-node-card] .s-security .sigil-badge { fill: color-mix(in srgb, var(--security-stroke) 24%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 58%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft], svg[data-node-ui][data-grid-craft][data-theme="dark"]) [data-node-card] .s-messagebus .sigil-badge { fill: color-mix(in srgb, var(--messagebus-stroke) 24%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 58%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft], svg[data-node-ui][data-grid-craft][data-theme="dark"]) [data-node-card] .s-external .sigil-badge { fill: color-mix(in srgb, var(--external-stroke) 24%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 58%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+          :is([data-theme="light"] svg[data-node-ui][data-grid-craft], svg[data-node-ui][data-grid-craft][data-theme="light"]) [data-node-card] .s-frontend .sigil-badge { fill: color-mix(in srgb, var(--frontend-stroke) 15%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 38%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+          :is([data-theme="light"] svg[data-node-ui][data-grid-craft], svg[data-node-ui][data-grid-craft][data-theme="light"]) [data-node-card] .s-backend .sigil-badge { fill: color-mix(in srgb, var(--backend-stroke) 15%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 38%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+          :is([data-theme="light"] svg[data-node-ui][data-grid-craft], svg[data-node-ui][data-grid-craft][data-theme="light"]) [data-node-card] .s-database .sigil-badge { fill: color-mix(in srgb, var(--database-stroke) 15%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 38%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+          :is([data-theme="light"] svg[data-node-ui][data-grid-craft], svg[data-node-ui][data-grid-craft][data-theme="light"]) [data-node-card] .s-cloud .sigil-badge { fill: color-mix(in srgb, var(--cloud-stroke) 15%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 38%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+          :is([data-theme="light"] svg[data-node-ui][data-grid-craft], svg[data-node-ui][data-grid-craft][data-theme="light"]) [data-node-card] .s-security .sigil-badge { fill: color-mix(in srgb, var(--security-stroke) 15%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 38%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+          :is([data-theme="light"] svg[data-node-ui][data-grid-craft], svg[data-node-ui][data-grid-craft][data-theme="light"]) [data-node-card] .s-messagebus .sigil-badge { fill: color-mix(in srgb, var(--messagebus-stroke) 15%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 38%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+          :is([data-theme="light"] svg[data-node-ui][data-grid-craft], svg[data-node-ui][data-grid-craft][data-theme="light"]) [data-node-card] .s-external .sigil-badge { fill: color-mix(in srgb, var(--external-stroke) 15%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 38%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+          svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]) .a-emphasis { stroke-width: 1.85px; }
+          svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]) .a-default { stroke-width: 1.25px; opacity: .88; }
+          svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]) .a-security { stroke-width: 1.55px; stroke-dasharray: 5 4; }
+          svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]) .a-dashed { stroke-width: 1.4px; stroke-dasharray: 4 4; }
+          svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]) g[data-edge-from] > rect.c-pill { rx: 11px; fill: color-mix(in srgb, var(--mask) 94%, var(--bg)); stroke: var(--arrow); stroke-width: .95px; stroke-opacity: .56; }
+          svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]) g[data-edge-from] > rect.c-pill[data-pill-multiline] { rx: 8px; fill: color-mix(in srgb, var(--mask) 94%, var(--bg)); stroke: var(--arrow); stroke-width: .95px; stroke-opacity: .56; }
+          svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]) :is(g[data-edge-from] > rect.c-pill.c-pill-emphasis, g[data-edge-from] > rect.c-pill.c-pill-emphasis[data-pill-multiline]) { stroke: var(--arrow-emphasis); stroke-opacity: .64; }
+          svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]) :is(g[data-edge-from] > rect.c-pill.c-pill-security, g[data-edge-from] > rect.c-pill.c-pill-security[data-pill-multiline]) { stroke: var(--arrow-security); stroke-opacity: .66; }
+          svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]) :is(g[data-edge-from] > rect.c-pill.c-pill-dashed, g[data-edge-from] > rect.c-pill.c-pill-dashed[data-pill-multiline]) { stroke: var(--arrow-dashed); stroke-opacity: .62; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]), svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"])[data-theme="dark"]) g[data-edge-from] > text.t-edge-default { fill: #e2e8f0; }
+          :is([data-theme="dark"] svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"]), svg[data-node-ui][data-grid-craft]:is([data-preset="classic"], [data-preset="signal-flow"])[data-theme="dark"]) [data-legend] g[data-legend-semantic-kind] > text { fill: #cbd5e1; font-size: 11.5px; }
+          svg[data-node-ui][data-grid-craft] .grid-footer-rule { stroke: var(--panel-border); stroke-width: 1px; opacity: .85; }
+        </style>
+        <style>svg[data-node-ui] [data-legend] text { font-size: 10.3px } svg[data-node-ui] [data-legend] > text { font-size: 12px }</style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Boundaries (behind everything) -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="(manual) SSE stream all checks pass" data-frame-tone="cloud" x="375" y="172" width="651" height="283" rx="12" class="c-region" stroke-width="1"/>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="本机数据文件" data-frame-tone="database" x="22" y="525" width="605" height="124" rx="12" class="c-region" stroke-width="1"/>
+
+        <!-- Connection paths (before components for correct z-order) -->
+        <g data-graph-role="automatic-crossover" style="--step:0">
+          <path data-graph-role="automatic-crossover-underlay" d="M 148 100 L 148 198" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="system" data-edge-to="ui" data-edge-label="点击打开全部用量" data-edge-key="0" data-edge-id="system-ui" data-composition-points="148,100;148,198" data-composition-crossover="halo" data-composition-independent="true" d="M 148 100 L 148 198" class="a-dashed" data-animate="edge" style="--step:0" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:1">
+          <path data-graph-role="automatic-crossover-underlay" d="M 256 238 L 393 238" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ui" data-edge-to="app" data-edge-label="手动刷新" data-edge-key="1" data-edge-id="ui-app" data-composition-points="256,238;393,238" data-composition-crossover="halo" data-composition-independent="true" d="M 256 238 L 393 238" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:2">
+          <path data-graph-role="automatic-crossover-underlay" d="M 609 238 L 746 238" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="app" data-edge-to="store" data-edge-label="按批刷新" data-edge-key="2" data-edge-id="app-store" data-composition-points="609,238;746,238" data-composition-crossover="halo" data-composition-independent="true" d="M 609 238 L 746 238" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:3">
+          <path data-graph-role="automatic-crossover-underlay" d="M 877 278 L 877 357" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="store" data-edge-to="probe" data-edge-label="verify token all checks pass" data-edge-key="3" data-edge-id="store-probe" data-composition-points="877,278;877,357" data-composition-crossover="halo" data-composition-independent="true" d="M 877 278 L 877 357" class="a-emphasis" data-animate="edge" style="--step:3" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:4">
+          <path data-graph-role="automatic-crossover-underlay" d="M 746 397 L 704 397 Q 692 397 692 385 L 692 282 Q 692 270 704 270 L 746 270" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="probe" data-edge-to="store" data-edge-label="成功换新，失败退避" data-edge-key="4" data-edge-id="probe-store" data-composition-points="746,397;692,397;692,270;746,270" data-composition-crossover="halo" data-composition-independent="true" d="M 746 397 L 704 397 Q 692 397 692 385 L 692 282 Q 692 270 704 270 L 746 270" class="a-emphasis" data-animate="edge" style="--step:4" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:5">
+          <path data-graph-role="automatic-crossover-underlay" d="M 1008 412 L 1145 412" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="probe" data-edge-to="api" data-edge-label="按需查询" data-edge-key="5" data-edge-id="probe-api" data-composition-points="1008,412;1145,412" data-composition-crossover="halo" data-composition-independent="true" d="M 1008 412 L 1145 412" class="a-emphasis" data-animate="edge" style="--step:5" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:6">
+          <path data-graph-role="automatic-crossover-underlay" d="M 1145 374.5 L 1008 374.5" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="probe" data-edge-label="响应映射为指标" data-edge-key="6" data-edge-id="api-probe" data-composition-points="1145,374.5;1008,374.5" data-composition-crossover="halo" data-composition-independent="true" d="M 1145 374.5 L 1008 374.5" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:7">
+          <path data-graph-role="automatic-crossover-underlay" d="M 994 357 L 994 315 Q 994 303 1006 303 L 1180.75 303 Q 1187 303 1187 296.75 L 1187 278" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="probe" data-edge-to="vault" data-edge-label="按需读取登录信息" data-edge-key="7" data-edge-id="probe-vault" data-composition-points="994,357;994,303;1187,303;1187,278" data-composition-crossover="halo" data-composition-independent="true" d="M 994 357 L 994 315 Q 994 303 1006 303 L 1180.75 303 Q 1187 303 1187 296.75 L 1187 278" class="a-security" data-animate="edge" style="--step:7" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:8">
+          <path data-graph-role="automatic-crossover-underlay" d="M 942.5 198 L 942.5 100" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="store" data-edge-to="prefs" data-edge-label="保存成功快照" data-edge-key="8" data-edge-id="store-prefs" data-composition-points="942.5,198;942.5,100" data-composition-crossover="halo" data-composition-independent="true" d="M 942.5 198 L 942.5 100" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:9">
+          <path data-graph-role="automatic-crossover-underlay" d="M 811.5 100 L 811.5 198" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="prefs" data-edge-to="store" data-edge-label="启动恢复快照" data-edge-key="9" data-edge-id="prefs-store" data-composition-points="811.5,100;811.5,198" data-composition-crossover="halo" data-composition-independent="true" d="M 811.5 100 L 811.5 198" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:10">
+          <path data-graph-role="automatic-crossover-underlay" d="M 746 60 L 647 60 Q 635 60 635 72 L 635 199.5 Q 635 206 628.5 206 L 609 206" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="prefs" data-edge-to="app" data-edge-label="账户与布局" data-edge-key="10" data-edge-id="prefs-app" data-composition-points="746,60;635,60;635,206;609,206" data-composition-crossover="halo" data-composition-independent="true" d="M 746 60 L 647 60 Q 635 60 635 72 L 635 199.5 Q 635 206 628.5 206 L 609 206" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:11">
+          <path data-graph-role="automatic-crossover-underlay" d="M 1008 60 L 1145 60" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="prefs" data-edge-to="cli" data-edge-label="读取共享数据" data-edge-key="11" data-edge-id="prefs-cli" data-composition-points="1008,60;1145,60" data-composition-crossover="halo" data-composition-independent="true" d="M 1008 60 L 1145 60" class="a-default" data-animate="edge" style="--step:11" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:12">
+          <path data-graph-role="automatic-crossover-underlay" d="M 1307 100 L 1307 132 Q 1307 144 1295 144 L 1074 144 Q 1062 144 1062 156 L 1062 226 Q 1062 238 1050 238 L 1008 238" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="cli" data-edge-to="store" data-edge-label="可选刷新请求" data-edge-key="12" data-edge-id="cli-store" data-composition-points="1307,100;1307,144;1062,144;1062,238;1008,238" data-composition-crossover="halo" data-composition-independent="true" d="M 1307 100 L 1307 132 Q 1307 144 1295 144 L 1074 144 Q 1062 144 1062 156 L 1062 226 Q 1062 238 1050 238 L 1008 238" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:13">
+          <path data-graph-role="automatic-crossover-underlay" d="M 760 278 L 760 319 Q 760 331 748 331 L 226 331 Q 214 331 214 319 L 214 278" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="store" data-edge-to="ui" data-edge-label="账户指标" data-edge-key="13" data-edge-id="store-ui" data-composition-points="760,278;760,331;214,331;214,278" data-composition-crossover="halo" data-composition-independent="true" d="M 760 278 L 760 319 Q 760 331 748 331 L 226 331 Q 214 331 214 319 L 214 278" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:14">
+          <path data-graph-role="automatic-crossover-underlay" d="M 407 278 L 407 291 Q 407 303 395 303 L 254 303 Q 242 303 242 315 L 242 357" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="app" data-edge-to="local" data-edge-label="定时检查或强制刷新" data-edge-key="14" data-edge-id="app-local" data-composition-points="407,278;407,303;242,303;242,357" data-composition-crossover="halo" data-composition-independent="true" d="M 407 278 L 407 291 Q 407 303 395 303 L 254 303 Q 242 303 242 315 L 242 357" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:15">
+          <path data-graph-role="automatic-crossover-underlay" d="M 256 412 L 393 412" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="local" data-edge-to="scan" data-edge-label="到期并行采集" data-edge-key="15" data-edge-id="local-scan" data-composition-points="256,412;393,412" data-composition-crossover="halo" data-composition-independent="true" d="M 256 412 L 393 412" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:16">
+          <path data-graph-role="automatic-crossover-underlay" d="M 393 382 L 256 382" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="scan" data-edge-to="local" data-edge-label="历史与额度" data-edge-key="16" data-edge-id="scan-local" data-composition-points="393,382;256,382" data-composition-crossover="halo" data-composition-independent="true" d="M 393 382 L 256 382" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:17">
+          <path data-graph-role="automatic-crossover-underlay" d="M 54 357 L 54 278" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="local" data-edge-to="ui" data-edge-label="本地读数" data-edge-key="17" data-edge-id="local-ui" data-composition-points="54,357;54,278" data-composition-crossover="halo" data-composition-independent="true" d="M 54 357 L 54 278" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:18">
+          <path data-graph-role="automatic-crossover-underlay" d="M 609 397 L 623 397 Q 635 397 635 409 L 635 471 Q 635 483 647 483 L 865 483 Q 877 483 877 471 L 877 437" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="scan" data-edge-to="probe" data-edge-label="补入本地历史" data-edge-key="18" data-edge-id="scan-probe" data-composition-points="609,397;635,397;635,483;877,483;877,437" data-composition-crossover="halo" data-composition-independent="true" d="M 609 397 L 623 397 Q 635 397 635 409 L 635 471 Q 635 483 647 483 L 865 483 Q 877 483 877 471 L 877 437" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:19">
+          <path data-graph-role="automatic-crossover-underlay" d="M 242 551 L 242 492 Q 242 480 254 480 L 395 480 Q 407 480 407 468 L 407 437" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="files" data-edge-to="scan" data-edge-label="增量读取" data-edge-key="19" data-edge-id="files-scan" data-composition-points="242,551;242,480;407,480;407,437" data-composition-crossover="halo" data-composition-independent="true" d="M 242 551 L 242 492 Q 242 480 254 480 L 395 480 Q 407 480 407 468 L 407 437" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:20">
+          <path data-graph-role="automatic-crossover-underlay" d="M 467 437 L 467 551" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="scan" data-edge-to="disk" data-edge-label="更新变化项" data-edge-key="20" data-edge-id="scan-disk" data-composition-points="467,437;467,551" data-composition-crossover="halo" data-composition-independent="true" d="M 467 437 L 467 551" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:21">
+          <path data-graph-role="automatic-crossover-underlay" d="M 555 551 L 555 437" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="disk" data-edge-to="scan" data-edge-label="复用文件进度" data-edge-key="21" data-edge-id="disk-scan" data-composition-points="555,551;555,437" data-composition-crossover="halo" data-composition-independent="true" d="M 555 551 L 555 437" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:22">
+          <path data-graph-role="automatic-crossover-underlay" d="M 746 591 L 704 591 Q 692 591 692 579 L 692 441 Q 692 429 680 429 L 609 429" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="live" data-edge-to="scan" data-edge-label="返回实时额度" data-edge-key="22" data-edge-id="live-scan" data-composition-points="746,591;692,591;692,429;609,429" data-composition-crossover="halo" data-composition-independent="true" d="M 746 591 L 704 591 Q 692 591 692 579 L 692 441 Q 692 429 680 429 L 609 429" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:23">
+          <path data-graph-role="automatic-crossover-underlay" d="M 555 198 L 555 100" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="app" data-edge-to="alert" data-edge-label="账户轮次结束后评估" data-edge-key="23" data-edge-id="app-alert" data-composition-points="555,198;555,100" data-composition-crossover="halo" data-composition-independent="true" d="M 555 198 L 555 100" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:24">
+          <path data-graph-role="automatic-crossover-underlay" d="M 148 357 L 148 315 Q 148 303 136 303 L 26 303 Q 14 303 14 291 L 14 138 Q 14 126 26 126 L 494.5 126 Q 501 126 501 119.5 L 501 100" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="local" data-edge-to="alert" data-edge-label="发布后触发评估" data-edge-key="24" data-edge-id="local-alert" data-composition-points="148,357;148,303;14,303;14,126;501,126;501,100" data-composition-crossover="halo" data-composition-independent="true" d="M 148 357 L 148 315 Q 148 303 136 303 L 26 303 Q 14 303 14 291 L 14 138 Q 14 126 26 126 L 494.5 126 Q 501 126 501 119.5 L 501 100" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:25">
+          <path data-graph-role="automatic-crossover-underlay" d="M 393 60 L 256 60" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="alert" data-edge-to="system" data-edge-label="已开启且获授权" data-edge-key="25" data-edge-id="alert-system" data-composition-points="393,60;256,60" data-composition-crossover="halo" data-composition-independent="true" d="M 393 60 L 256 60" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:26">
+          <path data-graph-role="automatic-crossover-underlay" d="M 1253 100 L 1253 114 Q 1253 126 1241 126 L 661 126 Q 649 126 649 138 L 649 291 Q 649 303 637 303 L 513 303 Q 501 303 501 315 L 501 357" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="cli" data-edge-to="scan" data-edge-label="本地扫描" data-edge-key="26" data-edge-id="cli-scan" data-composition-points="1253,100;1253,126;649,126;649,303;501,303;501,357" data-composition-crossover="halo" data-composition-independent="true" d="M 1253 100 L 1253 114 Q 1253 126 1241 126 L 661 126 Q 649 126 649 138 L 649 291 Q 649 303 637 303 L 513 303 Q 501 303 501 315 L 501 357" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+
+        <!-- Components -->
+        <g id="node-system" data-node-id="system" data-node-label="system" tabindex="0" role="button" aria-label="聚焦system，处理请求与返回结果, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="处理请求与返回结果" data-node-tag="X" data-node-context="架构组件" data-node-card="">
+          <title>system · 处理请求与返回结果 · 架构组件 · X</title>
+          <rect x="40" y="20" width="216" height="80" rx="10" class="c-mask"/>
+          <rect x="40" y="20" width="216" height="80" rx="10" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(58 48) scale(1.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="stack" x="100" y="48" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="144">system</text>
+          <text data-detail="context" data-detail-anchor="stack" x="100" y="64.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="144">处理请求与返回结果</text>
+          <text data-detail="fine" x="100" y="79" class="t-external" font-size="10.3" text-anchor="start" data-card-width="144">X</text>
+        </g>
+
+        <g id="node-alert" data-node-id="alert" data-node-label="(manual)" tabindex="0" role="button" aria-label="聚焦(manual)，处理请求与返回结果, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="处理请求与返回结果" data-node-context="架构组件" data-node-card="">
+          <title>(manual) · 处理请求与返回结果 · 架构组件</title>
+          <rect x="393" y="20" width="216" height="80" rx="10" class="c-mask"/>
+          <rect x="393" y="20" width="216" height="80" rx="10" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(411 48) scale(1.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="453" y="55.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="144">(manual)</text>
+          <text data-detail="context" x="453" y="72.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="144">处理请求与返回结果</text>
+        </g>
+
+        <g id="node-prefs" data-node-id="prefs" data-node-label="prefs" tabindex="0" role="button" aria-label="聚焦prefs，处理请求与返回结果, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="处理请求与返回结果" data-node-context="架构组件" data-node-card="">
+          <title>prefs · 处理请求与返回结果 · 架构组件</title>
+          <rect x="746" y="20" width="262" height="80" rx="10" class="c-mask"/>
+          <rect x="746" y="20" width="262" height="80" rx="10" class="c-database" data-animate="node" style="--step:9" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(764 48) scale(1.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="806" y="55.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="190">prefs</text>
+          <text data-detail="context" x="806" y="72.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="190">处理请求与返回结果</text>
+        </g>
+
+        <g id="node-cli" data-node-id="cli" data-node-label="cli" tabindex="0" role="button" aria-label="聚焦cli，处理请求与返回结果, 架构组件" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="处理请求与返回结果" data-node-context="架构组件" data-node-card="">
+          <title>cli · 处理请求与返回结果 · 架构组件</title>
+          <rect x="1145" y="20" width="216" height="80" rx="10" class="c-mask"/>
+          <rect x="1145" y="20" width="216" height="80" rx="10" class="c-cloud" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(1163 48) scale(1.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1205" y="55.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="144">cli</text>
+          <text data-detail="context" x="1205" y="72.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="144">处理请求与返回结果</text>
+        </g>
+
+        <g id="node-ui" data-node-id="ui" data-node-label="ui" tabindex="0" role="button" aria-label="聚焦ui，处理请求与返回结果, 架构组件" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="处理请求与返回结果" data-node-context="架构组件" data-node-card="">
+          <title>ui · 处理请求与返回结果 · 架构组件</title>
+          <rect x="40" y="198" width="216" height="80" rx="10" class="c-mask"/>
+          <rect x="40" y="198" width="216" height="80" rx="10" class="c-frontend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(58 226) scale(1.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <rect x="2" y="3" width="12" height="10" rx="2"/>
+            <path d="M2 6.5h12"/>
+            <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
+            <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="100" y="233.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="144">ui</text>
+          <text data-detail="context" x="100" y="250.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="144">处理请求与返回结果</text>
+        </g>
+
+        <g id="node-app" data-node-id="app" data-node-label="app" tabindex="0" role="button" aria-label="聚焦app，处理请求与返回结果, (manual) SSE stream all checks pass" aria-pressed="false" data-node-kind="backend" data-node-sublabel="处理请求与返回结果" data-node-context="(manual) SSE stream all checks pass" data-node-card="">
+          <title>app · 处理请求与返回结果 · (manual) SSE stream all checks pass</title>
+          <rect x="393" y="198" width="216" height="80" rx="10" class="c-mask"/>
+          <rect x="393" y="198" width="216" height="80" rx="10" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(411 226) scale(1.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="453" y="233.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="144">app</text>
+          <text data-detail="context" x="453" y="250.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="144">处理请求与返回结果</text>
+        </g>
+
+        <g id="node-store" data-node-id="store" data-node-label="store" tabindex="0" role="button" aria-label="聚焦store，处理请求与返回结果, (manual) SSE stream all checks pass" aria-pressed="false" data-node-kind="backend" data-node-sublabel="处理请求与返回结果" data-node-context="(manual) SSE stream all checks pass" data-node-card="">
+          <title>store · 处理请求与返回结果 · (manual) SSE stream all checks pass</title>
+          <rect x="746" y="198" width="262" height="80" rx="10" class="c-mask"/>
+          <rect x="746" y="198" width="262" height="80" rx="10" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(764 226) scale(1.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="806" y="233.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="190">store</text>
+          <text data-detail="context" x="806" y="250.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="190">处理请求与返回结果</text>
+        </g>
+
+        <g id="node-vault" data-node-id="vault" data-node-label="vault" tabindex="0" role="button" aria-label="聚焦vault，处理请求与返回结果, 架构组件" aria-pressed="false" data-node-kind="security" data-node-sublabel="处理请求与返回结果" data-node-context="架构组件" data-node-card="">
+          <title>vault · 处理请求与返回结果 · 架构组件</title>
+          <rect x="1145" y="198" width="216" height="80" rx="10" class="c-mask"/>
+          <rect x="1145" y="198" width="216" height="80" rx="10" class="c-security" data-animate="node" style="--step:8" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(1163 226) scale(1.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1205" y="233.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="144">vault</text>
+          <text data-detail="context" x="1205" y="250.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="144">处理请求与返回结果</text>
+        </g>
+
+        <g id="node-local" data-node-id="local" data-node-label="local" tabindex="0" role="button" aria-label="聚焦local，处理请求与返回结果, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="处理请求与返回结果" data-node-context="架构组件" data-node-card="">
+          <title>local · 处理请求与返回结果 · 架构组件</title>
+          <rect x="40" y="357" width="216" height="80" rx="10" class="c-mask"/>
+          <rect x="40" y="357" width="216" height="80" rx="10" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(58 385) scale(1.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="100" y="392.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="144">local</text>
+          <text data-detail="context" x="100" y="409.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="144">处理请求与返回结果</text>
+        </g>
+
+        <g id="node-scan" data-node-id="scan" data-node-label="scan" tabindex="0" role="button" aria-label="聚焦scan，处理请求与返回结果, (manual) SSE stream all checks pass" aria-pressed="false" data-node-kind="backend" data-node-sublabel="处理请求与返回结果" data-node-context="(manual) SSE stream all checks pass" data-node-card="">
+          <title>scan · 处理请求与返回结果 · (manual) SSE stream all checks pass</title>
+          <rect x="393" y="357" width="216" height="80" rx="10" class="c-mask"/>
+          <rect x="393" y="357" width="216" height="80" rx="10" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(411 385) scale(1.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="453" y="392.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="144">scan</text>
+          <text data-detail="context" x="453" y="409.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="144">处理请求与返回结果</text>
+        </g>
+
+        <g id="node-probe" data-node-id="probe" data-node-label="probe" tabindex="0" role="button" aria-label="聚焦probe，处理请求与返回结果, (manual) SSE stream all checks pass" aria-pressed="false" data-node-kind="backend" data-node-sublabel="处理请求与返回结果" data-node-context="(manual) SSE stream all checks pass" data-node-card="">
+          <title>probe · 处理请求与返回结果 · (manual) SSE stream all checks pass</title>
+          <rect x="746" y="357" width="262" height="80" rx="10" class="c-mask"/>
+          <rect x="746" y="357" width="262" height="80" rx="10" class="c-backend" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(764 385) scale(1.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="806" y="392.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="190">probe</text>
+          <text data-detail="context" x="806" y="409.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="190">处理请求与返回结果</text>
+        </g>
+
+        <g id="node-api" data-node-id="api" data-node-label="api" tabindex="0" role="button" aria-label="聚焦api，处理请求与返回结果, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="处理请求与返回结果" data-node-context="架构组件" data-node-card="">
+          <title>api · 处理请求与返回结果 · 架构组件</title>
+          <rect x="1145" y="357" width="216" height="80" rx="10" class="c-mask"/>
+          <rect x="1145" y="357" width="216" height="80" rx="10" class="c-external" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1163 385) scale(1.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1205" y="392.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="144">api</text>
+          <text data-detail="context" x="1205" y="409.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="144">处理请求与返回结果</text>
+        </g>
+
+        <g id="node-files" data-node-id="files" data-node-label="files" tabindex="0" role="button" aria-label="聚焦files，处理请求与返回结果, 本机数据文件" aria-pressed="false" data-node-kind="database" data-node-sublabel="处理请求与返回结果" data-node-context="本机数据文件" data-node-card="">
+          <title>files · 处理请求与返回结果 · 本机数据文件</title>
+          <rect x="40" y="551" width="216" height="80" rx="10" class="c-mask"/>
+          <rect x="40" y="551" width="216" height="80" rx="10" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(58 579) scale(1.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="100" y="586.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="144">files</text>
+          <text data-detail="context" x="100" y="603.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="144">处理请求与返回结果</text>
+        </g>
+
+        <g id="node-disk" data-node-id="disk" data-node-label="disk" tabindex="0" role="button" aria-label="聚焦disk，处理请求与返回结果, 本机数据文件" aria-pressed="false" data-node-kind="database" data-node-sublabel="处理请求与返回结果" data-node-context="本机数据文件" data-node-card="">
+          <title>disk · 处理请求与返回结果 · 本机数据文件</title>
+          <rect x="393" y="551" width="216" height="80" rx="10" class="c-mask"/>
+          <rect x="393" y="551" width="216" height="80" rx="10" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(411 579) scale(1.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="453" y="586.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="144">disk</text>
+          <text data-detail="context" x="453" y="603.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="144">处理请求与返回结果</text>
+        </g>
+
+        <g id="node-live" data-node-id="live" data-node-label="live" tabindex="0" role="button" aria-label="聚焦live，处理请求与返回结果, 架构组件" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="处理请求与返回结果" data-node-context="架构组件" data-node-card="">
+          <title>live · 处理请求与返回结果 · 架构组件</title>
+          <rect x="746" y="551" width="262" height="80" rx="10" class="c-mask"/>
+          <rect x="746" y="551" width="262" height="80" rx="10" class="c-cloud" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(764 579) scale(1.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="806" y="586.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="190">live</text>
+          <text data-detail="context" x="806" y="603.5" class="t-muted" font-size="11.5" text-anchor="start" data-card-width="190">处理请求与返回结果</text>
+        </g>
+
+        <!-- Connection labels -->
+        <g data-detail="context" data-edge-from="system" data-edge-to="ui" data-edge-label="点击打开全部用量" data-edge-key="0" data-edge-id="system-ui">
+          <rect x="93" y="138" width="110" height="22" rx="11" class="c-mask c-pill c-pill-dashed"/>
+          <text x="148" y="153.025" class="t-edge-dashed" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="148" dy="0">点击打开全部用量</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="ui" data-edge-to="app" data-edge-label="手动刷新" data-edge-key="1" data-edge-id="ui-app">
+          <rect x="283.5" y="227" width="64" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="315.5" y="242.025" class="t-edge-default" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="315.5" dy="0">手动刷新</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="app" data-edge-to="store" data-edge-label="按批刷新" data-edge-key="2" data-edge-id="app-store">
+          <rect x="666" y="227" width="64" height="22" rx="11" class="c-mask c-pill c-pill-emphasis"/>
+          <text x="698" y="242.025" class="t-edge-emphasis" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="698" dy="0">按批刷新</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="store" data-edge-to="probe" data-edge-label="verify token all checks pass" data-edge-key="3" data-edge-id="store-probe">
+          <rect x="814.5" y="299" width="125" height="37" rx="8" class="c-mask c-pill c-pill-emphasis" data-pill-multiline=""/>
+          <text x="877" y="320.5" class="t-edge-emphasis" font-size="11" font-weight="500" text-anchor="middle"><tspan x="877" dy="-7.5">verify token </tspan><tspan x="877" dy="15">all checks pass</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="probe" data-edge-to="store" data-edge-label="成功换新，失败退避" data-edge-key="4" data-edge-id="probe-store">
+          <rect x="654" y="351" width="76" height="37" rx="8" class="c-mask c-pill c-pill-emphasis" data-pill-multiline=""/>
+          <text x="692" y="372.5" class="t-edge-emphasis" font-size="11" font-weight="500" text-anchor="middle"><tspan x="692" dy="-7.5">成功换新，</tspan><tspan x="692" dy="15">失败退避</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="probe" data-edge-to="api" data-edge-label="按需查询" data-edge-key="5" data-edge-id="probe-api">
+          <rect x="1053.5" y="401" width="64" height="22" rx="11" class="c-mask c-pill c-pill-emphasis"/>
+          <text x="1085.5" y="416.025" class="t-edge-emphasis" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="1085.5" dy="0">按需查询</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="api" data-edge-to="probe" data-edge-label="响应映射为指标" data-edge-key="6" data-edge-id="api-probe">
+          <rect x="1048.5" y="356" width="74" height="37" rx="8" class="c-mask c-pill c-pill-default" data-pill-multiline=""/>
+          <text x="1085.5" y="377.5" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="1085.5" dy="-7.5">响应映射</tspan><tspan x="1085.5" dy="15">为指标</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="probe" data-edge-to="vault" data-edge-label="按需读取登录信息" data-edge-key="7" data-edge-id="probe-vault">
+          <rect x="1035.5" y="292" width="110" height="22" rx="11" class="c-mask c-pill c-pill-security"/>
+          <text x="1090.5" y="307.025" class="t-edge-security" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="1090.5" dy="0">按需读取登录信息</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="store" data-edge-to="prefs" data-edge-label="保存成功快照" data-edge-key="8" data-edge-id="store-prefs">
+          <rect x="899" y="138" width="87" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="942.5" y="153.025" class="t-edge-default" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="942.5" dy="0">保存成功快照</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="prefs" data-edge-to="store" data-edge-label="启动恢复快照" data-edge-key="9" data-edge-id="prefs-store">
+          <rect x="768" y="138" width="87" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="811.5" y="153.025" class="t-edge-default" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="811.5" dy="0">启动恢复快照</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="prefs" data-edge-to="app" data-edge-label="账户与布局" data-edge-key="10" data-edge-id="prefs-app">
+          <rect x="652" y="49" width="76" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="690" y="64.025" class="t-edge-default" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="690" dy="0">账户与布局</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="prefs" data-edge-to="cli" data-edge-label="读取共享数据" data-edge-key="11" data-edge-id="prefs-cli">
+          <rect x="1033" y="49" width="87" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="1076.5" y="64.025" class="t-edge-default" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="1076.5" dy="0">读取共享数据</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="cli" data-edge-to="store" data-edge-label="可选刷新请求" data-edge-key="12" data-edge-id="cli-store">
+          <rect x="1263.5" y="110.5" width="87" height="22" rx="11" class="c-mask c-pill c-pill-dashed"/>
+          <text x="1307" y="125.525" class="t-edge-dashed" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="1307" dy="0">可选刷新请求</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="store" data-edge-to="ui" data-edge-label="账户指标" data-edge-key="13" data-edge-id="store-ui">
+          <rect x="728" y="293" width="64" height="22" rx="11" class="c-mask c-pill c-pill-emphasis"/>
+          <text x="760" y="308.025" class="t-edge-emphasis" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="760" dy="0">账户指标</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="app" data-edge-to="local" data-edge-label="定时检查或强制刷新" data-edge-key="14" data-edge-id="app-local">
+          <rect x="286.5" y="284.5" width="76" height="37" rx="8" class="c-mask c-pill c-pill-dashed" data-pill-multiline=""/>
+          <text x="324.5" y="306" class="t-edge-dashed" font-size="11" font-weight="500" text-anchor="middle"><tspan x="324.5" dy="-7.5">定时检查</tspan><tspan x="324.5" dy="15">或强制刷新</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="local" data-edge-to="scan" data-edge-label="到期并行采集" data-edge-key="15" data-edge-id="local-scan">
+          <rect x="272" y="401" width="87" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="315.5" y="416.025" class="t-edge-default" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="315.5" dy="0">到期并行采集</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="scan" data-edge-to="local" data-edge-label="历史与额度" data-edge-key="16" data-edge-id="scan-local">
+          <rect x="277.5" y="371" width="76" height="22" rx="11" class="c-mask c-pill c-pill-emphasis"/>
+          <text x="315.5" y="386.025" class="t-edge-emphasis" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="315.5" dy="0">历史与额度</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="local" data-edge-to="ui" data-edge-label="本地读数" data-edge-key="17" data-edge-id="local-ui">
+          <rect x="22" y="310" width="64" height="22" rx="11" class="c-mask c-pill c-pill-emphasis"/>
+          <text x="54" y="325.025" class="t-edge-emphasis" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="54" dy="0">本地读数</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="scan" data-edge-to="probe" data-edge-label="补入本地历史" data-edge-key="18" data-edge-id="scan-probe">
+          <rect x="781" y="472" width="87" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="824.5" y="487.025" class="t-edge-default" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="824.5" dy="0">补入本地历史</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="files" data-edge-to="scan" data-edge-label="增量读取" data-edge-key="19" data-edge-id="files-scan">
+          <rect x="292.5" y="469" width="64" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="324.5" y="484.025" class="t-edge-default" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="324.5" dy="0">增量读取</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="scan" data-edge-to="disk" data-edge-label="更新变化项" data-edge-key="20" data-edge-id="scan-disk">
+          <rect x="429" y="479" width="76" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="467" y="494.025" class="t-edge-default" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="467" dy="0">更新变化项</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="disk" data-edge-to="scan" data-edge-label="复用文件进度" data-edge-key="21" data-edge-id="disk-scan">
+          <rect x="511.5" y="479" width="87" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="555" y="494.025" class="t-edge-default" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="555" dy="0">复用文件进度</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="live" data-edge-to="scan" data-edge-label="返回实时额度" data-edge-key="22" data-edge-id="live-scan">
+          <rect x="648.5" y="499" width="87" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="692" y="514.025" class="t-edge-default" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="692" dy="0">返回实时额度</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="app" data-edge-to="alert" data-edge-label="账户轮次结束后评估" data-edge-key="23" data-edge-id="app-alert">
+          <rect x="517" y="117.5" width="76" height="37" rx="8" class="c-mask c-pill c-pill-dashed" data-pill-multiline=""/>
+          <text x="555" y="139" class="t-edge-dashed" font-size="11" font-weight="500" text-anchor="middle"><tspan x="555" dy="-7.5">账户轮次</tspan><tspan x="555" dy="15">结束后评估</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="local" data-edge-to="alert" data-edge-label="发布后触发评估" data-edge-key="24" data-edge-id="local-alert">
+          <rect x="98.5" y="319.5" width="99" height="22" rx="11" class="c-mask c-pill c-pill-dashed"/>
+          <text x="148" y="334.525" class="t-edge-dashed" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="148" dy="0">发布后触发评估</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="alert" data-edge-to="system" data-edge-label="已开启且获授权" data-edge-key="25" data-edge-id="alert-system">
+          <rect x="287.5" y="41.5" width="74" height="37" rx="8" class="c-mask c-pill c-pill-dashed" data-pill-multiline=""/>
+          <text x="324.5" y="63" class="t-edge-dashed" font-size="11" font-weight="500" text-anchor="middle"><tspan x="324.5" dy="-7.5">已开启</tspan><tspan x="324.5" dy="15">且获授权</tspan></text>
+        </g>
+        <g data-detail="context" data-edge-from="cli" data-edge-to="scan" data-edge-label="本地扫描" data-edge-key="26" data-edge-id="cli-scan">
+          <rect x="543" y="292" width="64" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="575" y="307.025" class="t-edge-default" font-size="11.5" font-weight="500" text-anchor="middle"><tspan x="575" dy="0">本地扫描</tspan></text>
+        </g>
+
+        <!-- Boundary labels (foreground masks keep routes out of titles) -->
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="(manual) SSE stream all checks pass" data-frame-tone="cloud">
+          <rect data-graph-role="structural-frame-label-mask" x="558.5" y="160" width="284" height="24" rx="8" class="c-mask"/>
+          <text data-boundary-label="" x="700.5" y="176.2" class="t-cloud" font-size="12" text-anchor="middle" font-weight="600">(manual) SSE stream all checks pass</text>
+        </g>
+
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="本机数据文件" data-frame-tone="database">
+          <rect data-graph-role="structural-frame-label-mask" x="265.3" y="513" width="118.39999999999999" height="24" rx="8" class="c-mask"/>
+          <text data-boundary-label="" x="324.5" y="529.2" class="t-cloud" font-size="12" text-anchor="middle" font-weight="600">本机数据文件</text>
+        </g>
+
+        <!-- Legend -->
+        <line x1="40" y1="661" x2="1343" y2="661" class="grid-footer-rule"/>
+        <g data-legend="" data-legend-bridge="">
+          <text x="40" y="689" class="t-muted" font-size="12" font-weight="650">图例</text>
+          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="前端" data-legend-x="86" data-legend-baseline="689" data-legend-width="68">
+            <rect x="86" y="680" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="108" y="689" class="t-muted" font-size="10" font-weight="500">前端</text>
+          </g>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="后端" data-legend-x="176" data-legend-baseline="689" data-legend-width="68">
+            <rect x="176" y="680" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="198" y="689" class="t-muted" font-size="10" font-weight="500">后端</text>
+          </g>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="数据库" data-legend-x="266" data-legend-baseline="689" data-legend-width="81">
+            <rect x="266" y="680" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="288" y="689" class="t-muted" font-size="10" font-weight="500">数据库</text>
+          </g>
+          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="云服务" data-legend-x="369" data-legend-baseline="689" data-legend-width="81">
+            <rect x="369" y="680" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
+            <text x="391" y="689" class="t-muted" font-size="10" font-weight="500">云服务</text>
+          </g>
+          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="安全" data-legend-x="472" data-legend-baseline="689" data-legend-width="68">
+            <rect x="472" y="680" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="494" y="689" class="t-muted" font-size="10" font-weight="500">安全</text>
+          </g>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="外部系统" data-legend-x="562" data-legend-baseline="689" data-legend-width="93">
+            <rect x="562" y="680" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="584" y="689" class="t-muted" font-size="10" font-weight="500">外部系统</text>
+          </g>
+        </g>
+      </svg>

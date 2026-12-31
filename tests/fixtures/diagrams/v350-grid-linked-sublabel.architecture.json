@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "security",
+      "label": "Fraud",
+      "row": 0,
+      "col": 0,
+      "sublabel": "POST /api/v1/payments"
+    },
+    {
+      "id": "n02",
+      "type": "frontend",
+      "label": "Queue",
+      "row": 0,
+      "col": 2,
+      "sublabel": "reads user profile data"
+    },
+    {
+      "id": "n10",
+      "type": "cloud",
+      "label": "CDN",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "n11",
+      "type": "external",
+      "label": "Orders DB",
+      "row": 1,
+      "col": 1,
+      "href": "child.html"
+    },
+    {
+      "id": "n20",
+      "type": "frontend",
+      "label": "Fraud",
+      "row": 2,
+      "col": 0,
+      "sublabel": "reads user profile data",
+      "href": "child.html"
+    },
+    {
+      "id": "n21",
+      "type": "cloud",
+      "label": "Object Storage",
+      "row": 2,
+      "col": 1,
+      "href": "child.html"
+    },
+    {
+      "id": "n22",
+      "type": "security",
+      "label": "Fraud",
+      "row": 2,
+      "col": 2,
+      "href": "child.html"
+    },
+    {
+      "id": "n30",
+      "type": "messagebus",
+      "label": "Billing Service",
+      "row": 3,
+      "col": 0
+    },
+    {
+      "id": "n32",
+      "type": "database",
+      "label": "CDN",
+      "row": 3,
+      "col": 2,
+      "sublabel": "reads user profile data"
+    },
+    {
+      "id": "n40",
+      "type": "external",
+      "label": "Orders DB",
+      "row": 4,
+      "col": 0
+    }
+  ],
+  "connections": [
+    {
+      "from": "n11",
+      "to": "n02"
+    },
+    {
+      "from": "n11",
+      "to": "n20"
+    },
+    {
+      "from": "n00",
+      "to": "n02",
+      "label": "write order-events.v2 and audit log entries",
+      "variant": "emphasis"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "private subnet",
+      "wraps": [
+        "n10"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "private subnet",
+      "wraps": [
+        "n21"
+      ]
+    }
+  ]
+}

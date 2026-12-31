@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "title": "Service grid",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "output": "x.html"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "db",
+      "type": "backend",
+      "row": 0,
+      "col": 9,
+      "label": "db",
+      "sublabel": "デプロイ完了 JWT"
+    }
+  ],
+  "connections": [],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "sg-api :443",
+      "wraps": [
+        "db",
+        "db"
+      ],
+      "id": "b7"
+    }
+  ],
+  "schema_version": 1,
+  "diagram_type": "architecture"
+}

@@ -554,5 +554,3043 @@
     }
    ]
   }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-framed-pairs",
+  "source": "edit of a document of the upstream test suite; framed grid with reciprocal captions: stations beside frame walls, exchanges and the second visit",
+  "reach": "data-edge-from=",
+  "doc": {
+   "meta": {
+    "title": "Service grid",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "output": "x.html"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "system",
+     "type": "external",
+     "row": 0,
+     "col": 0,
+     "label": "system",
+     "sublabel": "处理请求与返回结果",
+     "tag": "X"
+    },
+    {
+     "id": "alert",
+     "type": "backend",
+     "row": 0,
+     "col": 1,
+     "label": "(manual)",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "prefs",
+     "type": "database",
+     "row": 0,
+     "col": 2,
+     "label": "prefs",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "cli",
+     "type": "cloud",
+     "row": 0,
+     "col": 3,
+     "label": "cli",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "ui",
+     "type": "frontend",
+     "row": 1,
+     "col": 0,
+     "label": "ui",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "app",
+     "type": "backend",
+     "row": 1,
+     "col": 1,
+     "label": "app",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "store",
+     "type": "backend",
+     "row": 1,
+     "col": 2,
+     "label": "store",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "vault",
+     "type": "security",
+     "row": 1,
+     "col": 3,
+     "label": "vault",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "local",
+     "type": "backend",
+     "row": 2,
+     "col": 0,
+     "label": "local",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "scan",
+     "type": "backend",
+     "row": 2,
+     "col": 1,
+     "label": "scan",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "probe",
+     "type": "backend",
+     "row": 2,
+     "col": 2,
+     "label": "probe",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "api",
+     "type": "external",
+     "row": 2,
+     "col": 3,
+     "label": "api",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "files",
+     "type": "database",
+     "row": 3,
+     "col": 0,
+     "label": "files",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "disk",
+     "type": "database",
+     "row": 3,
+     "col": 1,
+     "label": "disk",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "live",
+     "type": "cloud",
+     "row": 3,
+     "col": 2,
+     "label": "live",
+     "sublabel": "处理请求与返回结果"
+    }
+   ],
+   "connections": [
+    {
+     "id": "system-ui",
+     "from": "system",
+     "to": "ui",
+     "label": "点击打开全部用量",
+     "variant": "dashed"
+    },
+    {
+     "id": "ui-app",
+     "from": "ui",
+     "to": "app",
+     "label": "手动刷新"
+    },
+    {
+     "id": "app-store",
+     "from": "app",
+     "to": "store",
+     "label": "按批刷新",
+     "variant": "emphasis"
+    },
+    {
+     "id": "store-probe",
+     "from": "store",
+     "to": "probe",
+     "label": "verify token all checks pass",
+     "variant": "emphasis"
+    },
+    {
+     "id": "probe-store",
+     "from": "probe",
+     "to": "store",
+     "label": "成功换新，失败退避",
+     "variant": "emphasis"
+    },
+    {
+     "id": "probe-api",
+     "from": "probe",
+     "to": "api",
+     "label": "按需查询",
+     "variant": "emphasis"
+    },
+    {
+     "id": "api-probe",
+     "from": "api",
+     "to": "probe",
+     "label": "响应映射为指标"
+    },
+    {
+     "id": "probe-vault",
+     "from": "probe",
+     "to": "vault",
+     "label": "按需读取登录信息",
+     "variant": "security"
+    },
+    {
+     "id": "store-prefs",
+     "from": "store",
+     "to": "prefs",
+     "label": "保存成功快照"
+    },
+    {
+     "id": "prefs-store",
+     "from": "prefs",
+     "to": "store",
+     "label": "启动恢复快照"
+    },
+    {
+     "id": "prefs-app",
+     "from": "prefs",
+     "to": "app",
+     "label": "账户与布局"
+    },
+    {
+     "id": "prefs-cli",
+     "from": "prefs",
+     "to": "cli",
+     "label": "读取共享数据"
+    },
+    {
+     "id": "cli-store",
+     "from": "cli",
+     "to": "store",
+     "label": "可选刷新请求",
+     "variant": "dashed"
+    },
+    {
+     "id": "store-ui",
+     "from": "store",
+     "to": "ui",
+     "label": "账户指标",
+     "variant": "emphasis"
+    },
+    {
+     "id": "app-local",
+     "from": "app",
+     "to": "local",
+     "label": "定时检查或强制刷新",
+     "variant": "dashed"
+    },
+    {
+     "id": "local-scan",
+     "from": "local",
+     "to": "scan",
+     "label": "到期并行采集"
+    },
+    {
+     "id": "scan-local",
+     "from": "scan",
+     "to": "local",
+     "label": "历史与额度",
+     "variant": "emphasis"
+    },
+    {
+     "id": "local-ui",
+     "from": "local",
+     "to": "ui",
+     "label": "本地读数",
+     "variant": "emphasis"
+    },
+    {
+     "id": "scan-probe",
+     "from": "scan",
+     "to": "probe",
+     "label": "补入本地历史"
+    },
+    {
+     "id": "files-scan",
+     "from": "files",
+     "to": "scan",
+     "label": "增量读取"
+    },
+    {
+     "id": "scan-disk",
+     "from": "scan",
+     "to": "disk",
+     "label": "更新变化项"
+    },
+    {
+     "id": "disk-scan",
+     "from": "disk",
+     "to": "scan",
+     "label": "复用文件进度"
+    },
+    {
+     "id": "live-scan",
+     "from": "live",
+     "to": "scan",
+     "label": "返回实时额度"
+    },
+    {
+     "id": "app-alert",
+     "from": "app",
+     "to": "alert",
+     "label": "账户轮次结束后评估",
+     "variant": "dashed"
+    },
+    {
+     "id": "local-alert",
+     "from": "local",
+     "to": "alert",
+     "label": "发布后触发评估",
+     "variant": "dashed"
+    },
+    {
+     "id": "alert-system",
+     "from": "alert",
+     "to": "system",
+     "label": "已开启且获授权",
+     "variant": "dashed"
+    },
+    {
+     "id": "cli-scan",
+     "from": "cli",
+     "to": "scan",
+     "label": "本地扫描"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "(manual) SSE stream all checks pass",
+     "wraps": [
+      "app",
+      "store",
+      "scan",
+      "probe"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "本机数据文件",
+     "wraps": [
+      "files",
+      "disk"
+     ]
+    }
+   ],
+   "schema_version": 1,
+   "diagram_type": "architecture"
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-dense-gaps",
+  "source": "random search; dense grid with rows left out: card and gap limits, untangled ports",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "frontend",
+     "label": "Queue",
+     "sublabel": "src/app/main.ts",
+     "tag": "X SSE stream",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "n01",
+     "type": "frontend",
+     "label": "Redis",
+     "tag": "read",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "n02",
+     "type": "database",
+     "label": "Notification Fanout Worker",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "id": "n03",
+     "type": "cloud",
+     "label": "API Gateway",
+     "sublabel": "X",
+     "row": 0,
+     "col": 4
+    },
+    {
+     "id": "n04",
+     "type": "security",
+     "label": "Worker",
+     "size": [
+      100,
+      64
+     ],
+     "row": 0,
+     "col": 5
+    },
+    {
+     "id": "n10",
+     "type": "external",
+     "label": "API Gateway",
+     "sublabel": "events JWT",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "n12",
+     "type": "security",
+     "label": "Web App",
+     "sublabel": "retry with backoff",
+     "row": 1,
+     "col": 3
+    },
+    {
+     "id": "n13",
+     "type": "database",
+     "label": "支付确认，请稍候 retry with backoff",
+     "tag": "JWT",
+     "row": 1,
+     "col": 4
+    },
+    {
+     "id": "n14",
+     "type": "frontend",
+     "label": "Orders DB",
+     "tag": "(manual)",
+     "row": 1,
+     "col": 5
+    },
+    {
+     "id": "n20",
+     "type": "frontend",
+     "label": "API Gateway",
+     "sublabel": "SSE stream retry with backoff (manual) budget_exceeded",
+     "row": 2,
+     "col": 0
+    },
+    {
+     "id": "n21",
+     "type": "security",
+     "label": "Billing Service",
+     "sublabel": "cache miss cache miss",
+     "row": 2,
+     "col": 1
+    },
+    {
+     "id": "n22",
+     "type": "backend",
+     "label": "Web App",
+     "sublabel": "budget_exceeded デプロイ完了 POST /v1/uploads POST /v1/uploads",
+     "tag": "(manual) 支付确认，请稍候",
+     "row": 2,
+     "col": 3
+    },
+    {
+     "id": "n23",
+     "type": "security",
+     "label": "Auth",
+     "tag": "SSE stream",
+     "href": "child.html",
+     "row": 2,
+     "col": 4
+    },
+    {
+     "id": "n24",
+     "type": "messagebus",
+     "label": "X src/app/main.ts",
+     "sublabel": "a/b.c cache miss",
+     "change": "added",
+     "row": 2,
+     "col": 5
+    }
+   ],
+   "connections": [
+    {
+     "from": "n24",
+     "to": "n14",
+     "id": "e366",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n13",
+     "to": "n01"
+    },
+    {
+     "from": "n01",
+     "to": "n13",
+     "label": "POST /v1/uploads"
+    },
+    {
+     "from": "n01",
+     "to": "n21",
+     "label": "a/b.c all checks pass"
+    },
+    {
+     "from": "n10",
+     "to": "n00",
+     "id": "e209",
+     "label": "retry with backoff"
+    },
+    {
+     "from": "n02",
+     "to": "n22",
+     "id": "e380",
+     "label": "POST /v1/uploads デプロイ完了"
+    },
+    {
+     "from": "n22",
+     "to": "n02",
+     "label": "X src/app/main.ts"
+    },
+    {
+     "from": "n22",
+     "to": "n21",
+     "change": "removed"
+    },
+    {
+     "from": "n03",
+     "to": "n12",
+     "label": "(manual) デプロイ完了",
+     "variant": "dashed"
+    },
+    {
+     "from": "n12",
+     "to": "n03",
+     "label": "a/b.c"
+    },
+    {
+     "from": "n00",
+     "to": "n01",
+     "id": "e183",
+     "label": "POST /v1/uploads budget_exceeded"
+    },
+    {
+     "from": "n21",
+     "to": "n20",
+     "label": "支付确认，请稍候 read",
+     "variant": "default"
+    },
+    {
+     "from": "n20",
+     "to": "n21",
+     "label": "budget_exceeded"
+    },
+    {
+     "from": "n24",
+     "to": "n23",
+     "label": "支付确认，请稍候"
+    },
+    {
+     "from": "n23",
+     "to": "n24",
+     "label": "verify token"
+    },
+    {
+     "from": "n22",
+     "to": "n23",
+     "label": "POST /v1/uploads POST /v1/uploads retry with backoff read a/b.c all checks pass"
+    },
+    {
+     "from": "n23",
+     "to": "n22",
+     "label": "(manual) JWT"
+    },
+    {
+     "from": "n23",
+     "to": "n14",
+     "emphasis": true
+    },
+    {
+     "from": "n12",
+     "to": "n13",
+     "id": "e93",
+     "change": "added"
+    },
+    {
+     "from": "n14",
+     "to": "n12"
+    },
+    {
+     "from": "n13",
+     "to": "n14",
+     "variant": "security"
+    },
+    {
+     "from": "n04",
+     "to": "n03",
+     "id": "e857",
+     "label": "read (manual) events"
+    },
+    {
+     "from": "n03",
+     "to": "n04",
+     "label": "デプロイ完了 events"
+    },
+    {
+     "from": "n23",
+     "to": "n02",
+     "label": "支付确认，请稍候"
+    },
+    {
+     "from": "n04",
+     "to": "n22"
+    },
+    {
+     "from": "n10",
+     "to": "n22"
+    },
+    {
+     "from": "n14",
+     "to": "n03",
+     "label": "JWT read"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-fork",
+  "source": "random search; a caption track shared by a fork; near-equal tracks made equal; frame title text fitted",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "cloud",
+     "label": "Queue",
+     "change": "modified",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "n01",
+     "type": "cloud",
+     "label": "支付网关",
+     "icon": "person",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "n02",
+     "type": "database",
+     "label": "events",
+     "tag": "a/b.c",
+     "change": "removed",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "n10",
+     "type": "database",
+     "label": "API Gateway",
+     "tag": "budget_exceeded",
+     "row": 5,
+     "col": 0
+    },
+    {
+     "id": "n11",
+     "type": "security",
+     "label": "Queue",
+     "row": 5,
+     "col": 1
+    },
+    {
+     "id": "n12",
+     "type": "frontend",
+     "label": "Auth",
+     "sublabel": "all checks pass retry with backoff",
+     "tag": "デプロイ完了 src/app/main.ts",
+     "row": 5,
+     "col": 2
+    },
+    {
+     "id": "n20",
+     "type": "backend",
+     "label": "Notification Fanout Worker",
+     "tone": "violet",
+     "row": 6,
+     "col": 0
+    },
+    {
+     "id": "n21",
+     "type": "database",
+     "label": "Orders DB",
+     "sublabel": "JWT cache miss",
+     "row": 6,
+     "col": 1
+    },
+    {
+     "id": "n22",
+     "type": "external",
+     "label": "Object Storage",
+     "row": 6,
+     "col": 2
+    }
+   ],
+   "connections": [
+    {
+     "from": "n12",
+     "to": "n10",
+     "label": "X",
+     "variant": "emphasis",
+     "change": "added"
+    },
+    {
+     "from": "n10",
+     "to": "n12",
+     "label": "budget_exceeded X"
+    },
+    {
+     "from": "n11",
+     "to": "n10",
+     "label": "支付确认，请稍候",
+     "variant": "default"
+    },
+    {
+     "from": "n00",
+     "to": "n02",
+     "id": "e903",
+     "label": "cache miss"
+    },
+    {
+     "from": "n10",
+     "to": "n11",
+     "emphasis": true
+    },
+    {
+     "from": "n22",
+     "to": "n11",
+     "label": "all checks pass 支付确认，请稍候"
+    },
+    {
+     "from": "n21",
+     "to": "n12",
+     "label": "SSE stream (manual)"
+    },
+    {
+     "from": "n02",
+     "to": "n00"
+    },
+    {
+     "from": "n01",
+     "to": "n22"
+    },
+    {
+     "from": "n12",
+     "to": "n21",
+     "label": "verify token"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "AWS us-west-2",
+     "wraps": [
+      "n00",
+      "n01",
+      "n10",
+      "n11",
+      "n20",
+      "n21"
+     ],
+     "pad": 12
+    },
+    {
+     "kind": "region",
+     "label": "Kubernetes cluster",
+     "wraps": [
+      "n00",
+      "n01",
+      "n02",
+      "n10",
+      "n11",
+      "n12"
+     ],
+     "pad": 47
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-fallback",
+  "source": "random search; the planned routes are refused and the general router places the captions; one pitch given",
+  "reach": "architecture/connection-label-overlap",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "layout": {
+    "mode": "grid",
+    "gapX": 80
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "frontend",
+     "label": "CDN",
+     "sublabel": "X read src/app/main.ts a/b.c",
+     "change": "removed",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "n01",
+     "type": "frontend",
+     "label": "Billing Service",
+     "sublabel": "src/app/main.ts",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "n10",
+     "type": "frontend",
+     "label": "Redis",
+     "tag": "src/app/main.ts cache miss",
+     "tone": "rose",
+     "icon": "none",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "n11",
+     "type": "security",
+     "label": "Auth",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "n20",
+     "type": "cloud",
+     "label": "Queue",
+     "sublabel": "X",
+     "row": 2,
+     "col": 0
+    },
+    {
+     "id": "n21",
+     "type": "cloud",
+     "label": "支付网关",
+     "tag": "verify token src/app/main.ts",
+     "row": 2,
+     "col": 1
+    },
+    {
+     "id": "n30",
+     "type": "database",
+     "label": "支付网关",
+     "sublabel": "a/b.c",
+     "brand": "github",
+     "row": 3,
+     "col": 0
+    },
+    {
+     "id": "n31",
+     "type": "database",
+     "label": "Auth",
+     "sublabel": "events (manual)",
+     "href": "child.html",
+     "row": 3,
+     "col": 1
+    },
+    {
+     "id": "n40",
+     "type": "security",
+     "label": "Queue",
+     "row": 4,
+     "col": 0
+    },
+    {
+     "id": "n41",
+     "type": "frontend",
+     "label": "Worker",
+     "brand": "github",
+     "row": 4,
+     "col": 1
+    }
+   ],
+   "connections": [
+    {
+     "from": "n41",
+     "to": "n40",
+     "label": "src/app/main.ts X"
+    },
+    {
+     "from": "n30",
+     "to": "n20",
+     "label": "(manual) 支付确认，请稍候"
+    },
+    {
+     "from": "n10",
+     "to": "n01",
+     "label": "支付确认，请稍候"
+    },
+    {
+     "from": "n01",
+     "to": "n10",
+     "label": "verify token budget_exceeded"
+    },
+    {
+     "from": "n11",
+     "to": "n31"
+    },
+    {
+     "from": "n20",
+     "to": "n21"
+    },
+    {
+     "from": "n21",
+     "to": "n20",
+     "label": "cache miss (manual) cache miss"
+    },
+    {
+     "from": "n31",
+     "to": "n21",
+     "label": "all checks pass events"
+    },
+    {
+     "from": "n40",
+     "to": "n20",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n11",
+     "to": "n10",
+     "label": "POST /v1/uploads verify token"
+    },
+    {
+     "from": "n10",
+     "to": "n11",
+     "label": "cache miss"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-stepped-tracks",
+  "source": "edit of a document of the upstream test suite; tracks stepped away from frame walls; a title inset; the threshold of a port shift",
+  "reach": "data-edge-from=",
+  "doc": {
+   "meta": {
+    "title": "Service grid",
+    "locale": "zh-CN",
+    "quality_profile": "standard",
+    "output": "x.html"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "reader",
+     "type": "frontend",
+     "row": 0,
+     "col": 0,
+     "label": "reader",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "admin",
+     "type": "frontend",
+     "row": 0,
+     "col": 1,
+     "label": "admin",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "editor",
+     "type": "frontend",
+     "row": 0,
+     "col": 2,
+     "label": "editor",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "stream",
+     "type": "backend",
+     "row": 1,
+     "col": 0,
+     "label": "stream",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "api",
+     "type": "backend",
+     "row": 2,
+     "col": 1,
+     "label": "api",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "docs",
+     "type": "backend",
+     "row": 1,
+     "col": 2,
+     "label": "docs",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "files",
+     "type": "database",
+     "row": 1,
+     "col": 3,
+     "label": "files",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "runtime",
+     "type": "backend",
+     "row": 2,
+     "col": 0,
+     "label": "runtime",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "auth",
+     "type": "security",
+     "row": 1,
+     "col": 1,
+     "label": "auth",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "jobs",
+     "type": "backend",
+     "row": 2,
+     "col": 2,
+     "label": "jobs",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "db",
+     "type": "database",
+     "row": 2,
+     "col": 3,
+     "label": "db",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "runner",
+     "type": "external",
+     "row": 3,
+     "col": 0,
+     "label": "runner",
+     "sublabel": "处理请求与返回结果"
+    },
+    {
+     "id": "queue",
+     "type": "messagebus",
+     "row": 3,
+     "col": 1,
+     "label": "queue",
+     "sublabel": "处理请求与返回结果"
+    }
+   ],
+   "connections": [
+    {
+     "from": "reader",
+     "to": "stream",
+     "label": "订阅事件"
+    },
+    {
+     "from": "stream",
+     "to": "reader",
+     "label": "推送内容"
+    },
+    {
+     "from": "admin",
+     "to": "api",
+     "label": "HTTP 请求"
+    },
+    {
+     "from": "api",
+     "to": "admin",
+     "label": "返回主页"
+    },
+    {
+     "from": "editor",
+     "to": "docs",
+     "label": "GET / PUT"
+    },
+    {
+     "from": "docs",
+     "to": "editor",
+     "label": "通知更新"
+    },
+    {
+     "from": "stream",
+     "to": "runtime",
+     "label": "请求"
+    },
+    {
+     "from": "runtime",
+     "to": "stream",
+     "label": "输出"
+    },
+    {
+     "from": "docs",
+     "to": "files",
+     "label": "写入与替换"
+    },
+    {
+     "from": "files",
+     "to": "docs",
+     "label": "文件通知"
+    },
+    {
+     "from": "runtime",
+     "to": "runner",
+     "label": "运行"
+    },
+    {
+     "from": "runner",
+     "to": "runtime",
+     "label": "退出"
+    },
+    {
+     "from": "auth",
+     "to": "queue",
+     "label": "发送回执"
+    },
+    {
+     "from": "queue",
+     "to": "auth",
+     "label": "处理结果"
+    },
+    {
+     "from": "auth",
+     "to": "jobs",
+     "label": "验证后提交"
+    },
+    {
+     "from": "jobs",
+     "to": "db",
+     "label": "记录与提交"
+    },
+    {
+     "from": "runner",
+     "to": "queue",
+     "label": "发送"
+    },
+    {
+     "from": "api",
+     "to": "runtime",
+     "label": "启动"
+    },
+    {
+     "from": "jobs",
+     "to": "runtime",
+     "label": "分派与执行"
+    },
+    {
+     "from": "files",
+     "to": "docs",
+     "label": "デプロイ完了 デプロイ完了"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Application",
+     "wraps": [
+      "stream",
+      "api",
+      "docs",
+      "runtime",
+      "auth",
+      "jobs"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Storage",
+     "wraps": [
+      "files",
+      "db"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "src/app/main.ts POST /v1/uploads retry with backoff read",
+     "wraps": [
+      "runner",
+      "queue"
+     ]
+    }
+   ],
+   "schema_version": 1,
+   "diagram_type": "architecture"
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-change-tips",
+  "source": "random search; a changed relationship with a caption; two arrow tips side by side; a given row height",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid",
+    "cellH": 60
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "messagebus",
+     "label": "Worker",
+     "sublabel": "SSE stream JWT",
+     "brand": "docker",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "n10",
+     "type": "messagebus",
+     "label": "CDN",
+     "size": [
+      140,
+      72
+     ],
+     "sublabel": "events",
+     "tag": "JWT",
+     "change": "removed",
+     "href": "child.html",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "n11",
+     "type": "cloud",
+     "label": "Web App",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "n20",
+     "type": "frontend",
+     "label": "Worker",
+     "icon": "none",
+     "row": 2,
+     "col": 0
+    },
+    {
+     "id": "n21",
+     "type": "messagebus",
+     "label": "Billing Service",
+     "row": 2,
+     "col": 1
+    }
+   ],
+   "connections": [
+    {
+     "from": "n11",
+     "to": "n21",
+     "id": "e168",
+     "label": "budget_exceeded all checks pass",
+     "variant": "dashed"
+    },
+    {
+     "from": "n11",
+     "to": "n20",
+     "variant": "security"
+    },
+    {
+     "from": "n21",
+     "to": "n10",
+     "label": "POST /v1/uploads"
+    },
+    {
+     "from": "n10",
+     "to": "n21",
+     "label": "retry with backoff"
+    },
+    {
+     "from": "n00",
+     "to": "n10",
+     "variant": "default"
+    },
+    {
+     "from": "n21",
+     "to": "n20",
+     "id": "e543",
+     "label": "SSE stream X",
+     "variant": "emphasis",
+     "change": "added"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-u-turn",
+  "source": "random search; a dotted caption kept whole; a U route on one side; a frame with one member",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "external",
+     "label": "Object Storage",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "n01",
+     "type": "database",
+     "label": "Worker",
+     "row": 0,
+     "col": 1,
+     "href": "child.html"
+    },
+    {
+     "id": "n02",
+     "type": "database",
+     "label": "支付网关",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "n03",
+     "type": "frontend",
+     "label": "Fraud",
+     "row": 0,
+     "col": 3,
+     "sublabel": "service-gateway.internal.example",
+     "href": "child.html"
+    },
+    {
+     "id": "n10",
+     "type": "external",
+     "label": "Redis",
+     "row": 1,
+     "col": 0,
+     "sublabel": "write order-events.v2 and audit log entries"
+    },
+    {
+     "id": "n11",
+     "type": "messagebus",
+     "label": "API Gateway",
+     "row": 1,
+     "col": 1,
+     "sublabel": "service-gateway.internal.example"
+    },
+    {
+     "id": "n12",
+     "type": "messagebus",
+     "label": "Orders DB",
+     "row": 1,
+     "col": 2,
+     "sublabel": "invalidate cached session tokens"
+    },
+    {
+     "id": "n13",
+     "type": "external",
+     "label": "支付网关",
+     "row": 1,
+     "col": 3
+    },
+    {
+     "id": "n20",
+     "type": "database",
+     "label": "Web App",
+     "row": 2,
+     "col": 0
+    },
+    {
+     "id": "n21",
+     "type": "external",
+     "label": "Queue",
+     "row": 2,
+     "col": 1,
+     "tag": "v2",
+     "href": "child.html"
+    },
+    {
+     "id": "n22",
+     "type": "external",
+     "label": "Queue",
+     "row": 2,
+     "col": 2
+    },
+    {
+     "id": "n23",
+     "type": "security",
+     "label": "支付网关",
+     "row": 2,
+     "col": 3
+    }
+   ],
+   "connections": [
+    {
+     "from": "n10",
+     "to": "n00",
+     "label": "订单验证与库存扣减"
+    },
+    {
+     "from": "n10",
+     "to": "n01",
+     "label": "write order-events.v2 and audit log entries"
+    },
+    {
+     "from": "n02",
+     "to": "n10",
+     "label": "service-gateway.internal.example"
+    },
+    {
+     "from": "n10",
+     "to": "n03"
+    },
+    {
+     "from": "n10",
+     "to": "n11"
+    },
+    {
+     "from": "n10",
+     "to": "n12"
+    },
+    {
+     "from": "n13",
+     "to": "n10",
+     "variant": "security"
+    },
+    {
+     "from": "n20",
+     "to": "n10",
+     "label": "ok"
+    },
+    {
+     "from": "n21",
+     "to": "n10",
+     "label": "service-gateway.internal.example"
+    },
+    {
+     "from": "n10",
+     "to": "n22",
+     "variant": "dashed"
+    },
+    {
+     "from": "n02",
+     "to": "n00"
+    },
+    {
+     "from": "n12",
+     "to": "n03",
+     "label": "invalidate cached session tokens",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n11",
+     "to": "n02",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n13",
+     "to": "n11",
+     "label": "publishes (batched) events"
+    },
+    {
+     "from": "n12",
+     "to": "n21"
+    },
+    {
+     "from": "n12",
+     "to": "n23",
+     "label": "invalidate cached session tokens"
+    },
+    {
+     "from": "n12",
+     "to": "n22",
+     "label": "service-gateway.internal.example"
+    },
+    {
+     "from": "n11",
+     "to": "n20",
+     "label": "service-gateway.internal.example"
+    },
+    {
+     "from": "n21",
+     "to": "n01",
+     "label": "gRPC"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "private subnet",
+     "wraps": [
+      "n02"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "生产环境",
+     "wraps": [
+      "n00"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Kubernetes cluster (staging and production)",
+     "wraps": [
+      "n03",
+      "n13",
+      "n23"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-edge-captions",
+  "source": "random search; captions kept inside the left and right edge",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html"
+   },
+   "layout": {
+    "mode": "grid",
+    "origin": [
+     110,
+     150
+    ]
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "security",
+     "label": "Auth",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "n10",
+     "type": "external",
+     "label": "Notification Fanout Worker",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "n20",
+     "type": "external",
+     "label": "Fraud",
+     "row": 2,
+     "col": 0
+    },
+    {
+     "id": "n30",
+     "type": "messagebus",
+     "label": "CDN",
+     "row": 3,
+     "col": 0
+    }
+   ],
+   "connections": [
+    {
+     "from": "n20",
+     "to": "n00",
+     "id": "e857",
+     "label": "all checks pass all checks pass"
+    },
+    {
+     "from": "n20",
+     "to": "n30",
+     "label": "POST /v1/uploads",
+     "variant": "default"
+    },
+    {
+     "from": "n30",
+     "to": "n20",
+     "label": "read budget_exceeded"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "AWS us-west-2",
+     "wraps": [
+      "n10"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-brand-link",
+  "source": "random search; card width with a brand and with a link",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "standard"
+   },
+   "layout": {
+    "mode": "grid",
+    "gapX": 40
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "cloud",
+     "label": "Fraud",
+     "sublabel": "a/b.c cache miss",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "n03",
+     "type": "external",
+     "label": "API Gateway",
+     "tag": "read verify token",
+     "icon": "person",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "id": "n10",
+     "type": "security",
+     "label": "Worker",
+     "sublabel": "(manual) budget_exceeded",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "n11",
+     "type": "frontend",
+     "label": "Worker",
+     "brand": "github",
+     "href": "child.html",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "n12",
+     "type": "messagebus",
+     "label": "Orders DB",
+     "sublabel": "budget_exceeded",
+     "row": 1,
+     "col": 2
+    }
+   ],
+   "connections": [
+    {
+     "from": "n11",
+     "to": "n03",
+     "label": "POST /v1/uploads"
+    },
+    {
+     "from": "n12",
+     "to": "n10",
+     "id": "e920"
+    },
+    {
+     "from": "n10",
+     "to": "n12",
+     "label": "events"
+    },
+    {
+     "from": "n03",
+     "to": "n12",
+     "label": "cache miss"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-region-font",
+  "source": "random search; frame titles at 9 px; the price of a frame crossed with two bends",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid",
+    "origin": [
+     80,
+     60
+    ]
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "external",
+     "label": "API Gateway",
+     "sublabel": "(manual) デプロイ完了",
+     "tag": "verify token cache miss",
+     "tone": "violet",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "n01",
+     "type": "messagebus",
+     "label": "Orders DB",
+     "sublabel": "(manual) retry with backoff 支付确认，请稍候",
+     "tag": "(manual) 支付确认，请稍候",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "n02",
+     "type": "external",
+     "label": "CDN",
+     "sublabel": "SSE stream",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "n10",
+     "type": "messagebus",
+     "label": "Auth",
+     "sublabel": "X",
+     "row": 1,
+     "col": 0
+    }
+   ],
+   "connections": [
+    {
+     "from": "n01",
+     "to": "n10"
+    },
+    {
+     "from": "n02",
+     "to": "n10",
+     "label": "budget_exceeded retry with backoff X JWT",
+     "variant": "dashed"
+    },
+    {
+     "from": "n01",
+     "to": "n00",
+     "label": "支付确认，请稍候 events cache miss X"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Kubernetes cluster",
+     "wraps": [
+      "n00",
+      "n01"
+     ],
+     "pad": 35
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-card-limit",
+  "source": "random search; a card at the width limit; a reciprocal pair with a given row height",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "standard",
+    "legend": {
+     "mode": "all"
+    }
+   },
+   "layout": {
+    "mode": "grid",
+    "cellH": 70
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "frontend",
+     "label": "Worker",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "n01",
+     "type": "cloud",
+     "label": "CDN",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "n02",
+     "type": "security",
+     "label": "CDN",
+     "sublabel": "events (manual)",
+     "tag": "a/b.c",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "n03",
+     "type": "external",
+     "label": "Auth",
+     "sublabel": "X",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "id": "n10",
+     "type": "cloud",
+     "label": "Billing Service",
+     "tag": "POST /v1/uploads verify token",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "n11",
+     "type": "cloud",
+     "label": "Billing Service",
+     "sublabel": "支付确认，请稍候 デプロイ完了",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "n12",
+     "type": "database",
+     "label": "支付网关",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "id": "n20",
+     "type": "frontend",
+     "label": "Orders DB",
+     "row": 2,
+     "col": 0
+    },
+    {
+     "id": "n21",
+     "type": "backend",
+     "label": "Queue",
+     "row": 2,
+     "col": 1
+    },
+    {
+     "id": "n30",
+     "type": "external",
+     "label": "CDN",
+     "sublabel": "read src/app/main.ts events cache miss",
+     "change": "added",
+     "row": 3,
+     "col": 0
+    },
+    {
+     "id": "n32",
+     "type": "external",
+     "label": "CDN",
+     "row": 3,
+     "col": 2
+    },
+    {
+     "id": "n40",
+     "type": "cloud",
+     "label": "Redis",
+     "sublabel": "budget_exceeded",
+     "icon": "gateway",
+     "row": 4,
+     "col": 0
+    },
+    {
+     "id": "n41",
+     "type": "cloud",
+     "label": "(manual) X",
+     "sublabel": "支付确认，请稍候",
+     "tone": "rose",
+     "row": 4,
+     "col": 1
+    },
+    {
+     "id": "n42",
+     "type": "backend",
+     "label": "CDN",
+     "sublabel": "retry with backoff a/b.c",
+     "row": 4,
+     "col": 2
+    }
+   ],
+   "connections": [
+    {
+     "from": "n40",
+     "to": "n30",
+     "label": "SSE stream 支付确认，请稍候"
+    },
+    {
+     "from": "n12",
+     "to": "n03"
+    },
+    {
+     "from": "n03",
+     "to": "n12",
+     "label": "retry with backoff SSE stream"
+    },
+    {
+     "from": "n00",
+     "to": "n10"
+    },
+    {
+     "from": "n11",
+     "to": "n21",
+     "id": "e868",
+     "label": "read"
+    },
+    {
+     "from": "n21",
+     "to": "n30",
+     "id": "e101"
+    },
+    {
+     "from": "n01",
+     "to": "n00",
+     "id": "e559",
+     "label": "verify token",
+     "change": "added"
+    },
+    {
+     "from": "n00",
+     "to": "n01",
+     "label": "支付确认，请稍候"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "private subnet",
+     "wraps": [
+      "n00",
+      "n01",
+      "n10",
+      "n11",
+      "n20",
+      "n21"
+     ],
+     "id": "b2"
+    },
+    {
+     "kind": "region",
+     "label": "sg-api :443",
+     "wraps": [
+      "n10",
+      "n11",
+      "n12"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-raw-width",
+  "source": "random search; a given column width; planned routes that do not validate",
+  "reach": "architecture/component-label-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "standard",
+    "animation": "none",
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "layout": {
+    "mode": "grid",
+    "cols": 11,
+    "cellW": 140
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "cloud",
+     "label": "Web App",
+     "sublabel": "all checks pass デプロイ完了",
+     "tone": "violet",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "n02",
+     "type": "messagebus",
+     "label": "Notification Fanout Worker",
+     "tag": "budget_exceeded retry with backoff",
+     "icon": "gateway",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "n03",
+     "type": "frontend",
+     "label": "Billing Service",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "id": "n11",
+     "type": "backend",
+     "label": "API Gateway",
+     "sublabel": "デプロイ完了 POST /v1/uploads",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "n12",
+     "type": "backend",
+     "label": "CDN",
+     "sublabel": "retry with backoff",
+     "change": "added",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "id": "n22",
+     "type": "messagebus",
+     "label": "Notification Fanout Worker",
+     "size": [
+      160,
+      80
+     ],
+     "sublabel": "cache miss",
+     "row": 2,
+     "col": 2
+    }
+   ],
+   "connections": [
+    {
+     "from": "n02",
+     "to": "n11",
+     "id": "e964",
+     "label": "a/b.c JWT"
+    },
+    {
+     "from": "n02",
+     "to": "n03",
+     "id": "e857",
+     "label": "(manual) (manual)"
+    },
+    {
+     "from": "n02",
+     "to": "n22",
+     "label": "POST /v1/uploads"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-label-at",
+  "source": "edit of a document of the upstream test suite; labelAt makes the grid fixed",
+  "reach": "data-edge-from=",
+  "doc": {
+   "meta": {
+    "title": "Explicit labelAt grid",
+    "locale": "en",
+    "output": "x.html"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "A",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "b",
+     "type": "backend",
+     "label": "B",
+     "row": 0,
+     "col": 2
+    }
+   ],
+   "connections": [
+    {
+     "from": "a",
+     "to": "b",
+     "label": "Call",
+     "labelAt": [
+      340,
+      104
+     ]
+    }
+   ],
+   "schema_version": 1,
+   "diagram_type": "architecture"
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-via",
+  "source": "upstream test suite; via makes the grid fixed",
+  "reach": "data-edge-from=",
+  "doc": {
+   "meta": {
+    "title": "Explicit via grid",
+    "locale": "en",
+    "output": "x.html"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "A",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "b",
+     "type": "backend",
+     "label": "B",
+     "row": 0,
+     "col": 1
+    }
+   ],
+   "connections": [
+    {
+     "from": "a",
+     "to": "b",
+     "fromSide": "right",
+     "toSide": "left",
+     "via": [
+      [
+       180,
+       110
+      ]
+     ]
+    }
+   ],
+   "schema_version": 1,
+   "diagram_type": "architecture"
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-title-font",
+  "source": "edit of a document of the upstream test suite; a frame title limited by the height of its box",
+  "reach": "data-node-label",
+  "doc": {
+   "meta": {
+    "title": "Service grid",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "output": "x.html"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "db",
+     "type": "backend",
+     "row": 0,
+     "col": 9,
+     "label": "db",
+     "sublabel": "デプロイ完了 JWT"
+    }
+   ],
+   "connections": [],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "sg-api :443",
+     "wraps": [
+      "db",
+      "db"
+     ],
+     "id": "b7"
+    }
+   ],
+   "schema_version": 1,
+   "diagram_type": "architecture"
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-edge-width",
+  "source": "random search; a relationship with its own width leaves the planning to the general router",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "backend",
+     "label": "支付网关",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "n01",
+     "type": "security",
+     "label": "Fraud",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "n02",
+     "type": "external",
+     "label": "Fraud",
+     "row": 0,
+     "col": 2,
+     "sublabel": "gRPC"
+    },
+    {
+     "id": "n10",
+     "type": "messagebus",
+     "label": "Queue",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "n11",
+     "type": "frontend",
+     "label": "Billing Service",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "n20",
+     "type": "external",
+     "label": "支付网关",
+     "row": 2,
+     "col": 0,
+     "tag": "beta"
+    }
+   ],
+   "connections": [
+    {
+     "from": "n00",
+     "to": "n10",
+     "width": 2
+    },
+    {
+     "from": "n02",
+     "to": "n01",
+     "label": "订单验证与库存扣减"
+    },
+    {
+     "from": "n11",
+     "to": "n00"
+    },
+    {
+     "from": "n20",
+     "to": "n10",
+     "variant": "dashed",
+     "width": 3
+    },
+    {
+     "from": "n11",
+     "to": "n10",
+     "width": 4
+    },
+    {
+     "from": "n10",
+     "to": "n01",
+     "label": "reads user profile data",
+     "width": 3
+    },
+    {
+     "from": "n02",
+     "to": "n11",
+     "label": "service-gateway.internal.example"
+    },
+    {
+     "from": "n11",
+     "to": "n20",
+     "variant": "security"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-pair-offset",
+  "source": "random search; a reciprocal pair parted by its caption",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "standard",
+    "locale": "en",
+    "animation": "trace"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "frontend",
+     "label": "Web App",
+     "size": [
+      120,
+      48
+     ],
+     "tag": "SSE stream",
+     "icon": "database",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "n01",
+     "type": "external",
+     "label": "Orders DB",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "n10",
+     "type": "security",
+     "label": "API Gateway",
+     "size": [
+      110,
+      48
+     ],
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "n11",
+     "type": "backend",
+     "label": "Object Storage",
+     "sublabel": "POST /v1/uploads",
+     "tag": "a/b.c read",
+     "row": 1,
+     "col": 1
+    }
+   ],
+   "connections": [
+    {
+     "from": "n10",
+     "to": "n00",
+     "label": "SSE stream"
+    },
+    {
+     "from": "n01",
+     "to": "n11",
+     "label": "all checks pass all checks pass POST /v1/uploads デプロイ完了 支付确认，请稍候",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n11",
+     "to": "n01",
+     "label": "events 支付确认，请稍候"
+    },
+    {
+     "from": "n00",
+     "to": "n10",
+     "label": "verify token events"
+    }
+   ],
+   "cards": [
+    {
+     "dot": "cyan",
+     "title": "Card",
+     "items": [
+      "(manual) retry with backoff デプロイ完了"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-linked-sublabel",
+  "source": "random search; a linked card with a sublabel",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "security",
+     "label": "Fraud",
+     "row": 0,
+     "col": 0,
+     "sublabel": "POST /api/v1/payments"
+    },
+    {
+     "id": "n02",
+     "type": "frontend",
+     "label": "Queue",
+     "row": 0,
+     "col": 2,
+     "sublabel": "reads user profile data"
+    },
+    {
+     "id": "n10",
+     "type": "cloud",
+     "label": "CDN",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "n11",
+     "type": "external",
+     "label": "Orders DB",
+     "row": 1,
+     "col": 1,
+     "href": "child.html"
+    },
+    {
+     "id": "n20",
+     "type": "frontend",
+     "label": "Fraud",
+     "row": 2,
+     "col": 0,
+     "sublabel": "reads user profile data",
+     "href": "child.html"
+    },
+    {
+     "id": "n21",
+     "type": "cloud",
+     "label": "Object Storage",
+     "row": 2,
+     "col": 1,
+     "href": "child.html"
+    },
+    {
+     "id": "n22",
+     "type": "security",
+     "label": "Fraud",
+     "row": 2,
+     "col": 2,
+     "href": "child.html"
+    },
+    {
+     "id": "n30",
+     "type": "messagebus",
+     "label": "Billing Service",
+     "row": 3,
+     "col": 0
+    },
+    {
+     "id": "n32",
+     "type": "database",
+     "label": "CDN",
+     "row": 3,
+     "col": 2,
+     "sublabel": "reads user profile data"
+    },
+    {
+     "id": "n40",
+     "type": "external",
+     "label": "Orders DB",
+     "row": 4,
+     "col": 0
+    }
+   ],
+   "connections": [
+    {
+     "from": "n11",
+     "to": "n02"
+    },
+    {
+     "from": "n11",
+     "to": "n20"
+    },
+    {
+     "from": "n00",
+     "to": "n02",
+     "label": "write order-events.v2 and audit log entries",
+     "variant": "emphasis"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "private subnet",
+     "wraps": [
+      "n10"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "private subnet",
+     "wraps": [
+      "n21"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-finished-titles",
+  "source": "random search; a frame title moved after the routes are planned",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "external",
+     "label": "Fraud",
+     "row": 0,
+     "col": 0,
+     "sublabel": "service-gateway.internal.example",
+     "href": "child.html"
+    },
+    {
+     "id": "n01",
+     "type": "messagebus",
+     "label": "Queue",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "n02",
+     "type": "database",
+     "label": "Worker",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "n10",
+     "type": "security",
+     "label": "支付网关",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "n11",
+     "type": "backend",
+     "label": "CDN",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "n12",
+     "type": "cloud",
+     "label": "Queue",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "id": "n20",
+     "type": "external",
+     "label": "Billing Service",
+     "row": 2,
+     "col": 0,
+     "tag": "beta",
+     "href": "child.html"
+    },
+    {
+     "id": "n21",
+     "type": "security",
+     "label": "Orders DB",
+     "row": 2,
+     "col": 1
+    },
+    {
+     "id": "n22",
+     "type": "messagebus",
+     "label": "Worker",
+     "row": 2,
+     "col": 2
+    }
+   ],
+   "connections": [
+    {
+     "from": "n02",
+     "to": "n00",
+     "label": "write order-events.v2 and audit log entries",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n22",
+     "to": "n20",
+     "variant": "dashed"
+    },
+    {
+     "from": "n12",
+     "to": "n01",
+     "variant": "security"
+    },
+    {
+     "from": "n01",
+     "to": "n02"
+    },
+    {
+     "from": "n00",
+     "to": "n10",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n21",
+     "to": "n01"
+    },
+    {
+     "from": "n02",
+     "to": "n12",
+     "label": "gRPC"
+    },
+    {
+     "from": "n22",
+     "to": "n11",
+     "label": "invalidate cached session tokens",
+     "variant": "security"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Kubernetes cluster (staging and production)",
+     "wraps": [
+      "n02",
+      "n12",
+      "n22"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-emphasis-first",
+  "source": "random search; of equal relationships the emphasized one is routed first",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "external",
+     "label": "Notification Fanout Worker",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "n02",
+     "type": "frontend",
+     "label": "CDN",
+     "row": 0,
+     "col": 2,
+     "sublabel": "订单验证与库存扣减",
+     "change": "added"
+    },
+    {
+     "id": "n03",
+     "type": "external",
+     "label": "Queue",
+     "row": 0,
+     "col": 3,
+     "sublabel": "reads user profile data"
+    },
+    {
+     "id": "n11",
+     "type": "database",
+     "label": "支付网关",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "n12",
+     "type": "security",
+     "label": "Queue",
+     "row": 1,
+     "col": 2,
+     "href": "child.html"
+    },
+    {
+     "id": "n13",
+     "type": "database",
+     "label": "API Gateway",
+     "row": 1,
+     "col": 3,
+     "sublabel": "service-gateway.internal.example",
+     "change": "added"
+    },
+    {
+     "id": "n21",
+     "type": "database",
+     "label": "Object Storage",
+     "row": 2,
+     "col": 1,
+     "sublabel": "invalidate cached session tokens"
+    },
+    {
+     "id": "n22",
+     "type": "backend",
+     "label": "Redis",
+     "row": 2,
+     "col": 2,
+     "change": "added"
+    },
+    {
+     "id": "n23",
+     "type": "frontend",
+     "label": "Billing Service",
+     "row": 2,
+     "col": 3,
+     "sublabel": "reads user profile data"
+    }
+   ],
+   "connections": [
+    {
+     "from": "n03",
+     "to": "n23",
+     "label": "gRPC"
+    },
+    {
+     "from": "n02",
+     "to": "n00",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n11",
+     "to": "n00",
+     "label": "write order-events.v2 and audit log entries"
+    },
+    {
+     "from": "n23",
+     "to": "n22",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n00",
+     "to": "n02"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "AWS us-west-2 production account",
+     "wraps": [
+      "n11",
+      "n12",
+      "n13"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-rim-approach",
+  "source": "random search; a caption beside the approach to a frame",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Random",
+    "output": "random.html"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "n00",
+     "type": "database",
+     "label": "Notification Fanout Worker",
+     "row": 0,
+     "col": 0,
+     "sublabel": "invalidate cached session tokens"
+    },
+    {
+     "id": "n01",
+     "type": "security",
+     "label": "API Gateway",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "n03",
+     "type": "frontend",
+     "label": "支付网关",
+     "row": 0,
+     "col": 3,
+     "sublabel": "订单验证与库存扣减"
+    },
+    {
+     "id": "n04",
+     "type": "external",
+     "label": "Queue",
+     "row": 0,
+     "col": 4,
+     "sublabel": "reads user profile data"
+    },
+    {
+     "id": "n10",
+     "type": "cloud",
+     "label": "支付网关",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "n11",
+     "type": "cloud",
+     "label": "Object Storage",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "n13",
+     "type": "security",
+     "label": "CDN",
+     "row": 1,
+     "col": 3,
+     "href": "child.html"
+    },
+    {
+     "id": "n14",
+     "type": "frontend",
+     "label": "Queue",
+     "row": 1,
+     "col": 4
+    },
+    {
+     "id": "n20",
+     "type": "cloud",
+     "label": "Web App",
+     "row": 2,
+     "col": 0,
+     "href": "child.html"
+    },
+    {
+     "id": "n21",
+     "type": "external",
+     "label": "Redis",
+     "row": 2,
+     "col": 1,
+     "sublabel": "订单验证与库存扣减"
+    },
+    {
+     "id": "n22",
+     "type": "database",
+     "label": "Billing Service",
+     "row": 2,
+     "col": 2,
+     "sublabel": "gRPC"
+    },
+    {
+     "id": "n24",
+     "type": "backend",
+     "label": "CDN",
+     "row": 2,
+     "col": 4,
+     "tag": "v2"
+    }
+   ],
+   "connections": [
+    {
+     "from": "n01",
+     "to": "n03",
+     "label": "reads user profile data"
+    },
+    {
+     "from": "n00",
+     "to": "n01"
+    },
+    {
+     "from": "n21",
+     "to": "n01",
+     "label": "订单验证与库存扣减"
+    },
+    {
+     "from": "n03",
+     "to": "n01",
+     "label": "reads user profile data"
+    },
+    {
+     "from": "n04",
+     "to": "n13",
+     "label": "service-gateway.internal.example"
+    },
+    {
+     "from": "n03",
+     "to": "n14"
+    },
+    {
+     "from": "n11",
+     "to": "n20",
+     "variant": "dashed"
+    },
+    {
+     "from": "n01",
+     "to": "n11",
+     "variant": "security"
+    },
+    {
+     "from": "n13",
+     "to": "n03"
+    },
+    {
+     "from": "n20",
+     "to": "n22",
+     "label": "publishes (batched) events"
+    },
+    {
+     "from": "n24",
+     "to": "n13",
+     "label": "invalidate cached session tokens",
+     "variant": "emphasis"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "private subnet",
+     "wraps": [
+      "n20",
+      "n21",
+      "n22",
+      "n24"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "grid-twelve-columns",
+  "source": "edit of a document of the upstream test suite; more than twelve columns",
+  "reach": "layout/constraint",
+  "fails": true,
+  "doc": {
+   "meta": {
+    "title": "Service grid",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "output": "x.html"
+   },
+   "layout": {
+    "mode": "grid"
+   },
+   "components": [
+    {
+     "id": "db",
+     "type": "backend",
+     "row": 0,
+     "col": 12,
+     "label": "db",
+     "sublabel": "a/b.c a/b.c (manual)"
+    }
+   ],
+   "connections": [],
+   "boundaries": [],
+   "schema_version": 1,
+   "diagram_type": "architecture"
+  }
  }
 ]

@@ -11,6 +11,7 @@ public sealed class SceneRoute(JsonObject relation, int relationIndex, RoutedPat
     public string D { get; } = routed.D;
     public List<Pt> Points { get; } = routed.Points;
     public Pt? LabelAt { get; } = routed.LabelAt;
+    public LabelRect? Station { get; } = routed.Station;
     public SceneRoute Rerouted(RoutedPath next) => new(Relation, RelationIndex, next);
 }
 
@@ -464,6 +465,25 @@ public sealed partial class ArchitectureCompiler
         ? viewBox[1] - 48 - Legend.LegendFootprint(architectureLegendEntries, viewBox[0] - Layout.Margin * 2).ExtraHeight
         : viewBox[1];
 
+    // Provisional connection labels may have occupied the only clear slot
+    // when the frames were measured. Recheck against the final painted paths.
+    void FinishFrameTitles(ArchScene scene)
+    {
+        var boundaries = scene.Titles.Boundaries;
+        if (boundaries.Count == 0) return;
+        var paths = RoundedRoutePaths(scene.Routes);
+        var titles = new TitleScene(scene.Boxes, scene.Labels, scene.Routes.SelectMany(route => Geometry.PolylineSegments(route.Points)).ToList(),
+            ArrowBounds: scene.Arrowheads.Select(head => head.Marker).OfType<ArrowheadMarker>().Select(marker => marker.Bounds).ToList(),
+            AllowBottomRail: true,
+            ClearsInk: rect => scene.Routes.All(route =>
+            {
+                var gap = RoutingGeometry.RouteStrokeWidth(route.Relation) / 2 + 2;
+                return RouteCrossings.DrawnPathRectClearance(paths.Get(route.RelationIndex)!, rect, gap) >= gap;
+            }));
+        foreach (var frame in boundaries)
+            SlideTitleOffRoutes(frame, frame.Title!, boundaries.Where(other => !ReferenceEquals(other, frame)).Select(other => other.Title!).ToList(), titles);
+    }
+
     static List<LabelRoute> LabelRoutes(IEnumerable<SceneRoute> routes) => routes.Select(route => new LabelRoute(route.RelationIndex, route.Points)).ToList();
 
     // Run the same title, canvas and label placement for a route proposal and
@@ -485,7 +505,9 @@ public sealed partial class ArchitectureCompiler
         foreach (var route in routes)
         {
             if (!route.Relation["label"].Truthy()) continue;
-            var rect = RoutingGeometry.ConnectionLabelBoxAt(route.Relation, route.LabelAt ?? Geometry.LabelPoint(route.Relation, route.Points), adaptiveGrid);
+            var rect = route.Station?.Clone()
+                ?? RoutingGeometry.ConnectionLabelBoxAt(route.Relation, route.LabelAt ?? Geometry.LabelPoint(route.Relation, route.Points), adaptiveGrid);
+            if (route.Station is not null) rect.Leading = adaptiveGrid ? 15 : 16;
             rect.RelationIndex = route.RelationIndex;
             labels.Add(rect);
         }

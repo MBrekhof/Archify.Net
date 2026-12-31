@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid",
+    "cellH": 60
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "messagebus",
+      "label": "Worker",
+      "sublabel": "SSE stream JWT",
+      "brand": "docker",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "n10",
+      "type": "messagebus",
+      "label": "CDN",
+      "size": [
+        140,
+        72
+      ],
+      "sublabel": "events",
+      "tag": "JWT",
+      "change": "removed",
+      "href": "child.html",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "n11",
+      "type": "cloud",
+      "label": "Web App",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "n20",
+      "type": "frontend",
+      "label": "Worker",
+      "icon": "none",
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "n21",
+      "type": "messagebus",
+      "label": "Billing Service",
+      "row": 2,
+      "col": 1
+    }
+  ],
+  "connections": [
+    {
+      "from": "n11",
+      "to": "n21",
+      "id": "e168",
+      "label": "budget_exceeded all checks pass",
+      "variant": "dashed"
+    },
+    {
+      "from": "n11",
+      "to": "n20",
+      "variant": "security"
+    },
+    {
+      "from": "n21",
+      "to": "n10",
+      "label": "POST /v1/uploads"
+    },
+    {
+      "from": "n10",
+      "to": "n21",
+      "label": "retry with backoff"
+    },
+    {
+      "from": "n00",
+      "to": "n10",
+      "variant": "default"
+    },
+    {
+      "from": "n21",
+      "to": "n20",
+      "id": "e543",
+      "label": "SSE stream X",
+      "variant": "emphasis",
+      "change": "added"
+    }
+  ]
+}

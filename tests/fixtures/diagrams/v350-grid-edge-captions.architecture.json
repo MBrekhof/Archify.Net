@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html"
+  },
+  "layout": {
+    "mode": "grid",
+    "origin": [
+      110,
+      150
+    ]
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "security",
+      "label": "Auth",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "n10",
+      "type": "external",
+      "label": "Notification Fanout Worker",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "n20",
+      "type": "external",
+      "label": "Fraud",
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "n30",
+      "type": "messagebus",
+      "label": "CDN",
+      "row": 3,
+      "col": 0
+    }
+  ],
+  "connections": [
+    {
+      "from": "n20",
+      "to": "n00",
+      "id": "e857",
+      "label": "all checks pass all checks pass"
+    },
+    {
+      "from": "n20",
+      "to": "n30",
+      "label": "POST /v1/uploads",
+      "variant": "default"
+    },
+    {
+      "from": "n30",
+      "to": "n20",
+      "label": "read budget_exceeded"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "AWS us-west-2",
+      "wraps": [
+        "n10"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "cloud",
+      "label": "Queue",
+      "change": "modified",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "n01",
+      "type": "cloud",
+      "label": "支付网关",
+      "icon": "person",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "n02",
+      "type": "database",
+      "label": "events",
+      "tag": "a/b.c",
+      "change": "removed",
+      "row": 0,
+      "col": 2
+    },
+    {
+      "id": "n10",
+      "type": "database",
+      "label": "API Gateway",
+      "tag": "budget_exceeded",
+      "row": 5,
+      "col": 0
+    },
+    {
+      "id": "n11",
+      "type": "security",
+      "label": "Queue",
+      "row": 5,
+      "col": 1
+    },
+    {
+      "id": "n12",
+      "type": "frontend",
+      "label": "Auth",
+      "sublabel": "all checks pass retry with backoff",
+      "tag": "デプロイ完了 src/app/main.ts",
+      "row": 5,
+      "col": 2
+    },
+    {
+      "id": "n20",
+      "type": "backend",
+      "label": "Notification Fanout Worker",
+      "tone": "violet",
+      "row": 6,
+      "col": 0
+    },
+    {
+      "id": "n21",
+      "type": "database",
+      "label": "Orders DB",
+      "sublabel": "JWT cache miss",
+      "row": 6,
+      "col": 1
+    },
+    {
+      "id": "n22",
+      "type": "external",
+      "label": "Object Storage",
+      "row": 6,
+      "col": 2
+    }
+  ],
+  "connections": [
+    {
+      "from": "n12",
+      "to": "n10",
+      "label": "X",
+      "variant": "emphasis",
+      "change": "added"
+    },
+    {
+      "from": "n10",
+      "to": "n12",
+      "label": "budget_exceeded X"
+    },
+    {
+      "from": "n11",
+      "to": "n10",
+      "label": "支付确认，请稍候",
+      "variant": "default"
+    },
+    {
+      "from": "n00",
+      "to": "n02",
+      "id": "e903",
+      "label": "cache miss"
+    },
+    {
+      "from": "n10",
+      "to": "n11",
+      "emphasis": true
+    },
+    {
+      "from": "n22",
+      "to": "n11",
+      "label": "all checks pass 支付确认，请稍候"
+    },
+    {
+      "from": "n21",
+      "to": "n12",
+      "label": "SSE stream (manual)"
+    },
+    {
+      "from": "n02",
+      "to": "n00"
+    },
+    {
+      "from": "n01",
+      "to": "n22"
+    },
+    {
+      "from": "n12",
+      "to": "n21",
+      "label": "verify token"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "AWS us-west-2",
+      "wraps": [
+        "n00",
+        "n01",
+        "n10",
+        "n11",
+        "n20",
+        "n21"
+      ],
+      "pad": 12
+    },
+    {
+      "kind": "region",
+      "label": "Kubernetes cluster",
+      "wraps": [
+        "n00",
+        "n01",
+        "n02",
+        "n10",
+        "n11",
+        "n12"
+      ],
+      "pad": 47
+    }
+  ]
+}

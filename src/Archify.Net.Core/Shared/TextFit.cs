@@ -69,7 +69,7 @@ public static class TextFit
     public static double AvailableNodeTextWidth(double width) => width - NodeTextFit.HorizontalPadding;
 
     // /[\u200B-\u200F\u2060\uFE00-\uFE0F\uFEFF]|\p{Mark}/u on one code point.
-    static bool ZeroWidthOrMark(string ch)
+    internal static bool ZeroWidthOrMark(string ch)
     {
         var cp = char.ConvertToUtf32(ch, 0);
         return cp is (>= 0x200B and <= 0x200F) or 0x2060 or (>= 0xFE00 and <= 0xFE0F) or 0xFEFF || Js.IsMark(cp);

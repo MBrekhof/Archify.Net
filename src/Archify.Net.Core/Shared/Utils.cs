@@ -214,7 +214,7 @@ public static class Utils
         (0x1F000, 0x1FAFF), (0x20000, 0x3FFFD),
     ];
 
-    static bool IsFullwidth(int cp)
+    internal static bool IsFullwidth(int cp)
     {
         foreach (var (lo, hi) in Fullwidth)
         {

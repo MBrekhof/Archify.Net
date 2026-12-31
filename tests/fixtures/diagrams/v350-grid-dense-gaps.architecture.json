@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "frontend",
+      "label": "Queue",
+      "sublabel": "src/app/main.ts",
+      "tag": "X SSE stream",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "n01",
+      "type": "frontend",
+      "label": "Redis",
+      "tag": "read",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "n02",
+      "type": "database",
+      "label": "Notification Fanout Worker",
+      "row": 0,
+      "col": 3
+    },
+    {
+      "id": "n03",
+      "type": "cloud",
+      "label": "API Gateway",
+      "sublabel": "X",
+      "row": 0,
+      "col": 4
+    },
+    {
+      "id": "n04",
+      "type": "security",
+      "label": "Worker",
+      "size": [
+        100,
+        64
+      ],
+      "row": 0,
+      "col": 5
+    },
+    {
+      "id": "n10",
+      "type": "external",
+      "label": "API Gateway",
+      "sublabel": "events JWT",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "n12",
+      "type": "security",
+      "label": "Web App",
+      "sublabel": "retry with backoff",
+      "row": 1,
+      "col": 3
+    },
+    {
+      "id": "n13",
+      "type": "database",
+      "label": "支付确认，请稍候 retry with backoff",
+      "tag": "JWT",
+      "row": 1,
+      "col": 4
+    },
+    {
+      "id": "n14",
+      "type": "frontend",
+      "label": "Orders DB",
+      "tag": "(manual)",
+      "row": 1,
+      "col": 5
+    },
+    {
+      "id": "n20",
+      "type": "frontend",
+      "label": "API Gateway",
+      "sublabel": "SSE stream retry with backoff (manual) budget_exceeded",
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "n21",
+      "type": "security",
+      "label": "Billing Service",
+      "sublabel": "cache miss cache miss",
+      "row": 2,
+      "col": 1
+    },
+    {
+      "id": "n22",
+      "type": "backend",
+      "label": "Web App",
+      "sublabel": "budget_exceeded デプロイ完了 POST /v1/uploads POST /v1/uploads",
+      "tag": "(manual) 支付确认，请稍候",
+      "row": 2,
+      "col": 3
+    },
+    {
+      "id": "n23",
+      "type": "security",
+      "label": "Auth",
+      "tag": "SSE stream",
+      "href": "child.html",
+      "row": 2,
+      "col": 4
+    },
+    {
+      "id": "n24",
+      "type": "messagebus",
+      "label": "X src/app/main.ts",
+      "sublabel": "a/b.c cache miss",
+      "change": "added",
+      "row": 2,
+      "col": 5
+    }
+  ],
+  "connections": [
+    {
+      "from": "n24",
+      "to": "n14",
+      "id": "e366",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n13",
+      "to": "n01"
+    },
+    {
+      "from": "n01",
+      "to": "n13",
+      "label": "POST /v1/uploads"
+    },
+    {
+      "from": "n01",
+      "to": "n21",
+      "label": "a/b.c all checks pass"
+    },
+    {
+      "from": "n10",
+      "to": "n00",
+      "id": "e209",
+      "label": "retry with backoff"
+    },
+    {
+      "from": "n02",
+      "to": "n22",
+      "id": "e380",
+      "label": "POST /v1/uploads デプロイ完了"
+    },
+    {
+      "from": "n22",
+      "to": "n02",
+      "label": "X src/app/main.ts"
+    },
+    {
+      "from": "n22",
+      "to": "n21",
+      "change": "removed"
+    },
+    {
+      "from": "n03",
+      "to": "n12",
+      "label": "(manual) デプロイ完了",
+      "variant": "dashed"
+    },
+    {
+      "from": "n12",
+      "to": "n03",
+      "label": "a/b.c"
+    },
+    {
+      "from": "n00",
+      "to": "n01",
+      "id": "e183",
+      "label": "POST /v1/uploads budget_exceeded"
+    },
+    {
+      "from": "n21",
+      "to": "n20",
+      "label": "支付确认，请稍候 read",
+      "variant": "default"
+    },
+    {
+      "from": "n20",
+      "to": "n21",
+      "label": "budget_exceeded"
+    },
+    {
+      "from": "n24",
+      "to": "n23",
+      "label": "支付确认，请稍候"
+    },
+    {
+      "from": "n23",
+      "to": "n24",
+      "label": "verify token"
+    },
+    {
+      "from": "n22",
+      "to": "n23",
+      "label": "POST /v1/uploads POST /v1/uploads retry with backoff read a/b.c all checks pass"
+    },
+    {
+      "from": "n23",
+      "to": "n22",
+      "label": "(manual) JWT"
+    },
+    {
+      "from": "n23",
+      "to": "n14",
+      "emphasis": true
+    },
+    {
+      "from": "n12",
+      "to": "n13",
+      "id": "e93",
+      "change": "added"
+    },
+    {
+      "from": "n14",
+      "to": "n12"
+    },
+    {
+      "from": "n13",
+      "to": "n14",
+      "variant": "security"
+    },
+    {
+      "from": "n04",
+      "to": "n03",
+      "id": "e857",
+      "label": "read (manual) events"
+    },
+    {
+      "from": "n03",
+      "to": "n04",
+      "label": "デプロイ完了 events"
+    },
+    {
+      "from": "n23",
+      "to": "n02",
+      "label": "支付确认，请稍候"
+    },
+    {
+      "from": "n04",
+      "to": "n22"
+    },
+    {
+      "from": "n10",
+      "to": "n22"
+    },
+    {
+      "from": "n14",
+      "to": "n03",
+      "label": "JWT read"
+    }
+  ]
+}

@@ -1,0 +1,334 @@
+{
+  "meta": {
+    "title": "Service grid",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "output": "x.html"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "system",
+      "type": "external",
+      "row": 0,
+      "col": 0,
+      "label": "system",
+      "sublabel": "处理请求与返回结果",
+      "tag": "X"
+    },
+    {
+      "id": "alert",
+      "type": "backend",
+      "row": 0,
+      "col": 1,
+      "label": "(manual)",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "prefs",
+      "type": "database",
+      "row": 0,
+      "col": 2,
+      "label": "prefs",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "cli",
+      "type": "cloud",
+      "row": 0,
+      "col": 3,
+      "label": "cli",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "ui",
+      "type": "frontend",
+      "row": 1,
+      "col": 0,
+      "label": "ui",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "app",
+      "type": "backend",
+      "row": 1,
+      "col": 1,
+      "label": "app",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "store",
+      "type": "backend",
+      "row": 1,
+      "col": 2,
+      "label": "store",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "vault",
+      "type": "security",
+      "row": 1,
+      "col": 3,
+      "label": "vault",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "local",
+      "type": "backend",
+      "row": 2,
+      "col": 0,
+      "label": "local",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "scan",
+      "type": "backend",
+      "row": 2,
+      "col": 1,
+      "label": "scan",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "probe",
+      "type": "backend",
+      "row": 2,
+      "col": 2,
+      "label": "probe",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "api",
+      "type": "external",
+      "row": 2,
+      "col": 3,
+      "label": "api",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "files",
+      "type": "database",
+      "row": 3,
+      "col": 0,
+      "label": "files",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "disk",
+      "type": "database",
+      "row": 3,
+      "col": 1,
+      "label": "disk",
+      "sublabel": "处理请求与返回结果"
+    },
+    {
+      "id": "live",
+      "type": "cloud",
+      "row": 3,
+      "col": 2,
+      "label": "live",
+      "sublabel": "处理请求与返回结果"
+    }
+  ],
+  "connections": [
+    {
+      "id": "system-ui",
+      "from": "system",
+      "to": "ui",
+      "label": "点击打开全部用量",
+      "variant": "dashed"
+    },
+    {
+      "id": "ui-app",
+      "from": "ui",
+      "to": "app",
+      "label": "手动刷新"
+    },
+    {
+      "id": "app-store",
+      "from": "app",
+      "to": "store",
+      "label": "按批刷新",
+      "variant": "emphasis"
+    },
+    {
+      "id": "store-probe",
+      "from": "store",
+      "to": "probe",
+      "label": "verify token all checks pass",
+      "variant": "emphasis"
+    },
+    {
+      "id": "probe-store",
+      "from": "probe",
+      "to": "store",
+      "label": "成功换新，失败退避",
+      "variant": "emphasis"
+    },
+    {
+      "id": "probe-api",
+      "from": "probe",
+      "to": "api",
+      "label": "按需查询",
+      "variant": "emphasis"
+    },
+    {
+      "id": "api-probe",
+      "from": "api",
+      "to": "probe",
+      "label": "响应映射为指标"
+    },
+    {
+      "id": "probe-vault",
+      "from": "probe",
+      "to": "vault",
+      "label": "按需读取登录信息",
+      "variant": "security"
+    },
+    {
+      "id": "store-prefs",
+      "from": "store",
+      "to": "prefs",
+      "label": "保存成功快照"
+    },
+    {
+      "id": "prefs-store",
+      "from": "prefs",
+      "to": "store",
+      "label": "启动恢复快照"
+    },
+    {
+      "id": "prefs-app",
+      "from": "prefs",
+      "to": "app",
+      "label": "账户与布局"
+    },
+    {
+      "id": "prefs-cli",
+      "from": "prefs",
+      "to": "cli",
+      "label": "读取共享数据"
+    },
+    {
+      "id": "cli-store",
+      "from": "cli",
+      "to": "store",
+      "label": "可选刷新请求",
+      "variant": "dashed"
+    },
+    {
+      "id": "store-ui",
+      "from": "store",
+      "to": "ui",
+      "label": "账户指标",
+      "variant": "emphasis"
+    },
+    {
+      "id": "app-local",
+      "from": "app",
+      "to": "local",
+      "label": "定时检查或强制刷新",
+      "variant": "dashed"
+    },
+    {
+      "id": "local-scan",
+      "from": "local",
+      "to": "scan",
+      "label": "到期并行采集"
+    },
+    {
+      "id": "scan-local",
+      "from": "scan",
+      "to": "local",
+      "label": "历史与额度",
+      "variant": "emphasis"
+    },
+    {
+      "id": "local-ui",
+      "from": "local",
+      "to": "ui",
+      "label": "本地读数",
+      "variant": "emphasis"
+    },
+    {
+      "id": "scan-probe",
+      "from": "scan",
+      "to": "probe",
+      "label": "补入本地历史"
+    },
+    {
+      "id": "files-scan",
+      "from": "files",
+      "to": "scan",
+      "label": "增量读取"
+    },
+    {
+      "id": "scan-disk",
+      "from": "scan",
+      "to": "disk",
+      "label": "更新变化项"
+    },
+    {
+      "id": "disk-scan",
+      "from": "disk",
+      "to": "scan",
+      "label": "复用文件进度"
+    },
+    {
+      "id": "live-scan",
+      "from": "live",
+      "to": "scan",
+      "label": "返回实时额度"
+    },
+    {
+      "id": "app-alert",
+      "from": "app",
+      "to": "alert",
+      "label": "账户轮次结束后评估",
+      "variant": "dashed"
+    },
+    {
+      "id": "local-alert",
+      "from": "local",
+      "to": "alert",
+      "label": "发布后触发评估",
+      "variant": "dashed"
+    },
+    {
+      "id": "alert-system",
+      "from": "alert",
+      "to": "system",
+      "label": "已开启且获授权",
+      "variant": "dashed"
+    },
+    {
+      "id": "cli-scan",
+      "from": "cli",
+      "to": "scan",
+      "label": "本地扫描"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "(manual) SSE stream all checks pass",
+      "wraps": [
+        "app",
+        "store",
+        "scan",
+        "probe"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "本机数据文件",
+      "wraps": [
+        "files",
+        "disk"
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "diagram_type": "architecture"
+}

@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "title": "Explicit labelAt grid",
+    "locale": "en",
+    "output": "x.html"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "A",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "B",
+      "row": 0,
+      "col": 2
+    }
+  ],
+  "connections": [
+    {
+      "from": "a",
+      "to": "b",
+      "label": "Call",
+      "labelAt": [
+        340,
+        104
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "diagram_type": "architecture"
+}

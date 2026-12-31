@@ -22,8 +22,8 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     readonly bool whollyInferred;
     const double automaticLabelOwnershipMargin = 4;
     readonly bool requiresNestedBoundaryMembership;
-    // `Boolean(grid?.columns)`: false until the adaptive grid is ported (PORT-057).
-    readonly bool adaptiveGrid = false;
+    // `Boolean(grid?.columns)`.
+    readonly bool adaptiveGrid;
     // Fixed canvases diagnose authored overflow. Fully automatic placement
     // refits the cards as a group before routing. Otherwise keep the anchors
     // and spend only the padding that fits above and to their left.
@@ -52,6 +52,9 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     // candidate counters and the automatic composition.
     List<ArchBoundary> rawBoundaries;
     Router router;
+    // Set when the grid planned every route itself (tryGridRoutes): `state.router = candidate; state.placementSettled = true`.
+    RouteSource? gridRoutes;
+    RouteSource Routes => gridRoutes ?? RouteSource.Of(router);
     int remainingPlacementRoutes;
     int routedFrameLaneCandidates;
     int routedStructuredCandidates;
@@ -69,7 +72,8 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         arch = ctx.Diagram;
         meta = ctx.Meta!;
         locale = meta.Str("locale");
-        grid = Grid.GridLayout(arch);
+        (grid, var stations) = Grid.PlanGrid(arch);
+        adaptiveGrid = grid?.Columns is not null;
         var legendCatalog = new[] { "frontend", "backend", "database", "cloud", "security", "messagebus", "external" }
             .Select(kind => new LegendEntry(kind, ctx.Locale.Translate(locale, $"legend.architecture.{kind}"))).ToList();
 
@@ -82,7 +86,10 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         {
             var c = (JsonObject)node!;
             var (w, h) = c["size"] is JsonArray size ? (size[0]!.D(), size[1]!.D())
-                : auto ? AutomaticComponentSize(c) : (Layout.DefaultW, Layout.DefaultH);
+                : auto ? AutomaticComponentSize(c)
+                : !adaptiveGrid ? (Layout.DefaultW, Layout.DefaultH)
+                : (grid!.CellW is null && c.Num("col") is { } col && grid.Columns!.Get(col) is { } column ? column.Size : Layout.DefaultW,
+                    grid.CellH is null && c.Num("row") is { } row && grid.Rows!.Get(row) is { } line ? line.Size : Layout.DefaultH);
             sizedComponents.Add((c, w, h));
         }
         if (auto)
@@ -99,7 +106,7 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
             automaticPositions = AutomaticPlacement.AutomaticComponentPositions(placementInput);
         }
         foreach (var (c, w, h) in sizedComponents) components.Set(c.Str("id") ?? "undefined", MeasureComponent(c, w, h));
-        enforcesBoundaryTitleComposition = !string.IsNullOrEmpty(meta.Str("quality_profile"));
+        enforcesBoundaryTitleComposition = adaptiveGrid || !string.IsNullOrEmpty(meta.Str("quality_profile"));
         changeMarkedDiagram = arch["components"].AsArrayOrEmpty().Concat(arch["connections"].AsArrayOrEmpty())
             .Concat(arch["boundaries"].AsArrayOrEmpty()).Any(item => ChangeMarks.IsChangeMarked(item as JsonObject));
 
@@ -129,9 +136,10 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         rawBoundaries = BoundsFor(components);
         var routingFrames = ForRouting(rawBoundaries);
 
-        inferredStructure = whollyInferred && connections.All(conn => HasAutomaticRouteGeometry(conn)
+        var automaticRoutes = connections.All(conn => HasAutomaticRouteGeometry(conn)
             && new[] { "fromSide", "toSide" }.All(key => !conn[key].Truthy() || conn.Str(key) == "auto")
             && !Geometry.HasAuthoredLabelPlacement(conn));
+        inferredStructure = whollyInferred && automaticRoutes;
         inferredBoxes = inferredStructure ? components.Clone() : null;
         columnGroups = inferredBoxes is not null && rawBoundaries.Count == 0 ? AutomaticPlacement.DirectedColumns(inferredBoxes, connections) : [];
         sharedSinks = columnGroups.SelectMany(group => group.SharedSinks).ToList();
@@ -155,6 +163,39 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         if (automaticPositions is not null && !meta["viewBox"].Truthy()) PlaceCrossedLeaves(routable, routingFrames);
         foreach (var id in routable.Keys) routedEndpointIds.Add(id);
 
+        // Settled grid routes own their ports and labels. Validation always runs.
+        composition = (automaticRoutes ? TryGridRoutes(stations, routable.Count) : null) ?? RefinePlacement();
+        foreach (var (id, box) in composition.Boxes.Entries) components.Set(id, box);
+        viewBox = composition.ViewBox;
+        foreach (var rect in composition.Labels)
+        {
+            // A label repair places the mask using the single-line baseline. An
+            // edge with stacked text needs its middle baseline in the new mask,
+            // including in reports and the editor's anchor.
+            if (rect.Lines is not null) rect.Ly = rect.Y + rect.Height / 2 + 3;
+            labelBoxes.Set(rect.Relation, rect);
+        }
+    }
+
+    // Plan ports and captions together on the authored rows. Fall back to
+    // the general router when a lane cannot be assigned or validated.
+    ArchScene? TryGridRoutes(JsMap<JsonObject, CaptionStation>? stations, int routable)
+    {
+        if (!adaptiveGrid || connections.Count is 0 or > 64 || components.Count > 40 || routable != sizedComponents.Count
+            || connections.Any(c => c["width"].Truthy() || c.Str("from") == c.Str("to") || !CanRoute(c))) return null;
+        var boxes = new JsMap<string, LayerCard>();
+        foreach (var (id, box) in components.Entries) boxes.Set(id, new(box, box.Source.Num("row")!.Value));
+        var rows = grid!.Rows!.Values.Select(row => (row.Start, row.Start + row.Size)).ToList();
+        if (LayeredRouting.RouteLayers(boxes, rows, stations!, outerLane: false, grid: true, connections, rawBoundaries) is not { } candidate) return null;
+        var scene = ResolveConnectionComposition(components, candidate.PathFor, rawBoundaries);
+        if (!changeMarkedDiagram) FinishFrameTitles(scene);
+        if (!ValidatesCandidateScene(scene, candidate)) return null;
+        gridRoutes = candidate;
+        return scene;
+    }
+
+    ArchScene RefinePlacement()
+    {
         automaticComposition = ChooseAutomaticPlacement();
         var placedComposition = automaticComposition is not null ? FinishAutomaticLabels(automaticComposition)
             : RepairFixedCanvasLabels(FixedCanvasComposition(ResolveConnectionComposition(components, PathFor, rawBoundaries)));
@@ -185,18 +226,8 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         var refinedFaces = RefineAuthoredFaceOrder(finished);
         var refinedRoutes = auto ? RetryCompactFanOut(refinedFaces) : refinedFaces;
         var (finalComposition, finishedRouter) = ClearPinnedLabelRoutes(refinedRoutes);
-        composition = finalComposition;
         router = finishedRouter;
-        foreach (var (id, box) in composition.Boxes.Entries) components.Set(id, box);
-        viewBox = composition.ViewBox;
-        foreach (var rect in composition.Labels)
-        {
-            // A label repair places the mask using the single-line baseline. An
-            // edge with stacked text needs its middle baseline in the new mask,
-            // including in reports and the editor's anchor.
-            if (rect.Lines is not null) rect.Ly = rect.Y + rect.Height / 2 + 3;
-            labelBoxes.Set(rect.Relation, rect);
-        }
+        return finalComposition;
     }
 
     (double Width, double Height) AutomaticComponentSize(JsonObject c)
@@ -235,6 +266,7 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     Router MakeRouter(JsMap<string, Box> boxes, List<ArchBoundary>? boundaries = null, RouterOptions? routingOptions = null)
     {
         boundaries ??= rawBoundaries;
+        if (adaptiveGrid) routingOptions = (routingOptions ?? new RouterOptions()) with { SpaciousLabels = true, ReadablePorts = true, SpreadLanes = true };
         JsMap<string, double>? acceptedProblems = null;
         return Routing.CreateArchitectureRouter(boxes, connections, ForRouting(boundaries), meta["viewBox"].Truthy(), (before, after) =>
         {
@@ -261,7 +293,7 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         conn.Str("from") is { } from && routedEndpointIds.Has(from) && conn.Str("to") is { } to && routedEndpointIds.Has(to);
 
     // `{ points: [] }` for a relationship the router cannot draw; its `d` reads `undefined` in a template.
-    RoutedPath PathFor(JsonObject conn) => CanRoute(conn) ? router.PathFor(conn) : new RoutedPath("undefined", []);
+    RoutedPath PathFor(JsonObject conn) => CanRoute(conn) ? Routes.PathFor(conn) : new RoutedPath("undefined", []);
 
     bool ValidatesCandidateScene(ArchScene scene, RouteSource candidate, Func<Diagnostic, bool>? allowDiagnostic = null) =>
         SceneValidationDiagnostics(scene, candidate).All(allowDiagnostic ?? (_ => false));
@@ -280,10 +312,10 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     }
 
     // validateArchitecture(originalScene = composition, candidate = state.router, options) (compiler:255).
-    public void ValidateArchitecture() => ValidateScene(composition, RouteSource.Of(router));
+    public void ValidateArchitecture() => ValidateScene(composition, Routes);
 
     internal void ValidateArchitecture(Action<List<Diagnostic>>? repairReferences, Action<List<Diagnostic>, IReadOnlyDictionary<Diagnostic, List<OverlapPlacement>>>? repairOverlaps) =>
-        ValidateScene(composition, RouteSource.Of(router), repairReferences: repairReferences, repairOverlaps: repairOverlaps);
+        ValidateScene(composition, Routes, repairReferences: repairReferences, repairOverlaps: repairOverlaps);
 
     // ---- The repair-only members (compiler:307-463) ---------------------------------------------------------------------
     internal ArchScene Composition => composition;
@@ -313,7 +345,7 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     {
         if (!LegendFits(composition, PathFor)
             || (qualityProfile == "showcase" && !MeetsDesktopTextFloor(composition, null))) return false;
-        ValidateScene(composition, RouteSource.Of(router), offerOverlapRepairs: false);
+        ValidateScene(composition, Routes, offerOverlapRepairs: false);
         return true;
     }
 
@@ -345,7 +377,7 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
             composition.Routes.Select(route => new RoutedRelation(route.Points, route.Relation, route.RelationIndex)), 4).Count > 0) return null;
         if (legendMustFit && !LegendFits(composition, PathFor)) return null;
 
-        var problems = SceneValidationDiagnostics(composition, RouteSource.Of(router));
+        var problems = SceneValidationDiagnostics(composition, Routes);
         if (problems.Any(problem => problem.Subject.Str("collection") == "connections" && problem.Subject.Num("index") == index
             && LabelDiagnosticCodes.Contains(problem.Code))) return null;
         return problems;
@@ -365,7 +397,7 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     // is the released index set (the connections upstream's spread replaced).
     internal bool VerifyLabelAnchorRelease(ArchScene original, IReadOnlySet<int> released)
     {
-        ValidateScene(composition, RouteSource.Of(router), offerOverlapRepairs: false);
+        ValidateScene(composition, Routes, offerOverlapRepairs: false);
         // Existing labels may sit on their own straight shaft. Check that case against the original below.
         if (DrawnLabelProblems(composition, checkDrawnOwnership: true, allowOwnShaftMask: true).Count > 0) return false;
         var labels = LabelsByIndex();
@@ -416,7 +448,7 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     public EndpointRoute EndpointRoute(int index)
     {
         var connection = connections[index];
-        return new(PathFor(connection).Points, router.ConnectionEndpointSide(connection, "source"), router.ConnectionEndpointSide(connection, "target"));
+        return new(PathFor(connection).Points, Routes.ConnectionEndpointSide(connection, "source"), Routes.ConnectionEndpointSide(connection, "target"));
     }
 
     public bool HasVisibleLegend => architectureLegendEntries.Count > 0 && LegendFits(composition, PathFor);
@@ -457,7 +489,7 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     };
 
     // repairDiagnostics / enclosures / predictedEnclosures / finishedLabels (compiler:457-462).
-    internal IReadOnlyList<Diagnostic> RepairDiagnostics() => SceneValidationDiagnostics(composition, RouteSource.Of(router));
+    internal IReadOnlyList<Diagnostic> RepairDiagnostics() => SceneValidationDiagnostics(composition, Routes);
     internal List<(ArchBoundary Frame, Box Box)> Enclosures() => FrameEnclosures(composition.Boxes, composition.Titles.Boundaries);
     internal int PredictedEnclosures(JsMap<string, Box> boxes) => FrameEnclosures(boxes, BoundsFor(boxes)).Count;
     internal List<LabelRect> FinishedLabels() =>

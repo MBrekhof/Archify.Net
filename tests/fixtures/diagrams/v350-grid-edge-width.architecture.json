@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "backend",
+      "label": "支付网关",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "n01",
+      "type": "security",
+      "label": "Fraud",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "n02",
+      "type": "external",
+      "label": "Fraud",
+      "row": 0,
+      "col": 2,
+      "sublabel": "gRPC"
+    },
+    {
+      "id": "n10",
+      "type": "messagebus",
+      "label": "Queue",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "n11",
+      "type": "frontend",
+      "label": "Billing Service",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "n20",
+      "type": "external",
+      "label": "支付网关",
+      "row": 2,
+      "col": 0,
+      "tag": "beta"
+    }
+  ],
+  "connections": [
+    {
+      "from": "n00",
+      "to": "n10",
+      "width": 2
+    },
+    {
+      "from": "n02",
+      "to": "n01",
+      "label": "订单验证与库存扣减"
+    },
+    {
+      "from": "n11",
+      "to": "n00"
+    },
+    {
+      "from": "n20",
+      "to": "n10",
+      "variant": "dashed",
+      "width": 3
+    },
+    {
+      "from": "n11",
+      "to": "n10",
+      "width": 4
+    },
+    {
+      "from": "n10",
+      "to": "n01",
+      "label": "reads user profile data",
+      "width": 3
+    },
+    {
+      "from": "n02",
+      "to": "n11",
+      "label": "service-gateway.internal.example"
+    },
+    {
+      "from": "n11",
+      "to": "n20",
+      "variant": "security"
+    }
+  ]
+}

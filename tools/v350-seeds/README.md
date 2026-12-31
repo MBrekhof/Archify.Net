@@ -37,5 +37,8 @@ folder before the seeds are written to it.
 - Lifecycle, 12 conditions of `render-lifecycle.mjs`, read against upstream as well. Another 25 were compared with Node once and have no seed.
 - Architecture with authored positions, 24 of 95 switched conditions change no known document (7,900 compared with Node): most are early
   returns that only save time; a few need `layout`. Read against upstream. Eight more were compared with Node once and have no seed.
+- Architecture grids, 23 of 148 switched conditions change none of the documents tried (1,329 of the 5,116 compared with Node): limits against
+  very large drawings, early returns that only save time, and rare corners of the route search. Read against upstream. Eleven more were compared
+  with Node once and have no seed.
 - Reached at v3.3.5 by a seed in `tools/v335-seeds`, and by no known document since: a simplified class route that is accepted
   (`simplify-accepted`), spread dataflow rows that the check then refuses (`spread-rejected-verifier`).

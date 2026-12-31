@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "standard",
+    "legend": {
+      "mode": "all"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "cellH": 70
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "frontend",
+      "label": "Worker",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "n01",
+      "type": "cloud",
+      "label": "CDN",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "n02",
+      "type": "security",
+      "label": "CDN",
+      "sublabel": "events (manual)",
+      "tag": "a/b.c",
+      "row": 0,
+      "col": 2
+    },
+    {
+      "id": "n03",
+      "type": "external",
+      "label": "Auth",
+      "sublabel": "X",
+      "row": 0,
+      "col": 3
+    },
+    {
+      "id": "n10",
+      "type": "cloud",
+      "label": "Billing Service",
+      "tag": "POST /v1/uploads verify token",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "n11",
+      "type": "cloud",
+      "label": "Billing Service",
+      "sublabel": "支付确认，请稍候 デプロイ完了",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "n12",
+      "type": "database",
+      "label": "支付网关",
+      "row": 1,
+      "col": 2
+    },
+    {
+      "id": "n20",
+      "type": "frontend",
+      "label": "Orders DB",
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "n21",
+      "type": "backend",
+      "label": "Queue",
+      "row": 2,
+      "col": 1
+    },
+    {
+      "id": "n30",
+      "type": "external",
+      "label": "CDN",
+      "sublabel": "read src/app/main.ts events cache miss",
+      "change": "added",
+      "row": 3,
+      "col": 0
+    },
+    {
+      "id": "n32",
+      "type": "external",
+      "label": "CDN",
+      "row": 3,
+      "col": 2
+    },
+    {
+      "id": "n40",
+      "type": "cloud",
+      "label": "Redis",
+      "sublabel": "budget_exceeded",
+      "icon": "gateway",
+      "row": 4,
+      "col": 0
+    },
+    {
+      "id": "n41",
+      "type": "cloud",
+      "label": "(manual) X",
+      "sublabel": "支付确认，请稍候",
+      "tone": "rose",
+      "row": 4,
+      "col": 1
+    },
+    {
+      "id": "n42",
+      "type": "backend",
+      "label": "CDN",
+      "sublabel": "retry with backoff a/b.c",
+      "row": 4,
+      "col": 2
+    }
+  ],
+  "connections": [
+    {
+      "from": "n40",
+      "to": "n30",
+      "label": "SSE stream 支付确认，请稍候"
+    },
+    {
+      "from": "n12",
+      "to": "n03"
+    },
+    {
+      "from": "n03",
+      "to": "n12",
+      "label": "retry with backoff SSE stream"
+    },
+    {
+      "from": "n00",
+      "to": "n10"
+    },
+    {
+      "from": "n11",
+      "to": "n21",
+      "id": "e868",
+      "label": "read"
+    },
+    {
+      "from": "n21",
+      "to": "n30",
+      "id": "e101"
+    },
+    {
+      "from": "n01",
+      "to": "n00",
+      "id": "e559",
+      "label": "verify token",
+      "change": "added"
+    },
+    {
+      "from": "n00",
+      "to": "n01",
+      "label": "支付确认，请稍候"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "private subnet",
+      "wraps": [
+        "n00",
+        "n01",
+        "n10",
+        "n11",
+        "n20",
+        "n21"
+      ],
+      "id": "b2"
+    },
+    {
+      "kind": "region",
+      "label": "sg-api :443",
+      "wraps": [
+        "n10",
+        "n11",
+        "n12"
+      ]
+    }
+  ]
+}

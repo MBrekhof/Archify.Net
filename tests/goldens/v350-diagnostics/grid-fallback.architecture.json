@@ -1,0 +1,134 @@
+[
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"verify token budget_exceeded\" overlaps component \"n00\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [231, 46, 175, 22]\n  component \"n00\" rect: [40, 20, 248, 72]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 3,
+      "from": "n01",
+      "to": "n10",
+      "path": "/connections/3"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 230.5,
+        "y": 46,
+        "width": 175,
+        "height": 22
+      },
+      "obstacle": {
+        "id": "n00",
+        "type": "frontend",
+        "label": "CDN",
+        "x": 40,
+        "y": 20,
+        "width": 248,
+        "height": 72,
+        "row": 0,
+        "col": 0
+      }
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"verify token budget_exceeded\" overlaps component \"n01\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [231, 46, 175, 22]\n  component \"n01\" rect: [378, 20, 248, 72]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 3,
+      "from": "n01",
+      "to": "n10",
+      "path": "/connections/3"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 230.5,
+        "y": 46,
+        "width": 175,
+        "height": 22
+      },
+      "obstacle": {
+        "id": "n01",
+        "type": "frontend",
+        "label": "Billing Service",
+        "x": 378,
+        "y": 20,
+        "width": 248,
+        "height": 72,
+        "row": 0,
+        "col": 1
+      }
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"POST /v1/uploads verify token\" overlaps component \"n10\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [264, 225, 181, 22]\n  component \"n10\" rect: [40, 171, 248, 80]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 9,
+      "from": "n11",
+      "to": "n10",
+      "path": "/connections/9"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 263.5,
+        "y": 224.5,
+        "width": 181,
+        "height": 22
+      },
+      "obstacle": {
+        "id": "n10",
+        "type": "frontend",
+        "label": "Redis",
+        "x": 40,
+        "y": 171,
+        "width": 248,
+        "height": 80,
+        "row": 1,
+        "col": 0
+      }
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "architecture/connection-label-overlap",
+    "severity": "error",
+    "message": "Label \"POST /v1/uploads verify token\" overlaps component \"n11\". Adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [264, 225, 181, 22]\n  component \"n11\" rect: [378, 171, 248, 80]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+    "subject": {
+      "diagramType": "architecture",
+      "collection": "connections",
+      "index": 9,
+      "from": "n11",
+      "to": "n10",
+      "path": "/connections/9"
+    },
+    "evidence": {
+      "labelRect": {
+        "x": 263.5,
+        "y": 224.5,
+        "width": 181,
+        "height": 22
+      },
+      "obstacle": {
+        "id": "n11",
+        "type": "security",
+        "label": "Auth",
+        "x": 378,
+        "y": 171,
+        "width": 248,
+        "height": 80,
+        "row": 1,
+        "col": 1
+      }
+    },
+    "supportedFixes": []
+  }
+]

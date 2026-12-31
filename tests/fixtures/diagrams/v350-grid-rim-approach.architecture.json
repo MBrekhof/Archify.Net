@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html"
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "database",
+      "label": "Notification Fanout Worker",
+      "row": 0,
+      "col": 0,
+      "sublabel": "invalidate cached session tokens"
+    },
+    {
+      "id": "n01",
+      "type": "security",
+      "label": "API Gateway",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "n03",
+      "type": "frontend",
+      "label": "支付网关",
+      "row": 0,
+      "col": 3,
+      "sublabel": "订单验证与库存扣减"
+    },
+    {
+      "id": "n04",
+      "type": "external",
+      "label": "Queue",
+      "row": 0,
+      "col": 4,
+      "sublabel": "reads user profile data"
+    },
+    {
+      "id": "n10",
+      "type": "cloud",
+      "label": "支付网关",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "n11",
+      "type": "cloud",
+      "label": "Object Storage",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "n13",
+      "type": "security",
+      "label": "CDN",
+      "row": 1,
+      "col": 3,
+      "href": "child.html"
+    },
+    {
+      "id": "n14",
+      "type": "frontend",
+      "label": "Queue",
+      "row": 1,
+      "col": 4
+    },
+    {
+      "id": "n20",
+      "type": "cloud",
+      "label": "Web App",
+      "row": 2,
+      "col": 0,
+      "href": "child.html"
+    },
+    {
+      "id": "n21",
+      "type": "external",
+      "label": "Redis",
+      "row": 2,
+      "col": 1,
+      "sublabel": "订单验证与库存扣减"
+    },
+    {
+      "id": "n22",
+      "type": "database",
+      "label": "Billing Service",
+      "row": 2,
+      "col": 2,
+      "sublabel": "gRPC"
+    },
+    {
+      "id": "n24",
+      "type": "backend",
+      "label": "CDN",
+      "row": 2,
+      "col": 4,
+      "tag": "v2"
+    }
+  ],
+  "connections": [
+    {
+      "from": "n01",
+      "to": "n03",
+      "label": "reads user profile data"
+    },
+    {
+      "from": "n00",
+      "to": "n01"
+    },
+    {
+      "from": "n21",
+      "to": "n01",
+      "label": "订单验证与库存扣减"
+    },
+    {
+      "from": "n03",
+      "to": "n01",
+      "label": "reads user profile data"
+    },
+    {
+      "from": "n04",
+      "to": "n13",
+      "label": "service-gateway.internal.example"
+    },
+    {
+      "from": "n03",
+      "to": "n14"
+    },
+    {
+      "from": "n11",
+      "to": "n20",
+      "variant": "dashed"
+    },
+    {
+      "from": "n01",
+      "to": "n11",
+      "variant": "security"
+    },
+    {
+      "from": "n13",
+      "to": "n03"
+    },
+    {
+      "from": "n20",
+      "to": "n22",
+      "label": "publishes (batched) events"
+    },
+    {
+      "from": "n24",
+      "to": "n13",
+      "label": "invalidate cached session tokens",
+      "variant": "emphasis"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "private subnet",
+      "wraps": [
+        "n20",
+        "n21",
+        "n22",
+        "n24"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Random",
+    "output": "random.html",
+    "quality_profile": "standard",
+    "animation": "none",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "cols": 11,
+    "cellW": 140
+  },
+  "components": [
+    {
+      "id": "n00",
+      "type": "cloud",
+      "label": "Web App",
+      "sublabel": "all checks pass デプロイ完了",
+      "tone": "violet",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "n02",
+      "type": "messagebus",
+      "label": "Notification Fanout Worker",
+      "tag": "budget_exceeded retry with backoff",
+      "icon": "gateway",
+      "row": 0,
+      "col": 2
+    },
+    {
+      "id": "n03",
+      "type": "frontend",
+      "label": "Billing Service",
+      "row": 0,
+      "col": 3
+    },
+    {
+      "id": "n11",
+      "type": "backend",
+      "label": "API Gateway",
+      "sublabel": "デプロイ完了 POST /v1/uploads",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "n12",
+      "type": "backend",
+      "label": "CDN",
+      "sublabel": "retry with backoff",
+      "change": "added",
+      "row": 1,
+      "col": 2
+    },
+    {
+      "id": "n22",
+      "type": "messagebus",
+      "label": "Notification Fanout Worker",
+      "size": [
+        160,
+        80
+      ],
+      "sublabel": "cache miss",
+      "row": 2,
+      "col": 2
+    }
+  ],
+  "connections": [
+    {
+      "from": "n02",
+      "to": "n11",
+      "id": "e964",
+      "label": "a/b.c JWT"
+    },
+    {
+      "from": "n02",
+      "to": "n03",
+      "id": "e857",
+      "label": "(manual) (manual)"
+    },
+    {
+      "from": "n02",
+      "to": "n22",
+      "label": "POST /v1/uploads"
+    }
+  ]
+}
