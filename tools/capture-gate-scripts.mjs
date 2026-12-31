@@ -1,4 +1,4 @@
-// Derives the browser-gate page scripts from upstream (C:\projects\archify at v3.3.5). Run from the repo root:
+// Derives the browser-gate page scripts from upstream (C:\projects\archify at v3.5.0). Run from the repo root:
 //   node tools/capture-gate-scripts.mjs
 // Writes upstream/viewer-gate/{settle,metrics}.js and upstream/explainer-gate/*.js. Never edit those by hand.
 //
@@ -73,7 +73,7 @@ const files = {
   'viewer-gate/metrics.js': metrics,
   'explainer-gate/measure-native-previews.js': topLevelFunction('function measureNativePreviews() {', 'measureNativePreviews'),
   'explainer-gate/showcase-reading-contract.js': topLevelFunction('function showcaseReadingContract() {', 'showcaseReadingContract'),
-  'explainer-gate/measure-public-html.js': topLevelFunction('async function measurePublicHtml(nativeClipping=true) {', 'measurePublicHtml'),
+  'explainer-gate/measure-public-html.js': topLevelFunction('async function measurePublicHtml(javascript=true) {', 'measurePublicHtml'),
 };
 for (const [name, text] of Object.entries(files)) {
   fs.mkdirSync(path.dirname(path.join(OUT, name)), { recursive: true });
