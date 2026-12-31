@@ -55,8 +55,7 @@
         nodeLayer.textContent = '';
         nodes = [];
         Array.prototype.forEach.call(diagram.querySelectorAll('[data-node-id]'), function (node) {
-          var box;
-          try { box = node.getBBox(); } catch (_) { box = null; }
+          var box = Archify.view.diagramBounds(node);
           if (!box || box.width <= 0 || box.height <= 0) return;
           var id = node.getAttribute('data-node-id');
           var rect = document.createElementNS(namespace, 'rect');
@@ -396,10 +395,7 @@
       function setOpen(next, options) {
         options = options || {};
         next = Boolean(next);
-        if (next && Archify.semanticLens && typeof Archify.semanticLens.clearPreview === 'function') Archify.semanticLens.clearPreview();
-        if (next && Archify.semanticLens && Archify.semanticLens.isOpen()) {
-          Archify.semanticLens.close({ restoreFocus: false });
-        }
+        if (next && Archify.legendPreview && typeof Archify.legendPreview.clear === 'function') Archify.legendPreview.clear();
         requestedOpen = next;
         if (next) {
           clearSpaceRetry();

@@ -1,22 +1,25 @@
 # Upstream snapshot
-Source: https://github.com/tt-a1i/archify — tag v3.3.5, commit 9045d28304f325409b5170198633bb653fc203b9 (release 3.3.5), local
-checkout C:\projects\archify, copied 2026-12-14 (previously tag v3.2.0, commit 208acba8, copied 2026-10-22; before that commit
-c21c31ff, release 3.1.0, copied 2026-10-13).
+Source: https://github.com/tt-a1i/archify — tag v3.5.0, commit e34325a0509413d9e69b4c7a51ad7d79e6f28ab8 (release 3.5.0), local
+checkout C:\projects\archify, copied 2026-12-31 (previously tag v3.3.5, commit 9045d283, copied 2026-12-14; tag v3.2.0, commit
+208acba8, copied 2026-10-22; commit c21c31ff, release 3.1.0, copied 2026-10-13).
+
+**modules/code-analysis is still at v3.3.5** until PORT-068, which re-copies it with its own tool.
 
 Contents are verbatim data, from the skill package root `archify/` unless a path says otherwise:
 - schemas/, examples/ (`*.json`), locales/, brand-marks/, references/, assets/template.html;
 - viewer/ (the checkout's root `viewer/`);
 - LICENSE (Apache-2.0 since v3.3.x), NOTICE, LICENSE-MIT, THIRD_PARTY_NOTICES.md (the four files of the software-notices
   block, `renderers/shared/software-notices.mjs`);
-- explainer/reader.js and explainer/reader.css (`archify/explainer/`).
+- explainer/reader.js, explainer/reader.css, explainer/image.css and explainer/chunks/*.js (`archify/explainer/`; image.css and
+  chunks/ are embedded from PORT-067 on).
 
 The rendered goldens `examples/*.html` are no longer in the skill package. They are the checkout's root `examples/` files
-named by the 20 TARGETS of `archify/scripts/render-examples.mjs`: the 15 of v3.2.0 plus drilldown-overview.html,
+named by the 20 EXAMPLE_TARGETS of `archify/scripts/example-targets.mjs`: the 15 of v3.2.0 plus drilldown-overview.html,
 drilldown-platform.html, drilldown-integrations.html, drilldown-api-dataflow.html and drilldown-api-sequence.html.
 
 Derived files (never copied, never edited by hand):
 - generated-brand-marks.json: the array literal from renderers/shared/generated-brand-marks.mjs (107 marks; unchanged
-  from v3.2.0);
+  since v3.2.0);
 - recipes/scenarios.json: `JSON.stringify(SCENARIO_RECIPES, null, 2)` from recipes/scenarios.mjs, minted by
   tools/capture-cli-fixtures.mjs;
 - viewer-gate/settle.js, viewer-gate/metrics.js, explainer-gate/measure-native-previews.js,
@@ -38,15 +41,18 @@ Not copied (out of the port's scope, each with its card):
 - story/**, schemas/story-choreography.schema.json, references/story-authoring.md (PORT-018);
 - pr/**, schemas/pr-pack.schema.json, references/pr-review.md, examples/checkout-ledger.pr-pack.json (PORT-019).
 
-Changes against the v3.2.0 copy: examples/locales/ru.json moved to locales/ru.json; locales/th.json is new;
-viewer/viewer.css was replaced by viewer/css/ and viewer/fonts.css; eight example inputs are new (checkout-ledger
-architecture, erd and sequence; five drilldown inputs).
+Changes against the v3.3.5 copy: locales/ja.json moved from examples/locales/; locales/pt-BR.json is new and
+examples/locales/fr.partial.json is gone; five example inputs are new (deployment-auto, deployment-grid, web-app-auto,
+web-app-grid, tool-approval); viewer/ lost guided-views, node-outline, route-probe, semantic-lens, css/05-lens and css/06-route,
+and gained direct-edit, sketch-surface, legend-preview and css/17-direct-edit; references/repository-manual.md,
+explainer/image.css and explainer/chunks/ are new; the drawing presets embed the Excalifont font (THIRD_PARTY_NOTICES.md).
 
 Never edit by hand. To update: check out the new tag in C:\projects\archify, re-copy the lists above, run
-`node tools/capture-gate-scripts.mjs`, re-run the capture scripts and the parity suite, port the deltas (the PORT-014 plan,
-`docs/superpowers/plans/2026-12-14-port014-upstream-335.md`, Task 1).
+`node tools/capture-gate-scripts.mjs`, re-run the capture scripts and the parity suite, port the deltas (the PORT-049 plan,
+`docs/superpowers/plans/2026-12-31-port049-upstream-350.md`, Task 1). Delete the old folders first: a copy over them keeps
+files that upstream deleted.
 
-Dependencies: upstream vendors parse5 (`story/vendor/html-parser.mjs`) and parses HTML with it. The port uses AngleSharp
+Dependencies: upstream vendors parse5 7.3.0 (`shared/vendor/html-parser.mjs`; `story/vendor/` up to v3.3.5) and parses HTML with it. The port uses AngleSharp
 1.11.1 in its place (PackageReference in `src/Archify.Net.Core/Archify.Net.Core.csproj`, PORT-028 decision D4 (a)); since
 PORT-029 only for the one-element fragments of `decodeHtmlText`/`decodeHtmlAttr` (`Shared/HtmlFragments.cs`). Both follow
 the WHATWG tokenizer and named-reference table; re-check that on a parse5 bump.

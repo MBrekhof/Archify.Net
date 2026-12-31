@@ -11,8 +11,11 @@
       var label = document.getElementById('focus-label');
       var detail = document.getElementById('focus-detail');
       var kind = document.getElementById('focus-kind');
+      var contextSep = document.getElementById('focus-context-sep');
       var context = document.getElementById('focus-context');
+      var badges = document.getElementById('focus-badges');
       var tag = document.getElementById('focus-tag');
+      var brand = document.getElementById('focus-brand');
       var semanticId = document.getElementById('focus-id');
       var evidence = document.getElementById('focus-evidence');
       var repositoryLink = document.getElementById('focus-repository');
@@ -195,6 +198,7 @@
         }
         var result = reachabilityFor(activeIds[0], direction);
         if (!result || result.nodeIds.length <= 1) return false;
+        if (pinnedRelationshipKey) renderPassport(activeIds[0], svg.querySelector('[data-focus-selected]'));
         clearRelationshipPreview({ clearPin: true });
         clearReachability({ updateUrl: false });
         reachabilityMode = direction;
@@ -348,44 +352,47 @@
         element.textContent = normalized;
         element.hidden = !normalized;
       }
-      function renderSourceEvidence(id) {
+      function renderSourceEvidence(sources) {
         evidenceLinks.textContent = '';
         repositoryLink.removeAttribute('href');
         repositoryLink.removeAttribute('aria-label');
         repositoryLink.textContent = '';
-        var sources = Archify.sourceEvidence.node(id);
         var repository = Archify.sourceEvidence.repository();
         if (!repository || !sources.length) {
           evidence.hidden = true;
           return;
         }
-        repositoryLink.textContent = repository.label + ' @ ' + repository.shortRevision;
+        var revision = sources[0].revision || repository.revision;
+        var shortRevision = revision.slice(0, 7);
+        repositoryLink.textContent = repository.label + ' @ ' + shortRevision;
         if (repository.href) {
-          repositoryLink.href = repository.href;
-          repositoryLink.setAttribute('aria-label', viewerText('viewer.passport.repository.open', { revision: repository.revision }));
+          repositoryLink.href = repository.href.replace(repository.revision, revision);
+          repositoryLink.setAttribute('aria-label', viewerText('viewer.passport.repository.open', { revision: revision }));
         }
         evidence.title = viewerText('viewer.passport.verificationScope');
+        var repoPrefix = (repository.label ? repository.label + ' @ ' + shortRevision + ' · ' : '');
         sources.forEach(function (source) {
           var link = document.createElement(source.href ? 'a' : 'div');
           link.className = 'semantic-passport-source';
+          var lineRange = source.line
+            ? 'L' + source.line + (source.endLine && source.endLine !== source.line ? '–' + source.endLine : '')
+            : '';
+          link.title = repoPrefix + source.path + (lineRange ? ' (' + lineRange + ')' : '');
           if (source.href) {
             link.href = source.href;
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
             link.referrerPolicy = 'no-referrer';
-            link.setAttribute('aria-label', viewerText('viewer.passport.source.open', { path: source.path, revision: repository.shortRevision }));
+            link.setAttribute('aria-label', viewerText('viewer.passport.source.open', { path: source.path, revision: shortRevision }));
           }
-          var name = document.createElement('strong');
-          name.textContent = source.label || source.path.split('/').pop() || source.path;
-          var location = document.createElement('code');
-          location.textContent = source.line
-            ? 'L' + source.line + (source.endLine && source.endLine !== source.line ? '–' + source.endLine : '') + (source.href ? ' ↗' : '')
-            : source.href ? viewerText('viewer.passport.source.openLink') : '';
           var sourcePath = document.createElement('small');
           sourcePath.textContent = source.path;
-          link.appendChild(name);
-          link.appendChild(location);
+          var location = document.createElement('code');
+          location.textContent = lineRange
+            ? lineRange + (source.href ? ' ↗' : '')
+            : source.href ? viewerText('viewer.passport.source.openLink') : '';
           link.appendChild(sourcePath);
+          link.appendChild(location);
           evidenceLinks.appendChild(link);
         });
         evidence.hidden = false;
@@ -611,19 +618,57 @@
       function toggleExplanation() {
         return chip.getAttribute('data-explaining') === 'true' ? !closeExplanation() : openExplanation();
       }
+      if (svg.querySelector('[data-node-detail],[data-edge-detail]')) {
+        nodes().forEach(function (node) {
+          if (node.hasAttribute('data-node-detail')) node.setAttribute('aria-description', node.getAttribute('data-node-detail'));
+        });
+      }
+      function showClaim(node, edge) {
+        var caption = node && node.getAttribute('data-node-sublabel');
+        var value = edge ? edge.getAttribute('data-edge-detail') : node.getAttribute('data-node-detail');
+        detail.classList.toggle('has-claim', !!value);
+        if (value) detail.setAttribute('tabindex', '0');
+        else detail.removeAttribute('tabindex');
+        detail.scrollTop = 0;
+        setPassportValue(detail, [caption, value && caption !== value && !(caption || '').endsWith(' — ' + value) ? value : ''].filter(Boolean).join('\n'));
+      }
+      function resolveNodeTone(node) {
+        if (!node) return 'default';
+        var toneRe = /\bc-(frontend|backend|database|cloud|security|messagebus|external)\b/;
+        var candidates = [node].concat(Array.prototype.slice.call(
+          node.querySelectorAll('rect:not(.c-mask), circle, ellipse, polygon, path')
+        ));
+        for (var i = 0; i < candidates.length; i += 1) {
+          var cls = candidates[i].getAttribute('class') || '';
+          var match = cls.match(toneRe);
+          if (match) return match[1];
+        }
+        var rawKind = (node.getAttribute('data-node-kind') || '').toLowerCase();
+        if (rawKind === 'frontend' || rawKind === 'start' || rawKind === 'active') return 'frontend';
+        if (rawKind === 'backend' || rawKind === 'success') return 'backend';
+        if (rawKind === 'database') return 'database';
+        if (rawKind === 'cloud' || rawKind === 'decision') return 'cloud';
+        if (rawKind === 'security' || rawKind === 'failure') return 'security';
+        if (rawKind === 'messagebus' || rawKind === 'waiting') return 'messagebus';
+        if (rawKind === 'external' || rawKind === 'neutral' || rawKind === 'node') return 'external';
+        return 'default';
+      }
       function renderPassport(id, node) {
         closeExplanation({ restoreFocus: false });
         clearPayload();
+        chip.setAttribute('data-focus-tone', resolveNodeTone(node));
         if (explainBtn) explainBtn.hidden = !explanationFor(id);
-        setPassportValue(detail, node.getAttribute('data-node-sublabel'));
+        showClaim(node);
         setPassportValue(kind, viewerKindLabel(node.getAttribute('data-node-kind') || 'node'));
         setPassportValue(context, node.getAttribute('data-node-context'));
+        if (contextSep) contextSep.hidden = kind.hidden || context.hidden;
         setPassportValue(tag, node.getAttribute('data-node-tag'));
-        setPassportValue(document.getElementById('focus-brand'), node.getAttribute('data-node-brand'));
+        if (brand) setPassportValue(brand, node.getAttribute('data-node-brand'));
+        if (badges) badges.hidden = tag.hidden && (!brand || brand.hidden);
         semanticId.textContent = id;
-        semanticId.hidden = false;
+        semanticId.hidden = true;
         renderDrilldowns(node);
-        renderSourceEvidence(id);
+        renderSourceEvidence(Archify.sourceEvidence.node(id));
       }
       /**
        * 仅允许同目录文件名.html（可选 ?query / #fragment）。
@@ -791,6 +836,7 @@
             from: from,
             to: to,
             direction: direction,
+            detail: edge.getAttribute('data-edge-detail'),
             neighborId: neighborId,
             neighborLabel: neighbor ? nodeLabel(neighbor, neighborId) : neighborId,
             label: edgeLabel || viewerText(direction === 'loop'
@@ -868,15 +914,19 @@
       }
       function renderRelationshipCopyAction() {
         var record = pinnedRelationshipRecord();
+        copyBtn.removeAttribute('data-copy-state');
         if (record && record.id) {
           copyBtn.textContent = viewerText('viewer.passport.copyRelation');
           copyBtn.setAttribute('aria-label', viewerText('viewer.passport.copyPinned'));
+          copyBtn.title = copyBtn.textContent;
         } else if (pinnedRelationshipKey) {
           copyBtn.textContent = viewerText('viewer.passport.copyNode');
           copyBtn.setAttribute('aria-label', viewerText('viewer.passport.copySource'));
+          copyBtn.title = copyBtn.textContent;
         } else {
           copyBtn.textContent = viewerText('viewer.passport.copy');
           copyBtn.setAttribute('aria-label', viewerText('viewer.passport.copy.focus'));
+          copyBtn.title = copyBtn.textContent;
         }
       }
       function relationshipHitGeometry(shape, className) {
@@ -1139,10 +1189,7 @@
         return html.getAttribute('data-embed') === 'true' ||
           html.getAttribute('data-guide-open') === 'true' ||
           container.classList.contains('is-panning') ||
-          (activeIds.length > 0 && !pinnedRelationshipKey) ||
-          svg.hasAttribute('data-route-picking') ||
-          svg.hasAttribute('data-route-active') ||
-          svg.hasAttribute('data-lens-active');
+          (activeIds.length > 0 && !pinnedRelationshipKey);
       }
       function scheduleDirectRelationshipPreview(target) {
         if (directPreviewTimer) window.clearTimeout(directPreviewTimer);
@@ -1200,6 +1247,10 @@
         });
         revealPinnedRelationship(record);
         renderPayload(record);
+        showClaim(null, record.edge);
+        var authoredKey = record.edge.getAttribute('data-edge-authored-index') || record.key;
+        renderSourceEvidence(Archify.sourceEvidence.relationship(authoredKey));
+        placeRelationshipLens();
         if (options.updateUrl !== false && record.id) {
           try { history.replaceState(null, '', location.pathname + location.search + '#relation=' + encodeURIComponent(record.id)); } catch (_) {}
         }
@@ -1235,6 +1286,8 @@
           target.setAttribute('tabindex', index === 0 ? '0' : '-1');
           target.setAttribute('aria-pressed', 'false');
           target.setAttribute('aria-describedby', relationshipHelp.id);
+          var claim = record.edge.getAttribute('data-edge-detail');
+          if (claim) target.setAttribute('aria-description', claim);
           var description = viewerText('viewer.passport.relationship.inspect', {
             index: index + 1,
             total: records.length,
@@ -1261,6 +1314,9 @@
         while (nodeLayer && nodeLayer.parentNode && nodeLayer.parentNode !== svg) nodeLayer = nodeLayer.parentNode;
         if (nodeLayer && nodeLayer.parentNode === svg) svg.insertBefore(relationshipHitOverlay, nodeLayer);
         else svg.appendChild(relationshipHitOverlay);
+        if (Archify.hoverTooltips && typeof Archify.hoverTooltips.sync === 'function') {
+          Archify.hoverTooltips.sync();
+        }
 
         relationshipHitOverlay.addEventListener('pointerdown', function (event) {
           if (event.target.closest('[data-relationship-hit-key]')) event.stopPropagation();
@@ -1358,8 +1414,8 @@
         }
 
         [
-          { id: 'out', label: viewerText('viewer.passport.relationship.group.out') },
           { id: 'in', label: viewerText('viewer.passport.relationship.group.in') },
+          { id: 'out', label: viewerText('viewer.passport.relationship.group.out') },
           { id: 'loop', label: viewerText('viewer.passport.relationship.group.loop') }
         ].forEach(function (group) {
           var items = relationships.filter(function (relationship) { return relationship.direction === group.id; });
@@ -1379,6 +1435,7 @@
             button.setAttribute('data-relationship-key', relationship.key);
             button.setAttribute('data-relationship-from', relationship.from);
             button.setAttribute('data-relationship-to', relationship.to);
+            if (relationship.detail) button.setAttribute('aria-description', relationship.detail);
             if (relationship.id) button.setAttribute('data-relationship-id', relationship.id);
             button.setAttribute('aria-label', viewerText('viewer.passport.relationship.row', {
               group: group.label,
@@ -1669,16 +1726,23 @@
         edges().forEach(function (edge) { edge.removeAttribute('data-focus-match'); });
         closeExplanation({ restoreFocus: false });
         if (explainBtn) explainBtn.hidden = true;
+        chip.removeAttribute('data-focus-tone');
         chip.hidden = true;
         label.textContent = '';
         detail.textContent = '';
         detail.hidden = true;
         kind.textContent = '';
         kind.hidden = true;
+        if (contextSep) contextSep.hidden = true;
         context.textContent = '';
         context.hidden = true;
         tag.textContent = '';
         tag.hidden = true;
+        if (brand) {
+          brand.textContent = '';
+          brand.hidden = true;
+        }
+        if (badges) badges.hidden = true;
         semanticId.textContent = '';
         semanticId.hidden = true;
         evidence.hidden = true;
@@ -1692,8 +1756,10 @@
         upstreamBtn.disabled = true;
         downstreamBtn.disabled = true;
         relationshipList.textContent = '';
+        copyBtn.removeAttribute('data-copy-state');
         copyBtn.textContent = viewerText('viewer.passport.copy');
         copyBtn.setAttribute('aria-label', viewerText('viewer.passport.copy.focus'));
+        copyBtn.title = copyBtn.textContent;
         relationsBtn.textContent = viewerText('viewer.passport.relations');
         relationsBtn.setAttribute('aria-label', viewerText('viewer.passport.relations.show'));
         relationsBtn.setAttribute('aria-expanded', 'false');
@@ -1713,13 +1779,7 @@
 
       function setMany(ids, options) {
         options = options || {};
-        if (Archify.semanticLens && typeof Archify.semanticLens.clearPreview === 'function') Archify.semanticLens.clearPreview();
-        if (Archify.semanticLens && Archify.semanticLens.active()) {
-          Archify.semanticLens.clear({ updateUrl: false, preserveView: true, closePanel: true });
-        }
-        if (options.preserveRoute !== true && Archify.routeProbe && typeof Archify.routeProbe.clear === 'function') {
-          Archify.routeProbe.clear({ updateUrl: false, restoreFocus: false });
-        }
+        if (Archify.legendPreview && typeof Archify.legendPreview.clear === 'function') Archify.legendPreview.clear();
         var nodeList = nodes();
         var byId = Object.create(null);
         nodeList.forEach(function (node) { byId[node.getAttribute('data-node-id')] = node; });
@@ -1798,7 +1858,9 @@
           ? 'relation=' + encodeURIComponent(relationId)
           : 'focus=' + encodeURIComponent(activeIds[0]) + (reachabilityMode ? '&reach=' + reachabilityMode : ''));
         return (value === null ? Promise.resolve(false) : copyReaderText(value)).then(function (copied) {
+          copyBtn.setAttribute('data-copy-state', copied ? 'copied' : 'failed');
           copyBtn.textContent = viewerText(copied ? 'viewer.common.copied' : 'viewer.common.copyFailed');
+          copyBtn.title = copyBtn.textContent;
           copyBtn.setAttribute('aria-label', copied
             ? viewerText(relationId ? 'viewer.passport.copy.pinned.success' : 'viewer.passport.copy.focused.success')
             : viewerText(relationId ? 'viewer.passport.copy.pinned.failed' : 'viewer.passport.copy.focused.failed'));

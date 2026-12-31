@@ -13,6 +13,7 @@
       var fitCards = svg && svg.hasAttribute('data-reader-fit-cards');
       var widthFirstReading = readerFit === 'width-first';
       var automaticSequence = widthFirstReading && svg.hasAttribute('data-sequence-column-fit');
+      var automaticLifecycle = widthFirstReading && svg.hasAttribute('data-lifecycle-layout');
       var readingScroll = widthFirstReading;
       var measuredHeightFit = readerFit === 'intrinsic-height' || widthFirstReading;
       var frame = 0;
@@ -24,8 +25,13 @@
       // from fixed heights alone would widen again and oscillate; only a
       // resize lifts the cap.
       var settledCap = 0;
+      var sequenceShellFloor = 0;
+      var oneScreenRejected = false;
       var WIDE_RATIO = 1.55;
       var MIN_DESKTOP_WIDTH = 1024;
+      var MIN_ONESCREEN_WIDTH = 1024;
+      var MIN_ONESCREEN_HEIGHT = 680;
+      var MAX_ONESCREEN_CARDS_HEIGHT = 180;
       var MIN_READER_WIDTH = 960;
       var MAX_READER_WIDTH = 1920;
       var MAX_AUTOMATIC_SCALE = 1.5;
@@ -36,31 +42,7 @@
         : MIN_PROJECTED_NODE_TEXT_PX;
       var declaredPrimaryText = svg ? parseFloat(svg.getAttribute('data-reader-primary-text') || '') : null;
       var SAFE_BOTTOM_GAP = 12;
-      // The optional right rail uses spare width for notes.
-      var RAIL_MIN_VIEWPORT = 1280;
-      var RAIL_WIDTH = 288;
-      var RAIL_GAP = 20;
-      // A default rail must leave primary node labels comfortably readable;
-      // otherwise it starts collapsed and the reader can still open it.
-      var RAIL_COMFORT_PRIMARY_PX = 12;
-      var railPanel = shell && shell.querySelector('.reader-rail');
       var feedback = document.querySelector('.page-feedback');
-      var railReveal = document.getElementById('rail-reveal');
-      var railCollapse = document.getElementById('rail-collapse');
-      var railPlacement = document.getElementById('rail-placement');
-      var RAIL_COLLAPSED_KEY = 'archify-rail-collapsed';
-      var RAIL_PLACEMENT_KEY = 'archify-rail-placement';
-      // Memory is the page's source of truth; storage only carries the choice
-      // to later artifacts, so a blocked or full localStorage cannot freeze it.
-      var preferences = Object.create(null);
-      function readPreference(key) {
-        if (key in preferences) return preferences[key];
-        try { return localStorage.getItem(key); } catch (_) { return null; }
-      }
-      function writePreference(key, value) {
-        preferences[key] = value;
-        try { localStorage.setItem(key, value); } catch (_) {}
-      }
 
       if (diagram && ratio >= WIDE_RATIO) {
         diagram.setAttribute('data-wide-diagram', 'true');
@@ -137,6 +119,31 @@
           (!window.matchMedia || !window.matchMedia('print').matches)
         );
       }
+      function oneScreenEligible() {
+        return Boolean(
+          shell && diagram && svg &&
+          readerFit === 'intrinsic-height' &&
+          window.innerWidth >= MIN_ONESCREEN_WIDTH &&
+          window.innerHeight >= MIN_ONESCREEN_HEIGHT &&
+          html.getAttribute('data-embed') !== 'true' &&
+          html.getAttribute('data-present') !== 'true' &&
+          html.getAttribute('data-bauify') !== 'on' &&
+          !html.hasAttribute('data-story-active') &&
+          (!window.matchMedia || !window.matchMedia('print').matches)
+        );
+      }
+      function setOneScreen(active) {
+        if (active) {
+          if (html.getAttribute('data-onescreen') !== 'true') html.setAttribute('data-onescreen', 'true');
+        } else if (html.hasAttribute('data-onescreen')) {
+          html.removeAttribute('data-onescreen');
+        }
+      }
+      function resetWidthLimits() {
+        settledCap = 0;
+        sequenceShellFloor = 0;
+        oneScreenRejected = false;
+      }
       function clear() {
         html.style.removeProperty('--archify-reader-width');
         html.style.removeProperty('--archify-diagram-max-width');
@@ -145,10 +152,11 @@
         html.removeAttribute('data-reader-narrow');
         html.removeAttribute('data-reader-layout');
         html.removeAttribute('data-reader-overflow');
-        setRail(false);
+        setOneScreen(oneScreenEligible() && !oneScreenRejected && !widthFirstReading);
         lastWidth = 0;
         automaticAreaHeight = 0;
         settledCap = 0;
+        sequenceShellFloor = 0;
         clearLegend();
       }
       function clearLegend() {
@@ -200,64 +208,57 @@
         }
         if (!legend.hasAttribute('data-reader-legend-corner')) legend.setAttribute('data-reader-legend-corner', '');
       }
-      // Rail modes: "true" docks beside the diagram, "collapsed" leaves only the
-      // reveal control, "overlay" opens a drawer when docking would break the
-      // readable floor, and "bottom" stacks notes and index below the diagram.
-      function setRail(mode) {
-        if (mode) {
-          html.setAttribute('data-reader-rail', mode);
-          html.style.setProperty('--archify-rail-width', RAIL_WIDTH + 'px');
-          html.style.setProperty('--archify-rail-gap', RAIL_GAP + 'px');
-        } else {
-          html.removeAttribute('data-reader-rail');
-          html.style.removeProperty('--archify-rail-width');
-          html.style.removeProperty('--archify-rail-gap');
-        }
-        if (railReveal) railReveal.hidden = mode !== 'collapsed';
-        if (railCollapse) {
-          railCollapse.hidden = mode !== 'true' && mode !== 'overlay';
-          railCollapse.setAttribute('aria-expanded', String(mode === 'true' || mode === 'overlay'));
-        }
-        if (railPlacement) {
-          railPlacement.hidden = !mode || mode === 'collapsed' || (mode === 'bottom' && window.innerWidth < RAIL_MIN_VIEWPORT);
-          railPlacement.setAttribute('data-placement', mode === 'bottom' ? 'bottom' : 'right');
-          railPlacement.setAttribute('aria-label', viewerText(mode === 'bottom' ? 'viewer.rail.right' : 'viewer.rail.bottom'));
-          railPlacement.title = railPlacement.getAttribute('aria-label');
-        }
-      }
-      var outline = document.getElementById('node-outline');
       function hasCards() {
-        return Boolean((cards && cards.children.length && !cards.hidden) || (outline && !outline.hidden));
+        if (cards) {
+          var empty = !cards.children.length;
+          if (empty && !cards.hidden) cards.hidden = true;
+          else if (!empty && cards.hidden && !html.hasAttribute('data-embed') && !html.hasAttribute('data-present')) cards.hidden = false;
+        }
+        return Boolean(cards && cards.children.length && visible(cards));
       }
       function fitBottomCards() {
-        return fitCards && html.getAttribute('data-reader-rail') === 'bottom' && visible(cards);
+        return fitCards && visible(cards);
       }
-      // The diagram can pass containment on its own when bottom notes or the
-      // page colophon sit below the fold. First-screen card fitting is best effort.
+      function pendingNoticeHeight() {
+        var notice = feedback && feedback.querySelector('.archify-update-notice:not([data-header])');
+        if (!visible(notice)) return 0;
+        var gap = feedback ? number(window.getComputedStyle(feedback).rowGap) : 0;
+        return outerHeight(notice) + gap;
+      }
       function belowFold() {
-        return (html.getAttribute('data-reader-rail') === 'bottom' ? outerHeight(railPanel) : 0) +
-          outerHeight(feedback);
-      }
-      // A docked rail may run past a short diagram down to the viewport floor,
-      // so the index uses that space instead of scrolling inside the diagram's
-      // height; it never pushes the page into overflow.
-      function fitDockedRail() {
-        if (html.getAttribute('data-reader-rail') !== 'true' || !railPanel) return;
-        var top = railPanel.getBoundingClientRect().top + window.scrollY;
-        var floor = window.innerHeight - number(window.getComputedStyle(body).paddingBottom) - top;
-        html.style.setProperty('--archify-rail-max', Math.max(diagram.getBoundingClientRect().height, floor) + 'px');
+        var oneScreen = html.getAttribute('data-onescreen') === 'true';
+        if (oneScreen) return pendingNoticeHeight();
+        var notes = readerFit === 'intrinsic-height' && hasCards() ? outerHeight(cards) : 0;
+        return outerHeight(feedback) + notes;
       }
       function chromeMetrics() {
         var bodyStyle = window.getComputedStyle(body);
         var diagramStyle = window.getComputedStyle(diagram);
+        var diagramTop = number(diagramStyle.paddingTop) + number(diagramStyle.borderTopWidth);
         return {
           bodyX: number(bodyStyle.paddingLeft) + number(bodyStyle.paddingRight),
           bodyY: number(bodyStyle.paddingTop) + number(bodyStyle.paddingBottom),
           diagramX: number(diagramStyle.paddingLeft) + number(diagramStyle.paddingRight) +
             number(diagramStyle.borderLeftWidth) + number(diagramStyle.borderRightWidth),
-          diagramY: number(diagramStyle.paddingTop) + number(diagramStyle.paddingBottom) +
-            number(diagramStyle.borderTopWidth) + number(diagramStyle.borderBottomWidth)
+          diagramTop: diagramTop,
+          diagramY: diagramTop + number(diagramStyle.paddingBottom) + number(diagramStyle.borderBottomWidth)
         };
+      }
+      function sequenceContentScale(chrome) {
+        if (!legend || legend.hasAttribute('hidden')) return 0;
+        var style = window.getComputedStyle(legend);
+        if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return 0;
+        // getBBox ignores the temporary corner placement and camera transform.
+        // Measure the stage origin in document coordinates, even when scrolled.
+        var box = legend.getBBox();
+        // Text hinting can move the same baseline by a fraction of a unit as
+        // the SVG resizes. Snap it once in source units to avoid width jitter.
+        var canonicalLegendBottom = Math.round(box.y + box.height - viewBox.y);
+        if (!(box.width > 0 && box.height > 0 && canonicalLegendBottom > 0)) return 0;
+        var diagramContentTop = diagram.getBoundingClientRect().top + window.scrollY + chrome.diagramTop;
+        var available = window.innerHeight - diagramContentTop;
+        if (available < canonicalLegendBottom) return 0;
+        return Math.max(1, (available - SAFE_BOTTOM_GAP) / canonicalLegendBottom);
       }
       // `width` is the diagram's reading width. The page shell never narrows
       // below the desktop reader floor, so a narrow, tall diagram keeps a
@@ -266,24 +267,27 @@
         var rounded = Math.max(Math.ceil(minWidth || 0), Math.round(width));
         var changed = Math.abs(rounded - lastWidth) >= 1;
         lastWidth = rounded;
-        var shellFloor = Math.min(MIN_READER_WIDTH, Math.max(0, window.innerWidth - chromeMetrics().bodyX));
-        html.style.setProperty('--archify-reader-width', Math.max(rounded, shellFloor) + 'px');
-        var railShare = html.getAttribute('data-reader-rail') === 'true' ? RAIL_WIDTH + RAIL_GAP : 0;
-        var diagramWidth = Math.max(1, rounded - railShare - chromeMetrics().diagramX);
-        // The SVG takes the narrower reading width. With first-screen cards,
-        // let the stage follow that SVG's height and leave room for the notes.
+        var chrome = chromeMetrics();
+        var shellFloor = Math.min(MIN_READER_WIDTH, Math.max(0, window.innerWidth - chrome.bodyX));
+        var shellWidth = Math.max(rounded, shellFloor, sequenceShellFloor);
+        html.style.setProperty('--archify-reader-width', shellWidth + 'px');
+        var diagramWidth = Math.max(1, rounded - chrome.diagramX);
+        // The SVG takes the narrower reading width. In one-screen mode the
+        // flex container already reserves header, compact cards, and colophon.
         var automaticWidthCap = measuredHeightFit && viewBox && viewBox.width > 0
           ? viewBox.width * MAX_AUTOMATIC_SCALE : 0;
         var capped = automaticWidthCap > 0 && diagramWidth > automaticWidthCap;
         if (capped) diagramWidth = automaticWidthCap;
-        if (capped && !fitBottomCards()) {
+        var oneScreen = html.getAttribute('data-onescreen') === 'true';
+        var lifecycleFits = automaticLifecycle && diagramWidth / ratio + chrome.diagramY <= automaticAreaHeight;
+        if (capped && !fitBottomCards() && !lifecycleFits) {
           html.style.setProperty('--archify-diagram-min-height', automaticAreaHeight + 'px');
           html.setAttribute('data-reader-area', 'true');
         } else {
           html.style.removeProperty('--archify-diagram-min-height');
           html.removeAttribute('data-reader-area');
         }
-        if (diagramWidth < Math.max(rounded, shellFloor) - railShare - chromeMetrics().diagramX) {
+        if (diagramWidth < shellWidth - chrome.diagramX) {
           html.style.setProperty('--archify-diagram-max-width', diagramWidth + 'px');
           html.setAttribute('data-reader-narrow', 'true');
         } else {
@@ -299,18 +303,26 @@
         settleFrame = requestAnimationFrame(function () {
           settleFrame = 0;
           if (!eligible() || !lastWidth) return;
-          fitDockedRail();
+          var oneScreen = html.getAttribute('data-onescreen') === 'true';
+          var noticeReserve = oneScreen ? pendingNoticeHeight() : 0;
+          if (oneScreen && ((hasCards() && outerHeight(cards) > MAX_ONESCREEN_CARDS_HEIGHT) ||
+              Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - noticeReserve > window.innerHeight + 1)) {
+            oneScreenRejected = true;
+            setOneScreen(false);
+            schedule();
+            return;
+          }
           var overflow = Math.max(
             document.documentElement.scrollHeight,
             document.body.scrollHeight
           ) - window.innerHeight - belowFold();
           // visual-check fails any page whose rounded-up height exceeds the
           // viewport, so even a 1px remainder must be reduced or declared.
-          if (overflow > 0 && !readingScroll && lastWidth > Math.ceil(minWidth)) {
+          if (overflow > 0 && !oneScreen && !readingScroll && lastWidth > Math.ceil(minWidth)) {
             applyWidth(Math.max(minWidth, lastWidth - overflow * ratio - 4), minWidth);
             settledCap = lastWidth;
             html.setAttribute('data-reader-overflow', 'reduced');
-          } else if (overflow > 0) {
+          } else if (overflow > 0 && !oneScreen) {
             html.setAttribute('data-reader-overflow', 'authored');
           } else {
             html.removeAttribute('data-reader-overflow');
@@ -324,6 +336,7 @@
           return null;
         }
         var chrome = chromeMetrics();
+        hasCards();
         var viewportCap = Math.max(0, window.innerWidth - chrome.bodyX);
         // Sequence first-screen fitting preserves source text sizes instead
         // of shrinking to the shared hard readability floor.
@@ -347,51 +360,62 @@
           minWidth = Math.min(readableMinimumWidth, viewportCap);
         }
         var primaryWidth = primaryReadingWidth();
-        var railExtra = RAIL_WIDTH + RAIL_GAP;
-        var mode = null;
-        // Notes default below the diagram; the right rail is the reader's
-        // opt-in and needs a wide viewport.
-        if (hasCards() && (readPreference(RAIL_PLACEMENT_KEY) !== 'right' || window.innerWidth < RAIL_MIN_VIEWPORT)) {
-          mode = 'bottom';
-        } else if (hasCards()) {
-          var fitsReadable = readableMinimumWidth + railExtra <= maxWidth;
-          var comfortWidth = labelWidth(RAIL_COMFORT_PRIMARY_PX);
-          var comfortable = fitsReadable && (!comfortWidth || comfortWidth + chrome.diagramX + railExtra <= maxWidth);
-          var collapsedPreference = readPreference(RAIL_COLLAPSED_KEY);
-          if (collapsedPreference === '1' || (collapsedPreference !== '0' && !comfortable)) mode = 'collapsed';
-          else mode = fitsReadable ? 'true' : 'overlay';
+        var oneScreenCandidate = oneScreenEligible() && !widthFirstReading;
+        var bottomFit = oneScreenCandidate && !oneScreenRejected &&
+          !(hasCards() && outerHeight(cards) > MAX_ONESCREEN_CARDS_HEIGHT);
+        var wantOneScreen = bottomFit;
+        setOneScreen(wantOneScreen);
+        if (oneScreenCandidate && hasCards() && outerHeight(cards) > MAX_ONESCREEN_CARDS_HEIGHT) {
+          oneScreenRejected = true;
         }
-        // Height-fit families with notes below the fold may shrink to their
-        // readable floor. Width-first families choose their reading width
-        // below and retain page scrolling instead.
-        if (mode === 'bottom') primaryWidth = 0;
+        // Keep primaryWidth independent of width-sensitive card height and
+        // oneScreenRejected so fallback cannot oscillate between reader widths.
+        if (oneScreenCandidate) primaryWidth = 0;
         if (primaryWidth > 0) minWidth = Math.max(minWidth, Math.min(maxWidth, primaryWidth + chrome.diagramX));
-        var docked = mode === 'true';
-        setRail(mode);
         chrome = chromeMetrics();
-        if (docked) minWidth = Math.min(maxWidth, minWidth + railExtra);
-        // Keep the index outside the height budget. If cards need more room
-        // than the readable width permits, they can continue below the fold.
-        var stackedBelow = mode === 'bottom' || docked ? 0 : outerHeight(cards);
-        if (fitBottomCards()) {
-          minWidth = Math.max(minWidth, Math.min(maxWidth, readableWidth));
-          stackedBelow = outerHeight(cards) + number(window.getComputedStyle(railPanel).marginTop);
-        }
-        var fixedHeight = chrome.bodyY + chrome.diagramY + SAFE_BOTTOM_GAP +
-          outerHeight(header) + stackedBelow;
+        var cardsHeight = wantOneScreen && hasCards() ? outerHeight(cards) : 0;
+        var feedbackHeight = wantOneScreen ? Math.max(0, outerHeight(feedback) - pendingNoticeHeight()) : 0;
+        var shellGap = wantOneScreen ? number(window.getComputedStyle(shell).rowGap || window.getComputedStyle(shell).gap) : 0;
+        var fixedHeight = wantOneScreen
+          ? chrome.bodyY + chrome.diagramY + outerHeight(header) + shellGap +
+            (cardsHeight ? cardsHeight + shellGap : 0) + feedbackHeight
+          : chrome.bodyY + chrome.diagramY + SAFE_BOTTOM_GAP + outerHeight(header);
         var availableSvgHeight = Math.max(1, window.innerHeight - fixedHeight);
-        var desiredWidth = availableSvgHeight * ratio + chrome.diagramX + (docked ? railExtra : 0);
+        // Never squish or letterbox an SVG below its hard readability floor
+        // to force one-screen framing. If the minimum readable height exceeds
+        // the remaining viewport height, fall back to natural page scroll.
+        if (wantOneScreen && ratio > 0 && (minWidth - chrome.diagramX) / ratio > availableSvgHeight + 1) {
+          oneScreenRejected = true;
+          wantOneScreen = false;
+          setOneScreen(false);
+          chrome = chromeMetrics();
+          fixedHeight = chrome.bodyY + chrome.diagramY + SAFE_BOTTOM_GAP + outerHeight(header);
+          availableSvgHeight = Math.max(1, window.innerHeight - fixedHeight);
+        }
+        var diagramChromeX = chrome.diagramX;
+        var desiredWidth = availableSvgHeight * ratio + diagramChromeX;
         // Compact automatic sequences fit the first screen without shrinking
         // their authored text. Longer sequences retain reading width and page
         // scroll; other width-first families keep their existing strategy.
-        // Body and stage padding already bound the actual viewport. The
-        // optional bottom gap may yield to the source-text floor; otherwise
-        // a late header reflow can select an enlarged, scrolling diagram
-        // even though its original size still fits the screen.
-        var sequenceFits = automaticSequence && Math.min(desiredWidth + SAFE_BOTTOM_GAP * ratio, maxWidth) >=
-          readableWidth + (docked ? railExtra : 0);
+        var sourceWidth = readableWidth;
+        var sourceWidthFits = automaticSequence && sourceWidth <= maxWidth;
+        var sequenceFits = sourceWidthFits && desiredWidth + SAFE_BOTTOM_GAP * ratio >= sourceWidth;
         readingScroll = widthFirstReading && !sequenceFits;
-        if (readingScroll) desiredWidth = maxWidth;
+        if (readingScroll) {
+          desiredWidth = maxWidth;
+          // Let the dock and notes scroll when the canonical legend and all
+          // messages above it can still fit at source size or larger.
+          if (sourceWidthFits) {
+            settledCap = 0;
+            var maxContentScale = sequenceContentScale(chrome);
+            if (maxContentScale >= 1) {
+              // Keep the header wide through settling. Otherwise the title
+              // can rewrap and alternate between full-stage and content fit.
+              sequenceShellFloor = maxWidth;
+              desiredWidth = Math.min(maxWidth, Math.floor(viewBox.width * maxContentScale + diagramChromeX));
+            }
+          }
+        }
         // Only a binding enlargement cap needs a separate normal reader area.
         // Uncapped diagrams keep their existing natural height and Chrome fit.
         automaticAreaHeight = availableSvgHeight + chrome.diagramY;
@@ -439,7 +463,7 @@
       archifyLayoutOwners.reader = { schedule: schedule, pending: layoutPending, snapshot: stableSnapshot };
 
       window.addEventListener('resize', function () {
-        settledCap = 0;
+        resetWidthLimits();
         schedule();
       }, { passive: true });
       window.addEventListener('load', schedule, { once: true });
@@ -448,40 +472,20 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule).catch(function () {});
       if (typeof ResizeObserver === 'function') {
         var resizeObserver = new ResizeObserver(schedule);
-        [header, cards].forEach(function (element) { if (element) resizeObserver.observe(element); });
+        [header, cards, feedback].forEach(function (element) { if (element) resizeObserver.observe(element); });
       }
       if (typeof MutationObserver === 'function') {
-        var contentObserver = new MutationObserver(schedule);
+        var contentObserver = new MutationObserver(function (records) {
+          var external = records.some(function (record) {
+            return !(record.target === cards && record.type === 'attributes' && record.attributeName === 'hidden');
+          });
+          if (!external) return;
+          oneScreenRejected = false;
+          schedule();
+        });
         if (cards) contentObserver.observe(cards, { attributes: true, childList: true, subtree: true });
-        contentObserver.observe(html, { attributes: true, attributeFilter: ['data-embed', 'data-present'] });
+        contentObserver.observe(html, { attributes: true, attributeFilter: ['data-embed', 'data-present', 'data-story-active', 'data-bauify'] });
       }
-      // Reader choices persist across artifacts; a resize-style remeasure
-      // applies them without reloading.
-      function chooseRail(key, value) {
-        writePreference(key, value);
-        settledCap = 0;
-        schedule();
-      }
-      function collapseRail() {
-        chooseRail(RAIL_COLLAPSED_KEY, '1');
-        if (railReveal) requestAnimationFrame(function () { try { railReveal.focus({ preventScroll: true }); } catch (_) {} });
-      }
-      if (railReveal) railReveal.addEventListener('click', function () { chooseRail(RAIL_COLLAPSED_KEY, '0'); });
-      if (railCollapse) railCollapse.addEventListener('click', collapseRail);
-      if (railPlacement) railPlacement.addEventListener('click', function () {
-        var toBottom = html.getAttribute('data-reader-rail') !== 'bottom';
-        if (!toBottom) writePreference(RAIL_COLLAPSED_KEY, '0');
-        chooseRail(RAIL_PLACEMENT_KEY, toBottom ? 'bottom' : 'right');
-      });
-      document.addEventListener('keydown', function (event) {
-        if (event.isComposing || event.keyCode === 229) return;
-        if (event.key === 'Escape' && html.getAttribute('data-reader-rail') === 'overlay') collapseRail();
-      });
-      document.addEventListener('pointerdown', function (event) {
-        if (html.getAttribute('data-reader-rail') !== 'overlay' || !railPanel) return;
-        if (!railPanel.contains(event.target) && !(railReveal && railReveal.contains(event.target))) chooseRail(RAIL_COLLAPSED_KEY, '1');
-      });
-      if (typeof ResizeObserver === 'function' && railPanel) new ResizeObserver(schedule).observe(railPanel);
       schedule();
 
       return {

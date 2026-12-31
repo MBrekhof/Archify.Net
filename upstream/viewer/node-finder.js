@@ -54,10 +54,10 @@
         return count;
       }
 
-      var items = Array.prototype.map.call(svg.querySelectorAll('[data-node-id]'), function (node) {
+      function itemFor(node) {
         var id = node.getAttribute('data-node-id');
         var label = node.getAttribute('data-node-label') || (node.getAttribute('aria-label') || id).replace(/^Focus\s+/, '');
-        var text = (node.textContent || '').replace(/\s+/g, ' ').trim();
+        var text = [node.textContent, node.getAttribute('data-node-detail')].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
         var sublabel = node.getAttribute('data-node-sublabel') || '';
         var context = node.getAttribute('data-node-context') || '';
         var tag = node.getAttribute('data-node-tag') || '';
@@ -80,7 +80,25 @@
           search: (id + ' ' + label + ' ' + type + ' ' + sublabel + ' ' + context + ' ' + tag + ' ' + sourceSearch + ' ' + text).toLowerCase() + ' ' + brand.toLowerCase(),
           node: node
         };
+      }
+
+      var items = Array.from(svg.querySelectorAll('[data-node-id]'), itemFor);
+      var detailedEdges = new Map();
+      svg.querySelectorAll('[data-edge-key][data-edge-detail]').forEach(function (edge) {
+        var key = edge.getAttribute('data-edge-key');
+        var endpoints = edge.getAttribute('data-edge-from') + ' → ' + edge.getAttribute('data-edge-to');
+        var label = edge.getAttribute('data-edge-label') || endpoints;
+        var id = '#' + (edge.getAttribute('data-edge-id') || (Number(key) + 1));
+        var value = edge.getAttribute('data-edge-detail');
+        detailedEdges.set(id, { id: id, key: key, label: label, type: 'relationship', links: 1,
+          sublabel: value, context: endpoints, search: [label, id, endpoints, value].join(' ').toLowerCase() });
       });
+      function refreshNode(node) {
+        var index = items.findIndex(item => item.node === node);
+        if (index < 0) return;
+        items[index] = itemFor(node);
+        if (!panel.hidden) render(input.value);
+      }
 
       function resultButtons() {
         return Array.prototype.slice.call(results.querySelectorAll('.node-finder-result'));
@@ -88,9 +106,6 @@
 
       function resolveContext(options) {
         var requested = options && options.context ? options.context : null;
-        if (!requested && Archify.routeProbe && typeof Archify.routeProbe.finderContext === 'function') {
-          requested = Archify.routeProbe.finderContext();
-        }
         if (!requested) return defaultContext();
         var resolved = defaultContext();
         Object.keys(requested).forEach(function (key) { resolved[key] = requested[key]; });
@@ -98,7 +113,7 @@
       }
 
       function availableItems() {
-        if (!context.allowedIds) return items.slice();
+        if (!context.allowedIds) return context.kind === 'focus' ? items.concat(Array.from(detailedEdges.values())) : items.slice();
         return items.filter(function (item) { return context.allowedIds.indexOf(item.id) !== -1; });
       }
 
@@ -111,21 +126,13 @@
       }
 
       function select(id) {
+        var edge = detailedEdges.get(id);
+        if (edge && context.kind === 'focus') {
+          close({ restoreFocus: false });
+          return Archify.focus.inspectRelationship(edge.key, { toggle: false });
+        }
         var item = items.find(function (candidate) { return candidate.id === id; });
         if (!item) return false;
-        // The Node Index also calls select() while the Finder is closed.
-        // Only the live Route phase determines whether this picks an endpoint.
-        var routeProbe = Archify.routeProbe;
-        var routeMode = routeProbe && routeProbe.active();
-        if (routeMode === 'source' || routeMode === 'target') {
-          if (!routeProbe.choose(id)) return false;
-          if (routeProbe.active() === 'target' && Archify.view && typeof Archify.view.reveal === 'function') {
-            Archify.view.reveal([id], { includeNeighbors: true, reason: 'route-pick' });
-          }
-          close({ restoreFocus: false });
-          try { item.node.focus({ preventScroll: true }); } catch (_) { try { item.node.focus(); } catch (_) {} }
-          return true;
-        }
         if (Archify.view && typeof Archify.view.reset === 'function') Archify.view.reset({ automatic: true });
         Archify.focus.set(id, { toggle: false });
         if (Archify.view && typeof Archify.view.reveal === 'function') {
@@ -151,11 +158,7 @@
             : context.kind === 'focus'
               ? viewerCount('viewer.finder.link', item.links)
               : String(item.links);
-          var action = context.kind === 'route-source'
-            ? viewerText('viewer.finder.result.routeStart', { label: item.label })
-            : context.kind === 'route-target'
-              ? viewerText('viewer.finder.result.routeTarget', { label: item.label, links: badge })
-              : viewerCount('viewer.finder.result.focus', item.links, { label: item.label });
+          var action = viewerCount('viewer.finder.result.focus', item.links, { label: item.label });
           button.setAttribute('aria-label', action);
 
           var name = document.createElement('strong');
@@ -185,16 +188,12 @@
 
       function open(options) {
         if (html.getAttribute('data-embed') === 'true') return false;
-        if (Archify.semanticLens && typeof Archify.semanticLens.clearPreview === 'function') Archify.semanticLens.clearPreview();
+        if (Archify.legendPreview && typeof Archify.legendPreview.clear === 'function') Archify.legendPreview.clear();
         if (Archify.exportMenu && Archify.exportMenu.isOpen()) Archify.exportMenu.close(false);
-        if (Archify.semanticLens && Archify.semanticLens.isOpen()) Archify.semanticLens.close({ restoreFocus: false });
         context = resolveContext(options || {});
         applyContext();
         panel.hidden = false;
         trigger.setAttribute('aria-expanded', 'true');
-        if (context.kind.indexOf('route-') === 0 && Archify.routeProbe && typeof Archify.routeProbe.finderOpening === 'function') {
-          Archify.routeProbe.finderOpening();
-        }
         input.value = '';
         render('');
         requestAnimationFrame(function () { input.focus(); });
@@ -203,13 +202,10 @@
 
       function close(options) {
         options = options || {};
-        var routeContext = context.kind.indexOf('route-') === 0;
         panel.hidden = true;
         trigger.setAttribute('aria-expanded', 'false');
         input.value = '';
-        if (routeContext && Archify.routeProbe && typeof Archify.routeProbe.finderClosed === 'function') {
-          Archify.routeProbe.finderClosed({ restoreFocus: options.restoreFocus !== false });
-        } else if (options.restoreFocus !== false) {
+        if (options.restoreFocus !== false) {
           trigger.focus();
         }
       }
@@ -260,6 +256,7 @@
 
       render('');
       return {
+        refreshNode: refreshNode,
         open: open,
         close: close,
         toggle: toggle,

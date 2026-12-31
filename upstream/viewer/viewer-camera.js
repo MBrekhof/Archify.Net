@@ -16,6 +16,9 @@
       var cameraTransaction = null;
       var clipFrame = 0;
       var resizeFrame = 0;
+      var lastClampedSvgWidth = 0;
+      var lastClampedSvgHeight = 0;
+      var lastClampedContainerWidth = 0;
       var autoScrollUntil = 0;
       var originalFlowHeight = container.style.getPropertyValue('height');
       var originalFlowHeightPriority = container.style.getPropertyPriority('height');
@@ -190,6 +193,7 @@
           var rendered = sampleRenderedState();
           syncPageFlow(rendered);
           clipToViewport(rendered);
+          if (Archify.directEdit && Archify.directEdit.active()) Archify.directEdit.schedulePosition();
           if (Archify.radar && Archify.radar.isOpen()) Archify.radar.sync();
           if (Archify.readerLayout && typeof Archify.readerLayout.syncLegend === 'function') Archify.readerLayout.syncLegend();
           if (!cameraSettled(rendered)) clipFrame = requestAnimationFrame(sample);
@@ -198,6 +202,9 @@
       }
       function apply() {
         clamp();
+        lastClampedSvgWidth = svg.clientWidth || 0;
+        lastClampedSvgHeight = svg.clientHeight || 0;
+        lastClampedContainerWidth = container.clientWidth || 0;
         svg.style.transform = 'translate(' + state.x + 'px,' + state.y + 'px) scale(' + state.scale + ')';
         svg.setAttribute('data-view-scale', String(state.scale));
         syncViewportClip();
@@ -290,9 +297,6 @@
         state.mode = 'manual';
         apply();
         renderControls();
-        if (Archify.routeProbe && Archify.routeProbe.isJourneyPlaying && Archify.routeProbe.isJourneyPlaying()) {
-          Archify.routeProbe.pauseJourney({ preserveElapsed: true, reason: reason || 'manual' });
-        }
       }
       function zoom(next, options) {
         options = options || {};
@@ -386,13 +390,25 @@
         }
         return wanted;
       }
+      // getBBox omits the group's own transform. Cancel the root viewport
+      // transform so edits are measured in diagram units at any camera zoom.
+      function diagramBounds(node) {
+        try {
+          const box = node.getBBox();
+          const matrix = svg.getCTM().inverse().multiply(node.getCTM());
+          const x = box.x, y = box.y, right = x + box.width, bottom = y + box.height;
+          const corners = [[x, y], [right, y], [right, bottom], [x, bottom]]
+            .map(([cx, cy]) => new DOMPoint(cx, cy).matrixTransform(matrix));
+          const xs = corners.map(point => point.x), ys = corners.map(point => point.y);
+          const left = Math.min(...xs), top = Math.min(...ys);
+          return new DOMRect(left, top, Math.max(...xs) - left, Math.max(...ys) - top);
+        } catch (_) { return null; }
+      }
       function boxesFor(ids, includeNeighbors) {
         var wanted = semanticIds(ids, includeNeighbors);
         return Array.prototype.slice.call(svg.querySelectorAll('[data-node-id]'))
           .filter(function (node) { return wanted[node.getAttribute('data-node-id')]; })
-          .map(function (node) {
-            try { return node.getBBox(); } catch (_) { return null; }
-          })
+          .map(diagramBounds)
           .filter(Boolean);
       }
       function frameDesktop(ids, options) {
@@ -430,13 +446,6 @@
         if (chip && !chip.hidden) {
           var lensEnd = chip.offsetLeft + chip.offsetWidth + 24 - (svg.offsetLeft || 0);
           left = Math.max(left, Math.min(svgWidth * 0.42, lensEnd));
-        }
-        var routeReceipt = document.getElementById('route-probe');
-        if (routeReceipt && !routeReceipt.hidden && routeReceipt.hasAttribute('data-route-journey')) {
-          var receiptTop = routeReceipt.offsetTop;
-          var receiptBottom = receiptTop + routeReceipt.offsetHeight;
-          if (receiptTop < svgHeight / 2) top = Math.max(top, receiptBottom + 24);
-          else bottom = Math.min(bottom, receiptTop - 24);
         }
         if (right <= left || bottom <= top) return false;
         var maxScale = options.maxScale || (options.includeNeighbors ? 1.9 : 2.15);
@@ -563,7 +572,8 @@
       outBtn.addEventListener('click', function () { zoom(state.scale - 0.25); });
       resetBtn.addEventListener('click', reset);
       container.addEventListener('pointerdown', function (event) {
-        if (state.scale <= 1 || event.button !== 0 || event.target.closest('.diagram-nav, .focus-chip, .node-finder, .diagram-guide, .overview-map, .route-probe, .semantic-lens') || event.target.closest('[data-node-id]') || event.target.closest('[data-relationship-hit-key]')) return;
+        if (state.scale <= 1 || event.button !== 0 || event.target.closest('.diagram-nav, .focus-chip, .node-finder, .diagram-guide, .overview-map')) return;
+        if (event.target.closest('[data-node-id], [data-relationship-hit-key]') && !document.documentElement.hasAttribute('data-edit-pan')) return;
         interruptCamera();
         drag = { startX: event.clientX, startY: event.clientY, x: state.x, y: state.y, moved: false };
         container.classList.add('is-panning');
@@ -593,7 +603,23 @@
       // Observe their resulting sizes; the SVG remains intrinsically sized, so
       // the outer flow height cannot feed back into its camera base.
       if (typeof ResizeObserver === 'function') {
-        var flowObserver = new ResizeObserver(function () { syncPageFlow(sampleRenderedState()); });
+        var flowObserver = new ResizeObserver(function () {
+          if (state.scale < 1 && (
+            (svg.clientWidth || 0) !== lastClampedSvgWidth ||
+            (svg.clientHeight || 0) !== lastClampedSvgHeight ||
+            (container.clientWidth || 0) !== lastClampedContainerWidth
+          )) {
+            if (!resizeFrame) {
+              resizeFrame = requestAnimationFrame(function () {
+                resizeFrame = 0;
+                if (state.mode === 'semantic') syncSemantic();
+                else apply();
+              });
+            }
+            return;
+          }
+          syncPageFlow(sampleRenderedState());
+        });
         flowObserver.observe(svg);
         flowObserver.observe(container);
       }
@@ -612,6 +638,7 @@
         zoomIn: function () { zoom(state.scale + 0.25); },
         zoomOut: function () { zoom(state.scale - 0.25); },
         reset: reset,
+        diagramBounds: diagramBounds,
         reveal: reveal,
         centerAt: centerAt,
         logicalViewport: logicalViewport,
