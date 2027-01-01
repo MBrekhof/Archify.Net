@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "StageWord0 StageWord1 StageWord2 StageWord3 StageWord4 StageWord5 StageWord6 StageWord7 StageWord8 StageWord9"
+    },
+    {
+      "label": "Process"
+    },
+    {
+      "label": "Store"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "web",
+      "stage": 0,
+      "type": "backend",
+      "label": "web"
+    },
+    {
+      "id": "app",
+      "stage": 0,
+      "type": "backend",
+      "label": "app"
+    },
+    {
+      "id": "save",
+      "stage": 1,
+      "type": "backend",
+      "label": "save"
+    },
+    {
+      "id": "auth",
+      "stage": 1,
+      "type": "backend",
+      "label": "auth"
+    },
+    {
+      "id": "db",
+      "stage": 2,
+      "type": "backend",
+      "label": "db"
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "web",
+      "to": "save",
+      "label": "Draft"
+    },
+    {
+      "id": "f1",
+      "from": "app",
+      "to": "save",
+      "label": "Values"
+    },
+    {
+      "id": "f2",
+      "from": "app",
+      "to": "auth",
+      "label": "Key"
+    },
+    {
+      "id": "f3",
+      "from": "web",
+      "to": "auth",
+      "label": "Session"
+    },
+    {
+      "id": "f4",
+      "from": "save",
+      "to": "db",
+      "label": "Records"
+    }
+  ]
+}

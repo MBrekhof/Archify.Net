@@ -501,6 +501,12 @@ Out of scope, each on its own card: of Code Analysis the subcommands other than 
   the repair (the text output has it). The port puts the repaired copy in the recorded one's place. Checked against a scratch
   copy of upstream with the same change: 6,500 random ERDs give equal receipts. Pinned by
   `ErdTests.Verified_grid_repair_reaches_the_receipt`. Upstream issue to follow.
+- *A dataflow with a fan of four or more incoming flows can end in a TypeError (UPSTREAM-023, found in PORT-062 on v3.5.0):* a
+  showcase dataflow without authored rows is compiled without its route metrics when no other row order is left to try (a stage
+  that already fills all five rows, for example). `chooseFanLayout` then compares its candidates with that drawing and reads
+  `before.budget.maxBends` of undefined; the render ends with `internal/unclassified`. The port measures the finished drawing
+  first. Checked against a scratch copy of upstream with the same change. Pinned by
+  `DataflowHelperTests.Four_sources_into_one_target_draw_when_no_row_order_is_left_to_try`. Upstream issue to follow.
 - *Class legend swatch without its marker (PORT-026):* a legend swatch draws its kind's plain marker (`cl-open`,
   `cl-diamond-filled`, ...), but `renderMarkerDefs` defines a marker only for the relationships it draws. When every
   relationship of a kind is change-marked (only `cl-open-added` and the like are defined), or `legend.mode: all` lists a kind

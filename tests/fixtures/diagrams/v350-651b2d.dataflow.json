@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "A"
+    },
+    {
+      "label": "B"
+    },
+    {
+      "label": "C"
+    },
+    {
+      "label": "D"
+    },
+    {
+      "label": "E"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "capture",
+      "stage": 0,
+      "type": "backend",
+      "label": "capture"
+    },
+    {
+      "id": "etl",
+      "stage": 1,
+      "type": "backend",
+      "label": "etl"
+    },
+    {
+      "id": "sessions",
+      "stage": 1,
+      "type": "backend",
+      "label": "sessions"
+    },
+    {
+      "id": "summarise",
+      "stage": 1,
+      "type": "backend",
+      "label": "summarise"
+    },
+    {
+      "id": "summary",
+      "stage": 1,
+      "type": "backend",
+      "label": "summary"
+    },
+    {
+      "id": "compose",
+      "stage": 2,
+      "type": "backend",
+      "label": "compose"
+    },
+    {
+      "id": "report",
+      "stage": 2,
+      "type": "backend",
+      "label": "report"
+    },
+    {
+      "id": "hours",
+      "stage": 2,
+      "type": "backend",
+      "label": "hours"
+    },
+    {
+      "id": "fold",
+      "stage": 3,
+      "type": "backend",
+      "label": "fold"
+    },
+    {
+      "id": "day",
+      "stage": 3,
+      "type": "backend",
+      "label": "day"
+    },
+    {
+      "id": "plans",
+      "stage": 3,
+      "type": "backend",
+      "label": "plans"
+    },
+    {
+      "id": "draft",
+      "stage": 3,
+      "type": "backend",
+      "label": "draft"
+    },
+    {
+      "id": "preview",
+      "stage": 3,
+      "type": "backend",
+      "label": "preview"
+    },
+    {
+      "id": "timeline",
+      "stage": 4,
+      "type": "backend",
+      "label": "timeline"
+    },
+    {
+      "id": "logs",
+      "stage": 4,
+      "type": "backend",
+      "label": "logs"
+    },
+    {
+      "id": "editor",
+      "stage": 4,
+      "type": "backend",
+      "label": "editor"
+    },
+    {
+      "id": "progress",
+      "stage": 4,
+      "type": "backend",
+      "label": "progress"
+    }
+  ],
+  "flows": [
+    {
+      "id": "branch100",
+      "from": "capture",
+      "to": "etl",
+      "label": "Data"
+    },
+    {
+      "id": "branch99",
+      "from": "etl",
+      "to": "sessions",
+      "label": "Data"
+    },
+    {
+      "id": "branch98",
+      "from": "sessions",
+      "to": "summarise",
+      "label": "Data"
+    },
+    {
+      "id": "branch97",
+      "from": "sessions",
+      "to": "compose",
+      "label": "Data"
+    },
+    {
+      "id": "branch96",
+      "from": "summary",
+      "to": "compose",
+      "label": "Data"
+    },
+    {
+      "id": "branch95",
+      "from": "compose",
+      "to": "report",
+      "label": "Data"
+    },
+    {
+      "id": "branch94",
+      "from": "compose",
+      "to": "hours",
+      "label": "Data"
+    },
+    {
+      "id": "branch93",
+      "from": "report",
+      "to": "hours",
+      "label": "Data"
+    },
+    {
+      "id": "branch92",
+      "from": "report",
+      "to": "fold",
+      "label": "Data"
+    },
+    {
+      "id": "branch91",
+      "from": "hours",
+      "to": "fold",
+      "label": "Data"
+    },
+    {
+      "id": "branch90",
+      "from": "plans",
+      "to": "fold",
+      "label": "已确认本地计划"
+    },
+    {
+      "id": "branch89",
+      "from": "day",
+      "to": "fold",
+      "label": "此前任务摘要"
+    },
+    {
+      "id": "branch88",
+      "from": "fold",
+      "to": "day",
+      "label": "Data"
+    },
+    {
+      "id": "branch87",
+      "from": "day",
+      "to": "timeline",
+      "label": "Data"
+    },
+    {
+      "id": "branch86",
+      "from": "hours",
+      "to": "timeline",
+      "label": "Data"
+    },
+    {
+      "id": "branch85",
+      "from": "sessions",
+      "to": "timeline",
+      "label": "Data"
+    },
+    {
+      "id": "branch84",
+      "from": "day",
+      "to": "draft",
+      "label": "Data"
+    },
+    {
+      "id": "branch83",
+      "from": "plans",
+      "to": "draft",
+      "label": "Data"
+    },
+    {
+      "id": "branch82",
+      "from": "draft",
+      "to": "logs",
+      "label": "Data"
+    },
+    {
+      "id": "branch81",
+      "from": "logs",
+      "to": "editor",
+      "label": "Data"
+    },
+    {
+      "id": "branch80",
+      "from": "day",
+      "to": "preview",
+      "label": "Data"
+    },
+    {
+      "id": "branch79",
+      "from": "plans",
+      "to": "preview",
+      "label": "Data"
+    },
+    {
+      "id": "branch78",
+      "from": "preview",
+      "to": "editor",
+      "label": "Data"
+    },
+    {
+      "id": "branch77",
+      "from": "editor",
+      "to": "progress",
+      "label": "Data"
+    }
+  ]
+}

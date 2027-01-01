@@ -2,8 +2,8 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// dataflow-repairs.mjs at v3.3.5: nodeEditPreservesLabels and createDataflowRepairs (addReferenceRepairs,
-// addVerifiedStageRowRepair, addPresentationRepair), with compileRepairCandidate (dataflow-compiler.mjs:46-49). One
+// dataflow-repairs.mjs at v3.5.0: nodeEditPreservesLabels and createDataflowRepairs (addReferenceRepairs,
+// addVerifiedStageRowRepair, addPresentationRepair), with compileRepairCandidate (dataflow-compiler.mjs). One
 // instance per failed top-level compileDataflow; `options` is ctx (template, sourceEvidence), the authored dataflow
 // (ctx.Diagram), the quality profile and the CLI's verifier. The failed compile's `error.visibleLegend`,
 // `error.measureNodeEditGeometry` and `error.referenceLabelGeometry` travel in Exception.Data (DataflowProposals.cs).
@@ -33,12 +33,22 @@ internal sealed class DataflowRepairs(RenderContext ctx, JsonObject dataflow, st
         finally { DataflowModelRecorder.Current.Value = saved; }
     }
 
-    // :15-27 nodeEditPreservesLabels.
-    internal static bool NodeEditPreservesLabels(DataflowCompilation.NodeEditGeometry before, DataflowCompilation.NodeEditGeometry after)
+    // nodeEditPreservesLabels; `before` is null when no baseline was routed.
+    internal static bool NodeEditPreservesLabels(DataflowCompilation.NodeEditGeometry? before, DataflowCompilation.NodeEditGeometry after)
     {
         foreach (var pair in after.ArrowheadMasks)
         {
-            if (!before.ArrowheadMasks.Contains(pair)) return false;
+            if (before?.ArrowheadMasks.Contains(pair) != true) return false;
+        }
+        // Failed row assignment has no routed baseline to compare against.
+        if (before is null)
+        {
+            // Standard SVG checks allow warnings, but a suggested slot must keep
+            // every label clear of other routes and separate incoming arrowheads.
+            var routed = after.RoutedRelations();
+            if (Geometry.CollectArrowheadCollisions(routed).Count > 0 || Geometry.CollectLabelRouteClearance(after.Labels, routed, 4).Count > 0) return false;
+            return after.PinnedLabels.Entries.All(entry => RouteCrossings.PinnedLabelFitsNewRoute(entry.Key,
+                new PinnedLabelScene<int>(entry.Value.Rect, entry.Value.Distance, after.Paths), entry.Value.HalfStroke, DataflowCompilation.Layout.MaxOwnRouteDistance));
         }
         foreach (var (index, label) in before.PinnedLabels.Entries)
         {
@@ -51,11 +61,11 @@ internal sealed class DataflowRepairs(RenderContext ctx, JsonObject dataflow, st
         return true;
     }
 
-    // dataflow-compiler.mjs:46-49 compileRepairCandidate: `compileDataflowScene({ ...options, dataflow })` with the probe's
+    // compileRepairCandidate: `compileDataflowScene({ ...options, dataflow })` with the probe's
     // discoverFixes: false. `verifier` is what the caller's options carry (addEndpointSideRepair's do, addReferenceRepairs' do not).
     internal Func<RenderContext, IRepairCompiled?> CompileRepairCandidate(DataflowSvgVerifier? verifier) => candidateCtx =>
         new RepairCompiled(Unrecorded(() =>
-            new DataflowCompiler(candidateCtx, candidateCtx.Diagram, qualityProfile, verifier, discoverFixes: false).CompileDataflowScene()));
+            new DataflowCompiler(candidateCtx, candidateCtx.Diagram, qualityProfile, verifier, discoverFixes: false).CompileDataflowScene()!));
 
     // `{ renderSvg, referenceLabelGeometry, endpointRoute }`: no hasVisibleLegend key.
     sealed class RepairCompiled(DataflowCompilation.Result result) : IRepairCompiled
@@ -66,7 +76,7 @@ internal sealed class DataflowRepairs(RenderContext ctx, JsonObject dataflow, st
         public Archify.Net.EndpointRoute EndpointRoute(int index) => result.EndpointRoute!(index);
     }
 
-    // :30-52 addReferenceRepairs.
+
     internal void AddReferenceRepairs(ArchifyDiagnosticException error)
     {
         var diagnostics = error.Diagnostics;
@@ -99,7 +109,7 @@ internal sealed class DataflowRepairs(RenderContext ctx, JsonObject dataflow, st
 
     sealed record RowEdit(int Index, double Row);
 
-    // :54-174 addVerifiedStageRowRepair.
+
     internal void AddVerifiedStageRowRepair(ArchifyDiagnosticException error)
     {
         var diagnostics = error.Diagnostics;
@@ -142,7 +152,7 @@ internal sealed class DataflowRepairs(RenderContext ctx, JsonObject dataflow, st
             {
                 var result = ctx.Diagnostics.WithIsolatedRecording(() => Unrecorded(() =>
                     new DataflowCompiler(ctx.ForCandidate(patched), patched, qualityProfile, null, discoverFixes: false, measureNodeEditGeometry: true)
-                        .CompileDataflowScene()));
+                        .CompileDataflowScene()!));
                 return (!visibleLegend || result.Svg.Contains(" data-legend=\"\"", StringComparison.Ordinal))
                     && NodeEditPreservesLabels(baseline, result.NodeEditGeometry!)
                     && verifyRenderedSvg!(result.Svg, patched, complete: true);
@@ -260,7 +270,7 @@ internal sealed class DataflowRepairs(RenderContext ctx, JsonObject dataflow, st
             + ". Then run finalize for browser verification");
     }
 
-    // :176-314 addPresentationRepair.
+
     internal void AddPresentationRepair(ArchifyDiagnosticException error)
     {
         if (verifyRenderedSvg is null || error.Data["measureNodeEditGeometry"] is not Func<DataflowCompilation.NodeEditGeometry> measureNodeEditGeometry
@@ -290,7 +300,7 @@ internal sealed class DataflowRepairs(RenderContext ctx, JsonObject dataflow, st
                     DiagramLoader.ValidateCrossCollectionContracts(ctx.Type, candidate, ctx.Diagnostics);
                     EngineeringProfiles.Validate(ctx.Type, candidate, ctx.Diagnostics);
                     var result = Unrecorded(() => new DataflowCompiler(ctx.ForCandidate(candidate), candidate, qualityProfile, verifyRenderedSvg,
-                        discoverFixes: false, measureNodeEditGeometry: true).CompileDataflowScene());
+                        discoverFixes: false, measureNodeEditGeometry: true).CompileDataflowScene()!);
                     return (!visibleLegend || result.Svg.Contains(" data-legend=\"\"", StringComparison.Ordinal))
                         && NodeEditPreservesLabels(baseline, result.NodeEditGeometry!)
                         && verifyRenderedSvg(result.Svg, candidate, complete: true, onViewportHeightIssue);

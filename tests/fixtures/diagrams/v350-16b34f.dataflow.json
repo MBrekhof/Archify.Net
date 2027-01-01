@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Input"
+    },
+    {
+      "label": "Transform"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "issue",
+      "stage": 0,
+      "row": 1,
+      "type": "backend",
+      "label": "issue"
+    },
+    {
+      "id": "query",
+      "stage": 0,
+      "row": 0,
+      "type": "backend",
+      "label": "query"
+    },
+    {
+      "id": "vault",
+      "stage": 1,
+      "row": 1,
+      "type": "backend",
+      "label": "vault"
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "issue",
+      "to": "vault",
+      "label": "Write"
+    },
+    {
+      "id": "f1",
+      "from": "vault",
+      "to": "issue",
+      "label": "Read"
+    },
+    {
+      "id": "f2",
+      "from": "query",
+      "to": "vault",
+      "label": "Key"
+    },
+    {
+      "id": "f3",
+      "from": "vault",
+      "to": "query",
+      "label": "Reply"
+    }
+  ]
+}

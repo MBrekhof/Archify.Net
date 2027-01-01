@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Input"
+    },
+    {
+      "label": "Transform"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "resolve",
+      "stage": 0,
+      "type": "backend",
+      "label": "resolve"
+    },
+    {
+      "id": "save",
+      "stage": 0,
+      "type": "backend",
+      "label": "save"
+    },
+    {
+      "id": "read",
+      "stage": 1,
+      "type": "backend",
+      "label": "read"
+    },
+    {
+      "id": "library",
+      "stage": 1,
+      "type": "backend",
+      "label": "library"
+    },
+    {
+      "id": "exporter",
+      "stage": 1,
+      "type": "backend",
+      "label": "exporter"
+    },
+    {
+      "id": "rpc",
+      "stage": 1,
+      "type": "backend",
+      "label": "rpc"
+    },
+    {
+      "id": "reply",
+      "stage": 2,
+      "type": "backend",
+      "label": "reply"
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "resolve",
+      "to": "save",
+      "label": "Data"
+    },
+    {
+      "id": "f1",
+      "from": "read",
+      "to": "library",
+      "label": "Data"
+    },
+    {
+      "id": "f2",
+      "from": "read",
+      "to": "exporter",
+      "label": "Data"
+    },
+    {
+      "id": "f3",
+      "from": "read",
+      "to": "rpc",
+      "label": "Data"
+    },
+    {
+      "id": "f4",
+      "from": "save",
+      "to": "rpc",
+      "label": "Data"
+    },
+    {
+      "id": "f5",
+      "from": "rpc",
+      "to": "reply",
+      "label": "Data"
+    }
+  ]
+}

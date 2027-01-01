@@ -1,0 +1,448 @@
+6220 outcomes, 427 unreached
+## CrowdedTracks 26 of 159
+   15 F blocks is null
+   15 T blocks(entry.Value.Points[0])
+   15 F blocks(entry.Value.Points[0])
+   16 T blocks(entry.Value.Points[^1])
+   37 F bottom <= plan.Height - Layout.StageBottomPad - 6
+   50 T points[0].Y != points[1].Y
+   51 T points[1].X != points[2].X
+   99 T points[0].X != points[1].X
+   99 T points[2].X != points[3].X
+   99 T points[4].X != points[5].X
+   109 T !Geometry.PortHasCornerClearance(to, sides.ToSide, new(x, end.Y))
+   110 T Occupied(routes, to.Id, sides.ToSide, flow, point => Math.Abs(x - point.X) < Spacing)
+   110 B continue;
+   139 T candidate.Width > plan.Width
+   140 T candidate.Bends > plan.Bends
+   141 T candidate.TouchingTurns > plan.TouchingTurns
+   141 T candidate.MergedTurns > plan.MergedTurns
+   145 T route.Stretch > 1.5
+   145 T route.Length > plan.Routes!.Get(option.Flow)!.Length + removed * 160
+   145 B continue;
+   147 T remaining.Count == overlaps.Count
+   147 T remaining.Count > overlaps.Count
+   148 T !ReturnRouting.ClearsTurns(plan, candidate, saved)
+   148 B continue;
+   150 T DataflowTracks.DetachedFlowLabels(candidate.Routes, 0).Any(flow => !prior.Has(flow))
+   161 F plan.RowPlan is not null
+## DataflowCompiler 134 of 1246
+   107 F retry.HasLegend
+   152 F candidate.HasLegend
+   175 T after is null
+   175 B return false;
+   178 F inletPair.All(after.CrossedFlows!.Has)
+   182 T DataflowTracks.InletShaftClearance(a, after.Routes!.Get(a)!.Points, b, after.Routes.Get(b)
+   182 B return false;
+   186 T after.Height > before.Height
+   191 F after.Crossings == 0
+   191 T outside!.Over is not null
+   201 T path.Bends > Math.Max(2, prior.Bends)
+   201 T inletPair!.Any(f => f.From() == flow.From())
+   201 F inletPair!.Any(f => f.From() == flow.From())
+   201 B return false;
+   206 T path.Points.Any(p => p.Y < bottom + 4)
+   206 B return false;
+   213 T path.Rect?.Lines is not null
+   213 T prior.Rect?.Lines is null
+   213 F prior.Rect?.Lines is null
+   213 B return false;
+   244 F PreservesRouting(result.Routing, alternate.Routing, compareRows: true)
+   245 T !result.HasLegend
+   245 F alternate.HasLegend
+   245 F Verified(alternate)
+   292 T after.CrowdedInlet
+   294 T !roomy.HasLegend
+   297 F after.Crossings > 0
+   298 F pair.Any(f => f.From() == entry.Key.From())
+   297 F after.Routes!.Entries.Any(entry => entry.Value.Bends > 2 && pair.Any(f => f.From() == entr
+   305 T narrowInlet is not null
+   305 B return narrowInlet;
+   327 F verifyRenderedSvg is not null
+   341 T tested.Count >= (Layout.RowTops.Length - 1) * 2
+   341 B return false;
+   362 T verifyRenderedSvg is null
+   367 F verifyRenderedSvg is not null
+   380 F nodes.Count <= 24
+   389 F nodes.Count <= 24
+   413 T rows is null
+   413 B return null;
+   444 B return null;
+   454 T plan.TouchingTurns > 0
+   455 T plan.Height == prior.Height
+   456 T !ReturnRouting.ClearsTurns(prior, plan, minimumSaved)
+   457 F before.HasLegend
+   457 T !next.HasLegend
+   458 F plan.Crossings > 0
+   459 T plan.CrossedFlows!.Get(over!)?.Any(flow => ReferenceEquals(flow, crossover)) != true
+   459 B return null;
+   461 T plan.Bends > prior.Bends + 2
+   461 B return null;
+   472 T plan.ClearsHeadings?.Invoke(route) != true
+   472 B return null;
+   473 T route.Stretch > (lanes?.Get(flow)?.Wrap is not null ? 3 : 1.35)
+   474 T route.Rect?.Lines is not null
+   474 T previous.Rect?.Lines is null
+   474 F previous.Rect?.Lines is null
+   483 T before.Routing is null
+   483 T fans is null
+   483 B return null;
+   489 T !next.HasLegend
+   489 B return null;
+   493 T a.X != b.X
+   493 T a.Height != b.Height
+   493 T a.Width != b.Width
+   503 T distribute is null
+   508 T next.Budget!.MaxBends > 4
+   508 T next.MaxStretch > 2
+   509 T plan.MergedTurns > 0
+   509 T plan.TouchingTurns > 0
+   509 T SharedCorridorCount(plan) > 0
+   510 T plan.Routes!.Values.Count(route => route.Bends == 0) * 2 < plan.Routes.Count
+   512 F loose.Count > 0
+   513 T DetachedFlowLabels(plan).Count > 0
+   518 T unshifted is not null
+   519 T chosen.Routing is null
+   520 F compact.Crossings < chosen.Crossings
+   520 F compact.Bends <= chosen.Bends
+   521 F compact.Budget!.MaxBends <= chosen.Budget!.MaxBends
+   521 F compact.Distance <= chosen.Distance * 1.08
+   522 T !chosen.HasLegend
+   522 F compact.HasLegend
+   528 F next.Routing is not null
+   565 B return null;
+   578 F next.HasLegend
+   595 T !visibleLegend
+   595 F compact.HasLegend
+   611 F scene.HasLegend
+   632 F model is null
+   646 B return false;
+   664 F after.HasLegend
+   670 F unshifted is null
+   679 F ordered is not null
+   691 T original is null
+   714 T alternative is null
+   742 F plan.Channels?.Has(flow) != true
+   775 T crossing?.Has(flow) == true
+   775 T crossing.Get(flow).ToSide is "left" or "right"
+   775 F crossing.Get(flow).ToSide is "left" or "right"
+   802 F after.Bends <= 2
+   802 F after.Length <= before.Length * 1.38
+   846 T candidate.MergedTurns > baseline.MergedTurns
+   846 T candidate.TouchingTurns > baseline.TouchingTurns
+   847 T candidate.Crossings > baseline.Crossings
+   848 T candidate.Crossings > baseline.Crossings - 2
+   849 T candidate.Counterflows.Count > baseline.Counterflows.Count
+   852 T DetachedFlowLabels(candidate, gap).Any(flow => !before.Has(flow))
+   852 B continue;
+   868 T baseline.Routes is null
+   908 T candidate.TouchingTurns > baseline.TouchingTurns
+   909 T !ReturnRouting.ClearsTurns(baseline, candidate)
+   930 T channels.Keys.Any(flow => !local.Has(flow))
+   1008 T !Fits(candidate, baseline)
+   1008 T candidate.Height > baseline.Height
+   1009 T candidate.TouchingTurns > baseline.TouchingTurns
+   1009 T candidate.MergedTurns > baseline.MergedTurns
+   1010 T candidate.CrossedPairs!.Entries.Any(entry => entry.Value > baseline.CrossedPairs!.Get(entr
+   1012 F unresolved.Count < pending.Count
+   1012 F unresolved.All(pending.Has)
+   1029 T !automaticTracks
+   1033 T next is null
+   1038 F loose.Count > 0
+   1039 F loose.Count > 0
+   1041 F verified(scene)
+   1063 T candidate.TouchingTurns > baseline.TouchingTurns
+   1063 T !ReturnRouting.ClearsTurns(baseline, candidate, 2)
+   1075 T next is null
+   1076 T candidate.TouchingTurns > baseline.TouchingTurns
+   1076 T candidate.MergedTurns > baseline.MergedTurns
+   1078 T !ReturnRouting.ClearsTurns(baseline, candidate)
+   1363 F capture is not null
+   1384 T route.Rect is null
+   1384 F !Geometry.RectsOverlap(route.Rect, heading, 4)
+   1385 F SegmentsOf(route.Points).All(segment => !Geometry.SegmentIntersectsRect(segment, heading, 
+## DataflowLabels 12 of 271
+   41 F Truthy(other.Str("label"))
+   53 F !ReferenceEquals(outside?.Flow, flow)
+   53 F !ReferenceEquals(outside?.Over, flow)
+   54 F !ReferenceEquals(turn?.Out, flow)
+   54 F !ReferenceEquals(turn?.Back, flow)
+   55 F trackSides.Has(flow)
+   55 F trackSides.Get(flow) == (lane.FromSide, lane.ToSide)
+   126 F points[1].X == points[2].X
+   157 F side is 1 or -1
+   157 F other[0].X == other[1].X
+   165 F probe is null
+   187 F points[0].Y == points[1].Y
+## DataflowLayout 18 of 255
+   72 F index >= 0
+   133 F pinned < branches.Count
+   151 T stages.Count == 0
+   179 T attached.Count == 0
+   181 T !stacks.Any(other => new[] { upper.Row(), next, last.Row() }.All(row => other.Any(n => n.R
+   181 B continue;
+   217 T dataflow.AuthoredViewBox
+   217 T stages.Count == 0
+   218 T n.ContainsKey("width")
+   226 B return null;
+   236 T rect is null
+   236 B continue;
+   261 T previous.Get(flow)!.Rect?.Lines is not null
+   297 T routes.Get(outside!.Flow)?.Rect is not { Lines: null }
+   297 B return null;
+   347 B return null;
+   367 T points[0].X != points[1].X
+   452 F tops.Has(node.Str("id") ?? "undefined")
+## DataflowModelRecorder 48 of 48
+   97 T current is not null
+   97 F current is not null
+   97 B current["label"] = kind;
+   98 T current is not null
+   98 F current is not null
+   98 B current["ink"] = clear;
+   102 T compareRows
+   102 F compareRows
+   129 T returnedNull
+   129 F returnedNull
+   154 T !(candidate.Height <= baseline.Height + 36)
+   154 F !(candidate.Height <= baseline.Height + 36)
+   153 T !(candidate.Width <= baseline.Width)
+   153 F !(candidate.Width <= baseline.Width)
+   160 T !(route.Bends <= b.Bends)
+   160 F !(route.Bends <= b.Bends)
+   160 B { rejected = new() { ["rejected"] = "bends", ["flow"] = recorder.FlowIndex(flow) }; break;
+   161 T !(route.Stretch <= Math.Max(1.35, b.Stretch) + 0.0001)
+   161 F !(route.Stretch <= Math.Max(1.35, b.Stretch) + 0.0001)
+   161 B { rejected = new() { ["rejected"] = "stretch", ["flow"] = recorder.FlowIndex(flow) }; brea
+   155 T rejected is null
+   155 F rejected is null
+   165 T !withinCrossingBudget(candidate)
+   165 F !withinCrossingBudget(candidate)
+   164 T !(after.Length <= before.Length * 1.38)
+   164 F !(after.Length <= before.Length * 1.38)
+   164 T !(after.Bends <= 2)
+   164 F !(after.Bends <= 2)
+   171 T accepted
+   171 F accepted
+   171 T (judged is JsonValue) != accepted
+   171 F (judged is JsonValue) != accepted
+   171 B throw new InvalidOperationException($"dataflow-model: verdict {Js.Stringify(judged)}, port
+   189 T t.Approach
+   189 F t.Approach
+   191 T t.Parallel
+   191 F t.Parallel
+   191 T t.Reverse
+   191 F t.Reverse
+   192 T b.Internal
+   192 F b.Internal
+   195 T p.SplitCorners
+   195 F p.SplitCorners
+   204 T key == "sides"
+   204 F key == "sides"
+   204 T value is not null
+   204 F value is not null
+   204 B json[key] = value is JsonObject sides && key == "sides" ? sides : Plan(value);
+## DataflowProposals 20 of 443
+   35 B return false;
+   42 T owner == index
+   43 T gap + 0.0001 < RouteCrossings.DrawnPathRectClearance(before.Paths.Get(other)!, previous, 4
+   43 B return false;
+   59 T distance > Math.Max(Layout.MaxOwnRouteDistance, prevDistance)
+   102 F capture is not null
+   102 F routable.Count <= 48
+   114 F routing is not null
+   125 F Has(e.flow.Str("from"))
+   125 F Has(e.flow.Str("to"))
+   302 T DataflowTracks.RelayDiagonals(other, flow, nodes, routable)
+   341 F direct > 0
+   398 T Math.Abs(x - other.X) < Layout.LabelInset
+   398 T Math.Abs(x - (other.X + other.Width)) < Layout.LabelInset
+   398 T compositionFrames.Any(other => Math.Abs(x - other.X) < Layout.LabelInset || Math.Abs(x - (
+   398 B continue;
+   479 T Length(points) > 1.5 * Length([points[0], points[^1]])
+   539 T direction == 0
+   556 F Length(points) < route.Length
+   612 T !Geometry.RouteHonorsEndpointSides(points, sides.FromSide, sides.ToSide)
+## DataflowRouting 4 of 491
+   263 F ReferenceEquals(exchanges.Get(pair[0].Flow!), pair[1].Flow)
+   332 F index == Math.Floor(index)
+   347 F probe is null
+   958 B continue;
+## DataflowSvg 2 of 77
+   100 F nodeSteps.Has(node.Id)
+   132 F rect is not null
+## DataflowTracks 29 of 699
+   40 T label is null
+   40 B continue;
+   68 T string.IsNullOrEmpty(flow.Str("label"))
+   70 F !string.IsNullOrEmpty(other.Str("label"))
+   137 F !string.IsNullOrEmpty(flow.Str("label"))
+   211 F id != source.Id
+   213 F !reached.Contains(flow.To())
+   261 F fan.Count == 4
+   271 T entry.Value.Sides.ToSide == side
+   281 F bRow == 1
+   284 F !Busy(a.Id, "top")
+   284 F !Busy(b.Id, side)
+   288 T Busy(b.Id, toSide)
+   288 B continue;
+   295 F next.Stage() == bStage + 1
+   295 F next.Row() - bRow == bRow - aRow
+   327 F span > 0
+   358 T a.Stage == b.Stage
+   437 T from is null
+   437 T to is null
+   449 T y < Layout.DiagramAreaTop
+   451 T Geometry.SegmentIntersectsRect(s, n, Layout.TrackGap)
+   450 T across.Any(n => segments.Where((s, i) => !((n == from && i == 0) || (n == to && i == 2)) &
+   480 T from is null
+   498 T items.Count != 2
+   499 T node.Stage() != peer.Stage()
+   504 T opposite is null
+   512 T !double.IsFinite(v)
+   524 F Math.Abs(item.Peer.Cy - node.Cy) >= 32
+## DataflowValidation 4 of 41
+   20 T !Geometry.IsFinitePoint(J.Coord(pair[0]), J.Coord(pair[1]))
+   20 B continue;
+   22 F Math.Abs(point.Y - p.Y) <= 0.0001
+   301 F Truthy(flow.Str("label"))
+## Geometry 1 of 8
+   1323 F hit.Label.FlowLabel
+## IncomingFans 15 of 276
+   21 T stacks.Count == 0
+   24 T stack.Count == 0
+   34 F a.Stage() < b.Stage()
+   37 T links.Count != flows.Count
+   37 B return null;
+   65 T stacks.Count == 0
+   76 T hubs.Get(hub) != peer.Stage()
+   82 T stack.Any(node => !branches.Has(node))
+   82 B return null;
+   99 F rightward
+   99 F rightward
+   120 F branches.Count <= 8
+   158 F alternate is not null
+   159 F alternate.Where((node, i) => node.Row() != reflected[i].Row()).Any()
+   277 T !Geometry.RouteHonorsEndpointSides(path, fromSide, toSide)
+## JointLabelRouting 6 of 174
+   52 T from is null
+   52 T to is null
+   54 F next >= 0
+   54 F next == Math.Floor(next)
+   101 F p.Y >= 0
+   145 T own is null
+## LabelCapacity 6 of 101
+   50 F first != '\0'
+   62 T Js.Trim(a) == ""
+   62 T Js.Trim(b) == ""
+   62 T !Js.IsSpace(a[^1])
+   102 F lines.All(line => Js.Trim(line) != "")
+   203 T top < 4
+## LabelOwnership 16 of 180
+   32 T terminal
+   32 T x != endX
+   32 B yield break;
+   43 F Math.Abs(endX - x) >= 2 * inset
+   57 F current is 1 or -1
+   57 F center >= Math.Min(y, endY)
+   57 F center <= Math.Max(y, endY)
+   82 F Math.Abs(endY - y) >= height + departure + approach
+   98 F !LabelCapacity.StartsWithPunctuation(lines[1])
+   100 F shape.Width < width
+   107 F shape.Width + 2 * margin <= Math.Abs(endX - x)
+   126 F points.Count == 4
+   126 F points[1].Y == points[2].Y
+   145 T rect.X < 0
+   145 T rect.X + rect.Width > viewBox[0]
+   146 T rect.Y + rect.Height > viewBox[1] - Layout.StageBottomPad
+## OrderedLanes 41 of 773
+   64 T n == 0
+   98 T row.Count < 2
+   139 T middle.Any(IsLane)
+   187 B return null;
+   236 T stacks.Count == 0
+   307 F to == wrap!.From()
+   330 F f.To() == to
+   437 F span(f) > 0
+   486 F stage.Get(f.To()) == outlet + 1
+   503 F to == outlet
+   504 F Math.Abs(from - to) == 1
+   506 F to == from + 1
+   506 F Outer(a) != Outer(b)
+   523 T !stage.Has(f.From())
+   523 T !stage.Has(f.To())
+   523 T flows.Any(f => !stage.Has(f.From()) || !stage.Has(f.To()))
+   523 B yield break;
+   582 B continue;
+   591 T peak - last > 1
+   591 B continue;
+   600 T pitch < first.Height / 2 + Layout.LabelH + 4
+   600 B continue;
+   632 F reach != 0
+   674 F fromSide != "top"
+   674 T toSide != "top"
+   674 F toSide != "top"
+   681 F local
+   686 F local
+   686 T wrap == "left"
+   686 F wrap == "left"
+   687 F local
+   687 T wrap == "right"
+   687 F wrap == "right"
+   694 F reach != 0
+   702 T dy == 0
+   702 T Math.Abs(dy) > spacing
+   702 B continue;
+   704 T Math.Abs(n.Cy - sink.Cy - dy) < (n.Height + sink.Height) / 2 + Layout.TrackGap
+   703 T nodes.Values.Any(n => n != sink && n.Stage() == sink.Stage() && Math.Abs(n.Cy - sink.Cy - 
+   704 B continue;
+   712 B pair.From = start with { Y = start.Y + dy };
+## ReturnRouting 9 of 159
+   73 T a.X != start.X
+   73 T d.X != end.X
+   73 T b.X != c.X
+   74 T peer[3].X != b.X
+   75 T side * (end.X - peer[0].X) <= 0
+   78 T intrudesNode(flow, next)
+   79 T !crossingFlows(flow, next).All(supportsAutomaticCrossover)
+   92 T (a[0].Y - b[3].Y) * (a[3].Y - b[0].Y) <= 0
+   183 F current.Baseline.Routes.Get(pair.Second)!.Points.Count == 6
+## RowBypasses 13 of 379
+   53 T !index.ContainsKey(flow.From())
+   73 T spread is null
+   73 B return null;
+   95 T Distance(b) != 0
+   119 F reflected.Where((node, i) => node.Row() != rows[i].Row()).Any()
+   332 F b.Bends <= a.Bends
+   343 F b.Width <= a.Width + Layout.LabelH
+   343 F b.Height <= a.Height + RowPitch + Layout.LabelH
+   372 F next.TotalDetour <= prev.TotalDetour + Layout.ColGap
+   389 T !after.HasLegend
+   390 T route.Sides.FromSide != outside.Side
+   390 T route.Sides.ToSide != outside.Side
+   390 B return false;
+## StageRows 14 of 263
+   223 T ++probes == MaxPlacementProbes
+   223 B break;
+   255 F flows.Count <= 48
+   257 F !f.ContainsKey("toSide")
+   269 T flows.Count > 48
+   418 T !indices.Has(fromId)
+   570 T next.Count == 0
+   570 B return null;
+   578 F candidates[tip] is not null
+   582 F bottom >= 2
+   592 F candidate[i] >= 0
+   592 F candidate[i] < boxes.Count
+   593 T !canPlace(box, verified)
+   593 B return null;
+## ThroughLanes 9 of 162
+   78 F other.Left < edge.Left
+   78 F edge.Left < other.Right
+   78 F longs.Count(other => other.Left < edge.Left && edge.Left < other.Right) >= 2
+   90 T branches.Contains(edge.From)
+   90 T longs.Any(e => e.To == edge.To)
+   90 F longs.Any(e => e.To == edge.To)
+   167 B break;
+   196 T a == b
+   196 B continue;

@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Random flow",
+    "output": "random.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden",
+      "entries": {
+        "database": {
+          "label": "Main flow"
+        },
+        "security": {
+          "label": "持久存储"
+        },
+        "default": {
+          "label": "Asynchronous deferred replication path"
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "label": "Storage and governance"
+    },
+    {
+      "label": "Consumption"
+    },
+    {
+      "label": "Process"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "frontend",
+      "label": "Dashboards",
+      "stage": 0,
+      "sublabel": "实时处理"
+    },
+    {
+      "id": "n1",
+      "type": "frontend",
+      "label": "Cache",
+      "stage": 1,
+      "sublabel": "near real time",
+      "tag": "v2"
+    },
+    {
+      "id": "n2",
+      "type": "backend",
+      "label": "Feature Store",
+      "stage": 1,
+      "tag": "v2"
+    },
+    {
+      "id": "n3",
+      "type": "external",
+      "label": "Support Desk",
+      "stage": 1
+    },
+    {
+      "id": "n4",
+      "type": "frontend",
+      "label": "Warehouse",
+      "stage": 2,
+      "sublabel": "实时处理"
+    },
+    {
+      "id": "n5",
+      "type": "cloud",
+      "label": "CRM",
+      "stage": 2,
+      "sublabel": "daily batch, partitioned by tenant"
+    }
+  ],
+  "flows": [
+    {
+      "from": "n1",
+      "to": "n4",
+      "variant": "emphasis",
+      "label": "personally identifiable customer records"
+    },
+    {
+      "from": "n2",
+      "to": "n4",
+      "variant": "security",
+      "label": "consent decision"
+    },
+    {
+      "from": "n3",
+      "to": "n4",
+      "variant": "security",
+      "label": "order.created"
+    },
+    {
+      "from": "n0",
+      "to": "n3",
+      "variant": "security",
+      "label": "order.created"
+    }
+  ],
+  "cards": []
+}

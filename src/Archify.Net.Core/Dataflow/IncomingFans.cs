@@ -331,6 +331,9 @@ internal static class IncomingFans
 
     public static Result? ChooseFanLayout(RenderContext ctx, Result? before, FanSeeds seeds, Func<IReadOnlyList<JsonObject>, Result?> render)
     {
+        // Known deviation (docs/deviations.md, UPSTREAM-023): without rows to reorder the scene was compiled without its metrics,
+        // and upstream stops with a TypeError on `before.budget.maxBends`.
+        if (before is { Budget: null }) before = before.Measured();
         (int Overlaps, int Loose, int Turns, int Straight)? measured = before is null ? null : MeasureFan(before);
         if (measured is { Overlaps: 0 } && (seeds.PinnedRows || before!.Crossings < 3)) return null;
         Result? best = null;

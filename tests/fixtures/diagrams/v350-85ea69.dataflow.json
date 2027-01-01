@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Input"
+    },
+    {
+      "label": "Transform"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "stage": 0,
+      "row": 2,
+      "type": "backend",
+      "label": "client"
+    },
+    {
+      "id": "lookup",
+      "stage": 0,
+      "row": 1,
+      "type": "backend",
+      "label": "lookup"
+    },
+    {
+      "id": "check",
+      "stage": 0,
+      "row": 0,
+      "type": "backend",
+      "label": "check"
+    },
+    {
+      "id": "store",
+      "stage": 1,
+      "row": 1,
+      "type": "backend",
+      "label": "store"
+    },
+    {
+      "id": "cache",
+      "stage": 1,
+      "row": 0,
+      "type": "backend",
+      "label": "cache"
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "lookup",
+      "to": "store",
+      "label": "Lookup"
+    },
+    {
+      "id": "f1",
+      "from": "store",
+      "to": "check",
+      "label": "Keys"
+    },
+    {
+      "id": "f2",
+      "from": "client",
+      "to": "cache",
+      "label": "Verify"
+    }
+  ]
+}

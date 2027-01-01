@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Stage 0"
+    },
+    {
+      "label": "Stage 1"
+    },
+    {
+      "label": "Stage 2"
+    },
+    {
+      "label": "Stage 3"
+    },
+    {
+      "label": "Stage 4"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "in",
+      "stage": 0,
+      "type": "backend",
+      "label": "in"
+    },
+    {
+      "id": "both",
+      "stage": 0,
+      "type": "backend",
+      "label": "both"
+    },
+    {
+      "id": "get",
+      "stage": 0,
+      "type": "backend",
+      "label": "get"
+    },
+    {
+      "id": "write",
+      "stage": 1,
+      "type": "backend",
+      "label": "write"
+    },
+    {
+      "id": "read",
+      "stage": 1,
+      "type": "backend",
+      "label": "read"
+    },
+    {
+      "id": "check",
+      "stage": 2,
+      "type": "backend",
+      "label": "check"
+    },
+    {
+      "id": "notify",
+      "stage": 2,
+      "type": "backend",
+      "label": "notify"
+    },
+    {
+      "id": "db",
+      "stage": 3,
+      "type": "backend",
+      "label": "db"
+    },
+    {
+      "id": "retry",
+      "stage": 3,
+      "type": "backend",
+      "label": "retry"
+    },
+    {
+      "id": "error",
+      "stage": 4,
+      "type": "backend",
+      "label": "error"
+    },
+    {
+      "id": "out",
+      "stage": 4,
+      "type": "backend",
+      "label": "out"
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "in",
+      "to": "write",
+      "label": "File record"
+    },
+    {
+      "id": "f1",
+      "from": "both",
+      "to": "write",
+      "label": "File record"
+    },
+    {
+      "id": "f2",
+      "from": "both",
+      "to": "read",
+      "label": "File record"
+    },
+    {
+      "id": "f3",
+      "from": "get",
+      "to": "read",
+      "label": "File record"
+    },
+    {
+      "id": "f4",
+      "from": "write",
+      "to": "check",
+      "label": "File record"
+    },
+    {
+      "id": "f5",
+      "from": "check",
+      "to": "db",
+      "label": "File record"
+    },
+    {
+      "id": "f6",
+      "from": "check",
+      "to": "retry",
+      "label": "File record"
+    },
+    {
+      "id": "f7",
+      "from": "retry",
+      "to": "error",
+      "label": "File record"
+    },
+    {
+      "id": "f8",
+      "from": "db",
+      "to": "read",
+      "label": "File record"
+    },
+    {
+      "id": "f9",
+      "from": "write",
+      "to": "notify",
+      "label": "File record"
+    },
+    {
+      "id": "f10",
+      "from": "read",
+      "to": "notify",
+      "label": "File record"
+    },
+    {
+      "id": "f11",
+      "from": "notify",
+      "to": "out",
+      "label": "File record"
+    },
+    {
+      "id": "f12",
+      "from": "read",
+      "to": "out",
+      "label": "File record"
+    }
+  ]
+}

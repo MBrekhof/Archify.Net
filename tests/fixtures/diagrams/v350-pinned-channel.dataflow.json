@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Channel separation",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Sources"
+    },
+    {
+      "label": "Sinks"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "type": "backend",
+      "label": "a",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "label": "b",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "c",
+      "type": "backend",
+      "label": "c",
+      "stage": 1,
+      "row": 2
+    },
+    {
+      "id": "d",
+      "type": "backend",
+      "label": "d",
+      "stage": 1,
+      "row": 3
+    }
+  ],
+  "flows": [
+    {
+      "id": "upper",
+      "from": "a",
+      "to": "c",
+      "label": "upper",
+      "route": "vertical-channel",
+      "width": 26
+    },
+    {
+      "id": "lower",
+      "from": "b",
+      "to": "d",
+      "label": "lower",
+      "route": "vertical-channel",
+      "width": 26
+    }
+  ]
+}

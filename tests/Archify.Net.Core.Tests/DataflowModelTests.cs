@@ -25,6 +25,16 @@ public class DataflowModelTests
         var stageRows = new JsonArray([.. Fx["stageRows"]!.AsArray().Where(row => row!["input"]!.GetValue<string>() == input).Select(row => row!.DeepClone())]);
         Assert.Equal(Js.Stringify(stageRows), Js.Stringify(recorder.StageRows));
         var bypass = Fx["bypass"]!.AsArray().SingleOrDefault(row => row!["input"]!.GetValue<string>() == input)?["compiles"] ?? new JsonArray();
+        foreach (var build in bypass.AsArray().SelectMany(compile => compile!["builds"]!.AsArray())) build!["plan"] = Sorted(build["plan"]);
         Assert.Equal(Js.Stringify(bypass), Js.Stringify(recorder.Compiles));
     }
+
+    // The recorder writes a port plan's members in ordinal order and leaves a false flag out.
+    static JsonNode? Sorted(JsonNode? node) => node switch
+    {
+        JsonObject o => new JsonObject(o.Where(e => e.Value is not JsonValue v || !v.TryGetValue(out bool flag) || flag)
+            .OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => KeyValuePair.Create(e.Key, Sorted(e.Value)))),
+        JsonArray a => new JsonArray([.. a.Select(Sorted)]),
+        _ => node?.DeepClone(),
+    };
 }

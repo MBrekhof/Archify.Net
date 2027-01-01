@@ -1,8 +1,9 @@
 using System.Text.Json.Nodes;
+using static Archify.Net.DataflowFields;
 
 namespace Archify.Net;
 
-// dataflow-labels.mjs at v3.3.5, createDataflowLabels. A probe build keeps every baseline plate but the probe flow's and
+// dataflow-labels.mjs at v3.5.0, createDataflowLabels. A probe build keeps every baseline plate but the probe flow's and
 // skips the corridor, alignment, rail, wrap and joint repairs (`automaticShowcase && !probe`).
 internal sealed partial class DataflowCompilation
 {
@@ -14,34 +15,184 @@ internal sealed partial class DataflowCompilation
     List<Frame> compositionFrames = [];
     List<LabelRect> resolvedLabelRects = [];
 
-    // :17-36 The legacy two-point anchor is relative to the source's y coordinate.
+    // dataflow-compiler.mjs measureLabel: `{ width, height, lines, fitCaption }`.
+    // ponytail: `reflow` is always false (ARCHIFY_AUTOMATIC_REFLOW is not ported); only the evidence shows it.
+    (double Width, double Height) MeasureLabel(JsonObject flow) => LabelCapacity.FlowLabelSize(flow, CaptionLines(flow), geometry.FitCaption);
+
+    double StageMidpoint(Box from, Box to)
+    {
+        var mid = (from.Stage() + to.Stage()) / 2;
+        return mid == Math.Floor(mid) ? StageX(mid) : StageGap(Math.Floor(mid)).Center;
+    }
+
+    // Leave a caption slot on the near side of every parallel shaft.
+    // If the normal position above a route is blocked, try below it.
+    const double CAPTION_GAP = 12;
+    double CaptionSpace(JsonObject flow, Rect rect, double ownerGap = Layout.LabelInset)
+    {
+        if (rect.Y < Layout.StageY + Layout.StageH + 4
+            || nodes.Values.Any(node => Geometry.RectsOverlap(rect, node, Layout.LabelInset))) return double.NegativeInfinity;
+        var available = CAPTION_GAP;
+        foreach (var other in routable)
+        {
+            if (ReferenceEquals(other, flow)) continue;
+            foreach (var s in SegmentsOf(PathFor(other).Points))
+            {
+                var neighbour = Truthy(other.Str("label")) && s.Start.Y == s.End.Y
+                    && Math.Min(s.Start.X, s.End.X) < rect.X + rect.Width && Math.Max(s.Start.X, s.End.X) > rect.X;
+                var reserve = neighbour ? Layout.LabelH + 5 : 0;
+                var gap = Clearance(s, rect, Math.Max(ownerGap, reserve + CAPTION_GAP));
+                if (gap < ownerGap) return double.NegativeInfinity;
+                if (neighbour) available = Math.Min(available, gap - reserve);
+            }
+        }
+        return available;
+    }
+
+    // `flowSides(flow)` returns the lane's own record when the flow runs in a lane; its `reach` and `wrap` place the caption.
+    LaneTrack? LaneOf(JsonObject flow) => lanes?.Get(flow) is { } lane && !ReferenceEquals(outside?.Flow, flow) && !ReferenceEquals(outside?.Over, flow)
+        && !ReferenceEquals(turn?.Out, flow) && !ReferenceEquals(turn?.Back, flow)
+        && trackSides.Has(flow) && trackSides.Get(flow) == (lane.FromSide, lane.ToSide) ? lane : null;
+
+    Pt? GutterLabel(JsonObject flow, IReadOnlyList<Pt> points)
+    {
+        Box from = nodes.Get(flow.From())!, to = nodes.Get(flow.To())!;
+        if (from.Stage() == to.Stage()) return null;
+        var (width, height) = MeasureLabel(flow);
+        var pad = CaptionInset(flow, outside) + width / 2;
+        var adjacent = Math.Abs(from.Stage() - to.Stage()) == 1;
+        var (left, right, _) = StageGap(Math.Min(from.Stage(), to.Stage()));
+        var lane = LaneOf(flow);
+        var outer = (lane?.Reach ?? 0) != 0;
+        var center = outer ? StageX(from.Stage() + 1) : StageMidpoint(from, to);
+        // A bypass spans several frames. Its central horizontal section
+        // belongs to the whole route, not to the first gap it passes.
+        var segments = SegmentsOf(points);
+        var middle = (segments.Count - 1) / 2;
+        // A long approach to the far face ends with a short return.
+        // Anchor its caption on the through lane, clear of that riser.
+        if (outer && points.Count == 4) middle = 0;
+        if (!adjacent && (lane?.Wrap is not null || (plan.Mode == "centered" && segments[middle].Start.X == segments[middle].End.X)))
+        {
+            double Run(int i) => Math.Abs(segments[i].End.X - segments[i].Start.X);
+            middle = 0;
+            for (var i = 1; i < segments.Count; i++) if (!(Run(middle) > Run(i))) middle = i;
+        }
+        var cardBottom = outside?.Internal == true ? Js.MaxOf(nodes.Values.Select(node => node.Y + node.Height)) : double.PositiveInfinity;
+        (double Room, Pt Point)? best = null;
+        for (var index = 0; index < segments.Count; index++)
+        {
+            var (start, end) = (segments[index].Start, segments[index].End);
+            if (start.Y != end.Y || (!adjacent && index != middle)) continue;
+            var lo = Math.Max(adjacent ? left : 0, Math.Min(start.X, end.X)) + pad;
+            var hi = Math.Min(adjacent ? right : viewBox[0], Math.Max(start.X, end.X)) - pad;
+            if (lo > hi) continue;
+            // A crossing riser can block the midpoint on both sides of the
+            // shaft. Try the remaining ends of the slot before giving it up.
+            foreach (var x in new[] { Math.Max(lo, Math.Min(center, hi)), lo, hi }.Distinct())
+            {
+                foreach (var y in new[] { start.Y - height - 5, start.Y + 5 })
+                {
+                    // Before growing a column for the lowest branch of a
+                    // bypass, try the remaining space above its shaft.
+                    if (y + height > cardBottom) continue;
+                    var room = CaptionSpace(flow, new(x - width / 2, y, width, height));
+                    if (room == CAPTION_GAP) return new(x, y + 11);
+                    if (room > (best?.Room ?? double.NegativeInfinity)) best = (room, new(x, y + 11));
+                }
+                if (best is not null || !adjacent) break;
+            }
+        }
+        return best?.Point;
+    }
+
+    // The legacy two-point anchor is relative to the source's y coordinate.
     // On an automatic vertical flow that places the label inside the source.
     // Start in the inter-node corridor; explicit offsets retain their old anchor.
     Pt LabelPointFor(JsonObject flow, IReadOnlyList<Pt> points)
     {
-        if (probe is not null && ReferenceEquals(probe.Flow, flow) && probe.Side is "left" or "right")
+        var probed = ReferenceEquals(probe?.Flow, flow);
+        if (probed && probe!.Proposal.LabelSegment is { } labelSegment) return Geometry.LabelPoint(flow, points, labelSegment);
+        var sideProbe = probed && probe!.Side is "left" or "right";
+        var bypassed = probe is null && ReferenceEquals(outside?.Flow, flow);
+        var acrossStages = bypassed && nodes.Get(flow.From())!.Stage() != nodes.Get(flow.To())!.Stage();
+        if (acrossStages && points.Count == 4)
         {
-            var (width, height) = LabelCapacity.FlowLabelSize(flow);
-            var sign = probe.Side == "left" ? 1 : -1;
-            var gap = Math.Max(6, FlowStrokeWidth(flow) / 2 + 4);
-            return new(probe.Rail + sign * (width / 2 + gap), (points[0].Y + points[^1].Y - height) / 2 + 11);
+            var y = Math.Abs(points[0].X - points[1].X) > Math.Abs(points[2].X - points[3].X) ? points[0].Y : points[3].Y;
+            return new(StageMidpoint(nodes.Get(flow.From())!, nodes.Get(flow.To())!), y - MeasureLabel(flow).Height + 6);
         }
-        if (automaticShowcase && !Truthy(flow.Str("classification")) && points.Count == 2 && points[0].X == points[1].X
+        var gutters = HasLabelGutters();
+        var sideCaption = outside?.Internal == true && gutters;
+        var outerRail = bypassed && !acrossStages && points.Count == 4 && points[1].X == points[2].X;
+        if (sideProbe || outerRail)
+        {
+            var (width, height) = MeasureLabel(flow);
+            var inward = (sideProbe ? probe!.Side : outside!.Side) == "left" ? 1 : -1;
+            var beside = outerRail && sideCaption;
+            var gap = outerRail && gutters ? (outside!.Internal ? Layout.LabelInset : 16) : Math.Max(6, FlowStrokeWidth(flow) / 2 + 4);
+            var y = (points[0].Y + points[^1].Y) / 2;
+            if (outerRail && !beside)
+            {
+                // The middle of a long rail is often beside a sibling. Use
+                // the first open row gap so the plate stays inside the frame.
+                var near = nodes.Get(outside!.PairedEnd == "from" ? flow.To() : flow.From())!;
+                var far = nodes.Get(outside.PairedEnd == "from" ? flow.From() : flow.To())!;
+                y = near.Cy + (far.Cy - near.Cy) / (2 * Math.Abs(near.Row() - far.Row()));
+            }
+            var x = outerRail ? points[1].X : probe!.Rail;
+            return new(x + (beside ? -inward : inward) * (width / 2 + gap), y - height / 2 + 11);
+        }
+        if (automaticShowcase && (!Truthy(flow.Str("classification")) || gutters) && points.Count == 2 && points[0].X == points[1].X
             && !LabelPinKeys.Any(flow.ContainsKey))
         {
-            var anchor = new Pt(points[0].X, (points[0].Y + points[1].Y) / 2 - 10);
-            var (width, height) = LabelCapacity.FlowLabelSize(flow);
+            var (width, height) = MeasureLabel(flow);
+            var offset = gutters ? 11 - height / 2 - 3 * Sign(points[1].Y - points[0].Y) : -10;
+            var anchor = new Pt(points[0].X, (points[0].Y + points[1].Y) / 2 + offset);
+            // Two vertical shafts can be closer together than either label
+            // is wide. Keep each caption on the outside of its own shaft.
+            if (verticalPairs?.Get(flow) is { } reverse)
+            {
+                var other = PathFor(reverse).Points;
+                var side = Sign(points[0].X - other[0].X);
+                if (side is 1 or -1 && other.Count == 2 && other[0].X == other[1].X)
+                    return new(points[0].X + side * (width / 2 + 6), (points[0].Y + points[1].Y - height) / 2 + 11);
+            }
             var rect = new Rect(anchor.X - width / 2, anchor.Y - 11, width, height);
+            // Expose a short shaft in a tight stack. When a bypass has its
+            // own margin, keep the short caption closer to its own arrow.
+            var stage = nodes.Get(flow.From())!.Stage();
+            var beside = sideCaption && nodes.Get(outside!.Flow.From())!.Stage() == stage;
+            var tightGrid = input.AutomaticTracks && gutters && probe is null
+                && (plan.Mode == "centered" || authoredNodes.Select(node => node.Num("row")).Distinct().Count() == Layout.RowTops.Length);
+            if ((tightGrid || beside) && ShortVertical(flow, points, height))
+            {
+                var first = beside && outside!.Side == "right" ? -1 : 1;
+                foreach (var side in new[] { first, -first })
+                {
+                    var room = StageWidth(stage) / 2 + side * (StageX(stage) - anchor.X);
+                    var gap = Math.Min(beside ? Layout.LabelInset : Layout.TrackGap, (room - width) / 2);
+                    if (gap < Layout.LabelInset) continue;
+                    var lx = anchor.X + side * (gap + width / 2);
+                    if (CaptionSpace(flow, rect with { X = lx - width / 2 }, gap) == CAPTION_GAP) return new(lx, anchor.Y);
+                }
+            }
             // Sibling flows share a fixed source-side corridor. Keep the old search
             // anchor if a sibling occupies the midpoint; interior routes from other
             // nodes can still move during the later label/corridor repair.
             if (routable.All(other => ReferenceEquals(other, flow) || other.Str("from") != flow.Str("from") || SegmentsOf(PathFor(other).Points)
-                .All(segment => (Geometry.SegmentRectClearanceWithin(segment, rect, 4) ?? 0) + 0.0001 >= 4))) return anchor;
+                .All(segment => Clearance(segment, rect, 4) + 0.0001 >= 4))) return anchor;
         }
-        return Geometry.LabelPoint(flow, points);
+        // The ordinary anchor sits above the line. Put the lower caption
+        // below its own shaft before considering a detour around a label.
+        if (exchanges?.Get(flow) is { } peer && points.Count == 2 && points[0].Y == points[1].Y)
+        {
+            var opposite = PathFor(peer).Points;
+            if (opposite.Count == 2 && opposite[0].Y < points[0].Y) return new((points[0].X + points[1].X) / 2, points[0].Y + 16);
+        }
+        return (probe is null && gutters ? GutterLabel(flow, points) : null) ?? Geometry.LabelPoint(flow, points);
     }
 
-    // :38-43
+
     static bool ExtraLabelLineMasksRoute(LabelRect rect, IReadOnlyList<Pt> points)
     {
         if (rect.Height <= Layout.LabelH) return false;
@@ -51,7 +202,7 @@ internal sealed partial class DataflowCompilation
             && !Geometry.SegmentIntersectsRect(segment, oneLine));
     }
 
-    // :71-77 Routing depends on node geometry and canvas width, so its actual footprint
+    // Routing depends on node geometry and canvas width, so its actual footprint
     // can determine height without another copy of routeVia's preset rules.
     double HeightForLabels(IReadOnlyList<LabelRect> labels)
     {
@@ -60,7 +211,7 @@ internal sealed partial class DataflowCompilation
         return Math.Max(360, Math.Ceiling(contentBottom + 24 + Layout.StageBottomPad));
     }
 
-    // :78-82
+
     void FitAutomaticWidthToLabels(IReadOnlyList<LabelRect> labels)
     {
         if (meta["viewBox"].Truthy()) return;
@@ -68,38 +219,40 @@ internal sealed partial class DataflowCompilation
         viewBox[0] = Math.Max(viewBox[0], Math.Ceiling(labelRight + 24));
     }
 
-    // :446, :464 `frame.height = …` in place; Frame is a record, so the element is replaced.
+    // `frame.height = …` in place; Frame is a record, so the element is replaced.
     void RefitFrameHeights()
     {
         for (var index = 0; index < compositionFrames.Count; index++)
             compositionFrames[index] = compositionFrames[index] with { Height = viewBox[1] - Layout.StageY - Layout.StageBottomPad };
     }
 
-    // :8-476 createDataflowLabels: its construction-time phases, in order.
+    // createDataflowLabels: its construction-time phases, in order.
     void CreateLabels()
     {
-        // :47-68
+
         initialLabelRects = [];
         for (var relationIndex = 0; relationIndex < flows.Count; relationIndex++)
         {
             var flow = flows[relationIndex];
             if (!Truthy(flow.Str("label")) || !Has(flow.Str("from")) || !Has(flow.Str("to"))) continue;
-            if (probe is not null && (!ReferenceEquals(flow, probe.Flow) || probe.Side == "top"))
+            if (probe is not null && (!ReferenceEquals(flow, probe.Flow) || probe.Side == "top") && !Released(flow))
             {
-                if (probe.Baseline.Routes!.Get(flow)?.Rect is { } baselineRect)
+                var caption = probe.Proposal.Caption;
+                if ((ReferenceEquals(caption?.Relation, flow) ? caption : probe.Baseline.Routes!.Get(flow)?.Rect) is { } baselineRect)
                 {
                     initialLabelRects.Add(Lowered(baselineRect));   // `{ ...rect, ly: rect.ly - 1 }`
                     continue;
                 }
             }
             var (lx, ly) = LabelPointFor(flow, PathFor(flow).Points);
-            var (width, height) = LabelCapacity.FlowLabelSize(flow);
+            var (width, height) = MeasureLabel(flow);
             // The shared placer uses a 10px baseline inset; Dataflow masks use 11px.
             // Adapt the baseline so it tests exactly the rectangle we later render.
             var rect = new LabelRect
             {
                 Relation = flow, RelationIndex = relationIndex, Label = flow.Str("label"),
                 X = lx - width / 2, Y = ly - 11, Width = width, Height = height, Lx = lx, Ly = ly - 1,
+                Lines = CaptionLines(flow), FitCaption = geometry.FitCaption, FlowLabel = true,
             };
             // Only repair the additional footprint of an unpinned second line. A
             // single-line plate may intentionally interrupt its own route, especially
@@ -117,16 +270,13 @@ internal sealed partial class DataflowCompilation
             + Js.MaxOf(initialLabelRects.Select(rect => rect.Height - Layout.LabelH), 0);
 
         compositionFrames = stages.Select(StageFrame).ToList();
-        // :90-113
         resolvedLabelRects = (automaticShowcase
             ? AutomaticLabels.PlaceAutomaticLabels(initialLabelRects, RoutesForPlacement(), Components(), Titles(), viewBox,
                 placementBottom: PlacementBottom, maxOwnRouteDistance: Layout.MaxOwnRouteDistance,
-                canMove: rect => probe is null || ReferenceEquals(rect.Relation, probe.Flow))
+                preferClearOwnerSide: true, canMove: rect => probe is null || ReferenceEquals(rect.Relation, probe.Flow) || Released(rect.Relation))
             : initialLabelRects).Select(rect =>
         {
-            // Dataflow has compact 16px plates. Permit one clearance gutter beyond
-            // two plate heights (36px), which covers a label immediately above a node,
-            // while rejecting a collision-free island far from the labelled route.
+
             var ownPoints = PathFor(rect.Relation).Points;
             var nearby = SegmentsOf(ownPoints).Any(segment =>
                 (Geometry.SegmentRectClearanceWithin(segment, rect, Layout.MaxOwnRouteDistance) ?? 0) <= Layout.MaxOwnRouteDistance);
@@ -164,9 +314,13 @@ internal sealed partial class DataflowCompilation
 
         // Resolve a remaining label and its occupied corridors as one proposal.
         // Earlier valid placements and authored geometry remain authoritative.
-        if (automaticShowcase && probe is null) RepairJointLabelRoutes();
+        if (automaticShowcase && probe is null)
+        {
+            RepairJointLabelRoutes();
+            CallOutBlockedLabel();
+        }
 
-        // :468-474 automatic/automatic proper crossings get halos.
+        // automatic/automatic proper crossings get halos.
         if (automaticShowcase)
         {
             for (var index = 0; index < routable.Count; index++)
@@ -184,7 +338,9 @@ internal sealed partial class DataflowCompilation
         }
     }
 
-    // :115-169 The ordinary shared placer allows a plate to interrupt its own connector.
+    bool Released(JsonObject flow) => probe?.Proposal.Release?.Any(other => ReferenceEquals(other, flow)) == true;
+
+    // The ordinary shared placer allows a plate to interrupt its own connector.
     // For the second-line defect above, keep the complete plate beside the route
     // instead. This local search freezes all other labels and authored geometry,
     // and uses the same node/title/label/other-route checks as ordinary placement.
@@ -212,7 +368,8 @@ internal sealed partial class DataflowCompilation
             var routes = RoutesForPlacement();
             var titles = Titles();
             var replacement = AutomaticLabels.PlaceAutomaticLabels(labels, routes, [.. nodes.Values, .. ownRouteBands], titles, viewBox,
-                placementBottom: PlacementBottom, keepFallbackNearRoute: true, maxOwnRouteDistance: Layout.MaxOwnRouteDistance)[index];
+                placementBottom: PlacementBottom, keepFallbackNearRoute: true, maxOwnRouteDistance: Layout.MaxOwnRouteDistance,
+                preferClearOwnerSide: true)[index];
             // An exhausted shared search returns its supplied preferred rect. That is
             // not proof of a safe replacement: preserve the previously accepted label
             // if the complete footprint cannot fit near its connector without collisions.
@@ -230,11 +387,13 @@ internal sealed partial class DataflowCompilation
         }
     }
 
-    // :176-422 the corridor, alignment and rail repairs (`automaticShowcase && !probe`).
+    // The corridor, alignment and rail repairs (`automaticShowcase && !probe`).
     void RepairLabelsAndCorridors()
     {
         var titles = Titles();
-        const double labelGap = 4;
+        // Keep an outside rail farther from the two captions than their
+        // own shafts (6px), even when both pass the collision check.
+        double labelGap = Truthy(outside?.PairedEnd) ? 8 : 4;
         // Bound the complete candidate checks, including rejected geometry, across
         // the diagram. Each accepted move clears one route's label collisions.
         var attempts = 0;
@@ -279,7 +438,13 @@ internal sealed partial class DataflowCompilation
                     var axis = start.X == end.X ? 0 : start.Y == end.Y ? 1 : -1;
                     if (axis == -1) continue;
                     var (low, size) = axis == 0 ? (rect.X, rect.Width) : (rect.Y, rect.Height);
-                    foreach (var coordinate in new[] { low - labelGap, low + size + labelGap })
+                    List<double> coordinates = [low - labelGap, low + size + labelGap];
+                    // Two sibling turns pushed against the same label can merge
+                    // into one long shaft. Leave a second lane on the final retry.
+                    if (exchanges is not null && axis == 0 && current.Count == 4 && routable.Any(other =>
+                        !ReferenceEquals(other, flow) && Related(flow, other) && PathFor(other).Points.Count == 4))
+                        coordinates.InsertRange(0, [coordinates[0] - 6, coordinates[1] + 6]);
+                    foreach (var coordinate in coordinates)
                     {
                         var points = current.ToList();
                         points[index] = With(points[index], axis, coordinate);
@@ -308,7 +473,9 @@ internal sealed partial class DataflowCompilation
                 if (points.Count > current.Count || cost > oldCost + 96 || FoldsBack(points)
                     || !Geometry.RouteHonorsEndpointSides(points, fromSide, toSide)
                     || points.Any(p => p.X < 0 || p.Y < 0 || p.X > viewBox[0] || p.Y > PlacementBottom)
-                    || IntrudesNode(flow, points) || SharesCorridor(flow, points)
+                    // Moving a track for extra label space must not graze a
+                    // sibling. A blocked node slot still needs the repair pass.
+                    || IntrudesNode(flow, points, pendingSlots.Count == 0) || SharesCorridor(flow, points)
                     || Geometry.CollectRouteRhythmIssues([new RoutedRelation(points)]).Count > 0
                     || Geometry.CollectBorderRuns([new RoutedRelation(points)], compositionFrames).Count > 0
                     || oldCrossings.Any(entry =>
@@ -418,7 +585,7 @@ internal sealed partial class DataflowCompilation
 
     sealed record MovableChannel(JsonObject Flow, double LeftStage, double LeftBorder, double RightBorder);
 
-    // :340-421 Only an unpinned preset may move. Every vertical segment in the gap
+    // Only an unpinned preset may move. Every vertical segment in the gap
     // occupies space, including authored rails and waypoints.
     void MoveChannelRails(List<Rect> titles, Func<LabelRect, IReadOnlyList<Pt>, bool> nearOwnRoute, Func<IReadOnlyList<Pt>, LabelRect, bool> masksLabel)
     {
@@ -518,7 +685,7 @@ internal sealed partial class DataflowCompilation
         }
     }
 
-    // :427-437 wrapBlockedFlowLabels.
+    // wrapBlockedFlowLabels.
     void WrapBlockedLabels()
     {
         var wrapped = LabelCapacity.WrapBlockedFlowLabels(resolvedLabelRects,
@@ -533,7 +700,16 @@ internal sealed partial class DataflowCompilation
         }
     }
 
-    // :451-466 repairLabelRoutes and the height refit.
+    // callOutBlockedFlow: the last plate without a free slot moves beside its route, on a stem.
+    void CallOutBlockedLabel()
+    {
+        if (LabelCapacity.CallOutBlockedFlow(resolvedLabelRects, routable.Select(relation => (relation, PathFor(relation).Points)).ToList(),
+            [.. nodes.Values, .. Titles()], viewBox, PlacementBottom) is not { } callout) return;
+        resolvedLabelRects[resolvedLabelRects.FindIndex(r => ReferenceEquals(r.Relation, callout.Relation))] = callout;
+        resolvedLabelPoints.Set(callout.Relation, AnchorOf(callout));
+    }
+
+    // repairLabelRoutes and the height refit.
     void RepairJointLabelRoutes()
     {
         var (labels, routes) = JointLabelRouting.RepairLabelRoutes(resolvedLabelRects,

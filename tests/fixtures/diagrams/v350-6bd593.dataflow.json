@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "A"
+    },
+    {
+      "label": "B"
+    },
+    {
+      "label": "C"
+    },
+    {
+      "label": "D"
+    },
+    {
+      "label": "E"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "hours",
+      "stage": 0,
+      "type": "backend",
+      "label": "hours"
+    },
+    {
+      "id": "tasks",
+      "stage": 0,
+      "type": "backend",
+      "label": "tasks"
+    },
+    {
+      "id": "timeline",
+      "stage": 0,
+      "type": "backend",
+      "label": "timeline"
+    },
+    {
+      "id": "hour",
+      "stage": 1,
+      "type": "backend",
+      "label": "hour"
+    },
+    {
+      "id": "fold",
+      "stage": 1,
+      "type": "backend",
+      "label": "fold"
+    },
+    {
+      "id": "sessions",
+      "stage": 2,
+      "type": "backend",
+      "label": "sessions"
+    },
+    {
+      "id": "plan",
+      "stage": 2,
+      "type": "backend",
+      "label": "plan"
+    },
+    {
+      "id": "etl",
+      "stage": 3,
+      "type": "backend",
+      "label": "etl"
+    },
+    {
+      "id": "tray",
+      "stage": 4,
+      "type": "backend",
+      "label": "tray"
+    },
+    {
+      "id": "capture",
+      "stage": 4,
+      "type": "backend",
+      "label": "capture"
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "tray",
+      "to": "capture",
+      "label": "Data"
+    },
+    {
+      "id": "f1",
+      "from": "capture",
+      "to": "etl",
+      "label": "Data"
+    },
+    {
+      "id": "f2",
+      "from": "etl",
+      "to": "sessions",
+      "label": "Data"
+    },
+    {
+      "id": "f3",
+      "from": "sessions",
+      "to": "hour",
+      "label": "Data"
+    },
+    {
+      "id": "f4",
+      "from": "hour",
+      "to": "hours",
+      "label": "Data"
+    },
+    {
+      "id": "f5",
+      "from": "hour",
+      "to": "fold",
+      "label": "Data"
+    },
+    {
+      "id": "f6",
+      "from": "plan",
+      "to": "fold",
+      "label": "Data"
+    },
+    {
+      "id": "f7",
+      "from": "fold",
+      "to": "tasks",
+      "label": "Data"
+    },
+    {
+      "id": "f8",
+      "from": "hours",
+      "to": "timeline",
+      "label": "Data"
+    },
+    {
+      "id": "f9",
+      "from": "tasks",
+      "to": "timeline",
+      "label": "Data"
+    },
+    {
+      "id": "f10",
+      "from": "sessions",
+      "to": "timeline",
+      "label": "Data"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Stores"
+    },
+    {
+      "label": "Delivery"
+    },
+    {
+      "label": "Clients"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ledger",
+      "stage": 0,
+      "type": "backend",
+      "label": "ledger"
+    },
+    {
+      "id": "inbox",
+      "stage": 0,
+      "type": "backend",
+      "label": "inbox"
+    },
+    {
+      "id": "outbox",
+      "stage": 0,
+      "type": "backend",
+      "label": "outbox"
+    },
+    {
+      "id": "dispatch",
+      "stage": 1,
+      "type": "backend",
+      "label": "dispatch"
+    },
+    {
+      "id": "worker",
+      "stage": 2,
+      "type": "backend",
+      "label": "worker"
+    },
+    {
+      "id": "audit",
+      "stage": 2,
+      "type": "backend",
+      "label": "audit"
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "ledger",
+      "to": "dispatch",
+      "label": "Pending"
+    },
+    {
+      "id": "f1",
+      "from": "outbox",
+      "to": "dispatch",
+      "label": "Messages"
+    },
+    {
+      "id": "f2",
+      "from": "dispatch",
+      "to": "inbox",
+      "label": "Content"
+    },
+    {
+      "id": "f3",
+      "from": "inbox",
+      "to": "worker",
+      "label": "Read"
+    },
+    {
+      "id": "f4",
+      "from": "dispatch",
+      "to": "worker",
+      "label": "Dispatch"
+    },
+    {
+      "id": "f5",
+      "from": "worker",
+      "to": "outbox",
+      "label": "Report"
+    },
+    {
+      "id": "f6",
+      "from": "dispatch",
+      "to": "audit",
+      "label": "Log"
+    }
+  ]
+}

@@ -266,6 +266,26 @@ public class DataflowHelperTests
     }
 
     // dataflow-compiler.mjs:1365 adopts a proposal only when `proposal.labels !== resolvedLabelRects`.
+    // Known deviation (docs/deviations.md, UPSTREAM-023): upstream stops with a TypeError on this diagram.
+    [Fact]
+    public void Four_sources_into_one_target_draw_when_no_row_order_is_left_to_try()
+    {
+        static JsonObject Node(string id, int stage) => new() { ["id"] = id, ["type"] = "backend", ["label"] = id, ["stage"] = (double)stage };
+        static JsonObject Flow(string from, int index) => new() { ["from"] = from, ["to"] = "reports", ["label"] = $"x{index}" };
+        var diagram = new JsonObject
+        {
+            ["schema_version"] = 1d, ["diagram_type"] = "dataflow",
+            ["meta"] = new JsonObject { ["title"] = "Fan", ["output"] = "f.html", ["quality_profile"] = "showcase" },
+            ["stages"] = new JsonArray(new JsonObject { ["label"] = "Sources" }, new JsonObject { ["label"] = "Process" }, new JsonObject { ["label"] = "Serve" }),
+            ["nodes"] = new JsonArray(Node("audit", 0), Node("lake", 1), Node("app", 1), Node("stream", 1), Node("trainer", 1), Node("billing", 1), Node("reports", 2)),
+            ["flows"] = new JsonArray(Flow("app", 0), Flow("audit", 1), Flow("lake", 2), Flow("trainer", 3)),
+            ["cards"] = new JsonArray(),
+        };
+        var drawn = ArchifyNet.Render(DiagramType.Dataflow, diagram);
+        Assert.Empty(drawn.Diagnostics);
+        Assert.Equal(4, drawn.Html.Split("<path data-edge-from=").Length - 1);
+    }
+
     [Fact]
     public void RepairLabelRoutes_returns_the_input_lists_when_nothing_changes()
     {

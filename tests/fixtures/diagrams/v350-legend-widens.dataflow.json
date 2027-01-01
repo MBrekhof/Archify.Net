@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Legend width boundary",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "all",
+      "entries": {
+        "emphasis": {
+          "label": "Primary synchronous transaction flow"
+        },
+        "security": {
+          "label": "Authenticated security boundary check"
+        },
+        "dashed": {
+          "label": "Asynchronous deferred replication path"
+        },
+        "database": {
+          "label": "Persistent transactional storage engine"
+        },
+        "default": {
+          "label": "Standard internal service data handoff"
+        }
+      }
+    },
+    "output": "x.html"
+  },
+  "stages": [
+    {
+      "label": "Edge"
+    },
+    {
+      "label": "Auth"
+    },
+    {
+      "label": "Core"
+    },
+    {
+      "label": "Data"
+    },
+    {
+      "label": "Audit"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "label": "Client",
+      "sublabel": "Web app",
+      "stage": 0,
+      "type": "database"
+    },
+    {
+      "id": "n1",
+      "label": "Gate",
+      "sublabel": "Auth service",
+      "stage": 1,
+      "type": "backend"
+    },
+    {
+      "id": "n2",
+      "label": "Worker",
+      "sublabel": "Order engine",
+      "stage": 2,
+      "type": "backend"
+    },
+    {
+      "id": "n3",
+      "label": "Ledger",
+      "sublabel": "Primary store",
+      "stage": 3,
+      "type": "backend"
+    },
+    {
+      "id": "n4",
+      "label": "Sink",
+      "sublabel": "Compliance log",
+      "stage": 4,
+      "type": "backend"
+    }
+  ],
+  "flows": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "label": "Check token",
+      "classification": "TLS 1.3",
+      "variant": "security"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "label": "Route",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "label": "Write"
+    },
+    {
+      "from": "n3",
+      "to": "n4",
+      "label": "Audit",
+      "variant": "dashed"
+    }
+  ],
+  "cards": []
+}

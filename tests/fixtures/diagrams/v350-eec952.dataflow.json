@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Stage 0"
+    },
+    {
+      "label": "Stage 1"
+    },
+    {
+      "label": "Stage 2"
+    },
+    {
+      "label": "Stage 3"
+    },
+    {
+      "label": "Stage 4"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "root",
+      "stage": 0,
+      "type": "backend",
+      "label": "root"
+    },
+    {
+      "id": "a",
+      "stage": 1,
+      "type": "backend",
+      "label": "a"
+    },
+    {
+      "id": "b",
+      "stage": 1,
+      "type": "backend",
+      "label": "b"
+    },
+    {
+      "id": "first",
+      "stage": 2,
+      "type": "backend",
+      "label": "first"
+    },
+    {
+      "id": "second",
+      "stage": 3,
+      "type": "backend",
+      "label": "second"
+    },
+    {
+      "id": "join",
+      "stage": 4,
+      "type": "backend",
+      "label": "join"
+    },
+    {
+      "id": "sink",
+      "stage": 4,
+      "type": "backend",
+      "label": "sink"
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "root",
+      "to": "a",
+      "label": "Records"
+    },
+    {
+      "id": "f1",
+      "from": "root",
+      "to": "b",
+      "label": "Records"
+    },
+    {
+      "id": "f2",
+      "from": "a",
+      "to": "first",
+      "label": "Records"
+    },
+    {
+      "id": "f3",
+      "from": "first",
+      "to": "second",
+      "label": "Records"
+    },
+    {
+      "id": "f4",
+      "from": "second",
+      "to": "join",
+      "label": "Records"
+    },
+    {
+      "id": "f5",
+      "from": "a",
+      "to": "sink",
+      "label": "Records"
+    },
+    {
+      "id": "f6",
+      "from": "b",
+      "to": "sink",
+      "label": "Records"
+    },
+    {
+      "id": "f7",
+      "from": "b",
+      "to": "join",
+      "label": "Records"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Random flow",
+    "output": "random.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "default": {
+          "label": "Authenticated security boundary check"
+        },
+        "emphasis": {
+          "label": "Authenticated security boundary check"
+        },
+        "security": {
+          "label": "Authenticated security boundary check"
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "label": "Serve"
+    },
+    {
+      "label": "Process"
+    },
+    {
+      "label": "Ingest"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "database",
+      "label": "Partner Feed",
+      "stage": 0,
+      "sublabel": "near real time"
+    },
+    {
+      "id": "n1",
+      "type": "frontend",
+      "label": "Audit Log",
+      "stage": 0,
+      "sublabel": "near real time"
+    },
+    {
+      "id": "n2",
+      "type": "backend",
+      "label": "Dashboards",
+      "stage": 1,
+      "sublabel": "near real time"
+    },
+    {
+      "id": "n3",
+      "type": "external",
+      "label": "Stream Processor",
+      "stage": 1,
+      "sublabel": "实时处理"
+    },
+    {
+      "id": "n4",
+      "type": "database",
+      "label": "Customer Data Platform",
+      "stage": 1,
+      "sublabel": "PostgreSQL 16"
+    },
+    {
+      "id": "n5",
+      "type": "messagebus",
+      "label": "Web App",
+      "stage": 2,
+      "sublabel": "near real time"
+    },
+    {
+      "id": "n6",
+      "type": "external",
+      "label": "数据仓库",
+      "stage": 2
+    }
+  ],
+  "flows": [
+    {
+      "from": "n0",
+      "to": "n2",
+      "variant": "dashed",
+      "label": "model scores",
+      "id": "f0"
+    },
+    {
+      "from": "n0",
+      "to": "n3",
+      "variant": "emphasis",
+      "label": "retry"
+    },
+    {
+      "from": "n4",
+      "to": "n0",
+      "variant": "default",
+      "label": "clickstream"
+    },
+    {
+      "from": "n3",
+      "to": "n2",
+      "variant": "dashed",
+      "label": "ack"
+    }
+  ],
+  "cards": []
+}

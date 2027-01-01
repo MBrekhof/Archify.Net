@@ -14,8 +14,7 @@ internal sealed class DataflowModelRecorder(string input)
 
     JsonObject? rowsCall;
     List<JsonObject> flows = [];
-    JsonObject? entry, build, phase, current;
-    JsonNode? judged;
+    JsonObject? current;   // the bypass candidate being built; a probe outside the bypass loop is not recorded
 
     // dfModelJson: a non-finite number is written as its String().
     static JsonNode? Num(double value) => double.IsFinite(value) ? JsonValue.Create(value)
@@ -25,7 +24,7 @@ internal sealed class DataflowModelRecorder(string input)
     static JsonArray Codes(ArchifyDiagnosticException error) => [.. error.Diagnostics.Select(d => (JsonNode?)d.Code)];
     int FlowIndex(JsonObject flow) => flows.FindIndex(other => ReferenceEquals(other, flow));
 
-    // ---- stageRows (dataflow-layout.mjs:78 wrapped) ----
+    // ---- stageRows (dataflow-layout.mjs wrapped) ----
 
     public void StageRowsCall(IReadOnlyList<JsonObject> nodes, IReadOnlyList<JsonObject> flowList, bool canReorder, double areaTop, double areaBottom,
         Func<JsonObject, double?, Box> measureNode)
@@ -82,87 +81,128 @@ internal sealed class DataflowModelRecorder(string input)
         rowsCall["limited"] = limited;
     }
 
-    // ---- compileAtRows (dataflow-compiler.mjs:144) ----
+    // ---- compileAtRows ----
 
-    public void Compile(List<JsonObject> rows, List<JsonObject> flowList, bool compareRows)
+    public CompileRecord Compile(List<JsonObject> rows, List<JsonObject> flowList, bool compareRows)
     {
         flows = flowList;
-        entry = new JsonObject
+        var entry = new JsonObject
         {
             ["rows"] = new JsonArray([.. rows.Select(node => Raw(node, "row"))]), ["compareRows"] = compareRows, ["builds"] = new JsonArray(), ["result"] = null,
         };
         Compiles.Add(entry);
+        return new(this, entry, compareRows);
     }
 
-    public DataflowCompilation.Result Done(DataflowCompilation.Result result, bool compareRows)
+    public void Label(string kind) { if (current is not null) current["label"] = kind; }
+    public void Ink(bool clear) { if (current is not null) current["ink"] = clear; }
+
+    internal sealed class CompileRecord(DataflowModelRecorder recorder, JsonObject entry, bool compareRows)
     {
-        entry!["result"] = compareRows ? new JsonObject
+        public void Done(DataflowCompilation.Result result) => entry["result"] = compareRows ? new JsonObject
         {
-            ["crossings"] = result.Crossings, ["adjacentCrossings"] = result.AdjacentCrossings,
-            ["routesOverSuggestedBends"] = result.Budget!.RoutesOverSuggestedBends,
+            ["crossings"] = result.Crossings, ["bends"] = result.Bends, ["distance"] = Num(result.Distance),
+            ["maxBends"] = result.Budget!.MaxBends, ["routesOverSuggestedBends"] = result.Budget.RoutesOverSuggestedBends,
             ["maxStretch"] = result.Budget.MaxStretch is { } stretch ? Num(stretch) : null,
         } : new JsonObject();
-        return result;
-    }
 
-    public void Failed(ArchifyDiagnosticException error) => entry!["result"] = new JsonObject { ["failed"] = Codes(error) };
+        public void Failed(ArchifyDiagnosticException error) => entry["result"] = new JsonObject { ["failed"] = Codes(error) };
 
-    // ---- buildWithBypass (:276) ----
-
-    public void Build(bool rebalancePorts)
-    {
-        build = new JsonObject { ["rebalancePorts"] = rebalancePorts, ["baseline"] = null, ["phases"] = new JsonArray() };
-        entry!["builds"]!.AsArray().Add(build);
-    }
-
-    public void BuildFailed(ArchifyDiagnosticException error) => build!["baseline"] = new JsonObject { ["failed"] = Codes(error) };
-
-    public void Baseline(DataflowCompilation.BypassCapture capture, bool returnedNull) =>
-        build!["baseline"] = returnedNull ? new JsonObject { ["null"] = true } : Metrics(capture, true) ?? new JsonObject();
-
-    public void Phase(string name, List<DataflowCompilation.Proposal>? options)
-    {
-        phase = new JsonObject { ["phase"] = name, ["options"] = new JsonArray([.. (options ?? []).Select(p => (JsonNode?)Key(p))]), ["candidates"] = new JsonArray() };
-        build!["phases"]!.AsArray().Add(phase);
-    }
-
-    public void Candidate(DataflowCompilation.Proposal proposal)
-    {
-        current = new JsonObject { ["proposal"] = Key(proposal), ["label"] = null, ["ink"] = null, ["metrics"] = null, ["verdict"] = null };
-        phase!["candidates"]!.AsArray().Add(current);
-        judged = null;
-    }
-
-    public void Measured(DataflowCompilation.BypassCapture capture) => current!["metrics"] = Metrics(capture, false);
-    public void ReturnedNull() => current!["verdict"] = "null";
-    public void LayoutFailure(ArchifyDiagnosticException error) => current!["verdict"] = new JsonObject { ["failed"] = Codes(error) };
-    public void Label(string kind) { if (current is not null) current["label"] = kind; }
-    public bool Ink(bool clear) { if (current is not null) current["ink"] = clear; return clear; }
-
-    // dataflow-compiler.mjs:286-291 in its order, stopping at the first failing threshold.
-    public void Judge(DataflowCompilation.BypassCapture baseline, DataflowCompilation.BypassCapture candidate,
-        DataflowCompilation.RouteMetrics before, DataflowCompilation.RouteMetrics after, bool withinCrossingBudget)
-    {
-        JsonObject? rejected = !(candidate.Width <= baseline.Width) ? new() { ["rejected"] = "width" }
-            : !(candidate.Height <= baseline.Height + 36) ? new() { ["rejected"] = "height" } : null;
-        if (rejected is null)
+        public BuildRecord Build(PortPlan plan)
         {
-            foreach (var (flow, route) in candidate.Routes!.Entries)
-            {
-                var b = baseline.Routes!.Get(flow)!;
-                if (!(route.Bends <= b.Bends)) { rejected = new() { ["rejected"] = "bends", ["flow"] = FlowIndex(flow) }; break; }
-                if (!(route.Stretch <= Math.Max(1.35, b.Stretch) + 0.0001)) { rejected = new() { ["rejected"] = "stretch", ["flow"] = FlowIndex(flow) }; break; }
-            }
+            var build = new JsonObject { ["plan"] = recorder.Plan(plan), ["baseline"] = null, ["phases"] = new JsonArray() };
+            entry["builds"]!.AsArray().Add(build);
+            return new(recorder, build);
         }
-        rejected ??= !(after.Bends <= 2) ? new() { ["rejected"] = "afterBends" } : !(after.Length <= before.Length * 1.38) ? new() { ["rejected"] = "length" }
-            : !withinCrossingBudget ? new() { ["rejected"] = "budget" } : null;
-        judged = rejected ?? (JsonNode)"accepted";
     }
 
-    public void Adopt(bool accepted)
+    // ---- buildWithBypass ----
+
+    internal sealed class BuildRecord(DataflowModelRecorder recorder, JsonObject build)
     {
-        if ((judged is JsonValue) != accepted) throw new InvalidOperationException($"dataflow-model {input}: verdict {Js.Stringify(judged)}, port {(accepted ? "adopted" : "rejected")}");
-        current!["verdict"] = judged;
+        JsonObject? phase;
+        JsonNode? judged;
+
+        public void Failed(ArchifyDiagnosticException error) => build["baseline"] = new JsonObject { ["failed"] = Codes(error) };
+
+        public void Baseline(DataflowCompilation.BypassCapture capture, bool returnedNull) =>
+            build["baseline"] = returnedNull ? new JsonObject { ["null"] = true } : recorder.Metrics(capture, true) ?? new JsonObject();
+
+        public void Phase(string name, List<DataflowCompilation.Proposal>? options)
+        {
+            phase = new JsonObject { ["phase"] = name, ["options"] = new JsonArray([.. (options ?? []).Select(p => (JsonNode?)recorder.Key(p))]), ["candidates"] = new JsonArray() };
+            build["phases"]!.AsArray().Add(phase);
+        }
+
+        public void Candidate(DataflowCompilation.Proposal proposal)
+        {
+            recorder.current = new JsonObject { ["proposal"] = recorder.Key(proposal), ["label"] = null, ["ink"] = null, ["metrics"] = null, ["verdict"] = null };
+            phase!["candidates"]!.AsArray().Add(recorder.current);
+            judged = null;
+        }
+
+        public void Measured(DataflowCompilation.BypassCapture capture) => recorder.current!["metrics"] = recorder.Metrics(capture, false);
+        void Verdict(JsonNode verdict) { recorder.current!["verdict"] = verdict; recorder.current = null; }
+        public void ReturnedNull() => Verdict("null");
+        public void LayoutFailure(ArchifyDiagnosticException error) => Verdict(new JsonObject { ["failed"] = Codes(error) });
+
+        // `fits` and the thresholds beside it in their order, stopping at the first failing one.
+        public void Judge(DataflowCompilation.BypassCapture baseline, DataflowCompilation.BypassCapture candidate,
+            DataflowCompilation.RouteMetrics before, DataflowCompilation.RouteMetrics after, Func<DataflowCompilation.BypassCapture, bool> withinCrossingBudget)
+        {
+            JsonObject? rejected = !(candidate.Width <= baseline.Width) ? new() { ["rejected"] = "width" }
+                : !(candidate.Height <= baseline.Height + 36) ? new() { ["rejected"] = "height" } : null;
+            if (rejected is null)
+            {
+                foreach (var (flow, route) in candidate.Routes!.Entries)
+                {
+                    var b = baseline.Routes!.Get(flow)!;
+                    if (!(route.Bends <= b.Bends)) { rejected = new() { ["rejected"] = "bends", ["flow"] = recorder.FlowIndex(flow) }; break; }
+                    if (!(route.Stretch <= Math.Max(1.35, b.Stretch) + 0.0001)) { rejected = new() { ["rejected"] = "stretch", ["flow"] = recorder.FlowIndex(flow) }; break; }
+                }
+            }
+            rejected ??= !(after.Bends <= 2) ? new() { ["rejected"] = "afterBends" } : !(after.Length <= before.Length * 1.38) ? new() { ["rejected"] = "length" }
+                : !withinCrossingBudget(candidate) ? new() { ["rejected"] = "budget" } : null;
+            judged = rejected ?? (JsonNode)"accepted";
+        }
+
+        public void Adopt(bool accepted)
+        {
+            if ((judged is JsonValue) != accepted) throw new InvalidOperationException($"dataflow-model: verdict {Js.Stringify(judged)}, port {(accepted ? "adopted" : "rejected")}");
+            Verdict(judged!);
+        }
+    }
+
+    // The port plan: a flow as `{ flow: index }`, a Map as its entries, no undefined members. Keys are in ordinal order: the
+    // test sorts the fixture's, whose order only tells which object literal the plan was spread from.
+    JsonNode? Plan(object? value) => value switch
+    {
+        null => null,
+        JsonObject flow => new JsonObject { ["flow"] = FlowIndex(flow) },
+        string text => text,
+        bool flag => flag,
+        double number => Num(number),
+        JsMap<JsonObject, (string FromSide, string ToSide)> map => new JsonArray([.. map.Entries.Select(e => (JsonNode?)new JsonArray(Plan(e.Key), Sides(e.Value)))]),
+        JsMap<JsonObject, JsonObject> map => new JsonArray([.. map.Entries.Select(e => (JsonNode?)new JsonArray(Plan(e.Key), Plan(e.Value)))]),
+        JsMap<JsonObject, LaneTrack> map => new JsonArray([.. map.Entries.Select(e => (JsonNode?)new JsonArray(Plan(e.Key), Plan(e.Value)))]),
+        List<(JsonObject First, JsonObject Second)> pairs => new JsonArray([.. pairs.Select(pair => (JsonNode?)new JsonArray(Plan(pair.First), Plan(pair.Second)))]),
+        LaneTrack t => Record(("approach", t.Approach ? true : null), ("flank", t.Flank), ("fromSide", t.FromSide), ("reach", t.Reach), ("source", t.Source),
+            ("target", t.Target), ("toSide", t.ToSide), ("wrap", t.Wrap), ("y", t.Y)),
+        DiagonalTurn t => Record(("back", t.Back), ("hubSide", t.HubSide), ("out", t.Out), ("parallel", t.Parallel ? true : null), ("peerSide", t.PeerSide), ("reverse", t.Reverse ? true : null)),
+        Bypass b => Record(("flow", b.Flow), ("inner", b.Inner), ("internal", b.Internal ? true : null), ("onward", b.Onward), ("over", b.Over),
+            ("pairedEnd", b.PairedEnd), ("side", b.Side), ("sides", b.Sides is { } sides ? Sides(sides) : null)),
+        PortPlan p => Record(("channels", p.Channels), ("exchanges", p.Exchanges), ("lanes", p.Lanes), ("mode", p.Mode), ("outside", p.Outside), ("returns", p.Returns),
+            ("splitCorners", p.SplitCorners ? true : null), ("turn", p.Turn), ("verticalPairs", p.VerticalPairs)),
+
+        _ => throw new InvalidOperationException(value.GetType().Name),
+    };
+
+    static JsonNode Sides((string FromSide, string ToSide) sides) => new JsonObject { ["fromSide"] = sides.FromSide, ["toSide"] = sides.ToSide };
+    JsonObject Record(params (string Key, object? Value)[] members)
+    {
+        var json = new JsonObject();
+        foreach (var (key, value) in members) if (value is not null) json[key] = value is JsonObject sides && key == "sides" ? sides : Plan(value);
+        return json;
     }
 
     // An undefined lx/ly drops out of JSON.stringify.

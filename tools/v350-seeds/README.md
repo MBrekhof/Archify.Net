@@ -27,8 +27,7 @@ folder before the seeds are written to it. The recorder of `architecture-router.
   where it runs and fails (`retry-rescue-fails`).
 - `workflow-compiler.mjs#feedbackFailure`, `workflow-layout.mjs#searchGroupCaptionOrders`,
   `workflow-return-fan.mjs#blockedReturnBranch`.
-- `ordered-lanes.mjs` from `throughTracks` on, `row-bypasses.mjs#swapBranches`, `through-lanes.mjs#crowdedFork`,
-  `dataflow-tracks.mjs#relayDiagonals`.
+- `through-lanes.mjs#crowdedFork`: reached by random dataflow documents that were compared with Node once (PORT-062), by no seed.
 - Sequence, 20 conditions of `render-sequence.mjs` that change no known document, 15,000 random ones included; the port was read against upstream there.
   Another 32 change some document, and three only a document from the PORT-054 review; those were compared with Node once and have no seed.
 - Lifecycle, 12 conditions of `render-lifecycle.mjs`, read against upstream as well. Another 25 were compared with Node once and have no seed.
@@ -43,5 +42,8 @@ folder before the seeds are written to it. The recorder of `architecture-router.
 - The chooser of showcase architecture diagrams, 246 of the 1,254 conditions that some document reaches: flipping them changes none of the
   (up to seven) documents tried; most are guards and limits. Another 36 were compared with Node once and have no seed. 408 of 3,149 outcomes
   were never reached. Read against upstream, and once more by the PORT-059 implementation review.
+- Dataflow, 989 of the 2,567 conditions that some document reaches: flipping them changes none of the (up to six) documents tried; most are
+  guards and limits. Another 418 were compared with Node once and have no seed. 427 of 6,220 outcomes were never reached. Read against
+  upstream by the PORT-062 implementation review.
 - Reached at v3.3.5 by a seed in `tools/v335-seeds`, and by no known document since: a simplified class route that is accepted
   (`simplify-accepted`), spread dataflow rows that the check then refuses (`spread-rejected-verifier`).

@@ -2520,6 +2520,146 @@
     "card": "v350 C13"
   },
   {
+    "name": "v350-59f0fb.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-59f0fb.dataflow.json",
+    "svg": "tests/goldens/v350-svg/59f0fb.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-fan-0149.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-fan-0149.dataflow.json",
+    "svg": "tests/goldens/v350-svg/fan-0149.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-651b2d.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-651b2d.dataflow.json",
+    "svg": "tests/goldens/v350-svg/651b2d.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-ef1270.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-ef1270.dataflow.json",
+    "svg": "tests/goldens/v350-svg/ef1270.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-21cb55.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-21cb55.dataflow.json",
+    "svg": "tests/goldens/v350-svg/21cb55.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-exchange-0184.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-exchange-0184.dataflow.json",
+    "svg": "tests/goldens/v350-svg/exchange-0184.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-6bd593.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-6bd593.dataflow.json",
+    "svg": "tests/goldens/v350-svg/6bd593.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-551a0d.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-551a0d.dataflow.json",
+    "svg": "tests/goldens/v350-svg/551a0d.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-fan-0242.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-fan-0242.dataflow.json",
+    "svg": "tests/goldens/v350-svg/fan-0242.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-85ea69.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-85ea69.dataflow.json",
+    "svg": "tests/goldens/v350-svg/85ea69.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-eec952.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-eec952.dataflow.json",
+    "svg": "tests/goldens/v350-svg/eec952.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-16b34f.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-16b34f.dataflow.json",
+    "svg": "tests/goldens/v350-svg/16b34f.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-aec781.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-aec781.dataflow.json",
+    "svg": "tests/goldens/v350-svg/aec781.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-726595.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-726595.dataflow.json",
+    "svg": "tests/goldens/v350-svg/726595.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-split-0192.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-split-0192.dataflow.json",
+    "svg": "tests/goldens/v350-svg/split-0192.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-ef46a2.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-ef46a2.dataflow.json",
+    "svg": "tests/goldens/v350-svg/ef46a2.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-189434.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-189434.dataflow.json",
+    "svg": "tests/goldens/v350-svg/189434.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-cb55f7.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-cb55f7.dataflow.json",
+    "svg": "tests/goldens/v350-svg/cb55f7.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-d21db7.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-d21db7.dataflow.json",
+    "svg": "tests/goldens/v350-svg/d21db7.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
+    "name": "v350-legend-widens.dataflow",
+    "type": "dataflow",
+    "input": "tests/fixtures/diagrams/v350-legend-widens.dataflow.json",
+    "svg": "tests/goldens/v350-svg/legend-widens.dataflow.svg",
+    "card": "v350 C13"
+  },
+  {
     "name": "v350-8ae87e.workflow",
     "type": "workflow",
     "input": "tests/fixtures/diagrams/v350-8ae87e.workflow.json",

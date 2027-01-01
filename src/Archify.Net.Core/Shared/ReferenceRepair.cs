@@ -41,6 +41,8 @@ public sealed class ReferenceLabelGeometry
     public IReadOnlySet<string>? ArrowheadMasks { get; init; }
     public required Func<int, double> HalfStroke { get; init; }
     public Func<int, Rect, double, bool>? CoversOwnBend { get; init; }
+    // Dataflow: the routed flows, `width` the marker scale; built on demand.
+    public Func<List<RoutedRelation>>? RoutedRelations { get; init; }
 }
 
 // referenceProbe's options. `Ctx` stands in for `template` and `sourceEvidence` (the port always has the template).

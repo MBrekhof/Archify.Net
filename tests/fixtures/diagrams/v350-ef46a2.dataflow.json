@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "A"
+    },
+    {
+      "label": "B"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "save",
+      "stage": 0,
+      "type": "backend",
+      "label": "save"
+    },
+    {
+      "id": "open",
+      "stage": 0,
+      "type": "backend",
+      "label": "open"
+    },
+    {
+      "id": "view",
+      "stage": 1,
+      "type": "backend",
+      "label": "view"
+    },
+    {
+      "id": "find",
+      "stage": 1,
+      "type": "backend",
+      "label": "find"
+    },
+    {
+      "id": "init",
+      "stage": 1,
+      "type": "backend",
+      "label": "init"
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "view",
+      "to": "save",
+      "label": "引用所选内容"
+    },
+    {
+      "id": "f1",
+      "from": "view",
+      "to": "open",
+      "label": "请求文件预览"
+    },
+    {
+      "id": "f2",
+      "from": "init",
+      "to": "open",
+      "label": "打开文件所在行"
+    },
+    {
+      "id": "f3",
+      "from": "init",
+      "to": "save",
+      "label": "Selected text"
+    },
+    {
+      "id": "f4",
+      "from": "init",
+      "to": "view",
+      "label": "Current value"
+    },
+    {
+      "id": "f5",
+      "from": "view",
+      "to": "find",
+      "label": "Search phrase"
+    }
+  ]
+}

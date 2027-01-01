@@ -1118,5 +1118,2505 @@
     "output": "diagram.html"
    }
   }
+ },
+ {
+  "type": "dataflow",
+  "name": "59f0fb",
+  "source": "upstream test suite; 123 conditions that no older input notices, in DataflowCompiler, DataflowLabels, DataflowLayout, DataflowTracks, OrderedLanes",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "StageWord0 StageWord1 StageWord2 StageWord3 StageWord4 StageWord5 StageWord6 StageWord7 StageWord8 StageWord9"
+    },
+    {
+     "label": "Process"
+    },
+    {
+     "label": "Store"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "web",
+     "stage": 0,
+     "type": "backend",
+     "label": "web"
+    },
+    {
+     "id": "app",
+     "stage": 0,
+     "type": "backend",
+     "label": "app"
+    },
+    {
+     "id": "save",
+     "stage": 1,
+     "type": "backend",
+     "label": "save"
+    },
+    {
+     "id": "auth",
+     "stage": 1,
+     "type": "backend",
+     "label": "auth"
+    },
+    {
+     "id": "db",
+     "stage": 2,
+     "type": "backend",
+     "label": "db"
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "web",
+     "to": "save",
+     "label": "Draft"
+    },
+    {
+     "id": "f1",
+     "from": "app",
+     "to": "save",
+     "label": "Values"
+    },
+    {
+     "id": "f2",
+     "from": "app",
+     "to": "auth",
+     "label": "Key"
+    },
+    {
+     "id": "f3",
+     "from": "web",
+     "to": "auth",
+     "label": "Session"
+    },
+    {
+     "id": "f4",
+     "from": "save",
+     "to": "db",
+     "label": "Records"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "fan-0149",
+  "source": "random search; 34 conditions that no older input notices, in DataflowCompiler, DataflowLabels, DataflowLayout, OrderedLanes",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Random flow",
+    "output": "random.html",
+    "quality_profile": "showcase",
+    "legend": {
+     "mode": "auto",
+     "entries": {
+      "default": {
+       "label": "Authenticated security boundary check"
+      },
+      "emphasis": {
+       "label": "Authenticated security boundary check"
+      },
+      "security": {
+       "label": "Authenticated security boundary check"
+      }
+     }
+    }
+   },
+   "stages": [
+    {
+     "label": "Serve"
+    },
+    {
+     "label": "Process"
+    },
+    {
+     "label": "Ingest"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "database",
+     "label": "Partner Feed",
+     "stage": 0,
+     "sublabel": "near real time"
+    },
+    {
+     "id": "n1",
+     "type": "frontend",
+     "label": "Audit Log",
+     "stage": 0,
+     "sublabel": "near real time"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "Dashboards",
+     "stage": 1,
+     "sublabel": "near real time"
+    },
+    {
+     "id": "n3",
+     "type": "external",
+     "label": "Stream Processor",
+     "stage": 1,
+     "sublabel": "实时处理"
+    },
+    {
+     "id": "n4",
+     "type": "database",
+     "label": "Customer Data Platform",
+     "stage": 1,
+     "sublabel": "PostgreSQL 16"
+    },
+    {
+     "id": "n5",
+     "type": "messagebus",
+     "label": "Web App",
+     "stage": 2,
+     "sublabel": "near real time"
+    },
+    {
+     "id": "n6",
+     "type": "external",
+     "label": "数据仓库",
+     "stage": 2
+    }
+   ],
+   "flows": [
+    {
+     "from": "n0",
+     "to": "n2",
+     "variant": "dashed",
+     "label": "model scores",
+     "id": "f0"
+    },
+    {
+     "from": "n0",
+     "to": "n3",
+     "variant": "emphasis",
+     "label": "retry"
+    },
+    {
+     "from": "n4",
+     "to": "n0",
+     "variant": "default",
+     "label": "clickstream"
+    },
+    {
+     "from": "n3",
+     "to": "n2",
+     "variant": "dashed",
+     "label": "ack"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "651b2d",
+  "source": "upstream test suite; 33 conditions that no older input notices, in CrowdedTracks, DataflowCompiler, RowBypasses",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "A"
+    },
+    {
+     "label": "B"
+    },
+    {
+     "label": "C"
+    },
+    {
+     "label": "D"
+    },
+    {
+     "label": "E"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "capture",
+     "stage": 0,
+     "type": "backend",
+     "label": "capture"
+    },
+    {
+     "id": "etl",
+     "stage": 1,
+     "type": "backend",
+     "label": "etl"
+    },
+    {
+     "id": "sessions",
+     "stage": 1,
+     "type": "backend",
+     "label": "sessions"
+    },
+    {
+     "id": "summarise",
+     "stage": 1,
+     "type": "backend",
+     "label": "summarise"
+    },
+    {
+     "id": "summary",
+     "stage": 1,
+     "type": "backend",
+     "label": "summary"
+    },
+    {
+     "id": "compose",
+     "stage": 2,
+     "type": "backend",
+     "label": "compose"
+    },
+    {
+     "id": "report",
+     "stage": 2,
+     "type": "backend",
+     "label": "report"
+    },
+    {
+     "id": "hours",
+     "stage": 2,
+     "type": "backend",
+     "label": "hours"
+    },
+    {
+     "id": "fold",
+     "stage": 3,
+     "type": "backend",
+     "label": "fold"
+    },
+    {
+     "id": "day",
+     "stage": 3,
+     "type": "backend",
+     "label": "day"
+    },
+    {
+     "id": "plans",
+     "stage": 3,
+     "type": "backend",
+     "label": "plans"
+    },
+    {
+     "id": "draft",
+     "stage": 3,
+     "type": "backend",
+     "label": "draft"
+    },
+    {
+     "id": "preview",
+     "stage": 3,
+     "type": "backend",
+     "label": "preview"
+    },
+    {
+     "id": "timeline",
+     "stage": 4,
+     "type": "backend",
+     "label": "timeline"
+    },
+    {
+     "id": "logs",
+     "stage": 4,
+     "type": "backend",
+     "label": "logs"
+    },
+    {
+     "id": "editor",
+     "stage": 4,
+     "type": "backend",
+     "label": "editor"
+    },
+    {
+     "id": "progress",
+     "stage": 4,
+     "type": "backend",
+     "label": "progress"
+    }
+   ],
+   "flows": [
+    {
+     "id": "branch100",
+     "from": "capture",
+     "to": "etl",
+     "label": "Data"
+    },
+    {
+     "id": "branch99",
+     "from": "etl",
+     "to": "sessions",
+     "label": "Data"
+    },
+    {
+     "id": "branch98",
+     "from": "sessions",
+     "to": "summarise",
+     "label": "Data"
+    },
+    {
+     "id": "branch97",
+     "from": "sessions",
+     "to": "compose",
+     "label": "Data"
+    },
+    {
+     "id": "branch96",
+     "from": "summary",
+     "to": "compose",
+     "label": "Data"
+    },
+    {
+     "id": "branch95",
+     "from": "compose",
+     "to": "report",
+     "label": "Data"
+    },
+    {
+     "id": "branch94",
+     "from": "compose",
+     "to": "hours",
+     "label": "Data"
+    },
+    {
+     "id": "branch93",
+     "from": "report",
+     "to": "hours",
+     "label": "Data"
+    },
+    {
+     "id": "branch92",
+     "from": "report",
+     "to": "fold",
+     "label": "Data"
+    },
+    {
+     "id": "branch91",
+     "from": "hours",
+     "to": "fold",
+     "label": "Data"
+    },
+    {
+     "id": "branch90",
+     "from": "plans",
+     "to": "fold",
+     "label": "已确认本地计划"
+    },
+    {
+     "id": "branch89",
+     "from": "day",
+     "to": "fold",
+     "label": "此前任务摘要"
+    },
+    {
+     "id": "branch88",
+     "from": "fold",
+     "to": "day",
+     "label": "Data"
+    },
+    {
+     "id": "branch87",
+     "from": "day",
+     "to": "timeline",
+     "label": "Data"
+    },
+    {
+     "id": "branch86",
+     "from": "hours",
+     "to": "timeline",
+     "label": "Data"
+    },
+    {
+     "id": "branch85",
+     "from": "sessions",
+     "to": "timeline",
+     "label": "Data"
+    },
+    {
+     "id": "branch84",
+     "from": "day",
+     "to": "draft",
+     "label": "Data"
+    },
+    {
+     "id": "branch83",
+     "from": "plans",
+     "to": "draft",
+     "label": "Data"
+    },
+    {
+     "id": "branch82",
+     "from": "draft",
+     "to": "logs",
+     "label": "Data"
+    },
+    {
+     "id": "branch81",
+     "from": "logs",
+     "to": "editor",
+     "label": "Data"
+    },
+    {
+     "id": "branch80",
+     "from": "day",
+     "to": "preview",
+     "label": "Data"
+    },
+    {
+     "id": "branch79",
+     "from": "plans",
+     "to": "preview",
+     "label": "Data"
+    },
+    {
+     "id": "branch78",
+     "from": "preview",
+     "to": "editor",
+     "label": "Data"
+    },
+    {
+     "id": "branch77",
+     "from": "editor",
+     "to": "progress",
+     "label": "Data"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "ef1270",
+  "source": "upstream test suite; 32 conditions that no older input notices, in OrderedLanes",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Stage 0"
+    },
+    {
+     "label": "Stage 1"
+    },
+    {
+     "label": "Stage 2"
+    },
+    {
+     "label": "Stage 3"
+    },
+    {
+     "label": "Stage 4"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "b",
+     "stage": 0,
+     "type": "backend",
+     "label": "b"
+    },
+    {
+     "id": "d",
+     "stage": 1,
+     "type": "backend",
+     "label": "d"
+    },
+    {
+     "id": "side",
+     "stage": 2,
+     "type": "backend",
+     "label": "side"
+    },
+    {
+     "id": "fork",
+     "stage": 3,
+     "type": "backend",
+     "label": "fork"
+    },
+    {
+     "id": "save",
+     "stage": 3,
+     "type": "backend",
+     "label": "save"
+    },
+    {
+     "id": "y",
+     "stage": 4,
+     "type": "backend",
+     "label": "y"
+    },
+    {
+     "id": "a",
+     "stage": 0,
+     "type": "backend",
+     "label": "a"
+    },
+    {
+     "id": "c",
+     "stage": 1,
+     "type": "backend",
+     "label": "c"
+    },
+    {
+     "id": "join",
+     "stage": 2,
+     "type": "backend",
+     "label": "join"
+    },
+    {
+     "id": "item",
+     "stage": 3,
+     "type": "backend",
+     "label": "item"
+    },
+    {
+     "id": "log",
+     "stage": 3,
+     "type": "backend",
+     "label": "log"
+    },
+    {
+     "id": "x",
+     "stage": 4,
+     "type": "backend",
+     "label": "x"
+    },
+    {
+     "id": "z",
+     "stage": 4,
+     "type": "backend",
+     "label": "z"
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "b",
+     "to": "d",
+     "label": "Data set"
+    },
+    {
+     "id": "f1",
+     "from": "d",
+     "to": "join",
+     "label": "Edited lines"
+    },
+    {
+     "id": "f2",
+     "from": "fork",
+     "to": "y",
+     "label": "Data set"
+    },
+    {
+     "id": "f3",
+     "from": "item",
+     "to": "x",
+     "label": "Data set"
+    },
+    {
+     "id": "f4",
+     "from": "log",
+     "to": "z",
+     "label": "Data set"
+    },
+    {
+     "id": "f5",
+     "from": "b",
+     "to": "y",
+     "label": "Data set"
+    },
+    {
+     "id": "f6",
+     "from": "a",
+     "to": "side",
+     "label": "Data set"
+    },
+    {
+     "id": "f7",
+     "from": "save",
+     "to": "x",
+     "label": "Data set"
+    },
+    {
+     "id": "f8",
+     "from": "d",
+     "to": "log",
+     "label": "Data set"
+    },
+    {
+     "id": "f9",
+     "from": "a",
+     "to": "c",
+     "label": "Data set"
+    },
+    {
+     "id": "f10",
+     "from": "c",
+     "to": "join",
+     "label": "Data set"
+    },
+    {
+     "id": "f11",
+     "from": "join",
+     "to": "fork",
+     "label": "Data set"
+    },
+    {
+     "id": "f12",
+     "from": "c",
+     "to": "item",
+     "label": "Data set"
+    },
+    {
+     "id": "f13",
+     "from": "join",
+     "to": "log",
+     "label": "Data set"
+    },
+    {
+     "id": "f14",
+     "from": "log",
+     "to": "y",
+     "label": "Data set"
+    },
+    {
+     "id": "f15",
+     "from": "fork",
+     "to": "side",
+     "label": "Data set"
+    },
+    {
+     "id": "f16",
+     "from": "side",
+     "to": "save",
+     "label": "Data set"
+    },
+    {
+     "id": "f17",
+     "from": "c",
+     "to": "log",
+     "label": "Data set"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "21cb55",
+  "source": "upstream test suite; 31 conditions that no older input notices, in DataflowCompiler, DataflowProposals",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "s",
+     "stage": 0,
+     "row": 0,
+     "type": "backend",
+     "label": "s"
+    },
+    {
+     "id": "p",
+     "stage": 0,
+     "row": 2,
+     "type": "backend",
+     "label": "p"
+    },
+    {
+     "id": "t",
+     "stage": 1,
+     "row": 0,
+     "type": "backend",
+     "label": "t"
+    },
+    {
+     "id": "v",
+     "stage": 1,
+     "row": 1,
+     "type": "backend",
+     "label": "v"
+    },
+    {
+     "id": "w",
+     "stage": 1,
+     "row": 2,
+     "type": "backend",
+     "label": "w"
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "s",
+     "to": "t",
+     "label": "data"
+    },
+    {
+     "id": "f1",
+     "from": "s",
+     "to": "v",
+     "label": "view"
+    },
+    {
+     "id": "f2",
+     "from": "s",
+     "to": "w",
+     "label": "store"
+    },
+    {
+     "id": "f3",
+     "from": "p",
+     "to": "t",
+     "label": "batch"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "exchange-0184",
+  "source": "random search; 27 conditions that no older input notices, in DataflowCompiler, DataflowLabels, DataflowRouting, DataflowTracks",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Random flow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Serve"
+    },
+    {
+     "label": "Storage and governance"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "messagebus",
+     "label": "Partner Feed",
+     "stage": 0,
+     "sublabel": "owns consent state and retention rules",
+     "row": 4
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "Search Index",
+     "stage": 1,
+     "sublabel": "PostgreSQL 16",
+     "row": 0
+    },
+    {
+     "id": "n2",
+     "type": "database",
+     "label": "Billing",
+     "stage": 1,
+     "row": 4
+    }
+   ],
+   "flows": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "variant": "security",
+     "label": "事件流",
+     "width": 4
+    },
+    {
+     "from": "n0",
+     "to": "n2",
+     "variant": "dashed",
+     "label": "backfill request",
+     "id": "f1"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "variant": "security",
+     "label": "write"
+    },
+    {
+     "from": "n2",
+     "to": "n1",
+     "variant": "dashed",
+     "label": "sync"
+    },
+    {
+     "from": "n2",
+     "to": "n0",
+     "variant": "emphasis",
+     "label": "backfill request"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "6bd593",
+  "source": "upstream test suite; 26 conditions that no older input notices, in DataflowCompiler, RowBypasses",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "A"
+    },
+    {
+     "label": "B"
+    },
+    {
+     "label": "C"
+    },
+    {
+     "label": "D"
+    },
+    {
+     "label": "E"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "hours",
+     "stage": 0,
+     "type": "backend",
+     "label": "hours"
+    },
+    {
+     "id": "tasks",
+     "stage": 0,
+     "type": "backend",
+     "label": "tasks"
+    },
+    {
+     "id": "timeline",
+     "stage": 0,
+     "type": "backend",
+     "label": "timeline"
+    },
+    {
+     "id": "hour",
+     "stage": 1,
+     "type": "backend",
+     "label": "hour"
+    },
+    {
+     "id": "fold",
+     "stage": 1,
+     "type": "backend",
+     "label": "fold"
+    },
+    {
+     "id": "sessions",
+     "stage": 2,
+     "type": "backend",
+     "label": "sessions"
+    },
+    {
+     "id": "plan",
+     "stage": 2,
+     "type": "backend",
+     "label": "plan"
+    },
+    {
+     "id": "etl",
+     "stage": 3,
+     "type": "backend",
+     "label": "etl"
+    },
+    {
+     "id": "tray",
+     "stage": 4,
+     "type": "backend",
+     "label": "tray"
+    },
+    {
+     "id": "capture",
+     "stage": 4,
+     "type": "backend",
+     "label": "capture"
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "tray",
+     "to": "capture",
+     "label": "Data"
+    },
+    {
+     "id": "f1",
+     "from": "capture",
+     "to": "etl",
+     "label": "Data"
+    },
+    {
+     "id": "f2",
+     "from": "etl",
+     "to": "sessions",
+     "label": "Data"
+    },
+    {
+     "id": "f3",
+     "from": "sessions",
+     "to": "hour",
+     "label": "Data"
+    },
+    {
+     "id": "f4",
+     "from": "hour",
+     "to": "hours",
+     "label": "Data"
+    },
+    {
+     "id": "f5",
+     "from": "hour",
+     "to": "fold",
+     "label": "Data"
+    },
+    {
+     "id": "f6",
+     "from": "plan",
+     "to": "fold",
+     "label": "Data"
+    },
+    {
+     "id": "f7",
+     "from": "fold",
+     "to": "tasks",
+     "label": "Data"
+    },
+    {
+     "id": "f8",
+     "from": "hours",
+     "to": "timeline",
+     "label": "Data"
+    },
+    {
+     "id": "f9",
+     "from": "tasks",
+     "to": "timeline",
+     "label": "Data"
+    },
+    {
+     "id": "f10",
+     "from": "sessions",
+     "to": "timeline",
+     "label": "Data"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "551a0d",
+  "source": "upstream test suite; 24 conditions that no older input notices, in DataflowCompiler, DataflowLayout, DataflowRouting, DataflowTracks",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Transform"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "web",
+     "stage": 0,
+     "type": "backend",
+     "label": "web"
+    },
+    {
+     "id": "app",
+     "stage": 0,
+     "type": "backend",
+     "label": "app"
+    },
+    {
+     "id": "auth",
+     "stage": 1,
+     "type": "backend",
+     "label": "auth"
+    },
+    {
+     "id": "save",
+     "stage": 1,
+     "type": "backend",
+     "label": "save"
+    },
+    {
+     "id": "profile",
+     "stage": 2,
+     "type": "backend",
+     "label": "profile"
+    },
+    {
+     "id": "filter",
+     "stage": 2,
+     "type": "backend",
+     "label": "filter"
+    },
+    {
+     "id": "db",
+     "stage": 2,
+     "type": "backend",
+     "label": "db"
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "web",
+     "to": "save",
+     "label": "Draft"
+    },
+    {
+     "id": "f1",
+     "from": "app",
+     "to": "save",
+     "label": "Values"
+    },
+    {
+     "id": "f2",
+     "from": "app",
+     "to": "auth",
+     "label": "Key"
+    },
+    {
+     "id": "f3",
+     "from": "web",
+     "to": "auth",
+     "label": "Session"
+    },
+    {
+     "id": "f4",
+     "from": "auth",
+     "to": "save",
+     "label": "Role"
+    },
+    {
+     "id": "f5",
+     "from": "save",
+     "to": "db",
+     "label": "Records"
+    },
+    {
+     "id": "f6",
+     "from": "db",
+     "to": "filter",
+     "label": "Rows"
+    },
+    {
+     "id": "f7",
+     "from": "auth",
+     "to": "filter",
+     "label": "Scope"
+    },
+    {
+     "id": "f8",
+     "from": "auth",
+     "to": "profile",
+     "label": "User"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "fan-0242",
+  "source": "random search; 20 conditions that no older input notices, in DataflowCompiler, DataflowLayout, DataflowRouting, DataflowTracks, StageRows",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Random flow",
+    "output": "random.html",
+    "quality_profile": "showcase",
+    "legend": {
+     "mode": "hidden",
+     "entries": {
+      "database": {
+       "label": "Main flow"
+      },
+      "security": {
+       "label": "持久存储"
+      },
+      "default": {
+       "label": "Asynchronous deferred replication path"
+      }
+     }
+    }
+   },
+   "stages": [
+    {
+     "label": "Storage and governance"
+    },
+    {
+     "label": "Consumption"
+    },
+    {
+     "label": "Process"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "frontend",
+     "label": "Dashboards",
+     "stage": 0,
+     "sublabel": "实时处理"
+    },
+    {
+     "id": "n1",
+     "type": "frontend",
+     "label": "Cache",
+     "stage": 1,
+     "sublabel": "near real time",
+     "tag": "v2"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "Feature Store",
+     "stage": 1,
+     "tag": "v2"
+    },
+    {
+     "id": "n3",
+     "type": "external",
+     "label": "Support Desk",
+     "stage": 1
+    },
+    {
+     "id": "n4",
+     "type": "frontend",
+     "label": "Warehouse",
+     "stage": 2,
+     "sublabel": "实时处理"
+    },
+    {
+     "id": "n5",
+     "type": "cloud",
+     "label": "CRM",
+     "stage": 2,
+     "sublabel": "daily batch, partitioned by tenant"
+    }
+   ],
+   "flows": [
+    {
+     "from": "n1",
+     "to": "n4",
+     "variant": "emphasis",
+     "label": "personally identifiable customer records"
+    },
+    {
+     "from": "n2",
+     "to": "n4",
+     "variant": "security",
+     "label": "consent decision"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "variant": "security",
+     "label": "order.created"
+    },
+    {
+     "from": "n0",
+     "to": "n3",
+     "variant": "security",
+     "label": "order.created"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "85ea69",
+  "source": "upstream test suite; 20 conditions that no older input notices, in DataflowCompiler, DataflowProposals, LabelOwnership",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Transform"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "client",
+     "stage": 0,
+     "row": 2,
+     "type": "backend",
+     "label": "client"
+    },
+    {
+     "id": "lookup",
+     "stage": 0,
+     "row": 1,
+     "type": "backend",
+     "label": "lookup"
+    },
+    {
+     "id": "check",
+     "stage": 0,
+     "row": 0,
+     "type": "backend",
+     "label": "check"
+    },
+    {
+     "id": "store",
+     "stage": 1,
+     "row": 1,
+     "type": "backend",
+     "label": "store"
+    },
+    {
+     "id": "cache",
+     "stage": 1,
+     "row": 0,
+     "type": "backend",
+     "label": "cache"
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "lookup",
+     "to": "store",
+     "label": "Lookup"
+    },
+    {
+     "id": "f1",
+     "from": "store",
+     "to": "check",
+     "label": "Keys"
+    },
+    {
+     "id": "f2",
+     "from": "client",
+     "to": "cache",
+     "label": "Verify"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "eec952",
+  "source": "upstream test suite; 20 conditions that no older input notices, in DataflowTracks, OrderedLanes",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Stage 0"
+    },
+    {
+     "label": "Stage 1"
+    },
+    {
+     "label": "Stage 2"
+    },
+    {
+     "label": "Stage 3"
+    },
+    {
+     "label": "Stage 4"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "root",
+     "stage": 0,
+     "type": "backend",
+     "label": "root"
+    },
+    {
+     "id": "a",
+     "stage": 1,
+     "type": "backend",
+     "label": "a"
+    },
+    {
+     "id": "b",
+     "stage": 1,
+     "type": "backend",
+     "label": "b"
+    },
+    {
+     "id": "first",
+     "stage": 2,
+     "type": "backend",
+     "label": "first"
+    },
+    {
+     "id": "second",
+     "stage": 3,
+     "type": "backend",
+     "label": "second"
+    },
+    {
+     "id": "join",
+     "stage": 4,
+     "type": "backend",
+     "label": "join"
+    },
+    {
+     "id": "sink",
+     "stage": 4,
+     "type": "backend",
+     "label": "sink"
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "root",
+     "to": "a",
+     "label": "Records"
+    },
+    {
+     "id": "f1",
+     "from": "root",
+     "to": "b",
+     "label": "Records"
+    },
+    {
+     "id": "f2",
+     "from": "a",
+     "to": "first",
+     "label": "Records"
+    },
+    {
+     "id": "f3",
+     "from": "first",
+     "to": "second",
+     "label": "Records"
+    },
+    {
+     "id": "f4",
+     "from": "second",
+     "to": "join",
+     "label": "Records"
+    },
+    {
+     "id": "f5",
+     "from": "a",
+     "to": "sink",
+     "label": "Records"
+    },
+    {
+     "id": "f6",
+     "from": "b",
+     "to": "sink",
+     "label": "Records"
+    },
+    {
+     "id": "f7",
+     "from": "b",
+     "to": "join",
+     "label": "Records"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "16b34f",
+  "source": "upstream test suite; 17 conditions that no older input notices, in DataflowCompiler, DataflowTracks",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Transform"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "issue",
+     "stage": 0,
+     "row": 1,
+     "type": "backend",
+     "label": "issue"
+    },
+    {
+     "id": "query",
+     "stage": 0,
+     "row": 0,
+     "type": "backend",
+     "label": "query"
+    },
+    {
+     "id": "vault",
+     "stage": 1,
+     "row": 1,
+     "type": "backend",
+     "label": "vault"
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "issue",
+     "to": "vault",
+     "label": "Write"
+    },
+    {
+     "id": "f1",
+     "from": "vault",
+     "to": "issue",
+     "label": "Read"
+    },
+    {
+     "id": "f2",
+     "from": "query",
+     "to": "vault",
+     "label": "Key"
+    },
+    {
+     "id": "f3",
+     "from": "vault",
+     "to": "query",
+     "label": "Reply"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "aec781",
+  "source": "upstream test suite; 17 conditions that no older input notices, in DataflowCompiler, DataflowRouting",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Records",
+    "output": "records.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Process"
+    },
+    {
+     "label": "Store"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "A",
+     "label": "A",
+     "stage": 0,
+     "type": "backend"
+    },
+    {
+     "id": "B",
+     "label": "B",
+     "stage": 0,
+     "type": "backend"
+    },
+    {
+     "id": "C",
+     "label": "C",
+     "stage": 1,
+     "type": "backend",
+     "sublabel": "Submitted records with local attachments"
+    },
+    {
+     "id": "D",
+     "label": "D",
+     "stage": 1,
+     "type": "backend",
+     "sublabel": "Submitted records with local attachments"
+    },
+    {
+     "id": "X",
+     "label": "X",
+     "stage": 1,
+     "type": "backend"
+    },
+    {
+     "id": "E",
+     "label": "E",
+     "stage": 2,
+     "type": "backend"
+    },
+    {
+     "id": "G",
+     "label": "G",
+     "stage": 3,
+     "type": "backend"
+    }
+   ],
+   "flows": [
+    {
+     "from": "A",
+     "to": "C",
+     "label": "Records",
+     "width": 6
+    },
+    {
+     "from": "A",
+     "to": "D",
+     "label": "Records",
+     "width": 6
+    },
+    {
+     "from": "B",
+     "to": "C",
+     "label": "Records",
+     "width": 6
+    },
+    {
+     "from": "B",
+     "to": "D",
+     "label": "Records",
+     "width": 6
+    },
+    {
+     "from": "A",
+     "to": "G",
+     "label": "Records",
+     "width": 6
+    },
+    {
+     "from": "B",
+     "to": "E",
+     "label": "Records",
+     "width": 6
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "726595",
+  "source": "upstream test suite; 15 conditions that no older input notices, in DataflowCompiler, RowBypasses",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Stores"
+    },
+    {
+     "label": "Delivery"
+    },
+    {
+     "label": "Clients"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "ledger",
+     "stage": 0,
+     "type": "backend",
+     "label": "ledger"
+    },
+    {
+     "id": "inbox",
+     "stage": 0,
+     "type": "backend",
+     "label": "inbox"
+    },
+    {
+     "id": "outbox",
+     "stage": 0,
+     "type": "backend",
+     "label": "outbox"
+    },
+    {
+     "id": "dispatch",
+     "stage": 1,
+     "type": "backend",
+     "label": "dispatch"
+    },
+    {
+     "id": "worker",
+     "stage": 2,
+     "type": "backend",
+     "label": "worker"
+    },
+    {
+     "id": "audit",
+     "stage": 2,
+     "type": "backend",
+     "label": "audit"
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "ledger",
+     "to": "dispatch",
+     "label": "Pending"
+    },
+    {
+     "id": "f1",
+     "from": "outbox",
+     "to": "dispatch",
+     "label": "Messages"
+    },
+    {
+     "id": "f2",
+     "from": "dispatch",
+     "to": "inbox",
+     "label": "Content"
+    },
+    {
+     "id": "f3",
+     "from": "inbox",
+     "to": "worker",
+     "label": "Read"
+    },
+    {
+     "id": "f4",
+     "from": "dispatch",
+     "to": "worker",
+     "label": "Dispatch"
+    },
+    {
+     "id": "f5",
+     "from": "worker",
+     "to": "outbox",
+     "label": "Report"
+    },
+    {
+     "id": "f6",
+     "from": "dispatch",
+     "to": "audit",
+     "label": "Log"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "split-0192",
+  "source": "random search; 14 conditions that no older input notices, in IncomingFans",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Random flow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Publish"
+    },
+    {
+     "label": "来源"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "frontend",
+     "label": "Audit Log",
+     "stage": 0
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "Search Index",
+     "stage": 1
+    },
+    {
+     "id": "n2",
+     "type": "security",
+     "label": "Object Storage",
+     "stage": 1,
+     "sublabel": "near real time",
+     "tag": "beta"
+    },
+    {
+     "id": "n3",
+     "type": "cloud",
+     "label": "Orders DB",
+     "stage": 1,
+     "sublabel": "owns consent state and retention rules"
+    }
+   ],
+   "flows": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "variant": "default",
+     "label": "ack",
+     "classification": "restricted: finance"
+    },
+    {
+     "from": "n0",
+     "to": "n2",
+     "variant": "dashed",
+     "label": "consent decision"
+    },
+    {
+     "from": "n0",
+     "to": "n3",
+     "variant": "default",
+     "label": "backfill request",
+     "classification": "public",
+     "width": 4,
+     "id": "f2"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "ef46a2",
+  "source": "upstream test suite; 13 conditions that no older input notices, in DataflowCompiler, DataflowTracks",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "A"
+    },
+    {
+     "label": "B"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "save",
+     "stage": 0,
+     "type": "backend",
+     "label": "save"
+    },
+    {
+     "id": "open",
+     "stage": 0,
+     "type": "backend",
+     "label": "open"
+    },
+    {
+     "id": "view",
+     "stage": 1,
+     "type": "backend",
+     "label": "view"
+    },
+    {
+     "id": "find",
+     "stage": 1,
+     "type": "backend",
+     "label": "find"
+    },
+    {
+     "id": "init",
+     "stage": 1,
+     "type": "backend",
+     "label": "init"
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "view",
+     "to": "save",
+     "label": "引用所选内容"
+    },
+    {
+     "id": "f1",
+     "from": "view",
+     "to": "open",
+     "label": "请求文件预览"
+    },
+    {
+     "id": "f2",
+     "from": "init",
+     "to": "open",
+     "label": "打开文件所在行"
+    },
+    {
+     "id": "f3",
+     "from": "init",
+     "to": "save",
+     "label": "Selected text"
+    },
+    {
+     "id": "f4",
+     "from": "init",
+     "to": "view",
+     "label": "Current value"
+    },
+    {
+     "id": "f5",
+     "from": "view",
+     "to": "find",
+     "label": "Search phrase"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "189434",
+  "source": "upstream test suite; 13 conditions that no older input notices, in DataflowLayout, OrderedLanes",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Stage 0"
+    },
+    {
+     "label": "Stage 1"
+    },
+    {
+     "label": "Stage 2"
+    },
+    {
+     "label": "Stage 3"
+    },
+    {
+     "label": "Stage 4"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "in",
+     "stage": 0,
+     "type": "backend",
+     "label": "in"
+    },
+    {
+     "id": "both",
+     "stage": 0,
+     "type": "backend",
+     "label": "both"
+    },
+    {
+     "id": "get",
+     "stage": 0,
+     "type": "backend",
+     "label": "get"
+    },
+    {
+     "id": "write",
+     "stage": 1,
+     "type": "backend",
+     "label": "write"
+    },
+    {
+     "id": "read",
+     "stage": 1,
+     "type": "backend",
+     "label": "read"
+    },
+    {
+     "id": "check",
+     "stage": 2,
+     "type": "backend",
+     "label": "check"
+    },
+    {
+     "id": "notify",
+     "stage": 2,
+     "type": "backend",
+     "label": "notify"
+    },
+    {
+     "id": "db",
+     "stage": 3,
+     "type": "backend",
+     "label": "db"
+    },
+    {
+     "id": "retry",
+     "stage": 3,
+     "type": "backend",
+     "label": "retry"
+    },
+    {
+     "id": "error",
+     "stage": 4,
+     "type": "backend",
+     "label": "error"
+    },
+    {
+     "id": "out",
+     "stage": 4,
+     "type": "backend",
+     "label": "out"
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "in",
+     "to": "write",
+     "label": "File record"
+    },
+    {
+     "id": "f1",
+     "from": "both",
+     "to": "write",
+     "label": "File record"
+    },
+    {
+     "id": "f2",
+     "from": "both",
+     "to": "read",
+     "label": "File record"
+    },
+    {
+     "id": "f3",
+     "from": "get",
+     "to": "read",
+     "label": "File record"
+    },
+    {
+     "id": "f4",
+     "from": "write",
+     "to": "check",
+     "label": "File record"
+    },
+    {
+     "id": "f5",
+     "from": "check",
+     "to": "db",
+     "label": "File record"
+    },
+    {
+     "id": "f6",
+     "from": "check",
+     "to": "retry",
+     "label": "File record"
+    },
+    {
+     "id": "f7",
+     "from": "retry",
+     "to": "error",
+     "label": "File record"
+    },
+    {
+     "id": "f8",
+     "from": "db",
+     "to": "read",
+     "label": "File record"
+    },
+    {
+     "id": "f9",
+     "from": "write",
+     "to": "notify",
+     "label": "File record"
+    },
+    {
+     "id": "f10",
+     "from": "read",
+     "to": "notify",
+     "label": "File record"
+    },
+    {
+     "id": "f11",
+     "from": "notify",
+     "to": "out",
+     "label": "File record"
+    },
+    {
+     "id": "f12",
+     "from": "read",
+     "to": "out",
+     "label": "File record"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "cb55f7",
+  "source": "upstream test suite; 12 conditions that no older input notices, in DataflowCompiler, DataflowLabels, DataflowTracks",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Transform"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "plan",
+     "stage": 1,
+     "row": 2,
+     "type": "backend",
+     "label": "plan"
+    },
+    {
+     "id": "fold",
+     "stage": 1,
+     "row": 1,
+     "type": "backend",
+     "label": "fold"
+    },
+    {
+     "id": "day",
+     "stage": 1,
+     "row": 0,
+     "type": "backend",
+     "label": "day"
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "day",
+     "to": "plan",
+     "label": "已确认本地计划"
+    },
+    {
+     "id": "f1",
+     "from": "day",
+     "to": "fold",
+     "label": "此前任务摘要"
+    },
+    {
+     "id": "f2",
+     "from": "fold",
+     "to": "day",
+     "label": "校验后更新任务"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "d21db7",
+  "source": "upstream test suite; 12 conditions that no older input notices, in DataflowLabels, RowBypasses",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Input"
+    },
+    {
+     "label": "Transform"
+    },
+    {
+     "label": "Output"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "resolve",
+     "stage": 0,
+     "type": "backend",
+     "label": "resolve"
+    },
+    {
+     "id": "save",
+     "stage": 0,
+     "type": "backend",
+     "label": "save"
+    },
+    {
+     "id": "read",
+     "stage": 1,
+     "type": "backend",
+     "label": "read"
+    },
+    {
+     "id": "library",
+     "stage": 1,
+     "type": "backend",
+     "label": "library"
+    },
+    {
+     "id": "exporter",
+     "stage": 1,
+     "type": "backend",
+     "label": "exporter"
+    },
+    {
+     "id": "rpc",
+     "stage": 1,
+     "type": "backend",
+     "label": "rpc"
+    },
+    {
+     "id": "reply",
+     "stage": 2,
+     "type": "backend",
+     "label": "reply"
+    }
+   ],
+   "flows": [
+    {
+     "id": "f0",
+     "from": "resolve",
+     "to": "save",
+     "label": "Data"
+    },
+    {
+     "id": "f1",
+     "from": "read",
+     "to": "library",
+     "label": "Data"
+    },
+    {
+     "id": "f2",
+     "from": "read",
+     "to": "exporter",
+     "label": "Data"
+    },
+    {
+     "id": "f3",
+     "from": "read",
+     "to": "rpc",
+     "label": "Data"
+    },
+    {
+     "id": "f4",
+     "from": "save",
+     "to": "rpc",
+     "label": "Data"
+    },
+    {
+     "id": "f5",
+     "from": "rpc",
+     "to": "reply",
+     "label": "Data"
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "pinned-channel",
+  "source": "upstream test suite; an authored vertical-channel route blocks the retry with wider stages",
+  "reach": "composition/ambiguous-corridor",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Channel separation",
+    "output": "diagram.html",
+    "quality_profile": "showcase"
+   },
+   "stages": [
+    {
+     "label": "Sources"
+    },
+    {
+     "label": "Sinks"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "type": "backend",
+     "label": "a",
+     "stage": 0,
+     "row": 0
+    },
+    {
+     "id": "b",
+     "type": "backend",
+     "label": "b",
+     "stage": 0,
+     "row": 1
+    },
+    {
+     "id": "c",
+     "type": "backend",
+     "label": "c",
+     "stage": 1,
+     "row": 2
+    },
+    {
+     "id": "d",
+     "type": "backend",
+     "label": "d",
+     "stage": 1,
+     "row": 3
+    }
+   ],
+   "flows": [
+    {
+     "id": "upper",
+     "from": "a",
+     "to": "c",
+     "label": "upper",
+     "route": "vertical-channel",
+     "width": 26
+    },
+    {
+     "id": "lower",
+     "from": "b",
+     "to": "d",
+     "label": "lower",
+     "route": "vertical-channel",
+     "width": 26
+    }
+   ]
+  }
+ },
+ {
+  "type": "dataflow",
+  "name": "legend-widens",
+  "source": "implementation review; the legend widens the canvas after the text size is chosen",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "dataflow",
+   "meta": {
+    "title": "Legend width boundary",
+    "quality_profile": "showcase",
+    "legend": {
+     "mode": "all",
+     "entries": {
+      "emphasis": {
+       "label": "Primary synchronous transaction flow"
+      },
+      "security": {
+       "label": "Authenticated security boundary check"
+      },
+      "dashed": {
+       "label": "Asynchronous deferred replication path"
+      },
+      "database": {
+       "label": "Persistent transactional storage engine"
+      },
+      "default": {
+       "label": "Standard internal service data handoff"
+      }
+     }
+    },
+    "output": "x.html"
+   },
+   "stages": [
+    {
+     "label": "Edge"
+    },
+    {
+     "label": "Auth"
+    },
+    {
+     "label": "Core"
+    },
+    {
+     "label": "Data"
+    },
+    {
+     "label": "Audit"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "Client",
+     "sublabel": "Web app",
+     "stage": 0,
+     "type": "database"
+    },
+    {
+     "id": "n1",
+     "label": "Gate",
+     "sublabel": "Auth service",
+     "stage": 1,
+     "type": "backend"
+    },
+    {
+     "id": "n2",
+     "label": "Worker",
+     "sublabel": "Order engine",
+     "stage": 2,
+     "type": "backend"
+    },
+    {
+     "id": "n3",
+     "label": "Ledger",
+     "sublabel": "Primary store",
+     "stage": 3,
+     "type": "backend"
+    },
+    {
+     "id": "n4",
+     "label": "Sink",
+     "sublabel": "Compliance log",
+     "stage": 4,
+     "type": "backend"
+    }
+   ],
+   "flows": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "Check token",
+     "classification": "TLS 1.3",
+     "variant": "security"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "Route",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "Write"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "Audit",
+     "variant": "dashed"
+    }
+   ],
+   "cards": []
+  }
  }
 ]

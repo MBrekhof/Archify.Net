@@ -3274,7 +3274,8 @@ for (const f of fs.readdirSync(out('fixtures/diagrams')).filter((f) => /\.datafl
     return result;
   };
   try { compileDataflowJoint({ dataflow: d, sourceEvidence: null, qualityProfile: d.meta?.quality_profile }); } catch { /* failure fixtures */ }
-  for (const [i, call] of calls.entries()) jointRows.push({ name: `${f.replace(/\.dataflow\.json$/, '')}#${i}`, ...call });
+  // The v3.5.0 seeds make many calls that change nothing (3 MB of scenes); their pages are goldens already, so only calls that repair stay.
+  for (const [i, call] of calls.entries()) if (!f.startsWith('v350-') || !call.output.labelsSame || !call.output.routesSame) jointRows.push({ name: `${f.replace(/\.dataflow\.json$/, '')}#${i}`, ...call });
 }
 delete globalThis.__jlr;
 for (const name of ['first-draft.joint-label-routing#0', 'first-draft.rejected-grid-recovery#0']) {

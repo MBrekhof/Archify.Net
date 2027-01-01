@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// dataflow-validation.mjs at v3.3.5, createDataflowValidation.
+// dataflow-validation.mjs at v3.5.0, createDataflowValidation.
 internal sealed partial class DataflowCompilation
 {
     // Mirrors the authored minimum in schemas/dataflow.schema.json: a repair that
@@ -11,8 +11,23 @@ internal sealed partial class DataflowCompilation
     const string STAGE_WIDTH_CODE = "dataflow/stage-canvas-width";
     const string HORIZONTAL_BOUNDS_CODE = "layout/constraint";
 
-    // :22-452 validateDataflow.
-    void ValidateDataflow()
+    static bool HasExplicitSelfLoopDetour(JsonNode? via)
+    {
+        if (via is not JsonArray points) return false;
+        var distinct = new List<Pt>();
+        foreach (var node in points)
+        {
+            if (node is not JsonArray { Count: 2 } pair || !Geometry.IsFinitePoint(J.Coord(pair[0]), J.Coord(pair[1]))) continue;
+            Pt point = new(J.Coord(pair[0]), J.Coord(pair[1]));
+            if (distinct.Any(p => Math.Abs(point.X - p.X) <= 0.0001 && Math.Abs(point.Y - p.Y) <= 0.0001)) continue;
+            distinct.Add(point);
+            if (distinct.Count >= 2) return true;
+        }
+        return false;
+    }
+
+    // validateDataflow. `placedLabels`: finishLabels' proposed plates instead of the resolved ones.
+    void ValidateDataflow(List<LabelRect>? placedLabels = null)
     {
         var problems = new List<string>();
         var diagnostics = new List<Diagnostic>();
@@ -28,7 +43,7 @@ internal sealed partial class DataflowCompilation
         }
 
         var stageCount = stages.Count;
-        // :35-52 (plan decision 5: the effective quality profile).
+        // Plan decision 5: the effective quality profile.
         if (qualityProfile == "showcase")
         {
             for (var index = 0; index < stages.Count; index++)
@@ -38,20 +53,20 @@ internal sealed partial class DataflowCompilation
                 var requiredSingleLineWidthPx = Math.Ceiling(TextFit.MinimumNodeTextWidth(header.Text, header.Font));
                 var lastLineBottomY = Math.Ceiling(header.LastLineBottom);
                 var path = $"/stages/{N(index)}/label";
-                var message = $"Stage {N(index + 1)} heading \"{header.Text}\" overflows its {N(Layout.StageW)}px stage header area: single-line text needs ~{N(requiredSingleLineWidthPx)}px ({N(header.Available)}px available), and wrapping into {N(header.Lines.Count)} lines reaches y={N(lastLineBottomY)} into node area starting at y={N(header.FirstNodeY)}.";
+                var message = $"Stage {N(index + 1)} heading \"{header.Text}\" overflows its {N(header.StageWidthPx)}px stage header area: single-line text needs ~{N(requiredSingleLineWidthPx)}px ({N(header.Available)}px available), and wrapping into {N(header.Lines.Count)} lines reaches y={N(lastLineBottomY)} into node area starting at y={N(header.FirstNodeY)}.";
                 problems.Add(message);
                 diagnostics.Add(new("dataflow/stage-header-overflow", Severity.Error, message,
                     new JsonObject { ["diagramType"] = "dataflow", ["stageIndex"] = index, ["path"] = path },
                     new JsonObject
                     {
-                        ["text"] = header.Text, ["fontSize"] = header.Font, ["stageWidthPx"] = Layout.StageW, ["availableWidthPx"] = header.Available,
+                        ["text"] = header.Text, ["fontSize"] = header.Font, ["stageWidthPx"] = header.StageWidthPx, ["availableWidthPx"] = header.Available,
                         ["requiredSingleLineWidthPx"] = requiredSingleLineWidthPx, ["wrappedLines"] = header.Lines.Count,
                         ["lastLineBottomY"] = lastLineBottomY, ["firstNodeY"] = header.FirstNodeY,
                     },
                     [$"Shorten {path} while preserving its meaning, or leave vertical room above the topmost node in stage {N(index + 1)} so the wrapped heading fits."], null));
             }
         }
-        // :53 `new Map(dataflow.nodes.map(({ id }, index) => [id, index]))`: the last index of an id wins.
+        // `new Map(dataflow.nodes.map(({ id }, index) => [id, index]))`: the last index of an id wins.
         var nodeIndices = new JsMap<string, int>();
         for (var i = 0; i < authoredNodes.Count; i++) nodeIndices.Set(authoredNodes[i].Str("id") ?? "undefined", i);
         foreach (var node in nodes.Values)
@@ -193,7 +208,7 @@ internal sealed partial class DataflowCompilation
             }
         }
 
-        // :224-280 node overlaps.
+        // Node overlaps.
         var overlaps = new List<(Box A, Box B, int SecondIndex)>();
         var totalOverlaps = 0;
         var sharedCandidates = new List<int>();
@@ -211,7 +226,7 @@ internal sealed partial class DataflowCompilation
                 if (totalOverlaps <= Layout.MaxReportedOverlapPairs) overlaps.Add((a, b, j));
             }
         }
-        // :240-252 verifiedEdit.
+
         (int Index, double Row)? verifiedEdit = null;
         if (scene.VerifyNodeRowEdit is { } verifyNodeRowEdit)
         {
@@ -260,7 +275,7 @@ internal sealed partial class DataflowCompilation
             problems.Add(message);
         }
 
-        // :282-340 flows.
+        var selfLoopFlows = new JsSet<JsonObject>();
         for (var flowIndex = 0; flowIndex < flows.Count; flowIndex++)
         {
             var flow = flows[flowIndex];
@@ -279,10 +294,29 @@ internal sealed partial class DataflowCompilation
             if (!Truthy(flow.Str("label"))) problems.Add($"Flow \"{RawValue(flow, "from")}\" -> \"{RawValue(flow, "to")}\" must include a short data label.");
             if (Has(flow.Str("from")) && Has(flow.Str("to")))
             {
+                if (flow.Str("from") == flow.Str("to") && !HasExplicitSelfLoopDetour(flow["via"]))
+                {
+                    selfLoopFlows.Add(flow);
+                    var flowId = Truthy(flow.Str("id")) ? $" id \"{flow.Str("id")}\"" : "";
+                    var flowLabel = Truthy(flow.Str("label")) ? $" \"{flow.Str("label")}\"" : "";
+                    var (at, id) = (N(flowIndex), flow.Str("from")!);
+                    var message = $"Flow {at}{flowId}{flowLabel} connects node \"{id}\" to itself without an explicit detour — automatic Dataflow routing cannot lay out a self-loop; connect two distinct nodes, provide explicit via waypoints with fromSide/toSide around the node, or describe the internal loop in a node sublabel; alternatively, move the loop description into a card.";
+                    var subject = Geometry.RelationshipSubject("dataflow", "flows", flowIndex, flow);
+                    subject["path"] = $"/flows/{at}";
+                    diagnostics.Add(new("dataflow/self-loop", Severity.Error, message, subject, new JsonObject { ["node"] = id },
+                    [
+                        $"Update /flows/{at}/from or /flows/{at}/to to connect two distinct nodes.",
+                        $"Add explicit via waypoints and fromSide/toSide on /flows/{at} that route outside node \"{id}\".",
+                        $"Remove /flows/{at} and describe the internal loop in a node sublabel.",
+                        $"Remove /flows/{at} and describe the internal loop in a card.",
+                    ], null));
+                    problems.Add(message);
+                    continue;
+                }
                 var routed = PathFor(flow);
                 var (start, end) = (routed.Points[0], routed.Points[^1]);
                 var distance = Js.Hypot(end.X - start.X, end.Y - start.Y);
-                if (distance < 34) problems.Add($"Flow \"{flow.Str("label") ?? "undefined"}\" is too short ({N(Js.Round(distance))}px; minimum 34px) — route it through a channel or spread its nodes.");
+                if (distance < Layout.MinimumFlowLength) problems.Add($"Flow \"{flow.Str("label") ?? "undefined"}\" is too short ({N(Js.Round(distance))}px; minimum {N(Layout.MinimumFlowLength)}px) — route it through a channel or spread its nodes.");
                 if (flow["via"] is JsonArray via)
                 {
                     for (var segmentIndex = 0; segmentIndex < routed.Points.Count - 1; segmentIndex += 1)
@@ -325,7 +359,9 @@ internal sealed partial class DataflowCompilation
         }
 
         var sink = ctx.Diagnostics;
-        var relations = dataflow["flows"];
+        // Report self-loops above instead of letting downstream route and label
+        // geometry checks emit misleading port-direction or length errors.
+        var relations = flows.Select(flow => selfLoopFlows.Has(flow) ? null : (JsonNode?)flow).ToList();
         var endpointIds = new JsSet<string>();
         foreach (var id in nodes.Keys) endpointIds.Add(id);
         // Plan decision 5 (R4): `profile` is the effective quality profile where upstream reads meta.quality_profile.
@@ -335,26 +371,45 @@ internal sealed partial class DataflowCompilation
         problems.AddRange(Geometry.CleanFlowProblems(sink, relations, nodes.Values, PathPoints, "dataflow", "flows", "node",
             routeHint: "adjust fromSide/toSide, set route/via or channelX/channelY, or move the node to another stage/row"));
         problems.AddRange(Geometry.CleanCrossingProblems(sink, relations, endpointIds, PathPoints, "dataflow", "flows",
-            profile: qualityProfile, mergeForwardCollinearWaypoints: true,
+            profile: qualityProfile, profileIsAuthoritative: true, mergeForwardCollinearWaypoints: true,
             crossingResolved: (left, right, _) => resolvedCrossoverFlows.Has(left) && resolvedCrossoverFlows.Has(right),
             routeHint: "adjust route/via or channelX/channelY so the flows use separate stage corridors"));
         problems.AddRange(Geometry.CleanAmbiguousCorridorProblems(sink, relations, endpointIds, PathPoints, "dataflow", "flows",
-            profile: qualityProfile,
+            profile: qualityProfile, profileIsAuthoritative: true,
             routeHint: "adjust route/via or channelX/channelY so unrelated flows do not visually merge"));
         problems.AddRange(Geometry.CleanBorderRunProblems(sink, relations, endpointIds, compositionFrames, PathPoints, "dataflow", "flows",
-            qualityProfile,
+            qualityProfile, profileIsAuthoritative: true,
             routeHint: "adjust route/via or channelX/channelY so the flow crosses the stage perpendicularly instead of following its border"));
         problems.AddRange(Geometry.CleanRouteRhythmProblems(sink, relations, endpointIds, PathPoints, "dataflow", "flows",
-            qualityProfile,
+            qualityProfile, profileIsAuthoritative: true,
             routeHint: "adjust route/via or channelX/channelY so each turn uses a clear inter-stage corridor"));
 
-        var labelRects = resolvedLabelRects;
+        var labelRects = (placedLabels ?? resolvedLabelRects).Where(rect => !selfLoopFlows.Has(rect.Relation)).ToList();
+        ReferenceLabelGeometry? baseline = null;
+        ReferenceLabelGeometry MeasureBaseline() => baseline ??= ReferenceLabelGeometryOf();
         foreach (var rect in labelRects)
         {
             foreach (var node in nodes.Values)
             {
-                if (Geometry.RectsOverlap(rect, node, -2))
-                    problems.Add($"Label \"{rect.Label}\" overlaps node \"{node.Id}\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n{Geometry.SuggestLabelObstacleFix(rect, rect.Lx ?? double.NaN, rect.Ly ?? double.NaN, node, "node", viewBox, nodes.Values)}");
+                if (!Geometry.RectsOverlap(rect, node, -2)) continue;
+                var index = rect.RelationIndex ?? -1;
+                var path = $"/flows/{N(index)}";
+                var supportedFixes = new List<string>();
+                bool RepairFits(JsonObject edit)
+                {
+                    if (!scene.VerifyLabelEdit!(index, edit, MeasureBaseline)) return false;
+                    supportedFixes.Add(string.Join(" and ", edit.Select(field => $"set {path}/{field.Key} to {Js.Stringify(field.Value)}")));
+                    return true;
+                }
+                var measured = scene.VerifyLabelEdit is null ? null : Geometry.MeasureLabelObstacleFix(rect, rect.Lx ?? double.NaN, rect.Ly ?? double.NaN,
+                    node, "node", viewBox, nodes.Values, repairFits: RepairFits);
+                var hint = supportedFixes.Count > 0 ? measured!.Message
+                    : "Move the label to an open area beside its flow with labelAt or labelDx/labelDy, or move the node and revalidate.";
+                var message = $"Label \"{rect.Label}\" overlaps node \"{node.Id}\".\n{hint}";
+                var subject = Geometry.RelationshipSubject("dataflow", "flows", index, rect.Relation);
+                subject["path"] = path;
+                diagnostics.Add(new("layout/constraint", Severity.Error, message, subject, new JsonObject { ["obstacleId"] = node.Id }, supportedFixes, null));
+                problems.Add(message);
             }
         }
         for (var i = 0; i < labelRects.Count; i += 1)
@@ -366,14 +421,14 @@ internal sealed partial class DataflowCompilation
             }
         }
         problems.AddRange(Geometry.CleanLabelRouteClearanceProblems(sink, relations, labelRects, endpointIds, PathPoints, "dataflow", "flows",
-            qualityProfile,
+            qualityProfile, profileIsAuthoritative: true,
             routeHint: "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other flow route/via/channelX/channelY"));
-        problems.AddRange(Geometry.CleanLabelCanvasContainmentProblems(sink, labelRects, viewBox, "dataflow", "flows", qualityProfile));
+        problems.AddRange(Geometry.CleanLabelCanvasContainmentProblems(sink, labelRects, viewBox, "dataflow", "flows", qualityProfile, profileIsAuthoritative: true));
 
-        var lastStageX = StageX(stageCount - 1);
-        if (lastStageX + Layout.StageW / 2 > viewBox[0] - 24)
+        var lastStageRight = StageX(stageCount - 1) + StageWidth(stageCount - 1) / 2;
+        if (lastStageRight > viewBox[0] - 24)
         {
-            var requiredWidthPx = Math.Ceiling(lastStageX + Layout.StageW / 2 + 24);
+            var requiredWidthPx = Math.Ceiling(lastStageRight + 24);
             var message = $"Stages exceed viewBox width — set meta.viewBox[0] to at least {N(requiredWidthPx)}.";
             problems.Add(message);
             diagnostics.Add(new(STAGE_WIDTH_CODE, Severity.Error, message,

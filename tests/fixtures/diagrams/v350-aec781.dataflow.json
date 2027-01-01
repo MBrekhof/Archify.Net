@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Records",
+    "output": "records.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Input"
+    },
+    {
+      "label": "Process"
+    },
+    {
+      "label": "Store"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "A",
+      "label": "A",
+      "stage": 0,
+      "type": "backend"
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "stage": 0,
+      "type": "backend"
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "stage": 1,
+      "type": "backend",
+      "sublabel": "Submitted records with local attachments"
+    },
+    {
+      "id": "D",
+      "label": "D",
+      "stage": 1,
+      "type": "backend",
+      "sublabel": "Submitted records with local attachments"
+    },
+    {
+      "id": "X",
+      "label": "X",
+      "stage": 1,
+      "type": "backend"
+    },
+    {
+      "id": "E",
+      "label": "E",
+      "stage": 2,
+      "type": "backend"
+    },
+    {
+      "id": "G",
+      "label": "G",
+      "stage": 3,
+      "type": "backend"
+    }
+  ],
+  "flows": [
+    {
+      "from": "A",
+      "to": "C",
+      "label": "Records",
+      "width": 6
+    },
+    {
+      "from": "A",
+      "to": "D",
+      "label": "Records",
+      "width": 6
+    },
+    {
+      "from": "B",
+      "to": "C",
+      "label": "Records",
+      "width": 6
+    },
+    {
+      "from": "B",
+      "to": "D",
+      "label": "Records",
+      "width": 6
+    },
+    {
+      "from": "A",
+      "to": "G",
+      "label": "Records",
+      "width": 6
+    },
+    {
+      "from": "B",
+      "to": "E",
+      "label": "Records",
+      "width": 6
+    }
+  ]
+}

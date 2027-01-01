@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Grid",
+    "output": "grid.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Input"
+    },
+    {
+      "label": "Transform"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "plan",
+      "stage": 1,
+      "row": 2,
+      "type": "backend",
+      "label": "plan"
+    },
+    {
+      "id": "fold",
+      "stage": 1,
+      "row": 1,
+      "type": "backend",
+      "label": "fold"
+    },
+    {
+      "id": "day",
+      "stage": 1,
+      "row": 0,
+      "type": "backend",
+      "label": "day"
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "day",
+      "to": "plan",
+      "label": "已确认本地计划"
+    },
+    {
+      "id": "f1",
+      "from": "day",
+      "to": "fold",
+      "label": "此前任务摘要"
+    },
+    {
+      "id": "f2",
+      "from": "fold",
+      "to": "day",
+      "label": "校验后更新任务"
+    }
+  ]
+}

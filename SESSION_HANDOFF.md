@@ -62,11 +62,13 @@ Updated 2027-01-01 (after PORT-059): **PORT-060 (C11: ERD)** is built, reviewed 
 
 Updated 2027-01-01 (after PORT-060): **PORT-061 (C12: class)** is built, reviewed and pushed on `repin-350`.
 
+Updated 2027-01-01 (after PORT-061): **PORT-062 (C13: dataflow)** is built, reviewed and pushed on `repin-350`, in two commits.
+
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-062 (C13: dataflow) is next**, on `repin-350`. The cards C13, C14, C17 and
+- **PORT-063 (C14: workflow) is next**, on `repin-350`. The cards C14, C17 and
   C19 do not depend on each other. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
   `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`. `master` stays at v3.3.5 until the chain closes.
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
@@ -76,7 +78,19 @@ Updated 2027-01-01 (after PORT-060): **PORT-061 (C12: class)** is built, reviewe
 - Open: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), UPSTREAM-020 (to reproduce first), and UPSTREAM-022
-  (reproduced; needs the go of Martin).
+  and UPSTREAM-023 (reproduced; need the go of Martin).
+
+## State: PORT-062 (2027-01-01)
+
+- **The branch is red by design: 957 of 9507 tests** (without the Browser category). No test that was green turned red. The dataflow
+  renderer is complete.
+- `DataflowCompiler.Compile` is the entry; `Scene` keeps what its attempts share. The column widths are a stack per thread
+  (`DataflowLayout`), pushed for the retries with wider stages.
+- **The port differs from upstream on purpose**: four sources into one target can stop upstream with a TypeError (UPSTREAM-023); the port
+  draws them. A comparison with Node needs a copy of upstream with that fix and the one of UPSTREAM-022.
+- Layout reports of refused diagrams are not compared yet: `inspectLayout` belongs to PORT-065.
+- Speed: the slowest dataflow diagrams of the comparison (stages with many cards, rows left out) take 4 to 7 s with the start of the
+  process, about twice as long as Node. Over a whole random set it is 1.5 to 1.7 times. Not investigated.
 
 ## State: PORT-061 (2027-01-01)
 

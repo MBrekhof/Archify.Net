@@ -75,6 +75,8 @@ public sealed class LabelRect
     // Dataflow (dataflow-compiler.mjs measureLabel, label-capacity.mjs callOutBlockedFlow): the plate fits its text at the
     // caption font; the classification rows and the stem `[x1, y1, x2, y2]` of a plate called out beside its route.
     public bool FitCaption { get; set; }
+    // Measured by the dataflow renderer: LabelRectJson writes its key order.
+    public bool FlowLabel { get; set; }
     public IReadOnlyList<string>? Detail { get; set; }
     public double[]? Leader { get; set; }
     public LabelRect Clone() => (LabelRect)MemberwiseClone();
@@ -108,7 +110,7 @@ public sealed class AnalysisSegment
 public sealed record CrossingHit(Pt Point, int LeftSegment, int RightSegment);
 public sealed record LabelObstacleFix(string Message, List<Pt> Placements);
 public sealed record CorridorHit(Routed Left, Routed Right, int LeftSegment, int RightSegment, double OverlapLength, Pt OverlapStart, Pt OverlapEnd);
-public sealed record ArrowheadEntry(JsonObject Relation, List<Pt>? Points, bool SourceEndpoint, bool TargetEndpoint, Pt Tip, double HalfWidth);
+public sealed record ArrowheadEntry(JsonObject Relation, List<Pt>? Points, bool SourceEndpoint, bool TargetEndpoint, Pt Tip, double HalfWidth, int? RelationIndex = null);
 public sealed record ArrowheadHit(ArrowheadEntry Left, ArrowheadEntry Right, double Distance, double Minimum);
 public sealed record BorderRunHit(RoutedRelation Routed, Frame Frame, int FrameIndex, string Side, int SegmentIndex,
     double OverlapLength, Pt OverlapStart, Pt OverlapEnd);
@@ -979,7 +981,7 @@ public static class Geometry
             var halfWidth = 3.5 * Js.Or(relation.Num("width"), relation.Str("variant") == "emphasis" ? 1.8 : 1.5);
             var key = (relation.Str("to")!, axis, direction);
             if (!incoming.TryGetValue(key, out var siblings)) siblings = [];
-            var current = new ArrowheadEntry(relation, entry.Points, entry.SourceEndpoint, entry.TargetEndpoint, tip, halfWidth);
+            var current = new ArrowheadEntry(relation, entry.Points, entry.SourceEndpoint, entry.TargetEndpoint, tip, halfWidth, entry.RelationIndex);
             foreach (var sibling in siblings)
             {
                 // One junction's merged drop into a state carries a single arrowhead.
@@ -1318,7 +1320,7 @@ public static class Geometry
                     ["segmentIndex"] = hit.SegmentIndex,
                     ["clearancePx"] = clearance,
                     ["minimumPx"] = threshold,
-                    ["labelRect"] = LabelRectJson(hit.Label),
+                    ["labelRect"] = hit.Label.FlowLabel ? DataflowLabelRectJson(hit.Label) : LabelRectJson(hit.Label),
                     ["from"] = PtJson(hit.Start),
                     ["to"] = PtJson(hit.End),
                 },
@@ -1343,6 +1345,24 @@ public static class Geometry
         if (label.Ly is { } ly) json["ly"] = ly;
         if (label.CaptionBox) json["parts"] = label.Lines is { } lines ? new JsonArray([.. lines.Select(line => (JsonNode?)line)]) : null;
         if (label.CaptionBox && label.Leading is { } leading) json["leading"] = leading;
+        return json;
+    }
+
+    // dataflow's `{ relation, relationIndex, label, ...measureLabel(flow), x, y, lx, ly }` in its own key order.
+    static JsonObject DataflowLabelRectJson(LabelRect label)
+    {
+        static JsonArray Rows(IEnumerable<string> lines) => [.. lines.Select(line => (JsonNode?)line)];
+        var json = new JsonObject
+        {
+            ["relation"] = label.Relation.DeepClone(), ["relationIndex"] = label.RelationIndex, ["label"] = label.Label,
+            ["width"] = label.Width, ["height"] = label.Height,
+        };
+        if (label.Lines is { } lines) json["lines"] = Rows(lines);
+        json["reflow"] = false;
+        if (label.FitCaption) json["fitCaption"] = true;
+        (json["x"], json["y"], json["lx"], json["ly"]) = (label.X, label.Y, label.Lx, label.Ly);
+        if (label.Detail is { } detail) json["detail"] = Rows(detail);
+        if (label.Leader is { } leader) json["leader"] = new JsonArray([.. leader.Select(value => (JsonNode?)value)]);
         return json;
     }
 

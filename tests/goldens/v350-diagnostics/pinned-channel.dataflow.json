@@ -1,0 +1,40 @@
+[
+  {
+    "code": "composition/ambiguous-corridor",
+    "severity": "error",
+    "message": "[composition/ambiguous-corridor] showcase dataflow flows[0] id \"upper\" \"a\" -> \"c\" shares a 114px corridor with flows[1] id \"lower\" \"b\" -> \"d\" at [200, 271] -> [200, 385] (segments 1 and 1; minimum 8px) — if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or channelX/channelY so unrelated flows do not visually merge.",
+    "subject": {
+      "diagramType": "dataflow",
+      "collection": "flows",
+      "index": 0,
+      "id": "upper",
+      "from": "a",
+      "to": "c"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "dataflow",
+        "collection": "flows",
+        "index": 1,
+        "id": "lower",
+        "from": "b",
+        "to": "d"
+      },
+      "overlapLengthPx": 114,
+      "minimumPx": 8,
+      "from": [
+        200,
+        271
+      ],
+      "to": [
+        200,
+        385
+      ],
+      "segmentIndex": 1,
+      "otherSegmentIndex": 1
+    },
+    "supportedFixes": [
+      "if the authored route are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or channelX/channelY so unrelated flows do not visually merge"
+    ]
+  }
+]
